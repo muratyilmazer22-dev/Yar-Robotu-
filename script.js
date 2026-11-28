@@ -2329,27 +2329,6 @@ async function compareResults() {
   }
   archivedSubmission = { ...archivedSubmission, reviewedByUser: true, reviewedAt: new Date().toISOString() };
   state.bulletins = state.bulletins.map((item) => item.id === archivedSubmission.id ? archivedSubmission : item);
-  if (new Set(parsed.races.map((race) => race.no)).size !== parsed.races.length) {
-    await saveResultForCorrection(archivedSubmission, "Sonuç bülteninde aynı koşu numarası birden fazla bulundu. Yinelenen koşuyu düzeltip yeniden deneyin.");
-    return;
-  }
-  const invalidRace = parsed.races.find((race) => {
-    const numbers = race.horses.map((horse) => Number(horse.number));
-    return numbers.some((number) => !Number.isSafeInteger(number) || number < 1)
-      || new Set(numbers).size !== numbers.length
-      || race.horses.some((horse) => horse.place !== null && (!Number.isSafeInteger(horse.place) || horse.place < 1));
-  });
-  if (invalidRace) {
-    const numbers = invalidRace.horses.map((horse) => Number(horse.number));
-    const duplicates = numbers.filter((number, index) => numbers.indexOf(number) !== index && Number.isSafeInteger(number) && number > 0);
-    const invalidPlaces = invalidRace.horses.filter((horse) => horse.place !== null && (!Number.isSafeInteger(horse.place) || horse.place < 1));
-    const details = [
-      duplicates.length ? `yinelenen at numarası: ${[...new Set(duplicates)].join(", ")}` : "",
-      invalidPlaces.length ? `geçersiz sıra: ${invalidPlaces.map((horse) => `${horse.name || `#${horse.number}`} (${horse.place})`).join(", ")}` : ""
-    ].filter(Boolean).join("; ");
-    await saveResultForCorrection(archivedSubmission, `${invalidRace.no}. koşu geçersiz görünüyor${details ? ` — ${details}` : ""}. Sonuç tablosunu düzeltip yeniden deneyin.`);
-    return;
-  }
   const inferredContext = inferResultPredictionContext(parsed.races);
   const selectedContext = $("resultsContextInput")?.selectedOptions[0];
   const manuallySelected = Boolean(selectedContext?.dataset.date && $("resultsContextInput").closest("details")?.open);
@@ -2364,6 +2343,32 @@ async function compareResults() {
   if (!programContext && !manuallySelected) {
     programContext = window.PersonalRaceArchive.findProgramContext(parsed.races, state.bulletins, parseSavedRaces, { resultBulletin: archivedSubmission });
   }
+  const programRowsByRace = new Map((programContext?.rows || []).map((row) => [Number(row.race_no), row]));
+  const raceCounts = new Map();
+  for (const race of parsed.races) {
+    const no = Number(race.no);
+    if (Number.isSafeInteger(no) && no > 0) raceCounts.set(no, (raceCounts.get(no) || 0) + 1);
+  }
+  const comparisonRaces = parsed.races.flatMap((race) => {
+    const no = Number(race.no);
+    if (!Number.isSafeInteger(no) || no < 1 || raceCounts.get(no) !== 1) return [];
+    const verifiedRow = programRowsByRace.get(no);
+    if (verifiedRow) {
+      return [{ ...race, horses: verifiedRow.results.runners.map((horse) => ({
+        number: horse.horseNumber,
+        name: horse.name,
+        place: horse.finishPosition,
+        odds: horse.odds,
+        time: horse.time
+      })) }];
+    }
+    const horses = Array.isArray(race.horses) ? race.horses : [];
+    const numbers = horses.map((horse) => Number(horse.number));
+    const validNumbers = numbers.every((number) => Number.isSafeInteger(number) && number > 0) && new Set(numbers).size === numbers.length;
+    const validPlaces = horses.every((horse) => horse.place === null || horse.place === undefined || (Number.isSafeInteger(horse.place) && horse.place > 0));
+    const winners = horses.filter((horse) => Number(horse.place) === 1);
+    return validNumbers && validPlaces && winners.length === 1 ? [race] : [];
+  });
   const resultDate = manuallySelected ? selectedContext.dataset.date : programContext?.date || inferredContext?.date || requestedDate;
   const resolvedCity = manuallySelected ? selectedContext.dataset.city : programContext?.city || inferredContext?.city || requestedCity;
   const resultCity = normalize(resolvedCity);
@@ -2372,6 +2377,10 @@ async function compareResults() {
       ? "Sonuç hafızaya işlendi; tahmin veya normal bülten arşiviyle kesin tarih/hipodrom eşleşmesi bulunamadı. Eşleşme belirsizse arşiv bağlamını elle seçin."
       : "Sonuç hafızaya işlendi; tahmin veya eşleşen normal bülten arşivi bulunamadı. Aynı hesapta bülten arşivini kontrol edin ya da doğru tarih ve hipodromu seçin.";
     await saveResultForCorrection(archivedSubmission, resultsHelp, "awaiting_match");
+    return;
+  }
+  if (!comparisonRaces.length) {
+    await saveResultForCorrection(archivedSubmission, "Sonuç bülteni kaydedildi; ancak tahmin karşılaştırması ve sonraki kurgu analizleri için doğrulanabilir koşu bulunamadı. Ham kayıt korunuyor, eşleşmeyen satırlar öğrenmeye katılmıyor.", "awaiting_prediction_match");
     return;
   }
   $("resultsDateInput").value = resultDate;
@@ -2398,7 +2407,7 @@ async function compareResults() {
   }
   for (const coupon of state.coupons) {
     if (coupon.date === resultDate && normalize(coupon.city || "") === resultCity) {
-      window.CouponResults.synchronizeCouponResults(coupon, parsed.races);
+      window.CouponResults.synchronizeCouponResults(coupon, comparisonRaces);
     }
   }
   const timestamp = new Date().toISOString();
@@ -2406,7 +2415,7 @@ async function compareResults() {
   let racesWithoutWinner = 0;
   let racesWithoutPrediction = 0;
   let racesWithWinnerMismatch = 0;
-  for (const race of parsed.races) {
+  for (const race of comparisonRaces) {
     const winners = race.horses.filter((horse) => horse.place === 1);
     const winner = winners.length === 1 ? winners[0] : null;
     const racePredictions = matchingPredictions.filter((item) => Number(item.no) === Number(race.no));
