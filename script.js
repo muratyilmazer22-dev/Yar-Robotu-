@@ -255,7 +255,7 @@
       signalNote.className = 'sub';
       signalNote.textContent = 'Her sinyal aynı walk-forward test tarihleri üzerinde, diğer sinyallerden bağımsız ölçülür. Sonuçlar keşif/kalibrasyon raporudur; tek başına model ağırlıklarını değiştirmez.';
       const signalList = document.createElement('ul');
-      const featureLabels = { rating: 'HP', form: 'Son form', market: 'AGF/oran', pedigree: 'Pedigri', groupFit: 'Grup', classHistory: 'Sınıf kalitesi', timeFit: 'Derece', rivalFit: 'Rakip geçmişi', venueFit: 'Hipodrom', weatherFit: 'Hava', trackFit: 'Pist', jockeyFit: 'Jokey', jockeyPairFit: 'At-jokey uyumu', distanceFit: 'Mesafe', restFit: 'Dinlenme', weightFit: 'Kilo' };
+      const featureLabels = { rating: 'HP', form: 'Son form', market: 'AGF/oran', pedigree: 'Pedigri', groupFit: 'Grup', classHistory: 'Sınıf kalitesi', timeFit: 'Derece', rivalFit: 'Rakip geçmişi', venueFit: 'Hipodrom', weatherFit: 'Hava', trackFit: 'Pist', jockeyFit: 'Jokey', jockeyPairFit: 'At-jokey uyumu', distanceFit: 'Mesafe', restFit: 'Dinlenme', weightFit: 'Kilo', tackFit: 'Takı geçmişi' };
       for (const [feature, metric] of Object.entries(walkForward.signalEvaluation || {})) {
         const row = document.createElement('li');
         row.append(document.createTextNode(`${featureLabels[feature] || feature}: ${metric.races ? `${metric.races} yarış · lider %${(metric.topOneHitRate * 100).toFixed(1)} · Brier ${metric.brier.toFixed(3)} · log-loss ${metric.logLoss.toFixed(3)} · kalibrasyon hatası ${metric.calibrationError.toFixed(3)}` : 'ölçüm için veri yok'} · dışlanan ${metric.excludedRaces || 0}${metric.validated ? ' · yeterli walk-forward kanıtı' : ' · keşif / örnek yetersiz'}`));
@@ -378,7 +378,7 @@
 })();
 const STORAGE_KEY = "race-analysis-v1";
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
-  const MODEL_VERSION = "single-weighted-v3-reviewed-results";
+  const MODEL_VERSION = "single-weighted-v4-tack-evidence-reviewed-results";
   const PERSONAL_LEARNING_SOURCE = "user-bulletins-reviewed-v2";
   const MODEL_MIN_RACES = 30;
 const TRAINING_WINDOW_RACES = 2000;
@@ -1274,7 +1274,8 @@ function scoreRace(race) {
         surfaceChange: race.surfaceChange,
         distance: race.distance,
         jockey: horse.jockey,
-        weight: horse.weight
+        weight: horse.weight,
+        tack: horse.tack
       }, raceDate),
       classHistoryScore: window.RaceClassHistory.scoreForHorse(classHistoryArchive, horse.name, raceClass, raceDate),
       jockeyPairFit: window.RaceRelations.scoreHorseJockeyPair(raceRelationArchive, horse, raceClass, raceDate)?.score ?? null,
@@ -1362,10 +1363,21 @@ function historicalEvidenceMarkup(race, horse) {
   const riderContextText = horse.jockeyStarts
     ? `Bu pist/mesafe çevresinde jokey ${horse.jockeyStarts} start · ${horse.jockeyWins} birincilik · ${horse.jockeyTopThree} ilk üç`
     : "Bu pist/mesafe çevresinde jokey geçmişi bulunamadı";
-  const rivalScoreText = horse.features?.rivalFit === null || horse.features?.rivalFit === undefined
-    ? "Bu rakiplere karşı karşılaştırılabilir geçmiş yok"
-    : `Mevcut rakiplere karşı geçmiş puanı ${Number(horse.features.rivalFit).toFixed(1)}`;
-  return `<small class="horse-meta historical-evidence">Geçmiş veri: ${pairingText}. ${jockeyText}. ${riderContextText}. ${rivalText}. ${rivalScoreText}. At-jokey uyumu aynı koşu türündeki ortak geçmişten hesaplanır; yetersiz veri puanlamaya katılmaz.</small>`;
+  const marginText = insight.headToHead?.averageMarginAdvantage !== undefined
+    ? `Bu atın rakibe karşı ortalama sonuç farkı ${Number(insight.headToHead.averageMarginAdvantage).toFixed(2)} boy lehine (${insight.headToHead.marginComparisons} karşılaştırmalı kayıt)`
+    : "Rakiple ortak sonuçlarda ölçülebilir boy farkı verisi yok";
+  const tackText = insight.tack
+    ? insight.tack.changesSinceLastStart
+      ? `Takı değişmiş: önceki kayıt ${escapeHtml(insight.tack.lastRecorded.split("|").join(", "))}, bugünkü ${escapeHtml(insight.tack.current.split("|").join(", "))}. Değişiklik tek başına olumlu/olumsuz sayılmaz.`
+      : `Takı geçmişi: ${insight.tack.recordedStarts} kayıtta; bugünkü takı ${escapeHtml(insight.tack.current.split("|").join(", ") || "belirtilmemiş")}.`
+    : "Takı geçmişi eşleşmedi; takı sinyali puana katılmadı.";
+  const debutText = horse.historyStatus === "no-verified-history"
+    ? "Doğrulanmış arşivde önceki start bulunamadı; bu, atın kesinlikle ilk kez koştuğunu göstermez."
+    : `Doğrulanmış arşivde ${Number(horse.historicalStarts) || 0} önceki start var.`;
+  const tackFitText = horse.features?.tackFit !== null && horse.features?.tackFit !== undefined && Number.isFinite(Number(horse.features.tackFit))
+    ? `Aynı takı düzenindeki geçmiş performans ${Number(horse.features.tackFit).toFixed(1)}/100 (${horse.tackStarts} start)`
+    : "Aynı takı düzeninde yeterli geçmiş yok; takı puana katılmadı";
+  return `<small class="horse-meta historical-evidence">Geçmiş veri: ${pairingText}. ${jockeyText}. ${riderContextText}. ${rivalText}. ${marginText}. ${tackText}. ${tackFitText}. ${debutText} At-jokey uyumu aynı koşu türündeki ortak geçmişten hesaplanır; doğrulanmış arşiv ve yeterli örnek olmadan sinyal puana katılmaz.</small>`;
 }
 function pedigreeEvidenceMarkup(race, horse) {
   const sire = String(horse.sire || "").trim();
@@ -1440,6 +1452,49 @@ function matchingMemoryNotesMarkup(horse) {
   }).join("");
   return `<details class="horse-reasoning memory-context"><summary>Hafızadaki eşleşen notlar · ${matches.length}</summary><p>Kişisel hafızadaki at adı eşleşmeleri bağlam olarak gösterilir; serbest metin notlar puanı otomatik değiştirmez.</p><ul>${noteMarkup}</ul></details>`;
 }
+function renderHorseMemoryQuery(command) {
+  const target = $("horseMemoryQueryResults");
+  if (!target) return;
+  const match = String(command || "").trim().match(/^\?safkan\s+(.+)$/i);
+  if (!match) {
+    target.textContent = "Komut biçimi: ?safkan At Adı";
+    return;
+  }
+  const horseName = match[1].trim();
+  const starts = window.RaceContextPerformance.findHorseStarts(raceContextArchive, horseName);
+  const normalizedName = normalize(horseName).replace(/[^A-Z0-9]+/g, " ").trim();
+  const notes = (state.memoryNotes || []).filter((note) => {
+    const text = ` ${normalize(note?.content || "").replace(/[^A-Z0-9]+/g, " ").trim()} `;
+    return normalizedName.length >= 4 && text.includes(` ${normalizedName} `);
+  }).slice(-10).reverse();
+  const startMarkup = starts.slice(0, 25).map((start) => {
+    const date = escapeHtml(start.date);
+    const place = Number.isFinite(start.place) ? `${start.place}.` : "sıra yok";
+    const distance = Number.isFinite(start.distance) ? `${start.distance} m` : "mesafe yok";
+    const weight = Number.isFinite(start.weight) ? `${start.weight} kg` : "kilo yok";
+    const tack = start.tack ? start.tack.split("|").map(escapeHtml).join(", ") : "takı kaydı yok";
+    const margin = Number.isFinite(start.marginLengths) ? `${start.marginLengths.toFixed(2)} boy` : "boy farkı kaydı yok";
+    const rivals = (start.field || []).filter((runner) => normalize(runner.name) !== normalize(horseName));
+    const passed = rivals.filter((runner) => runner.place > start.place).map((runner) => `${escapeHtml(runner.name)} (${runner.place}.)`);
+    const ahead = rivals.filter((runner) => runner.place < start.place).map((runner) => `${escapeHtml(runner.name)} (${runner.place}.)`);
+    const rivalry = [passed.length && `Önünde bitirdi: ${passed.join(", ")}`, ahead.length && `Önünde bitiren: ${ahead.join(", ")}`].filter(Boolean).join(" · ") || "Eşleşen rakip verisi yok";
+    const pedigree = start.origin || [start.sire && `Baba: ${start.sire}`, start.dam && `Anne: ${start.dam}`, start.damSire && `Anne babası: ${start.damSire}`].filter(Boolean).join(" · ") || "Soy bilgisi kaydedilmemiş";
+    const raceLabel = start.raceNo ? `${start.raceNo}. koşu` : "koşu no yok";
+    const time = start.finishTime ? ` · derece: ${escapeHtml(start.finishTime)}` : "";
+    return `<li>${date} · ${escapeHtml(start.cityName || start.city || "hipodrom bilgisi yok")} · ${raceLabel} · ${place} · ${distance} ${escapeHtml(start.surface || "")} · ${weight} · jokey: ${escapeHtml(start.jockeyName || "yok")}${time} · takı: ${tack} · fark: ${margin}<br>Orijin: ${escapeHtml(pedigree)}<br>${rivalry}</li>`;
+  }).join("");
+  const noteMarkup = notes.map((note) => {
+    const label = MEMORY_NOTE_CATEGORIES[note.category] || MEMORY_NOTE_CATEGORIES.general;
+    const content = String(note.content || "").slice(0, 500);
+    return `<li><strong>${escapeHtml(label)}:</strong> ${escapeHtml(content)}</li>`;
+  }).join("");
+  const noHistory = starts.length
+    ? ""
+    : "Arşivde bu adla doğrulanmış yarış kaydı bulunamadı; bunun atın ilk koşusu olduğunu kanıtlamaz.";
+  const noNotes = notes.length ? "" : "Bu ada eşleşen kişisel not bulunamadı.";
+  target.innerHTML = `<p><strong>${escapeHtml(horseName)}</strong> · ${starts.length} doğrulanmış arşiv startı · ${notes.length} eşleşen hafıza notu</p>${noHistory ? `<p>${escapeHtml(noHistory)}</p>` : `<ol>${startMarkup}${starts.length > 25 ? `<li>En yeni 25 kayıt gösteriliyor; toplam ${starts.length} kayıt var.</li>` : ""}</ol>`}${noNotes ? `<p>${escapeHtml(noNotes)}</p>` : `<p>Hafıza notları kullanıcının eklediği metinlerdir; kaynak doğrulanmadıkça bunlar puanlamaya alınmaz.</p><ul>${noteMarkup}</ul>`}`;
+}
+
 function renderAnalysis(races, targetId = "kosuSonucAlani") {
   const target = $(targetId);
   target.innerHTML = races.map((race) => {
@@ -1950,6 +2005,7 @@ function archiveRowToOutcome(row) {
         sire: String(runner.sire || ""),
         dam: String(runner.dam || ""),
         damSire: String(runner.damSire || ""),
+        tack: Array.isArray(runner.tack) ? runner.tack : [],
         scratched: Boolean(runner.scratched)
       };
     })
@@ -2876,7 +2932,8 @@ function initializeMemoryNotes() {
     }
     const categoryValue = $("memoryNoteCategory")?.value || "general";
     const category = Object.hasOwn(MEMORY_NOTE_CATEGORIES, categoryValue) ? categoryValue : "general";
-    const note = { id: window.crypto?.randomUUID?.() || `note-${Date.now()}-${Math.random().toString(36).slice(2)}`, category, content, createdAt: new Date().toISOString() };
+    const sourceUrl = content.match(/(?:kaynak|source)\s*[:=]\s*(https:\/\/[^\s"'<>]+)/i)?.[1] || "";
+    const note = { id: window.crypto?.randomUUID?.() || `note-${Date.now()}-${Math.random().toString(36).slice(2)}`, category, content, sourceUrl, createdAt: new Date().toISOString() };
     const previousNotes = state.memoryNotes || [];
     button.disabled = true;
     button.textContent = "Hafızaya kaydediliyor…";
@@ -3122,6 +3179,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
   });
   $("manualCouponForm")?.addEventListener("submit", addManualCoupon);
+  $("horseMemoryQueryForm")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    renderHorseMemoryQuery($("horseMemoryQueryInput")?.value || "");
+  });
+  $("horseMemoryQueryInput")?.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    $("horseMemoryQueryForm")?.requestSubmit();
+  });
   $("analyzeButton")?.addEventListener("click", analyze);
   $("clearButton")?.addEventListener("click", () => { $("hamBultenInput").value = ""; renderBulletinReadout(""); saveBulletinDraft("program", { text: "", date: $("couponDateInput").value, city: $("couponCityInput").value.trim() }); $("bultenUyariAlani").innerHTML = ""; });
   $("chooseAnalystImageButton")?.addEventListener("click", () => $("analystImageInput")?.click());
