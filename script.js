@@ -385,22 +385,21 @@ const TRAINING_WINDOW_RACES = 2000;
 const SINGLE_GAP_THRESHOLD = 12.5;
 const MIN_SINGLE_COVERAGE = 50;
 let scoreCache = new WeakMap();
-let sireProfileIndex = window.RaceSireProfiles.createIndex({ profiles: {} });
+let sireProfileDatabase = { profiles: {} };
 const sireProfileIndexReady = fetch("/aygir_veritabani.json", { cache: "no-cache" })
   .then((response) => {
     if (!response.ok) throw new Error("Aygır veri tabanı yüklenemedi.");
     return response.json();
   })
   .then((database) => {
-    sireProfileIndex = window.RaceSireProfiles.createIndex(database);
+    sireProfileDatabase = database;
     scoreCache = new WeakMap();
-    return sireProfileIndex;
+    return sireProfileDatabase;
   })
-  .catch(() => sireProfileIndex);
+  .catch(() => sireProfileDatabase);
 let classHistoryArchive = new Map();
 let raceRelationArchive = new Map();
   let raceContextArchive = new Map();
-  let pedigreeHistoryArchive = new Map();
   let syncedRaceHistoryRows = [];
   let personalArchiveRaceCount = 0;
   function rebuildHistoricalIndexes() {
@@ -410,7 +409,6 @@ let raceRelationArchive = new Map();
     classHistoryArchive = window.RaceClassHistory.createIndex(archive);
     raceRelationArchive = window.RaceRelations.createIndex(archive);
     raceContextArchive = window.RaceContextPerformance.createIndex(archive);
-    pedigreeHistoryArchive = window.RacePedigreeHistory.createIndex(archive);
     personalArchiveRaceCount = personalRows.length;
     scoreCache = new WeakMap();
     return personalRows;
@@ -1201,29 +1199,6 @@ function renderBulletinReadout(text) {
     target.append(warning);
   }
 }
-function profileScore(name, distance) {
-  const key = normalize(name).replace(/[^A-Z0-9]/g, "");
-  const profile = state.profiles[key] || window.RaceScoring.DEFAULT_DNA?.[key];
-  const values = Array.isArray(profile)
-    ? profile.map(Number)
-    : profile && typeof profile === "object"
-      ? [profile.B, profile.I, profile.C, profile.S, profile.P].map(Number)
-      : [];
-  if (!values.length || !Number.isFinite(Number(distance)) || Number(distance) <= 0) return null;
-  const [speed, intermediate, classic, stamina, staminaPlus] = values;
-  const total = speed + intermediate + classic + stamina + staminaPlus;
-  if (!total) return null;
-  const speedFit = (speed + intermediate) / total;
-  const staminaFit = (stamina + staminaPlus) / total;
-  const middleFit = (classic + intermediate) / total;
-  return 45 + 55 * (distance <= 1300 ? speedFit : distance >= 1800 ? staminaFit : middleFit);
-}
-function staticSireProfileScore(horse, race) {
-  return window.RaceSireProfiles.scoreForHorse(sireProfileIndex, horse, {
-    surface: race.surface,
-    distance: race.distance
-  });
-}
 async function refreshUnknownAncestorReview(user = firebaseAccount) {
   const status = $("unknownAncestorStatus");
   const list = $("unknownAncestorList");
@@ -1250,7 +1225,15 @@ async function refreshUnknownAncestorReview(user = firebaseAccount) {
   }
 }
 function captureUnknownAncestors(races) {
-  const entries = window.RaceSireProfiles.collectUnknownAncestors(sireProfileIndex, races);
+  const pedigreeDosageIndex = window.RacePedigreeDosage.createIndex(state.memoryNotes, sireProfileDatabase);
+  const analyses = (Array.isArray(races) ? races : []).flatMap((race) => (race.horses || []).map((horse) =>
+    window.RacePedigreeDosage.evaluateHorse(pedigreeDosageIndex, horse, race)
+  ));
+  const entries = window.RacePedigreeDosage.collectMissingAncestors(analyses).map((entry) => ({
+    normalizedName: window.RaceSireProfiles.normalizeName(entry.name),
+    displayName: entry.name,
+    roles: entry.roles.map((role) => role === "kısrak babası" ? "damSire" : "sire")
+  }));
   if (!entries.length) return Promise.resolve("");
   const status = $("unknownAncestorStatus");
   if (!firebaseAccount || !firebaseSdk?.queueUnknownAncestors) {
@@ -1275,10 +1258,13 @@ function scoreRace(race) {
   if (cached) return cached;
   const raceDate = race.date || $("couponDateInput")?.value || new Date().toISOString().slice(0, 10);
   const raceClass = race.raceType || race.raceCategory || race.title || race.type;
+  const pedigreeDosageIndex = window.RacePedigreeDosage.createIndex(state.memoryNotes, sireProfileDatabase);
   const scoringRace = {
     ...race,
     city: race.city || $("couponCityInput")?.value.trim() || "",
-    horses: race.horses.map((horse) => ({
+    horses: race.horses.map((horse) => {
+      const pedigreeAnalysis = window.RacePedigreeDosage.evaluateHorse(pedigreeDosageIndex, horse, { ...race, date: raceDate });
+      return ({
       ...horse,
       ...window.RaceContextPerformance.scoreForHorse(raceContextArchive, horse.name, {
         city: race.city || $("couponCityInput")?.value.trim() || "",
@@ -1294,9 +1280,11 @@ function scoreRace(race) {
       jockeyPairFit: window.RaceRelations.scoreHorseJockeyPair(raceRelationArchive, horse, raceClass, raceDate)?.score ?? null,
       classMovement: window.RaceClassHistory.classMovementForHorse(classHistoryArchive, horse.name, raceClass, raceDate),
       groupFit: window.RaceClassHistory.groupFitForHorse(classHistoryArchive, horse.name, raceDate),
-      pedigreeFit: window.RacePedigreeHistory.scoreForHorse(pedigreeHistoryArchive, horse, { surface: race.surface, distance: race.distance }, raceDate),
+      pedigreeAnalysis,
+      pedigreeFit: pedigreeAnalysis.pedigreeScore,
       rivalFit: window.RaceRelations.scoreAgainstField(race, horse, raceRelationArchive, raceDate)
-    }))
+      });
+    })
   };
   const activeModel = window.RaceModelSelection.resolveActiveModel({
     sharedModel: sharedAutomaticModel,
@@ -1307,9 +1295,7 @@ function scoreRace(race) {
   });
   const ranked = window.RaceScoring.analyzeRace(scoringRace, {
     modelWeights: activeModel.modelWeights,
-    contextWeights: activeModel.contextWeights,
-    profileScore,
-    sireProfileScore: staticSireProfileScore
+    contextWeights: activeModel.contextWeights
   });
   scoreCache.set(race, ranked);
   return ranked;
@@ -1386,14 +1372,31 @@ function pedigreeEvidenceMarkup(race, horse) {
   const dam = String(horse.dam || "").trim();
   const damsire = String(horse.damSire || "").trim();
   const showValue = (value) => value ? escapeHtml(value) : "Bülten verisinde yok";
+  const dosage = horse.pedigreeAnalysis || {};
   const pedigreeValue = horse.features?.pedigree;
   const score = pedigreeValue === null || pedigreeValue === undefined || pedigreeValue === "" ? null : Number(pedigreeValue);
   const scoreSummary = Number.isFinite(score)
-    ? `Bu koşuda pedigri sinyali ${score.toFixed(1)}/100; kaynak etiketi: ${escapeHtml(horse.pedigreeSource || "belirsiz")}.`
-    : "Bu koşu için yeterli eşleşen soy hattı performans verisi yok; pedigri genel puana katılmadı.";
-  const distance = Number(race.distance);
-  const distanceText = Number.isFinite(distance) && distance > 0 ? `${distance} m` : "mesafe bilgisi olmayan";
-  return `<details class="horse-reasoning pedigree-context"><summary>Orijin ve soy hattı · kaynakları gör</summary><dl class="pedigree-lines"><div><dt>Baba (sire)</dt><dd>${showValue(sire)}</dd></div><div><dt>Anne (dam)</dt><dd>${showValue(dam)}</dd></div><div><dt>Annenin babası (damsire)</dt><dd>${showValue(damsire)}</dd></div></dl><p>${scoreSummary}</p><p>Puan, aynı pist türü ve ${distanceText} koşullarındaki arşiv yavru performanslarından hesaplanır. Baba hattı %45, anne %30, annenin babası %25 ağırlıktadır; eksik hatlarda mevcut ağırlıklar yeniden ölçeklenir. Her hat için en az üç farklı yavru gerekir. Bu, soy hattının gözlenen yarış performansıdır; kalıtım veya DNA testi sonucu değildir.</p><p>Bu ekranda isimler yarış bülteninden ayrıştırılır; TJK soy kütüğüyle otomatik eşleştirilip doğrulanmış değildir. Pedigri kaydı ebeveynlik DNA doğrulaması anlamına gelmez. mtDNA yalnızca doğrudan dişi hattı, Y kromozomu ise yalnızca doğrudan erkek hattını (erkek atlarda) izler; bu uygulama DNA analizi yapmaz ve bireysel genetik/karakter iddiası üretmez.</p><p class="pedigree-source-links"><a href="https://www.tjk.org/TR/YarisSever/Query/Page/AtSorgulama" target="_blank" rel="noopener noreferrer">TJK At Sorgulama</a><a href="https://www.tjk.org/TR/YarisSever/Query/Page/Orijin" target="_blank" rel="noopener noreferrer">TJK Orijin Sorgulama</a><a href="https://doi.org/10.1098/rsbl.2010.0800" target="_blank" rel="noopener noreferrer">Safkanlarda anne hattı ve mtDNA araştırması</a><a href="https://doi.org/10.1016/j.cub.2017.05.086" target="_blank" rel="noopener noreferrer">Atlarda Y kromozomu ve baba hattı araştırması</a></p><p>Bilimsel çalışmalar ırk/popülasyon düzeyindeki örnekleri inceler; tek bir atın DNA sonucunu veya performansını kanıtlamaz.</p></details>`;
+    ? `Mesafe uygunluğu ${score.toFixed(1)}/100 ve pedigri sinyali genel modele katıldı.`
+    : "Eşleşen baba dozaj kaydı bulunamadı; PEDİGRİ null bırakıldı ve genel puana katılmadı.";
+  const raceDistance = Number(race.distance);
+  const distanceText = Number.isFinite(raceDistance) && raceDistance > 0 ? `${raceDistance} m` : "mesafe bilgisi yok";
+  const missingText = dosage.missingAncestors?.length
+    ? `Eşleşmeyen aygır kayıtları: ${dosage.missingAncestors.map((item) => `${escapeHtml(item.name)} (${escapeHtml(item.role)})`).join(", ")}.`
+    : "Baba ve kısrak babası için kayıt eşleşmesi tamamlandı veya isim verisi yok.";
+  const di = Number.isFinite(Number(dosage.di)) ? Number(dosage.di).toFixed(2) : "—";
+  const cd = Number.isFinite(Number(dosage.cd)) ? Number(dosage.cd).toFixed(2) : "—";
+  const ideal = Number.isFinite(Number(dosage.idealDistance)) ? `${Number(dosage.idealDistance).toLocaleString("tr-TR")} m` : "—";
+  const suitability = dosage.distanceSuitability !== null && dosage.distanceSuitability !== undefined && Number.isFinite(Number(dosage.distanceSuitability)) ? `${Number(dosage.distanceSuitability).toFixed(1)}/100` : "—";
+  const completeness = `${Number(dosage.dataCoverage) || 0}%`;
+  const profileRanges = [dosage.cdClass && `CD ${dosage.cdClass} (${dosage.cdDistanceRange || "mesafe aralığı yok"})`, dosage.diClass && `DI ${dosage.diClass} (${dosage.diDistanceRange || "mesafe aralığı yok"})`].filter(Boolean).join(" · ") || "Sınıf aralığı belirlenemedi";
+  const adjustmentNotes = [
+    dosage.damsireCorrection ? "DI koşulları sağlandığı için kısrak babası düzeltmesi +150 m uygulandı" : "kısrak babası düzeltmesi uygulanmadı",
+    dosage.surfaceDistanceAdjustment ? `pist türü/ağırlığı için sanal mesafe +${dosage.surfaceDistanceAdjustment} m` : "pist türü mesafe düzeltmesi yok",
+    dosage.classesAgree === false ? "DI/CD sınıf uyuşmazlığında sapma cezası %30 azaltıldı" : dosage.classesAgree ? "DI/CD sınıfları aynı" : "DI/CD sınıfları tahmini; eşleşen baba kaydı yok",
+    !dosage.matched ? "Baba dozaj kaydı yok; DP güveni ölçülmedi" : dosage.dosageConfidenceFactor < 1 ? "DP 8 altında olduğundan mesafe sinyali yarım güvenle yansıtıldı" : "DP güven eşiği sağlandı",
+    !dosage.matched ? "2 yaş istisnası eşleşen kayıt bulunmadığından puan üretmedi" : dosage.juvenileFactor < 1 ? "2 yaş ve Kasım dâhil öncesi istisnasında mesafe sinyali %20 ağırlıkta" : "2 yaş istisnası uygulanmadı"
+  ];
+  return `<details class="horse-reasoning pedigree-context"><summary>Orijin ve AT İDEALİ · ${escapeHtml(dosage.status || "kayıt bekleniyor")}</summary><dl class="pedigree-lines"><div><dt>Baba (sire)</dt><dd>${showValue(sire)}</dd></div><div><dt>Anne (dam)</dt><dd>${showValue(dam)}</dd></div><div><dt>Annenin babası (damsire)</dt><dd>${showValue(damsire)}</dd></div><div><dt>Dozaj DI / CD / DP</dt><dd>${di} / ${cd} / ${Number.isFinite(Number(dosage.dp)) ? Number(dosage.dp).toFixed(1) : "—"}</dd></div><div><dt>AT İDEALİ</dt><dd>${ideal} · ${escapeHtml(dosage.status || "Tahmini")}</dd></div><div><dt>Mesafe uygunluğu</dt><dd>${suitability}</dd></div><div><dt>Veri kapsamı</dt><dd>${completeness} · ${escapeHtml(dosage.source || "kayıt yok")}</dd></div><div><dt>Referans sınıfları</dt><dd>${escapeHtml(profileRanges)}</dd></div></dl><p>${scoreSummary}</p><p>CD için sürekli merkez mesafe: 2050 − (550 × CD). Yarış mesafesi ${distanceText}; atın yaşı, pist ve koşul düzeltmeleri varsa tabloda uygulanmıştır. Sapma puanı 200 m’ye kadar tamdır; 200–400 m arasında pürüzsüz biçimde 100’den 85’e iner, 400 m sonrasında Gaussian kuyrukla azalır. 400 m üzerindeki sapmada idealden uzağa (daha uzun yarışa) çıkış 1,5 kat, daha kısa yarışa iniş 0,75 kat sertliktedir.</p><p>${adjustmentNotes.map(escapeHtml).join("; ")}. ${missingText}</p><p>VERİ kapsamı ağırlıkları: baba dozaj alanları %50, kısrak babası dozajı %20, koşu mesafesi %10, pist türü %10 ve yaş %10. Bu katsayılar kullanıcının verdiği model kurallarıdır; tek bir evrensel TJK dönüşümü veya sıfır hata garantisi olarak yorumlanmamalıdır. Soy kütüğü eşleşmesi ebeveynlik DNA doğrulaması değildir; uygulama genetik test yapmaz.</p><p class="pedigree-source-links"><a href="https://www.tjk.org/TR/YarisSever/Query/Page/AtSorgulama" target="_blank" rel="noopener noreferrer">TJK At Sorgulama</a><a href="https://www.tjk.org/TR/YarisSever/Query/Page/Orijin" target="_blank" rel="noopener noreferrer">TJK Orijin Sorgulama</a></p></details>`;
 }
 function reasoningMarkup(horse) {
   const reasoning = horse.reasoning;
@@ -1467,9 +1470,13 @@ function renderAnalysis(races, targetId = "kosuSonucAlani") {
       if (group) ekuriCounts.set(group, (ekuriCounts.get(group) || 0) + 1);
     }
     const ekuriPairCount = [...ekuriCounts.values()].filter((count) => count > 1).length;
+    const missingPedigreeAncestors = window.RacePedigreeDosage.collectMissingAncestors(ranked.map((horse) => horse.pedigreeAnalysis));
+    const pedigreeMissingNote = missingPedigreeAncestors.length
+      ? `<p class="hint">Soykütük DNA/veri tabanında eşleşmeyen aygırlar: ${missingPedigreeAncestors.map((entry) => `${escapeHtml(entry.name)} (${entry.roles.map(escapeHtml).join(" / ")})`).join(", ")}. Bu atlarda PEDİGRİ puanı null bırakıldı.</p>`
+      : "";
     const relationshipNote = `<p class="hint historical-summary">Atın geçmiş hipodrom, hava ve pist koşullarındaki sonuçları yeterli eşleşme varsa puana katılır; at-jokey ortak performansı aynı koşu sınıfındaki geçmişten hesaplanır, jokeyin aynı pist/mesafe performansı ve rakiplere karşı önceki bitirişler de puanlanır. Eşleşmeyen bağlam puanı etkilemez. ${repeatedJockeyCount ? `${repeatedJockeyCount} jokey birden fazla ayakta görünüyor.` : "Ayaklar arasında tekrarlanan jokey tespit edilmedi."} Eküri yalnızca bültendeki açık eküri kodu aynı olan atlarda uygulanır; ${ekuriPairCount ? `${ekuriPairCount} eküri grubu bulundu.` : "bu bültende açık eküri kodu bulunmadı."} KGS (koşmadığı gün sayısı), son starttan bu yana geçen süreyi gösterir; uzun ara ve kısa dinlenme olasılıklarını form ile birlikte değerlendirmeye yardımcı olur. Tek başına performans kanıtı değildir ve veri yoksa tahmin edilmez. Sistem at sahibi benzerliğinden eşleşme tahmin etmez.</p>`;
-    const metricTable = ranked.length ? `<details class="analysis-details"><summary>Detaylı analiz tablosu</summary><p class="hint">Puanlar göreli sıralamadır, kazanma olasılığı değildir. Sınıf geçişi son tamamlanmış yarış ile bugünkü koşuyu yaklaşık sınıf basamaklarında karşılaştırır; yeni puan ağırlığı eklemez. Grup gücü; önceki yarışın sınıfı, rakiplerin medyan HP&apos;si ve atın bitirişini birlikte değerlendirir. Pedigri puanı, aynı pist türü ve mesafe bandındaki önceki yavru sonuçlarından öğrenilir; en az üç farklı yavru yoksa gösterilmez. Derece uyumu aynı pist türü ve 200 m yakınlıktaki geçmiş dereceleri karşılaştırır.</p><div class="analysis-table-wrap" role="region" aria-label="Atların detaylı analiz tablosu" tabindex="0"><table class="analysis-table"><thead><tr><th scope="col">Sıra</th><th scope="col">At no</th><th scope="col">At adı</th><th scope="col">Genel</th><th scope="col">Form</th><th scope="col">Piyasa</th><th scope="col">Pedigri</th><th scope="col">Rakip geçmişi</th><th scope="col">Jokey</th><th scope="col">Mesafe</th><th scope="col">Kilo</th><th scope="col">Grup gücü</th><th scope="col">Derece uyumu</th><th scope="col">HP</th><th scope="col">AGF</th><th scope="col">Oran</th><th scope="col">Son 6</th></tr></thead><tbody>${ranked.map((horse, index) => `<tr${index === 0 ? ' class="leader-row"' : ""}><td>${index + 1}</td><td>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</td><td>${escapeHtml(horse.name)}</td><td>${horse.score.toFixed(1)}</td><td>${horse.features.form === null ? "—" : horse.features.form.toFixed(1)}</td><td>${horse.features.market === null ? "—" : horse.features.market.toFixed(1)}</td><td>${horse.features.pedigree === null ? "—" : `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak yok")}`}</td><td>${horse.features.rivalFit === null ? "—" : horse.features.rivalFit.toFixed(1)}</td><td>${horse.features.jockeyFit === null ? "—" : horse.features.jockeyFit.toFixed(1)}</td><td>${horse.features.distanceFit === null ? "—" : horse.features.distanceFit.toFixed(1)}</td><td>${horse.features.weightFit === null ? "—" : horse.features.weightFit.toFixed(1)}</td><td>${horse.features.groupFit === null ? "—" : horse.features.groupFit.toFixed(1)}</td><td>${horse.features.timeFit === null ? "—" : horse.features.timeFit.toFixed(1)}</td><td>${horse.hp === null ? "—" : horse.hp}</td><td>${horse.agf === null ? "—" : `%${horse.agf}`}</td><td>${horse.odds === null ? "—" : horse.odds}</td><td>${horse.last6 || "—"}</td></tr>`).join("")}</tbody></table></div></details>` : "";
-    return `<article class="race">${heading}<p class="hint">${singleNote}</p>${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? " <small class=\"leader-label\">Lider</small>" : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small>${historicalEvidenceMarkup(race, horse)}${pedigreeEvidenceMarkup(race, horse)}<small>At-jokey uyum puanı ${horse.features.jockeyPairFit === null ? "—" : horse.features.jockeyPairFit.toFixed(1)} · Grup puanı ${horse.features.groupFit === null ? "—" : horse.features.groupFit.toFixed(1)} · Pedigri puanı ${horse.features.pedigree === null ? "—" : horse.features.pedigree.toFixed(1)}</small><small>Sınıf kalitesi ${horse.features.classHistory === null ? "—" : `${horse.features.classHistory.toFixed(1)}/100`} · yakın sınıf performansı</small><small>${horse.classMovement ? `Sınıf geçişi: ${horse.classMovement.direction === "yükseliş" ? "üst sınıfa çıkıyor" : horse.classMovement.direction === "düşüş" ? "alt sınıfa geçiyor" : "aynı seviyede"} · ${escapeHtml(horse.classMovement.fromType)} → ${escapeHtml(horse.classMovement.toType)} · son start ${escapeHtml(horse.classMovement.date)}` : "Sınıf geçişi: karşılaştırılabilir geçmiş bulunmuyor"}</small><small>${formatHistoricalPace(horse.timePace)}${Number(horse.timedStarts) > 0 ? ` · ${horse.timedStarts} benzer mesafe/pist startı` : ""} · Derece uyumu ${horse.features.timeFit === null ? "—" : horse.features.timeFit.toFixed(1)}</small></span><small class="horse-signal">Model durumu: ${escapeHtml(horse.signal || "Yeterli veri yok")}</small>${reasoningMarkup(horse)}${matchingMemoryNotesMarkup(horse)}<span class="score"><small>PUAN</small>${horse.score.toFixed(1)}</span><small class="horse-meta">${horse.agf === null ? "AGF yok" : `AGF %${horse.agf}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small>${historicalEvidenceMarkup(race, horse)}</div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
+    const metricTable = ranked.length ? `<details class="analysis-details"><summary>Detaylı analiz tablosu</summary><p class="hint">Puanlar göreli sıralamadır, kazanma olasılığı değildir. Sınıf geçişi son tamamlanmış yarış ile bugünkü koşuyu yaklaşık sınıf basamaklarında karşılaştırır; yeni puan ağırlığı eklemez. Grup gücü; önceki yarışın sınıfı, rakiplerin medyan HP&apos;si ve atın bitirişini birlikte değerlendirir. Pedigri, Soykütük DNA hafızasındaki B/I/C/S/P dozajından hesaplanır; eşleşme yoksa PEDİGRİ null kalır. AT İDEALİ ve mesafe uygunluğu ayrı sütunlarda gösterilir. Derece uyumu aynı pist türü ve 200 m yakınlıktaki geçmiş dereceleri karşılaştırır.</p><div class="analysis-table-wrap" role="region" aria-label="Atların detaylı analiz tablosu" tabindex="0"><table class="analysis-table"><thead><tr><th scope="col">Sıra</th><th scope="col">At no</th><th scope="col">At adı</th><th scope="col">Genel</th><th scope="col">Form</th><th scope="col">Piyasa</th><th scope="col">Pedigri</th><th scope="col">DI / CD</th><th scope="col">AT İDEALİ</th><th scope="col">Uygunluk</th><th scope="col">Veri</th><th scope="col">Rakip geçmişi</th><th scope="col">Jokey</th><th scope="col">Mesafe</th><th scope="col">Kilo</th><th scope="col">Grup gücü</th><th scope="col">Derece uyumu</th><th scope="col">HP</th><th scope="col">AGF</th><th scope="col">Oran</th><th scope="col">Son 6</th></tr></thead><tbody>${ranked.map((horse, index) => `<tr${index === 0 ? ' class="leader-row"' : ""}><td>${index + 1}</td><td>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</td><td>${escapeHtml(horse.name)}</td><td>${horse.score.toFixed(1)}</td><td>${horse.features.form === null ? "—" : horse.features.form.toFixed(1)}</td><td>${horse.features.market === null ? "—" : horse.features.market.toFixed(1)}</td><td>${horse.features.pedigree === null || horse.features.pedigree === undefined ? "—" : `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak yok")}`}</td><td>${horse.pedigreeAnalysis ? `${Number(horse.pedigreeAnalysis.di).toFixed(2)} / ${Number(horse.pedigreeAnalysis.cd).toFixed(2)}` : "—"}</td><td>${horse.pedigreeAnalysis ? `${Number(horse.pedigreeAnalysis.idealDistance).toLocaleString("tr-TR")} m` : "—"}</td><td>${Number.isFinite(Number(horse.pedigreeAnalysis?.distanceSuitability)) && horse.pedigreeAnalysis?.matched ? `${Number(horse.pedigreeAnalysis.distanceSuitability).toFixed(1)}/100` : "—"}</td><td>${Number(horse.pedigreeAnalysis?.dataCoverage) || 0}%</td><td>${horse.features.rivalFit === null ? "—" : horse.features.rivalFit.toFixed(1)}</td><td>${horse.features.jockeyFit === null ? "—" : horse.features.jockeyFit.toFixed(1)}</td><td>${horse.features.distanceFit === null ? "—" : horse.features.distanceFit.toFixed(1)}</td><td>${horse.features.weightFit === null ? "—" : horse.features.weightFit.toFixed(1)}</td><td>${horse.features.groupFit === null ? "—" : horse.features.groupFit.toFixed(1)}</td><td>${horse.features.timeFit === null ? "—" : horse.features.timeFit.toFixed(1)}</td><td>${horse.hp === null ? "—" : horse.hp}</td><td>${horse.agf === null ? "—" : `%${horse.agf}`}</td><td>${horse.odds === null ? "—" : horse.odds}</td><td>${horse.last6 || "—"}</td></tr>`).join("")}</tbody></table></div></details>` : "";
+    return `<article class="race">${heading}<p class="hint">${singleNote}</p>${relationshipNote}${pedigreeMissingNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? " <small class=\"leader-label\">Lider</small>" : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small>${historicalEvidenceMarkup(race, horse)}${pedigreeEvidenceMarkup(race, horse)}<small>At-jokey uyum puanı ${horse.features.jockeyPairFit === null ? "—" : horse.features.jockeyPairFit.toFixed(1)} · Grup puanı ${horse.features.groupFit === null ? "—" : horse.features.groupFit.toFixed(1)} · Pedigri puanı ${horse.features.pedigree === null ? "—" : horse.features.pedigree.toFixed(1)}</small><small>Sınıf kalitesi ${horse.features.classHistory === null ? "—" : `${horse.features.classHistory.toFixed(1)}/100`} · yakın sınıf performansı</small><small>${horse.classMovement ? `Sınıf geçişi: ${horse.classMovement.direction === "yükseliş" ? "üst sınıfa çıkıyor" : horse.classMovement.direction === "düşüş" ? "alt sınıfa geçiyor" : "aynı seviyede"} · ${escapeHtml(horse.classMovement.fromType)} → ${escapeHtml(horse.classMovement.toType)} · son start ${escapeHtml(horse.classMovement.date)}` : "Sınıf geçişi: karşılaştırılabilir geçmiş bulunmuyor"}</small><small>${formatHistoricalPace(horse.timePace)}${Number(horse.timedStarts) > 0 ? ` · ${horse.timedStarts} benzer mesafe/pist startı` : ""} · Derece uyumu ${horse.features.timeFit === null ? "—" : horse.features.timeFit.toFixed(1)}</small></span><small class="horse-signal">Model durumu: ${escapeHtml(horse.signal || "Yeterli veri yok")}</small>${reasoningMarkup(horse)}${matchingMemoryNotesMarkup(horse)}<span class="score"><small>PUAN</small>${horse.score.toFixed(1)}</span><small class="horse-meta">${horse.agf === null ? "AGF yok" : `AGF %${horse.agf}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small>${historicalEvidenceMarkup(race, horse)}</div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
   }).join("");
 }
 function buildCoupon(races, budget, unit) {
