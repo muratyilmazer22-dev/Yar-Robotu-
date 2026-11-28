@@ -475,8 +475,9 @@ async function restoreState() {
 }
 let state = normalizeState(null);
 let stateDb = null;
-let sharedAutomaticModel = null;
-let latestModelTrainingRun = null;
+  let sharedAutomaticModel = null;
+  let sharedModelVersion = null;
+  let latestModelTrainingRun = null;
 function modelRefreshRunText(run = latestModelTrainingRun) {
   if (!run) return "zamanlanmış yenileme kaydı yok";
   const status = run.metrics?.status;
@@ -498,8 +499,8 @@ function sharedModelReportText() {
   const report = model.report || {};
   const validation = model.lastAcceptedValidation;
   const status = validation
-    ? `geçmiş yarış arşivinde ileri-tarih doğrulaması bulunan ortak model (${validation.from}–${validation.to || "—"}; kişisel tahmin ağırlıklarına uygulanmaz)`
-    : "henüz kabul edilmiş ileri-tarih doğrulaması yok; ortak model yalnızca ayrı raporlanır";
+    ? `geçmiş yarış arşivinde ileri-tarih doğrulaması bulunan ortak model (${validation.from}–${validation.to || "—"}; sürüm eşleşiyorsa yeni analizlerde kullanılır)`
+    : "henüz kabul edilmiş ileri-tarih doğrulaması yok; kişisel model/temel ağırlıklar kullanılır";
   const scores = typeof report.baselineBrier === "number" && Number.isFinite(report.baselineBrier)
     && typeof report.validationBrier === "number" && Number.isFinite(report.validationBrier)
     ? `Brier temel ${report.baselineBrier.toFixed(4)} / rapor ${report.validationBrier.toFixed(4)}`
@@ -1297,9 +1298,16 @@ function scoreRace(race) {
       rivalFit: window.RaceRelations.scoreAgainstField(race, horse, raceRelationArchive, raceDate)
     }))
   };
+  const activeModel = window.RaceModelSelection.resolveActiveModel({
+    sharedModel: sharedAutomaticModel,
+    expectedVersion: sharedModelVersion,
+    personalWeights: state.modelWeights,
+    personalContextWeights: state.contextWeights,
+    featureKeys: Object.keys(BASE_WEIGHTS)
+  });
   const ranked = window.RaceScoring.analyzeRace(scoringRace, {
-    modelWeights: state.modelWeights,
-    contextWeights: state.contextWeights,
+    modelWeights: activeModel.modelWeights,
+    contextWeights: activeModel.contextWeights,
     profileScore,
     sireProfileScore: staticSireProfileScore
   });
@@ -1974,7 +1982,9 @@ async function refreshRemoteMemory() {
     const memory = await response.json();
     if (!response.ok) throw new Error(memory.error || "Neon hafızası alınamadı.");
   sharedAutomaticModel = memory.automaticModel && typeof memory.automaticModel === "object" ? memory.automaticModel : null;
+  sharedModelVersion = typeof memory.model === "string" ? memory.model : null;
   latestModelTrainingRun = memory.latestTrainingRun || (Array.isArray(memory.recentTrainingRuns) ? memory.recentTrainingRuns[0] || null : null);
+  scoreCache = new WeakMap();
   renderTrainingReport();
   const modelLearningStatus = $("modelLearningStatus");
   if (modelLearningStatus) {
@@ -1985,13 +1995,23 @@ async function refreshRemoteMemory() {
     modelLearningStatus.textContent = `${completed} sonuçlu arşiv koşusu · ${memory.firstDate || "—"}–${memory.lastDate || "—"}. Son zamanlanmış iş: ${modelRefreshRunText()} (${freshness}).${waiting}`;
   }
     const automated = sharedAutomaticModel;
-  const automatedStatus = automated?.report?.updated
-    ? " · geçmiş arşive dayalı ortak model ileri tarih doğrulamasını geçti (kişisel tahminlerde kullanılmıyor)"
-    : automated?.lastAcceptedValidation
-      ? " · geçmiş arşive dayalı ortak model mevcut (kişisel tahminlerde kullanılmıyor)"
+    const activeModel = window.RaceModelSelection.resolveActiveModel({
+      sharedModel: automated,
+      expectedVersion: sharedModelVersion,
+      personalWeights: state.modelWeights,
+      personalContextWeights: state.contextWeights,
+      featureKeys: Object.keys(BASE_WEIGHTS)
+    });
+    if (modelLearningStatus) {
+      modelLearningStatus.textContent += activeModel.source === "shared-validated"
+        ? ` Etkin tahmin/kurgu ağırlığı: doğrulanmış ortak model (${activeModel.validatedFrom}–${activeModel.validatedTo || "—"}).`
+        : " Etkin tahmin/kurgu ağırlığı: kişisel model; kişisel öğrenme verisi yoksa temel ağırlıklar. Doğrulanmamış ortak model kullanılmıyor.";
+    }
+    const automatedStatus = activeModel.source === "shared-validated"
+      ? ` · ileri-tarih doğrulamasını geçmiş ortak model yeni analizlerde etkin (${activeModel.validatedFrom}–${activeModel.validatedTo || "—"})`
       : automated?.report?.verified
-        ? " · geçmiş arşivden aday model doğrulamayı geçemedi (kişisel model etkilenmedi)"
-        : " · ortak arşiv modeli yenilenmedi; yeni manuel sonuçlar kişisel modeli besler";
+        ? " · ortak aday model doğrulamayı geçemedi; kişisel model korunuyor"
+        : " · henüz doğrulanmış ortak model yok; analiz kişisel model/temel ağırlıklarla sürüyor";
     const learnedContexts = Object.keys(automated?.contextWeights || {}).length;
   target.textContent = `Kalıcı Neon hafızası: ${Number(memory.completedRaceCount || 0).toLocaleString("tr-TR")} sonuçlu arşiv koşusu · ${memory.firstDate || "—"} – ${memory.lastDate || "—"}${automatedStatus}. Otomatik model yalnızca geçmiş resmî yarış sonuçlarıyla güncellenir; değişiklikler ileri tarih doğrulamasından geçmedikçe etkinleşmez. ${learnedContexts} doğrulanmış bağlam modeli ortak hafızada. Mevcut arşiv ve kayıtlar korunur; kişisel analiz geçmişi giriş yaptıysanız eşitlenir, aksi halde bu cihazda kalır.`;
     return memory;
