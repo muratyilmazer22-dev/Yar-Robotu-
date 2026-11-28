@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "coefficientRange": [0, 1],
+  "neutralCoefficient": 0.5,
+  "formula": "sqrt(surfaceCoefficient * distanceCoefficient) * 100; sire 65%, damsire 35%",
+  "profiles": {}
+}

@@ -98,7 +98,7 @@
     return exponentials.map((value) => value / total);
   }
 
-  function scoreRaceWithWeights(race, weights, profileScoreFn) {
+  function scoreRaceWithWeights(race, weights, profileScoreFn, sireProfileScoreFn) {
     const active = (Array.isArray(race?.horses) ? race.horses : []).filter((horse) => !horse.scratched).map((horse) => ({
       ...horse,
       number: (() => {
@@ -141,11 +141,14 @@
       const dam = horse.dam ? getProfileScore(horse.dam, race.distance) : null;
       const damSire = horse.damSire ? getProfileScore(horse.damSire, race.distance) : null;
       const learnedPedigree = horse.pedigreeFit !== null && horse.pedigreeFit !== undefined && Number.isFinite(Number(horse.pedigreeFit)) ? Number(horse.pedigreeFit) : null;
+      const sireDatabaseRaw = typeof sireProfileScoreFn === "function" ? sireProfileScoreFn(horse, race) : null;
+      const sireDatabaseValue = sireDatabaseRaw === null || sireDatabaseRaw === undefined || sireDatabaseRaw === "" ? null : Number(sireDatabaseRaw);
+      const sireDatabasePedigree = Number.isFinite(sireDatabaseValue) ? sireDatabaseValue : null;
       const profileLines = [[sire, 0.45], [dam, 0.3], [damSire, 0.25]].filter(([value]) => value !== null);
       const profilePedigree = profileLines.length
         ? profileLines.reduce((sum, [value, weight]) => sum + value * weight, 0) / profileLines.reduce((sum, [, weight]) => sum + weight, 0)
         : null;
-      const pedigreeSource = learnedPedigree !== null ? "Arşiv soy hattı" : profilePedigree !== null ? "Genel soy profili" : "Veri yok";
+      const pedigreeSource = learnedPedigree !== null ? "Arşiv soy hattı" : sireDatabasePedigree !== null ? "Aygır veri tabanı" : profilePedigree !== null ? "Genel soy profili" : "Veri yok";
       const agfScore = horse.agf > 0 ? horse.agf / maxAgf * 100 : null;
       const oddsScore = horse.odds > 0 && Number.isFinite(favoriteOdds) ? favoriteOdds / horse.odds * 100 : null;
       const market = agfScore !== null && oddsScore !== null ? agfScore * 0.65 + oddsScore * 0.35 : agfScore ?? oddsScore;
@@ -154,7 +157,7 @@
         rating: horse.hp ? horse.hp / maxHp * 100 : null,
         form: recent.length ? recent.reduce((sum, place) => sum + (10 - place), 0) / recent.length * 10 : null,
         market,
-        pedigree: learnedPedigree ?? profilePedigree,
+        pedigree: learnedPedigree ?? sireDatabasePedigree ?? profilePedigree,
         groupFit: horse.groupFit !== null && horse.groupFit !== undefined && Number.isFinite(Number(horse.groupFit)) ? Number(horse.groupFit) : null,
         rivalFit: horse.rivalFit !== null && horse.rivalFit !== undefined && Number.isFinite(Number(horse.rivalFit)) ? Number(horse.rivalFit) : null,
         timeFit: Number.isFinite(Number(horse.timePace)) && Number(horse.timePace) > 0 && medianTimePace !== null
@@ -208,7 +211,7 @@
     const contextualWeights = contextKeys.map((key) => options.contextWeights?.[key]).find(Boolean) || {};
     const savedWeights = { ...(options.modelWeights || {}), ...contextualWeights };
     const weights = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, savedWeights[key] ?? BASE_WEIGHTS[key]]));
-    const scored = scoreRaceWithWeights(race, weights, options.profileScore);
+    const scored = scoreRaceWithWeights(race, weights, options.profileScore, options.sireProfileScore);
     const shares = softmaxScores(scored, weights);
     const rankForScenario = (scenarioWeights) => new Map([...scored]
       .sort((a, b) => weightedFeatureScore(b.features, scenarioWeights, scenarioWeights, b.marketAgreement).score

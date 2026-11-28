@@ -164,6 +164,61 @@
         await settingsBatch.commit();
       }
 
+      async function loadUnknownAncestors(user) {
+        if (!user?.uid) return [];
+        const collectionReference = firestoreSdk.collection(db, ...accountPath(user.uid), "unknownAncestors");
+        const snapshot = await firestoreSdk.getDocs(collectionReference);
+        return snapshot.docs
+          .map((document) => ({ id: document.id, ...document.data() }))
+          .sort((left, right) => String(left.normalizedName || "").localeCompare(String(right.normalizedName || ""), "tr"));
+      }
+
+      async function queueUnknownAncestors(user, entries) {
+        if (!user?.uid || !Array.isArray(entries)) return 0;
+        const uniqueEntries = new Map();
+        for (const entry of entries.slice(0, 500)) {
+          const normalizedName = window.RaceSireProfiles?.normalizeName(entry?.normalizedName || entry?.displayName);
+          if (!normalizedName || normalizedName.length > 100 || uniqueEntries.has(normalizedName)) continue;
+          const roles = Array.isArray(entry.roles) ? [...new Set(entry.roles.filter((role) => ["sire", "damSire"].includes(role)))] : [];
+          uniqueEntries.set(normalizedName, {
+            normalizedName,
+            displayName: String(entry.displayName || normalizedName).trim().slice(0, 100),
+            roles
+          });
+        }
+
+        let added = 0;
+        const entriesToWrite = [...uniqueEntries.values()];
+        for (let offset = 0; offset < entriesToWrite.length; offset += 25) {
+          const chunk = entriesToWrite.slice(offset, offset + 25);
+          const references = chunk.map((entry) => firestoreSdk.doc(
+            db,
+            ...accountPath(user.uid),
+            "unknownAncestors",
+            encodeURIComponent(entry.normalizedName).replace(/%/g, "_")
+          ));
+          const snapshots = await Promise.all(references.map((reference) => firestoreSdk.getDoc(reference)));
+          const batch = firestoreSdk.writeBatch(db);
+          let batchSize = 0;
+          for (let index = 0; index < chunk.length; index += 1) {
+            if (snapshots[index].exists()) continue;
+            batch.set(references[index], {
+              schemaVersion: 1,
+              normalizedName: chunk[index].normalizedName,
+              displayName: chunk[index].displayName,
+              roles: chunk[index].roles,
+              createdAt: firestoreSdk.serverTimestamp()
+            });
+            batchSize += 1;
+          }
+          if (batchSize) {
+            await batch.commit();
+            added += batchSize;
+          }
+        }
+        return added;
+      }
+
       return {
         ok: true,
         onAuthStateChanged: (callback) => authSdk.onAuthStateChanged(auth, callback),
@@ -179,7 +234,9 @@
         completeEmailSignIn: (email, url) => authSdk.signInWithEmailLink(auth, email, url),
         signOut: () => authSdk.signOut(auth),
         loadMemory,
-        saveMemory
+        saveMemory,
+        loadUnknownAncestors,
+        queueUnknownAncestors
       };
     } catch (error) {
       return { ok: false, error: error?.message || "Firebase bağlantısı kurulamadı." };

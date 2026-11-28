@@ -261,6 +261,19 @@ test('head-to-head evidence affects ranking when past meetings are available', (
   assert.equal(ranked[0].features.rivalFit, 95);
 });
 
+test('the verified sire database can contribute pedigree without changing other score features', () => {
+  const race = {
+    distance: 1400,
+    surface: 'Kum',
+    horses: [{ number: 1, sire: 'TOROK', hp: 80 }]
+  };
+  const ranked = analyzeRace(race, { sireProfileScore: () => 72 });
+
+  assert.equal(ranked[0].features.pedigree, 72);
+  assert.equal(ranked[0].pedigreeSource, 'Aygır veri tabanı');
+  assert.equal(ranked[0].features.rating, 100);
+});
+
 test('learned pedigree evidence takes precedence over the static sire profile', () => {
   const race = {
     distance: 1400,
@@ -272,10 +285,11 @@ test('learned pedigree evidence takes precedence over the static sire profile', 
     ]
   };
   const modelWeights = Object.fromEntries(Object.keys(require('./scoring').BASE_WEIGHTS).map((name) => [name, name === 'pedigree' ? 1 : 0]));
-  const ranked = analyzeRace(race, { modelWeights, profileScore: () => 99 });
+  const ranked = analyzeRace(race, { modelWeights, profileScore: () => 99, sireProfileScore: () => 99 });
 
   assert.equal(ranked[0].number, 2);
   assert.equal(ranked[0].features.pedigree, 95);
+  assert.equal(ranked[0].pedigreeSource, 'Arşiv soy hattı');
 });
 
 test('missing horse numbers do not collapse distinct runners in the main ranking', () => {
