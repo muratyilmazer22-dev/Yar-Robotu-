@@ -54,6 +54,35 @@
     return { sire, dam, damSire };
   }
 
+  const TACK_CODES = new Set(['K', 'KG', 'DB', 'SK', 'SKG', 'G', 'YP', 'YPK', 'SG', 'SGK']);
+
+  function parseTack(value) {
+    return [...new Set(String(value || '').toLocaleUpperCase('tr-TR').match(/[A-ZÇĞİÖŞÜ]+/g) || [])]
+      .filter((code) => TACK_CODES.has(code));
+  }
+
+  function splitNameAndTack(value) {
+    const words = String(value || '').trim().split(/\s+/);
+    const tack = [];
+    while (words.length && TACK_CODES.has(words.at(-1).toLocaleUpperCase('tr-TR'))) {
+      tack.unshift(words.pop().toLocaleUpperCase('tr-TR'));
+    }
+    return { name: words.join(' ').trim(), tack: [...new Set(tack)] };
+  }
+
+  function parseMargin(value) {
+    const text = String(value || '').trim().replace(/,/g, '.');
+    const fraction = text.match(/^(\d+)?\s*(\d+)\s*\/\s*(\d+)/);
+    if (fraction) {
+      const whole = Number(fraction[1] || 0);
+      const numerator = Number(fraction[2]);
+      const denominator = Number(fraction[3]);
+      return denominator > 0 ? whole + numerator / denominator : null;
+    }
+    const number = text.match(/^\s*(\d+(?:\.\d+)?)/);
+    return number ? Number(number[1]) : null;
+  }
+
   function raceStatusFromText(value) {
     const text = fold(value);
     if (/\b(?:sonuc(?:lari|lu)?|kosuldu|tamamlandi|bitti|finished|results?)\b/.test(text)) return 'finished';
@@ -112,7 +141,8 @@
         const plainHorseMatch = line.match(/^(\d{1,2})[.)]?\s+(.+?)\s+(\d{1,2}y\s+[a-z]\s+[a-z])(?:\s|$)/i);
         if (plainHorseMatch) {
           const horseNumber = Number(plainHorseMatch[1]);
-          const name = plainHorseMatch[2].replace(/\s+(?:KG|K|DB|SKG|SK)\b.*$/i, '').trim();
+          const parsedHorse = splitNameAndTack(plainHorseMatch[2]);
+          const name = parsedHorse.name;
           if (isUsableHorseName(name)) {
             current.horses.push({
               no: horseNumber,
@@ -129,6 +159,7 @@
               daysSinceLastRace: null,
               jockey: '',
               form: '',
+              tack: parsedHorse.tack,
               agf: null,
               odds: null,
               couplingGroup: '',
@@ -176,6 +207,8 @@
         const hasResultTimeColumn = headers.some((header) => ['derece', 'time', 'zaman', 'finish time'].includes(header));
         const rankIndex = explicitRankIndex >= 0 ? explicitRankIndex : hasResultTimeColumn ? shortRankIndex : -1;
         assumedRank = rankIndex >= 0 ? parseNumber(cells[rankIndex]) : current.status === 'finished' && horseMatch ? Number(horseMatch[1]) : null;
+        const marginIndex = headers.findIndex((header) => /boy fark|fark|margin|beaten distance/.test(header));
+        const margin = marginIndex >= 0 ? String(cells[marginIndex] || '').trim() : '';
         const origin = column('orijin');
         const pedigree = parseOrigin(origin);
         const weightText = column('siklet');
@@ -191,7 +224,10 @@
         const odds = parseNumber(column('gny'));
         const couplingGroup = column('ekuri') || column('ekuri grubu') || column('ekuri no');
         const weight = parseNumber(weightText);
-        const name = (combinedNumberMatch ? combinedNumberMatch[2] : hashNumberMatch ? hashNumberMatch[2] : rowName).replace(/\s*\(\d{1,2}\).*$/, '').replace(/^\s*\d{1,2}\s*[-–.)]\s*/, '').replace(/\s+(?:KG|K|DB|SKG|SK)\b.*$/i, '').trim();
+        const tackText = column('takı') || column('taki') || column('aksesuar') || column('equipment');
+        const rawName = (combinedNumberMatch ? combinedNumberMatch[2] : hashNumberMatch ? hashNumberMatch[2] : rowName).replace(/\s*\(\d{1,2}\).*$/, '').replace(/^\s*\d{1,2}\s*[-–.)]\s*/, '').trim();
+        const parsedHorse = splitNameAndTack(rawName);
+        const name = parsedHorse.name;
         if (!isUsableHorseName(name)) continue;
         current.horses.push({
           no: horseNumber,
@@ -215,8 +251,11 @@
           agfValues,
           odds,
           couplingGroup: couplingGroup.trim(),
+          tack: [...new Set([...parsedHorse.tack, ...parseTack(tackText)])],
+          margin,
+          marginLengths: parseMargin(margin),
           scratched: /koşmaz|scratched/i.test(rowName),
-rank: Number.isFinite(assumedRank) ? assumedRank : 0
+          rank: Number.isFinite(assumedRank) ? assumedRank : 0
         });
         continue;
       }
@@ -235,7 +274,9 @@ rank: Number.isFinite(assumedRank) ? assumedRank : 0
       horseNumber = current.status === 'finished' ? null : horseMatch ? Number(horseMatch[1]) : legacyNo;
       if (current.status === 'finished' && horseMatch && !Number.isFinite(assumedRank)) assumedRank = Number(horseMatch[1]);
       if (current.status !== 'finished') assumedRank = null;
-      const name = rowName.replace(/\s*\(\d{1,2}\).*$/, '').replace(/\s+(?:KG|K|DB|SKG|SK)\b.*$/i, '').trim();
+      const rawName = rowName.replace(/\s*\(\d{1,2}\).*$/, '').trim();
+      const parsedHorse = splitNameAndTack(rawName);
+      const name = parsedHorse.name;
       if (!name) continue;
       const origin = cells.find((cell, index) => index > 1 && /[-–—].*\//.test(cell)) || '';
       const pedigree = parseOrigin(origin);
@@ -259,6 +300,7 @@ rank: Number.isFinite(assumedRank) ? assumedRank : 0
         programStartNumber: null,
         jockey,
         form,
+        tack: parsedHorse.tack,
         agf: agfMatch ? Number(agfMatch[1].replace(',', '.')) : null,
         odds: null,
         scratched: /koşmaz|scratched/i.test(rowName),
@@ -285,5 +327,5 @@ rank: Number.isFinite(assumedRank) ? assumedRank : 0
     return races.filter((race) => race.horses.length > 0);
   }
 
-  return { parseRaces, parseRaceConditions };
+  return { parseRaces, parseRaceConditions, parseTack, parseMargin };
 });

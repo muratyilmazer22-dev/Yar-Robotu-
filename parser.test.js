@@ -501,6 +501,25 @@ test('ignores tabular continuation fragments without horse numbers in TJK bullet
   ]).ok, true);
 });
 
+test('captures runner tack and numeric beaten margins without adding gear tags to horse names', () => {
+  const [program] = parseRaces([
+    '1. Koşu 14:00 Maiden 1400 Kum',
+    'At No\tAt İsmi\tTakı',
+    '1\tKIR AT KG DB\tKG DB'
+  ].join('\n'));
+  assert.equal(program.horses[0].name, 'KIR AT');
+  assert.deepEqual(program.horses[0].tack, ['KG', 'DB']);
+
+  const [result] = parseRaces([
+    '1. Koşu 14:00 Sonuç 1400 Kum',
+    'At No\tAt İsmi\tSıra\tBoy Farkı',
+    '1\tKIR AT\t1\t-',
+    '2\tKARA AT\t2\t1/2'
+  ].join('\n'));
+  assert.equal(result.horses[1].margin, '1/2');
+  assert.equal(result.horses[1].marginLengths, 0.5);
+});
+
 test('keeps the first and second race legs separate at their numbered headings', () => {
   const bulletin = [
     '1. Koşu 14:00 Maiden 1400 Kum',
