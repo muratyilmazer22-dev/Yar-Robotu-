@@ -1129,14 +1129,28 @@ function renderBulletinReadout(text) {
   const hasMarketData = (horse) => [horse.agf, horse.odds].some((value) => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)));
   const marketCoverage = activeHorses.filter(hasMarketData).length;
   const finishedRaceCount = races.filter((race) => race.finished).length;
-  const bulletinType = finishedRaceCount ? "Sonuçlu bülten" : "Normal bülten";
+  const inProgressRaceCount = races.filter((race) => race.inProgress).length;
+  const scheduledRaceCount = races.length - finishedRaceCount - inProgressRaceCount;
+  const hasOpenRaces = scheduledRaceCount + inProgressRaceCount > 0;
+  const isMixedBulletin = finishedRaceCount > 0 && hasOpenRaces;
+  const bulletinType = isMixedBulletin
+    ? "Karışık bülten"
+    : finishedRaceCount
+      ? "Sonuç bülteni"
+      : inProgressRaceCount && scheduledRaceCount
+        ? "Canlı ve program bülteni"
+        : inProgressRaceCount
+          ? "Canlı bülten"
+          : "Normal bülten";
   heading.textContent = `${bulletinType} · ${races.length} koşu · ${activeHorses.length} koşabilir at okundu`;
   target.append(heading);
   const note = document.createElement("p");
   note.className = "bulletin-readout-note";
-  const typeGuidance = finishedRaceCount
-    ? "Sonuç/bitiriş bilgisi algılandı; sonuç kaydı için ‘Sonuçla öğren’ bölümünü kullanın."
-    : "Site menüsü, gezinme bağlantıları ve bahis türleri koşu verisi olarak kullanılmaz.";
+  const typeGuidance = isMixedBulletin
+    ? `Karışık içerik ayrı değerlendirildi: ${finishedRaceCount} sonuçlanmış, ${inProgressRaceCount} devam eden, ${scheduledRaceCount} program koşusu. Sonuçla öğren yalnızca sonuçlanmış ayaklar içindir.`
+    : finishedRaceCount
+      ? "Sonuç/bitiriş bilgisi algılandı; sonuç kaydı için ‘Sonuçla öğren’ bölümünü kullanın."
+      : "Site menüsü, gezinme bağlantıları ve bahis türleri koşu verisi olarak kullanılmaz.";
   note.textContent = `${typeGuidance} At no ${knownNumbers}/${activeHorses.length} · jokey ${jockeyCoverage}/${activeHorses.length} · orijin ${pedigreeCoverage}/${activeHorses.length} · AGF/oran ${marketCoverage}/${activeHorses.length}.`;
   target.append(note);
   const details = document.createElement("details");
@@ -1151,12 +1165,20 @@ function renderBulletinReadout(text) {
     const jockeys = horses.filter((horse) => String(horse.jockey || "").trim()).length;
     const origins = horses.filter((horse) => horse.sire || horse.dam || horse.damSire || horse.origin).length;
     const distance = Number.isFinite(Number(race.distance)) && Number(race.distance) > 0 ? `${race.distance} m ${race.surface || ""}`.trim() : "mesafe okunamadı";
+    const raceState = race.finished ? "sonuçlandı" : race.inProgress ? "devam ediyor" : "program";
     const item = document.createElement("li");
-    item.textContent = `${race.no}. koşu · ${distance} · ${horses.length} at · no ${numbered}/${horses.length} · jokey ${jockeys}/${horses.length} · orijin ${origins}/${horses.length}`;
+    item.textContent = `${race.no}. koşu · ${raceState} · ${distance} · ${horses.length} at · no ${numbered}/${horses.length} · jokey ${jockeys}/${horses.length} · orijin ${origins}/${horses.length}`;
     list.append(item);
   }
   details.append(summary, list);
   target.append(details);
+  const knownPoolStarts = window.CouponOptimizer.getPoolStarts(races, source);
+  if (races.length >= 7 && knownPoolStarts.length < 2) {
+    const poolNote = document.createElement("p");
+    poolNote.className = "bulletin-readout-note";
+    poolNote.textContent = "İkinci altılı başlangıcı bültende açıkça bulunamadı; yanlış ayakları önlemek için başlangıç koşusu tahmin edilmedi. Resmî 6’lı Ganyan başlangıç bilgisini içeren bülteni yapıştırın.";
+    target.append(poolNote);
+  }
   if (warnings.length) {
     const warning = document.createElement("p");
     warning.className = "bulletin-readout-warning";

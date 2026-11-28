@@ -342,7 +342,7 @@ test('normalizes punctuation and Turkish aliases in horse-number headers', () =>
   assert.deepEqual(race.horses.map((horse) => horse.horseNumber), [1, 2]);
 });
 
-test('creates valid first and second six-leg pools from a full bulletin with abbreviated number headers', () => {
+test('creates only the first six-leg pool when a full bulletin has no official second-pool marker', () => {
   const bulletin = Array.from({ length: 7 }, (_, index) => [
     `${index + 1}. Koşu 14:00 Maiden 1400 Kum`,
     'N°\tAt İsmi\tAGF',
@@ -352,8 +352,44 @@ test('creates valid first and second six-leg pools from a full bulletin with abb
   const races = parseRaces(bulletin);
   const starts = getPoolStarts(races, bulletin);
 
-  assert.deepEqual(starts, [1, 2]);
-  assert.deepEqual(starts.map((start) => auditCouponPool(races.filter((race) => race.no >= start && race.no < start + 6)).ok), [true, true]);
+  assert.deepEqual(starts, [1]);
+  assert.deepEqual(starts.map((start) => auditCouponPool(races.filter((race) => race.no >= start && race.no < start + 6)).ok), [true]);
+});
+
+test('separates completed first-pool results from a marked open second pool without treating EFLAH (1) as a result', () => {
+  const bulletin = Array.from({ length: 12 }, (_, index) => {
+    const raceNo = index + 1;
+    if (raceNo <= 6) {
+      return [
+        `${raceNo}. Koşu 14:00 Sonuçlu`,
+        ...(raceNo === 1 ? ["6'lı Ganyan Bu koşudan başlar"] : []),
+        'At İsmi\tSıra\tDerece',
+        'EFLAH (1)\t1\t1.23.45',
+        'KIR AT (2)\t2\t1.24.00'
+      ].join('\n');
+    }
+    return [
+      `${raceNo}. Koşu 14:00 Şartlı 1 1400 Kum`,
+      ...(raceNo === 7 ? ["6'lı Ganyan Bu koşudan başlar"] : []),
+      'At İsmi\tAGF',
+      'EFLAH (1)\t%25',
+      'KIR AT (2)\t%12'
+    ].join('\n');
+  }).join('\n');
+  const races = parseRaces(bulletin).map((race) => ({
+    ...race,
+    finished: race.status === 'finished',
+    inProgress: race.status === 'in-progress'
+  }));
+  const starts = getPoolStarts(races, bulletin);
+  const pools = starts.map((start) => races.filter((race) => race.no >= start && race.no < start + 6));
+  const secondWinnerEntry = races.find((race) => race.no === 7).horses[0];
+
+  assert.deepEqual(starts, [1, 7]);
+  assert.deepEqual(pools.map((pool) => auditCouponPool(pool).code || 'open'), ['finished-race', 'open']);
+  assert.equal(secondWinnerEntry.horseNumber, 1);
+  assert.equal(secondWinnerEntry.rank, 0);
+  assert.equal(races.find((race) => race.no === 7).finished, false);
 });
 
 test('parses explicit hash-prefixed horse numbers in the second six-leg pool', () => {

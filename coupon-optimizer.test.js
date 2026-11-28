@@ -12,10 +12,10 @@ function leg(shares, independentCoverage, singleEligible = true) {
   };
 }
 
-test('seven-race programs expose first altılı as 1–6 and second altılı as 2–7', () => {
+test('does not guess the second altılı start when the bulletin has no official marker', () => {
   const races = Array.from({ length: 7 }, (_, index) => ({ no: index + 1 }));
 
-  assert.deepEqual(getPoolStarts(races), [1, 2]);
+  assert.deepEqual(getPoolStarts(races), [1]);
 });
 
 test('an official 6’lı Ganyan marker overrides the generic first pool and starts from its marked race', () => {
@@ -28,10 +28,10 @@ test('an official 6’lı Ganyan marker overrides the generic first pool and sta
   assert.deepEqual(getPoolStarts(races, bulletin), [2]);
 });
 
-test('second altılı always starts at the next race even when the program has more than seven races', () => {
+test('does not infer a second altılı start from race count on longer cards', () => {
   const races = Array.from({ length: 8 }, (_, index) => ({ no: index + 1 }));
 
-  assert.deepEqual(getPoolStarts(races), [1, 2]);
+  assert.deepEqual(getPoolStarts(races), [1]);
 });
 
 test('a second altılı is not offered until six races are available from its start', () => {
