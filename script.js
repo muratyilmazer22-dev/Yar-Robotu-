@@ -385,6 +385,18 @@ const TRAINING_WINDOW_RACES = 2000;
 const SINGLE_GAP_THRESHOLD = 12.5;
 const MIN_SINGLE_COVERAGE = 50;
 let scoreCache = new WeakMap();
+let sireProfileIndex = window.RaceSireProfiles.createIndex({ profiles: {} });
+const sireProfileIndexReady = fetch("/aygir_veritabani.json", { cache: "no-cache" })
+  .then((response) => {
+    if (!response.ok) throw new Error("Aygır veri tabanı yüklenemedi.");
+    return response.json();
+  })
+  .then((database) => {
+    sireProfileIndex = window.RaceSireProfiles.createIndex(database);
+    scoreCache = new WeakMap();
+    return sireProfileIndex;
+  })
+  .catch(() => sireProfileIndex);
 let classHistoryArchive = new Map();
 let raceRelationArchive = new Map();
   let raceContextArchive = new Map();
@@ -675,6 +687,7 @@ async function initializeFirebaseMemory() {
     $("firebaseSignOutButton").hidden = !user;
     $("firebaseAuthForm").hidden = Boolean(user) && !(emailLinkInUrl && !savedEmail);
     if (!user) {
+      void refreshUnknownAncestorReview(null);
       if (emailLinkInUrl && !savedEmail) {
         setFirebaseStatus("Bağlantıyı açtığınız e-posta adresini girip doğrulama düğmesine basın.");
       } else if (emailLinkInUrl) {
@@ -698,6 +711,7 @@ async function initializeFirebaseMemory() {
       persistStateLocally();
       updateMemory();
       firebaseSyncReady = true;
+      await refreshUnknownAncestorReview(user);
       const cloudMemory = await prepareMemoryImagesForFirebase(JSON.parse(JSON.stringify(state)), user);
       state = { ...state, bulletins: cloudMemory.bulletins, profiles: { ...DEFAULT_PROFILES } };
       persistStateLocally();
@@ -1203,6 +1217,58 @@ function profileScore(name, distance) {
   const middleFit = (classic + intermediate) / total;
   return 45 + 55 * (distance <= 1300 ? speedFit : distance >= 1800 ? staminaFit : middleFit);
 }
+function staticSireProfileScore(horse, race) {
+  return window.RaceSireProfiles.scoreForHorse(sireProfileIndex, horse, {
+    surface: race.surface,
+    distance: race.distance
+  });
+}
+async function refreshUnknownAncestorReview(user = firebaseAccount) {
+  const status = $("unknownAncestorStatus");
+  const list = $("unknownAncestorList");
+  if (!status || !list) return;
+  list.replaceChildren();
+  if (!user || !firebaseSdk?.loadUnknownAncestors) {
+    status.textContent = "Kişisel bekleme listesini görmek için e-posta bağlantısıyla giriş yapın.";
+    return;
+  }
+  try {
+    const entries = await firebaseSdk.loadUnknownAncestors(user);
+    for (const entry of entries) {
+      const item = document.createElement("li");
+      item.className = "memory-note";
+      const roles = (entry.roles || []).map((role) => role === "damSire" ? "kısrak babası" : "baba");
+      item.textContent = `${entry.displayName || entry.normalizedName}${roles.length ? ` · ${roles.join(", ")}` : ""}`;
+      list.append(item);
+    }
+    status.textContent = entries.length
+      ? `${entries.length} tekil isim doğrulanmayı bekliyor; bu isimlere JSON profili eklenene kadar özel aygır puanı verilmez.`
+      : "Doğrulanmayı bekleyen yeni isim yok.";
+  } catch {
+    status.textContent = "Bekleyen isimler okunamadı; Firebase bağlantısını ve kullanıcıya özel Firestore kurallarını kontrol edin.";
+  }
+}
+function captureUnknownAncestors(races) {
+  const entries = window.RaceSireProfiles.collectUnknownAncestors(sireProfileIndex, races);
+  if (!entries.length) return Promise.resolve("");
+  const status = $("unknownAncestorStatus");
+  if (!firebaseAccount || !firebaseSdk?.queueUnknownAncestors) {
+    if (status) status.textContent = `${entries.length} yeni soy adı bulundu. Firebase bekleme listesine eklemek için hesabınıza giriş yapın.`;
+    return Promise.resolve(`${entries.length} bilinmeyen soy adı bulundu; Firebase’e kaydetmek için giriş gerekir.`);
+  }
+  if (status) status.textContent = `${entries.length} bilinmeyen soy adı kişisel bekleme listesine ekleniyor…`;
+  return firebaseSdk.queueUnknownAncestors(firebaseAccount, entries)
+    .then(async (added) => {
+      await refreshUnknownAncestorReview(firebaseAccount);
+      return added
+        ? `${added} yeni soy adı hesabınızda doğrulama için beklemeye alındı.`
+        : "Bilinmeyen soy adları daha önce hesabınızın bekleme listesine eklenmişti; tekrarlı kayıt oluşturulmadı.";
+    })
+    .catch(() => {
+      if (status) status.textContent = "Bülten analiz edildi ancak bilinmeyen adlar Firebase’e kaydedilemedi; analiz yerel olarak devam etti.";
+      return "Bilinmeyen soy adları Firebase’e kaydedilemedi; puanlamaya dahil edilmedi.";
+    });
+}
 function scoreRace(race) {
   const cached = scoreCache.get(race);
   if (cached) return cached;
@@ -1234,7 +1300,8 @@ function scoreRace(race) {
   const ranked = window.RaceScoring.analyzeRace(scoringRace, {
     modelWeights: state.modelWeights,
     contextWeights: state.contextWeights,
-    profileScore
+    profileScore,
+    sireProfileScore: staticSireProfileScore
   });
   scoreCache.set(race, ranked);
   return ranked;
@@ -1584,6 +1651,7 @@ async function runAnalysis() {
   $("kuponAlani").innerHTML = "";
   $("kosuSonucAlani").innerHTML = "";
   if (!input) { showMessage(warning, "Önce analiz etmek istediğiniz bülteni yapıştırın.", "error"); return; }
+  await sireProfileIndexReady;
   const cityInput = $("couponCityInput");
   const inferredCity = inferRacecourseFromBulletin(input);
   if (!cityInput?.value.trim() && inferredCity) cityInput.value = inferredCity;
@@ -1596,6 +1664,7 @@ async function runAnalysis() {
     showMessage(warning, saved ? "Bülten metni kaydedildi ancak biçimi çözümlenemedi; eksik koşu veya at bilgisi tahmin edilmedi." : "Bülten metni çözümlenemedi ve hafızaya kaydedilemedi; yedeği indirin.", "error");
     return;
   }
+  const unknownQueueTask = captureUnknownAncestors(parsed.races);
   const couponDate = $("couponDateInput")?.value || new Date().toISOString().slice(0, 10);
   rebuildHistoricalIndexes();
   const openRaces = parsed.races.filter((race) => !race.finished);
@@ -1628,6 +1697,7 @@ async function runAnalysis() {
   saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: couponDate, city: couponCity });
   clearTimeout(bulletinSaveTimer);
   const locallySaved = await saveState();
+  const unknownQueueNote = await unknownQueueTask;
   $("analysisEmptyState")?.remove();
   renderAnalysis(parsed.races);
   renderSystemComparison();
@@ -1643,7 +1713,7 @@ async function runAnalysis() {
   const personalArchiveNote = personalArchiveRaceCount
     ? `Kişisel arşivde ${personalArchiveRaceCount.toLocaleString("tr-TR")} doğrulanmış koşu bulunuyor; yalnızca geçmişe ait eşleşen veriler kullanılır.`
     : "Eşleşen geçmiş yarış kaydı bulunmadığı için arşiv verisi kullanılmadı.";
-  const dataHandlingMessage = `Eksik bilgiler varsayılmadı. ${personalArchiveNote}`;
+  const dataHandlingMessage = [`Eksik bilgiler varsayılmadı. ${personalArchiveNote}`, unknownQueueNote].filter(Boolean).join(" ");
   showMessage(warning, `${statusMessage} ${dataHandlingMessage}`, persistenceFailed ? "error" : "success");
   const budget = parseNumber($("butceInput").value);
   const unit = parseNumber($("birimInput").value);
