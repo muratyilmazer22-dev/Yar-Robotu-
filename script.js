@@ -1128,11 +1128,16 @@ function renderBulletinReadout(text) {
   const pedigreeCoverage = activeHorses.filter((horse) => horse.sire || horse.dam || horse.damSire || horse.origin).length;
   const hasMarketData = (horse) => [horse.agf, horse.odds].some((value) => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)));
   const marketCoverage = activeHorses.filter(hasMarketData).length;
-  heading.textContent = `${races.length} koşu · ${activeHorses.length} koşabilir at okundu`;
+  const finishedRaceCount = races.filter((race) => race.finished).length;
+  const bulletinType = finishedRaceCount ? "Sonuçlu bülten" : "Normal bülten";
+  heading.textContent = `${bulletinType} · ${races.length} koşu · ${activeHorses.length} koşabilir at okundu`;
   target.append(heading);
   const note = document.createElement("p");
   note.className = "bulletin-readout-note";
-  note.textContent = `At no ${knownNumbers}/${activeHorses.length} · jokey ${jockeyCoverage}/${activeHorses.length} · orijin ${pedigreeCoverage}/${activeHorses.length} · AGF/oran ${marketCoverage}/${activeHorses.length}. Bülten dışındaki metinler koşu analizi olarak kullanılmaz.`;
+  const typeGuidance = finishedRaceCount
+    ? "Sonuç/bitiriş bilgisi algılandı; sonuç kaydı için ‘Sonuçla öğren’ bölümünü kullanın."
+    : "Site menüsü, gezinme bağlantıları ve bahis türleri koşu verisi olarak kullanılmaz.";
+  note.textContent = `${typeGuidance} At no ${knownNumbers}/${activeHorses.length} · jokey ${jockeyCoverage}/${activeHorses.length} · orijin ${pedigreeCoverage}/${activeHorses.length} · AGF/oran ${marketCoverage}/${activeHorses.length}.`;
   target.append(note);
   const details = document.createElement("details");
   details.className = "bulletin-readout-details";

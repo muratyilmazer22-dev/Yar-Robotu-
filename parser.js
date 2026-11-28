@@ -75,7 +75,8 @@
     let current = null;
     let headers = null;
 
-    for (const raw of String(text || '').split(/\r?\n/)) {
+    const normalizedText = String(text || '').replace(/(?=\d+\.\s*(?:Koşu|Race)\s+\d{1,2}[.:]\d{2})/gi, '\n');
+    for (const raw of normalizedText.split(/\r?\n/)) {
       const line = raw.trim();
       if (!line) continue;
       const raceHeader = line.match(/^(\d+)\.\s*(?:Koşu|Race)\s+(?:(\d{1,2}[.:]\d{2})\s*)?(.*)$/i);

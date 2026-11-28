@@ -50,6 +50,32 @@ test('parses tabular race bulletins by their column headers', () => {
   assert.equal(race.horses[0].rank, 0);
 });
 
+test('splits compacted race headings and ignores navigation, prize and betting text around a normal bulletin', () => {
+  const bulletin = [
+    'Ana Sayfa | English | Site Haritası | Bize Ulaşın',
+    'TJK Günlük Bilgiler Raporlar Sorgulama İstatistikler Bahis Yap',
+    'PDF Program | Özet PDF Program | CSV Program Resmi Program',
+    '1. Koşu 14.302. Koşu 15.00',
+    'İzmir',
+    '1. Koşu 14.30 Maiden/DHÖW/Dişi, 3 Yaşlı Araplar, 1400 Kum',
+    'İkramiye: 1.)545.000 TL',
+    'At İsmi\tYaş\tOrijin(Baba - Anne)\tSıklet\tJokey\tHP\tSon 6 Y.\tGny\tAGF',
+    'YİĞİT NUR KG SK\t3y k d\tSERDÜMEN- ALYÜZ / NEVZATBEY\t60\tM.M.BİLGİN\t33\t326327\t-\t',
+    'DEMİRİN KILICI DB SKG SK\t3y a d\tDİLİRAN- FATOŞUM / HABERBATUR\t57\tA.KÜRÜNDÜK\t13\t809595\t-\t',
+    'GANYAN İKİLİ SIRALI İKİLİ SABİT GANYAN',
+    'KURUMSAL Kanunlar ve Yönetmelikler'
+  ].join('\n');
+
+  const races = parseRaces(bulletin);
+
+  assert.deepEqual(races.map((race) => race.no), [1]);
+  assert.equal(races[0].status, 'scheduled');
+  assert.deepEqual(races[0].horses.map((horse) => horse.name), ['YİĞİT NUR', 'DEMİRİN KILICI']);
+  assert.equal(races[0].horses[0].sire, 'SERDÜMEN');
+  assert.equal(races[0].horses[0].dam, 'ALYÜZ');
+  assert.equal(races[0].horses[0].damSire, 'NEVZATBEY');
+});
+
 test('parses KGS as days since the horse last raced and leaves missing values unknown', () => {
   const bulletin = [
     '1. Koşu 14:00 Maiden 1400 Kum',
