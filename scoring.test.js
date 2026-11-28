@@ -365,6 +365,80 @@ test('a market-lifted leader with incomplete independent evidence is marked low 
   assert.ok(leader.reasoning.riskFlags.some((flag) => flag.includes('piyasa hariç model sırası #2')));
 });
 
+test('dynamic weights prioritize pedigree, workouts, and historic time more than four hours before post', () => {
+  const { BASE_WEIGHTS, normalizeDynamicWeights } = require('./scoring');
+  const features = [
+    { pedigree: 80, workoutFit: 75, timeFit: 70, rating: 60, market: 50 },
+    { pedigree: 40, workoutFit: 45, timeFit: 50, rating: 60, market: 50 }
+  ];
+  const result = normalizeDynamicWeights(BASE_WEIGHTS, features, 241);
+  const focusShare = ['pedigree', 'workoutFit', 'timeFit'].reduce((sum, key) => sum + result.weights[key], 0);
+
+  assert.equal(result.mode, 'uzak-vade');
+  assert.ok(Math.abs(focusShare - 0.8) < 1e-12);
+});
+
+test('last-minute dynamic weights allocate half of available influence to market signals', () => {
+  const { BASE_WEIGHTS, normalizeDynamicWeights } = require('./scoring');
+  const features = [
+    { market: 80, marketMovementFit: 75, rating: 60, form: 60 },
+    { market: 40, marketMovementFit: 45, rating: 60, form: 60 }
+  ];
+  const result = normalizeDynamicWeights(BASE_WEIGHTS, features, 14);
+  const marketShare = result.weights.market + result.weights.marketMovementFit;
+
+  assert.equal(result.mode, 'son-dakika');
+  assert.ok(Math.abs(marketShare - 0.5) < 1e-12);
+});
+
+test('pace scenarios identify leaders and apply a five-percent bonus to the relevant running style', () => {
+  const { BASE_WEIGHTS, detectPaceScenario, simulateWinProbabilities } = require('./scoring');
+  const horses = [
+    { number: 1, isFrontRunner: true, features: { rating: 60 }, coverage: 100 },
+    { number: 2, isFrontRunner: true, features: { rating: 60 }, coverage: 100 },
+    { number: 3, isSprinter: true, features: { rating: 60 }, coverage: 100 }
+  ];
+  const pace = detectPaceScenario({}, horses);
+  const probabilities = simulateWinProbabilities(horses, BASE_WEIGHTS, { iterations: 20, random: () => 0.5, pace });
+
+  assert.equal(pace.scenario, 'high');
+  assert.deepEqual(pace.bonusHorseNumbers, [3]);
+  assert.equal(probabilities[2].probability, 1);
+  assert.equal(probabilities.reduce((sum, item) => sum + item.probability, 0), 1);
+});
+
+test('Monte Carlo analysis returns 10,000-run win shares with explicit calibration caveat and evidence', () => {
+  const ranked = analyzeRace({
+    distance: 1800,
+    minutesToPost: 10,
+    horses: [
+      { number: 1, hp: 88, agf: 35, odds: 2.2, weight: 52, pedigreeFit: 84, workoutFit: 78, marketMovementFit: 65, isFrontRunner: true },
+      { number: 2, hp: 74, agf: 18, odds: 5, weight: 58, pedigreeFit: 62, workoutFit: 55, marketMovementFit: 45 }
+    ]
+  }, { random: () => 0.5 });
+
+  assert.ok(ranked.every((horse) => horse.simulationIterations === 10000));
+  assert.ok(Math.abs(ranked.reduce((sum, horse) => sum + horse.modelShare, 0) - 1) < 1e-12);
+  assert.ok(ranked.every((horse) => horse.reasoning.summary.includes('kalibre edilmiş kesin olasılık değildir')));
+  assert.equal(ranked[0].dynamicWeightMode, 'son-dakika');
+  assert.ok(ranked[0].reasoning.evidence.some((item) => item.includes('kg sıklet')));
+});
+
+test('Monte Carlo probabilities are reproducible for an unchanged race input', () => {
+  const race = { distance: 1400, horses: [{ number: 1, hp: 80, agf: 30 }, { number: 2, hp: 65, agf: 15 }, { number: 3, hp: 45, agf: 8 }] };
+  const first = analyzeRace(race).map((horse) => [horse.number, horse.modelShare]);
+  const second = analyzeRace(race).map((horse) => [horse.number, horse.modelShare]);
+
+  assert.deepEqual(first, second);
+});
+
+test('race post time is calculated relative to Turkey time and invalid input stays unknown', () => {
+  const { minutesUntilPost } = require('./scoring');
+
+  assert.equal(minutesUntilPost({ date: '2026-06-01', postTime: '16:00' }, new Date('2026-06-01T12:00:00.000Z')), 60);
+  assert.equal(minutesUntilPost({ date: 'bad-date', postTime: '16:00' }), null);
+});
+
 test('same-class horse-jockey pairing performance influences the race ranking', () => {
   const { BASE_WEIGHTS } = require('./scoring');
   const modelWeights = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, key === 'jockeyPairFit' ? 1 : 0]));
