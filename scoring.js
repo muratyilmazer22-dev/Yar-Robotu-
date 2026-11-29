@@ -3,33 +3,7 @@
   if (typeof module === 'object' && module.exports) module.exports = engine;
   else root.RaceScoring = engine;
 })(typeof globalThis === 'undefined' ? this : globalThis, function () {
-  const DEFAULT_DNA = {
-    DIESIS: { B: 2, I: 4, C: 10, S: 4, P: 0 },
-    SINGSPIEL: { B: 0, I: 2, C: 8, S: 8, P: 2 },
-    VICTORYGALLOP: { B: 4, I: 6, C: 12, S: 4, P: 0 },
-    NATIVEKHAN: { B: 2, I: 4, C: 8, S: 2, P: 0 },
-    LUXOR: { B: 6, I: 6, C: 4, S: 0, P: 0 },
-    KANEKO: { B: 4, I: 8, C: 6, S: 0, P: 0 },
-    MENDIP: { B: 4, I: 6, C: 8, S: 2, P: 0 },
-    TOROK: { B: 6, I: 6, C: 4, S: 0, P: 0 },
-    LIONHEART: { B: 8, I: 4, C: 4, S: 0, P: 0 },
-    SRIPAD: { B: 4, I: 6, C: 6, S: 2, P: 0 },
-    KURTINIADIS: { B: 4, I: 6, C: 8, S: 2, P: 0 },
-    TURBO: { B: 6, I: 6, C: 4, S: 0, P: 0 },
-    KAIZBERT: { B: 8, I: 6, C: 2, S: 0, P: 0 },
-    OZGUNHAN: { B: 2, I: 4, C: 8, S: 4, P: 0 },
-    FLIGHTLINE: { B: 4, I: 6, C: 8, S: 2, P: 0 },
-    GUNRUNNER: { B: 4, I: 6, C: 8, S: 2, P: 0 },
-    TAPIT: { B: 2, I: 4, C: 10, S: 4, P: 0 },
-    MUNNINGS: { B: 8, I: 4, C: 2, S: 0, P: 0 },
-    PRACTICALJOKE: { B: 6, I: 6, C: 4, S: 0, P: 0 },
-    INVINCIBLESPIRIT: { B: 8, I: 4, C: 2, S: 0, P: 0 },
-    CAIROPRINCE: { B: 4, I: 6, C: 8, S: 2, P: 0 },
-    GOODMAGIC: { B: 4, I: 6, C: 8, S: 2, P: 0 },
-    SMILINGTIGER: { B: 8, I: 4, C: 2, S: 0, P: 0 },
-    MALIBUMOON: { B: 4, I: 6, C: 8, S: 2, P: 0 },
-    DISTORTEDHUMOR: { B: 6, I: 6, C: 4, S: 0, P: 0 }
-  };
+  const DEFAULT_DNA = {};
 
   function normalizeName(value) {
     return String(value || '').toLocaleUpperCase('tr-TR').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9 ]/g, '').trim();
@@ -59,12 +33,13 @@
     return [...new Set(keys)];
   }
 
-  const BASE_WEIGHTS = { rating: 0.24, form: 0.22, market: 0.19, pedigree: 0.11, groupFit: 0.05, classHistory: 0.08, timeFit: 0.06, rivalFit: 0.025, venueFit: 0.05, weatherFit: 0.03, trackFit: 0.04, jockeyFit: 0.025, distanceFit: 0.02, restFit: 0.015, weightFit: 0.015, analystFit: 0.04 };
+  const BASE_WEIGHTS = { rating: 0.22, form: 0.19, market: 0.17, pedigree: 0.11, groupFit: 0.045, classHistory: 0.07, timeFit: 0.06, rivalFit: 0.025, venueFit: 0.045, weatherFit: 0.025, trackFit: 0.035, jockeyFit: 0.025, jockeyPairFit: 0.03, distanceFit: 0.02, restFit: 0.015, weightFit: 0.015, tackFit: 0.015, speed: 0.035, workoutFit: 0.025, marketMovementFit: 0.01 };
+  const BULLETIN_WEIGHTS = { rating: 0.3, form: 0.25, market: 0.35, restFit: 0.05, weightFit: 0.05 };
   const FEATURE_LABELS = {
     rating: "HP", form: "Son form", market: "AGF/oran", pedigree: "Pedigri", groupFit: "Grup gücü",
-    classHistory: "Sınıf geçmişi", timeFit: "Derece", rivalFit: "Rakip geçmişi", venueFit: "Hipodrom",
-    weatherFit: "Hava", trackFit: "Pist", jockeyFit: "Jokey", distanceFit: "Mesafe",
-    restFit: "Dinlenme aralığı", weightFit: "Kilo", analystFit: "Uzman yorumu"
+    classHistory: "Sınıf kalitesi", timeFit: "Geçmiş derece", rivalFit: "Rakip geçmişi", venueFit: "Hipodrom",
+    weatherFit: "Hava", trackFit: "Pist", jockeyFit: "Jokey", jockeyPairFit: "At-jokey uyumu", distanceFit: "Mesafe",
+    restFit: "Dinlenme aralığı", weightFit: "Sıklet", tackFit: "Takı geçmişi", speed: "Temel hız", workoutFit: "İdman", marketMovementFit: "Anlık piyasa hareketi"
   };
 
   function weightedFeatureScore(features, weights, referenceWeights = weights, marketAgreement = null) {
@@ -124,7 +99,99 @@
     return exponentials.map((value) => value / total);
   }
 
-  function scoreRaceWithWeights(race, weights, profileScoreFn) {
+  function minutesUntilPost(race, now = new Date()) {
+    if (race?.minutesToPost !== null && race?.minutesToPost !== undefined && race?.minutesToPost !== '' && Number.isFinite(Number(race.minutesToPost))) return Number(race.minutesToPost);
+    const date = String(race?.date || race?.raceDate || '').slice(0, 10);
+    const time = String(race?.postTime || race?.startTime || race?.raceTime || race?.time || '').match(/^(\d{1,2}):(\d{2})/);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !time) return null;
+    const hour = Number(time[1]);
+    const minute = Number(time[2]);
+    if (hour > 23 || minute > 59) return null;
+    return (new Date(`${date}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00+03:00`).getTime() - new Date(now).getTime()) / 60000;
+  }
+
+  function normalizeDynamicWeights(weights, featuresByHorse, minutesToPostValue) {
+    const adjusted = { ...weights };
+    const available = new Set(featuresByHorse.flatMap((features) => Object.keys(features).filter((key) => Number.isFinite(features[key]))));
+    const applyShare = (keys, targetShare) => {
+      const activeKeys = keys.filter((key) => available.has(key) && Number(adjusted[key]) > 0);
+      const otherKeys = Object.keys(adjusted).filter((key) => !activeKeys.includes(key) && available.has(key) && Number(adjusted[key]) > 0);
+      const activeTotal = activeKeys.reduce((sum, key) => sum + Number(adjusted[key]), 0);
+      const otherTotal = otherKeys.reduce((sum, key) => sum + Number(adjusted[key]), 0);
+      if (!activeTotal || !otherTotal) return false;
+      for (const key of activeKeys) adjusted[key] = targetShare * Number(adjusted[key]) / activeTotal;
+      for (const key of otherKeys) adjusted[key] = (1 - targetShare) * Number(adjusted[key]) / otherTotal;
+      return true;
+    };
+    let mode = 'normal';
+    if (minutesToPostValue !== null && minutesToPostValue > 240) {
+      if (applyShare(['pedigree', 'workoutFit', 'timeFit'], 0.8)) mode = 'uzak-vade';
+    } else if (minutesToPostValue !== null && minutesToPostValue >= 0 && minutesToPostValue < 15) {
+      if (applyShare(['market', 'marketMovementFit'], 0.5)) mode = 'son-dakika';
+    }
+    return { weights: adjusted, mode };
+  }
+
+  function detectPaceScenario(race, horses) {
+    const front = (horse) => {
+      if (horse.isFrontRunner === true || horse.frontRunner === true || horse.runningStyle === 'leader') return true;
+      return /^(önde|lider|kaçak|front|pace|lead|early speed)$/i.test(String(horse.runningStyle || horse.style || horse.runningType || '').trim());
+    };
+    const sprinter = (horse) => horse.isSprinter === true || horse.runningStyle === 'sprinter'
+      || /^(sprinter|sprint|bekleyen|closer|stalker)$/i.test(String(horse.runningStyle || horse.style || horse.runningType || '').trim());
+    const knownStyles = horses.some((horse) => horse.isFrontRunner !== undefined || horse.frontRunner !== undefined || horse.isSprinter !== undefined || horse.runningStyle || horse.style || horse.runningType);
+    const frontCount = horses.filter(front).length;
+    const requested = String(race?.paceScenario || '').toLocaleLowerCase('tr-TR');
+    const scenario = /denge|balanced/.test(requested) || !knownStyles ? 'balanced' : frontCount >= 2 ? 'high' : 'low';
+    return {
+      scenario,
+      frontCount,
+      bonusHorseNumbers: horses.filter((horse) => scenario === 'high' ? sprinter(horse) : scenario === 'low' ? front(horse) : false).map((horse) => horse.number)
+    };
+  }
+
+  function normalCdf(value) {
+    const sign = value < 0 ? -1 : 1;
+    const absolute = Math.abs(value) / Math.sqrt(2);
+    const t = 1 / (1 + 0.3275911 * absolute);
+    const erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-absolute * absolute);
+    return 0.5 * (1 + sign * erf);
+  }
+
+  function theoreticalWinProbabilities(horses, weights, pace = { bonusHorseNumbers: [] }, intervals = 1200) {
+    if (!horses.length) return [];
+    if (horses.length === 1) return [1];
+    const requestedIntervals = Math.max(2, Math.min(10000, Math.floor(Number(intervals) || 1200)));
+    const intervalCount = requestedIntervals % 2 === 0 ? requestedIntervals : requestedIntervals + 1;
+    const bonusNumbers = new Set(pace.bonusHorseNumbers || []);
+    const distributions = horses.map((horse) => {
+      const base = weightedFeatureScore(horse.features, weights, weights, horse.marketAgreement).score;
+      const mean = Math.max(0, Math.min(100, base + (bonusNumbers.has(horse.number) ? base * 0.05 : 0)));
+      const coverage = Number(horse.coverage) || 0;
+      return { mean, deviation: 7 + (100 - coverage) * 0.08 };
+    });
+    const lower = Math.min(...distributions.map(({ mean, deviation }) => mean - 9 * deviation));
+    const upper = Math.max(...distributions.map(({ mean, deviation }) => mean + 9 * deviation));
+    const step = (upper - lower) / intervalCount;
+    const probabilities = distributions.map((distribution, targetIndex) => {
+      let integral = 0;
+      for (let point = 0; point <= intervalCount; point += 1) {
+        const x = lower + point * step;
+        const z = (x - distribution.mean) / distribution.deviation;
+        const density = Math.exp(-0.5 * z * z) / (distribution.deviation * Math.sqrt(2 * Math.PI));
+        const winningFactor = distributions.reduce((product, other, otherIndex) => {
+          if (otherIndex === targetIndex) return product;
+          return product * normalCdf((x - other.mean) / other.deviation);
+        }, 1);
+        integral += (point === 0 || point === intervalCount ? 1 : point % 2 ? 4 : 2) * density * winningFactor;
+      }
+      return integral * step / 3;
+    });
+    const total = probabilities.reduce((sum, probability) => sum + probability, 0);
+    return probabilities.map((probability) => total > 0 ? probability / total : 1 / horses.length);
+  }
+
+  function scoreRaceWithWeights(race, weights, profileScoreFn, sireProfileScoreFn) {
     const active = (Array.isArray(race?.horses) ? race.horses : []).filter((horse) => !horse.scratched).map((horse) => ({
       ...horse,
       number: (() => {
@@ -145,11 +212,16 @@
       : null;
     const maxHp = Math.max(1, ...active.map((horse) => horse.hp || 0));
     const maxAgf = Math.max(1, ...active.map((horse) => horse.agf || 0));
+    const speeds = active.map((horse) => Number(horse.basicSpeed ?? horse.speedRating ?? horse.speed)).filter(Number.isFinite);
+    const minimumSpeed = speeds.length ? Math.min(...speeds) : null;
+    const maximumSpeed = speeds.length ? Math.max(...speeds) : null;
+    const weightsInKg = active.map((horse) => Number(horse.weight ?? horse.assignedWeight)).filter((value) => Number.isFinite(value) && value > 0).sort((a, b) => a - b);
+    const middleWeight = weightsInKg.length ? weightsInKg[Math.floor(weightsInKg.length / 2)] : null;
     const validOdds = active.map((horse) => horse.odds).filter((odds) => odds > 0);
     const favoriteOdds = Math.min(...validOdds);
     const totalWeight = Object.values(weights).reduce((sum, weight) => sum + weight, 0) || 1;
     const ranked = active.map((horse) => {
-      const recent = horse.last6 ? [...horse.last6].slice(0, 6).map(Number).filter((value) => value >= 1 && value <= 9) : [];
+      const recent = horse.last6 ? String(horse.last6).replace(/[^0-9]/g, '').slice(0, 6).split('').map(Number).filter((value) => value >= 0 && value <= 9).map((place) => place === 0 ? 10 : place) : [];
       const getProfileScore = profileScoreFn || ((name, distance) => {
         const profile = DEFAULT_DNA[normalizeName(name)];
         if (!profile) return null;
@@ -167,20 +239,26 @@
       const dam = horse.dam ? getProfileScore(horse.dam, race.distance) : null;
       const damSire = horse.damSire ? getProfileScore(horse.damSire, race.distance) : null;
       const learnedPedigree = horse.pedigreeFit !== null && horse.pedigreeFit !== undefined && Number.isFinite(Number(horse.pedigreeFit)) ? Number(horse.pedigreeFit) : null;
+      const sireDatabaseRaw = typeof sireProfileScoreFn === "function" ? sireProfileScoreFn(horse, race) : null;
+      const sireDatabaseValue = sireDatabaseRaw === null || sireDatabaseRaw === undefined || sireDatabaseRaw === "" ? null : Number(sireDatabaseRaw);
+      const sireDatabasePedigree = Number.isFinite(sireDatabaseValue) ? sireDatabaseValue : null;
       const profileLines = [[sire, 0.45], [dam, 0.3], [damSire, 0.25]].filter(([value]) => value !== null);
       const profilePedigree = profileLines.length
         ? profileLines.reduce((sum, [value, weight]) => sum + value * weight, 0) / profileLines.reduce((sum, [, weight]) => sum + weight, 0)
         : null;
-      const pedigreeSource = learnedPedigree !== null ? "Arşiv soy hattı" : profilePedigree !== null ? "Genel soy profili" : "Veri yok";
+      const pedigreeSource = horse.pedigreeAnalysis?.matched ? horse.pedigreeAnalysis.source : learnedPedigree !== null ? "Arşiv soy hattı" : sireDatabasePedigree !== null ? "Aygır veri tabanı" : profilePedigree !== null ? "Genel soy profili" : "Veri yok";
       const agfScore = horse.agf > 0 ? horse.agf / maxAgf * 100 : null;
       const oddsScore = horse.odds > 0 && Number.isFinite(favoriteOdds) ? favoriteOdds / horse.odds * 100 : null;
       const market = agfScore !== null && oddsScore !== null ? agfScore * 0.65 + oddsScore * 0.35 : agfScore ?? oddsScore;
       const marketAgreement = agfScore !== null && oddsScore !== null ? Math.max(0, 100 - Math.abs(agfScore - oddsScore)) : null;
       const features = {
         rating: horse.hp ? horse.hp / maxHp * 100 : null,
+        speed: Number.isFinite(Number(horse.basicSpeed ?? horse.speedRating ?? horse.speed)) && minimumSpeed !== null
+          ? maximumSpeed === minimumSpeed ? 50 : 50 + (Number(horse.basicSpeed ?? horse.speedRating ?? horse.speed) - minimumSpeed) / (maximumSpeed - minimumSpeed) * 50
+          : null,
         form: recent.length ? recent.reduce((sum, place) => sum + (10 - place), 0) / recent.length * 10 : null,
         market,
-        pedigree: learnedPedigree ?? profilePedigree,
+        pedigree: learnedPedigree ?? sireDatabasePedigree ?? profilePedigree,
         groupFit: horse.groupFit !== null && horse.groupFit !== undefined && Number.isFinite(Number(horse.groupFit)) ? Number(horse.groupFit) : null,
         rivalFit: horse.rivalFit !== null && horse.rivalFit !== undefined && Number.isFinite(Number(horse.rivalFit)) ? Number(horse.rivalFit) : null,
         timeFit: Number.isFinite(Number(horse.timePace)) && Number(horse.timePace) > 0 && medianTimePace !== null
@@ -191,14 +269,25 @@
         weatherFit: horse.weatherFit !== null && horse.weatherFit !== undefined && Number.isFinite(Number(horse.weatherFit)) ? Number(horse.weatherFit) : null,
         trackFit: horse.trackFit !== null && horse.trackFit !== undefined && Number.isFinite(Number(horse.trackFit)) ? Number(horse.trackFit) : null,
         jockeyFit: horse.jockeyFit !== null && horse.jockeyFit !== undefined && Number.isFinite(Number(horse.jockeyFit)) ? Number(horse.jockeyFit) : null,
+        jockeyPairFit: horse.jockeyPairFit !== null && horse.jockeyPairFit !== undefined && Number.isFinite(Number(horse.jockeyPairFit)) ? Number(horse.jockeyPairFit) : null,
         distanceFit: horse.distanceFit !== null && horse.distanceFit !== undefined && Number.isFinite(Number(horse.distanceFit)) ? Number(horse.distanceFit) : null,
         restFit: horse.daysSinceLastRace !== null && horse.daysSinceLastRace !== undefined && horse.daysSinceLastRace !== "" && Number.isFinite(Number(horse.daysSinceLastRace)) && Number(horse.daysSinceLastRace) >= 0
           ? Math.max(20, Math.min(100, 100 - Math.abs(Number(horse.daysSinceLastRace) - 28) * 1.4))
           : horse.restFit !== null && horse.restFit !== undefined && Number.isFinite(Number(horse.restFit))
             ? Number(horse.restFit)
             : null,
-        analystFit: horse.analystFit !== null && horse.analystFit !== undefined && Number.isFinite(Number(horse.analystFit)) ? Number(horse.analystFit) : null,
-        weightFit: horse.weightFit !== null && horse.weightFit !== undefined && Number.isFinite(Number(horse.weightFit)) ? Number(horse.weightFit) : null
+        weightFit: horse.weightFit !== null && horse.weightFit !== undefined && Number.isFinite(Number(horse.weightFit))
+          ? Number(horse.weightFit)
+          : middleWeight !== null && Number.isFinite(Number(horse.weight ?? horse.assignedWeight))
+            ? Math.max(35, Math.min(65, 50 + (middleWeight - Number(horse.weight ?? horse.assignedWeight)) * 2.5))
+            : null,
+        workoutFit: [horse.workoutFit, horse.trainingFit, horse.idmanScore].find((value) => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))) !== undefined
+          ? Number([horse.workoutFit, horse.trainingFit, horse.idmanScore].find((value) => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))))
+          : null,
+        marketMovementFit: horse.marketMovementFit !== null && horse.marketMovementFit !== undefined && Number.isFinite(Number(horse.marketMovementFit))
+          ? Number(horse.marketMovementFit)
+          : null,
+        tackFit: horse.tackFit !== null && horse.tackFit !== undefined && Number.isFinite(Number(horse.tackFit)) ? Number(horse.tackFit) : null
       };
       const scoreResult = weightedFeatureScore(features, weights, weights, marketAgreement);
       const independentKeys = Object.keys(weights).filter((key) => key !== "market" && Number.isFinite(features[key]) && Number(weights[key]) > 0);
@@ -232,9 +321,19 @@
   function analyzeRace(race, options = {}) {
     const contextKeys = raceContextKeys(race);
     const contextualWeights = contextKeys.map((key) => options.contextWeights?.[key]).find(Boolean) || {};
-    const weights = { ...BASE_WEIGHTS, ...(options.modelWeights || {}), ...contextualWeights };
-    const scored = scoreRaceWithWeights(race, weights, options.profileScore);
-    const shares = softmaxScores(scored, weights);
+    const savedWeights = { ...(options.modelWeights || {}), ...contextualWeights };
+    const initialWeights = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, savedWeights[key] ?? BASE_WEIGHTS[key]]));
+    const initialScored = scoreRaceWithWeights(race, initialWeights, options.profileScore, options.sireProfileScore);
+  const minutesToPost = options.disableDynamicWeights
+  ? null
+  : options.minutesToPost !== null && options.minutesToPost !== undefined && options.minutesToPost !== '' && Number.isFinite(Number(options.minutesToPost))
+    ? Number(options.minutesToPost)
+    : minutesUntilPost(race, options.now || new Date());
+    const dynamic = normalizeDynamicWeights(initialWeights, initialScored.map((horse) => horse.features), minutesToPost);
+    const weights = dynamic.weights;
+    const scored = scoreRaceWithWeights(race, weights, options.profileScore, options.sireProfileScore);
+    const pace = detectPaceScenario(race, scored);
+    const theoretical = theoreticalWinProbabilities(scored, weights, pace);
     const rankForScenario = (scenarioWeights) => new Map([...scored]
       .sort((a, b) => weightedFeatureScore(b.features, scenarioWeights, scenarioWeights, b.marketAgreement).score
         - weightedFeatureScore(a.features, scenarioWeights, scenarioWeights, a.marketAgreement).score)
@@ -271,18 +370,29 @@
       if (rankShift >= 2) riskFlags.push(`Ağırlık/piyasa duyarlılık testinde sıra ${rankShift} basamağa kadar değişiyor.`);
       if (horse.missingSignals.length) riskFlags.push(`Eksik sinyaller: ${horse.missingSignals.join(', ')}.`);
       const confidence = marketLift && horse.independentCoverage < 60 ? 'Düşük' : horse.confidence;
+      const evidence = [];
+      if (Number.isFinite(horse.features.pedigree)) evidence.push(`Pedigri uyumu ${horse.features.pedigree.toFixed(1)}/100 (${horse.pedigreeSource}); bu pist/mesafe için mevcut eşleşmiş soy verisine dayanır.`);
+      if (Number.isFinite(horse.features.weightFit) && Number.isFinite(Number(horse.weight ?? horse.assignedWeight))) evidence.push(`${Number(horse.weight ?? horse.assignedWeight).toLocaleString('tr-TR')} kg sıklet, saha medyanına göre sınırlı bir göreli sinyaldir (${horse.features.weightFit.toFixed(1)}/100); tek başına kazanç garantisi değildir.`);
+      if (Number.isFinite(horse.features.rating) && Number(horse.hp ?? horse.handicapPoints)) evidence.push(`HP ${Number(horse.hp ?? horse.handicapPoints)} sınıf göstergesi olarak puanlandı; tek başına sınıf üstünlüğünü kanıtlamaz.`);
+      if (Number.isFinite(horse.features.workoutFit)) evidence.push(`İdman sinyali ${horse.features.workoutFit.toFixed(1)}/100 olarak modele katıldı.`);
+      if (Number.isFinite(horse.features.speed)) evidence.push(`Bültendeki temel hız verisi saha içinde normalize edildi (${horse.features.speed.toFixed(1)}/100).`);
       const summary = [
         positiveDrivers.length ? `Olumlu sürücüler: ${positiveDrivers.map((driver) => driver.label).join(', ')}.` : '50 nötr çizgisinin üzerinde güçlü bir model sinyali yok.',
-        counterSignals.length ? `Karşı sinyaller: ${counterSignals.map((driver) => driver.label).join(', ')}.` : 'Mevcut veride belirgin negatif model sinyali yok.'
+        counterSignals.length ? `Karşı sinyaller: ${counterSignals.map((driver) => driver.label).join(', ')}.` : 'Mevcut veride belirgin negatif model sinyali yok.',
+        `Birincilik olasılığı, her atın bağımsız normal performans dağılımı varsayımı altında sayısal integralle hesaplanmıştır: %${(theoretical[index] * 100).toFixed(1)}. Bu varsayıma dayalı model tahminidir; tarihsel olarak kalibre edilmiş kesin yarış olasılığı veya kazanç garantisi değildir.`
       ].join(' ');
       return {
         ...horse,
         confidence,
         marketRank,
         marketLift,
-        modelShare: shares[index],
+        modelShare: theoretical[index],
+        theoreticalProbability: theoretical[index],
+        paceScenario: pace.scenario,
+        dynamicWeightMode: dynamic.mode,
         reasoning: {
           summary,
+          evidence,
           positiveDrivers,
           counterSignals,
           riskFlags,
@@ -291,7 +401,10 @@
           withoutMarketRank,
           marketRank,
           marketLift,
-          rankShift
+          rankShift,
+          paceScenario: pace.scenario,
+          frontRunnerCount: pace.frontCount,
+          dynamicWeightMode: dynamic.mode
         }
       };
     }).sort((a, b) => b.modelShare - a.modelShare);
@@ -306,8 +419,10 @@
       const fields = ['number', 'horseNumber', 'no', 'name', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'odds', 'timePace', 'daysSinceLastRace', 'couplingGroup', 'scratched'];
       return Object.fromEntries(fields.filter((key) => runner[key] !== undefined).map((key) => [key, runner[key]]));
     });
-    return analyzeRace(bulletinRace, { profileScore: () => null });
+    return analyzeRace(bulletinRace, { modelWeights: BULLETIN_WEIGHTS, disableDynamicWeights: true, profileScore: () => null })
+      .map((horse) => ({ ...horse, features: { ...horse.features, analystFit: null } }));
   }
 
-  return { DEFAULT_DNA, BASE_WEIGHTS, normalizeName, distanceBand, raceContextKeys, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace, analyzeBulletinRace };
+  return { DEFAULT_DNA, BASE_WEIGHTS, BULLETIN_WEIGHTS, FEATURE_LABELS, normalizeName, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace, analyzeBulletinRace };
+
 });

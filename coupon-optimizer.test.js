@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, getPoolStarts, optimizeCouponCounts } = require('./lib/coupon-optimizer');
+const { getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, optimizeCouponCounts } = require('./lib/coupon-optimizer');
 
 function leg(shares, independentCoverage, singleEligible = true) {
   return {
@@ -12,10 +12,10 @@ function leg(shares, independentCoverage, singleEligible = true) {
   };
 }
 
-test('seven-race programs expose first altılı as 1–6 and second altılı as 2–7', () => {
+test('does not guess the second altılı start when the bulletin has no official marker', () => {
   const races = Array.from({ length: 7 }, (_, index) => ({ no: index + 1 }));
 
-  assert.deepEqual(getPoolStarts(races), [1, 2]);
+  assert.deepEqual(getPoolStarts(races), [1]);
 });
 
 test('an official 6’lı Ganyan marker overrides the generic first pool and starts from its marked race', () => {
@@ -28,16 +28,35 @@ test('an official 6’lı Ganyan marker overrides the generic first pool and sta
   assert.deepEqual(getPoolStarts(races, bulletin), [2]);
 });
 
-test('second altılı always starts at the next race even when the program has more than seven races', () => {
+test('does not infer a second altılı start from race count on longer cards', () => {
   const races = Array.from({ length: 8 }, (_, index) => ({ no: index + 1 }));
 
-  assert.deepEqual(getPoolStarts(races), [1, 2]);
+  assert.deepEqual(getPoolStarts(races), [1]);
 });
 
 test('a second altılı is not offered until six races are available from its start', () => {
   const races = Array.from({ length: 6 }, (_, index) => ({ no: index + 1 }));
 
   assert.deepEqual(getPoolStarts(races), [1]);
+});
+
+test('analysis-only pool shows top three candidates only for open legs, never for live or finished races', () => {
+  const races = [
+    { no: 3 },
+    { no: 4, inProgress: true },
+    { no: 5, finished: true }
+  ];
+  let rankedRaceCount = 0;
+  const preview = buildAnalysisOnlyPool(races, (race) => {
+    rankedRaceCount += 1;
+    return Array.from({ length: 5 }, (_, index) => ({ number: index + 1, name: `Horse ${index + 1}` }));
+  });
+
+  assert.deepEqual(preview.map((leg) => leg.status), ['open', 'in-progress', 'finished']);
+  assert.deepEqual(preview[0].candidates.map((horse) => horse.number), [1, 2, 3]);
+  assert.deepEqual(preview[1].candidates, []);
+  assert.deepEqual(preview[2].candidates, []);
+  assert.equal(rankedRaceCount, 1);
 });
 
 test('uncertain legs receive greater coverage priority', () => {
@@ -77,6 +96,44 @@ test('a supported surprise candidate is promoted to the second coupon slot witho
   assert.equal(result.ranked[1].coverageCandidate, true);
   assert.deepEqual(result.candidate, { number: 6, name: 'Value runner', modelRank: 3, edge: 14 });
   assert.equal(result.candidateIndex, 1);
+});
+
+test('a clear two-signal market favorite leads coupon coverage even below the model leader', () => {
+  const result = prioritizeCoverageCandidate([
+    { number: 3, name: 'Model leader', modelShare: 0.55, signal: 'Sinyaller uyumlu', marketRank: 2, agf: 20, odds: 3.4 },
+    { number: 1, name: 'Market favorite', modelShare: 0.3, signal: 'Sinyaller uyumlu', marketRank: 1, agf: 37, odds: 1.95, marketScore: 88, performanceScore: 80, independentCoverage: 75, coverage: 72, marketAgreement: 90 },
+    { number: 6, name: 'Value runner', modelShare: 0.15, signal: 'Sürpriz adayı', independentCoverage: 60, coverage: 55, performanceScore: 74, marketScore: 60 }
+  ]);
+
+  assert.deepEqual(result.ranked.map((horse) => horse.number), [1, 3, 6]);
+  assert.equal(result.ranked[0].modelRank, 2);
+  assert.deepEqual(result.marketFavorite, { number: 1, name: 'Market favorite', modelRank: 2, marketRank: 1, agf: 37, odds: 1.95 });
+  assert.equal(result.marketFavoriteIndex, 0);
+  assert.equal(result.candidateIndex, 2);
+});
+
+test('does not promote a high-AGF favorite without strong independent model evidence', () => {
+  const result = prioritizeCoverageCandidate([
+    { number: 3, name: 'Model leader', modelShare: 0.55, marketRank: 2, agf: 20, odds: 3.4 },
+    { number: 1, name: 'Unsupported favorite', modelShare: 0.3, marketRank: 1, agf: 37, odds: 1.95, marketScore: 95, performanceScore: 51, independentCoverage: 72, coverage: 70, marketAgreement: 90 },
+    { number: 6, name: 'Third runner', modelShare: 0.15 }
+  ]);
+
+  assert.deepEqual(result.ranked.map((horse) => horse.number), [3, 1, 6]);
+  assert.equal(result.marketFavorite, null);
+  assert.equal(result.marketFavoriteIndex, -1);
+});
+
+test('keeps an already-leading market favorite and uses the next coupon slot normally', () => {
+  const result = prioritizeCoverageCandidate([
+    { number: 1, name: 'Market leader', modelShare: 0.65, signal: 'Sinyaller uyumlu', marketRank: 1, agf: 37, odds: 1.95, marketScore: 90, performanceScore: 82, independentCoverage: 78, coverage: 74, marketAgreement: 92 },
+    { number: 2, name: 'Second choice', modelShare: 0.35, signal: 'Sinyaller uyumlu', marketRank: 2, agf: 18, odds: 3.5 }
+  ]);
+
+  assert.deepEqual(result.ranked.map((horse) => horse.number), [1, 2]);
+  assert.equal(result.ranked[0].marketFavorite, true);
+  assert.equal(result.marketFavoriteIndex, 0);
+  assert.equal(result.marketFavorite.modelRank, 1);
 });
 
 test('surprise labels without enough independent evidence do not get promoted', () => {

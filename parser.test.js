@@ -50,6 +50,32 @@ test('parses tabular race bulletins by their column headers', () => {
   assert.equal(race.horses[0].rank, 0);
 });
 
+test('splits compacted race headings and ignores navigation, prize and betting text around a normal bulletin', () => {
+  const bulletin = [
+    'Ana Sayfa | English | Site Haritası | Bize Ulaşın',
+    'TJK Günlük Bilgiler Raporlar Sorgulama İstatistikler Bahis Yap',
+    'PDF Program | Özet PDF Program | CSV Program Resmi Program',
+    '1. Koşu 14.302. Koşu 15.00',
+    'İzmir',
+    '1. Koşu 14.30 Maiden/DHÖW/Dişi, 3 Yaşlı Araplar, 1400 Kum',
+    'İkramiye: 1.)545.000 TL',
+    'At İsmi\tYaş\tOrijin(Baba - Anne)\tSıklet\tJokey\tHP\tSon 6 Y.\tGny\tAGF',
+    'YİĞİT NUR KG SK\t3y k d\tSERDÜMEN- ALYÜZ / NEVZATBEY\t60\tM.M.BİLGİN\t33\t326327\t-\t',
+    'DEMİRİN KILICI DB SKG SK\t3y a d\tDİLİRAN- FATOŞUM / HABERBATUR\t57\tA.KÜRÜNDÜK\t13\t809595\t-\t',
+    'GANYAN İKİLİ SIRALI İKİLİ SABİT GANYAN',
+    'KURUMSAL Kanunlar ve Yönetmelikler'
+  ].join('\n');
+
+  const races = parseRaces(bulletin);
+
+  assert.deepEqual(races.map((race) => race.no), [1]);
+  assert.equal(races[0].status, 'scheduled');
+  assert.deepEqual(races[0].horses.map((horse) => horse.name), ['YİĞİT NUR', 'DEMİRİN KILICI']);
+  assert.equal(races[0].horses[0].sire, 'SERDÜMEN');
+  assert.equal(races[0].horses[0].dam, 'ALYÜZ');
+  assert.equal(races[0].horses[0].damSire, 'NEVZATBEY');
+});
+
 test('parses KGS as days since the horse last raced and leaves missing values unknown', () => {
   const bulletin = [
     '1. Koşu 14:00 Maiden 1400 Kum',
@@ -180,6 +206,45 @@ test('does not mistake parenthesized program numbers for finishing positions', (
   ]);
 });
 
+test('uses parenthesized runner numbers without mistaking best-time data for result placings', () => {
+  const bulletin = [
+    '4. Koşu 19.00 ŞARTLI 5/DHÖ 2100 Sentetik',
+    'N\tAt İsmi\tYaş\tOrijin\tSıklet\tJokey\tSt\tHP\tSon 6 Y.\tKGS\ts20\tEn İyi D.\tGny\tAGF',
+    '1\tERSANŞAH (2) KG DB SK\t5y k a\tTAMERİNOĞLU- GIRL / MONARCH AH\t58,5\tE.AKPINAR\t1\t96\t444332\t15\t17\t2.25.31\t7,00\t%14(4) %12(4)',
+    '2\tEFLAH (1) KG DB\t5y a a\tÖZGÜNHAN- SEPYA / SEZGİNBEY\t59,5\tH.KARATAŞ\t5\t94\t599721\t13\t20\t2.22.20\t1,95\t%34(1) %37(1)',
+    '3\tTUMBULKARAÜZÜM KG K (Koşmaz)\t5y k a\tKARAÜZÜM- TUMBUL FUNDA / DEHA\t59,5\tA.KURŞUN\t9\t86\t363248\t14\t15\t\t-\t%0(9)'
+  ].join('\n');
+
+  const [race] = parseRaces(bulletin);
+  const eflah = race.horses.find((horse) => horse.name === 'EFLAH');
+
+  assert.equal(eflah.horseNumber, 1);
+  assert.equal(eflah.bulletinRowNumber, 2);
+  assert.equal(eflah.programStartNumber, 5);
+  assert.equal(eflah.rank, 0);
+  assert.equal(race.status, 'scheduled');
+  assert.equal(eflah.agf, 37);
+  assert.equal(eflah.agfPrevious, 34);
+  assert.deepEqual(eflah.agfValues, [34, 37]);
+});
+
+test('recognizes explicit completed and in-progress race labels independently', () => {
+  const races = parseRaces([
+    '1. Koşu 14:00 Sonuçlu',
+    'N\tAt İsmi',
+    '2\tEFLAH (1)',
+    '1\tERSANSHAH (2)',
+    '2. Koşu 14:30 Canlı',
+    'N\tAt İsmi',
+    '1\tAK AT (2)',
+    '2\tKIR AT (1)'
+  ].join('\n'));
+
+  assert.deepEqual(races.map((race) => race.status), ['finished', 'in-progress']);
+  assert.deepEqual(races[0].horses.map((horse) => [horse.horseNumber, horse.rank]), [[null, 1], [null, 2]]);
+  assert.deepEqual(races[1].horses.map((horse) => [horse.horseNumber, horse.rank]), [[2, 0], [1, 0]]);
+});
+
 test('reads winner rank from result tables without a time column', () => {
   const results = [
     '3. Koşu 15:30 Maiden',
@@ -277,7 +342,7 @@ test('normalizes punctuation and Turkish aliases in horse-number headers', () =>
   assert.deepEqual(race.horses.map((horse) => horse.horseNumber), [1, 2]);
 });
 
-test('creates valid first and second six-leg pools from a full bulletin with abbreviated number headers', () => {
+test('creates only the first six-leg pool when a full bulletin has no official second-pool marker', () => {
   const bulletin = Array.from({ length: 7 }, (_, index) => [
     `${index + 1}. Koşu 14:00 Maiden 1400 Kum`,
     'N°\tAt İsmi\tAGF',
@@ -287,8 +352,44 @@ test('creates valid first and second six-leg pools from a full bulletin with abb
   const races = parseRaces(bulletin);
   const starts = getPoolStarts(races, bulletin);
 
-  assert.deepEqual(starts, [1, 2]);
-  assert.deepEqual(starts.map((start) => auditCouponPool(races.filter((race) => race.no >= start && race.no < start + 6)).ok), [true, true]);
+  assert.deepEqual(starts, [1]);
+  assert.deepEqual(starts.map((start) => auditCouponPool(races.filter((race) => race.no >= start && race.no < start + 6)).ok), [true]);
+});
+
+test('separates completed first-pool results from a marked open second pool without treating EFLAH (1) as a result', () => {
+  const bulletin = Array.from({ length: 12 }, (_, index) => {
+    const raceNo = index + 1;
+    if (raceNo <= 6) {
+      return [
+        `${raceNo}. Koşu 14:00 Sonuçlu`,
+        ...(raceNo === 1 ? ["6'lı Ganyan Bu koşudan başlar"] : []),
+        'At İsmi\tSıra\tDerece',
+        'EFLAH (1)\t1\t1.23.45',
+        'KIR AT (2)\t2\t1.24.00'
+      ].join('\n');
+    }
+    return [
+      `${raceNo}. Koşu 14:00 Şartlı 1 1400 Kum`,
+      ...(raceNo === 7 ? ["6'lı Ganyan Bu koşudan başlar"] : []),
+      'At İsmi\tAGF',
+      'EFLAH (1)\t%25',
+      'KIR AT (2)\t%12'
+    ].join('\n');
+  }).join('\n');
+  const races = parseRaces(bulletin).map((race) => ({
+    ...race,
+    finished: race.status === 'finished',
+    inProgress: race.status === 'in-progress'
+  }));
+  const starts = getPoolStarts(races, bulletin);
+  const pools = starts.map((start) => races.filter((race) => race.no >= start && race.no < start + 6));
+  const secondWinnerEntry = races.find((race) => race.no === 7).horses[0];
+
+  assert.deepEqual(starts, [1, 7]);
+  assert.deepEqual(pools.map((pool) => auditCouponPool(pool).code || 'open'), ['finished-race', 'open']);
+  assert.equal(secondWinnerEntry.horseNumber, 1);
+  assert.equal(secondWinnerEntry.rank, 0);
+  assert.equal(races.find((race) => race.no === 7).finished, false);
 });
 
 test('parses explicit hash-prefixed horse numbers in the second six-leg pool', () => {
@@ -339,6 +440,84 @@ test('falls back to a clear parenthesized horse number when the number cell is b
   ].join('\n'));
 
   assert.equal(race.horses[0].horseNumber, 7);
+});
+
+test('parses TJK plain-text race rows and keeps program numbers separate from equipment labels', () => {
+  const bulletin = [
+    '2. Koşu 15.00Maiden/Dişi , 2 Yaşlı İngilizler, 57 kg, 1300 Kum',
+    'N At İsmi Yaş Orijin Sıklet Jokey',
+    '1 SUFERING KG DB SK 2y a d GÜNGÖR BABA- GÖLCÜK FIRTINASI / YOUNG PRINCE 59 M.AKYAVUZ',
+    '2 CAN BALAM SK 2y d d HAKEEM (USA)- GLIVANA / UNACCOUNTED FOR (USA) 57 E.ÇİZİK',
+    '4. GURURLAN KG SK 2y d d RHYTHM DIVINE- PRIZE FOR / UNACCOUNTED FOR (USA) 57 H.ÇİZİK',
+    '10 VEKOMA LIGHT SK YP 2y d d VEKOMA (USA)- DELIGHTFUL (USA) / BERNARDINI (USA) 57 V.ABİŞ',
+    '3. Koşu 15.30ŞARTLI 3/DHÖW , 4 ve Yukarı Araplar, 2000 Sentetik',
+    'N At İsmi Yaş Orijin Sıklet Jokey',
+    '1 İSKİT ALP KG K 5y a a SEMEND- KÜÇÜK SELİN / SIH TAHA 57,5 M.T.COŞKUN AP',
+    '6 ÇELİKOVİÇ DB SK 5y d a ŞAMİLBEY- SULH / KAIZBERT (RU) 57,5 E.ÇİZİK'
+  ].join('\n');
+
+  const races = parseRaces(bulletin);
+
+  assert.deepEqual(races.map((race) => race.no), [2, 3]);
+  assert.deepEqual(races[0].horses.map((horse) => [horse.horseNumber, horse.name]), [
+    [1, 'SUFERING'],
+    [2, 'CAN BALAM'],
+    [4, 'GURURLAN'],
+    [10, 'VEKOMA LIGHT']
+  ]);
+  assert.deepEqual(races[1].horses.map((horse) => [horse.horseNumber, horse.name]), [
+    [1, 'İSKİT ALP'],
+    [6, 'ÇELİKOVİÇ']
+  ]);
+  assert.equal(auditCouponPool([
+    ...races,
+    ...[4, 5, 6, 7].map((no) => ({ no, horses: [{ horseNumber: 1, scratched: false }] }))
+  ]).ok, true);
+});
+
+test('ignores tabular continuation fragments without horse numbers in TJK bulletins', () => {
+  const bulletin = [
+    '2. Koşu 15.00 Maiden 1300 Kum',
+    'N\tAt İsmi\tYaş\tOrijin\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tEn İyi D.\tGny\tAGF\tİdm',
+    '1\tSUFERING KG DB SK\t2y a d\tGÜNGÖR BABA- GÖLCÜK FIRTINASI / YOUNG PRINCE\t59\tM.AKYAVUZ',
+    'N\tM.ÖZYİĞİT\t10DS \t\t6\t7\t19\t\t98.65\t%1(10)\t',
+    '2\tCAN BALAM SK\t2y d d\tHAKEEM (USA)- GLIVANA / UNACCOUNTED FOR (USA)\t57\tE.ÇİZİK',
+    '3. Koşu 15.30 ŞARTLI 3 2000 Sentetik',
+    'N\tAt İsmi\tYaş\tOrijin\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tEn İyi D.\tGny\tAGF\tİdm',
+    '1\tİSKİT ALP KG K\t5y a a\tSEMEND- KÜÇÜK SELİN / SIH TAHA\t57,5\tM.T.COŞKUN AP',
+    'GİZEM ÇAKMAKOĞLU\tY.TUNCAY\t1\t84\t060573\t14\t10\t2.20.07\t3.35\t%19(3)',
+    '2\tBÜYÜK YÜREKLİ KG\t5y a a\tKAYAYÜREKLİ- NESİBE KIZ / İBOCAN\t56,5\tM.KIYAK AP'
+  ].join('\n');
+
+  const races = parseRaces(bulletin);
+
+  assert.deepEqual(races.map((race) => race.horses.map((horse) => [horse.horseNumber, horse.name])), [
+    [[1, 'SUFERING'], [2, 'CAN BALAM']],
+    [[1, 'İSKİT ALP'], [2, 'BÜYÜK YÜREKLİ']]
+  ]);
+  assert.equal(auditCouponPool([
+    ...races,
+    ...[4, 5, 6, 7].map((no) => ({ no, horses: [{ horseNumber: 1 }] }))
+  ]).ok, true);
+});
+
+test('captures runner tack and numeric beaten margins without adding gear tags to horse names', () => {
+  const [program] = parseRaces([
+    '1. Koşu 14:00 Maiden 1400 Kum',
+    'At No\tAt İsmi\tTakı',
+    '1\tKIR AT KG DB\tKG DB'
+  ].join('\n'));
+  assert.equal(program.horses[0].name, 'KIR AT');
+  assert.deepEqual(program.horses[0].tack, ['KG', 'DB']);
+
+  const [result] = parseRaces([
+    '1. Koşu 14:00 Sonuç 1400 Kum',
+    'At No\tAt İsmi\tSıra\tBoy Farkı',
+    '1\tKIR AT\t1\t-',
+    '2\tKARA AT\t2\t1/2'
+  ].join('\n'));
+  assert.equal(result.horses[1].margin, '1/2');
+  assert.equal(result.horses[1].marginLengths, 0.5);
 });
 
 test('keeps the first and second race legs separate at their numbered headings', () => {

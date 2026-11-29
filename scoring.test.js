@@ -154,10 +154,69 @@ test('strong disagreement between AGF and odds reduces market influence and trus
   assert.ok(oddsLeader.marketAgreement < 50);
 });
 
+test('bulletin-only analysis ignores archive, learned, and unlisted signals', () => {
+  const { analyzeBulletinRace } = require('./scoring');
+  const race = {
+    distance: 1400,
+    surface: 'Kum',
+    horses: [
+      { no: 1, name: 'At A', handicapPoints: 80, form: '111', agf: 30, odds: 3, weight: 58, daysSinceLastRace: 28 },
+      { no: 2, name: 'At B', handicapPoints: 40, form: '888', agf: 10, odds: 12, weight: 60, daysSinceLastRace: 90 }
+    ]
+  };
+  const original = analyzeBulletinRace(race);
+  const withExternalSignals = analyzeBulletinRace({
+    ...race,
+    date: '2099-12-31',
+    city: 'External venue',
+    horses: race.horses.map((horse) => ({
+      ...horse,
+      pedigreeFit: 100,
+      classHistoryScore: 100,
+      venueFit: 100,
+      weatherFit: 100,
+      jockeyPairFit: 100,
+      workoutFit: 100,
+      marketMovementFit: 100
+    }))
+  });
+
+  assert.deepEqual(withExternalSignals, original);
+  assert.ok(original.every((horse) => horse.dynamicWeightMode === 'normal'));
+  assert.ok(original.every((horse) => horse.features.pedigree === null));
+  assert.ok(original.every((horse) => horse.features.classHistory === null));
+});
+
+test('known names do not receive a static pedigree estimate without sourced evidence', () => {
+  const race = { distance: 1400, horses: [{ number: 1, sire: 'TOROK', hp: 80 }, { number: 2, sire: 'TOROK', hp: 40 }] };
+  const ranked = analyzeRace(race);
+  assert.ok(ranked.every((horse) => horse.features.pedigree === null));
+  assert.ok(ranked.every((horse) => horse.pedigreeSource === 'Veri yok'));
+});
+
 test('unknown race distance does not fabricate pedigree fit from a speed/stamina profile', () => {
   const race = { distance: null, horses: [{ number: 1, sire: 'TOROK', hp: 80 }, { number: 2, sire: 'TOROK', hp: 40 }] };
   const ranked = analyzeRace(race);
   assert.ok(ranked.every((horse) => horse.features.pedigree === null));
+});
+
+test('zero in the recent form history is retained as a worst-place result', () => {
+  const modelWeights = Object.fromEntries(Object.keys(require('./scoring').BASE_WEIGHTS).map((name) => [name, name === 'form' ? 1 : 0]));
+  const ranked = analyzeRace({
+    horses: [
+      { number: 1, last6: '000000' },
+      { number: 2, last6: '111111' }
+    ]
+  }, { modelWeights });
+
+  assert.equal(ranked[0].number, 2);
+  assert.equal(ranked.find((horse) => horse.number === 1).features.form, 0);
+  assert.equal(ranked.find((horse) => horse.number === 2).features.form, 90);
+});
+
+test('a zero inside otherwise numeric form is not discarded from the average', () => {
+  const ranked = analyzeRace({ horses: [{ number: 1, last6: '655008' }, { number: 2, last6: '555555' }] });
+  assert.ok(Math.abs(ranked.find((horse) => horse.number === 1).features.form - 26.6667) < 0.001);
 });
 
 test('historical race-time performance influences ranking when available', () => {
@@ -204,17 +263,16 @@ test('bulletin KGS fills the rest signal when archive history is unavailable', (
   assert.equal(unknown.features.restFit, null);
 });
 
-test('newspaper analyst picks influence ranking only when explicitly supplied', () => {
+test('legacy newspaper analyst values and weights do not affect rankings', () => {
   const race = {
     distance: 1400,
     horses: [{ number: 1, hp: 80, analystFit: 50 }, { number: 2, hp: 80, analystFit: 92 }]
   };
-  const withSignal = analyzeRace(race);
-  const withoutSignal = analyzeRace({ ...race, horses: race.horses.map(({ analystFit, ...horse }) => horse) });
+  const baseline = analyzeRace(race);
+  const withLegacyWeights = analyzeRace(race, { modelWeights: { analystFit: 100 } });
 
-  assert.equal(withSignal[0].number, 2);
-  assert.equal(withSignal[0].features.analystFit, 92);
-  assert.equal(withoutSignal.find((horse) => horse.number === 1).features.analystFit, null);
+  assert.equal(Object.hasOwn(baseline[0].features, 'analystFit'), false);
+  assert.deepEqual(withLegacyWeights.map((horse) => horse.number), baseline.map((horse) => horse.number));
 });
 
 test('learned class-history evidence influences the ranking without replacing other features', () => {
@@ -268,6 +326,19 @@ test('head-to-head evidence affects ranking when past meetings are available', (
   assert.equal(ranked[0].features.rivalFit, 95);
 });
 
+test('the verified sire database can contribute pedigree without changing other score features', () => {
+  const race = {
+    distance: 1400,
+    surface: 'Kum',
+    horses: [{ number: 1, sire: 'TOROK', hp: 80 }]
+  };
+  const ranked = analyzeRace(race, { sireProfileScore: () => 72 });
+
+  assert.equal(ranked[0].features.pedigree, 72);
+  assert.equal(ranked[0].pedigreeSource, 'Aygır veri tabanı');
+  assert.equal(ranked[0].features.rating, 100);
+});
+
 test('learned pedigree evidence takes precedence over the static sire profile', () => {
   const race = {
     distance: 1400,
@@ -279,10 +350,11 @@ test('learned pedigree evidence takes precedence over the static sire profile', 
     ]
   };
   const modelWeights = Object.fromEntries(Object.keys(require('./scoring').BASE_WEIGHTS).map((name) => [name, name === 'pedigree' ? 1 : 0]));
-  const ranked = analyzeRace(race, { modelWeights, profileScore: () => 99 });
+  const ranked = analyzeRace(race, { modelWeights, profileScore: () => 99, sireProfileScore: () => 99 });
 
   assert.equal(ranked[0].number, 2);
   assert.equal(ranked[0].features.pedigree, 95);
+  assert.equal(ranked[0].pedigreeSource, 'Arşiv soy hattı');
 });
 
 test('missing horse numbers do not collapse distinct runners in the main ranking', () => {
@@ -356,4 +428,119 @@ test('a market-lifted leader with incomplete independent evidence is marked low 
   assert.equal(leader.confidence, 'Düşük');
   assert.equal(leader.performanceScore, 60);
   assert.ok(leader.reasoning.riskFlags.some((flag) => flag.includes('piyasa hariç model sırası #2')));
+});
+
+test('dynamic weights prioritize pedigree, workouts, and historic time more than four hours before post', () => {
+  const { BASE_WEIGHTS, normalizeDynamicWeights } = require('./scoring');
+  const features = [
+    { pedigree: 80, workoutFit: 75, timeFit: 70, rating: 60, market: 50 },
+    { pedigree: 40, workoutFit: 45, timeFit: 50, rating: 60, market: 50 }
+  ];
+  const result = normalizeDynamicWeights(BASE_WEIGHTS, features, 241);
+  const focusShare = ['pedigree', 'workoutFit', 'timeFit'].reduce((sum, key) => sum + result.weights[key], 0);
+
+  assert.equal(result.mode, 'uzak-vade');
+  assert.ok(Math.abs(focusShare - 0.8) < 1e-12);
+});
+
+test('last-minute dynamic weights allocate half of available influence to market signals', () => {
+  const { BASE_WEIGHTS, normalizeDynamicWeights } = require('./scoring');
+  const features = [
+    { market: 80, marketMovementFit: 75, rating: 60, form: 60 },
+    { market: 40, marketMovementFit: 45, rating: 60, form: 60 }
+  ];
+  const result = normalizeDynamicWeights(BASE_WEIGHTS, features, 14);
+  const marketShare = result.weights.market + result.weights.marketMovementFit;
+
+  assert.equal(result.mode, 'son-dakika');
+  assert.ok(Math.abs(marketShare - 0.5) < 1e-12);
+});
+
+test('pace scenarios identify leaders and apply the analytical pace adjustment', () => {
+  const { BASE_WEIGHTS, detectPaceScenario, theoreticalWinProbabilities } = require('./scoring');
+  const horses = [
+    { number: 1, isFrontRunner: true, features: { rating: 60 }, coverage: 100 },
+    { number: 2, isFrontRunner: true, features: { rating: 60 }, coverage: 100 },
+    { number: 3, isSprinter: true, features: { rating: 60 }, coverage: 100 }
+  ];
+  const pace = detectPaceScenario({}, horses);
+  const probabilities = theoreticalWinProbabilities(horses, BASE_WEIGHTS, pace);
+
+  assert.equal(pace.scenario, 'high');
+  assert.deepEqual(pace.bonusHorseNumbers, [3]);
+  assert.ok(probabilities[2] > probabilities[0]);
+  assert.ok(Math.abs(probabilities.reduce((sum, probability) => sum + probability, 0) - 1) < 1e-12);
+});
+
+test('analytical probabilities are finite, normalized, ranked, and need no simulation output', () => {
+  const ranked = analyzeRace({
+    horses: [
+      { number: 1, hp: 88, agf: 35, odds: 2.2, coverage: 90, last6: '111111' },
+      { number: 2, hp: 74, agf: 18, odds: 5, coverage: 70, last6: '222222' },
+      { number: 3, hp: 60, agf: 10, odds: 9, coverage: 55, last6: '333333' }
+    ]
+  });
+
+  assert.ok(ranked.every((horse) => Number.isFinite(horse.theoreticalProbability)));
+  assert.ok(Math.abs(ranked.reduce((sum, horse) => sum + horse.theoreticalProbability, 0) - 1) < 1e-12);
+  assert.ok(ranked.every((horse) => horse.modelShare === horse.theoreticalProbability));
+  assert.ok(ranked.every((horse, index) => index === 0 || ranked[index - 1].modelShare >= horse.modelShare));
+  assert.ok(ranked.every((horse) => !('simulationProbability' in horse)));
+});
+
+test('analytical model handles one runner and normalizes odd or invalid integration intervals', () => {
+  const { BASE_WEIGHTS, theoreticalWinProbabilities } = require('./scoring');
+  const horses = [
+    { number: 1, features: { rating: 70 }, coverage: 100 },
+    { number: 2, features: { rating: 50 }, coverage: 100 }
+  ];
+
+  assert.deepEqual(theoreticalWinProbabilities([horses[0]], BASE_WEIGHTS), [1]);
+  for (const intervals of [101, 0, Number.NaN]) {
+    const probabilities = theoreticalWinProbabilities(horses, BASE_WEIGHTS, undefined, intervals);
+    assert.ok(probabilities.every(Number.isFinite));
+    assert.ok(Math.abs(probabilities.reduce((sum, probability) => sum + probability, 0) - 1) < 1e-12);
+  }
+});
+
+test('analysis returns calibrated-language-safe primary probabilities and deterministic rankings', () => {
+  const race = {
+    distance: 1800,
+    minutesToPost: 10,
+    horses: [
+      { number: 1, hp: 88, agf: 35, odds: 2.2, weight: 52, pedigreeFit: 84, workoutFit: 78, marketMovementFit: 65, isFrontRunner: true },
+      { number: 2, hp: 74, agf: 18, odds: 5, weight: 58, pedigreeFit: 62, workoutFit: 55, marketMovementFit: 45 }
+    ]
+  };
+  const ranked = analyzeRace(race);
+  const repeated = analyzeRace(race);
+
+  assert.ok(Math.abs(ranked.reduce((sum, horse) => sum + horse.modelShare, 0) - 1) < 1e-12);
+  assert.ok(ranked.every((horse) => horse.modelShare === horse.theoreticalProbability));
+  assert.ok(ranked.every((horse) => horse.reasoning.summary.includes('tarihsel olarak kalibre edilmiş')));
+  assert.equal(ranked[0].dynamicWeightMode, 'son-dakika');
+  assert.ok(ranked[0].reasoning.evidence.some((item) => item.includes('kg sıklet')));
+  assert.deepEqual(ranked.map((horse) => [horse.number, horse.modelShare]), repeated.map((horse) => [horse.number, horse.modelShare]));
+});
+
+test('race post time is calculated relative to Turkey time and invalid input stays unknown', () => {
+  const { minutesUntilPost } = require('./scoring');
+
+  assert.equal(minutesUntilPost({ date: '2026-06-01', postTime: '16:00' }, new Date('2026-06-01T12:00:00.000Z')), 60);
+  assert.equal(minutesUntilPost({ date: 'bad-date', postTime: '16:00' }), null);
+});
+
+test('same-class horse-jockey pairing performance influences the race ranking', () => {
+  const { BASE_WEIGHTS } = require('./scoring');
+  const modelWeights = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, key === 'jockeyPairFit' ? 1 : 0]));
+  const ranked = analyzeRace({
+    horses: [
+      { number: 1, jockeyPairFit: 90 },
+      { number: 2, jockeyPairFit: 10 }
+    ]
+  }, { modelWeights });
+
+  assert.equal(ranked[0].number, 1);
+  assert.ok(ranked[0].score > ranked[1].score);
+  assert.equal(ranked[0].features.jockeyPairFit, 90);
 });

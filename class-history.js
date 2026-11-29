@@ -7,22 +7,34 @@
     return String(value || "").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[^a-z0-9]+/g, " ").trim();
   }
 
+  function classText(value) {
+    return normalizeName(typeof value === "string" ? value : value?.program?.raceType || value?.program?.raceCategory || value?.program?.title || value?.raceType || value?.raceCategory || value?.title || "");
+  }
+
+  function classTypeLabel(value) {
+    const text = classText(value);
+    const numbered = text.match(/(?:handikap|handicap|kv|kisa vade|sartli|acik|open|grup|g)\s*[- ]?(\d{1,2})/);
+    const level = Number(numbered?.[1]);
+    if (text.includes("maiden")) return "Maiden";
+    if (text.includes("satis") || text.includes("selling")) return "Satış";
+    if (text.includes("handikap") || text.includes("handicap")) return numbered ? `Handikap ${numbered[1]}` : "Handikap";
+    if (text.includes("sartli") || text.includes("conditions")) return numbered ? `Şartlı ${numbered[1]}` : "Şartlı";
+    if (text.includes("kv") || text.includes("kisa vade") || text.includes("short term")) return level ? `Kısa Vade ${level}` : "Kısa Vade";
+    if (text.includes("grup") || text.includes("group")) return level ? `Grup ${level}` : "Grup";
+    if (text.includes("acik") || text.includes("open") || /\bg\s*\d/.test(text)) return level ? `Açık-${level} (G${level})` : "Açık";
+    return "Diğer";
+  }
+
   function classRank(value) {
-    const text = normalizeName(typeof value === "string" ? value : value?.program?.raceType || value?.program?.raceCategory || value?.program?.title || value?.raceType || value?.raceCategory || value?.title || "");
-    const numbered = text.match(/(?:handikap|kv|sartli|grup)\s*[- ]?(\d{1,2})/);
-    if (numbered) {
-      const level = Number(numbered[1]);
-      if (text.includes("kv")) return 25 + level;
-      if (text.includes("grup")) return 35 - level;
-      if (text.includes("sartli")) return 15 + level;
-      return 5 + level;
-    }
-    if (text.includes("acik") || text.includes("grup")) return 30;
-    if (text.includes("kv")) return 25;
-    if (text.includes("handikap")) return 20;
-    if (text.includes("sartli")) return 15;
-    if (text.includes("satis")) return 10;
+    const text = classText(value);
+    const numbered = text.match(/(?:handikap|handicap|kv|kisa vade|sartli|acik|open|grup|g)\s*[- ]?(\d{1,2})/);
+    const level = Number(numbered?.[1]);
     if (text.includes("maiden")) return 5;
+    if (text.includes("satis") || text.includes("selling")) return 10;
+    if (text.includes("sartli") || text.includes("conditions")) return level >= 4 ? 18 : level >= 2 ? 16 : 12;
+    if (text.includes("handikap") || text.includes("handicap")) return level >= 21 ? 22 : level >= 16 ? 17 : level >= 13 ? 15 : 14;
+    if (text.includes("kv") || text.includes("kisa vade") || text.includes("short term")) return level === 6 ? 20 : level === 7 ? 21 : level === 8 ? 23 : level === 9 ? 24 : level ? 20 + level : 19;
+    if (text.includes("acik") || text.includes("open") || text.includes("grup") || /\\bg\\s*\\d/.test(text)) return level ? 31 + (10 - level) : 30;
     return null;
   }
 
@@ -34,8 +46,6 @@
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
       const runners = Array.isArray(row.program?.runners) ? row.program.runners : [];
       const results = new Map((Array.isArray(row.results?.runners) ? row.results.runners : []).map((item) => [Number(item.horseNumber ?? item.no), Number(item.finishPosition)]));
-      const placedRunners = runners.filter((runner) => runner && !runner.scratched && Number.isInteger(results.get(Number(runner.horseNumber ?? runner.no))) && results.get(Number(runner.horseNumber ?? runner.no)) > 0);
-      const fieldSize = placedRunners.length;
       const hpValues = runners.filter((runner) => runner && !runner.scratched).map((runner) => Number(runner.handicapPoints)).filter((value) => Number.isFinite(value) && value > 0).sort((a, b) => a - b);
       const middle = Math.floor(hpValues.length / 2);
       const medianHp = hpValues.length ? hpValues.length % 2 ? hpValues[middle] : (hpValues[middle - 1] + hpValues[middle]) / 2 : null;
@@ -48,10 +58,9 @@
         if (!Number.isInteger(place) || place < 1 || place > 20) continue;
         const name = normalizeName(runner.name);
         if (!name) continue;
-        const finishScore = fieldSize > 1 ? Math.max(0, Math.min(100, (fieldSize - place) / (fieldSize - 1) * 100)) : 50;
-        const groupFit = groupStrength === null ? null : groupStrength * 0.55 + finishScore * 0.45;
+        const groupFit = groupStrength;
         const starts = index.get(name) || [];
-        starts.push({ date, rank, place, groupStrength, groupFit });
+        starts.push({ date, rank, raceType: row.program?.raceType || row.program?.raceCategory || row.program?.title || "", place, groupStrength, groupFit });
         index.set(name, starts);
       }
     }
@@ -79,6 +88,25 @@
     return Math.round((50 + (average - 50) * confidence) * 10) / 10;
   }
 
+  function classMovementForHorse(archive, horseName, targetClass, beforeDate) {
+    const name = normalizeName(horseName);
+    const targetRank = classRank(targetClass);
+    if (!name || targetRank === null) return null;
+    const cutoff = String(beforeDate || "").slice(0, 10);
+    const index = archive instanceof Map ? archive : createIndex(archive);
+    const previous = (index.get(name) || []).find((start) => (!cutoff || start.date < cutoff) && start.rank !== null);
+    if (!previous) return null;
+    const difference = targetRank - previous.rank;
+    return {
+      direction: difference > 0 ? "yükseliş" : difference < 0 ? "düşüş" : "aynı seviye",
+      fromType: classTypeLabel(previous.raceType),
+      toType: classTypeLabel(targetClass),
+      date: previous.date,
+      fromRank: previous.rank,
+      toRank: targetRank
+    };
+  }
+
   function groupFitForHorse(archive, horseName, beforeDate) {
     const name = normalizeName(horseName);
     if (!name) return null;
@@ -93,5 +121,5 @@
     return Math.round((50 + (average - 50) * confidence) * 10) / 10;
   }
 
-  return { normalizeName, classRank, createIndex, scoreForHorse, groupFitForHorse };
+  return { normalizeName, classTypeLabel, classRank, createIndex, scoreForHorse, classMovementForHorse, groupFitForHorse };
 });
