@@ -149,55 +149,45 @@
     };
   }
 
-  function seededRandom(seedText) {
-    let state = 2166136261;
-    for (const character of String(seedText)) {
-      state ^= character.charCodeAt(0);
-      state = Math.imul(state, 16777619);
-    }
-    return () => {
-      state += 0x6D2B79F5;
-      let value = state;
-      value = Math.imul(value ^ (value >>> 15), value | 1);
-      value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-    };
+  function normalCdf(value) {
+    const sign = value < 0 ? -1 : 1;
+    const absolute = Math.abs(value) / Math.sqrt(2);
+    const t = 1 / (1 + 0.3275911 * absolute);
+    const erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-absolute * absolute);
+    return 0.5 * (1 + sign * erf);
   }
 
-  function randomNormal(random) {
-    const first = Math.max(Number.MIN_VALUE, random());
-    const second = random();
-    return Math.sqrt(-2 * Math.log(first)) * Math.cos(2 * Math.PI * second);
-  }
-
-  function simulateWinProbabilities(horses, weights, options = {}) {
-    const iterations = Math.max(1, Math.min(100000, Math.floor(Number(options.iterations) || 10000)));
-    const random = typeof options.random === 'function' ? options.random : seededRandom(options.seed || JSON.stringify([horses.map((horse) => [horse.number, horse.name, horse.features]), weights, options.pace]));
-    const pace = options.pace || { scenario: 'balanced', bonusHorseNumbers: [] };
+  function theoreticalWinProbabilities(horses, weights, pace = { bonusHorseNumbers: [] }, intervals = 1200) {
+    if (!horses.length) return [];
+    if (horses.length === 1) return [1];
+    const requestedIntervals = Math.max(2, Math.min(10000, Math.floor(Number(intervals) || 1200)));
+    const intervalCount = requestedIntervals % 2 === 0 ? requestedIntervals : requestedIntervals + 1;
     const bonusNumbers = new Set(pace.bonusHorseNumbers || []);
-    const strengths = horses.map((horse) => {
-      const score = weightedFeatureScore(horse.features, weights, weights, horse.marketAgreement).score;
-      return Math.max(0, Math.min(100, score + (bonusNumbers.has(horse.number) ? score * 0.05 : 0)));
+    const distributions = horses.map((horse) => {
+      const base = weightedFeatureScore(horse.features, weights, weights, horse.marketAgreement).score;
+      const mean = Math.max(0, Math.min(100, base + (bonusNumbers.has(horse.number) ? base * 0.05 : 0)));
+      const coverage = Number(horse.coverage) || 0;
+      return { mean, deviation: 7 + (100 - coverage) * 0.08 };
     });
-    const wins = new Array(horses.length).fill(0);
-    for (let run = 0; run < iterations; run += 1) {
-      let winnerIndex = 0;
-      let best = -Infinity;
-      for (let index = 0; index < horses.length; index += 1) {
-        const coverage = Number(horses[index].coverage) || 0;
-        const volatility = 7 + (100 - coverage) * 0.08;
-        const performance = strengths[index] + randomNormal(random) * volatility;
-        if (performance > best) {
-          best = performance;
-          winnerIndex = index;
-        }
+    const lower = Math.min(...distributions.map(({ mean, deviation }) => mean - 9 * deviation));
+    const upper = Math.max(...distributions.map(({ mean, deviation }) => mean + 9 * deviation));
+    const step = (upper - lower) / intervalCount;
+    const probabilities = distributions.map((distribution, targetIndex) => {
+      let integral = 0;
+      for (let point = 0; point <= intervalCount; point += 1) {
+        const x = lower + point * step;
+        const z = (x - distribution.mean) / distribution.deviation;
+        const density = Math.exp(-0.5 * z * z) / (distribution.deviation * Math.sqrt(2 * Math.PI));
+        const winningFactor = distributions.reduce((product, other, otherIndex) => {
+          if (otherIndex === targetIndex) return product;
+          return product * normalCdf((x - other.mean) / other.deviation);
+        }, 1);
+        integral += (point === 0 || point === intervalCount ? 1 : point % 2 ? 4 : 2) * density * winningFactor;
       }
-      wins[winnerIndex] += 1;
-    }
-    return wins.map((count) => ({
-      probability: count / iterations,
-      standardError: Math.sqrt((count / iterations) * (1 - count / iterations) / iterations)
-    }));
+      return integral * step / 3;
+    });
+    const total = probabilities.reduce((sum, probability) => sum + probability, 0);
+    return probabilities.map((probability) => total > 0 ? probability / total : 1 / horses.length);
   }
 
   function scoreRaceWithWeights(race, weights, profileScoreFn, sireProfileScoreFn) {
@@ -340,8 +330,7 @@
     const weights = dynamic.weights;
     const scored = scoreRaceWithWeights(race, weights, options.profileScore, options.sireProfileScore);
     const pace = detectPaceScenario(race, scored);
-    const simulation = simulateWinProbabilities(scored, weights, { iterations: options.iterations, random: options.random, pace });
-    const simulationIterations = Math.max(1, Math.min(100000, Math.floor(Number(options.iterations) || 10000)));
+    const theoretical = theoreticalWinProbabilities(scored, weights, pace);
     const rankForScenario = (scenarioWeights) => new Map([...scored]
       .sort((a, b) => weightedFeatureScore(b.features, scenarioWeights, scenarioWeights, b.marketAgreement).score
         - weightedFeatureScore(a.features, scenarioWeights, scenarioWeights, a.marketAgreement).score)
@@ -387,16 +376,15 @@
       const summary = [
         positiveDrivers.length ? `Olumlu sürücüler: ${positiveDrivers.map((driver) => driver.label).join(', ')}.` : '50 nötr çizgisinin üzerinde güçlü bir model sinyali yok.',
         counterSignals.length ? `Karşı sinyaller: ${counterSignals.map((driver) => driver.label).join(', ')}.` : 'Mevcut veride belirgin negatif model sinyali yok.',
-        `Monte Carlo ${simulationIterations.toLocaleString('tr-TR')} koşusunda tahmini birincilik olasılığı %${(simulation[index].probability * 100).toFixed(1)} (±%${(simulation[index].standardError * 196).toFixed(1)} yaklaşık %95 örnekleme aralığı). Bu oran tarihsel olarak kalibre edilmiş kesin olasılık değildir.`
+        `Birincilik olasılığı, her atın bağımsız normal performans dağılımı varsayımı altında sayısal integralle hesaplanmıştır: %${(theoretical[index] * 100).toFixed(1)}. Bu varsayıma dayalı model tahminidir; tarihsel olarak kalibre edilmiş kesin yarış olasılığı veya kazanç garantisi değildir.`
       ].join(' ');
       return {
         ...horse,
         confidence,
         marketRank,
         marketLift,
-        modelShare: simulation[index].probability,
-        simulationStandardError: simulation[index].standardError,
-        simulationIterations,
+        modelShare: theoretical[index],
+        theoreticalProbability: theoretical[index],
         paceScenario: pace.scenario,
         dynamicWeightMode: dynamic.mode,
         reasoning: {
@@ -419,5 +407,5 @@
     }).sort((a, b) => b.modelShare - a.modelShare);
   }
 
-  return { DEFAULT_DNA, BASE_WEIGHTS, FEATURE_LABELS, normalizeName, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, simulateWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace };
+  return { DEFAULT_DNA, BASE_WEIGHTS, FEATURE_LABELS, normalizeName, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace };
 });
