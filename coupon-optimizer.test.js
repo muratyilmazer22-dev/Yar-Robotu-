@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, getPoolStarts, optimizeCouponCounts } = require('./lib/coupon-optimizer');
+const { getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, optimizeCouponCounts } = require('./lib/coupon-optimizer');
 
 function leg(shares, independentCoverage, singleEligible = true) {
   return {
@@ -38,6 +38,25 @@ test('a second altılı is not offered until six races are available from its st
   const races = Array.from({ length: 6 }, (_, index) => ({ no: index + 1 }));
 
   assert.deepEqual(getPoolStarts(races), [1]);
+});
+
+test('analysis-only pool shows top three candidates only for open legs, never for live or finished races', () => {
+  const races = [
+    { no: 3 },
+    { no: 4, inProgress: true },
+    { no: 5, finished: true }
+  ];
+  let rankedRaceCount = 0;
+  const preview = buildAnalysisOnlyPool(races, (race) => {
+    rankedRaceCount += 1;
+    return Array.from({ length: 5 }, (_, index) => ({ number: index + 1, name: `Horse ${index + 1}` }));
+  });
+
+  assert.deepEqual(preview.map((leg) => leg.status), ['open', 'in-progress', 'finished']);
+  assert.deepEqual(preview[0].candidates.map((horse) => horse.number), [1, 2, 3]);
+  assert.deepEqual(preview[1].candidates, []);
+  assert.deepEqual(preview[2].candidates, []);
+  assert.equal(rankedRaceCount, 1);
 });
 
 test('uncertain legs receive greater coverage priority', () => {
