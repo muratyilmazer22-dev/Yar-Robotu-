@@ -2934,11 +2934,25 @@ document.addEventListener("DOMContentLoaded", async () => {
     learningContent.prepend(memoryPanel);
   }
   let restoreFailed = false;
+  let restoreTimeout;
   try {
-    state = await restoreState();
+    const restoreResult = await Promise.race([
+      restoreState().then((restoredState) => ({ restoredState })),
+      new Promise((resolve) => {
+        restoreTimeout = window.setTimeout(() => resolve({ timedOut: true }), 1800);
+      })
+    ]);
+    if (restoreResult.timedOut) {
+      state = loadLegacyState();
+      restoreFailed = true;
+    } else {
+      state = restoreResult.restoredState;
+    }
   } catch {
     state = loadLegacyState();
     restoreFailed = true;
+  } finally {
+    window.clearTimeout(restoreTimeout);
   }
   renderDeterministicModelInventory();
   initializeMemoryNotes();
