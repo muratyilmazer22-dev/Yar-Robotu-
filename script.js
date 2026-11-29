@@ -885,20 +885,7 @@ function restoreStoredAnalysis() {
   $("analysisEmptyState")?.remove();
   renderAnalysis(parsed.races);
 
-  const sortedRaces = [...parsed.races].sort((a, b) => a.no - b.no);
-  const poolStarts = window.CouponOptimizer.getPoolStarts(sortedRaces, source.text);
-  const budget = parseNumber(source.budget || $("butceInput")?.value) || 80;
-  const unit = parseNumber(source.unit || $("birimInput")?.value) || 1.25;
   lastCoupons = {};
-  $("kuponAlani").innerHTML = poolStarts.map((start, index) => {
-    const legs = sortedRaces.filter((race) => race.no >= start && race.no < start + 6);
-    const complete = Array.from({ length: 6 }, (_, offset) => legs.some((race) => race.no === start + offset)).every(Boolean);
-    const title = `${POOL_ORDINALS[index] || `Altılı ${index + 1}`} altılı · ${start}–${start + 5}. koşular`;
-    if (!complete) return formatIncompletePool(legs, start, title);
-    const coupon = buildCoupon(legs, budget, unit);
-    lastCoupons[getPoolKey(index)] = coupon;
-    return formatCoupon(coupon, title);
-  }).join("");
 }
 function compactResultsTools() {
   const panel = $("panel-ogrenme");
@@ -1486,16 +1473,10 @@ async function runAnalysis() {
     analyzedRaceCount: parsed.races.length,
     predictionRaceCount: lastAnalysis.length
   } : item);
-  $("resultsDateInput").value = couponDate;
-  $("resultsCityInput").value = couponCity;
-  renderResultsContextOptions(couponDate, couponCity);
-  saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: couponDate, city: couponCity });
   clearTimeout(bulletinSaveTimer);
   const locallySaved = await saveState();
-  const shadowStatus = await saveShadowSignals(lastAnalysis);
   $("analysisEmptyState")?.remove();
   renderAnalysis(parsed.races);
-  renderSystemComparison();
   const completedCount = parsed.races.filter((race) => race.finished).length;
   const memoryStatus = !locallySaved
     ? "HATA: Analiz üretildi ancak tarayıcı hafızasına yazma doğrulanamadı; yedeği hemen indirin."
@@ -1505,46 +1486,9 @@ async function runAnalysis() {
     : `${completedCount} koşunun tamamı koşulmuş; tahmin üretilmedi. ${memoryStatus}`;
   const persistenceFailed = !locallySaved;
   const dataHandlingMessage = "Eksik bilgiler tahmin edilmedi; seyrek veya birbiriyle uyuşmayan sinyallerin etkisi otomatik azaltıldı.";
-  showMessage(warning, `${statusMessage} ${dataHandlingMessage}${shadowStatus ? ` ${shadowStatus}` : ""}`, persistenceFailed ? "error" : "success");
-  const budget = parseNumber($("butceInput").value);
-  const unit = parseNumber($("birimInput").value);
-  const sortedRaces = [...parsed.races].sort((a, b) => a.no - b.no);
-  const poolCards = [];
-  let autoSavedCouponCount = 0;
-  const poolStarts = window.CouponOptimizer.getPoolStarts(sortedRaces, input);
+  showMessage(warning, `${statusMessage} ${dataHandlingMessage}`, persistenceFailed ? "error" : "success");
   lastCoupons = {};
-  for (const [poolIndex, start] of poolStarts.entries()) {
-    const end = start + 5;
-    const poolKey = getPoolKey(poolIndex);
-    const poolLabel = POOL_ORDINALS[poolIndex] || `Altılı ${poolIndex + 1}`;
-    const poolTitle = `${poolLabel} altılı · ${start}–${end}. koşular`;
-    const poolLegs = sortedRaces.filter((race) => race.no >= start && race.no <= end);
-    const availableNos = new Set(poolLegs.map((race) => race.no));
-    const complete = Array.from({ length: 6 }, (_, index) => start + index).every((no) => availableNos.has(no));
-    if (complete) {
-      const coupon = buildCoupon(poolLegs, budget, unit);
-      lastCoupons[poolKey] = coupon;
-      if (!coupon.error && !coupon.completedOnly && saveGeneratedCoupon(poolKey, lastAnalysis[0]?.runId)) autoSavedCouponCount += 1;
-      poolCards.push(formatCoupon(coupon, poolTitle));
-    } else {
-      poolCards.push(formatIncompletePool(poolLegs, start, poolTitle));
-    }
-  }
-  $("kuponAlani").innerHTML = poolCards.join("");
-  if (autoSavedCouponCount) {
-    const couponsPersisted = await saveState();
-    renderCouponHistory();
-    const note = document.createElement("p");
-    note.className = couponsPersisted ? "alert success" : "alert error";
-    note.setAttribute("role", "status");
-    note.setAttribute("aria-live", "polite");
-    note.textContent = !couponsPersisted
-      ? "Kupon önerileri oluşturuldu ancak yerel hafızaya yazma doğrulanamadı; yedeği indirip tekrar deneyin."
-      : `${autoSavedCouponCount} kupon önerisi bu cihazın hafızasına kaydedildi. Öneriler oynanmadı olarak işaretli; 6/6 performans analizine girer, gerçek ödeme/getiri hesabına girmez.`;
-    warning.append(note);
-  }
   setTab("analiz");
-  renderSystemComparison();
 }
 function softmaxScores(horses, weights) {
   return window.RaceScoring.softmaxScores(horses, weights);

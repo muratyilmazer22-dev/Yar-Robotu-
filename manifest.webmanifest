@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Yarış Robotu",
-  "short_name": "Yarış Robotu",
-  "description": "TJK yarış analizleri, altılı planları ve kalıcı Neon sonuç hafızası",
+  "name": "Saf Bülten — Analiz ve Kurgu",
+  "short_name": "Saf Bülten",
+  "description": "Bülten analizleri ve ayrı kurgu senaryoları.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
