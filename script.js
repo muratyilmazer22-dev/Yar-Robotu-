@@ -1019,11 +1019,7 @@ function saveBulletinDraft(kind, details = {}) {
 function archiveBulletin(kind, details = {}) {
   const draftId = `draft-${kind}`;
   const draft = state.bulletins.find((item) => item.id === draftId);
-  const resultDate = String(details.date ?? draft?.date ?? "");
-  const resultCity = normalize(details.city ?? draft?.city ?? "").replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "") || "unspecified";
-  const recordId = kind === "result" && resultDate
-    ? `result-${resultDate}-${resultCity}`
-    : window.crypto?.randomUUID?.() || `bulletin-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const recordId = window.crypto?.randomUUID?.() || `bulletin-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const previousRecord = state.bulletins.find((item) => item.id === recordId);
   const record = {
     ...(previousRecord || {}),
@@ -2120,16 +2116,15 @@ async function compareResults() {
     showMessage(target, "Arşivlemek için sonuç metni girin veya bir fotoğraf yükleyin.", "error");
     return;
   }
-  const parsed = parseRaces(resultText, { resultContext: true });
-  if (!parsed.races.length) {
-    const message = resultText
-      ? "Metinde yarış/at satırı bulunamadı. Site gezinme yazıları sonuç değildir; doğru tabloyu yapıştırın veya fotoğraftan yeniden okuyun. Hatalı metin hafızaya eklenmedi."
-      : "Fotoğrafı hafızaya almadan önce Görselden metni oku düğmesine basın ve sonuç tablosunun metne aktarıldığını doğrulayın.";
-    showMessage(target, message, "error");
+  if (!resultText) {
+    showMessage(target, "Fotoğrafı arşivlemeden önce Görselden metni oku düğmesine basıp sonuçları metne aktarın.", "error");
     return;
   }
   let archivedSubmission = state.bulletins
-    .filter((item) => item.kind === "result" && item.text === resultText && (!storedResultImage
+    .filter((item) => item.kind === "result" && item.status === "saved" && item.text === resultText
+      && String(item.date || "") === String($("resultsDateInput").value || "")
+      && normalize(item.city || "") === normalize($("resultsCityInput").value.trim())
+      && (!storedResultImage
       || item.image?.savedAt === storedResultImage.savedAt
       || (item.image?.pathname && item.image.pathname === storedResultImage.pathname)))
     .sort((a, b) => String(b.savedAt || b.updatedAt || "").localeCompare(String(a.savedAt || a.updatedAt || "")))[0];
@@ -2138,15 +2133,19 @@ async function compareResults() {
       text: resultText,
       date: $("resultsDateInput").value,
       city: $("resultsCityInput").value.trim(),
-      matchingStatus: "awaiting_auto_match",
+      matchingStatus: "awaiting_parse",
       ...(storedResultImage ? { image: storedResultImage } : {})
     });
-    saveBulletinDraft("result", {
-      text: resultText,
-      date: $("resultsDateInput").value,
-      city: $("resultsCityInput").value.trim(),
-      ...(storedResultImage ? { image: storedResultImage } : {})
-    });
+  }
+  const parsed = parseRaces(resultText, { resultContext: true });
+  if (!parsed.races.length) {
+    await saveState();
+    const message = resultText
+      ? "Sonuç bülteni ham metniyle arşivlendi; ancak koşu/at satırları doğrulanamadı. Kayıt silinmedi ve model eğitimine katılmadı. Metni düzenleyip yeniden deneyebilirsiniz."
+      : "Fotoğrafı hafızaya almadan önce Görselden metni oku düğmesine basın ve sonuç tablosunun metne aktarıldığını doğrulayın.";
+    showMessage(target, message, "warning");
+    updateMemory();
+    return;
   }
   archivedSubmission = { ...archivedSubmission, reviewedByUser: true, reviewedAt: new Date().toISOString() };
   state.bulletins = state.bulletins.map((item) => item.id === archivedSubmission.id ? archivedSubmission : item);

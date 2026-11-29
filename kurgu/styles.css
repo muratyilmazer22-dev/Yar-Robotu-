@@ -81,6 +81,13 @@ textarea::placeholder, input::placeholder { color: var(--muted); opacity: .75; }
 .field-heading span, .field-help { color: var(--muted); font-size: 11px; }
 .field-help { min-height: 34px; margin: 7px 0 12px; line-height: 1.45; }
 .source-column textarea { min-height: 290px; }
+.archive-context { margin: 13px 0 14px; padding: 13px; border: 1px solid var(--line); background: var(--soft); }
+.archive-context-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.archive-context-heading h2 { margin: 0; font-size: 15px; }
+.archive-context-heading .eyebrow { margin-bottom: 2px; font-size: 9px; }
+.archive-context-status, .archive-context-list { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.archive-context-list { padding-left: 18px; }
+.archive-context-list li + li { margin-top: 6px; }
 .draft-column > textarea { min-height: 120px; }
 .draft-column .story-input { min-height: 340px; }
 .draft-heading { margin-top: 20px; }

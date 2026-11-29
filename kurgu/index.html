@@ -62,6 +62,11 @@
             <div class="field-heading"><label for="sourceInput">Kaynak bülten</label><span id="sourceCount">0 / 40.000</span></div>
             <textarea id="sourceInput" maxlength="40000" placeholder="Bülten metnini buraya yapıştırın…" spellcheck="false"></textarea>
             <p class="field-help">Kaynağı koruyun; olay örgüsü metni ayrı alanda hazırlanır.</p>
+            <section class="archive-context" aria-labelledby="archiveContextTitle">
+              <div class="archive-context-heading"><div><p class="eyebrow">Kişisel yarış hafızası</p><h2 id="archiveContextTitle">Arşiv eşleşmeleri</h2></div><button class="button button-quiet button-small" id="refreshArchiveContextButton" type="button">Yenile</button></div>
+              <p id="archiveContextStatus" class="archive-context-status" role="status" aria-live="polite">Bültenle eşleşen doğrulanmış geçmiş aranacak.</p>
+              <ul id="archiveContextList" class="archive-context-list"></ul>
+            </section>
             <button class="button button-secondary full-width" id="outlineButton" type="button">Kurgu iskeleti oluştur</button>
           </div>
 
@@ -82,6 +87,10 @@
     </section>
     <noscript><p class="noscript">Bu uygulamayı kullanmak için tarayıcınızda JavaScript etkin olmalıdır.</p></noscript>
   </main>
+  <script src="/parser.js"></script>
+  <script src="/lib/personal-race-archive.js"></script>
+  <script src="/lib/race-context.js"></script>
+  <script src="/firebase-memory-loader.js"></script>
   <script type="module" src="/kurgu/app.js"></script>
 </body>
 </html>

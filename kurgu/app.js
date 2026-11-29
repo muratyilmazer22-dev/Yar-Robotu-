@@ -23,7 +23,10 @@ const elements = {
   saveButton: document.querySelector('#saveButton'),
   copyButton: document.querySelector('#copyButton'),
   downloadButton: document.querySelector('#downloadButton'),
-  deleteButton: document.querySelector('#deleteButton')
+  deleteButton: document.querySelector('#deleteButton'),
+  archiveContextStatus: document.querySelector('#archiveContextStatus'),
+  archiveContextList: document.querySelector('#archiveContextList'),
+  refreshArchiveContextButton: document.querySelector('#refreshArchiveContextButton')
 };
 
 let authApi = null;
@@ -32,6 +35,8 @@ let documents = [];
 let activeDocumentId = null;
 let dirty = false;
 let loading = false;
+let archiveContextLines = [];
+let archiveRefreshVersion = 0;
 
 function setStatus(message, isError = false) {
   elements.editorStatus.textContent = message;
@@ -68,6 +73,133 @@ function updateActions() {
 
 function escapeText(value) {
   return String(value || '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+}
+
+function readLocalBulletins() {
+  return new Promise((resolve) => {
+    if (!window.indexedDB) return resolve([]);
+    const request = indexedDB.open('race-analysis-memory', 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains('app')) request.result.createObjectStore('app', { keyPath: 'id' });
+    };
+    request.onsuccess = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains('app')) {
+        database.close();
+        resolve([]);
+        return;
+      }
+      const transaction = database.transaction('app', 'readonly');
+      const stored = transaction.objectStore('app').get('current');
+      stored.onsuccess = () => {
+        const bulletins = Array.isArray(stored.result?.value?.bulletins) ? stored.result.value.bulletins : [];
+        database.close();
+        resolve(bulletins);
+      };
+      stored.onerror = () => {
+        database.close();
+        resolve([]);
+      };
+    };
+    request.onerror = () => resolve([]);
+  });
+}
+
+async function getArchiveBulletins() {
+  const bulletinsById = new Map();
+  const merge = (items) => {
+    for (const item of Array.isArray(items) ? items : []) {
+      if (!item || typeof item !== 'object' || !item.id) continue;
+      const existing = bulletinsById.get(item.id);
+      if (!existing || String(item.updatedAt || item.savedAt || '') >= String(existing.updatedAt || existing.savedAt || '')) {
+        bulletinsById.set(item.id, item);
+      }
+    }
+  };
+  merge(await readLocalBulletins());
+  if (currentUser && window.RaceRobotFirebaseReady) {
+    try {
+      const memoryApi = await window.RaceRobotFirebaseReady;
+      if (memoryApi?.ok && typeof memoryApi.loadMemory === 'function') {
+        const memory = await memoryApi.loadMemory(currentUser);
+        merge(memory?.bulletins);
+      }
+    } catch {
+      elements.archiveContextStatus.textContent = 'Hesap arşivi şu anda yüklenemedi; bu cihazdaki hafıza kullanılmaya devam ediyor.';
+    }
+  }
+  return [...bulletinsById.values()];
+}
+
+async function refreshArchiveContext() {
+  const refreshVersion = ++archiveRefreshVersion;
+  const source = elements.sourceInput.value.trim();
+  archiveContextLines = [];
+  elements.archiveContextList.replaceChildren();
+  if (!source) {
+    elements.archiveContextStatus.textContent = 'Önce bülteni ekleyin; at, jokey ve hipodrom geçmişi otomatik eşleştirilsin.';
+    return archiveContextLines;
+  }
+  elements.refreshArchiveContextButton.disabled = true;
+  elements.archiveContextStatus.textContent = 'Kişisel arşivde doğrulanmış sonuçlar aranıyor…';
+  try {
+    const races = window.RaceParser.parseRaces(source);
+    const bulletins = await getArchiveBulletins();
+    if (refreshVersion !== archiveRefreshVersion) return archiveContextLines;
+    const normalizedSource = source.replace(/\s+/g, ' ').trim();
+    const savedProgram = bulletins.find((item) => item.kind === 'program'
+      && item.status === 'saved'
+      && item.analysisStatus === 'complete'
+      && String(item.text || '').replace(/\s+/g, ' ').trim() === normalizedSource);
+    const targetDate = savedProgram?.date || new Date().toISOString().slice(0, 10);
+    const verifiedRows = window.PersonalRaceArchive.buildArchive(bulletins, window.RaceParser.parseRaces);
+    const index = window.RaceContextPerformance.createIndex(verifiedRows);
+    const seenNames = new Set();
+    const evidence = [];
+    for (const race of races) {
+      for (const horse of race.horses || []) {
+        const horseName = String(horse.name || '').trim();
+        const key = window.RaceContextPerformance.normalize(horseName);
+        if (!key || seenNames.has(key)) continue;
+        seenNames.add(key);
+        const starts = window.RaceContextPerformance.findHorseStarts(index, horseName)
+          .filter((start) => start.date < targetDate)
+          .slice(0, 3);
+        if (!starts.length) continue;
+        const history = starts.map((start) => [
+          `${start.date} ${start.cityName || start.city || 'hipodrom bilgisi yok'} ${start.raceNo ? `${start.raceNo}. koşu` : ''}`.trim(),
+          `${start.place}. bitiriş`,
+          start.jockeyName && `jokey: ${start.jockeyName}`,
+          start.distance && `${start.distance} m`,
+          start.surface,
+          start.finishTime && `derece: ${start.finishTime}`,
+          start.sire && `baba: ${start.sire}`,
+          start.damSire && `anne babası: ${start.damSire}`
+        ].filter(Boolean).join(' · '));
+        evidence.push(`${horseName} — ${starts.length} geçmiş start: ${history.join(' / ')}`);
+      }
+    }
+    archiveContextLines = evidence.slice(0, 24);
+    if (!races.length) {
+      elements.archiveContextStatus.textContent = 'Bülten satırları okunamadı; geçmiş veriler eşleştirilmedi ve hiçbir bilgi tahmin edilmedi.';
+    } else if (!archiveContextLines.length) {
+      elements.archiveContextStatus.textContent = `Bu bültendeki atlarla ${targetDate} öncesine ait doğrulanmış sonuç eşleşmesi bulunamadı. Arşivdeki ham sonuçlar korunur; eşleşme olmayan bilgiler kurguya eklenmez.`;
+    } else {
+      elements.archiveContextStatus.textContent = `${archiveContextLines.length} at için doğrulanmış geçmiş bulundu. Sadece ${targetDate} öncesindeki at, jokey, hipodrom, mesafe, derece ve soy verileri gösteriliyor.`;
+      for (const line of archiveContextLines) {
+        const item = document.createElement('li');
+        item.textContent = line;
+        elements.archiveContextList.append(item);
+      }
+    }
+  } catch {
+    if (refreshVersion === archiveRefreshVersion) {
+      elements.archiveContextStatus.textContent = 'Arşiv okunamadı. Kurgu taslağı yine oluşturulabilir; geçmiş veriler uydurulmaz.';
+    }
+  } finally {
+    if (refreshVersion === archiveRefreshVersion) elements.refreshArchiveContextButton.disabled = false;
+  }
+  return archiveContextLines;
 }
 
 function renderDocuments() {
@@ -147,15 +279,16 @@ function makeOutline(source) {
   return beats.map(([heading, detail]) => `${heading}: ${detail}`).join('\n\n');
 }
 
-function createDraftText() {
+async function createDraftText() {
   const source = elements.sourceInput.value.trim();
-  const outline = elements.outlineInput.value.trim();
   if (!source) {
     setStatus('Önce kaynak bülteni ekleyin.', true);
     elements.sourceInput.focus();
     return;
   }
-  const beats = (outline || makeOutline(source)).split(/\n\n+/).filter(Boolean);
+  const historicalContext = await refreshArchiveContext();
+  const savedOutline = elements.outlineInput.value.trim().split(/\n\n\[Arşivden doğrulanmış geçmiş[\s\S]*$/)[0].trim();
+  const beats = (savedOutline || makeOutline(source)).split(/\n\n+/).filter(Boolean);
   const labels = ['Bir ayrıntı, o günün akışında kimsenin önemsemediği küçük bir işaret gibi duruyordu.', 'Olaylar ilerledikçe, herkesin anlattığı hikâyenin eksik bir yanı olduğu ortaya çıktı.', 'Karakter, bildiğiyle kanıtlayabildiği arasındaki çizgide bir karar vermek zorunda kaldı.', 'Sonunda değişen yalnızca olayların sonucu değil, onlara bakan kişinin kendisiydi.'];
   const draft = [
     `# ${elements.titleInput.value.trim() || 'Başlıksız taslak'}`,
@@ -171,6 +304,7 @@ function createDraftText() {
     '',
     '[Kapanış yönü]',
     beats[4]?.replace(/^[^:]+:\s*/, '') || labels[3],
+    ...(historicalContext.length ? ['', '[Arşivden doğrulanmış geçmiş — kurguya referans]', ...historicalContext.map((line) => `- ${line}`)] : []),
     '',
     '[Yazar notu: Bu taslak bir kurgu iskeletidir; kaynak metindeki gerçek bilgilerle kurgu ayrımını son okumada kontrol edin.]'
   ].join('\n');
@@ -244,6 +378,7 @@ async function handleAuth() {
         setFields();
         setStatus('Taslaklarınızı görmek için giriş yapın.');
       }
+      await refreshArchiveContext();
     });
 
     if (authApi.isEmailSignInLink(window.location.href)) {
@@ -287,17 +422,26 @@ elements.newDraftButton.addEventListener('click', () => {
   setStatus('Yeni taslak hazır. Başlığı ve metinleri ekleyip kaydedin.');
 });
 
-elements.outlineButton.addEventListener('click', () => {
+elements.refreshArchiveContextButton.addEventListener('click', refreshArchiveContext);
+elements.sourceInput.addEventListener('change', refreshArchiveContext);
+
+elements.outlineButton.addEventListener('click', async () => {
+  const historicalContext = await refreshArchiveContext();
   const outline = makeOutline(elements.sourceInput.value);
   if (!outline) {
     setStatus('Önce kaynak bülteni ekleyin.', true);
     elements.sourceInput.focus();
     return;
   }
-  elements.outlineInput.value = outline;
+  const archiveReference = historicalContext.length
+    ? `Arşivden doğrulanmış geçmiş\n${historicalContext.map((line) => `- ${line}`).join('\n')}`
+    : '';
+  elements.outlineInput.value = [outline, archiveReference].filter(Boolean).join('\n\n');
   setDirty(true);
   updateActions();
-  setStatus('Olay örgüsü notları oluşturuldu. İsterseniz şimdi taslak alanına aktarın.');
+  setStatus(historicalContext.length
+    ? `Olay örgüsüne ${historicalContext.length} doğrulanmış geçmiş kaydı eklendi.`
+    : 'Olay örgüsü oluşturuldu; eşleşen tarihçe bulunmadı, geçmiş bilgisi uydurulmadı.');
 });
 
 elements.createDraftButton.addEventListener('click', createDraftText);
