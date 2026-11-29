@@ -187,6 +187,32 @@ test('bulletin-only analysis ignores archive, learned, and unlisted signals', ()
   assert.ok(original.every((horse) => horse.features.classHistory === null));
 });
 
+test('bulletin analysis accepts only separately supplied historical evidence and scores it', () => {
+  const race = {
+    distance: 1400,
+    horses: [
+      { no: 1, name: 'At A', handicapPoints: 50, form: '333', agf: 10, odds: 8 },
+      { no: 2, name: 'At B', handicapPoints: 50, form: '333', agf: 10, odds: 8 }
+    ]
+  };
+  const ranked = analyzeBulletinRace(race, [
+    { jockeyFit: 95, jockeyPairFit: 90, trackFit: 85, distanceFit: 88, weightFit: 80, rivalFit: 92, classHistoryScore: 75 },
+    {}
+  ]);
+  const first = ranked.find((horse) => horse.number === 1);
+  const second = ranked.find((horse) => horse.number === 2);
+
+  assert.equal(first.features.jockeyFit, 95);
+  assert.equal(first.features.jockeyPairFit, 90);
+  assert.equal(first.features.trackFit, 85);
+  assert.equal(first.features.distanceFit, 88);
+  assert.equal(first.features.weightFit, 80);
+  assert.equal(first.features.rivalFit, 92);
+  assert.equal(first.features.classHistory, 75);
+  assert.ok(first.score > second.score);
+  assert.equal(second.features.jockeyFit, null);
+});
+
 test('bulletin-only analysis uses the listed weights without importing archive signals', () => {
   const ranked = analyzeBulletinRace({
     distance: 1400,

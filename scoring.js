@@ -34,7 +34,7 @@
   }
 
   const BASE_WEIGHTS = { rating: 0.22, form: 0.19, market: 0.17, pedigree: 0.11, groupFit: 0.045, classHistory: 0.07, timeFit: 0.06, rivalFit: 0.025, venueFit: 0.045, weatherFit: 0.025, trackFit: 0.035, jockeyFit: 0.025, jockeyPairFit: 0.03, distanceFit: 0.02, restFit: 0.015, weightFit: 0.015, tackFit: 0.015, speed: 0.035, workoutFit: 0.025, marketMovementFit: 0.01 };
-  const BULLETIN_WEIGHTS = { rating: 0.3, form: 0.25, market: 0.35, restFit: 0.05, weightFit: 0.05 };
+  const BULLETIN_WEIGHTS = { rating: 0.22, form: 0.16, market: 0.22, pedigree: 0.06, groupFit: 0.04, classHistory: 0.04, timeFit: 0.04, rivalFit: 0.035, venueFit: 0.025, weatherFit: 0.015, trackFit: 0.03, jockeyFit: 0.025, jockeyPairFit: 0.025, distanceFit: 0.025, restFit: 0.025, weightFit: 0.025, tackFit: 0.015, speed: 0.015, workoutFit: 0.01, marketMovementFit: 0.005 };
   const FEATURE_LABELS = {
     rating: "HP", form: "Son form", market: "AGF/oran", pedigree: "Pedigri", groupFit: "Grup gücü",
     classHistory: "Sınıf kalitesi", timeFit: "Geçmiş derece", rivalFit: "Rakip geçmişi", venueFit: "Hipodrom",
@@ -410,14 +410,21 @@
     }).sort((a, b) => b.modelShare - a.modelShare);
   }
 
-  function analyzeBulletinRace(race) {
+  function analyzeBulletinRace(race, historicalSignals = []) {
     const source = race && typeof race === 'object' ? race : {};
-    const bulletinFields = ['no', 'time', 'distance', 'surface', 'type', 'raceType', 'weather', 'trackCondition', 'surfaceChange'];
+    const bulletinFields = ['no', 'date', 'city', 'time', 'distance', 'surface', 'type', 'raceType', 'weather', 'trackCondition', 'surfaceChange'];
     const bulletinRace = Object.fromEntries(bulletinFields.filter((key) => source[key] !== undefined).map((key) => [key, source[key]]));
-    bulletinRace.horses = (Array.isArray(source.horses) ? source.horses : []).map((horse) => {
+    bulletinRace.horses = (Array.isArray(source.horses) ? source.horses : []).map((horse, index) => {
       const runner = horse && typeof horse === 'object' ? horse : {};
       const fields = ['number', 'horseNumber', 'no', 'name', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'odds', 'weight', 'timePace', 'daysSinceLastRace', 'couplingGroup', 'scratched'];
-      return Object.fromEntries(fields.filter((key) => runner[key] !== undefined).map((key) => [key, runner[key]]));
+      const safeRunner = Object.fromEntries(fields.filter((key) => runner[key] !== undefined).map((key) => [key, runner[key]]));
+      const history = historicalSignals[index] && typeof historicalSignals[index] === 'object' ? historicalSignals[index] : {};
+      const signalFields = ['pedigreeFit', 'groupFit', 'classHistoryScore', 'timePace', 'rivalFit', 'venueFit', 'weatherFit', 'trackFit', 'jockeyFit', 'jockeyPairFit', 'distanceFit', 'daysSinceLastRace', 'restFit', 'weightFit', 'tackFit', 'workoutFit'];
+      for (const key of signalFields) {
+        const value = history[key];
+        if (value !== null && value !== undefined && Number.isFinite(Number(value))) safeRunner[key] = Number(value);
+      }
+      return safeRunner;
     });
     return analyzeRace(bulletinRace, { modelWeights: BULLETIN_WEIGHTS, disableDynamicWeights: true, profileScore: () => null })
       .map((horse) => ({ ...horse, features: { ...horse.features, analystFit: null } }));
