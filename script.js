@@ -2940,6 +2940,20 @@ function resetHistory() {
   renderSystemComparison();
 }
 document.addEventListener("DOMContentLoaded", async () => {
+  const installButton = $("installAppBtn");
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    installButton.hidden = false;
+  });
+  installButton.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) return;
+    await deferredInstallPrompt.prompt();
+    deferredInstallPrompt = null;
+    installButton.hidden = true;
+  });
+  window.addEventListener("appinstalled", () => { installButton.hidden = true; });
+
   const archiveSignalControls = $("archiveSignalControls");
   if (archiveSignalControls) {
     [$("refreshArchiveBtn"), $("archiveStatus")].filter(Boolean).forEach((element) => archiveSignalControls.append(element));
@@ -2960,18 +2974,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderDeterministicModelInventory();
   initializeMemoryNotes();
   void initializeFirebaseMemory();
-  window.addEventListener("beforeinstallprompt", (event) => {
-    event.preventDefault();
-    deferredInstallPrompt = event;
-    $("installAppBtn").hidden = false;
-  });
-  $("installAppBtn").addEventListener("click", async () => {
-    if (!deferredInstallPrompt) return;
-    await deferredInstallPrompt.prompt();
-    deferredInstallPrompt = null;
-    $("installAppBtn").hidden = true;
-  });
-  window.addEventListener("appinstalled", () => { $("installAppBtn").hidden = true; });
   $("goToBulletinButton")?.addEventListener("click", () => setTab("bulten"));
   const todayLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   $("couponDateInput").value = todayLocal;
