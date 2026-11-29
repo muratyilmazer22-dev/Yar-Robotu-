@@ -23,6 +23,7 @@ test('class labels are converted into ordered approximate tiers', () => {
   assert.ok(tiers.every((type, index) => index === 0 || classRank(type) > classRank(tiers[index - 1])));
   assert.equal(classTypeLabel('Açık-3 (G3)'), 'Açık-3 (G3)');
   assert.equal(raceTypeCategory('G3'), 'Açık-3 (G3)');
+  assert.ok(classRank('G3') > classRank('KV-9'));
   assert.deepEqual([
     'Şartlı 1', 'Maiden', 'Satış', 'Handikap 15', 'Şartlı 3', 'Handikap 17',
     'Şartlı 5', 'KV-6', 'KV-7', 'Handikap 24', 'KV-8', 'KV-9',

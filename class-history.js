@@ -59,7 +59,7 @@
     if (text.includes("sartli") || text.includes("conditions")) return level >= 4 ? 18 : level >= 2 ? 16 : 12;
     if (text.includes("handikap") || text.includes("handicap")) return level >= 21 ? 22 : level >= 16 ? 17 : level >= 13 ? 15 : 14;
     if (text.includes("kv") || text.includes("kisa vade") || text.includes("short term")) return level === 6 ? 20 : level === 7 ? 21 : level === 8 ? 23 : level === 9 ? 24 : level ? 20 + level : 19;
-    if (text.includes("acik") || text.includes("open") || text.includes("grup") || /\\bg\\s*\\d/.test(text)) return level ? 31 + (10 - level) : 30;
+    if (text.includes("acik") || text.includes("open") || text.includes("grup") || /\bg\s*\d/.test(text)) return level ? 31 + (10 - level) : 30;
     return null;
   }
 

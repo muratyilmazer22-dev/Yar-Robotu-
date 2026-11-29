@@ -2,6 +2,7 @@ const { Pool } = require("pg");
 const { drizzle } = require("drizzle-orm/node-postgres");
 const { getDatabaseUrl, secureDatabaseConnectionString } = require("../lib/db/connection-string");
 const { and, asc, desc, eq, sql } = require("drizzle-orm");
+const { publiclyVerifiedSourceUrls } = require("../lib/archive-quality");
 const { date, jsonb, pgTable, smallint, text } = require("drizzle-orm/pg-core");
 
 const raceHistory = pgTable("race_history", {
@@ -9,7 +10,8 @@ const raceHistory = pgTable("race_history", {
   raceDate: date("race_date", { mode: "string" }),
   raceNo: smallint("race_no"),
   program: jsonb("program"),
-  results: jsonb("results")
+  results: jsonb("results"),
+  sourceUrls: jsonb("source_urls")
 });
 
 function isIsoDate(value) {
@@ -50,7 +52,8 @@ module.exports = async function handler(request, response) {
       race_date: raceHistory.raceDate,
       race_no: raceHistory.raceNo,
       program: raceHistory.program,
-      results: raceHistory.results
+      results: raceHistory.results,
+      sourceUrls: raceHistory.sourceUrls
     }).from(raceHistory);
     if (conditions.length) query = query.where(and(...conditions));
     const races = await query
@@ -58,7 +61,11 @@ module.exports = async function handler(request, response) {
       .limit(limit)
       .offset(offset);
     response.setHeader("Cache-Control", date ? "public, max-age=300, s-maxage=300" : "public, max-age=600, s-maxage=3600, stale-while-revalidate=86400");
-    return response.status(200).json(races);
+    const publicRaces = races.map((race) => ({
+      ...race,
+      sourceUrls: publiclyVerifiedSourceUrls(race.sourceUrls)
+    }));
+    return response.status(200).json(publicRaces);
   } catch {
     return response.status(503).json({ error: "Historical archive is temporarily unavailable" });
   } finally {
