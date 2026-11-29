@@ -524,6 +524,7 @@ function sharedModelReportText() {
 }
 let lastAnalysis = [];
 let lastCoupons = {};
+let lastAnalyzedBulletin = "";
 let resultComparisonInProgress = false;
 let deferredInstallPrompt = null;
 let singleEvidenceCache = null;
@@ -1151,6 +1152,10 @@ function scoreRace(race) {
   scoreCache.set(race, ranked);
   return ranked;
 }
+function getRequiredSingleGap(leader) {
+  const coverage = Math.max(0, Math.min(100, Number(leader?.independentCoverage) || 0));
+  return SINGLE_GAP_THRESHOLD + (100 - coverage) * 0.05;
+}
 function isValidatedSingle(ranked) {
   if (ranked.length === 1) return true;
   if (ranked.length < 2 || ranked[0]?.isCoupled) return false;
@@ -1465,6 +1470,69 @@ function formatIncompletePool(races, start, title) {
   const missing = missingNos.length ? ` Eksik koşu numaraları: ${missingNos.join(", ")}.` : "";
   return `<div class="card"><h2>${title} · kupon için 6 koşu gerekli</h2><p class="hint">Bu bir analiz hatası değil: ${availableNos.size}/6 koşu bulundu.${missing} Bulunan koşuların tahminleri aşağıda görüntülenir; yalnızca altılı kupon, altı koşu tamamlanınca hesaplanır.</p></div>`;
 }
+async function generateCouponSuggestions() {
+  const button = $("generateCouponButton");
+  const target = $("kuponAlani");
+  const status = $("couponCreateStatus");
+  if (!button || button.disabled) return;
+  const input = $("hamBultenInput")?.value.trim() || "";
+  if (!input || input !== lastAnalyzedBulletin || !lastAnalysis.length) {
+    showMessage(status, "Önce güncel bülteni analiz edin; değiştirilen bülten için eski tahminlerden kupon üretilmez.", "error");
+    return;
+  }
+  const budget = parseNumber($("butceInput")?.value);
+  const unit = parseNumber($("birimInput")?.value);
+  const parsed = parseRaces(input);
+  const cityInput = $("couponCityInput");
+  const city = (cityInput?.value.trim() || inferRacecourseFromBulletin(input)).slice(0, 80);
+  const date = $("couponDateInput")?.value || new Date().toISOString().slice(0, 10);
+  parsed.races.forEach((race) => {
+    race.date = race.date || date;
+    race.city = race.city || city;
+  });
+  const sortedRaces = [...parsed.races].sort((a, b) => a.no - b.no);
+  const poolStarts = window.CouponOptimizer.getPoolStarts(sortedRaces, input);
+  if (!poolStarts.length) {
+    showMessage(status, "Bültenden altılı başlangıç koşusu belirlenemedi.", "error");
+    return;
+  }
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  const originalLabel = button.textContent;
+  button.textContent = "Kupon hesaplanıyor…";
+  try {
+    lastCoupons = {};
+    const previousCoupons = state.coupons;
+    let savedCount = 0;
+    const cards = poolStarts.map((start, index) => {
+      const legs = sortedRaces.filter((race) => race.no >= start && race.no < start + 6);
+      const complete = Array.from({ length: 6 }, (_, offset) => legs.some((race) => race.no === start + offset)).every(Boolean);
+      const title = `${POOL_ORDINALS[index] || `Altılı ${index + 1}`} altılı · ${start}–${start + 5}. koşular`;
+      if (!complete) return formatIncompletePool(legs, start, title);
+      const poolKey = getPoolKey(index);
+      const coupon = buildCoupon(legs, budget, unit);
+      lastCoupons[poolKey] = coupon;
+      if (!coupon.error && !coupon.completedOnly && !coupon.incompleteStarted && saveGeneratedCoupon(poolKey, lastAnalysis[0]?.runId)) savedCount += 1;
+      return formatCoupon(coupon, title);
+    });
+    target.innerHTML = cards.join("");
+    target.hidden = false;
+    const persisted = savedCount ? await saveState() : true;
+    if (savedCount && !persisted) state.coupons = previousCoupons;
+    if (savedCount) renderCouponHistory();
+    showMessage(status, savedCount
+      ? persisted
+        ? `${savedCount} kupon önerisi oluşturulup bu cihazda “oynanmadı” olarak kaydedildi. Harici bahis oynanmadı.`
+        : "Kupon önerisi oluşturuldu ancak kayıt kalıcı hafızaya yazılamadı; yedeği kontrol edin."
+      : "Kupon önerisi ekranda oluşturuldu. Yeni bir bahis kaydı eklenmedi; mevcut kayıtlar korunuyor.", persisted ? "success" : "error");
+  } catch (error) {
+    showMessage(status, error?.message || "Kupon önerisi oluşturulamadı.", "error");
+  } finally {
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+    button.textContent = originalLabel;
+  }
+}
 async function analyze() {
   const button = $("analyzeButton");
   if (!button || button.disabled) return;
@@ -1484,6 +1552,8 @@ async function analyze() {
 }
 async function runAnalysis() {
   const input = $("hamBultenInput").value.trim();
+  lastAnalyzedBulletin = "";
+  $("generateCouponButton")?.setAttribute("disabled", "");
   const warning = $("bultenUyariAlani");
   warning.innerHTML = "";
   $("dogrulamaRaporuAlani").innerHTML = "";
@@ -1556,6 +1626,9 @@ async function runAnalysis() {
   const dataHandlingMessage = "Eksik bilgiler tahmin edilmedi; seyrek veya birbiriyle uyuşmayan sinyallerin etkisi otomatik azaltıldı.";
   showMessage(warning, `${statusMessage} ${dataHandlingMessage}`, persistenceFailed ? "error" : "success");
   lastCoupons = {};
+  lastAnalyzedBulletin = input;
+  const couponButton = $("generateCouponButton");
+  if (couponButton) couponButton.disabled = lastAnalysis.length === 0;
   setTab("analiz");
 }
 function softmaxScores(horses, weights) {
@@ -1748,7 +1821,7 @@ function archiveRowToOutcome(row) {
   if (!winningHorse) return null;
   const marketFavorite = scored.filter((horse) => horse.marketScore !== null).sort((a, b) => b.marketScore - a.marketScore)[0];
   const singleGap = scored.length > 1 ? scored[0].score - scored[1].score : 0;
-    const singleCandidate = singleGap >= SINGLE_GAP_THRESHOLD && scored[0].independentCoverage >= MIN_SINGLE_COVERAGE;
+    const singleCandidate = singleGap >= getRequiredSingleGap(scored[0]) && scored[0].independentCoverage >= MIN_SINGLE_COVERAGE;
   return {
     raceNo: race.no,
     city: String(row.city || ""),
@@ -2256,7 +2329,7 @@ async function compareResults() {
       const marketFavorite = prediction.horses.filter((horse) => horse.marketScore !== null).sort((a, b) => b.marketScore - a.marketScore)[0];
       const winnerPrediction = prediction.horses.find((horse) => window.RaceEkuri.sameSelection(horse, effectiveWinner));
       const singleGap = rankedUnits.length > 1 ? rankedUnits[0].score - rankedUnits[1].score : 0;
-      const singleCandidate = singleGap >= SINGLE_GAP_THRESHOLD && rankedUnits[0].independentCoverage >= MIN_SINGLE_COVERAGE;
+      const singleCandidate = singleGap >= getRequiredSingleGap(rankedUnits[0]) && rankedUnits[0].independentCoverage >= MIN_SINGLE_COVERAGE;
       outcomes.push({
         reviewedByUser: true,
         city: prediction.city || "",
@@ -2442,8 +2515,9 @@ function saveGeneratedCoupon(poolKey, runId) {
   state.coupons = state.coupons.slice(0, 500);
   return true;
 }
-function addManualCoupon(event) {
+async function addManualCoupon(event) {
   event.preventDefault();
+  const form = event.currentTarget;
   const cost = parseNumber($("manualCouponCost").value);
   const payout = parseNumber($("manualCouponPayout").value);
   const date = $("manualCouponDate").value;
@@ -2459,9 +2533,15 @@ function addManualCoupon(event) {
   };
   state.coupons.unshift(record);
   state.coupons = state.coupons.slice(0, 500);
-  saveState();
-  showMessage($("ogrenmeLogAlani"), "Harici kupon kaydedildi. Devir durumu kazanç olarak sayılmaz; ödeme ayrıca girilir.", "success");
-  event.currentTarget.reset();
+  const persisted = await saveState();
+  if (!persisted) {
+    state.coupons = state.coupons.filter((item) => item.id !== record.id);
+    showMessage($("ogrenmeLogAlani"), "Kupon hafızaya yazılamadı; form içeriği korundu. Yedeği kontrol edip tekrar deneyin.", "error");
+    return;
+  }
+  renderCouponHistory();
+  showMessage($("ogrenmeLogAlani"), "Harici kupon kaydedildi. Durum elle girildi; ödeme veya bahis hesabı ile otomatik doğrulama yapılmaz.", "success");
+  form.reset();
   $("manualCouponDate").value = $("couponDateInput")?.value || new Date().toISOString().slice(0, 10);
   $("manualCouponPayout").value = "0";
 }
@@ -2545,7 +2625,9 @@ function renderCouponHistory() {
       return `<p class="coupon-leg-learning">${Number(result.raceNo)}. ayak · kazanan #${Number(result.winnerNumber)} · ${insight.winnerRank ? `model sırası #${insight.winnerRank}` : "sıra yok"} · ${categoryLabel}${context}</p>`;
     }).join("");
 
-    return `<article class="coupon-record"><h3>${pool} · ${date}${venue}</h3><p>${escapeHtml(record.source || "Kupon")} · ${ticket}</p>${legs}${legSummary}${legLearningReport}</article>`;
+    const status = COUPON_STATUS_LABELS[record.status] || "Durum belirtilmedi";
+    const payout = Number.isFinite(Number(record.payout)) ? ` · ödeme ${money(Number(record.payout))}` : "";
+    return `<article class="coupon-record"><h3>${pool} · ${date}${venue}</h3><p>${escapeHtml(record.source || "Kupon")} · ${ticket} · ${escapeHtml(status)}${payout}</p>${legs}${legSummary}${legLearningReport}</article>`;
   }).join("");
 }
 function exportBackup() {
@@ -2923,8 +3005,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("hamBultenInput")?.addEventListener("input", () => {
     saveBulletinDraft("program", { text: $("hamBultenInput").value, date: $("couponDateInput").value, city: $("couponCityInput").value.trim() });
   });
-  $("couponDateInput")?.addEventListener("change", () => saveBulletinDraft("program", { text: $("hamBultenInput").value, date: $("couponDateInput").value, city: $("couponCityInput").value.trim() }));
-  $("couponCityInput")?.addEventListener("input", () => saveBulletinDraft("program", { text: $("hamBultenInput").value, date: $("couponDateInput").value, city: $("couponCityInput").value.trim() }));
+  const invalidateAnalyzedCoupon = () => {
+    lastAnalyzedBulletin = "";
+    $("generateCouponButton").disabled = true;
+  };
+  $("couponDateInput")?.addEventListener("change", () => {
+    invalidateAnalyzedCoupon();
+    saveBulletinDraft("program", { text: $("hamBultenInput").value, date: $("couponDateInput").value, city: $("couponCityInput").value.trim() });
+  });
+  $("couponCityInput")?.addEventListener("input", () => {
+    invalidateAnalyzedCoupon();
+    saveBulletinDraft("program", { text: $("hamBultenInput").value, date: $("couponDateInput").value, city: $("couponCityInput").value.trim() });
+  });
+  $("hamBultenInput")?.addEventListener("input", invalidateAnalyzedCoupon);
   $("butceInput")?.addEventListener("input", () => saveBulletinDraft("program", { text: $("hamBultenInput").value, date: $("couponDateInput").value, city: $("couponCityInput").value.trim(), budget: $("butceInput").value }));
   $("birimInput")?.addEventListener("input", () => saveBulletinDraft("program", { text: $("hamBultenInput").value, date: $("couponDateInput").value, city: $("couponCityInput").value.trim(), unit: $("birimInput").value }));
   $("sonucluBultenInput")?.addEventListener("input", () => {
@@ -2937,6 +3030,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
   });
   $("manualCouponForm")?.addEventListener("submit", addManualCoupon);
+  $("generateCouponButton")?.addEventListener("click", generateCouponSuggestions);
   $("horseMemoryQueryForm")?.addEventListener("submit", (event) => {
     event.preventDefault();
     renderHorseMemoryQuery($("horseMemoryQueryInput")?.value || "");
@@ -3047,6 +3141,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   compactResultsTools();
   updateMemory();
   renderTrainingReport();
+  renderCouponHistory();
   $("appStatus").textContent = restoreFailed ? "● Yerel yedek kullanılıyor" : "● Hazır";
   if (restoreFailed) $("appStatus").title = "Ana hafıza yüklenemedi; tarayıcı yedeğiyle devam ediliyor.";
   document.querySelector(".shell")?.removeAttribute("inert");
