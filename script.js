@@ -410,6 +410,13 @@ let raceRelationArchive = new Map();
     raceRelationArchive = window.RaceRelations.createIndex(archive);
     raceContextArchive = window.RaceContextPerformance.createIndex(archive);
     personalArchiveRaceCount = personalRows.length;
+    const runners = archive.flatMap((row) => Array.isArray(row.program?.runners) ? row.program.runners : []);
+    const pedigreeRows = runners.filter((runner) => String(runner.sire || runner.damSire || runner.dam || "").trim()).length;
+    const jockeyRows = runners.filter((runner) => String(runner.jockey || "").trim()).length;
+    const signalStatus = $("externalSignalStatus");
+    if (signalStatus) {
+      signalStatus.textContent = `Kapsam: ${syncedRaceHistoryRows.length.toLocaleString("tr-TR")} ortak arşiv koşusu · ${personalRows.length.toLocaleString("tr-TR")} kişisel bülten/sonuç koşusu · arşivde ${pedigreeRows.toLocaleString("tr-TR")} soy bilgili ve ${jockeyRows.toLocaleString("tr-TR")} jokey bilgili at kaydı. Bu alanlarda eşleşmeyen veya eksik veri tahmin edilmez.`;
+    }
     scoreCache = new WeakMap();
     return personalRows;
   }
@@ -2774,6 +2781,10 @@ function resetHistory() {
   renderSystemComparison();
 }
 document.addEventListener("DOMContentLoaded", async () => {
+  const archiveSignalControls = $("archiveSignalControls");
+  if (archiveSignalControls) {
+    [$("refreshArchiveBtn"), $("archiveStatus")].filter(Boolean).forEach((element) => archiveSignalControls.append(element));
+  }
   const memoryPanel = $("panel-hafiza");
   const learningContent = $("panel-ogrenme")?.querySelector(".panel-detail-content");
   if (memoryPanel && learningContent) {
