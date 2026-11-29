@@ -1,12 +1,50 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseRaces, parseRaceConditions } = require('./parser');
+const { parseRaces, parseRaceConditions, parseBulletinMetadata } = require('./parser');
 const { auditCouponPool } = require('./lib/bulletin-quality');
 const { getPoolStarts } = require('./lib/coupon-optimizer');
 
 test('extracts weather and surface-change notes from the bulletin text', () => {
   const conditions = parseRaceConditions('Hava Durumu: Parçalı Bulutlu\nPist Durumu: Islak\nPist Değişikliği: Çim yerine sentetik pistte koşulacaktır');
   assert.deepEqual(conditions, { weather: 'parcali bulutlu', trackCondition: 'islak', surfaceChange: 'cim yerine sentetik pistte kosulacaktir' });
+});
+
+test('extracts the race date and hipodrome from the bulletin header and attaches them to every race', () => {
+  const bulletin = [
+    'TJK Günlük Yarış Programı',
+    'İstanbul 29.11.2026 Pazar',
+    '1. Koşu 14:00 Maiden 1400 Kum',
+    'At İsmi\tAGF',
+    'KIR AT (1)\t%24',
+    '2. Koşu 14:30 Handikap 1600 Çim',
+    'At İsmi\tAGF',
+    'AK AT (1)\t%10'
+  ].join('\n');
+  const metadata = parseBulletinMetadata(bulletin);
+  const races = parseRaces(bulletin);
+
+  assert.deepEqual(metadata, { date: '2026-11-29', city: 'İstanbul' });
+  assert.deepEqual(races.map(({ date, city }) => ({ date, city })), [
+    { date: '2026-11-29', city: 'İstanbul' },
+    { date: '2026-11-29', city: 'İstanbul' }
+  ]);
+});
+
+test('reads Turkish month-name dates and normalizes copied whitespace', () => {
+  const bulletin = [
+    'Antalya Hipodromu',
+    '29 Kasım 2026 Pazar',
+    '1.\u00a0Koşu 14:00 Maiden 1400 Kum',
+    'At İsmi\tAGF',
+    'KIR AT (1)\t%24'
+  ].join('\n');
+
+  assert.deepEqual(parseBulletinMetadata(bulletin), { date: '2026-11-29', city: 'Antalya' });
+  assert.equal(parseRaces(bulletin)[0].horses[0].name, 'KIR AT');
+});
+
+test('does not accept impossible bulletin dates', () => {
+  assert.deepEqual(parseBulletinMetadata('İzmir Yarış Programı\n31.02.2026\n1. Koşu 14:00'), { date: null, city: 'İzmir' });
 });
 
 test('attaches bulletin conditions to every parsed race', () => {

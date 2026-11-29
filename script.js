@@ -1075,19 +1075,9 @@ function setTab(name, { focus = false, scroll = true } = {}) {
   if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function normalize(text) { return text.toLocaleUpperCase("en-US").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "I"); }
-const TURKISH_RACECOURSES = ["Adana", "Ankara", "Antalya", "Bursa", "Diyarbakır", "Elazığ", "İstanbul", "İzmir", "Kocaeli", "Şanlıurfa"];
-function inferRacecourseFromBulletin(text) {
-  const headerLines = String(text || "").split(/\r?\n/).slice(0, 8).map((line) => normalize(line));
-  return TURKISH_RACECOURSES.find((city) => {
-    const normalizedCity = normalize(city);
-    const pattern = new RegExp(`(^|[^A-Z])${normalizedCity}([^A-Z]|$)`);
-    return headerLines.some((line) => {
-      const identifiesRaceDay = line.trim() === normalizedCity
-        || /HIPODROM|YARIS PROGRAMI/.test(line)
-        || /\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b/.test(line);
-      return identifiesRaceDay && pattern.test(line);
-    });
-  }) || "";
+function currentLocalDate() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 function parseNumber(value) { const result = Number(String(value || "").replace(",", ".")); return Number.isFinite(result) ? result : null; }
 function parseRaces(text, options = {}) {
@@ -1483,9 +1473,9 @@ async function generateCouponSuggestions() {
   const budget = parseNumber($("butceInput")?.value);
   const unit = parseNumber($("birimInput")?.value);
   const parsed = parseRaces(input);
-  const cityInput = $("couponCityInput");
-  const city = (cityInput?.value.trim() || inferRacecourseFromBulletin(input)).slice(0, 80);
-  const date = $("couponDateInput")?.value || new Date().toISOString().slice(0, 10);
+  const metadata = window.RaceParser.parseBulletinMetadata(input);
+  const city = String(metadata.city || parsed.races[0]?.city || "").slice(0, 80);
+  const date = metadata.date || parsed.races[0]?.date || currentLocalDate();
   parsed.races.forEach((race) => {
     race.date = race.date || date;
     race.city = race.city || city;
@@ -1560,11 +1550,11 @@ async function runAnalysis() {
   $("kuponAlani").innerHTML = "";
   $("kosuSonucAlani").innerHTML = "";
   if (!input) { showMessage(warning, "Önce analiz etmek istediğiniz bülteni yapıştırın.", "error"); return; }
-  const cityInput = $("couponCityInput");
-  const inferredCity = inferRacecourseFromBulletin(input);
-  if (!cityInput?.value.trim() && inferredCity) cityInput.value = inferredCity;
-  const couponCity = (cityInput?.value.trim() || inferredCity).slice(0, 80);
-  const archivedBulletin = archiveBulletin("program", { text: input, date: $("couponDateInput")?.value || new Date().toISOString().slice(0, 10), city: couponCity, budget: $("butceInput")?.value || "", unit: $("birimInput")?.value || "" });
+  const metadata = window.RaceParser.parseBulletinMetadata(input);
+  const couponCity = String(metadata.city || "").slice(0, 80);
+  const bulletinDate = metadata.date || "";
+  const couponDate = bulletinDate || currentLocalDate();
+  const archivedBulletin = archiveBulletin("program", { text: input, date: couponDate, city: couponCity, budget: $("butceInput")?.value || "", unit: $("birimInput")?.value || "" });
   const parsed = parseRaces(input);
   if (!parsed.races.length) {
     state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? { ...item, analysisStatus: "parse-failed", analyzedAt: new Date().toISOString() } : item);
@@ -1572,7 +1562,6 @@ async function runAnalysis() {
     showMessage(warning, saved ? "Bülten metni kaydedildi ancak biçimi çözümlenemedi; eksik koşu veya at bilgisi tahmin edilmedi." : "Bülten metni çözümlenemedi ve hafızaya kaydedilemedi; yedeği indirin.", "error");
     return;
   }
-  const couponDate = $("couponDateInput")?.value || new Date().toISOString().slice(0, 10);
   parsed.races.forEach((race) => {
     race.externalSignals = null;
     race.date = race.date || couponDate;
@@ -1623,7 +1612,12 @@ async function runAnalysis() {
     ? `${openRaces.length} açık koşu analiz edildi; ${completedCount} koşulmuş ayak tahmin dışında bırakıldı. ${memoryStatus}`
     : `${completedCount} koşunun tamamı koşulmuş; tahmin üretilmedi. ${memoryStatus}`;
   const persistenceFailed = !locallySaved;
-  const dataHandlingMessage = "Eksik bilgiler tahmin edilmedi; seyrek veya birbiriyle uyuşmayan sinyallerin etkisi otomatik azaltıldı.";
+  const detectedDate = bulletinDate
+    ? new Date(`${bulletinDate}T00:00:00`).toLocaleDateString("tr-TR")
+    : `${new Date(`${couponDate}T00:00:00`).toLocaleDateString("tr-TR")} (bültende tarih bulunamadı; bugün kullanıldı)`;
+  const horseCount = parsed.races.reduce((total, race) => total + race.horses.length, 0);
+  $("dogrulamaRaporuAlani").innerHTML = `<section class="card" aria-live="polite"><h2>Bülten okuma özeti</h2><p class="sub">${escapeHtml(couponCity || "Hipodrom bültende tanınmadı")} · ${escapeHtml(detectedDate)} · ${parsed.races.length} koşu · ${horseCount} at okundu.</p></section>`;
+  const dataHandlingMessage = "Eksik yarış ve at bilgileri uydurulmadı; seyrek veya çelişen sinyallerin etkisi otomatik azaltıldı.";
   showMessage(warning, `${statusMessage} ${dataHandlingMessage}`, persistenceFailed ? "error" : "success");
   lastCoupons = {};
   lastAnalyzedBulletin = input;
@@ -2496,8 +2490,8 @@ function saveGeneratedCoupon(poolKey, runId) {
   const coupon = lastCoupons[poolKey];
   if (!coupon || coupon.error || coupon.completedOnly || coupon.incompleteStarted || !runId) return false;
   if (state.coupons.some((record) => record.analysisRunId === runId && record.poolType === poolKey)) return false;
-  const date = $("couponDateInput")?.value || lastAnalysis[0]?.date || new Date().toISOString().slice(0, 10);
-  const city = $("couponCityInput")?.value.trim().slice(0, 80) || "";
+  const date = lastAnalysis[0]?.date || currentLocalDate();
+  const city = String(lastAnalysis[0]?.city || "").slice(0, 80);
   const record = {
     id: createCouponId(), analysisRunId: runId, date, city, poolType: poolKey, cost: coupon.total, payout: null, status: "suggested",
     source: "Yarış Robotu", columns: coupon.columns, unit: parseNumber($("birimInput")?.value),
@@ -2542,7 +2536,7 @@ async function addManualCoupon(event) {
   renderCouponHistory();
   showMessage($("ogrenmeLogAlani"), "Harici kupon kaydedildi. Durum elle girildi; ödeme veya bahis hesabı ile otomatik doğrulama yapılmaz.", "success");
   form.reset();
-  $("manualCouponDate").value = $("couponDateInput")?.value || new Date().toISOString().slice(0, 10);
+  $("manualCouponDate").value = currentLocalDate();
   $("manualCouponPayout").value = "0";
 }
 function findSavedPrediction(date, city, raceNo) {
@@ -2975,16 +2969,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   initializeMemoryNotes();
   void initializeFirebaseMemory();
   $("goToBulletinButton")?.addEventListener("click", () => setTab("bulten"));
-  const todayLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  $("couponDateInput").value = todayLocal;
+  const todayLocal = currentLocalDate();
   $("resultsDateInput").value = todayLocal;
   $("manualCouponDate").value = todayLocal;
   const savedProgramDraft = state.bulletins.find((item) => item.id === "draft-program");
   const savedResultDraft = state.bulletins.find((item) => item.id === "draft-result");
   if (savedProgramDraft) {
     $("hamBultenInput").value = savedProgramDraft.text || "";
-    if (savedProgramDraft.date) $("couponDateInput").value = savedProgramDraft.date;
-    if (savedProgramDraft.city) $("couponCityInput").value = savedProgramDraft.city;
     if (savedProgramDraft.budget) $("butceInput").value = savedProgramDraft.budget;
     if (savedProgramDraft.unit) $("birimInput").value = savedProgramDraft.unit;
   }
@@ -3005,23 +2996,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("loadArchivedResultsButton")?.addEventListener("click", loadArchivedResults);
   $("hamBultenInput")?.addEventListener("input", () => {
-    saveBulletinDraft("program", { text: $("hamBultenInput").value, date: $("couponDateInput").value, city: $("couponCityInput").value.trim() });
+    saveBulletinDraft("program", { text: $("hamBultenInput").value });
   });
   const invalidateAnalyzedCoupon = () => {
     lastAnalyzedBulletin = "";
     $("generateCouponButton").disabled = true;
   };
-  $("couponDateInput")?.addEventListener("change", () => {
-    invalidateAnalyzedCoupon();
-    saveBulletinDraft("program", { text: $("hamBultenInput").value, date: $("couponDateInput").value, city: $("couponCityInput").value.trim() });
-  });
-  $("couponCityInput")?.addEventListener("input", () => {
-    invalidateAnalyzedCoupon();
-    saveBulletinDraft("program", { text: $("hamBultenInput").value, date: $("couponDateInput").value, city: $("couponCityInput").value.trim() });
-  });
   $("hamBultenInput")?.addEventListener("input", invalidateAnalyzedCoupon);
-  $("butceInput")?.addEventListener("input", () => saveBulletinDraft("program", { text: $("hamBultenInput").value, date: $("couponDateInput").value, city: $("couponCityInput").value.trim(), budget: $("butceInput").value }));
-  $("birimInput")?.addEventListener("input", () => saveBulletinDraft("program", { text: $("hamBultenInput").value, date: $("couponDateInput").value, city: $("couponCityInput").value.trim(), unit: $("birimInput").value }));
+  $("butceInput")?.addEventListener("input", () => saveBulletinDraft("program", { text: $("hamBultenInput").value, budget: $("butceInput").value }));
+  $("birimInput")?.addEventListener("input", () => saveBulletinDraft("program", { text: $("hamBultenInput").value, unit: $("birimInput").value }));
   $("sonucluBultenInput")?.addEventListener("input", () => {
       saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
   });
@@ -3043,7 +3026,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("horseMemoryQueryForm")?.requestSubmit();
   });
   $("analyzeButton")?.addEventListener("click", analyze);
-  $("clearButton")?.addEventListener("click", () => { $("hamBultenInput").value = ""; saveBulletinDraft("program", { text: "", date: $("couponDateInput").value, city: $("couponCityInput").value.trim() }); $("bultenUyariAlani").innerHTML = ""; });
+  $("clearButton")?.addEventListener("click", () => { $("hamBultenInput").value = ""; saveBulletinDraft("program", { text: "" }); $("bultenUyariAlani").innerHTML = ""; });
   $("chooseAnalystImageButton")?.addEventListener("click", () => $("analystImageInput")?.click());
   $("analystImageInput")?.addEventListener("change", (event) => {
     const file = event.target.files?.[0];

@@ -90,8 +90,55 @@
     return 'scheduled';
   }
 
+  const RACECOURSES = ['Adana', 'Ankara', 'Antalya', 'Bursa', 'Diyarbakır', 'Elazığ', 'İstanbul', 'İzmir', 'Kocaeli', 'Şanlıurfa'];
+  const TURKISH_MONTHS = new Map([
+    ['ocak', 1], ['subat', 2], ['mart', 3], ['nisan', 4], ['mayis', 5], ['haziran', 6],
+    ['temmuz', 7], ['agustos', 8], ['eylul', 9], ['ekim', 10], ['kasim', 11], ['aralik', 12]
+  ]);
+
+  function makeIsoDate(year, month, day) {
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+    return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  }
+
+  function parseDateFromLine(value) {
+    const line = fold(value);
+    const iso = line.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/);
+    if (iso) return makeIsoDate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+    const numeric = line.match(/\b(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})\b/);
+    if (numeric) {
+      const year = Number(numeric[3]) < 100 ? 2000 + Number(numeric[3]) : Number(numeric[3]);
+      return makeIsoDate(year, Number(numeric[2]), Number(numeric[1]));
+    }
+    const monthPattern = [...TURKISH_MONTHS.keys()].join('|');
+    const dayFirst = line.match(new RegExp(`\\b(\\d{1,2})\\s+(${monthPattern})\\s+(\\d{4})\\b`));
+    if (dayFirst) return makeIsoDate(Number(dayFirst[3]), TURKISH_MONTHS.get(dayFirst[2]), Number(dayFirst[1]));
+    const monthFirst = line.match(new RegExp(`\\b(${monthPattern})\\s+(\\d{1,2}),?\\s+(\\d{4})\\b`));
+    if (monthFirst) return makeIsoDate(Number(monthFirst[3]), TURKISH_MONTHS.get(monthFirst[1]), Number(monthFirst[2]));
+    return null;
+  }
+
+  function parseBulletinMetadata(text) {
+    const lines = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').split(/\r?\n/);
+    const firstRaceIndex = lines.findIndex((line) => /^\s*\d{1,2}\.\s*(?:Koşu|Race)\b/i.test(line));
+    const headerLines = lines.slice(0, firstRaceIndex < 0 ? 30 : firstRaceIndex).slice(0, 30);
+    let date = null;
+    for (const line of headerLines) {
+      date = parseDateFromLine(line);
+      if (date) break;
+    }
+    const normalizedCourses = RACECOURSES.map((name) => ({ name, normalized: fold(name) }));
+    const isRaceDayHeader = (line) => /hipodrom|yarış programı|racecourse|race program/i.test(line) || Boolean(parseDateFromLine(line));
+    const exactCityLine = headerLines.map((line) => line.trim()).find((line) => normalizedCourses.some((course) => fold(line) === course.normalized));
+    const city = exactCityLine
+      ? normalizedCourses.find((course) => course.normalized === fold(exactCityLine))?.name || ''
+      : normalizedCourses.find((course) => headerLines.some((line) => isRaceDayHeader(line) && new RegExp(`(^|[^a-z])${course.normalized}([^a-z]|$)`).test(fold(line))))?.name || '';
+    return { date, city };
+  }
+
   function parseRaceConditions(text) {
-    const lines = String(text || '').split(/\r?\n/).map(fold);
+    const lines = String(text || '').replace(/\u00a0/g, ' ').split(/\r?\n/).map(fold);
     const weatherMatch = lines.map((line) => line.match(/(?:hava durumu|hava)\s*[:：-]\s*(parcali bulutlu|az bulutlu|gunesli|acik|bulutlu|kapali|yagmurlu|saganak|sisli|ruzgarli|karli|kar yagisli)/)).find(Boolean);
     const trackMatch = lines.map((line) => line.match(/(?:pist durumu|pist zemini|hava\s*[/]\s*pist)\s*[:：-]?\s*(normal|islak|sulu|nemli|agir|hizli|yavas|cok agir)/)).find(Boolean);
     const changeMatch = lines.map((line) => line.match(/(?:pist|zemin|yaris)\s+degisikligi\s*[:：-]\s*([^.!?]{2,120})/)).find(Boolean);
@@ -104,7 +151,7 @@
     let current = null;
     let headers = null;
 
-    const normalizedText = String(text || '').replace(/(?<!\d)(?=\d+\.\s*(?:Koşu|Race)\s+\d{1,2}[.:]\d{2})/gi, '\n');
+    const normalizedText = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').replace(/(?<!\d)(?=\d+\.\s*(?:Koşu|Race)\s+\d{1,2}[.:]\d{2})/gi, '\n');
     for (const raw of normalizedText.split(/\r?\n/)) {
       const line = raw.trim();
       if (!line) continue;
@@ -337,8 +384,13 @@
         }
       }
     }
+    const metadata = parseBulletinMetadata(text);
+    for (const race of races) {
+      race.date = metadata.date;
+      race.city = metadata.city;
+    }
     return races.filter((race) => race.horses.length > 0);
   }
 
-  return { parseRaces, parseRaceConditions, parseTack, parseMargin };
+  return { parseRaces, parseRaceConditions, parseBulletinMetadata, parseTack, parseMargin };
 });
