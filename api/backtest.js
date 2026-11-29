@@ -104,6 +104,8 @@ module.exports = async function handler(req, res) {
         odds: null,
         ...raceContext.scoreForHorse(contextIndex, horse.name, {
           city: row.city,
+          country: row.country || program.country || '',
+          countryCode: row.countryCode || program.countryCode || '',
           weather: program.weather,
           surface: program.surface,
           trackCondition: program.trackCondition,
@@ -122,6 +124,9 @@ module.exports = async function handler(req, res) {
         surface: program.surface,
         type: program.raceCategory || program.raceType,
         city: row.city,
+        country: row.country || program.country || '',
+        countryCode: row.countryCode || program.countryCode || '',
+        venueConfig: row.venueConfig || program.venueConfig || program.courseConfig || program.trackConfiguration || '',
         horses: scoringHorses
       };
       const scores = analyzeRace(scoringRace);
@@ -136,6 +141,8 @@ module.exports = async function handler(req, res) {
       walkForwardRaces.push({
         date: raceDate,
         city: String(row.city || ''),
+        country: String(row.country || program.country || ''),
+        countryCode: String(row.countryCode || program.countryCode || ''),
         surface: String(program.surface || ''),
         distance: Number.isFinite(Number(program.distance)) ? Number(program.distance) : null,
         winner: Number(winnerEntry.horse.number),
@@ -160,6 +167,8 @@ module.exports = async function handler(req, res) {
         contextualWinnerRanks.push({
           date: raceDate,
           city: row.city,
+          country: row.country || program.country || '',
+          countryCode: row.countryCode || program.countryCode || '',
           distance: program.distance,
           surface: program.surface,
           rank: winnerRank
@@ -344,7 +353,7 @@ module.exports = async function handler(req, res) {
         averageTopThreeHits: Number((group.totalTopThreeHits / group.races).toFixed(2)),
         winnerHitRate: rate(group.winnerHits, group.races)
       })),
-      method: 'Ana rapor sabit temel ağırlıklarla form, piyasa, HP, pedigri, grup seviyesi/bitiriş, sınıf geçmişi, hipodrom, hava, pist ve derece sinyallerini değerlendirir. Ayrı otomatik-model karşılaştırması yalnızca modelin eğitiminde kullanılmamış, kabul edilmiş ileri tarih doğrulama aralığını kullanır. Walk-forward bölümündeki Plackett–Luce sıralama ölçümleri, mevcut kazanma olasılıklarını at gücü kabul ederek koşullu ilk-üç sıralama olasılığı üretir; ayrı eğitilmiş model değildir ve ana tahmini değiştirmez. Tüm arşiv indeksleri hedef tarihten önceki yarışlarla sınırlandırılır. 30’dan az eşik adayı sonuçları yön gösterici sayılmamalıdır. Sonuçlar kazanma garantisi değildir.'
+      method: 'Ana rapor sabit temel ağırlıklarla form, piyasa, HP, pedigri, grup seviyesi/bitiriş, sınıf geçmişi, ülke/hipodrom, hava, pist ve derece sinyallerini değerlendirir. Ayrı otomatik-model karşılaştırması yalnızca modelin eğitiminde kullanılmamış, kabul edilmiş ileri tarih doğrulama aralığını kullanır. Walk-forward bölümündeki Plackett–Luce sıralama ölçümleri, mevcut kazanma olasılıklarını at gücü kabul ederek koşullu ilk-üç sıralama olasılığı üretir; ayrı eğitilmiş model değildir ve ana tahmini değiştirmez. Tüm arşiv indeksleri hedef tarihten önceki yarışlarla sınırlandırılır. 30’dan az eşik adayı sonuçları yön gösterici sayılmamalıdır. Sonuçlar kazanma garantisi değildir.'
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unexpected server error.';

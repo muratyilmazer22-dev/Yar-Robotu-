@@ -22,14 +22,18 @@
     const type = String(race?.type || '').trim();
     const broad = `${surface}|${type}`;
     const city = String(race?.city || '').trim().toLocaleUpperCase('tr-TR');
-    const country = String(race?.country || race?.countryCode || '').trim().toLocaleUpperCase('tr-TR');
+    const normalizedCity = city.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+    const turkishCourses = new Set(['adana', 'ankara', 'antalya', 'bursa', 'diyarbakir', 'elazig', 'istanbul', 'izmir', 'kocaeli', 'sanliurfa']);
+    const country = String(race?.countryCode || race?.country || (turkishCourses.has(normalizedCity) ? 'TR' : '')).trim().toLocaleUpperCase('tr-TR');
     const venueConfig = String(race?.venueConfig || race?.courseConfig || race?.trackConfiguration || '').trim().toLocaleUpperCase('tr-TR');
     const band = distanceBand(race?.distance);
-    const keys = [`${broad}|${band}`, broad];
-    if (country) keys.unshift(`${country}|${broad}|${band}`, `${country}|${broad}`);
-    if (city) keys.unshift(`${city}|${broad}|${band}`, `${city}|${broad}`);
-    if (country && city) keys.unshift(`${country}|${city}|${broad}|${band}`, `${country}|${city}|${broad}`);
-    if (venueConfig) keys.unshift(`${city || country || 'VENUE'}|${venueConfig}|${broad}|${band}`, `${city || country || 'VENUE'}|${venueConfig}|${broad}`);
+    const keys = [];
+    if (country && city && venueConfig) keys.push(`${country}|${city}|${venueConfig}|${broad}|${band}`, `${country}|${city}|${venueConfig}|${broad}`);
+    if (country && city) keys.push(`${country}|${city}|${broad}|${band}`, `${country}|${city}|${broad}`);
+    if (country) keys.push(`${country}|${broad}|${band}`, `${country}|${broad}`);
+    if (city && venueConfig && !country) keys.push(`${city}|${venueConfig}|${broad}|${band}`, `${city}|${venueConfig}|${broad}`);
+    if (city && !country) keys.push(`${city}|${broad}|${band}`, `${city}|${broad}`);
+    keys.push(`${broad}|${band}`, broad);
     return [...new Set(keys)];
   }
 
@@ -191,6 +195,21 @@
     return probabilities.map((probability) => total > 0 ? probability / total : 1 / horses.length);
   }
 
+  function marketMovementScore(horse) {
+    const rawAgf = horse.agf;
+    const rawPreviousAgf = horse.agfPrevious ?? (Array.isArray(horse.agfValues) ? horse.agfValues.at(-2) : null);
+    if (rawAgf !== null && rawAgf !== undefined && rawAgf !== '' && rawPreviousAgf !== null && rawPreviousAgf !== undefined && rawPreviousAgf !== '') {
+      const agf = Number(rawAgf);
+      const previousAgf = Number(rawPreviousAgf);
+      if (Number.isFinite(agf) && Number.isFinite(previousAgf)) return Math.max(0, Math.min(100, 50 + (agf - previousAgf) * 2));
+    }
+    const odds = Number(horse.odds);
+    const previousOdds = Number(horse.oddsPrevious);
+    if (horse.odds === null || horse.odds === undefined || horse.oddsPrevious === null || horse.oddsPrevious === undefined
+      || !Number.isFinite(odds) || odds <= 0 || !Number.isFinite(previousOdds) || previousOdds <= 0) return null;
+    return Math.max(0, Math.min(100, 50 + ((previousOdds - odds) / previousOdds) * 25));
+  }
+
   function scoreRaceWithWeights(race, weights, profileScoreFn, sireProfileScoreFn) {
     const active = (Array.isArray(race?.horses) ? race.horses : []).filter((horse) => !horse.scratched).map((horse) => ({
       ...horse,
@@ -286,7 +305,7 @@
           : null,
         marketMovementFit: horse.marketMovementFit !== null && horse.marketMovementFit !== undefined && Number.isFinite(Number(horse.marketMovementFit))
           ? Number(horse.marketMovementFit)
-          : null,
+          : marketMovementScore(horse),
         tackFit: horse.tackFit !== null && horse.tackFit !== undefined && Number.isFinite(Number(horse.tackFit)) ? Number(horse.tackFit) : null
       };
       const scoreResult = weightedFeatureScore(features, weights, weights, marketAgreement);
@@ -321,6 +340,8 @@
   function analyzeRace(race, options = {}) {
     const contextKeys = raceContextKeys(race);
     const contextualWeights = contextKeys.map((key) => options.contextWeights?.[key]).find(Boolean) || {};
+    const countryKey = String(race?.countryCode || race?.country || '').trim().toLocaleUpperCase('tr-TR');
+    const hasCountryContext = Boolean(countryKey && contextKeys.some((key) => key.startsWith(`${countryKey}|`) && options.contextWeights?.[key]));
     const savedWeights = { ...(options.modelWeights || {}), ...contextualWeights };
     const initialWeights = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, savedWeights[key] ?? BASE_WEIGHTS[key]]));
     const initialScored = scoreRaceWithWeights(race, initialWeights, options.profileScore, options.sireProfileScore);
@@ -362,6 +383,7 @@
       const positiveDrivers = drivers.filter((driver) => driver.impact > 0).sort((a, b) => b.impact - a.impact).slice(0, 3);
       const counterSignals = drivers.filter((driver) => driver.impact < 0).sort((a, b) => a.impact - b.impact).slice(0, 3);
       const riskFlags = [];
+      if (countryKey && !hasCountryContext) riskFlags.push('Bu ülke için doğrulanmış ayrı model ağırlığı yok; genel model kullanılıyor.');
       if (horse.independentCoverage < 35) riskFlags.push('Piyasa dışı bağımsız kanıt sınırlı.');
       if (horse.coverage < 50) riskFlags.push('Toplam veri kapsamı düşük; skor daha belirsiz.');
       if (horse.marketConflict) riskFlags.push('AGF ile oran ayrışıyor; piyasa etkisi azaltıldı.');
@@ -390,6 +412,7 @@
         theoreticalProbability: theoretical[index],
         paceScenario: pace.scenario,
         dynamicWeightMode: dynamic.mode,
+        countryContextAvailable: hasCountryContext,
         reasoning: {
           summary,
           evidence,
@@ -416,7 +439,7 @@
     const bulletinRace = Object.fromEntries(bulletinFields.filter((key) => source[key] !== undefined).map((key) => [key, source[key]]));
     bulletinRace.horses = (Array.isArray(source.horses) ? source.horses : []).map((horse, index) => {
       const runner = horse && typeof horse === 'object' ? horse : {};
-      const fields = ['number', 'horseNumber', 'no', 'name', 'sire', 'dam', 'damSire', 'origin', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'odds', 'weight', 'timePace', 'daysSinceLastRace', 'couplingGroup', 'scratched'];
+      const fields = ['number', 'horseNumber', 'no', 'name', 'sire', 'dam', 'damSire', 'origin', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'agfPrevious', 'agfValues', 'odds', 'oddsPrevious', 'weight', 'timePace', 'daysSinceLastRace', 'couplingGroup', 'scratched'];
       const safeRunner = Object.fromEntries(fields.filter((key) => runner[key] !== undefined).map((key) => [key, runner[key]]));
       const history = historicalSignals[index] && typeof historicalSignals[index] === 'object' ? historicalSignals[index] : {};
       const signalFields = ['pedigreeFit', 'groupFit', 'classHistoryScore', 'timePace', 'rivalFit', 'venueFit', 'weatherFit', 'trackFit', 'jockeyFit', 'jockeyPairFit', 'distanceFit', 'daysSinceLastRace', 'restFit', 'weightFit', 'tackFit', 'workoutFit'];

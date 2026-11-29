@@ -59,7 +59,9 @@ test('walk-forward context rankings track out-of-sample low-ranked winners by ve
   ];
   const report = summarizeWinnerRankContextsByModel([{
     date: '2026-05-14',
-    city: 'İstanbul',
+    city: 'Sha Tin',
+    country: 'Hong Kong',
+    countryCode: 'HK',
     surface: 'Kum',
     distance: 1200,
     winner: 4,
@@ -70,7 +72,8 @@ test('walk-forward context rankings track out-of-sample low-ranked winners by ve
     marketBlend: [0.4, 0.25, 0.2, 0.15]
   }]);
 
-  assert.equal(report.learned.byCity[0].context, 'İstanbul');
+  assert.equal(report.learned.byCountry[0].context, 'HK');
+  assert.equal(report.learned.byCity[0].context, 'Sha Tin');
   assert.equal(report.learned.byCity[0].lowRankWinnerRate, 100);
   assert.equal(report.learned.byDistanceBand[0].lowRankWinners, 1);
   assert.equal(report.learned.bySurface[0].races, 1);

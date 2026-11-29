@@ -6,19 +6,19 @@ test('race context discovers venue-specific distance and surface combinations wi
   const { raceContextKeys } = require('./scoring');
   const race = { city: 'İstanbul', surface: 'Kum', type: 'HANDİKAP', distance: 1200 };
 
-  assert.deepEqual(raceContextKeys(race), ['İSTANBUL|Kum|HANDİKAP|kisa', 'İSTANBUL|Kum|HANDİKAP', 'Kum|HANDİKAP|kisa', 'Kum|HANDİKAP']);
-  assert.deepEqual(raceContextKeys({ ...race, distance: 1600 }), ['İSTANBUL|Kum|HANDİKAP|orta', 'İSTANBUL|Kum|HANDİKAP', 'Kum|HANDİKAP|orta', 'Kum|HANDİKAP']);
-  assert.deepEqual(raceContextKeys({ ...race, distance: 2000 }), ['İSTANBUL|Kum|HANDİKAP|uzun', 'İSTANBUL|Kum|HANDİKAP', 'Kum|HANDİKAP|uzun', 'Kum|HANDİKAP']);
+  assert.deepEqual(raceContextKeys(race), ['TR|İSTANBUL|Kum|HANDİKAP|kisa', 'TR|İSTANBUL|Kum|HANDİKAP', 'TR|Kum|HANDİKAP|kisa', 'TR|Kum|HANDİKAP', 'Kum|HANDİKAP|kisa', 'Kum|HANDİKAP']);
+  assert.deepEqual(raceContextKeys({ ...race, distance: 1600 }), ['TR|İSTANBUL|Kum|HANDİKAP|orta', 'TR|İSTANBUL|Kum|HANDİKAP', 'TR|Kum|HANDİKAP|orta', 'TR|Kum|HANDİKAP', 'Kum|HANDİKAP|orta', 'Kum|HANDİKAP']);
+  assert.deepEqual(raceContextKeys({ ...race, distance: 2000 }), ['TR|İSTANBUL|Kum|HANDİKAP|uzun', 'TR|İSTANBUL|Kum|HANDİKAP', 'TR|Kum|HANDİKAP|uzun', 'TR|Kum|HANDİKAP', 'Kum|HANDİKAP|uzun', 'Kum|HANDİKAP']);
   assert.deepEqual(raceContextKeys({ ...race, city: '', distance: 1200 }), ['Kum|HANDİKAP|kisa', 'Kum|HANDİKAP']);
 });
 
 test('race context uses country and course configuration when those fields are available', () => {
   const { raceContextKeys } = require('./scoring');
-  const keys = raceContextKeys({ country: 'Hong Kong', city: 'Sha Tin', venueConfig: 'B+2', surface: 'Turf', type: 'HANDICAP', distance: 1600 });
+  const keys = raceContextKeys({ country: 'Hong Kong', countryCode: 'HK', city: 'Sha Tin', venueConfig: 'B+2', surface: 'Turf', type: 'HANDICAP', distance: 1600 });
 
-  assert.equal(keys[0], 'SHA TİN|B+2|Turf|HANDICAP|orta');
-  assert.ok(keys.includes('HONG KONG|SHA TİN|Turf|HANDICAP|orta'));
-  assert.ok(keys.includes('HONG KONG|Turf|HANDICAP|orta'));
+  assert.equal(keys[0], 'HK|SHA TİN|B+2|Turf|HANDICAP|orta');
+  assert.ok(keys.includes('HK|SHA TİN|Turf|HANDICAP|orta'));
+  assert.ok(keys.includes('HK|Turf|HANDICAP|orta'));
   assert.ok(keys.includes('Turf|HANDICAP|orta'));
 });
 
@@ -511,6 +511,33 @@ test('a market-lifted leader with incomplete independent evidence is marked low 
   assert.equal(leader.confidence, 'Düşük');
   assert.equal(leader.performanceScore, 60);
   assert.ok(leader.reasoning.riskFlags.some((flag) => flag.includes('piyasa hariç model sırası #2')));
+});
+
+test('AGF movement contributes a bounded market trend feature when both snapshots exist', () => {
+  const ranked = analyzeRace({
+    horses: [
+      { number: 1, hp: 80, agf: 35, agfPrevious: 25, odds: 3 },
+      { number: 2, hp: 78, agf: 20, agfPrevious: 30, odds: 4 }
+    ]
+  });
+
+  assert.equal(ranked.find((horse) => horse.number === 1).features.marketMovementFit, 70);
+  assert.equal(ranked.find((horse) => horse.number === 2).features.marketMovementFit, 30);
+  assert.equal(analyzeRace({ horses: [{ number: 1, odds: 2, oddsPrevious: 4 }] })[0].features.marketMovementFit, 62.5);
+  assert.equal(analyzeRace({ horses: [{ number: 1, agf: 20, odds: 2 }] })[0].features.marketMovementFit, null);
+});
+
+test('foreign races disclose when no validated country-specific context model is available', () => {
+  const race = { countryCode: 'HK', city: 'Sha Tin', surface: 'Çim', type: 'HANDICAP', distance: 1600, horses: [
+    { number: 1, hp: 80, agf: 35, odds: 2.4, last6: '121321' },
+    { number: 2, hp: 72, agf: 20, odds: 4, last6: '213231' }
+  ] };
+  const withoutRegionalContext = analyzeRace(race);
+  const withRegionalContext = analyzeRace(race, { contextWeights: { 'HK|SHA TİN|Çim|HANDICAP|orta': { ...require('./scoring').BASE_WEIGHTS } } });
+
+  assert.equal(withoutRegionalContext[0].countryContextAvailable, false);
+  assert.ok(withoutRegionalContext[0].reasoning.riskFlags.some((flag) => flag.includes('genel model kullanılıyor')));
+  assert.equal(withRegionalContext[0].countryContextAvailable, true);
 });
 
 test('dynamic weights prioritize pedigree, workouts, and historic time more than four hours before post', () => {
