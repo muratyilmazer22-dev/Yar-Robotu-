@@ -138,30 +138,43 @@
 
       const cells = splitCells(raw);
       if (!cells) {
-        const plainHorseMatch = line.match(/^(\d{1,2})[.)]?\s+(.+?)\s+(\d{1,2}y\s+[a-z]\s+[a-z])(?:\s|$)/i);
+        const plainHorseMatch = line.match(/^(\d{1,2})[.)]?\s+(.+?)\s+(\d{1,2}y\s+[a-z]\s+[a-z])(?:\s+(.*))?$/i);
         if (plainHorseMatch) {
           const horseNumber = Number(plainHorseMatch[1]);
           const parsedHorse = splitNameAndTack(plainHorseMatch[2]);
           const name = parsedHorse.name;
+          const trailingText = plainHorseMatch[4] || '';
+          const pedigreeMatch = trailingText.match(/^(.+?\s*-\s*.+?\s*\/\s*.+?)\s+(\d{2}(?:[.,]\d)?)(?:\s+(.+))?$/);
+          const origin = pedigreeMatch?.[1]?.trim() || '';
+          const pedigree = parseOrigin(origin);
+          const weight = pedigreeMatch ? parseNumber(pedigreeMatch[2]) : null;
+          const jockeyText = pedigreeMatch?.[3]?.trim() || '';
+          const compactStats = jockeyText.match(/(?:^|\s)(\d{1,2})(?:DS)?\s+(\d{1,3})\s+([0-9-]{3,6})\s+(\d{1,3})\s+(\d{1,2})\s+(\d{1,2}[.:]\d{2}[.:]\d{2})(?:\s+(-|\d+(?:[.,]\d+)?))?(?:\s+(%?\d+(?:[.,]\d+)?(?:\(\d+\))?(?:\s+%?\d+(?:[.,]\d+)?(?:\(\d+\))?)?))?\s*$/);
+          const peopleText = compactStats ? jockeyText.slice(0, compactStats.index).trim() : jockeyText;
+          const jockey = peopleText.match(/^([A-ZÇĞİÖŞÜ.]+(?:\s+AP)?)/i)?.[1] || '';
+          const agfValues = compactStats ? parseAgfValues(compactStats[8] || '') : [];
           if (isUsableHorseName(name)) {
             current.horses.push({
               no: horseNumber,
               horseNumber,
               name,
-              sire: '',
-              dam: '',
-              damSire: '',
-              origin: '',
+              sire: pedigree.sire,
+              dam: pedigree.dam,
+              damSire: pedigree.damSire,
+              origin,
               age: plainHorseMatch[3],
-              weight: null,
-              handicapPoints: null,
-              programStartNumber: null,
-              daysSinceLastRace: null,
-              jockey: '',
-              form: '',
+              weight,
+              handicapPoints: compactStats ? parseNumber(compactStats[2]) : null,
+              programStartNumber: compactStats ? parseNumber(compactStats[1]) : null,
+              daysSinceLastRace: compactStats ? parseNumber(compactStats[4]) : null,
+              jockey,
+              form: compactStats?.[3] || '',
+              bestTime: compactStats?.[6] || '',
               tack: parsedHorse.tack,
-              agf: null,
-              odds: null,
+              agf: agfValues.at(-1) ?? null,
+              agfPrevious: agfValues.length > 1 ? agfValues[0] : null,
+              agfValues,
+              odds: compactStats ? parseNumber(compactStats[7]) : null,
               couplingGroup: '',
               scratched: /koşmaz|scratched/i.test(name),
               rank: 0

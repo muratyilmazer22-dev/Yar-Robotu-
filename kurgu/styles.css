@@ -1,12 +1,12 @@
 :root {
-  color-scheme: light;
-  --background: #f3f4ef;
-  --paper: #ffffff;
-  --ink: #253033;
-  --muted: #667274;
-  --accent: #2c6666;
-  --line: rgba(37, 48, 51, 0.14);
-  --soft: rgba(44, 102, 102, 0.08);
+  color-scheme: dark;
+  --background: #0b1220;
+  --paper: #111c2e;
+  --ink: #edf3fb;
+  --muted: #9aabc1;
+  --accent: #68a9ff;
+  --line: rgba(154, 171, 193, 0.2);
+  --soft: rgba(104, 169, 255, 0.1);
   font-family: Arial, Helvetica, sans-serif;
   color: var(--ink);
   background: var(--background);

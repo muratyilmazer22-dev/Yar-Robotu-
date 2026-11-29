@@ -469,10 +469,44 @@ test('parses TJK plain-text race rows and keeps program numbers separate from eq
     [1, 'İSKİT ALP'],
     [6, 'ÇELİKOVİÇ']
   ]);
+  assert.deepEqual(
+    (({ sire, dam, damSire, weight, jockey }) => ({ sire, dam, damSire, weight, jockey }))(races[0].horses[0]),
+    { sire: 'GÜNGÖR BABA', dam: 'GÖLCÜK FIRTINASI', damSire: 'YOUNG PRINCE', weight: 59, jockey: 'M.AKYAVUZ' }
+  );
+  assert.equal(races[0].horses[1].weight, 57);
+  assert.equal(races[0].horses[1].jockey, 'E.ÇİZİK');
+  assert.equal(races[1].horses[0].jockey, 'M.T.COŞKUN AP');
   assert.equal(auditCouponPool([
     ...races,
     ...[4, 5, 6, 7].map((no) => ({ no, horses: [{ horseNumber: 1, scratched: false }] }))
   ]).ok, true);
+});
+
+test('extracts scoring fields from whitespace-flattened TJK runner rows', () => {
+  const [race] = parseRaces([
+    '1. Koşu 13.30Maiden, 2 Yaşlı İngilizler, 1400 Kum',
+    'N At İsmi Yaş Orijin(Baba - Anne) Sıklet Jokey Sahip Antrenör St HP Son 6 Y. KGS s20 En İyi D. Gny AGF İdm',
+    '1 DRAGON FURIOUS KG DB SK 2y d e HAKEEM (USA)- DİLANIM / ROYAL ABJAR (USA) 60 GÖK.BEKTAŞ HASAN KARAKEÇİ N.KAYA 10 35 473242 14 18 1.34.33 -',
+    '2 SANGARYAN KG SK 2y d e BEDWULF- DIVINE FORCE / VICTORY GALLOP (CAN) 59 A.YILDIZ DEMİRHAN YILMAZ E.ÇİLEK 4 30 227 17 18 1.34.12 -'
+  ].join('\n'));
+
+  assert.deepEqual(race.horses.map((horse) => ({
+    no: horse.horseNumber,
+    name: horse.name,
+    sire: horse.sire,
+    dam: horse.dam,
+    damSire: horse.damSire,
+    weight: horse.weight,
+    jockey: horse.jockey,
+    stall: horse.programStartNumber,
+    hp: horse.handicapPoints,
+    form: horse.form,
+    kgs: horse.daysSinceLastRace,
+    bestTime: horse.bestTime
+  })), [
+    { no: 1, name: 'DRAGON FURIOUS', sire: 'HAKEEM (USA)', dam: 'DİLANIM', damSire: 'ROYAL ABJAR (USA)', weight: 60, jockey: 'GÖK.BEKTAŞ', stall: 10, hp: 35, form: '473242', kgs: 14, bestTime: '1.34.33' },
+    { no: 2, name: 'SANGARYAN', sire: 'BEDWULF', dam: 'DIVINE FORCE', damSire: 'VICTORY GALLOP (CAN)', weight: 59, jockey: 'A.YILDIZ', stall: 4, hp: 30, form: '227', kgs: 17, bestTime: '1.34.12' }
+  ]);
 });
 
 test('ignores tabular continuation fragments without horse numbers in TJK bulletins', () => {
