@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, isValidatedSingle, getMinimumSafeColumns, optimizeCouponCounts } = require('./lib/coupon-optimizer');
+const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
   return {
@@ -11,6 +12,23 @@ function leg(shares, independentCoverage, singleEligible = true) {
     }))
   };
 }
+
+test('always keeps the highest-strength eküri group in the first coupon slot', () => {
+  const grouped = selectionUnits([
+    { number: 1, name: 'X', couplingGroup: 'A', modelShare: 0.22, score: 70 },
+    { number: 2, name: 'C', couplingGroup: 'A', modelShare: 0.18, score: 65 },
+    { number: 3, name: 'B', modelShare: 0.34, score: 80 },
+    { number: 4, name: 'Z', modelShare: 0.26, score: 76 }
+  ]);
+  const couponOrder = prioritizeCoverageCandidate(grouped).ranked;
+  const constrainedCoupon = optimizeCouponCounts([{ ranked: couponOrder, singleEligible: true }], 1, false);
+
+  assert.equal(grouped.length, 3);
+  assert.equal(couponOrder[0].isCoupled, true);
+  assert.equal(couponOrder[0].strongestEkuriSelection, true);
+  assert.equal(constrainedCoupon.counts[0], 1);
+  assert.deepEqual(couponOrder.slice(0, constrainedCoupon.counts[0])[0].members.map((horse) => horse.number), [1, 2]);
+});
 
 test('does not guess the second altılı start when the bulletin has no official marker', () => {
   const races = Array.from({ length: 7 }, (_, index) => ({ no: index + 1 }));

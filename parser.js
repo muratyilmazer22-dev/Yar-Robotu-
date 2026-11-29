@@ -299,6 +299,39 @@
 
       const cells = splitCells(raw);
       if (!cells) {
+        const plainNumberedHorseMatch = line.match(/^(\d{1,2})\s*(?:no(?:['’]?lu)?|numaral[ıi])\s+(.+?)(?:\s+at[ıi])?(?:\s+(ek[üu]ri)(?:\s+grubu)?(?:\s+([a-z0-9]+))?)?$/i);
+        if (plainNumberedHorseMatch) {
+          const horseNumber = Number(plainNumberedHorseMatch[1]);
+          const name = plainNumberedHorseMatch[2].trim();
+          if (isUsableHorseName(name)) {
+            current.horses.push({
+              no: horseNumber,
+              horseNumber,
+              name,
+              sire: '',
+              dam: '',
+              damSire: '',
+              origin: '',
+              age: '',
+              weight: null,
+              handicapPoints: null,
+              programStartNumber: null,
+              daysSinceLastRace: null,
+              jockey: '',
+              form: '',
+              agf: null,
+              agfPrevious: null,
+              agfValues: [],
+              odds: null,
+              couplingGroup: plainNumberedHorseMatch[3]
+                ? plainNumberedHorseMatch[4] ? plainNumberedHorseMatch[4].toLocaleUpperCase('tr-TR') : '__TEXT_EKURI_UNSPECIFIED__'
+                : '',
+              scratched: false,
+              rank: 0
+            });
+          }
+          continue;
+        }
         const plainHorseMatch = line.match(/^(\d{1,2})[.)]?\s+(.+?)\s+(\d{1,2}y\s+[a-z]\s+[a-z])(?:\s+(.*))?$/i);
         if (plainHorseMatch) {
           const horseNumber = Number(plainHorseMatch[1]);
@@ -488,6 +521,10 @@
 
     if (current) races.push(current);
     for (const race of races) {
+      const unlabelledEkuri = race.horses.filter((horse) => horse.couplingGroup === '__TEXT_EKURI_UNSPECIFIED__');
+      for (const horse of unlabelledEkuri) {
+        horse.couplingGroup = unlabelledEkuri.length === 2 ? 'TEXT_EKURI' : '';
+      }
       const activeHorses = race.horses.filter((horse) => !horse.scratched);
       const rowNumbersAreSequential = race.horses.every((horse, index) => horse.bulletinRowNumber === index + 1);
       const printedNumbers = activeHorses.map((horse) => horse.parentheticalHorseNumber);

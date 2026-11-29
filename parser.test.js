@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { parseRaces, parseRaceConditions, parseBulletinMetadata } = require('./parser');
 const { auditCouponPool } = require('./lib/bulletin-quality');
 const { getPoolStarts } = require('./lib/coupon-optimizer');
+const { selectionUnits } = require('./lib/ekuri');
 
 test('extracts weather and surface-change notes from the bulletin text', () => {
   const conditions = parseRaceConditions('Hava Durumu: Parçalı Bulutlu\nPist Durumu: Islak\nPist Değişikliği: Çim yerine sentetik pistte koşulacaktır');
@@ -188,6 +189,44 @@ test('reads explicit eküri group codes from the bulletin', () => {
   const [race] = parseRaces(bulletin);
 
   assert.deepEqual(race.horses.map((horse) => horse.couplingGroup), ['A', 'A', 'B']);
+});
+
+test('parses two plain-text eküri runners as one selection unit alongside other horses', () => {
+  const bulletin = [
+    '1. Koşu 14:00 Maiden 1400 Kum',
+    "1 No'lu X Atı eküri",
+    "2 No'lu C Atı eküri",
+    '3 No\'lu B Atı',
+    '4 No\'lu Z Atı'
+  ].join('\n');
+
+  const [race] = parseRaces(bulletin);
+  const units = selectionUnits(race.horses.map((horse, index) => ({
+    number: horse.horseNumber,
+    name: horse.name,
+    couplingGroup: horse.couplingGroup,
+    modelShare: [0.22, 0.18, 0.34, 0.26][index],
+    score: [70, 65, 80, 76][index]
+  })));
+
+  assert.deepEqual(race.horses.map((horse) => horse.horseNumber), [1, 2, 3, 4]);
+  assert.equal(race.horses[0].name, 'X');
+  assert.equal(race.horses[1].name, 'C');
+  assert.equal(units.length, 3);
+  assert.equal(units.find((unit) => unit.isCoupled).members.length, 2);
+  assert.equal(units[0].isCoupled, true);
+  assert.deepEqual(units[0].members.map((horse) => horse.number), [1, 2]);
+});
+
+test('does not invent a common eküri group when more than two unspecified runners are marked', () => {
+  const [race] = parseRaces([
+    '1. Koşu 14:00 Maiden 1400 Kum',
+    "1 No'lu X Atı eküri",
+    "2 No'lu C Atı eküri",
+    "3 No'lu B Atı eküri"
+  ].join('\n'));
+
+  assert.deepEqual(race.horses.map((horse) => horse.couplingGroup), ['', '', '']);
 });
 
 test('does not substitute starting stall for an unknown horse number', () => {
