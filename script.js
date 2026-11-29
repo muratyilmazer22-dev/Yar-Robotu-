@@ -1595,7 +1595,7 @@ function formatCoupon(coupon, poolTitle) {
       ...coupon.finishedNos.map((number) => `${number}. koşu tamamlandı`),
       ...coupon.inProgressNos.map((number) => `${number}. koşu devam ediyor`)
     ];
-    return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)} · kupon oluşturulmadı</h3><p class="coupon-intro">Açık olmayan ayaklar: ${escapeHtml(blockedLabels.join(", "))}. Altı açık ayak olmadan sistem kuponu veya tutar hesaplanmaz.</p></header><ol class="coupon-legs">${legs}</ol></article>`;
+    return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)} · kupon oluşturulmadı</h3><p class="coupon-intro">Açık olmayan ayaklar: ${escapeHtml(blockedLabels.join(", "))}. Başlamış veya tamamlanmış koşular için kupon üretilmez; bahis süresi kapanmış olabilir. Bu altılıyı geçerli kupon olarak hesaplamak için altı koşunun da başlamamış olması gerekir.</p></header><ol class="coupon-legs">${legs}</ol></article>`;
   }
   if (coupon.completedOnly) return `<article class="card coupon-detail"><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Koşular tamamlandı; kupon oluşturulmadı.</p></article>`;
 
