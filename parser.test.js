@@ -520,6 +520,32 @@ test('captures runner tack and numeric beaten margins without adding gear tags t
   assert.equal(result.horses[1].marginLengths, 0.5);
 });
 
+test('result entry mode treats a parenthesized finish position as a completed race result', () => {
+  const [race] = parseRaces([
+    '4. Koşu 19:00 Maiden 1400 Kum',
+    'At İsmi\tDerece',
+    'EFLAH (1)\t1.23.45',
+    'KIR AT (2)\t1.24.00'
+  ].join('\n'), { resultContext: true });
+
+  assert.equal(race.status, 'finished');
+  assert.deepEqual(race.horses.map((horse) => [horse.name, horse.rank]), [['EFLAH', 1], ['KIR AT', 2]]);
+});
+
+test('recognizes announced completed and still-running race states without using program numbers as results', () => {
+  const races = parseRaces([
+    '1. Koşu 14:00 Sonuçlandı',
+    'At No\tAt İsmi\tAGF',
+    '1\tEFLAH\t%34',
+    '2. Koşu 14:30 Devam Eden',
+    'At No\tAt İsmi\tAGF',
+    '1\tKIR AT\t%20'
+  ].join('\n'));
+
+  assert.deepEqual(races.map((race) => race.status), ['finished', 'in-progress']);
+  assert.deepEqual(races.map((race) => race.horses[0].rank), [0, 0]);
+});
+
 test('keeps the first and second race legs separate at their numbered headings', () => {
   const bulletin = [
     '1. Koşu 14:00 Maiden 1400 Kum',

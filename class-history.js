@@ -11,6 +11,31 @@
     return normalizeName(typeof value === "string" ? value : value?.program?.raceType || value?.program?.raceCategory || value?.program?.title || value?.raceType || value?.raceCategory || value?.title || "");
   }
 
+  function raceTypeCategory(value) {
+    const text = classText(value);
+    if (text.includes("maiden")) return "Maiden";
+    if (text.includes("satis") || text.includes("selling")) return "Satış";
+    const levelMatch = text.match(/(?:handikap|handicap|kv|kisa vade|sartli|acik|open|grup|g)\s*[- ]?(\d{1,2})/);
+    const level = Number(levelMatch?.[1]);
+    if (text.includes("handikap") || text.includes("handicap")) {
+      if (level >= 21 && level <= 24) return "Handikap 21-24";
+      if (level >= 16 && level <= 17) return "Handikap 16-17";
+      if (level >= 13 && level <= 15) return "Handikap 13-15";
+    }
+    if (text.includes("sartli") || text.includes("conditions")) {
+      if (level === 1) return "Şartlı 1";
+      if (level >= 2 && level <= 3) return "Şartlı 2-3";
+      if (level >= 4 && level <= 5) return "Şartlı 4-5";
+    }
+    if (text.includes("kv") || text.includes("kisa vade") || text.includes("short term")) {
+      if (level >= 6 && level <= 9) return `KV-${level}`;
+    }
+    if (text.includes("acik") || text.includes("open") || text.includes("grup") || /\bg\s*\d/.test(text)) {
+      if (level >= 1 && level <= 3) return `Açık-${level} (G${level})`;
+    }
+    return classTypeLabel(value);
+  }
+
   function classTypeLabel(value) {
     const text = classText(value);
     const numbered = text.match(/(?:handikap|handicap|kv|kisa vade|sartli|acik|open|grup|g)\s*[- ]?(\d{1,2})/);
@@ -121,5 +146,5 @@
     return Math.round((50 + (average - 50) * confidence) * 10) / 10;
   }
 
-  return { normalizeName, classTypeLabel, classRank, createIndex, scoreForHorse, classMovementForHorse, groupFitForHorse };
+  return { normalizeName, classTypeLabel, raceTypeCategory, classRank, createIndex, scoreForHorse, classMovementForHorse, groupFitForHorse };
 });

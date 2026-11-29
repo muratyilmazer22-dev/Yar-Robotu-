@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, optimizeCouponCounts } = require('./lib/coupon-optimizer');
+const { classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, optimizeCouponCounts } = require('./lib/coupon-optimizer');
 
 function leg(shares, independentCoverage, singleEligible = true) {
   return {
@@ -57,6 +57,26 @@ test('analysis-only pool shows top three candidates only for open legs, never fo
   assert.deepEqual(preview[1].candidates, []);
   assert.deepEqual(preview[2].candidates, []);
   assert.equal(rankedRaceCount, 1);
+});
+
+test('labels leg difficulty from model concentration and evidence coverage', () => {
+  const clear = classifyRaceDifficulty([
+    { modelShare: 0.72, independentCoverage: 80 },
+    { modelShare: 0.15 },
+    { modelShare: 0.13 }
+  ]);
+  const chaotic = classifyRaceDifficulty(Array.from({ length: 8 }, () => ({ modelShare: 0.125, independentCoverage: 60 })));
+
+  assert.equal(clear.key, 'easy');
+  assert.equal(chaotic.key, 'chaos');
+});
+
+test('difficulty weighting allocates extra budget to a chaotic leg first', () => {
+  const easy = { ...leg([0.9, 0.1], 80), difficulty: { key: 'easy' } };
+  const chaos = { ...leg([0.9, 0.1], 80), difficulty: { key: 'chaos' } };
+
+  assert.ok(getAllocationPriority(chaos) > getAllocationPriority(easy));
+  assert.deepEqual(optimizeCouponCounts([easy, chaos], 2, false).counts, [1, 2]);
 });
 
 test('uncertain legs receive greater coverage priority', () => {

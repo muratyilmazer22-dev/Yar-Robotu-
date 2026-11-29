@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { classTypeLabel, classRank, createIndex, scoreForHorse, classMovementForHorse, groupFitForHorse } = require('./class-history');
+const { classTypeLabel, raceTypeCategory, classRank, createIndex, scoreForHorse, classMovementForHorse, groupFitForHorse } = require('./class-history');
 
 function archiveRow(date, raceType, place) {
   return {
@@ -22,6 +22,16 @@ test('class labels are converted into ordered approximate tiers', () => {
   const tiers = ['Maiden', 'Satış', 'Şartlı 1', 'Handikap 13-15', 'Şartlı 2-3', 'Handikap 16-17', 'Şartlı 4-5', 'KV-6', 'KV-7', 'Handikap 21-24', 'KV-8', 'KV-9', 'Açık-3 (G3)', 'Açık-2 (G2)', 'Açık-1 (G1)'];
   assert.ok(tiers.every((type, index) => index === 0 || classRank(type) > classRank(tiers[index - 1])));
   assert.equal(classTypeLabel('Açık-3 (G3)'), 'Açık-3 (G3)');
+  assert.equal(raceTypeCategory('G3'), 'Açık-3 (G3)');
+  assert.deepEqual([
+    'Şartlı 1', 'Maiden', 'Satış', 'Handikap 15', 'Şartlı 3', 'Handikap 17',
+    'Şartlı 5', 'KV-6', 'KV-7', 'Handikap 24', 'KV-8', 'KV-9',
+    'Açık-3 (G3)', 'Açık-2 (G2)', 'Açık-1 (G1)'
+  ].map(raceTypeCategory), [
+    'Şartlı 1', 'Maiden', 'Satış', 'Handikap 13-15', 'Şartlı 2-3', 'Handikap 16-17',
+    'Şartlı 4-5', 'KV-6', 'KV-7', 'Handikap 21-24', 'KV-8', 'KV-9',
+    'Açık-3 (G3)', 'Açık-2 (G2)', 'Açık-1 (G1)'
+  ]);
 });
 
 test('uses earlier class-transition results and normalizes Turkish horse names', () => {

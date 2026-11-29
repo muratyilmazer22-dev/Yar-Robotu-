@@ -85,8 +85,8 @@
 
   function raceStatusFromText(value) {
     const text = fold(value);
-    if (/\b(?:sonuc(?:lari|lu)?|kosuldu|tamamlandi|bitti|finished|results?)\b/.test(text)) return 'finished';
-    if (/\b(?:canli|devam ediyor|kosuyor|running|in progress)\b/.test(text)) return 'in-progress';
+    if (/\b(?:sonuc(?:lari|lu|landi)?|kosuldu|tamamlandi|bitti|finished|results?)\b/.test(text)) return 'finished';
+    if (/\b(?:canli|devam(?: ediyor| eden)?|kosuyor|running|in progress)\b/.test(text)) return 'in-progress';
     return 'scheduled';
   }
 
@@ -98,7 +98,7 @@
     return { weather: weatherMatch?.[1] || '', trackCondition: trackMatch?.[1] || '', surfaceChange: changeMatch?.[1]?.trim() || '' };
   }
 
-  function parseRaces(text) {
+  function parseRaces(text, options = {}) {
     const races = [];
     const conditions = parseRaceConditions(text);
     let current = null;
@@ -116,7 +116,7 @@
         current = {
           no: Number(raceHeader[1]),
           time: raceHeader[2] || '',
-          status: raceStatusFromText(detail),
+          status: raceStatusFromText(detail) !== 'scheduled' ? raceStatusFromText(detail) : options.resultContext ? 'finished' : 'scheduled',
           title: detail.split(',')[0].trim() || 'Koşu',
           raceType: detail.split(',')[0].trim() || '',
           distance: distanceMatch ? Number(distanceMatch[1]) : null,
