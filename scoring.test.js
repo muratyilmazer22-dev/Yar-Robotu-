@@ -97,6 +97,27 @@ test('bulletin analysis ignores archive, profile, learned, and manually supplied
   assert.ok(enrichedRanks.every(({ features }) => features.pedigree === null && features.classHistory === null && features.groupFit === null && features.rivalFit === null && features.analystFit === null));
 });
 
+test('bulletin analysis uses supplied validated global and context weights', () => {
+  const race = {
+    distance: 1200,
+    surface: 'Kum',
+    type: 'HANDİKAP',
+    horses: [
+      { number: 1, hp: 95, agf: 20, odds: 4, last6: '888888' },
+      { number: 2, hp: 45, agf: 15, odds: 5, last6: '111111' }
+    ]
+  };
+  const modelWeights = { ...require('./scoring').BASE_WEIGHTS };
+  const fixed = analyzeBulletinRace(race);
+  const learned = analyzeBulletinRace(race, [], {
+    modelWeights,
+    contextWeights: { 'Kum|HANDİKAP|kisa': { ...modelWeights, rating: 0.05, form: 0.8 } }
+  });
+
+  assert.equal(fixed[0].number, 1);
+  assert.equal(learned[0].number, 2);
+});
+
 test('incomplete signals report low confidence while ranking from the available score', () => {
   const race = {
     distance: 1400,

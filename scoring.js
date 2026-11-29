@@ -412,7 +412,7 @@
 
   function analyzeBulletinRace(race, historicalSignals = [], options = {}) {
     const source = race && typeof race === 'object' ? race : {};
-    const bulletinFields = ['no', 'date', 'city', 'time', 'distance', 'surface', 'type', 'raceType', 'weather', 'trackCondition', 'surfaceChange'];
+    const bulletinFields = ['no', 'date', 'city', 'country', 'countryCode', 'venueConfig', 'courseConfig', 'trackConfiguration', 'time', 'distance', 'surface', 'type', 'raceType', 'weather', 'trackCondition', 'surfaceChange'];
     const bulletinRace = Object.fromEntries(bulletinFields.filter((key) => source[key] !== undefined).map((key) => [key, source[key]]));
     bulletinRace.horses = (Array.isArray(source.horses) ? source.horses : []).map((horse, index) => {
       const runner = horse && typeof horse === 'object' ? horse : {};
@@ -426,7 +426,13 @@
       }
       return safeRunner;
     });
-    return analyzeRace(bulletinRace, { modelWeights: BULLETIN_WEIGHTS, disableDynamicWeights: true, profileScore: () => null, sireProfileScore: options.sireProfileScore })
+    return analyzeRace(bulletinRace, {
+      modelWeights: options.modelWeights || BULLETIN_WEIGHTS,
+      contextWeights: options.contextWeights || {},
+      disableDynamicWeights: true,
+      profileScore: () => null,
+      sireProfileScore: options.sireProfileScore
+    })
       .map((horse) => ({ ...horse, features: { ...horse.features, analystFit: null } }));
   }
 

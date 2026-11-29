@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, optimizeCouponCounts } = require('./lib/coupon-optimizer');
+const { classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, isValidatedSingle, getMinimumSafeColumns, optimizeCouponCounts } = require('./lib/coupon-optimizer');
 
 function leg(shares, independentCoverage, singleEligible = true) {
   return {
@@ -175,9 +175,29 @@ test('the optimizer allocates a constrained extra slot to a qualified surprise-c
   assert.equal(optimized.columns, 2);
 });
 
-test('unvalidated singles remain blocked in the conservative pass', () => {
-  const unvalidated = leg([0.7, 0.3], 100, false);
-  const optimized = optimizeCouponCounts([unvalidated], 1, false);
+test('minimum safe coupon columns honor the one-single limit and refuse unsupported singles', () => {
+  const eligible = { singleEligible: true, ranked: [{}, {}] };
+  const unsupported = { singleEligible: false, ranked: [{}, {}] };
 
-  assert.equal(optimized, null);
+  assert.equal(getMinimumSafeColumns([eligible, eligible]), 2);
+  assert.equal(getMinimumSafeColumns([unsupported, eligible]), 2);
+  assert.equal(getMinimumSafeColumns([unsupported, unsupported]), 4);
+});
+
+test('low-confidence leaders are never approved as single selections', () => {
+  const ranked = [
+    { score: 90, independentCoverage: 85, confidence: 'Düşük' },
+    { score: 60, independentCoverage: 100, confidence: 'Yüksek' }
+  ];
+
+  assert.equal(isValidatedSingle(ranked), false);
+  assert.equal(optimizeCouponCounts([leg([0.7, 0.3], 100, false)], 1, false), null);
+  assert.equal(optimizeCouponCounts([leg([0.7, 0.3], 100, false)], 1, true), null);
+});
+
+test('a well-supported, sufficiently separated leader can qualify as a single', () => {
+  assert.equal(isValidatedSingle([
+    { score: 82, independentCoverage: 80, confidence: 'Yüksek' },
+    { score: 60, independentCoverage: 70, confidence: 'Orta' }
+  ]), true);
 });

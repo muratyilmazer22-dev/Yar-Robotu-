@@ -378,12 +378,11 @@
 })();
 const STORAGE_KEY = "race-analysis-v1";
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
+const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
   const MODEL_VERSION = "analytical-primary-v6-dynamic-weights-reviewed-results";
   const PERSONAL_LEARNING_SOURCE = "user-bulletins-reviewed-v2";
   const MODEL_MIN_RACES = 30;
 const TRAINING_WINDOW_RACES = 2000;
-const SINGLE_GAP_THRESHOLD = 12.5;
-const MIN_SINGLE_COVERAGE = 50;
 let scoreCache = new WeakMap();
 let sireProfileDatabase = { profiles: {} };
 let sireProfileIndex = window.RaceSireProfiles?.createIndex(sireProfileDatabase) || new Map();
@@ -1136,21 +1135,20 @@ function scoreRace(race) {
       weightFit: context.weightFit, tackFit: context.tackFit, timePace: context.timePace
     };
   });
+  const activeModel = window.RaceModelSelection.resolveActiveModel({
+    sharedModel: sharedAutomaticModel,
+    expectedVersion: sharedModelVersion,
+    personalWeights: state.modelWeights,
+    personalContextWeights: state.contextWeights,
+    featureKeys: Object.keys(BASE_WEIGHTS)
+  });
   const ranked = window.RaceScoring.analyzeBulletinRace(race, historicalSignals, {
+    modelWeights: activeModel.modelWeights,
+    contextWeights: activeModel.contextWeights,
     sireProfileScore: (horse, context) => window.RaceSireProfiles?.scoreForHorse(sireProfileIndex, horse, context) ?? null
   }).map((horse) => ({ ...horse, ...(horseHistoryDetails.get(normalize(horse.name)) || { classMovement: null, timedStarts: 0, recentTime: null }) }));
   scoreCache.set(race, ranked);
   return ranked;
-}
-function getRequiredSingleGap(leader) {
-  const coverage = Math.max(0, Math.min(100, Number(leader?.independentCoverage) || 0));
-  return SINGLE_GAP_THRESHOLD + (100 - coverage) * 0.05;
-}
-function isValidatedSingle(ranked) {
-  if (ranked.length === 1) return true;
-  if (ranked.length < 2 || ranked[0]?.isCoupled) return false;
-  const gap = ranked[0].score - ranked[1].score;
-  return gap >= getRequiredSingleGap(ranked[0]) && ranked[0].independentCoverage >= MIN_SINGLE_COVERAGE;
 }
 async function analyzeRaces(races) {
   const results = [];
@@ -1324,7 +1322,7 @@ function buildCoupon(races, budget, unit) {
       coverageCandidateIndex: candidateIndex,
       coverageBonus: candidate ? window.CouponOptimizer.SURPRISE_COVERAGE_UTILITY_BONUS : 0,
       count: 1,
-      singleEligible: isValidatedSingle(ranked)
+      singleEligible: window.CouponOptimizer.isValidatedSingle(ranked)
     };
   });
   let fullColumns = 1;
@@ -1338,25 +1336,13 @@ function buildCoupon(races, budget, unit) {
   }
 
   let columns;
-  let budgetForcedSingle = false;
-  let budgetForcedMultipleSingles = false;
   if (allHorsesFit) {
     picks.forEach((pick) => { pick.count = pick.ranked.length; });
     columns = fullColumns;
   } else {
-    let best = window.CouponOptimizer.optimizeCouponCounts(picks, maxColumns, false);
+    const best = window.CouponOptimizer.optimizeCouponCounts(picks, maxColumns, false);
     if (!best) {
-      best = window.CouponOptimizer.optimizeCouponCounts(picks, maxColumns, true);
-      budgetForcedSingle = true;
-    }
-    if (!best) {
-      best = window.CouponOptimizer.optimizeCouponCounts(picks, maxColumns, true, picks.length);
-      budgetForcedSingle = true;
-      budgetForcedMultipleSingles = Boolean(best);
-    }
-    if (!best) {
-      const multiHorseLegs = picks.filter((pick) => pick.ranked.length > 1).length;
-      const minimumColumns = multiHorseLegs ? 2 ** Math.max(0, multiHorseLegs - picks.length) : 1;
+      const minimumColumns = window.CouponOptimizer.getMinimumSafeColumns(picks);
       const minimumBudget = Math.round(minimumColumns * unit * 100) / 100;
       return {
         error: `Bu altılı için ${budget.toFixed(2)} TL bütçe ${maxColumns} kolon ediyor; en az ${minimumColumns} kolon (${minimumBudget.toFixed(2)} TL) gerekiyor. Bütçeyi artırın veya kupon birim fiyatını düşürün.`,
@@ -1369,12 +1355,10 @@ function buildCoupon(races, budget, unit) {
   }
 
   for (const pick of picks) {
-    pick.budgetForcedSingle = budgetForcedSingle && pick.count === 1 && !pick.singleEligible && pick.ranked.length > 1;
     pick.budgetNarrowed = pick.count < pick.ranked.length && columns / pick.count * (pick.count + 1) > maxColumns;
     pick.excludedHorses = pick.ranked.slice(pick.count).flatMap((unit) => unit.members || [unit]);
   }
-  const forcedSingleCount = picks.filter((pick) => pick.budgetForcedSingle).length;
-  return { picks, columns, total: Math.round(columns * unit * 100) / 100, budget, maxColumns, budgetNarrowed: picks.some((pick) => pick.budgetNarrowed), budgetForcedSingle: forcedSingleCount > 0, budgetForcedMultipleSingles: budgetForcedMultipleSingles && forcedSingleCount > 1, forcedSingleCount, finishedNos: [] };
+  return { picks, columns, total: Math.round(columns * unit * 100) / 100, budget, maxColumns, budgetNarrowed: picks.some((pick) => pick.budgetNarrowed), finishedNos: [] };
 }
 function formatCoupon(coupon, poolTitle) {
   if (coupon.error) return `<article class="card coupon-detail"><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">${escapeHtml(coupon.error)}</p></article>`;
@@ -1403,13 +1387,9 @@ function formatCoupon(coupon, poolTitle) {
   }
   if (coupon.completedOnly) return `<article class="card coupon-detail"><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Koşular tamamlandı; kupon oluşturulmadı.</p></article>`;
 
-  const warning = coupon.budgetForcedMultipleSingles
-    ? `<div class="alert">Bütçe nedeniyle ${coupon.forcedSingleCount} ayakta doğrulanmamış tek seçim kullanıldı.</div>`
-    : coupon.budgetForcedSingle
-      ? `<div class="alert">Bütçe nedeniyle bir ayakta doğrulanmamış tek seçim kullanıldı.</div>`
-      : coupon.budgetNarrowed
-        ? `<div class="alert">Bütçe bazı ayaklardaki at sayısını sınırladı.</div>`
-        : "";
+  const warning = coupon.budgetNarrowed
+    ? `<div class="alert">Bütçe bazı ayaklardaki at sayısını sınırladı.</div>`
+    : "";
   const lowConfidenceLegs = coupon.picks
     .filter((pick) => pick.ranked.length > 1 && pick.count > 1 && (pick.ranked[0]?.confidence === "Düşük" || Number(pick.ranked[0]?.independentCoverage) < MIN_SINGLE_COVERAGE))
     .map((pick) => `${pick.no}. koşu`);
@@ -1809,8 +1789,8 @@ function archiveRowToOutcome(row) {
   const winningHorse = scored.find((horse) => horse.number === winner);
   if (!winningHorse) return null;
   const marketFavorite = scored.filter((horse) => horse.marketScore !== null).sort((a, b) => b.marketScore - a.marketScore)[0];
-  const singleGap = scored.length > 1 ? scored[0].score - scored[1].score : 0;
-    const singleCandidate = singleGap >= getRequiredSingleGap(scored[0]) && scored[0].independentCoverage >= MIN_SINGLE_COVERAGE;
+    const singleGap = scored.length > 1 ? scored[0].score - scored[1].score : 0;
+    const singleCandidate = window.CouponOptimizer.isValidatedSingle(scored);
   return {
     raceNo: race.no,
     city: String(row.city || ""),
