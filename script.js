@@ -981,7 +981,7 @@ function restoreStoredAnalysis() {
 }
 function compactResultsTools() {
   const panel = $("panel-ogrenme");
-  const cards = [...panel.querySelectorAll(":scope > .panel-detail-content > .card")].slice(1);
+  const cards = [...panel.querySelectorAll(":scope > .panel-detail-content > .card")].slice(2);
   if (!cards.length) return;
   const details = document.createElement("details");
   details.className = "card results-tools";
@@ -2476,7 +2476,7 @@ async function handleCompareResults() {
     target?.removeAttribute("aria-busy");
     if (button) {
       button.disabled = false;
-      button.textContent = "Hafızaya al ve otomatik karşılaştır";
+      button.textContent = "Sonucu hafızaya kaydet ve karşılaştır";
     }
     resultComparisonInProgress = false;
   }
