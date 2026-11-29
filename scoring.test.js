@@ -187,6 +187,24 @@ test('bulletin-only analysis ignores archive, learned, and unlisted signals', ()
   assert.ok(original.every((horse) => horse.features.classHistory === null));
 });
 
+test('bulletin-only analysis uses the listed weights without importing archive signals', () => {
+  const ranked = analyzeBulletinRace({
+    distance: 1400,
+    horses: [
+      { no: 1, name: 'At A', handicapPoints: 50, weight: 56 },
+      { no: 2, name: 'At B', handicapPoints: 50, weight: 62 }
+    ]
+  });
+  const lighter = ranked.find((horse) => horse.number === 1);
+  const heavier = ranked.find((horse) => horse.number === 2);
+
+  assert.equal(lighter.features.weightFit, 65);
+  assert.equal(heavier.features.weightFit, 50);
+  assert.ok(lighter.score > heavier.score);
+  assert.equal(lighter.features.pedigree, null);
+  assert.equal(lighter.features.jockeyFit, null);
+});
+
 test('known names do not receive a static pedigree estimate without sourced evidence', () => {
   const race = { distance: 1400, horses: [{ number: 1, sire: 'TOROK', hp: 80 }, { number: 2, sire: 'TOROK', hp: 40 }] };
   const ranked = analyzeRace(race);

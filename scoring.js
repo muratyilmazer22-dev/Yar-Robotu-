@@ -416,7 +416,7 @@
     const bulletinRace = Object.fromEntries(bulletinFields.filter((key) => source[key] !== undefined).map((key) => [key, source[key]]));
     bulletinRace.horses = (Array.isArray(source.horses) ? source.horses : []).map((horse) => {
       const runner = horse && typeof horse === 'object' ? horse : {};
-      const fields = ['number', 'horseNumber', 'no', 'name', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'odds', 'timePace', 'daysSinceLastRace', 'couplingGroup', 'scratched'];
+      const fields = ['number', 'horseNumber', 'no', 'name', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'odds', 'weight', 'timePace', 'daysSinceLastRace', 'couplingGroup', 'scratched'];
       return Object.fromEntries(fields.filter((key) => runner[key] !== undefined).map((key) => [key, runner[key]]));
     });
     return analyzeRace(bulletinRace, { modelWeights: BULLETIN_WEIGHTS, disableDynamicWeights: true, profileScore: () => null })
