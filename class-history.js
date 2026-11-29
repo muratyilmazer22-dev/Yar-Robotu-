@@ -46,8 +46,6 @@
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
       const runners = Array.isArray(row.program?.runners) ? row.program.runners : [];
       const results = new Map((Array.isArray(row.results?.runners) ? row.results.runners : []).map((item) => [Number(item.horseNumber ?? item.no), Number(item.finishPosition)]));
-      const placedRunners = runners.filter((runner) => runner && !runner.scratched && Number.isInteger(results.get(Number(runner.horseNumber ?? runner.no))) && results.get(Number(runner.horseNumber ?? runner.no)) > 0);
-      const fieldSize = placedRunners.length;
       const hpValues = runners.filter((runner) => runner && !runner.scratched).map((runner) => Number(runner.handicapPoints)).filter((value) => Number.isFinite(value) && value > 0).sort((a, b) => a - b);
       const middle = Math.floor(hpValues.length / 2);
       const medianHp = hpValues.length ? hpValues.length % 2 ? hpValues[middle] : (hpValues[middle - 1] + hpValues[middle]) / 2 : null;
@@ -60,8 +58,7 @@
         if (!Number.isInteger(place) || place < 1 || place > 20) continue;
         const name = normalizeName(runner.name);
         if (!name) continue;
-        const finishScore = fieldSize > 1 ? Math.max(0, Math.min(100, (fieldSize - place) / (fieldSize - 1) * 100)) : 50;
-        const groupFit = groupStrength === null ? null : groupStrength * 0.55 + finishScore * 0.45;
+        const groupFit = groupStrength;
         const starts = index.get(name) || [];
         starts.push({ date, rank, raceType: row.program?.raceType || row.program?.raceCategory || row.program?.title || "", place, groupStrength, groupFit });
         index.set(name, starts);

@@ -90,9 +90,16 @@ test('group fit rewards competitive prior fields and uses only earlier results',
     ] }
   });
   const strong = race('2026-11-01', 'Grup 1', 90, 2);
+  const sameFieldDifferentFinish = race('2026-11-01', 'Grup 1', 90, 4);
   const weak = race('2026-11-02', 'Maiden', 20, 1);
-  const history = createIndex([strong, weak]);
+  const strongFit = groupFitForHorse(createIndex([strong]), 'ŞAHİN KIZI', '2026-11-03');
+  const weakFit = groupFitForHorse(createIndex([weak]), 'ŞAHİN KIZI', '2026-11-03');
 
-  assert.ok(groupFitForHorse(history, 'ŞAHİN KIZI', '2026-11-03') > 50);
-  assert.equal(groupFitForHorse(history, 'ŞAHİN KIZI', '2026-11-01'), null);
+  assert.ok(strongFit > 50);
+  assert.ok(weakFit < 50);
+  assert.equal(
+    strongFit,
+    groupFitForHorse(createIndex([sameFieldDifferentFinish]), 'ŞAHİN KIZI', '2026-11-03')
+  );
+  assert.equal(groupFitForHorse(createIndex([strong]), 'ŞAHİN KIZI', '2026-11-01'), null);
 });
