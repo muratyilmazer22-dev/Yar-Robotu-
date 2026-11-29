@@ -3109,7 +3109,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       navigator.serviceWorker.addEventListener("controllerchange", () => location.reload(), { once: true });
     }
     navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" })
-      .then((registration) => registration.update())
+      .then((registration) => {
+        const checkForUpdate = () => { void registration.update().catch(() => {}); };
+        checkForUpdate();
+        window.addEventListener("online", checkForUpdate);
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") checkForUpdate();
+        });
+      })
       .catch(() => {});
   }
   loadArchiveSummary();
