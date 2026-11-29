@@ -1461,10 +1461,9 @@ function formatIncompletePool(races, start, title) {
   return `<div class="card"><h2>${title} · kupon için 6 koşu gerekli</h2><p class="hint">Bu bir analiz hatası değil: ${availableNos.size}/6 koşu bulundu.${missing} Bulunan koşuların tahminleri aşağıda görüntülenir; yalnızca altılı kupon, altı koşu tamamlanınca hesaplanır.</p></div>`;
 }
 async function generateCouponSuggestions() {
-  const button = $("generateCouponButton");
   const target = $("kuponAlani");
   const status = $("couponCreateStatus");
-  if (!button || button.disabled) return;
+  if (!target || !status) return;
   const input = $("hamBultenInput")?.value.trim() || "";
   if (!input || input !== lastAnalyzedBulletin || !lastAnalysis.length) {
     showMessage(status, "Önce güncel bülteni analiz edin; değiştirilen bülten için eski tahminlerden kupon üretilmez.", "error");
@@ -1486,10 +1485,8 @@ async function generateCouponSuggestions() {
     showMessage(status, "Bültenden altılı başlangıç koşusu belirlenemedi.", "error");
     return;
   }
-  button.disabled = true;
-  button.setAttribute("aria-busy", "true");
-  const originalLabel = button.textContent;
-  button.textContent = "Kupon hesaplanıyor…";
+  target.hidden = false;
+  showMessage(status, "Analiz tamamlandı; kupon önerileri otomatik hesaplanıyor…", "success");
   try {
     lastCoupons = {};
     const previousCoupons = state.coupons;
@@ -1517,10 +1514,6 @@ async function generateCouponSuggestions() {
       : "Kupon önerisi ekranda oluşturuldu. Yeni bir bahis kaydı eklenmedi; mevcut kayıtlar korunuyor.", persisted ? "success" : "error");
   } catch (error) {
     showMessage(status, error?.message || "Kupon önerisi oluşturulamadı.", "error");
-  } finally {
-    button.disabled = false;
-    button.removeAttribute("aria-busy");
-    button.textContent = originalLabel;
   }
 }
 async function analyze() {
@@ -1543,7 +1536,6 @@ async function analyze() {
 async function runAnalysis() {
   const input = $("hamBultenInput").value.trim();
   lastAnalyzedBulletin = "";
-  $("generateCouponButton")?.setAttribute("disabled", "");
   const warning = $("bultenUyariAlani");
   warning.innerHTML = "";
   $("dogrulamaRaporuAlani").innerHTML = "";
@@ -1621,9 +1613,8 @@ async function runAnalysis() {
   showMessage(warning, `${statusMessage} ${dataHandlingMessage}`, persistenceFailed ? "error" : "success");
   lastCoupons = {};
   lastAnalyzedBulletin = input;
-  const couponButton = $("generateCouponButton");
-  if (couponButton) couponButton.disabled = lastAnalysis.length === 0;
   setTab("analiz");
+  await generateCouponSuggestions();
 }
 function softmaxScores(horses, weights) {
   return window.RaceScoring.softmaxScores(horses, weights);
@@ -3000,7 +2991,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   const invalidateAnalyzedCoupon = () => {
     lastAnalyzedBulletin = "";
-    $("generateCouponButton").disabled = true;
   };
   $("hamBultenInput")?.addEventListener("input", invalidateAnalyzedCoupon);
   $("butceInput")?.addEventListener("input", () => saveBulletinDraft("program", { text: $("hamBultenInput").value, budget: $("butceInput").value }));
@@ -3015,7 +3005,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
   });
   $("manualCouponForm")?.addEventListener("submit", addManualCoupon);
-  $("generateCouponButton")?.addEventListener("click", generateCouponSuggestions);
   $("horseMemoryQueryForm")?.addEventListener("submit", (event) => {
     event.preventDefault();
     renderHorseMemoryQuery($("horseMemoryQueryInput")?.value || "");
