@@ -1498,7 +1498,8 @@ function buildCoupon(races, budget, unit) {
   const audit = window.BulletinQuality.auditCouponPool(races);
   if (!audit.ok) {
     if (audit.code === "finished-race" || audit.code === "race-in-progress") {
-      return { incompleteStarted: true, races, finishedNos: audit.finishedNos || [], inProgressNos: audit.inProgressNos || [] };
+      const analysisOnly = window.CouponOptimizer.buildAnalysisOnlyPool(races, (race) => window.RaceEkuri.selectionUnits(scoreRace(race)));
+      return { incompleteStarted: true, races, analysisOnly, finishedNos: audit.finishedNos || [], inProgressNos: audit.inProgressNos || [] };
     }
     return { error: audit.error };
   }
@@ -1577,7 +1578,9 @@ function buildCoupon(races, budget, unit) {
 function formatCoupon(coupon, poolTitle) {
   if (coupon.error) return `<article class="card coupon-detail"><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">${escapeHtml(coupon.error)}</p></article>`;
   if (coupon.incompleteStarted) {
+    const previewByRace = new Map((coupon.analysisOnly || []).map((leg) => [leg.no, leg]));
     const legs = coupon.races.map((race) => {
+      const preview = previewByRace.get(Number(race.no));
       const winner = race.finished ? race.horses.find((horse) => Number(horse.rank) === 1) : null;
       const winnerNumber = Number(winner?.horseNumber ?? winner?.no);
       const status = race.finished
@@ -1587,15 +1590,15 @@ function formatCoupon(coupon, poolTitle) {
             : `Sonuçlandı · kazanan ${escapeHtml(winner.name)} (1. sıra)`
           : "Sonuçlandı · bitiriş sırası okunamadı"
         : race.inProgress
-          ? "Devam ediyor · sonuç bekleniyor"
-          : "Açık · tahmin aşağıdaki koşu analizinde";
+          ? "Devam ediyor · sonuç bekleniyor; tahmin gösterilmiyor"
+          : `Açık · analiz adayı (oynanamaz): ${(preview?.candidates || []).map((horse) => `#${Number.isSafeInteger(Number(horse.number)) && Number(horse.number) > 0 ? Number(horse.number) : "?"} ${escapeHtml(horse.name || "İsimsiz at")}`).join(" · ") || "yeterli aday yok"}`;
       return `<li class="coupon-leg"><strong>${race.no}. Koşu</strong><div class="coupon-horses"><span class="coupon-horse">${status}</span></div></li>`;
     }).join("");
     const blockedLabels = [
       ...coupon.finishedNos.map((number) => `${number}. koşu tamamlandı`),
       ...coupon.inProgressNos.map((number) => `${number}. koşu devam ediyor`)
     ];
-    return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)} · kupon oluşturulmadı</h3><p class="coupon-intro">Açık olmayan ayaklar: ${escapeHtml(blockedLabels.join(", "))}. Altı açık ayak olmadan sistem kuponu veya tutar hesaplanmaz.</p></header><ol class="coupon-legs">${legs}</ol></article>`;
+    return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)} · kupon oluşturulmadı</h3><p class="coupon-intro">Açık olmayan ayaklar: ${escapeHtml(blockedLabels.join(", "))}. Bu bölüm yalnızca başlamamış ayaklardaki ilk üç model adayını gösteren analiz özetidir; oynanabilir kupon, kolon veya tutar değildir. Başlamış/tamamlanmış koşular için tahmin sunulmaz. Geçerli kupon için altı ayağın da başlamamış olması gerekir.</p></header><ol class="coupon-legs">${legs}</ol></article>`;
   }
   if (coupon.completedOnly) return `<article class="card coupon-detail"><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Koşular tamamlandı; kupon oluşturulmadı.</p></article>`;
 
