@@ -391,83 +391,71 @@ test('last-minute dynamic weights allocate half of available influence to market
   assert.ok(Math.abs(marketShare - 0.5) < 1e-12);
 });
 
-test('pace scenarios identify leaders and apply a five-percent bonus to the relevant running style', () => {
-  const { BASE_WEIGHTS, detectPaceScenario, simulateWinProbabilities } = require('./scoring');
+test('pace scenarios identify leaders and apply the analytical pace adjustment', () => {
+  const { BASE_WEIGHTS, detectPaceScenario, theoreticalWinProbabilities } = require('./scoring');
   const horses = [
     { number: 1, isFrontRunner: true, features: { rating: 60 }, coverage: 100 },
     { number: 2, isFrontRunner: true, features: { rating: 60 }, coverage: 100 },
     { number: 3, isSprinter: true, features: { rating: 60 }, coverage: 100 }
   ];
   const pace = detectPaceScenario({}, horses);
-  const probabilities = simulateWinProbabilities(horses, BASE_WEIGHTS, { iterations: 20, random: () => 0.5, pace });
+  const probabilities = theoreticalWinProbabilities(horses, BASE_WEIGHTS, pace);
 
   assert.equal(pace.scenario, 'high');
   assert.deepEqual(pace.bonusHorseNumbers, [3]);
-  assert.equal(probabilities[2].probability, 1);
-  assert.equal(probabilities.reduce((sum, item) => sum + item.probability, 0), 1);
+  assert.ok(probabilities[2] > probabilities[0]);
+  assert.ok(Math.abs(probabilities.reduce((sum, probability) => sum + probability, 0) - 1) < 1e-12);
 });
 
-test('mathematical probabilities rank first while Monte Carlo remains a consistency diagnostic', () => {
+test('analytical probabilities are finite, normalized, ranked, and need no simulation output', () => {
   const ranked = analyzeRace({
     horses: [
       { number: 1, hp: 88, agf: 35, odds: 2.2, coverage: 90, last6: '111111' },
       { number: 2, hp: 74, agf: 18, odds: 5, coverage: 70, last6: '222222' },
       { number: 3, hp: 60, agf: 10, odds: 9, coverage: 55, last6: '333333' }
     ]
-  }, { iterations: 100000, seed: 'analytical-check' });
+  });
 
   assert.ok(ranked.every((horse) => Number.isFinite(horse.theoreticalProbability)));
   assert.ok(Math.abs(ranked.reduce((sum, horse) => sum + horse.theoreticalProbability, 0) - 1) < 1e-12);
   assert.ok(ranked.every((horse) => horse.modelShare === horse.theoreticalProbability));
   assert.ok(ranked.every((horse, index) => index === 0 || ranked[index - 1].modelShare >= horse.modelShare));
-  assert.ok(ranked.every((horse) => Number.isFinite(horse.simulationProbability)));
-  assert.ok(ranked.every((horse) => Number.isFinite(horse.simulationDifference)));
-  assert.ok(ranked.every((horse) => typeof horse.simulationConsistent === 'boolean'));
-  assert.ok(ranked.every((horse) => Math.abs(horse.simulationDifference) <= horse.simulationStandardError * 2.576 + 0.0005));
+  assert.ok(ranked.every((horse) => !('simulationProbability' in horse)));
 });
 
-test('a noisy Monte Carlo winner cannot replace the analytical ranking', () => {
-  const randomValues = [0.5, 0.5, 0.5, 0];
-  let randomIndex = 0;
-  const ranked = analyzeRace({
-    horses: [
-      { number: 1, hp: 70, coverage: 90 },
-      { number: 2, hp: 70, coverage: 90 }
-    ]
-  }, { iterations: 1, random: () => randomValues[randomIndex++ % randomValues.length] });
+test('analytical model handles one runner and normalizes odd or invalid integration intervals', () => {
+  const { BASE_WEIGHTS, theoreticalWinProbabilities } = require('./scoring');
+  const horses = [
+    { number: 1, features: { rating: 70 }, coverage: 100 },
+    { number: 2, features: { rating: 50 }, coverage: 100 }
+  ];
 
-  assert.equal(ranked[0].number, 1);
-  assert.equal(ranked[0].modelShare, 0.5);
-  assert.equal(ranked[1].modelShare, 0.5);
-  assert.equal(ranked.find((horse) => horse.number === 1).simulationProbability, 0);
-  assert.equal(ranked.find((horse) => horse.number === 2).simulationProbability, 1);
+  assert.deepEqual(theoreticalWinProbabilities([horses[0]], BASE_WEIGHTS), [1]);
+  for (const intervals of [101, 0, Number.NaN]) {
+    const probabilities = theoreticalWinProbabilities(horses, BASE_WEIGHTS, undefined, intervals);
+    assert.ok(probabilities.every(Number.isFinite));
+    assert.ok(Math.abs(probabilities.reduce((sum, probability) => sum + probability, 0) - 1) < 1e-12);
+  }
 });
 
-test('analytical model returns primary probabilities and a secondary Monte Carlo check', () => {
-  const ranked = analyzeRace({
+test('analysis returns calibrated-language-safe primary probabilities and deterministic rankings', () => {
+  const race = {
     distance: 1800,
     minutesToPost: 10,
     horses: [
       { number: 1, hp: 88, agf: 35, odds: 2.2, weight: 52, pedigreeFit: 84, workoutFit: 78, marketMovementFit: 65, isFrontRunner: true },
       { number: 2, hp: 74, agf: 18, odds: 5, weight: 58, pedigreeFit: 62, workoutFit: 55, marketMovementFit: 45 }
     ]
-  }, { random: () => 0.5 });
+  };
+  const ranked = analyzeRace(race);
+  const repeated = analyzeRace(race);
 
-  assert.ok(ranked.every((horse) => horse.simulationIterations === 10000));
   assert.ok(Math.abs(ranked.reduce((sum, horse) => sum + horse.modelShare, 0) - 1) < 1e-12);
   assert.ok(ranked.every((horse) => horse.modelShare === horse.theoreticalProbability));
-  assert.ok(ranked.every((horse) => horse.reasoning.summary.includes('Ana tahmin')));
-  assert.ok(ranked.every((horse) => horse.reasoning.summary.includes('bağımsız bir tahmin değil')));
+  assert.ok(ranked.every((horse) => horse.reasoning.summary.includes('tarihsel olarak kalibre edilmiş')));
   assert.equal(ranked[0].dynamicWeightMode, 'son-dakika');
   assert.ok(ranked[0].reasoning.evidence.some((item) => item.includes('kg sıklet')));
-});
-
-test('Monte Carlo probabilities are reproducible for an unchanged race input', () => {
-  const race = { distance: 1400, horses: [{ number: 1, hp: 80, agf: 30 }, { number: 2, hp: 65, agf: 15 }, { number: 3, hp: 45, agf: 8 }] };
-  const first = analyzeRace(race).map((horse) => [horse.number, horse.modelShare]);
-  const second = analyzeRace(race).map((horse) => [horse.number, horse.modelShare]);
-
-  assert.deepEqual(first, second);
+  assert.deepEqual(ranked.map((horse) => [horse.number, horse.modelShare]), repeated.map((horse) => [horse.number, horse.modelShare]));
 });
 
 test('race post time is calculated relative to Turkey time and invalid input stays unknown', () => {
