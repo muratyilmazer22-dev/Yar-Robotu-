@@ -2317,7 +2317,7 @@ async function compareResults() {
       const marketFavorite = prediction.horses.filter((horse) => horse.marketScore !== null).sort((a, b) => b.marketScore - a.marketScore)[0];
       const winnerPrediction = prediction.horses.find((horse) => window.RaceEkuri.sameSelection(horse, effectiveWinner));
       const singleGap = rankedUnits.length > 1 ? rankedUnits[0].score - rankedUnits[1].score : 0;
-      const singleCandidate = singleGap >= getRequiredSingleGap(rankedUnits[0]) && rankedUnits[0].independentCoverage >= MIN_SINGLE_COVERAGE;
+      const singleCandidate = window.CouponOptimizer.isValidatedSingle(rankedUnits);
       outcomes.push({
         reviewedByUser: true,
         city: prediction.city || "",
