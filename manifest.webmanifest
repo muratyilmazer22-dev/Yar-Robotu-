@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Saf Bülten — Analiz ve Kurgu",
-  "short_name": "Saf Bülten",
-  "description": "Bülten analizleri ve ayrı kurgu senaryoları.",
+  "name": "Yarış Robotu — Analiz ve Kurgu",
+  "short_name": "Yarış Robotu",
+  "description": "Yarış bülteni analizi ve kurgu senaryoları.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
