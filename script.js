@@ -1571,6 +1571,12 @@ async function runAnalysis() {
   } : item);
   clearTimeout(bulletinSaveTimer);
   const locallySaved = await saveState();
+  if (locallySaved) {
+    clearTimeout(bulletinSaveTimer);
+    state.bulletins = state.bulletins.filter((item) => item.id !== "draft-program");
+    $("hamBultenInput").value = "";
+    await saveState();
+  }
   if (locallySaved && firebaseAccount && databaseSyncReady) {
     try {
       const queuedAncestors = await queueUnknownPedigreeNames(parsed.races);
@@ -2137,6 +2143,14 @@ async function persistResultAndClearDraft() {
   }
   if (persistence.saved) {
     $("sonucluBultenInput").value = "";
+    $("resultsDateInput").value = "";
+    $("resultsCityInput").value = "";
+    selectedResultImage = null;
+    storedResultImage = null;
+    $("resultsImagePreview").hidden = true;
+    $("readResultsImageButton").disabled = true;
+    if (resultImagePreviewUrl) URL.revokeObjectURL(resultImagePreviewUrl);
+    resultImagePreviewUrl = null;
   } else {
     state.bulletins = previousBulletins;
     updateMemory();
