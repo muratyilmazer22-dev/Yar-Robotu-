@@ -19,6 +19,7 @@ const elements = {
   saveState: document.querySelector('#saveState'),
   editorStatus: document.querySelector('#editorStatus'),
   outlineButton: document.querySelector('#outlineButton'),
+  createDraftButton: document.querySelector('#createDraftButton'),
   saveButton: document.querySelector('#saveButton'),
   copyButton: document.querySelector('#copyButton'),
   downloadButton: document.querySelector('#downloadButton'),
@@ -298,6 +299,8 @@ elements.outlineButton.addEventListener('click', () => {
   updateActions();
   setStatus('Olay örgüsü notları oluşturuldu. İsterseniz şimdi taslak alanına aktarın.');
 });
+
+elements.createDraftButton.addEventListener('click', createDraftText);
 
 elements.saveButton.addEventListener('click', async () => {
   const fields = currentFields();

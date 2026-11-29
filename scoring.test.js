@@ -122,6 +122,39 @@ test('strong disagreement between AGF and odds reduces market influence and trus
   assert.ok(oddsLeader.marketAgreement < 50);
 });
 
+test('bulletin-only analysis ignores archive, learned, and unlisted signals', () => {
+  const { analyzeBulletinRace } = require('./scoring');
+  const race = {
+    distance: 1400,
+    surface: 'Kum',
+    horses: [
+      { no: 1, name: 'At A', handicapPoints: 80, form: '111', agf: 30, odds: 3, weight: 58, daysSinceLastRace: 28 },
+      { no: 2, name: 'At B', handicapPoints: 40, form: '888', agf: 10, odds: 12, weight: 60, daysSinceLastRace: 90 }
+    ]
+  };
+  const original = analyzeBulletinRace(race);
+  const withExternalSignals = analyzeBulletinRace({
+    ...race,
+    date: '2099-12-31',
+    city: 'External venue',
+    horses: race.horses.map((horse) => ({
+      ...horse,
+      pedigreeFit: 100,
+      classHistoryScore: 100,
+      venueFit: 100,
+      weatherFit: 100,
+      jockeyPairFit: 100,
+      workoutFit: 100,
+      marketMovementFit: 100
+    }))
+  });
+
+  assert.deepEqual(withExternalSignals, original);
+  assert.ok(original.every((horse) => horse.dynamicWeightMode === 'normal'));
+  assert.ok(original.every((horse) => horse.features.pedigree === null));
+  assert.ok(original.every((horse) => horse.features.classHistory === null));
+});
+
 test('known names do not receive a static pedigree estimate without sourced evidence', () => {
   const race = { distance: 1400, horses: [{ number: 1, sire: 'TOROK', hp: 80 }, { number: 2, sire: 'TOROK', hp: 40 }] };
   const ranked = analyzeRace(race);

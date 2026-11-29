@@ -34,6 +34,7 @@
   }
 
   const BASE_WEIGHTS = { rating: 0.22, form: 0.19, market: 0.17, pedigree: 0.11, groupFit: 0.045, classHistory: 0.07, timeFit: 0.06, rivalFit: 0.025, venueFit: 0.045, weatherFit: 0.025, trackFit: 0.035, jockeyFit: 0.025, jockeyPairFit: 0.03, distanceFit: 0.02, restFit: 0.015, weightFit: 0.015, tackFit: 0.015, speed: 0.035, workoutFit: 0.025, marketMovementFit: 0.01 };
+  const BULLETIN_WEIGHTS = { rating: 0.3, form: 0.25, market: 0.35, restFit: 0.05, weightFit: 0.05 };
   const FEATURE_LABELS = {
     rating: "HP", form: "Son form", market: "AGF/oran", pedigree: "Pedigri", groupFit: "Grup gücü",
     classHistory: "Sınıf kalitesi", timeFit: "Geçmiş derece", rivalFit: "Rakip geçmişi", venueFit: "Hipodrom",
@@ -323,9 +324,11 @@
     const savedWeights = { ...(options.modelWeights || {}), ...contextualWeights };
     const initialWeights = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, savedWeights[key] ?? BASE_WEIGHTS[key]]));
     const initialScored = scoreRaceWithWeights(race, initialWeights, options.profileScore, options.sireProfileScore);
-    const minutesToPost = options.minutesToPost !== null && options.minutesToPost !== undefined && options.minutesToPost !== '' && Number.isFinite(Number(options.minutesToPost))
-      ? Number(options.minutesToPost)
-      : minutesUntilPost(race, options.now || new Date());
+  const minutesToPost = options.disableDynamicWeights
+  ? null
+  : options.minutesToPost !== null && options.minutesToPost !== undefined && options.minutesToPost !== '' && Number.isFinite(Number(options.minutesToPost))
+    ? Number(options.minutesToPost)
+    : minutesUntilPost(race, options.now || new Date());
     const dynamic = normalizeDynamicWeights(initialWeights, initialScored.map((horse) => horse.features), minutesToPost);
     const weights = dynamic.weights;
     const scored = scoreRaceWithWeights(race, weights, options.profileScore, options.sireProfileScore);
@@ -407,5 +410,17 @@
     }).sort((a, b) => b.modelShare - a.modelShare);
   }
 
-  return { DEFAULT_DNA, BASE_WEIGHTS, FEATURE_LABELS, normalizeName, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace };
+  function analyzeBulletinRace(race) {
+    const raceFields = ['no', 'time', 'status', 'title', 'raceType', 'distance', 'surface', 'weather', 'trackCondition', 'surfaceChange'];
+    const horseFields = ['no', 'horseNumber', 'name', 'handicapPoints', 'form', 'agf', 'odds', 'daysSinceLastRace', 'weight', 'scratched'];
+    const bulletinRace = Object.fromEntries(raceFields
+      .filter((key) => race?.[key] !== undefined)
+      .map((key) => [key, race[key]]));
+    bulletinRace.horses = (Array.isArray(race?.horses) ? race.horses : []).map((horse) => Object.fromEntries(horseFields
+      .filter((key) => horse?.[key] !== undefined)
+      .map((key) => [key, horse[key]])));
+    return analyzeRace(bulletinRace, { modelWeights: BULLETIN_WEIGHTS, disableDynamicWeights: true });
+  }
+
+  return { DEFAULT_DNA, BASE_WEIGHTS, BULLETIN_WEIGHTS, FEATURE_LABELS, normalizeName, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace, analyzeBulletinRace };
 });

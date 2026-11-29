@@ -46,17 +46,27 @@ test('document validation rejects empty and oversized titles and text', () => {
 
 test('all document operations require a verified account before database access', async () => {
   let databaseAccessed = false;
-  const handler = createFictionDocumentsHandler({
-    database: { select() { databaseAccessed = true; } },
-    verifyToken: async () => null
-  });
-  const response = responseStub();
+  const database = Object.fromEntries(['select', 'insert', 'update', 'delete'].map((method) => [method, () => {
+    databaseAccessed = true;
+    throw new Error('Database access should not occur before authentication.');
+  }]));
+  const handler = createFictionDocumentsHandler({ database, verifyToken: async () => null });
+  const documentId = 'b6997b3e-5d46-49fa-973e-7cb8c71896c7';
+  const requests = [
+    { method: 'GET', headers: {} },
+    { method: 'POST', headers: {}, body: validDocument },
+    { method: 'PUT', headers: {}, body: { ...validDocument, id: documentId } },
+    { method: 'DELETE', headers: {}, query: { id: documentId } }
+  ];
 
-  await handler({ method: 'GET', headers: {} }, response);
+  for (const request of requests) {
+    const response = responseStub();
+    await handler(request, response);
 
-  assert.equal(response.statusCode, 401);
-  assert.equal(databaseAccessed, false);
-  assert.equal(response.headers['Cache-Control'], 'no-store');
+    assert.equal(response.statusCode, 401, `${request.method} should require authentication`);
+    assert.equal(databaseAccessed, false, `${request.method} should not access the database`);
+    assert.equal(response.headers['Cache-Control'], 'no-store');
+  }
 });
 
 test('creating a draft scopes it to the verified Firebase user', async () => {
