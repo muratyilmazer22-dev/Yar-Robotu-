@@ -407,6 +407,22 @@ test('pace scenarios identify leaders and apply a five-percent bonus to the rele
   assert.equal(probabilities.reduce((sum, item) => sum + item.probability, 0), 1);
 });
 
+test('Monte Carlo estimates are checked against deterministic integration of the same normal model', () => {
+  const ranked = analyzeRace({
+    horses: [
+      { number: 1, hp: 88, agf: 35, odds: 2.2, coverage: 90, last6: '111111' },
+      { number: 2, hp: 74, agf: 18, odds: 5, coverage: 70, last6: '222222' },
+      { number: 3, hp: 60, agf: 10, odds: 9, coverage: 55, last6: '333333' }
+    ]
+  }, { iterations: 100000, seed: 'analytical-check' });
+
+  assert.ok(ranked.every((horse) => Number.isFinite(horse.theoreticalProbability)));
+  assert.ok(Math.abs(ranked.reduce((sum, horse) => sum + horse.theoreticalProbability, 0) - 1) < 1e-12);
+  assert.ok(ranked.every((horse) => Number.isFinite(horse.simulationDifference)));
+  assert.ok(ranked.every((horse) => typeof horse.simulationConsistent === 'boolean'));
+  assert.ok(ranked.every((horse) => Math.abs(horse.simulationDifference) <= horse.simulationStandardError * 2.576 + 0.0005));
+});
+
 test('Monte Carlo analysis returns 10,000-run win shares with explicit calibration caveat and evidence', () => {
   const ranked = analyzeRace({
     distance: 1800,

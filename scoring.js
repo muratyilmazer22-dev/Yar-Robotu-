@@ -200,6 +200,45 @@
     }));
   }
 
+  function normalCdf(value) {
+    const sign = value < 0 ? -1 : 1;
+    const absolute = Math.abs(value) / Math.sqrt(2);
+    const t = 1 / (1 + 0.3275911 * absolute);
+    const erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-absolute * absolute);
+    return 0.5 * (1 + sign * erf);
+  }
+
+  function theoreticalWinProbabilities(horses, weights, pace = { bonusHorseNumbers: [] }, intervals = 1200) {
+    if (!horses.length) return [];
+    if (horses.length === 1) return [1];
+    const bonusNumbers = new Set(pace.bonusHorseNumbers || []);
+    const distributions = horses.map((horse) => {
+      const base = weightedFeatureScore(horse.features, weights, weights, horse.marketAgreement).score;
+      const mean = Math.max(0, Math.min(100, base + (bonusNumbers.has(horse.number) ? base * 0.05 : 0)));
+      const coverage = Number(horse.coverage) || 0;
+      return { mean, deviation: 7 + (100 - coverage) * 0.08 };
+    });
+    const lower = Math.min(...distributions.map(({ mean, deviation }) => mean - 9 * deviation));
+    const upper = Math.max(...distributions.map(({ mean, deviation }) => mean + 9 * deviation));
+    const step = (upper - lower) / intervals;
+    const probabilities = distributions.map((distribution, targetIndex) => {
+      let integral = 0;
+      for (let point = 0; point <= intervals; point += 1) {
+        const x = lower + point * step;
+        const z = (x - distribution.mean) / distribution.deviation;
+        const density = Math.exp(-0.5 * z * z) / (distribution.deviation * Math.sqrt(2 * Math.PI));
+        const winningFactor = distributions.reduce((product, other, otherIndex) => {
+          if (otherIndex === targetIndex) return product;
+          return product * normalCdf((x - other.mean) / other.deviation);
+        }, 1);
+        integral += (point === 0 || point === intervals ? 1 : point % 2 ? 4 : 2) * density * winningFactor;
+      }
+      return integral * step / 3;
+    });
+    const total = probabilities.reduce((sum, probability) => sum + probability, 0);
+    return probabilities.map((probability) => total > 0 ? probability / total : 1 / horses.length);
+  }
+
   function scoreRaceWithWeights(race, weights, profileScoreFn, sireProfileScoreFn) {
     const active = (Array.isArray(race?.horses) ? race.horses : []).filter((horse) => !horse.scratched).map((horse) => ({
       ...horse,
@@ -341,6 +380,7 @@
     const scored = scoreRaceWithWeights(race, weights, options.profileScore, options.sireProfileScore);
     const pace = detectPaceScenario(race, scored);
     const simulation = simulateWinProbabilities(scored, weights, { iterations: options.iterations, random: options.random, pace });
+    const theoretical = theoreticalWinProbabilities(scored, weights, pace);
     const simulationIterations = Math.max(1, Math.min(100000, Math.floor(Number(options.iterations) || 10000)));
     const rankForScenario = (scenarioWeights) => new Map([...scored]
       .sort((a, b) => weightedFeatureScore(b.features, scenarioWeights, scenarioWeights, b.marketAgreement).score
@@ -358,6 +398,8 @@
       const withoutMarketRank = noMarketRanks.get(horse) || index + 1;
       const marketRank = marketRanks.get(horse) || null;
       const marketLift = withoutMarketRank > index + 1;
+      const simulationDifference = simulation[index].probability - theoretical[index];
+      const simulationConsistent = Math.abs(simulationDifference) <= simulation[index].standardError * 2.576 + 0.0005;
       const rankShift = Math.max(Math.abs(index + 1 - baseRank), Math.abs(index + 1 - withoutMarketRank));
       const drivers = Object.entries(horse.features)
         .filter(([key, value]) => Number.isFinite(value) && Number(weights[key]) > 0)
@@ -376,6 +418,7 @@
       if (marketLift) riskFlags.push(`Piyasa etkisi toplam sıralamayı öne taşıyor; piyasa hariç model sırası #${withoutMarketRank}.`);
       if (marketRank !== null && Math.abs(marketRank - withoutMarketRank) >= 2) riskFlags.push(`Piyasa sırası #${marketRank} ile piyasa hariç model sırası #${withoutMarketRank} ayrışıyor; favori/sürpriz riski izlenmeli.`);
       if (rankShift >= 2) riskFlags.push(`Ağırlık/piyasa duyarlılık testinde sıra ${rankShift} basamağa kadar değişiyor.`);
+      if (!simulationConsistent) riskFlags.push('Monte Carlo tahmini, aynı varsayımlarla hesaplanan teorik referansın yaklaşık %99 örnekleme aralığı dışında; örnekleme belirsizliği, model girdileri ve simülasyon uygulaması incelenmeli.');
       if (horse.missingSignals.length) riskFlags.push(`Eksik sinyaller: ${horse.missingSignals.join(', ')}.`);
       const confidence = marketLift && horse.independentCoverage < 60 ? 'Düşük' : horse.confidence;
       const evidence = [];
@@ -395,6 +438,9 @@
         marketRank,
         marketLift,
         modelShare: simulation[index].probability,
+        theoreticalProbability: theoretical[index],
+        simulationDifference,
+        simulationConsistent,
         simulationStandardError: simulation[index].standardError,
         simulationIterations,
         paceScenario: pace.scenario,
@@ -419,5 +465,5 @@
     }).sort((a, b) => b.modelShare - a.modelShare);
   }
 
-  return { DEFAULT_DNA, BASE_WEIGHTS, FEATURE_LABELS, normalizeName, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, simulateWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace };
+  return { DEFAULT_DNA, BASE_WEIGHTS, FEATURE_LABELS, normalizeName, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, simulateWinProbabilities, theoreticalWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace };
 });
