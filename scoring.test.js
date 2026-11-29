@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { analyzeRace } = require('./scoring');
+const { analyzeRace, analyzeBulletinRace } = require('./scoring');
 
 test('race context discovers venue-specific distance and surface combinations with safe fallbacks', () => {
   const { raceContextKeys } = require('./scoring');
@@ -63,6 +63,38 @@ test('the single model ranks by the active weighted signals', () => {
   assert.equal(ranked[0].number, 1);
   assert.ok(ranked[0].score > ranked[1].score);
   assert.ok(Math.abs(ranked.reduce((sum, horse) => sum + horse.modelShare, 0) - 1) < 1e-12);
+});
+
+test('bulletin analysis ignores archive, profile, learned, and manually supplied signals', () => {
+  const bulletin = {
+    no: 1,
+    distance: 1400,
+    surface: 'Kum',
+    horses: [
+      { number: 1, name: 'A', hp: 80, form: '123456', agf: 20, odds: 4, sire: 'TOROK' },
+      { number: 2, name: 'B', hp: 60, form: '654321', agf: 12, odds: 7, sire: 'LUXOR' }
+    ]
+  };
+  const enriched = {
+    ...bulletin,
+    city: 'Başka veri',
+    contextWeights: { 'Kum|DİĞER|orta': { rating: 0, form: 1, market: 0 } },
+    horses: bulletin.horses.map((horse) => ({
+      ...horse,
+      pedigreeFit: 100,
+      classHistoryScore: 100,
+      groupFit: 100,
+      rivalFit: 100,
+      venueFit: 100,
+      analystFit: 100,
+      externalSignals: { banko: [horse.number] }
+    }))
+  };
+  const cleanRanks = analyzeBulletinRace(bulletin);
+  const enrichedRanks = analyzeBulletinRace(enriched);
+
+  assert.deepEqual(enrichedRanks.map(({ number, score }) => [number, score]), cleanRanks.map(({ number, score }) => [number, score]));
+  assert.ok(enrichedRanks.every(({ features }) => features.pedigree === null && features.classHistory === null && features.groupFit === null && features.rivalFit === null && features.analystFit === null));
 });
 
 test('incomplete signals report low confidence while ranking from the available score', () => {

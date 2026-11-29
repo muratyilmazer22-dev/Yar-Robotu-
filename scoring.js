@@ -411,16 +411,18 @@
   }
 
   function analyzeBulletinRace(race) {
-    const raceFields = ['no', 'time', 'status', 'title', 'raceType', 'distance', 'surface', 'weather', 'trackCondition', 'surfaceChange'];
-    const horseFields = ['no', 'horseNumber', 'name', 'handicapPoints', 'form', 'agf', 'odds', 'daysSinceLastRace', 'weight', 'scratched'];
-    const bulletinRace = Object.fromEntries(raceFields
-      .filter((key) => race?.[key] !== undefined)
-      .map((key) => [key, race[key]]));
-    bulletinRace.horses = (Array.isArray(race?.horses) ? race.horses : []).map((horse) => Object.fromEntries(horseFields
-      .filter((key) => horse?.[key] !== undefined)
-      .map((key) => [key, horse[key]])));
-    return analyzeRace(bulletinRace, { modelWeights: BULLETIN_WEIGHTS, disableDynamicWeights: true });
+    const source = race && typeof race === 'object' ? race : {};
+    const bulletinFields = ['no', 'time', 'distance', 'surface', 'type', 'raceType', 'weather', 'trackCondition', 'surfaceChange'];
+    const bulletinRace = Object.fromEntries(bulletinFields.filter((key) => source[key] !== undefined).map((key) => [key, source[key]]));
+    bulletinRace.horses = (Array.isArray(source.horses) ? source.horses : []).map((horse) => {
+      const runner = horse && typeof horse === 'object' ? horse : {};
+      const fields = ['number', 'horseNumber', 'no', 'name', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'odds', 'timePace', 'daysSinceLastRace', 'couplingGroup', 'scratched'];
+      return Object.fromEntries(fields.filter((key) => runner[key] !== undefined).map((key) => [key, runner[key]]));
+    });
+    return analyzeRace(bulletinRace, { modelWeights: BULLETIN_WEIGHTS, disableDynamicWeights: true, profileScore: () => null })
+      .map((horse) => ({ ...horse, features: { ...horse.features, analystFit: null } }));
   }
 
   return { DEFAULT_DNA, BASE_WEIGHTS, BULLETIN_WEIGHTS, FEATURE_LABELS, normalizeName, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace, analyzeBulletinRace };
+
 });
