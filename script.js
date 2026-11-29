@@ -1256,49 +1256,7 @@ function captureUnknownAncestors(races) {
 function scoreRace(race) {
   const cached = scoreCache.get(race);
   if (cached) return cached;
-  const raceDate = race.date || $("couponDateInput")?.value || new Date().toISOString().slice(0, 10);
-  const raceClass = race.raceType || race.raceCategory || race.title || race.type;
-  const pedigreeDosageIndex = window.RacePedigreeDosage.createIndex(state.memoryNotes, sireProfileDatabase);
-  const scoringRace = {
-    ...race,
-    date: race.date || raceDate,
-    city: race.city || $("couponCityInput")?.value.trim() || "",
-    horses: race.horses.map((horse) => {
-      const pedigreeAnalysis = window.RacePedigreeDosage.evaluateHorse(pedigreeDosageIndex, horse, { ...race, date: raceDate });
-      return ({
-      ...horse,
-      ...window.RaceContextPerformance.scoreForHorse(raceContextArchive, horse.name, {
-        city: race.city || $("couponCityInput")?.value.trim() || "",
-        weather: race.weather,
-        surface: race.surface,
-        trackCondition: race.trackCondition,
-        surfaceChange: race.surfaceChange,
-        distance: race.distance,
-        jockey: horse.jockey,
-        weight: horse.weight,
-        tack: horse.tack
-      }, raceDate),
-      classHistoryScore: window.RaceClassHistory.scoreForHorse(classHistoryArchive, horse.name, raceClass, raceDate),
-      jockeyPairFit: window.RaceRelations.scoreHorseJockeyPair(raceRelationArchive, horse, raceClass, raceDate)?.score ?? null,
-      classMovement: window.RaceClassHistory.classMovementForHorse(classHistoryArchive, horse.name, raceClass, raceDate),
-      groupFit: window.RaceClassHistory.groupFitForHorse(classHistoryArchive, horse.name, raceDate),
-      pedigreeAnalysis,
-      pedigreeFit: pedigreeAnalysis.pedigreeScore,
-      rivalFit: window.RaceRelations.scoreAgainstField(race, horse, raceRelationArchive, raceDate)
-      });
-    })
-  };
-  const activeModel = window.RaceModelSelection.resolveActiveModel({
-    sharedModel: sharedAutomaticModel,
-    expectedVersion: sharedModelVersion,
-    personalWeights: state.modelWeights,
-    personalContextWeights: state.contextWeights,
-    featureKeys: Object.keys(BASE_WEIGHTS)
-  });
-  const ranked = window.RaceScoring.analyzeRace(scoringRace, {
-    modelWeights: activeModel.modelWeights,
-    contextWeights: activeModel.contextWeights
-  });
+  const ranked = window.RaceScoring.analyzeBulletinRace(race);
   scoreCache.set(race, ranked);
   return ranked;
 }
