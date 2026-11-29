@@ -407,7 +407,7 @@ test('pace scenarios identify leaders and apply a five-percent bonus to the rele
   assert.equal(probabilities.reduce((sum, item) => sum + item.probability, 0), 1);
 });
 
-test('Monte Carlo estimates are checked against deterministic integration of the same normal model', () => {
+test('mathematical probabilities rank first while Monte Carlo remains a consistency diagnostic', () => {
   const ranked = analyzeRace({
     horses: [
       { number: 1, hp: 88, agf: 35, odds: 2.2, coverage: 90, last6: '111111' },
@@ -418,12 +418,32 @@ test('Monte Carlo estimates are checked against deterministic integration of the
 
   assert.ok(ranked.every((horse) => Number.isFinite(horse.theoreticalProbability)));
   assert.ok(Math.abs(ranked.reduce((sum, horse) => sum + horse.theoreticalProbability, 0) - 1) < 1e-12);
+  assert.ok(ranked.every((horse) => horse.modelShare === horse.theoreticalProbability));
+  assert.ok(ranked.every((horse, index) => index === 0 || ranked[index - 1].modelShare >= horse.modelShare));
+  assert.ok(ranked.every((horse) => Number.isFinite(horse.simulationProbability)));
   assert.ok(ranked.every((horse) => Number.isFinite(horse.simulationDifference)));
   assert.ok(ranked.every((horse) => typeof horse.simulationConsistent === 'boolean'));
   assert.ok(ranked.every((horse) => Math.abs(horse.simulationDifference) <= horse.simulationStandardError * 2.576 + 0.0005));
 });
 
-test('Monte Carlo analysis returns 10,000-run win shares with explicit calibration caveat and evidence', () => {
+test('a noisy Monte Carlo winner cannot replace the analytical ranking', () => {
+  const randomValues = [0.5, 0.5, 0.5, 0];
+  let randomIndex = 0;
+  const ranked = analyzeRace({
+    horses: [
+      { number: 1, hp: 70, coverage: 90 },
+      { number: 2, hp: 70, coverage: 90 }
+    ]
+  }, { iterations: 1, random: () => randomValues[randomIndex++ % randomValues.length] });
+
+  assert.equal(ranked[0].number, 1);
+  assert.equal(ranked[0].modelShare, 0.5);
+  assert.equal(ranked[1].modelShare, 0.5);
+  assert.equal(ranked.find((horse) => horse.number === 1).simulationProbability, 0);
+  assert.equal(ranked.find((horse) => horse.number === 2).simulationProbability, 1);
+});
+
+test('analytical model returns primary probabilities and a secondary Monte Carlo check', () => {
   const ranked = analyzeRace({
     distance: 1800,
     minutesToPost: 10,
@@ -435,7 +455,9 @@ test('Monte Carlo analysis returns 10,000-run win shares with explicit calibrati
 
   assert.ok(ranked.every((horse) => horse.simulationIterations === 10000));
   assert.ok(Math.abs(ranked.reduce((sum, horse) => sum + horse.modelShare, 0) - 1) < 1e-12);
-  assert.ok(ranked.every((horse) => horse.reasoning.summary.includes('kalibre edilmiş kesin olasılık değildir')));
+  assert.ok(ranked.every((horse) => horse.modelShare === horse.theoreticalProbability));
+  assert.ok(ranked.every((horse) => horse.reasoning.summary.includes('Ana tahmin')));
+  assert.ok(ranked.every((horse) => horse.reasoning.summary.includes('bağımsız bir tahmin değil')));
   assert.equal(ranked[0].dynamicWeightMode, 'son-dakika');
   assert.ok(ranked[0].reasoning.evidence.some((item) => item.includes('kg sıklet')));
 });

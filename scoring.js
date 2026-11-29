@@ -418,7 +418,7 @@
       if (marketLift) riskFlags.push(`Piyasa etkisi toplam sıralamayı öne taşıyor; piyasa hariç model sırası #${withoutMarketRank}.`);
       if (marketRank !== null && Math.abs(marketRank - withoutMarketRank) >= 2) riskFlags.push(`Piyasa sırası #${marketRank} ile piyasa hariç model sırası #${withoutMarketRank} ayrışıyor; favori/sürpriz riski izlenmeli.`);
       if (rankShift >= 2) riskFlags.push(`Ağırlık/piyasa duyarlılık testinde sıra ${rankShift} basamağa kadar değişiyor.`);
-      if (!simulationConsistent) riskFlags.push('Monte Carlo tahmini, aynı varsayımlarla hesaplanan teorik referansın yaklaşık %99 örnekleme aralığı dışında; örnekleme belirsizliği, model girdileri ve simülasyon uygulaması incelenmeli.');
+      if (!simulationConsistent) riskFlags.push('İkincil Monte Carlo kontrolü, matematiksel model hesabının yaklaşık %99 örnekleme aralığı dışında; örnekleme belirsizliği, sayısal integral ve model varsayımları incelenmeli.');
       if (horse.missingSignals.length) riskFlags.push(`Eksik sinyaller: ${horse.missingSignals.join(', ')}.`);
       const confidence = marketLift && horse.independentCoverage < 60 ? 'Düşük' : horse.confidence;
       const evidence = [];
@@ -430,15 +430,16 @@
       const summary = [
         positiveDrivers.length ? `Olumlu sürücüler: ${positiveDrivers.map((driver) => driver.label).join(', ')}.` : '50 nötr çizgisinin üzerinde güçlü bir model sinyali yok.',
         counterSignals.length ? `Karşı sinyaller: ${counterSignals.map((driver) => driver.label).join(', ')}.` : 'Mevcut veride belirgin negatif model sinyali yok.',
-        `Monte Carlo ${simulationIterations.toLocaleString('tr-TR')} koşusunda tahmini birincilik olasılığı %${(simulation[index].probability * 100).toFixed(1)} (±%${(simulation[index].standardError * 196).toFixed(1)} yaklaşık %95 örnekleme aralığı). Bu oran tarihsel olarak kalibre edilmiş kesin olasılık değildir.`
+        `Ana tahmin, aynı bağımsız normal performans varsayımı altındaki sayısal integral ile hesaplanan matematiksel model olasılığıdır: %${(theoretical[index] * 100).toFixed(1)}. Bu oran tarihsel olarak kalibre edilmiş kesin yarış olasılığı değildir. İkincil Monte Carlo kontrolü (${simulationIterations.toLocaleString('tr-TR')} koşu): %${(simulation[index].probability * 100).toFixed(1)} ±%${(simulation[index].standardError * 196).toFixed(1)} (yaklaşık %95 örnekleme aralığı); bu, bağımsız bir tahmin değil aynı varsayımların çapraz kontrolüdür.`
       ].join(' ');
       return {
         ...horse,
         confidence,
         marketRank,
         marketLift,
-        modelShare: simulation[index].probability,
+        modelShare: theoretical[index],
         theoreticalProbability: theoretical[index],
+        simulationProbability: simulation[index].probability,
         simulationDifference,
         simulationConsistent,
         simulationStandardError: simulation[index].standardError,
