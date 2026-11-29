@@ -410,13 +410,13 @@
     }).sort((a, b) => b.modelShare - a.modelShare);
   }
 
-  function analyzeBulletinRace(race, historicalSignals = []) {
+  function analyzeBulletinRace(race, historicalSignals = [], options = {}) {
     const source = race && typeof race === 'object' ? race : {};
     const bulletinFields = ['no', 'date', 'city', 'time', 'distance', 'surface', 'type', 'raceType', 'weather', 'trackCondition', 'surfaceChange'];
     const bulletinRace = Object.fromEntries(bulletinFields.filter((key) => source[key] !== undefined).map((key) => [key, source[key]]));
     bulletinRace.horses = (Array.isArray(source.horses) ? source.horses : []).map((horse, index) => {
       const runner = horse && typeof horse === 'object' ? horse : {};
-      const fields = ['number', 'horseNumber', 'no', 'name', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'odds', 'weight', 'timePace', 'daysSinceLastRace', 'couplingGroup', 'scratched'];
+      const fields = ['number', 'horseNumber', 'no', 'name', 'sire', 'dam', 'damSire', 'origin', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'odds', 'weight', 'timePace', 'daysSinceLastRace', 'couplingGroup', 'scratched'];
       const safeRunner = Object.fromEntries(fields.filter((key) => runner[key] !== undefined).map((key) => [key, runner[key]]));
       const history = historicalSignals[index] && typeof historicalSignals[index] === 'object' ? historicalSignals[index] : {};
       const signalFields = ['pedigreeFit', 'groupFit', 'classHistoryScore', 'timePace', 'rivalFit', 'venueFit', 'weatherFit', 'trackFit', 'jockeyFit', 'jockeyPairFit', 'distanceFit', 'daysSinceLastRace', 'restFit', 'weightFit', 'tackFit', 'workoutFit'];
@@ -426,7 +426,7 @@
       }
       return safeRunner;
     });
-    return analyzeRace(bulletinRace, { modelWeights: BULLETIN_WEIGHTS, disableDynamicWeights: true, profileScore: () => null })
+    return analyzeRace(bulletinRace, { modelWeights: BULLETIN_WEIGHTS, disableDynamicWeights: true, profileScore: () => null, sireProfileScore: options.sireProfileScore })
       .map((horse) => ({ ...horse, features: { ...horse.features, analystFit: null } }));
   }
 

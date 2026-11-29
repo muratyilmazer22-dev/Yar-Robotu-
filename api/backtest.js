@@ -10,7 +10,7 @@ const raceRelations = require('../lib/race-relations');
 const { getWinnerRank, getWinnerRankBucket, summarizeWinnerRankContexts } = require('../lib/backtest-metrics');
 const { createReturnMetrics, recordReturn, finalizeReturnMetrics } = require('../lib/backtest-economics');
 const { evaluateWalkForward } = require('../lib/advanced-model-evaluation');
-const { trustedTjkSource } = require('../lib/archive-quality');
+const { partitionBacktestRows, trustedTjkSource } = require('../lib/archive-quality');
 
 function validDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const parsed = new Date(`${value}T00:00:00Z`); return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
@@ -41,6 +41,7 @@ module.exports = async function handler(req, res) {
     const rows = await db.select().from(raceHistory)
       .where(and(gte(raceHistory.raceDate, from), lte(raceHistory.raceDate, to)))
       .orderBy(raceHistory.raceDate, raceHistory.city, raceHistory.raceNo);
+    const { eligible: analysisRows, excluded: qualityExcludedRows } = partitionBacktestRows(rows);
     const [storedAutomaticModel] = await db.select({ memoryValue: robotMemory.memoryValue }).from(robotMemory).where(eq(robotMemory.memoryKey, MODEL_KEY)).limit(1);
     const automaticModel = storedAutomaticModel?.memoryValue || null;
     const acceptedValidation = automaticModel?.lastAcceptedValidation || null;
@@ -54,7 +55,7 @@ module.exports = async function handler(req, res) {
     const bySurface = new Map();
     const byRaceType = new Map();
     const thresholds = [10, 12.5, 15];
-    const validationDates = [...new Set(rows.map((row) => String(row.raceDate)))].sort();
+    const validationDates = [...new Set(analysisRows.map((row) => String(row.raceDate)))].sort();
     const validationStartIndex = Math.floor(validationDates.length * 0.8);
     const validationStartDate = validationDates.length >= 5 ? validationDates[validationStartIndex] || null : null;
     const thresholdValidation = thresholds.map((threshold) => ({ threshold, candidates: 0, wins: 0 }));
@@ -79,14 +80,14 @@ module.exports = async function handler(req, res) {
     let automaticBaselineBrierTotal = 0;
     let automaticLearnedBrierTotal = 0;
     const returnMetrics = { fixed: createReturnMetrics(), favorite: createReturnMetrics(), automatic: createReturnMetrics() };
-    const contextIndex = raceContext.createIndex(rows);
+    const contextIndex = raceContext.createIndex(analysisRows);
     const walkForwardRaces = [];
     const contextualWinnerRanks = [];
-    const classIndex = classHistory.createIndex(rows);
-    const pedigreeIndex = pedigreeHistory.createIndex(rows);
-    const relationIndex = raceRelations.createIndex(rows);
+    const classIndex = classHistory.createIndex(analysisRows);
+    const pedigreeIndex = pedigreeHistory.createIndex(analysisRows);
+    const relationIndex = raceRelations.createIndex(analysisRows);
 
-    for (const row of rows) {
+    for (const row of analysisRows) {
       const program = row.program || {};
       const results = row.results || {};
       const horses = Array.isArray(program.runners) ? program.runners : [];
@@ -271,6 +272,8 @@ module.exports = async function handler(req, res) {
       from,
       to,
       storedRaces: rows.length,
+      qualityExcludedRaces: qualityExcludedRows.length,
+      analysisEligibleRaces: analysisRows.length,
       evaluatedRaces,
       omittedRaces,
       topThreeHitRaceRate: rate(topThreeHitRaces, evaluatedRaces),

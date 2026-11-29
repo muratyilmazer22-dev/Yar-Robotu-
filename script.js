@@ -282,7 +282,7 @@
       provenance.textContent = `Arşiv kaynağı: ${archiveQuality.trustedTjkRaces || 0}/${archiveQuality.races || 0} TJK bağlantısı doğrulandı; ${archiveQuality.unverifiedSourceRaces || 0} kaydın kaynağı doğrulanamadı. Arşiv tarih aralığı ${archiveQuality.from || '—'} – ${archiveQuality.to || '—'} (${archiveQuality.distinctDates || 0} gün). Alan kapsamı: ${featureCoverage || 'ölçülemedi'}. Jokey/pist/mesafe/kilo/pedigri bağlamı doğrulanmış TJK arşivinden veya eşleşmiş kişisel bülten-sonuç kaydından türetilir.`;
       const note = document.createElement('p');
       note.className = 'sub';
-      note.textContent = `Tek günlük veya küçük örnek sonuçları genellemez. Kaydedilmiş ${Number(data.storedRaces || 0).toLocaleString('tr-TR')} koşudan ${Number(data.omittedRaces || 0).toLocaleString('tr-TR')} tanesi gerekli program/sonuç eşleşmesi olmadığı için test dışı kaldı. Ana metrikler sabit başlangıç modeline aittir; doğrulanmış otomatik model, ağırlıkların eğitiminde kullanılmamış ayrı tarih diliminde yukarıda ayrıca karşılaştırılır. ${data.method} ${data.returnMetrics?.basis || ''}`;
+      note.textContent = `Tek günlük veya küçük örnek sonuçları genellemez. Kaydedilmiş ${Number(data.storedRaces || 0).toLocaleString('tr-TR')} koşudan ${Number(data.qualityExcludedRaces || 0).toLocaleString('tr-TR')} kalite denetimini geçemediği, ${Number(data.omittedRaces || 0).toLocaleString('tr-TR')} tanesi de gerekli program/sonuç eşleşmesi olmadığı için test dışı kaldı. Ana metrikler yalnızca kalite denetimini geçen kayıtları kullanır; doğrulanmış otomatik model, ağırlıkların eğitiminde kullanılmamış ayrı tarih diliminde yukarıda ayrıca karşılaştırılır. ${data.method} ${data.returnMetrics?.basis || ''}`;
       const rankBreakdown = document.createElement('section');
       const rankTitle = document.createElement('h3');
       rankTitle.textContent = 'Kazananın model sıralamasındaki yeri';
@@ -386,6 +386,7 @@ const SINGLE_GAP_THRESHOLD = 12.5;
 const MIN_SINGLE_COVERAGE = 50;
 let scoreCache = new WeakMap();
 let sireProfileDatabase = { profiles: {} };
+let sireProfileIndex = window.RaceSireProfiles?.createIndex(sireProfileDatabase) || new Map();
 const sireProfileIndexReady = fetch("/aygir_veritabani.json", { cache: "no-cache" })
   .then((response) => {
     if (!response.ok) throw new Error("Aygır veri tabanı yüklenemedi.");
@@ -393,6 +394,7 @@ const sireProfileIndexReady = fetch("/aygir_veritabani.json", { cache: "no-cache
   })
   .then((database) => {
     sireProfileDatabase = database;
+    sireProfileIndex = window.RaceSireProfiles?.createIndex(database) || new Map();
     scoreCache = new WeakMap();
     return sireProfileDatabase;
   })
@@ -403,6 +405,12 @@ let pedigreeHistoryArchive = new Map();
   let raceContextArchive = new Map();
   let syncedRaceHistoryRows = [];
   let personalArchiveRaceCount = 0;
+  async function queueUnknownPedigreeNames(races) {
+    if (!firebaseAccount || !firebaseSyncReady || !firebaseSdk?.queueUnknownAncestors || !window.RaceSireProfiles) return 0;
+    await sireProfileIndexReady;
+    const unknown = window.RaceSireProfiles.collectUnknownAncestors(sireProfileIndex, races);
+    return unknown.length ? firebaseSdk.queueUnknownAncestors(firebaseAccount, unknown) : 0;
+  }
   function rebuildHistoricalIndexes() {
     const personalRows = window.PersonalRaceArchive.buildArchive(state.bulletins, (text) => window.RaceParser.parseRaces(text));
     const officialKeys = new Set(syncedRaceHistoryRows.map((row) => `${String(row.race_date || row.raceDate || "").slice(0, 10)}|${normalize(row.city || "")}|${Number(row.race_no ?? row.raceNo)}`));
@@ -722,6 +730,15 @@ async function initializeFirebaseMemory() {
       state = { ...state, bulletins: cloudMemory.bulletins, profiles: { ...DEFAULT_PROFILES } };
       persistStateLocally();
       await api.saveMemory(user, cloudMemory);
+      try {
+        const savedRaces = state.bulletins
+          .filter((bulletin) => bulletin.kind === "program" && bulletin.status === "saved" && bulletin.analysisStatus === "complete")
+          .flatMap((bulletin) => window.RaceParser.parseRaces(bulletin.text));
+        const queuedAncestors = await queueUnknownPedigreeNames(savedRaces);
+        if (queuedAncestors) setFirebaseStatus(`${queuedAncestors} bilinmeyen aygır/anne-babası adı kişisel hafızaya eklendi.`);
+      } catch {
+        setFirebaseStatus("Hafıza eşitlendi ancak bilinmeyen pedigri adları kuyruğa eklenemedi.", true);
+      }
       applySavedResultDraftImage();
       setFirebaseStatus(`Hafıza Firebase ve Blob hesabınızla eşitlendi: ${user.email || user.uid}`);
     } catch {
@@ -1124,7 +1141,9 @@ function scoreRace(race) {
       weightFit: context.weightFit, tackFit: context.tackFit, timePace: context.timePace
     };
   });
-  const ranked = window.RaceScoring.analyzeBulletinRace(race, historicalSignals);
+  const ranked = window.RaceScoring.analyzeBulletinRace(race, historicalSignals, {
+    sireProfileScore: (horse, context) => window.RaceSireProfiles?.scoreForHorse(sireProfileIndex, horse, context) ?? null
+  });
   scoreCache.set(race, ranked);
   return ranked;
 }
@@ -1497,6 +1516,14 @@ async function runAnalysis() {
   } : item);
   clearTimeout(bulletinSaveTimer);
   const locallySaved = await saveState();
+  if (locallySaved && firebaseAccount && firebaseSyncReady) {
+    try {
+      const queuedAncestors = await queueUnknownPedigreeNames(parsed.races);
+      if (queuedAncestors) setFirebaseStatus(`${queuedAncestors} bilinmeyen aygır/anne-babası adı kişisel hafızaya eklendi.`);
+    } catch {
+      setFirebaseStatus("Bülten ve tahminler kaydedildi ancak bilinmeyen pedigri adları Firebase kuyruğuna yazılamadı.", true);
+    }
+  }
   $("analysisEmptyState")?.remove();
   renderAnalysis(parsed.races);
   const completedCount = parsed.races.filter((race) => race.finished).length;

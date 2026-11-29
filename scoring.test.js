@@ -213,6 +213,24 @@ test('bulletin analysis accepts only separately supplied historical evidence and
   assert.equal(second.features.jockeyFit, null);
 });
 
+test('bulletin analysis can use a verified static sire-profile callback from parsed pedigree fields', () => {
+  const race = {
+    distance: 1400,
+    surface: 'Kum',
+    horses: [
+      { no: 1, name: 'At A', sire: 'TOROK', dam: 'ANNE A', damSire: 'LUXOR', handicapPoints: 60, form: '111', agf: 20, odds: 3, weight: 56 },
+      { no: 2, name: 'At B', sire: 'MENDIP', dam: 'ANNE B', damSire: 'POWER', handicapPoints: 60, form: '111', agf: 20, odds: 3, weight: 56 }
+    ]
+  };
+  const ranked = analyzeBulletinRace(race, [], {
+    sireProfileScore: (horse, context) => horse.sire === 'TOROK' && context.surface === 'Kum' ? 90 : 10
+  });
+
+  assert.equal(ranked[0].number, 1);
+  assert.equal(ranked[0].features.pedigree, 90);
+  assert.equal(ranked[0].pedigreeSource, 'Aygır veri tabanı');
+});
+
 test('bulletin-only analysis uses the listed weights without importing archive signals', () => {
   const ranked = analyzeBulletinRace({
     distance: 1400,
