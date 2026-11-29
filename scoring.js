@@ -297,5 +297,17 @@
     }).sort((a, b) => b.modelShare - a.modelShare);
   }
 
-  return { DEFAULT_DNA, BASE_WEIGHTS, normalizeName, distanceBand, raceContextKeys, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace };
+  function analyzeBulletinRace(race) {
+    const source = race && typeof race === 'object' ? race : {};
+    const bulletinFields = ['no', 'time', 'distance', 'surface', 'type', 'raceType', 'weather', 'trackCondition', 'surfaceChange'];
+    const bulletinRace = Object.fromEntries(bulletinFields.filter((key) => source[key] !== undefined).map((key) => [key, source[key]]));
+    bulletinRace.horses = (Array.isArray(source.horses) ? source.horses : []).map((horse) => {
+      const runner = horse && typeof horse === 'object' ? horse : {};
+      const fields = ['number', 'horseNumber', 'no', 'name', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'odds', 'timePace', 'daysSinceLastRace', 'couplingGroup', 'scratched'];
+      return Object.fromEntries(fields.filter((key) => runner[key] !== undefined).map((key) => [key, runner[key]]));
+    });
+    return analyzeRace(bulletinRace, { profileScore: () => null });
+  }
+
+  return { DEFAULT_DNA, BASE_WEIGHTS, normalizeName, distanceBand, raceContextKeys, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace, analyzeBulletinRace };
 });
