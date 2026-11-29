@@ -406,7 +406,7 @@ let pedigreeHistoryArchive = new Map();
   let syncedRaceHistoryRows = [];
   let personalArchiveRaceCount = 0;
   async function queueUnknownPedigreeNames(races) {
-    if (!firebaseAccount || !firebaseSyncReady || !firebaseSdk?.queueUnknownAncestors || !window.RaceSireProfiles) return 0;
+    if (!firebaseAccount || !databaseSyncReady || !firebaseSdk?.queueUnknownAncestors || !window.RaceSireProfiles) return 0;
     await sireProfileIndexReady;
     const unknown = window.RaceSireProfiles.collectUnknownAncestors(sireProfileIndex, races);
     return unknown.length ? firebaseSdk.queueUnknownAncestors(firebaseAccount, unknown) : 0;
@@ -530,11 +530,11 @@ let deferredInstallPrompt = null;
 let singleEvidenceCache = null;
 let firebaseSdk = null;
 let firebaseAccount = null;
-let firebaseSyncReady = false;
-let lastFirebaseSyncSucceeded = null;
-  let firebaseSaveTimer = null;
+let databaseSyncReady = false;
+let lastDatabaseSyncSucceeded = null;
+  let databaseSaveTimer = null;
   let bulletinSaveTimer = null;
-  let firebaseSyncChain = Promise.resolve();
+  let databaseSyncChain = Promise.resolve();
 const $ = (id) => document.getElementById(id);
 document.querySelector(".shell")?.setAttribute("inert", "");
 const recoveryDiagnostics = [];
@@ -607,7 +607,7 @@ function predictionKey(item) {
 function mergePredictionHistory(existing, incoming) {
   return window.RaceLearningEvaluation.mergePredictions(existing, incoming);
 }
-function mergeFirebaseMemory(localState, remoteState) {
+function mergeAccountMemory(localState, remoteState) {
   const localTime = Date.parse(localState.localUpdatedAt || "") || 0;
   const remoteTime = Date.parse(remoteState.localUpdatedAt || "") || 0;
   const latest = remoteTime > localTime ? remoteState : localState;
@@ -620,39 +620,39 @@ function mergeFirebaseMemory(localState, remoteState) {
   memoryNotes: mergeMemoryRecords(remoteState.memoryNotes, localState.memoryNotes, (item) => item.id || JSON.stringify(item))
   });
 }
-function queueFirebaseMemorySync(immediate = false) {
-  if (!firebaseAccount || !firebaseSyncReady || !firebaseSdk) return Promise.resolve(null);
-  clearTimeout(firebaseSaveTimer);
+function queueDatabaseMemorySync(immediate = false) {
+  if (!firebaseAccount || !databaseSyncReady || !firebaseSdk) return Promise.resolve(null);
+  clearTimeout(databaseSaveTimer);
   const account = firebaseAccount;
   const snapshot = JSON.parse(JSON.stringify(state));
   let resolveSync;
   const completion = new Promise((resolve) => { resolveSync = resolve; });
   const sync = () => {
-    firebaseSyncChain = firebaseSyncChain.then(async () => {
-      if (!firebaseSyncReady || firebaseAccount?.uid !== account.uid || snapshot.localUpdatedAt !== state.localUpdatedAt) return false;
-      const cloudSnapshot = await prepareMemoryImagesForFirebase(snapshot, account);
+    databaseSyncChain = databaseSyncChain.then(async () => {
+      if (!databaseSyncReady || firebaseAccount?.uid !== account.uid || snapshot.localUpdatedAt !== state.localUpdatedAt) return false;
+      const cloudSnapshot = await prepareMemoryImagesForDatabase(snapshot, account);
       if (firebaseAccount?.uid !== account.uid || snapshot.localUpdatedAt !== state.localUpdatedAt) return false;
       state = { ...state, bulletins: cloudSnapshot.bulletins, profiles: { ...DEFAULT_PROFILES } };
       await persistStateLocally();
       await firebaseSdk.saveMemory(account, cloudSnapshot);
-      lastFirebaseSyncSucceeded = true;
-      setFirebaseStatus(`Hafıza bu cihaz ve hesabınızla eşitlendi: ${account.email || account.uid}`);
+      lastDatabaseSyncSucceeded = true;
+      setFirebaseStatus(`Hafıza Neon veritabanı ve bu cihazla eşitlendi: ${account.email || account.uid}`);
       return true;
     }).catch(() => {
-      lastFirebaseSyncSucceeded = false;
-      setFirebaseStatus("Hesap eşitlemesi başarısız. Bu cihazdaki kayıt korunuyor; bağlantı ve Firestore kurallarını kontrol edin.", true);
+      lastDatabaseSyncSucceeded = false;
+      setFirebaseStatus("Neon eşitlemesi başarısız. Bu cihazdaki kayıt korunuyor; veritabanı bağlantısını kontrol edin.", true);
       return false;
     });
-    firebaseSyncChain.then(resolveSync);
+    databaseSyncChain.then(resolveSync);
   };
   if (immediate) sync();
-  else firebaseSaveTimer = window.setTimeout(sync, 900);
+  else databaseSaveTimer = window.setTimeout(sync, 900);
   return completion;
 }
 async function initializeFirebaseMemory() {
   const api = await window.RaceRobotFirebaseReady;
   if (!api?.ok) {
-    setFirebaseStatus("Firebase yapılandırmasına şu an ulaşılamıyor. Yerel hafıza çalışmaya devam ediyor.", true);
+    setFirebaseStatus("Hesap servisine şu an ulaşılamıyor. Yerel analiz ve kayıtlar çalışmaya devam ediyor.", true);
     return;
   }
   firebaseSdk = api;
@@ -684,12 +684,12 @@ async function initializeFirebaseMemory() {
   });
 
   $("firebaseSignOutButton")?.addEventListener("click", async () => {
-    if (!firebaseAccount || !firebaseSyncReady) return;
+    if (!firebaseAccount || !databaseSyncReady) return;
     try {
       await firebaseSdk.saveMemory(firebaseAccount, JSON.parse(JSON.stringify(state)));
       await api.signOut();
       firebaseAccount = null;
-      firebaseSyncReady = false;
+      databaseSyncReady = false;
       state = normalizeState(null);
       lastAnalysis = [];
       persistStateLocally();
@@ -700,7 +700,7 @@ async function initializeFirebaseMemory() {
   });
   api.onAuthStateChanged(async (user) => {
     firebaseAccount = user || null;
-    firebaseSyncReady = false;
+    databaseSyncReady = false;
     $("firebaseSignOutButton").hidden = !user;
     $("firebaseAuthForm").hidden = Boolean(user) && !(emailLinkInUrl && !savedEmail);
     if (!user) {
@@ -709,25 +709,25 @@ async function initializeFirebaseMemory() {
       } else if (emailLinkInUrl) {
         setFirebaseStatus("E-posta bağlantısı doğrulanıyor…");
       } else {
-        setFirebaseStatus("Parola gerekmez. E-posta bağlantısıyla giriş yapınca kişisel hafızanız otomatik eşitlenir.");
+        setFirebaseStatus("Parola gerekmez. E-posta bağlantısıyla giriş yapınca kişisel hafızanız Neon veritabanına otomatik eşitlenir.");
       }
       return;
     }
-    setFirebaseStatus("Firebase hafızası okunuyor…");
+    setFirebaseStatus("Neon kişisel hafızası okunuyor…");
     try {
       const remoteMemory = await api.loadMemory(user);
       if (firebaseAccount?.uid !== user.uid) return;
       const localMemory = state.firebaseOwnerUid && state.firebaseOwnerUid !== user.uid ? normalizeState(null) : state;
       singleEvidenceCache = null;
-      state = remoteMemory ? mergeFirebaseMemory(localMemory, remoteMemory) : normalizeState(localMemory);
+      state = remoteMemory ? mergeAccountMemory(localMemory, remoteMemory) : normalizeState(localMemory);
       state.firebaseOwnerUid = user.uid;
       state.localUpdatedAt = new Date().toISOString();
       if (state.predictions?.length) lastAnalysis = state.predictions;
       restoreLatestPredictionTarget();
       persistStateLocally();
       updateMemory();
-      firebaseSyncReady = true;
-      const cloudMemory = await prepareMemoryImagesForFirebase(JSON.parse(JSON.stringify(state)), user);
+      databaseSyncReady = true;
+      const cloudMemory = await prepareMemoryImagesForDatabase(JSON.parse(JSON.stringify(state)), user);
       state = { ...state, bulletins: cloudMemory.bulletins, profiles: { ...DEFAULT_PROFILES } };
       persistStateLocally();
       await api.saveMemory(user, cloudMemory);
@@ -741,10 +741,10 @@ async function initializeFirebaseMemory() {
         setFirebaseStatus("Hafıza eşitlendi ancak bilinmeyen pedigri adları kuyruğa eklenemedi.", true);
       }
       applySavedResultDraftImage();
-      setFirebaseStatus(`Hafıza Firebase ve Blob hesabınızla eşitlendi: ${user.email || user.uid}`);
+      setFirebaseStatus(`Kişisel analiz hafızası Neon veritabanında hesabınızla eşitlendi: ${user.email || user.uid}`);
     } catch {
-      firebaseSyncReady = false;
-      setFirebaseStatus("Firebase verisi okunamadı. Yerel kayıtlar korundu; Firestore kurallarına users/{uid} için yalnızca aynı kullanıcı erişimini ekleyin.", true);
+      databaseSyncReady = false;
+      setFirebaseStatus("Neon verisi okunamadı. Bu cihazdaki kayıtlar korundu; bağlantı açılınca yeniden eşitleyin.", true);
     }
   });
   if (emailLinkInUrl && savedEmail) {
@@ -759,10 +759,10 @@ async function initializeFirebaseMemory() {
 async function saveState() {
   singleEvidenceCache = null;
   state.localUpdatedAt = new Date().toISOString();
-  lastFirebaseSyncSucceeded = null;
+  lastDatabaseSyncSucceeded = null;
   const localSaved = await persistStateLocally();
   if (!localSaved) return false;
-  if (firebaseAccount && firebaseSyncReady) await queueFirebaseMemorySync(true);
+  if (firebaseAccount && databaseSyncReady) await queueDatabaseMemorySync(true);
   updateMemory();
   return true;
 }
@@ -784,7 +784,7 @@ async function uploadResultImage(image, user = firebaseAccount) {
   if (!response.ok || !result.pathname) throw new Error(result.error || "Görsel Blob hafızasına yüklenemedi.");
   return { name: image.name || "sonuc.jpg", type: "image/jpeg", savedAt: image.savedAt || new Date().toISOString(), pathname: result.pathname };
 }
-async function prepareMemoryImagesForFirebase(memory, user) {
+async function prepareMemoryImagesForDatabase(memory, user) {
   const bulletins = [];
   for (const bulletin of memory.bulletins || []) {
     if (!bulletin.image?.dataUrl) {
@@ -1586,12 +1586,12 @@ async function runAnalysis() {
   } : item);
   clearTimeout(bulletinSaveTimer);
   const locallySaved = await saveState();
-  if (locallySaved && firebaseAccount && firebaseSyncReady) {
+  if (locallySaved && firebaseAccount && databaseSyncReady) {
     try {
       const queuedAncestors = await queueUnknownPedigreeNames(parsed.races);
       if (queuedAncestors) setFirebaseStatus(`${queuedAncestors} bilinmeyen aygır/anne-babası adı kişisel hafızaya eklendi.`);
     } catch {
-      setFirebaseStatus("Bülten ve tahminler kaydedildi ancak bilinmeyen pedigri adları Firebase kuyruğuna yazılamadı.", true);
+      setFirebaseStatus("Bülten ve tahminler kaydedildi ancak bilinmeyen pedigri adları Neon kuyruğuna yazılamadı.", true);
     }
   }
   $("analysisEmptyState")?.remove();
@@ -1599,7 +1599,11 @@ async function runAnalysis() {
   const completedCount = parsed.races.filter((race) => race.finished).length;
   const memoryStatus = !locallySaved
     ? "HATA: Analiz üretildi ancak tarayıcı hafızasına yazma doğrulanamadı; yedeği hemen indirin."
-    : "Bülten ve tahminler bu cihazda saklandı. Başka cihaza aktarmak için yedeği indirip orada geri yükleyin.";
+    : firebaseAccount && databaseSyncReady
+      ? lastDatabaseSyncSucceeded === true
+        ? "Bülten ve tahminler Neon veritabanında hesabınızla saklandı."
+        : "Bu cihazdaki kayıt korundu ancak Neon eşitlemesi tamamlanmadı; hesap durumunu kontrol edin."
+      : "Bülten ve tahminler bu cihazda saklandı. Neon hesabına giriş yapınca diğer cihazlarla eşitlenir.";
   const statusMessage = openRaces.length
     ? `${openRaces.length} açık koşu analiz edildi; ${completedCount} koşulmuş ayak tahmin dışında bırakıldı. ${memoryStatus}`
     : `${completedCount} koşunun tamamı koşulmuş; tahmin üretilmedi. ${memoryStatus}`;
@@ -2124,8 +2128,8 @@ async function persistCurrentMemory() {
   singleEvidenceCache = null;
   state.localUpdatedAt = new Date().toISOString();
   const localSaved = await persistStateLocally();
-  const cloudEnabled = Boolean(firebaseAccount && firebaseSyncReady);
-  const cloudSaved = localSaved && cloudEnabled ? await queueFirebaseMemorySync(true) : null;
+  const cloudEnabled = Boolean(firebaseAccount && databaseSyncReady);
+  const cloudSaved = localSaved && cloudEnabled ? await queueDatabaseMemorySync(true) : null;
   updateMemory();
   return { localSaved, cloudEnabled, cloudSaved, saved: localSaved && (!cloudEnabled || cloudSaved === true) };
 }
@@ -2766,8 +2770,8 @@ function initializeMemoryNotes() {
       input.value = "";
       updateMemoryNoteCharacterCount();
       const categoryLabel = MEMORY_NOTE_CATEGORIES[category] || MEMORY_NOTE_CATEGORIES.general;
-      const savedLocation = firebaseAccount && firebaseSyncReady
-        ? lastFirebaseSyncSucceeded === true ? "Bu cihaz ve hesabınızla eşitlendi." : "Bu cihazda kaydedildi; hesap eşitleme durumu yukarıda gösteriliyor."
+      const savedLocation = firebaseAccount && databaseSyncReady
+        ? lastDatabaseSyncSucceeded === true ? "Bu cihaz ve Neon hesabınızla eşitlendi." : "Bu cihazda kaydedildi; Neon eşitleme durumu yukarıda gösteriliyor."
         : "Bu cihazda kaydedildi. Diğer cihazlarla eşitlemek için e-posta bağlantısıyla giriş yapın.";
       status.textContent = `${categoryLabel} notu hafıza bankasına eklendi. ${savedLocation} Bu not algoritmayı eğitmez; model durumu bölümünde yalnızca doğrulanmış sonuç eğitimini görebilirsiniz.`;
       status.classList.add("success");
@@ -2794,7 +2798,7 @@ function initializeMemoryNotes() {
       const saved = await saveState();
       if (!saved) state.memoryNotes = previousNotes;
       updateMemory();
-      status.textContent = saved ? firebaseAccount && firebaseSyncReady && lastFirebaseSyncSucceeded !== true ? "Not bu cihazdan silindi; hesap eşitlemesi başarısız olabilir. Üstteki bağlantı durumunu kontrol edin." : "Not hafıza bankasından silindi ve cihaz kaydı güncellendi." : "Silme işlemi cihaz hafızasına kaydedilemedi; not korundu.";
+      status.textContent = saved ? firebaseAccount && databaseSyncReady && lastDatabaseSyncSucceeded !== true ? "Not bu cihazdan silindi; hesap eşitlemesi başarısız olabilir. Üstteki bağlantı durumunu kontrol edin." : "Not hafıza bankasından silindi ve cihaz kaydı güncellendi." : "Silme işlemi cihaz hafızasına kaydedilemedi; not korundu.";
       status.classList.toggle("error", !saved);
       return;
     }
@@ -3065,7 +3069,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const dataUrl = await readImageAsJpeg(file, { maxDimension: 1200, quality: 0.68, maxBytes: 450 * 1024 });
       storedResultImage = { name: file.name, type: "image/jpeg", dataUrl, savedAt: new Date().toISOString() };
       let blobSaved = false;
-      if (firebaseAccount && firebaseSyncReady) {
+      if (firebaseAccount && databaseSyncReady) {
         try {
           storedResultImage = { ...storedResultImage, ...await uploadResultImage(storedResultImage, firebaseAccount), dataUrl };
           blobSaved = true;

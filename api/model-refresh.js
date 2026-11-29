@@ -34,7 +34,7 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, getSecret 
         report: model.report
       });
     } catch (error) {
-      console.error('[model-refresh] Scheduled model refresh failed:', error?.code || 'MODEL_REFRESH_FAILED');
+      console.error('[model-refresh] Scheduled model refresh failed:', error?.code || error?.name || 'MODEL_REFRESH_FAILED');
       return res.status(500).json({ error: 'Scheduled model refresh failed.' });
     }
   };

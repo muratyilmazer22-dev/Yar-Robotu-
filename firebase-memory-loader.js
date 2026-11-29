@@ -6,28 +6,45 @@
     try {
       const configResponse = await fetch("/api/firebase-config", { cache: "no-store" });
       const config = await configResponse.json();
-      if (!configResponse.ok) throw new Error(config.error || "Firebase yapılandırması alınamadı.");
+      if (!configResponse.ok) throw new Error(config.error || "Hesap yapılandırması alınamadı.");
 
-      const [appSdk, authSdk, firestoreSdk] = await Promise.all([
+      const [appSdk, authSdk] = await Promise.all([
         import(`${sdkBase}/firebase-app.js`),
-        import(`${sdkBase}/firebase-auth.js`),
-        import(`${sdkBase}/firebase-firestore.js`)
+        import(`${sdkBase}/firebase-auth.js`)
       ]);
 
       const app = appSdk.getApps().length ? appSdk.getApp() : appSdk.initializeApp(config);
       const auth = authSdk.getAuth(app);
-      const db = firestoreSdk.getFirestore(app);
-      const accountPath = (uid) => ["users", uid];
 
-      async function loadMemory(user) {
+      async function requestForUser(path, user, options = {}) {
+        if (!user?.getIdToken) throw new Error("Hesap oturumu doğrulanamadı.");
+        const idToken = await user.getIdToken();
+        const response = await fetch(path, {
+          ...options,
+          cache: "no-store",
+          headers: {
+            ...(options.body ? { "Content-Type": "application/json" } : {}),
+            Authorization: `Bearer ${idToken}`,
+            ...options.headers
+          }
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Neon veritabanı isteği tamamlanamadı.");
+        return result;
+      }
+
+      async function loadLegacyFirebaseMemory(user) {
+        if (!user?.uid) return null;
+        const firestoreSdk = await import(`${sdkBase}/firebase-firestore.js`);
+        const legacyDatabase = firestoreSdk.getFirestore(app);
+        const accountPath = ["users", user.uid];
         const [settingsSnapshot, chunksSnapshot] = await Promise.all([
-          firestoreSdk.getDoc(firestoreSdk.doc(db, ...accountPath(user.uid), "memory", "state")),
-          firestoreSdk.getDocs(firestoreSdk.collection(db, ...accountPath(user.uid), "memoryData"))
+          firestoreSdk.getDoc(firestoreSdk.doc(legacyDatabase, ...accountPath, "memory", "state")),
+          firestoreSdk.getDocs(firestoreSdk.collection(legacyDatabase, ...accountPath, "memoryData"))
         ]);
         const memory = { predictions: [], outcomes: [], coupons: [], bulletins: [], memoryNotes: [] };
         let found = settingsSnapshot.exists() || chunksSnapshot.size > 0;
         if (settingsSnapshot.exists()) Object.assign(memory, settingsSnapshot.data());
-
         for (const chunkDocument of chunksSnapshot.docs) {
           const chunk = chunkDocument.data();
           if (["predictions", "outcomes", "coupons", "memoryNotes"].includes(chunk.kind) && Array.isArray(chunk.items)) {
@@ -38,139 +55,32 @@
             found = true;
           }
         }
-
-        if (!memory.legacyImported) {
-          const legacyPath = accountPath(user.uid);
-          const [userDocument, legacyDocuments, legacyCollections] = await Promise.all([
-            firestoreSdk.getDoc(firestoreSdk.doc(db, ...legacyPath)),
-            Promise.all([
-              ["memory", "current"],
-              ["memories", "current"],
-              ["appMemory", "current"]
-            ].map(([collectionName, documentId]) => firestoreSdk.getDoc(
-              firestoreSdk.doc(db, ...legacyPath, collectionName, documentId)
-            ))),
-            Promise.all(["memory", "memories", "appMemory", "predictions", "outcomes", "coupons"].map((collectionName) =>
-              firestoreSdk.getDocs(firestoreSdk.collection(db, ...legacyPath, collectionName))
-            ))
-          ]);
-          const applyLegacyState = (source) => {
-            const legacyState = source?.state && typeof source.state === "object" ? source.state : source;
-            if (!legacyState || typeof legacyState !== "object") return;
-            for (const key of ["predictions", "outcomes", "coupons", "bulletins", "memoryNotes"]) {
-              if (Array.isArray(legacyState[key])) memory[key].push(...legacyState[key]);
-            }
-            for (const key of ["profiles", "modelWeights", "contextWeights", "contextReports", "trainingReport", "archiveRaceCount", "archiveLatestDate", "archiveSyncedAt", "localUpdatedAt"]) {
-              if (legacyState[key] !== undefined && memory[key] === undefined) memory[key] = legacyState[key];
-            }
-          };
-
-          if (userDocument.exists()) {
-            applyLegacyState(userDocument.data());
-            found = true;
-          }
-          for (const legacyDocument of legacyDocuments) {
-            if (!legacyDocument.exists()) continue;
-            applyLegacyState(legacyDocument.data());
-            found = true;
-          }
-          for (let index = 0; index < legacyCollections.length; index += 1) {
-            const collectionName = ["memory", "memories", "appMemory", "predictions", "outcomes", "coupons"][index];
-            for (const legacyDocument of legacyCollections[index].docs) {
-              const value = legacyDocument.data();
-              if (["predictions", "outcomes", "coupons"].includes(collectionName)) {
-                const records = Array.isArray(value.items) ? value.items : [value.item || { id: value.id || legacyDocument.id, ...value }];
-                memory[collectionName].push(...records);
-              } else {
-                applyLegacyState(value);
-              }
-              found = true;
-            }
-          }
-        }
-
         return found ? memory : null;
       }
 
+      async function loadMemory(user) {
+        const result = await requestForUser("/api/user-memory", user);
+        if (result.memory) return result.memory;
+        try {
+          // Existing Firebase memory is imported only when this account has no Neon record.
+          return await loadLegacyFirebaseMemory(user);
+        } catch {
+          return null;
+        }
+      }
+
       async function saveMemory(user, state) {
-        const collectionReference = firestoreSdk.collection(db, ...accountPath(user.uid), "memoryData");
-        const previousSnapshot = await firestoreSdk.getDocs(collectionReference);
-        const previousDocuments = new Map(previousSnapshot.docs.map((document) => [document.id, document]));
-        const personalOutcomes = (state.outcomes || []).filter((item) => !String(item.sourceKey || "").startsWith("tjk:"));
-        const lists = {
-          predictions: state.predictions || [],
-          outcomes: personalOutcomes,
-          coupons: state.coupons || [],
-          bulletins: state.bulletins || [],
-          memoryNotes: state.memoryNotes || []
-        };
-        const pending = new Map();
-
-        for (const [kind, items] of Object.entries(lists)) {
-          if (kind === "bulletins") {
-            for (const [index, item] of items.entries()) {
-              const id = String(item.id || index).replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 120);
-              pending.set(`bulletin-${id}`, { kind: "bulletin", item, schemaVersion: 1, updatedAt: firestoreSdk.serverTimestamp() });
-            }
-            continue;
-          }
-          const chunkSize = kind === "memoryNotes" ? 3 : 50;
-          for (let offset = 0; offset < items.length; offset += chunkSize) {
-            const index = String(Math.floor(offset / chunkSize)).padStart(4, "0");
-            const documentId = `${kind}-${index}`;
-            pending.set(documentId, {
-              kind,
-              items: items.slice(offset, offset + chunkSize),
-              schemaVersion: 1,
-              updatedAt: firestoreSdk.serverTimestamp()
-            });
-          }
-        }
-
-        const operations = [];
-        for (const [documentId, data] of pending) {
-          operations.push({ ref: firestoreSdk.doc(collectionReference, documentId), data });
-        }
-        for (const [documentId, document] of previousDocuments) {
-          const data = document.data();
-          if (["predictions", "outcomes", "coupons", "bulletin", "memoryNotes"].includes(data.kind) && !pending.has(documentId)) {
-            operations.push({ ref: document.ref, delete: true });
-          }
-        }
-        for (let offset = 0; offset < operations.length; offset += 400) {
-          const batch = firestoreSdk.writeBatch(db);
-          for (const operation of operations.slice(offset, offset + 400)) {
-            if (operation.delete) batch.delete(operation.ref);
-            else batch.set(operation.ref, operation.data);
-          }
-          await batch.commit();
-        }
-
-        const settings = {
-          schemaVersion: 1,
-          profiles: state.profiles || {},
-          modelWeights: state.modelWeights || {},
-          contextWeights: state.contextWeights || {},
-          contextReports: state.contextReports || {},
-          trainingReport: state.trainingReport || null,
-          archiveRaceCount: Number(state.archiveRaceCount || 0),
-          archiveLatestDate: String(state.archiveLatestDate || ""),
-          archiveSyncedAt: String(state.archiveSyncedAt || ""),
-          localUpdatedAt: String(state.localUpdatedAt || ""),
-          updatedAt: firestoreSdk.serverTimestamp()
-        };
-        const settingsBatch = firestoreSdk.writeBatch(db);
-        settingsBatch.set(firestoreSdk.doc(db, ...accountPath(user.uid), "memory", "state"), settings, { merge: true });
-        await settingsBatch.commit();
+        const result = await requestForUser("/api/user-memory", user, {
+          method: "PUT",
+          body: JSON.stringify({ memory: state })
+        });
+        if (result.saved !== true) throw new Error("Neon hafızası kaydedilemedi.");
+        return true;
       }
 
       async function loadUnknownAncestors(user) {
-        if (!user?.uid) return [];
-        const collectionReference = firestoreSdk.collection(db, ...accountPath(user.uid), "unknownAncestors");
-        const snapshot = await firestoreSdk.getDocs(collectionReference);
-        return snapshot.docs
-          .map((document) => ({ id: document.id, ...document.data() }))
-          .sort((left, right) => String(left.normalizedName || "").localeCompare(String(right.normalizedName || ""), "tr"));
+        const result = await requestForUser("/api/user-ancestors", user);
+        return Array.isArray(result.entries) ? result.entries : [];
       }
 
       async function queueUnknownAncestors(user, entries) {
@@ -186,37 +96,12 @@
             roles
           });
         }
-
-        let added = 0;
-        const entriesToWrite = [...uniqueEntries.values()];
-        for (let offset = 0; offset < entriesToWrite.length; offset += 25) {
-          const chunk = entriesToWrite.slice(offset, offset + 25);
-          const references = chunk.map((entry) => firestoreSdk.doc(
-            db,
-            ...accountPath(user.uid),
-            "unknownAncestors",
-            encodeURIComponent(entry.normalizedName).replace(/%/g, "_")
-          ));
-          const snapshots = await Promise.all(references.map((reference) => firestoreSdk.getDoc(reference)));
-          const batch = firestoreSdk.writeBatch(db);
-          let batchSize = 0;
-          for (let index = 0; index < chunk.length; index += 1) {
-            if (snapshots[index].exists()) continue;
-            batch.set(references[index], {
-              schemaVersion: 1,
-              normalizedName: chunk[index].normalizedName,
-              displayName: chunk[index].displayName,
-              roles: chunk[index].roles,
-              createdAt: firestoreSdk.serverTimestamp()
-            });
-            batchSize += 1;
-          }
-          if (batchSize) {
-            await batch.commit();
-            added += batchSize;
-          }
-        }
-        return added;
+        if (!uniqueEntries.size) return 0;
+        const result = await requestForUser("/api/user-ancestors", user, {
+          method: "POST",
+          body: JSON.stringify({ entries: [...uniqueEntries.values()] })
+        });
+        return Number(result.added || 0);
       }
 
       return {
@@ -239,7 +124,7 @@
         queueUnknownAncestors
       };
     } catch (error) {
-      return { ok: false, error: error?.message || "Firebase bağlantısı kurulamadı." };
+      return { ok: false, error: error?.message || "Hesap bağlantısı kurulamadı." };
     }
   })();
 })();
