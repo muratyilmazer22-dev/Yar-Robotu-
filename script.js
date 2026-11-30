@@ -488,8 +488,51 @@ async function restoreState() {
   } catch { /* The legacy copy remains available as a fallback. */ }
   return legacy;
 }
+function restoreBulletinDraftInputs() {
+  const savedProgramDraft = state.bulletins.find((item) => item.id === "draft-program");
+  const savedResultDraft = state.bulletins.find((item) => item.id === "draft-result");
+  if (savedProgramDraft) {
+    $("hamBultenInput").value = savedProgramDraft.text || "";
+    if (savedProgramDraft.budget) $("butceInput").value = savedProgramDraft.budget;
+    if (savedProgramDraft.unit) $("birimInput").value = savedProgramDraft.unit;
+  }
+  if (savedResultDraft) {
+    $("sonucluBultenInput").value = savedResultDraft.text || "";
+    if (savedResultDraft.date) $("resultsDateInput").value = savedResultDraft.date;
+    if (savedResultDraft.city) $("resultsCityInput").value = savedResultDraft.city;
+    if (savedResultDraft.image) void applySavedResultDraftImage();
+  }
+}
+function applyLateStartupRestore(restoredState, revisionAtFallback) {
+  const localChangesExist = localStateRevision !== revisionAtFallback;
+  state = localChangesExist
+    ? mergeAccountMemory(state, restoredState)
+    : normalizeState(restoredState);
+  if (localChangesExist) state.localUpdatedAt = new Date().toISOString();
+  else restoreBulletinDraftInputs();
+  if (state.predictions.length) lastAnalysis = state.predictions;
+  restoreLatestPredictionTarget();
+  restoreStoredAnalysis();
+  updateMemory();
+  renderTrainingReport();
+  renderCouponHistory();
+  renderSystemComparison();
+  if (localChangesExist) {
+    void persistStateLocally().then((saved) => {
+      if (!saved) showMessage($("ogrenmeLogAlani"), "Gecikmeli hafıza birleştirildi ancak kalıcı kayıt doğrulanamadı; yedeği indirin.", "error");
+    });
+  }
+  const appStatus = $("appStatus");
+  if (appStatus) {
+    appStatus.textContent = "● Yerel hafıza yüklendi";
+    window.setTimeout(() => {
+      if (appStatus.textContent === "● Yerel hafıza yüklendi") appStatus.textContent = "● Hazır";
+    }, 5000);
+  }
+}
 let state = normalizeState(null);
 let stateDb = null;
+let localStateRevision = 0;
   let sharedAutomaticModel = null;
   let sharedModelVersion = null;
   let latestModelTrainingRun = null;
@@ -625,10 +668,11 @@ function mergeAccountMemory(localState, remoteState) {
   return normalizeState({
     ...latest,
     predictions: mergePredictionHistory(remoteState.predictions, localState.predictions),
-  outcomes: mergeMemoryRecords(remoteState.outcomes, localState.outcomes, (item) => item.sourceKey || `${String(item.at || "").slice(0, 10)}:${item.city || ""}:${item.raceNo}:${item.winner}`),
-  coupons: mergeMemoryRecords(remoteState.coupons, localState.coupons, (item) => item.id || JSON.stringify(item)),
-  bulletins: mergeMemoryRecords(remoteState.bulletins, localState.bulletins, (item) => item.id || JSON.stringify(item)),
-  memoryNotes: mergeMemoryRecords(remoteState.memoryNotes, localState.memoryNotes, (item) => item.id || JSON.stringify(item))
+    outcomes: mergeMemoryRecords(remoteState.outcomes, localState.outcomes, (item) => item.sourceKey || `${String(item.at || "").slice(0, 10)}:${item.city || ""}:${item.raceNo}:${item.winner}`),
+    coupons: mergeMemoryRecords(remoteState.coupons, localState.coupons, (item) => item.id || JSON.stringify(item)),
+    shadowComparisons: mergeMemoryRecords(remoteState.shadowComparisons, localState.shadowComparisons, (item) => item.id || JSON.stringify(item)),
+    bulletins: mergeMemoryRecords(remoteState.bulletins, localState.bulletins, (item) => item.id || JSON.stringify(item)),
+    memoryNotes: mergeMemoryRecords(remoteState.memoryNotes, localState.memoryNotes, (item) => item.id || JSON.stringify(item))
   });
 }
 function queueDatabaseMemorySync(immediate = false) {
@@ -710,6 +754,7 @@ async function initializeFirebaseMemory() {
     }
   });
   api.onAuthStateChanged(async (user) => {
+    if (user) localStateRevision += 1;
     firebaseAccount = user || null;
     databaseSyncReady = false;
     $("firebaseSignOutButton").hidden = !user;
@@ -768,6 +813,7 @@ async function initializeFirebaseMemory() {
   }
 }
 async function saveState() {
+  localStateRevision += 1;
   singleEvidenceCache = null;
   state.localUpdatedAt = new Date().toISOString();
   lastDatabaseSyncSucceeded = null;
@@ -1024,6 +1070,7 @@ function compactResultsTools() {
   panel.append(details);
 }
 function saveBulletinDraft(kind, details = {}) {
+  localStateRevision += 1;
   const id = `draft-${kind}`;
   const existing = state.bulletins.find((item) => item.id === id) || {};
   const draft = {
@@ -2989,15 +3036,21 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   let restoreFailed = false;
   let restoreTimeout;
+  let restorePromise;
   try {
+    restorePromise = restoreState();
     const restoreResult = await Promise.race([
-      restoreState().then((restoredState) => ({ restoredState })),
+      restorePromise.then((restoredState) => ({ restoredState })),
       new Promise((resolve) => {
         restoreTimeout = window.setTimeout(() => resolve({ timedOut: true }), 1800);
       })
     ]);
     if (restoreResult.timedOut) {
       state = loadLegacyState();
+      const revisionAtFallback = localStateRevision;
+      void restorePromise
+        .then((restoredState) => applyLateStartupRestore(restoredState, revisionAtFallback))
+        .catch(() => {});
       restoreFailed = true;
     } else {
       state = restoreResult.restoredState;
@@ -3015,19 +3068,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const todayLocal = currentLocalDate();
   $("resultsDateInput").value = todayLocal;
   $("manualCouponDate").value = todayLocal;
-  const savedProgramDraft = state.bulletins.find((item) => item.id === "draft-program");
-  const savedResultDraft = state.bulletins.find((item) => item.id === "draft-result");
-  if (savedProgramDraft) {
-    $("hamBultenInput").value = savedProgramDraft.text || "";
-    if (savedProgramDraft.budget) $("butceInput").value = savedProgramDraft.budget;
-    if (savedProgramDraft.unit) $("birimInput").value = savedProgramDraft.unit;
-  }
-  if (savedResultDraft) {
-    $("sonucluBultenInput").value = savedResultDraft.text || "";
-    if (savedResultDraft.date) $("resultsDateInput").value = savedResultDraft.date;
-    if (savedResultDraft.city) $("resultsCityInput").value = savedResultDraft.city;
-    applySavedResultDraftImage();
-  }
+  restoreBulletinDraftInputs();
   restoreLatestPredictionTarget();
   restoreStoredAnalysis();
   $("resultsContextInput")?.addEventListener("change", () => {
