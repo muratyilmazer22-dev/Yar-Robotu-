@@ -18,19 +18,36 @@
 
       async function requestForUser(path, user, options = {}) {
         if (!user?.getIdToken) throw new Error("Hesap oturumu doğrulanamadı.");
-        const idToken = await user.getIdToken();
-        const response = await fetch(path, {
-          ...options,
-          cache: "no-store",
-          headers: {
-            ...(options.body ? { "Content-Type": "application/json" } : {}),
-            Authorization: `Bearer ${idToken}`,
-            ...options.headers
-          }
+        const controller = new AbortController();
+        let timeoutId;
+        const timeout = new Promise((_, reject) => {
+          timeoutId = window.setTimeout(() => {
+            controller.abort();
+            reject(new Error("Hesap eşitlemesi zaman aşımına uğradı; cihazdaki kayıt kullanılmaya devam ediyor."));
+          }, 12000);
         });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.error || "Neon veritabanı isteği tamamlanamadı.");
-        return result;
+        const request = (async () => {
+          const idToken = await user.getIdToken();
+          if (controller.signal.aborted) throw new Error("Hesap eşitlemesi zaman aşımına uğradı.");
+          const response = await fetch(path, {
+            ...options,
+            cache: "no-store",
+            signal: controller.signal,
+            headers: {
+              ...(options.body ? { "Content-Type": "application/json" } : {}),
+              Authorization: `Bearer ${idToken}`,
+              ...options.headers
+            }
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(result.error || "Neon veritabanı isteği tamamlanamadı.");
+          return result;
+        })();
+        try {
+          return await Promise.race([request, timeout]);
+        } finally {
+          window.clearTimeout(timeoutId);
+        }
       }
 
       async function loadLegacyFirebaseMemory(user) {
