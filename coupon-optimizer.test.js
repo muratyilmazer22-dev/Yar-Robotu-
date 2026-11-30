@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, isValidatedSingle, getMinimumSafeColumns, optimizeCouponCounts } = require('./lib/coupon-optimizer');
+const { classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, isValidatedSingle, getMinimumSafeColumns, getFlexibleCouponPlan, optimizeCouponCounts } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -202,25 +202,32 @@ test('minimum safe coupon columns honor the one-single limit and refuse unsuppor
   assert.equal(getMinimumSafeColumns([unsupported, unsupported]), 4);
 });
 
-test('flexible budgeting keeps every horse even when the reference ceiling is below the minimum', () => {
+test('positive budgets below the safe minimum do not produce an over-budget coupon', () => {
   const eligible = { singleEligible: true, ranked: [{ independentCoverage: 82 }, {}] };
   const uncertain = { singleEligible: false, ranked: [{ independentCoverage: 20 }, {}] };
-  const plan = require('./lib/coupon-optimizer').getFlexibleCouponPlan([eligible, uncertain], 1, 1);
+  const plan = getFlexibleCouponPlan([eligible, uncertain], 1, 1);
 
-  assert.equal(plan.budgetExceeded, true);
+  assert.match(plan.error, /Bütçe güvenli kupon için yetersiz/);
   assert.equal(plan.minimumColumns, 2);
-  assert.equal(plan.columns, 4);
-  assert.deepEqual(plan.counts, [2, 2]);
-  assert.deepEqual(require('./lib/coupon-optimizer').getFlexibleCouponPlan([eligible, uncertain], 0, 1).counts, [2, 2]);
+  assert.equal(plan.minimumCost, 2);
+  assert.deepEqual(getFlexibleCouponPlan([eligible, uncertain], 0, 1).counts, [2, 2]);
 });
 
-test('flexible budgeting respects an adequate ceiling and rejects invalid unit costs', () => {
-  const picks = [leg([0.7, 0.3], 70), leg([0.6, 0.4], 55)];
-  const plan = require('./lib/coupon-optimizer').getFlexibleCouponPlan(picks, 5, 1);
+test('flexible budgeting stays within a feasible ceiling without using unsupported singles', () => {
+  const picks = [
+    leg([0.7, 0.2, 0.08, 0.02], 70, true),
+    leg([0.6, 0.25, 0.1, 0.05], 55, false),
+    leg([0.65, 0.2, 0.1, 0.05], 65, true)
+  ];
+  const plan = getFlexibleCouponPlan(picks, 8, 1);
 
   assert.equal(plan.budgetExceeded, false);
-  assert.ok(plan.columns <= 5);
-  assert.equal(require('./lib/coupon-optimizer').getFlexibleCouponPlan(picks, 5, 0).error, 'Kolon fiyatı sıfırdan büyük olmalıdır.');
+  assert.equal(plan.budgetNarrowed, true);
+  assert.ok(plan.columns <= 8);
+  assert.ok(plan.total <= 8);
+  assert.ok(plan.counts.filter((count) => count === 1).length <= 1);
+  assert.ok(plan.counts.every((count, index) => count >= (picks[index].singleEligible ? 1 : 2)));
+  assert.equal(getFlexibleCouponPlan(picks, 5, 0).error, 'Kolon fiyatı sıfırdan büyük olmalıdır.');
 });
 
 test('low-confidence leaders are never approved as single selections', () => {
