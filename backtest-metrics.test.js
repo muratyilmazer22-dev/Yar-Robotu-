@@ -23,14 +23,15 @@ test('winner rank buckets separate strong picks from lower-ranked winners', () =
 
 test('winner rank context report separates month, venue, distance, and surface with sample warnings', () => {
   const report = summarizeWinnerRankContexts([
-    { date: '2026-01-02', city: 'İstanbul', distance: 1200, surface: 'Kum', rank: 1 },
-    { date: '2026-01-03', city: 'İstanbul', distance: 1200, surface: 'Kum', rank: 4 },
-    { date: '2026-02-01', city: 'Ankara', distance: 1600, surface: 'Çim', rank: 2 }
+    { date: '2026-01-02', countryCode: 'TR', city: 'İstanbul', distance: 1200, surface: 'Kum', rank: 1 },
+    { date: '2026-01-03', countryCode: 'TR', city: 'İstanbul', distance: 1200, surface: 'Kum', rank: 4 },
+    { date: '2026-02-01', countryCode: 'DE', country: 'Almanya', city: 'Dortmund', distance: 1600, surface: 'Çim', rank: 2 }
   ], 2);
 
   assert.equal(report.byMonth.length, 2);
+  assert.equal(report.byCountry.find((group) => group.context === 'DE').races, 1);
   assert.equal(report.byCity.find((group) => group.context === 'İstanbul').lowRankWinnerRate, 50);
   assert.equal(report.byDistanceBand.find((group) => group.context === '1300 m ve altı').lowRankWinners, 1);
   assert.equal(report.bySurface.find((group) => group.context === 'Kum').topThreeWinnerRate, 50);
-  assert.equal(report.byCity.find((group) => group.context === 'Ankara').sufficientSample, false);
+  assert.equal(report.byCity.find((group) => group.context === 'Dortmund').sufficientSample, false);
 });

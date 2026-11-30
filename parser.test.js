@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { parseRaces, parseRaceConditions, parseBulletinMetadata } = require('./parser');
 const { auditCouponPool } = require('./lib/bulletin-quality');
 const { getPoolStarts } = require('./lib/coupon-optimizer');
+const { selectionUnits } = require('./lib/ekuri');
 
 test('extracts weather and surface-change notes from the bulletin text', () => {
   const conditions = parseRaceConditions('Hava Durumu: Parçalı Bulutlu\nPist Durumu: Islak\nPist Değişikliği: Çim yerine sentetik pistte koşulacaktır');
@@ -23,7 +24,7 @@ test('extracts the race date and hipodrome from the bulletin header and attaches
   const metadata = parseBulletinMetadata(bulletin);
   const races = parseRaces(bulletin);
 
-  assert.deepEqual(metadata, { date: '2026-11-29', city: 'İstanbul' });
+  assert.deepEqual(metadata, { date: '2026-11-29', city: 'İstanbul', country: 'Türkiye', countryCode: 'TR', venueConfig: '' });
   assert.deepEqual(races.map(({ date, city }) => ({ date, city })), [
     { date: '2026-11-29', city: 'İstanbul' },
     { date: '2026-11-29', city: 'İstanbul' }
@@ -39,12 +40,12 @@ test('reads Turkish month-name dates and normalizes copied whitespace', () => {
     'KIR AT (1)\t%24'
   ].join('\n');
 
-  assert.deepEqual(parseBulletinMetadata(bulletin), { date: '2026-11-29', city: 'Antalya' });
+  assert.deepEqual(parseBulletinMetadata(bulletin), { date: '2026-11-29', city: 'Antalya', country: 'Türkiye', countryCode: 'TR', venueConfig: '' });
   assert.equal(parseRaces(bulletin)[0].horses[0].name, 'KIR AT');
 });
 
 test('does not accept impossible bulletin dates', () => {
-  assert.deepEqual(parseBulletinMetadata('İzmir Yarış Programı\n31.02.2026\n1. Koşu 14:00'), { date: null, city: 'İzmir' });
+  assert.deepEqual(parseBulletinMetadata('İzmir Yarış Programı\n31.02.2026\n1. Koşu 14:00'), { date: null, city: 'İzmir', country: 'Türkiye', countryCode: 'TR', venueConfig: '' });
 });
 
 test('attaches bulletin conditions to every parsed race', () => {
@@ -188,6 +189,44 @@ test('reads explicit eküri group codes from the bulletin', () => {
   const [race] = parseRaces(bulletin);
 
   assert.deepEqual(race.horses.map((horse) => horse.couplingGroup), ['A', 'A', 'B']);
+});
+
+test('parses two plain-text eküri runners as one selection unit alongside other horses', () => {
+  const bulletin = [
+    '1. Koşu 14:00 Maiden 1400 Kum',
+    "1 No'lu X Atı eküri",
+    "2 No'lu C Atı eküri",
+    '3 No\'lu B Atı',
+    '4 No\'lu Z Atı'
+  ].join('\n');
+
+  const [race] = parseRaces(bulletin);
+  const units = selectionUnits(race.horses.map((horse, index) => ({
+    number: horse.horseNumber,
+    name: horse.name,
+    couplingGroup: horse.couplingGroup,
+    modelShare: [0.22, 0.18, 0.34, 0.26][index],
+    score: [70, 65, 80, 76][index]
+  })));
+
+  assert.deepEqual(race.horses.map((horse) => horse.horseNumber), [1, 2, 3, 4]);
+  assert.equal(race.horses[0].name, 'X');
+  assert.equal(race.horses[1].name, 'C');
+  assert.equal(units.length, 3);
+  assert.equal(units.find((unit) => unit.isCoupled).members.length, 2);
+  assert.equal(units[0].isCoupled, true);
+  assert.deepEqual(units[0].members.map((horse) => horse.number), [1, 2]);
+});
+
+test('does not invent a common eküri group when more than two unspecified runners are marked', () => {
+  const [race] = parseRaces([
+    '1. Koşu 14:00 Maiden 1400 Kum',
+    "1 No'lu X Atı eküri",
+    "2 No'lu C Atı eküri",
+    "3 No'lu B Atı eküri"
+  ].join('\n'));
+
+  assert.deepEqual(race.horses.map((horse) => horse.couplingGroup), ['', '', '']);
 });
 
 test('does not substitute starting stall for an unknown horse number', () => {
@@ -639,4 +678,41 @@ test('keeps the first and second race legs separate at their numbered headings',
     { no: 1, distance: 1400, surface: 'Kum', horses: ['BİRİNCİ AT'] },
     { no: 2, distance: 1600, surface: 'Çim', horses: ['İKİNCİ AT'] }
   ]);
+});
+
+test('parses English country, course configuration, dates, furlongs, turf, and fractional starting prices', () => {
+  const bulletin = [
+    'Country: Hong Kong',
+    'Racecourse: Sha Tin',
+    '29 November 2026',
+    'Track configuration: B+2',
+    '1. Race 14:00 Handicap, 7f Turf',
+    'Horse No\tHorse Name\tOpening Odds\tStarting Price\tPosition',
+    '2\tPACIFIC SILVER\t4/1\t5/2\t1'
+  ].join('\n');
+  const [race] = parseRaces(bulletin);
+
+  assert.deepEqual(parseBulletinMetadata(bulletin), {
+    date: '2026-11-29', city: 'Sha Tin', country: 'Hong Kong', countryCode: 'HK', venueConfig: 'B+2'
+  });
+  assert.equal(race.countryCode, 'HK');
+  assert.equal(race.distance, 1408);
+  assert.equal(race.surface, 'Çim');
+  assert.equal(race.horses[0].odds, 3.5);
+  assert.equal(race.horses[0].oddsPrevious, 5);
+  assert.equal(race.horses[0].rank, 1);
+});
+
+test('infers a listed foreign course and country from a combined location line', () => {
+  const metadata = parseBulletinMetadata('Dortmund, Germany\nNovember 29, 2026\n1. Race 12:00 Maiden, 1200m Dirt');
+  assert.deepEqual(metadata, { date: '2026-11-29', city: 'Dortmund', country: 'Almanya', countryCode: 'DE', venueConfig: '' });
+});
+
+test('converts fractional prices, decimal prices, and even-money text consistently', () => {
+  const { parseOdds } = require('./parser');
+  assert.equal(parseOdds('5/2'), 3.5);
+  assert.equal(parseOdds('3-1'), 4);
+  assert.equal(parseOdds('2,40'), 2.4);
+  assert.equal(parseOdds('Evens'), 2);
+  assert.equal(parseOdds('-'), null);
 });

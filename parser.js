@@ -12,6 +12,15 @@
     return match ? Number(match[0]) : null;
   }
 
+  function parseOdds(value) {
+    const text = String(value || '').trim().replace(/,/g, '.');
+    if (/^(?:evs|evens)$/i.test(text)) return 2;
+    const fractional = text.match(/^(\d+(?:\.\d+)?)\s*[/-]\s*(\d+(?:\.\d+)?)$/);
+    if (fractional && Number(fractional[2]) > 0) return Number(fractional[1]) / Number(fractional[2]) + 1;
+    const odds = parseNumber(text);
+    return odds !== null && odds > 0 ? odds : null;
+  }
+
   function parseAgfValues(value) {
     const matches = [...String(value || '').matchAll(/%\s*(\d+(?:[.,]\d+)?)/g)]
       .map((match) => Number(match[1].replace(',', '.')))
@@ -42,6 +51,16 @@
 
   function isHorseNumberHeader(header) {
     return header === 'n' || header === 'no' || header.includes('at no') || header.includes('at numarasi') || header === 'numara' || header.includes('horse no') || header.includes('horse number') || header.includes('runner no') || header.includes('program no') || header.includes('program numarasi');
+  }
+
+  function isOddsHeader(header) {
+    return ['gny', 'odds', 'win odds', 'starting price', 'sp', 'decimal odds', 'final odds'].includes(header)
+      || header.includes('ganyan')
+      || header.includes('starting odds');
+  }
+
+  function isPreviousOddsHeader(header) {
+    return ['opening odds', 'previous odds', 'early odds', 'initial odds', 'morning line', 'opening price', 'opening sp'].includes(header);
   }
 
   function parseOrigin(origin) {
@@ -91,9 +110,64 @@
   }
 
   const RACECOURSES = ['Adana', 'Ankara', 'Antalya', 'Bursa', 'Diyarbakır', 'Elazığ', 'İstanbul', 'İzmir', 'Kocaeli', 'Şanlıurfa'];
+  const COUNTRIES = [
+    { code: 'TR', name: 'Türkiye', aliases: ['turkiye', 'turkey', 'tr'] },
+    { code: 'DE', name: 'Almanya', aliases: ['almanya', 'germany', 'deutschland', 'de'] },
+    { code: 'GB', name: 'Birleşik Krallık', aliases: ['birlesik krallik', 'united kingdom', 'great britain', 'uk', 'gb', 'england', 'scotland', 'wales'] },
+    { code: 'IE', name: 'İrlanda', aliases: ['irlanda', 'ireland', 'ie'] },
+    { code: 'FR', name: 'Fransa', aliases: ['fransa', 'france', 'fr'] },
+    { code: 'US', name: 'ABD', aliases: ['abd', 'united states', 'usa', 'us'] },
+    { code: 'HK', name: 'Hong Kong', aliases: ['hong kong', 'hk'] },
+    { code: 'AE', name: 'Birleşik Arap Emirlikleri', aliases: ['birlesik arap emirlikleri', 'united arab emirates', 'uae', 'ae'] },
+    { code: 'SA', name: 'Suudi Arabistan', aliases: ['suudi arabistan', 'saudi arabia', 'sa'] },
+    { code: 'QA', name: 'Katar', aliases: ['katar', 'qatar', 'qa'] },
+    { code: 'AU', name: 'Avustralya', aliases: ['avustralya', 'australia', 'au'] },
+    { code: 'JP', name: 'Japonya', aliases: ['japonya', 'japan', 'jp'] },
+    { code: 'ZA', name: 'Güney Afrika', aliases: ['guney afrika', 'south africa', 'za'] },
+    { code: 'SG', name: 'Singapur', aliases: ['singapur', 'singapore', 'sg'] },
+    { code: 'MY', name: 'Malezya', aliases: ['malezya', 'malaysia', 'my'] },
+    { code: 'CA', name: 'Kanada', aliases: ['kanada', 'canada', 'ca'] },
+    { code: 'IT', name: 'İtalya', aliases: ['italya', 'italy', 'it'] },
+    { code: 'ES', name: 'İspanya', aliases: ['ispanya', 'spain', 'es'] },
+    { code: 'NL', name: 'Hollanda', aliases: ['hollanda', 'netherlands', 'nl'] },
+    { code: 'NZ', name: 'Yeni Zelanda', aliases: ['yeni zelanda', 'new zealand', 'nz'] }
+  ];
+  const FOREIGN_VENUES = [
+    { city: 'Dortmund', countryCode: 'DE', aliases: ['dortmund'] },
+    { city: 'Baden-Baden', countryCode: 'DE', aliases: ['baden baden'] },
+    { city: 'Hamburg', countryCode: 'DE', aliases: ['hamburg'] },
+    { city: 'Ascot', countryCode: 'GB', aliases: ['ascot'] },
+    { city: 'Newmarket', countryCode: 'GB', aliases: ['newmarket'] },
+    { city: 'Epsom', countryCode: 'GB', aliases: ['epsom'] },
+    { city: 'York', countryCode: 'GB', aliases: ['york racecourse'] },
+    { city: 'Cheltenham', countryCode: 'GB', aliases: ['cheltenham'] },
+    { city: 'Curragh', countryCode: 'IE', aliases: ['curragh'] },
+    { city: 'Leopardstown', countryCode: 'IE', aliases: ['leopardstown'] },
+    { city: 'Longchamp', countryCode: 'FR', aliases: ['longchamp'] },
+    { city: 'Chantilly', countryCode: 'FR', aliases: ['chantilly'] },
+    { city: 'Deauville', countryCode: 'FR', aliases: ['deauville'] },
+    { city: 'Meydan', countryCode: 'AE', aliases: ['meydan'] },
+    { city: 'Sha Tin', countryCode: 'HK', aliases: ['sha tin'] },
+    { city: 'Happy Valley', countryCode: 'HK', aliases: ['happy valley'] },
+    { city: 'Tokyo', countryCode: 'JP', aliases: ['tokyo racecourse'] },
+    { city: 'Kyoto', countryCode: 'JP', aliases: ['kyoto racecourse'] },
+    { city: 'Churchill Downs', countryCode: 'US', aliases: ['churchill downs'] },
+    { city: 'Santa Anita', countryCode: 'US', aliases: ['santa anita'] },
+    { city: 'Saratoga', countryCode: 'US', aliases: ['saratoga race course'] },
+    { city: 'Keeneland', countryCode: 'US', aliases: ['keeneland'] },
+    { city: 'Flemington', countryCode: 'AU', aliases: ['flemington'] },
+    { city: 'Kenilworth', countryCode: 'ZA', aliases: ['kenilworth'] },
+    { city: 'Selangor', countryCode: 'MY', aliases: ['selangor turf club'] }
+  ];
   const TURKISH_MONTHS = new Map([
     ['ocak', 1], ['subat', 2], ['mart', 3], ['nisan', 4], ['mayis', 5], ['haziran', 6],
     ['temmuz', 7], ['agustos', 8], ['eylul', 9], ['ekim', 10], ['kasim', 11], ['aralik', 12]
+  ]);
+  const ENGLISH_MONTHS = new Map([
+    ['january', 1], ['jan', 1], ['february', 2], ['feb', 2], ['march', 3], ['mar', 3],
+    ['april', 4], ['apr', 4], ['may', 5], ['june', 6], ['jun', 6], ['july', 7], ['jul', 7],
+    ['august', 8], ['aug', 8], ['september', 9], ['sep', 9], ['october', 10], ['oct', 10],
+    ['november', 11], ['nov', 11], ['december', 12], ['dec', 12]
   ]);
 
   function makeIsoDate(year, month, day) {
@@ -116,25 +190,65 @@
     if (dayFirst) return makeIsoDate(Number(dayFirst[3]), TURKISH_MONTHS.get(dayFirst[2]), Number(dayFirst[1]));
     const monthFirst = line.match(new RegExp(`\\b(${monthPattern})\\s+(\\d{1,2}),?\\s+(\\d{4})\\b`));
     if (monthFirst) return makeIsoDate(Number(monthFirst[3]), TURKISH_MONTHS.get(monthFirst[1]), Number(monthFirst[2]));
+    const englishMonthPattern = [...ENGLISH_MONTHS.keys()].join('|');
+    const englishDayFirst = line.match(new RegExp(`\\b(\\d{1,2})\\s+(${englishMonthPattern})\\s+(\\d{4})\\b`));
+    if (englishDayFirst) return makeIsoDate(Number(englishDayFirst[3]), ENGLISH_MONTHS.get(englishDayFirst[2]), Number(englishDayFirst[1]));
+    const englishMonthFirst = line.match(new RegExp(`\\b(${englishMonthPattern})\\s+(\\d{1,2}),?\\s+(\\d{4})\\b`));
+    if (englishMonthFirst) return makeIsoDate(Number(englishMonthFirst[3]), ENGLISH_MONTHS.get(englishMonthFirst[1]), Number(englishMonthFirst[2]));
     return null;
+  }
+
+  function parseCountry(value) {
+    const normalized = fold(value).replace(/[^a-z0-9]+/g, ' ').trim();
+    return COUNTRIES.find((country) => country.aliases.some((alias) => {
+      const token = fold(alias).replace(/[^a-z0-9]+/g, ' ').trim();
+      return new RegExp(`(^|[^a-z0-9])${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`).test(normalized);
+    })) || null;
+  }
+
+  function parseRaceDistanceSurface(detail) {
+    const metric = String(detail || '').match(/(?<!\d)(\d{1,2},\d{3}|\d{3,4})\s*(?:m(?:et(?:er|re)s?)?)?\b/i);
+    const furlongs = String(detail || '').match(/(?<!\d)(\d+(?:[.,]\d+)?)\s*(?:f|furlongs?)\b/i);
+    const distance = metric
+      ? Number(metric[1].replace(/,/g, ''))
+      : furlongs ? Math.round(Number(furlongs[1].replace(',', '.')) * 201.168) : null;
+    const normalized = fold(detail);
+    const surface = /\b(?:all weather|all-weather|synthetic|polytrack|tapeta|sentetik|aw)\b/.test(normalized)
+      ? 'Sentetik'
+      : /\b(?:turf|grass|cim)\b/.test(normalized)
+        ? 'Çim'
+        : /\b(?:dirt|sand|kum)\b/.test(normalized) ? 'Kum' : 'Belirtilmedi';
+    return { distance: Number.isFinite(distance) && distance > 0 ? distance : null, surface };
   }
 
   function parseBulletinMetadata(text) {
     const lines = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').split(/\r?\n/);
     const firstRaceIndex = lines.findIndex((line) => /^\s*\d{1,2}\.\s*(?:Koşu|Race)\b/i.test(line));
     const headerLines = lines.slice(0, firstRaceIndex < 0 ? 30 : firstRaceIndex).slice(0, 30);
-    let date = null;
-    for (const line of headerLines) {
-      date = parseDateFromLine(line);
-      if (date) break;
-    }
+    const date = headerLines.map(parseDateFromLine).find(Boolean) || null;
+    const explicitCountry = headerLines.map((line) => line.match(/^\s*(?:country|nation|ülke)\s*[:：-]\s*(.+?)\s*$/i)).find(Boolean);
+    let country = explicitCountry ? parseCountry(explicitCountry[1]) : null;
+    if (!country) country = headerLines.map(parseCountry).find(Boolean) || null;
+
+    const venueLine = headerLines.map((line) => line.match(/^\s*(?:racecourse|hipodrom(?:u)?|venue|track)\s*[:：-]\s*(.+?)\s*$/i)).find(Boolean)?.[1] || '';
+    const venueSearchText = venueLine || headerLines.join(' ');
+    const venue = FOREIGN_VENUES.find((course) => course.aliases.some((alias) => {
+      const token = fold(alias).replace(/[^a-z0-9]+/g, ' ').trim();
+      const normalized = fold(venueSearchText).replace(/[^a-z0-9]+/g, ' ').trim();
+      return new RegExp(`(^|[^a-z0-9])${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`).test(normalized);
+    })) || null;
     const normalizedCourses = RACECOURSES.map((name) => ({ name, normalized: fold(name) }));
-    const isRaceDayHeader = (line) => /hipodrom|yarış programı|racecourse|race program/i.test(line) || Boolean(parseDateFromLine(line));
+    const isRaceDayHeader = (line) => /hipodrom|yarış programı|racecourse|race program|venue/i.test(line) || Boolean(parseDateFromLine(line));
     const exactCityLine = headerLines.map((line) => line.trim()).find((line) => normalizedCourses.some((course) => fold(line) === course.normalized));
-    const city = exactCityLine
+    const turkishCity = exactCityLine
       ? normalizedCourses.find((course) => course.normalized === fold(exactCityLine))?.name || ''
       : normalizedCourses.find((course) => headerLines.some((line) => isRaceDayHeader(line) && new RegExp(`(^|[^a-z])${course.normalized}([^a-z]|$)`).test(fold(line))))?.name || '';
-    return { date, city };
+    const city = venue?.city || turkishCity || (venueLine ? venueLine.replace(/\s*\([^)]*\)\s*$/, '').trim() : '');
+    if (!country && venue) country = COUNTRIES.find((entry) => entry.code === venue.countryCode) || null;
+    if (!country && turkishCity) country = COUNTRIES.find((entry) => entry.code === 'TR') || null;
+    const explicitCourseConfig = headerLines.map((line) => line.match(/^\s*(?:course|track|pist)\s*(?:configuration|config|konfigürasyonu|düzeni)\s*[:：-]\s*(.+?)\s*$/i)).find(Boolean)?.[1] || '';
+    const countryName = country?.name || (explicitCountry ? explicitCountry[1].trim() : '');
+    return { date, city, country: countryName, countryCode: country?.code || '', venueConfig: explicitCourseConfig };
   }
 
   function parseRaceConditions(text) {
@@ -159,15 +273,15 @@
       if (raceHeader) {
         if (current) races.push(current);
         const detail = raceHeader[3] || '';
-        const distanceMatch = detail.match(/(\d{3,4})\s*(Kum|Çim|Sentetik)?/i);
+        const raceConditions = parseRaceDistanceSurface(detail);
         current = {
           no: Number(raceHeader[1]),
           time: raceHeader[2] || '',
           status: raceStatusFromText(detail) !== 'scheduled' ? raceStatusFromText(detail) : options.resultContext ? 'finished' : 'scheduled',
           title: detail.split(',')[0].trim() || 'Koşu',
           raceType: detail.split(',')[0].trim() || '',
-          distance: distanceMatch ? Number(distanceMatch[1]) : null,
-          surface: distanceMatch?.[2] || 'Belirtilmedi',
+          distance: raceConditions.distance,
+          surface: raceConditions.surface,
           weather: conditions.weather,
           trackCondition: conditions.trackCondition,
           surfaceChange: conditions.surfaceChange,
@@ -185,6 +299,39 @@
 
       const cells = splitCells(raw);
       if (!cells) {
+        const plainNumberedHorseMatch = line.match(/^(\d{1,2})\s*(?:no(?:['’]?lu)?|numaral[ıi])\s+(.+?)(?:\s+at[ıi])?(?:\s+(ek[üu]ri)(?:\s+grubu)?(?:\s+([a-z0-9]+))?)?$/i);
+        if (plainNumberedHorseMatch) {
+          const horseNumber = Number(plainNumberedHorseMatch[1]);
+          const name = plainNumberedHorseMatch[2].trim();
+          if (isUsableHorseName(name)) {
+            current.horses.push({
+              no: horseNumber,
+              horseNumber,
+              name,
+              sire: '',
+              dam: '',
+              damSire: '',
+              origin: '',
+              age: '',
+              weight: null,
+              handicapPoints: null,
+              programStartNumber: null,
+              daysSinceLastRace: null,
+              jockey: '',
+              form: '',
+              agf: null,
+              agfPrevious: null,
+              agfValues: [],
+              odds: null,
+              couplingGroup: plainNumberedHorseMatch[3]
+                ? plainNumberedHorseMatch[4] ? plainNumberedHorseMatch[4].toLocaleUpperCase('tr-TR') : '__TEXT_EKURI_UNSPECIFIED__'
+                : '',
+              scratched: false,
+              rank: 0
+            });
+          }
+          continue;
+        }
         const plainHorseMatch = line.match(/^(\d{1,2})[.)]?\s+(.+?)\s+(\d{1,2}y\s+[a-z]\s+[a-z])(?:\s+(.*))?$/i);
         if (plainHorseMatch) {
           const horseNumber = Number(plainHorseMatch[1]);
@@ -281,7 +428,10 @@
         const handicapPoints = parseNumber(column('hp'));
         const programStartNumber = parseNumber(column('st'));
         const daysSinceLastRace = parseNumber(column('kgs'));
-        const odds = parseNumber(column('gny'));
+        const oddsIndex = headers.findIndex(isOddsHeader);
+        const odds = oddsIndex >= 0 ? parseOdds(cells[oddsIndex]) : null;
+        const previousOddsIndex = headers.findIndex(isPreviousOddsHeader);
+        const oddsPrevious = previousOddsIndex >= 0 ? parseOdds(cells[previousOddsIndex]) : null;
         const couplingGroup = column('ekuri') || column('ekuri grubu') || column('ekuri no');
         const weight = parseNumber(weightText);
         const tackText = column('takı') || column('taki') || column('aksesuar') || column('equipment');
@@ -310,6 +460,7 @@
           agfPrevious: agfValues.length > 1 ? agfValues[0] : null,
           agfValues,
           odds,
+          oddsPrevious,
           couplingGroup: couplingGroup.trim(),
           tack: [...new Set([...parsedHorse.tack, ...parseTack(tackText)])],
           margin,
@@ -370,6 +521,10 @@
 
     if (current) races.push(current);
     for (const race of races) {
+      const unlabelledEkuri = race.horses.filter((horse) => horse.couplingGroup === '__TEXT_EKURI_UNSPECIFIED__');
+      for (const horse of unlabelledEkuri) {
+        horse.couplingGroup = unlabelledEkuri.length === 2 ? 'TEXT_EKURI' : '';
+      }
       const activeHorses = race.horses.filter((horse) => !horse.scratched);
       const rowNumbersAreSequential = race.horses.every((horse, index) => horse.bulletinRowNumber === index + 1);
       const printedNumbers = activeHorses.map((horse) => horse.parentheticalHorseNumber);
@@ -388,9 +543,12 @@
     for (const race of races) {
       race.date = metadata.date;
       race.city = metadata.city;
+      race.country = metadata.country;
+      race.countryCode = metadata.countryCode;
+      race.venueConfig = metadata.venueConfig;
     }
     return races.filter((race) => race.horses.length > 0);
   }
 
-  return { parseRaces, parseRaceConditions, parseBulletinMetadata, parseTack, parseMargin };
+  return { parseRaces, parseRaceConditions, parseBulletinMetadata, parseTack, parseMargin, parseOdds, parseRaceDistanceSurface };
 });
