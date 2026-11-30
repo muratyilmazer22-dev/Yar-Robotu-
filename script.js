@@ -567,17 +567,28 @@ const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => 
 function persistStateLocally() {
   if (stateDb) {
     return new Promise((resolve) => {
+      let settled = false;
+      const finish = (saved) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeoutId);
+        resolve(saved);
+      };
+      const timeoutId = window.setTimeout(() => {
+        showMessage($("ogrenmeLogAlani"), "Tarayıcı hafızasına yazma zaman aşımına uğradı. Uygulama takılmadan devam ediyor; yedeği indirip saklayın.", "error");
+        finish(false);
+      }, 5000);
       try {
         const transaction = stateDb.transaction("app", "readwrite");
         transaction.objectStore("app").put({ id: "current", value: JSON.parse(JSON.stringify(state)) });
-        transaction.oncomplete = () => resolve(true);
+        transaction.oncomplete = () => finish(true);
         transaction.onabort = transaction.onerror = () => {
           showMessage($("ogrenmeLogAlani"), "Tarayıcı hafızasına yazılamadı. Yedeği indirip saklayın.", "error");
-          resolve(false);
+          finish(false);
         };
       } catch {
-        showMessage($("ogrenmeLogAlani"), "Tarayıcı hafızasına erişilemiyor. Yedeği indirip saklayın.", "error");
-        resolve(false);
+        showMessage($("ogrenmeLogAlani"), "Tarayıcı hafızasına erişilemiyor. Yedeği indirin.", "error");
+        finish(false);
       }
     });
   }
@@ -762,8 +773,8 @@ async function saveState() {
   lastDatabaseSyncSucceeded = null;
   const localSaved = await persistStateLocally();
   if (!localSaved) return false;
-  if (firebaseAccount && databaseSyncReady) await queueDatabaseMemorySync(true);
   updateMemory();
+  if (firebaseAccount && databaseSyncReady) void queueDatabaseMemorySync(true);
   return true;
 }
 function imageForMemory(image) {
@@ -773,16 +784,33 @@ function imageForMemory(image) {
 }
 async function uploadResultImage(image, user = firebaseAccount) {
   if (!image?.dataUrl || !user || !firebaseSdk) return image;
-  const idToken = await firebaseSdk.getIdToken();
-  if (!idToken) throw new Error("Firebase oturumu doğrulanamadı.");
-  const response = await fetch("/api/result-image", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
-    body: JSON.stringify({ image: image.dataUrl })
+  const controller = new AbortController();
+  let timeoutId;
+  const timeout = new Promise((_, reject) => {
+    timeoutId = window.setTimeout(() => {
+      controller.abort();
+      reject(new Error("Görsel eşitlemesi zaman aşımına uğradı; yerel kopya korundu."));
+    }, 12000);
   });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok || !result.pathname) throw new Error(result.error || "Görsel Blob hafızasına yüklenemedi.");
-  return { name: image.name || "sonuc.jpg", type: "image/jpeg", savedAt: image.savedAt || new Date().toISOString(), pathname: result.pathname };
+  const upload = (async () => {
+    const idToken = await firebaseSdk.getIdToken();
+    if (!idToken) throw new Error("Firebase oturumu doğrulanamadı.");
+    if (controller.signal.aborted) throw new Error("Görsel eşitlemesi zaman aşımına uğradı; yerel kopya korundu.");
+    const response = await fetch("/api/result-image", {
+      method: "POST",
+      signal: controller.signal,
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+      body: JSON.stringify({ image: image.dataUrl })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.pathname) throw new Error(result.error || "Görsel Blob hafızasına yüklenemedi.");
+    return { name: image.name || "sonuc.jpg", type: "image/jpeg", savedAt: image.savedAt || new Date().toISOString(), pathname: result.pathname };
+  })();
+  try {
+    return await Promise.race([upload, timeout]);
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
 }
 async function prepareMemoryImagesForDatabase(memory, user) {
   const bulletins = [];
@@ -1151,10 +1179,11 @@ function scoreRace(race) {
   scoreCache.set(race, ranked);
   return ranked;
 }
-async function analyzeRaces(races) {
+async function analyzeRaces(races, onProgress) {
   const results = [];
-  for (const race of races) {
-    results.push(scoreRace(race));
+  for (let index = 0; index < races.length; index += 1) {
+    results.push(scoreRace(races[index]));
+    onProgress?.(index + 1, races.length);
     await new Promise((resolve) => setTimeout(resolve, 0));
   }
   return results;
@@ -1507,9 +1536,11 @@ async function analyze() {
   button.disabled = true;
   button.setAttribute("aria-busy", "true");
   const originalLabel = button.textContent;
-  button.textContent = "Analiz ediliyor…";
+  button.textContent = "Bülten okunuyor…";
   try {
-    await runAnalysis();
+    await runAnalysis((completed, total) => {
+      button.textContent = `Koşular analiz ediliyor… ${completed}/${total}`;
+    });
   } catch (error) {
     showMessage($("bultenUyariAlani"), error?.message || "Analiz tamamlanamadı. Girdi ve bağlantıyı kontrol edip tekrar deneyin.", "error");
   } finally {
@@ -1518,7 +1549,7 @@ async function analyze() {
     button.textContent = originalLabel;
   }
 }
-async function runAnalysis() {
+async function runAnalysis(onProgress) {
   const input = $("hamBultenInput").value.trim();
   lastAnalyzedBulletin = "";
   const warning = $("bultenUyariAlani");
@@ -1546,7 +1577,7 @@ async function runAnalysis() {
   });
   scoreCache = new WeakMap();
   const openRaces = parsed.races.filter((race) => !race.finished);
-  const results = openRaces.length ? await analyzeRaces(openRaces) : [];
+  const results = openRaces.length ? await analyzeRaces(openRaces, onProgress) : [];
   const predictionCreatedAt = new Date().toISOString();
   const runId = window.crypto?.randomUUID?.() || `run-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   lastAnalysis = openRaces.map((race, index) => ({
@@ -1578,12 +1609,11 @@ async function runAnalysis() {
     await saveState();
   }
   if (locallySaved && firebaseAccount && databaseSyncReady) {
-    try {
-      const queuedAncestors = await queueUnknownPedigreeNames(parsed.races);
-      if (queuedAncestors) setFirebaseStatus(`${queuedAncestors} bilinmeyen aygır/anne-babası adı kişisel hafızaya eklendi.`);
-    } catch {
-      setFirebaseStatus("Bülten ve tahminler kaydedildi ancak bilinmeyen pedigri adları Neon kuyruğuna yazılamadı.", true);
-    }
+    void queueUnknownPedigreeNames(parsed.races)
+      .then((queuedAncestors) => {
+        if (queuedAncestors) setFirebaseStatus(`${queuedAncestors} bilinmeyen aygır/anne-babası adı kişisel hafızaya eklendi.`);
+      })
+      .catch(() => setFirebaseStatus("Bülten ve tahminler kaydedildi ancak bilinmeyen pedigri adları Neon kuyruğuna yazılamadı.", true));
   }
   $("analysisEmptyState")?.remove();
   renderAnalysis(parsed.races);
@@ -1593,7 +1623,9 @@ async function runAnalysis() {
     : firebaseAccount && databaseSyncReady
       ? lastDatabaseSyncSucceeded === true
         ? "Bülten ve tahminler Neon veritabanında hesabınızla saklandı."
-        : "Bu cihazdaki kayıt korundu ancak Neon eşitlemesi tamamlanmadı; hesap durumunu kontrol edin."
+        : lastDatabaseSyncSucceeded === false
+          ? "Bu cihazdaki kayıt korundu ancak Neon eşitlemesi başarısız oldu; bağlantı düzelince yeniden eşitlenecek."
+          : "Bülten ve tahminler bu cihaza kaydedildi; hesap eşitlemesi arka planda sürüyor."
       : "Bülten ve tahminler bu cihazda saklandı. Neon hesabına giriş yapınca diğer cihazlarla eşitlenir.";
   const statusMessage = openRaces.length
     ? `${openRaces.length} açık koşu analiz edildi; ${completedCount} koşulmuş ayak tahmin dışında bırakıldı. ${memoryStatus}`
