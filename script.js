@@ -533,6 +533,10 @@ function applyLateStartupRestore(restoredState, revisionAtFallback) {
 let state = normalizeState(null);
 let stateDb = null;
 let localStateRevision = 0;
+let lastPersistedRevision = 0;
+let memoryBroadcastChannel = null;
+const memoryTabId = window.crypto?.randomUUID?.() || `tab-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+let databaseMemoryVersion = null;
   let sharedAutomaticModel = null;
   let sharedModelVersion = null;
   let latestModelTrainingRun = null;
@@ -574,6 +578,7 @@ let singleEvidenceCache = null;
 let firebaseSdk = null;
 let firebaseAccount = null;
 let databaseSyncReady = false;
+let databaseMemoryUpdatedAt = null;
 let lastDatabaseSyncSucceeded = null;
   let databaseSaveTimer = null;
   let bulletinSaveTimer = null;
@@ -611,10 +616,21 @@ function persistStateLocally() {
   if (stateDb) {
     return new Promise((resolve) => {
       let settled = false;
+      let mergedState = null;
+      const revisionAtWrite = localStateRevision;
       const finish = (saved) => {
         if (settled) return;
         settled = true;
         window.clearTimeout(timeoutId);
+        if (saved && mergedState) {
+          const previousState = JSON.stringify(state);
+          state = revisionAtWrite === localStateRevision
+            ? mergedState
+            : mergeAccountMemory(state, mergedState);
+          if (revisionAtWrite === localStateRevision) lastPersistedRevision = revisionAtWrite;
+          if (previousState !== JSON.stringify(state)) refreshMemoryViews();
+          memoryBroadcastChannel?.postMessage({ type: "memory-updated", source: memoryTabId });
+        }
         resolve(saved);
       };
       const timeoutId = window.setTimeout(() => {
@@ -623,7 +639,17 @@ function persistStateLocally() {
       }, 5000);
       try {
         const transaction = stateDb.transaction("app", "readwrite");
-        transaction.objectStore("app").put({ id: "current", value: JSON.parse(JSON.stringify(state)) });
+        const store = transaction.objectStore("app");
+        const currentRequest = store.get("current");
+        currentRequest.onsuccess = () => {
+          const outgoingState = normalizeState(JSON.parse(JSON.stringify(state)));
+          const storedState = currentRequest.result?.value;
+          mergedState = storedState
+            ? mergeAccountMemory(outgoingState, normalizeState(storedState))
+            : outgoingState;
+          store.put({ id: "current", value: mergedState });
+        };
+        currentRequest.onerror = () => transaction.abort();
         transaction.oncomplete = () => finish(true);
         transaction.onabort = transaction.onerror = () => {
           showMessage($("ogrenmeLogAlani"), "Tarayıcı hafızasına yazılamadı. Yedeği indirip saklayın.", "error");
@@ -635,13 +661,23 @@ function persistStateLocally() {
       }
     });
   }
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    return Promise.resolve(true);
-  } catch {
-    showMessage($("ogrenmeLogAlani"), "Tarayıcı depolaması dolu veya kullanılamıyor. Yedeği indirip saklayın.", "error");
-    return Promise.resolve(false);
+  const writeLegacyState = () => {
+    try {
+      const persistedState = loadLegacyState();
+      state = mergeAccountMemory(state, persistedState);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      lastPersistedRevision = localStateRevision;
+      memoryBroadcastChannel?.postMessage({ type: "memory-updated", source: memoryTabId });
+      return true;
+    } catch {
+      showMessage($("ogrenmeLogAlani"), "Tarayıcı depolaması dolu veya kullanılamıyor. Yedeği indirip saklayın.", "error");
+      return false;
+    }
+  };
+  if (navigator.locks?.request) {
+    return navigator.locks.request("race-robot-memory-write", writeLegacyState).catch(() => false);
   }
+  return Promise.resolve(writeLegacyState());
 }
 function setFirebaseStatus(message, isError = false) {
   const status = $("firebaseMemoryStatus");
@@ -649,10 +685,21 @@ function setFirebaseStatus(message, isError = false) {
   status.textContent = message;
   status.classList.toggle("error", isError);
 }
+function memoryRecordTimestamp(item) {
+  return Date.parse(item.updatedAt || item.analyzedAt || item.savedAt || item.createdAt || item.predictionCreatedAt || item.at || "") || 0;
+}
 function mergeMemoryRecords(remoteRecords, localRecords, keyOf) {
   const merged = new Map();
   for (const item of remoteRecords || []) merged.set(keyOf(item), item);
-  for (const item of localRecords || []) merged.set(keyOf(item), item);
+  for (const item of localRecords || []) {
+    const key = keyOf(item);
+    const previous = merged.get(key);
+    const incomingTime = memoryRecordTimestamp(item);
+    const previousTime = previous ? memoryRecordTimestamp(previous) : -1;
+    if (!previous || incomingTime > previousTime || (incomingTime === previousTime && JSON.stringify(item) > JSON.stringify(previous))) {
+      merged.set(key, item);
+    }
+  }
   return [...merged.values()];
 }
 function predictionKey(item) {
@@ -675,27 +722,106 @@ function mergeAccountMemory(localState, remoteState) {
     memoryNotes: mergeMemoryRecords(remoteState.memoryNotes, localState.memoryNotes, (item) => item.id || JSON.stringify(item))
   });
 }
+function readPersistedState() {
+  if (!stateDb) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    try {
+      const request = stateDb.transaction("app", "readonly").objectStore("app").get("current");
+      request.onsuccess = () => resolve(request.result?.value ? normalizeState(request.result.value) : null);
+      request.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+function refreshMemoryViews() {
+  if (state.predictions.length) lastAnalysis = state.predictions;
+  restoreLatestPredictionTarget();
+  restoreStoredAnalysis();
+  updateMemory();
+  renderTrainingReport();
+  renderCouponHistory();
+  renderSystemComparison();
+}
+function initializeMemoryBroadcastChannel() {
+  if (!("BroadcastChannel" in window)) return;
+  memoryBroadcastChannel = new BroadcastChannel("race-robot-memory-v1");
+  memoryBroadcastChannel.addEventListener("message", async ({ data }) => {
+    if (data?.type !== "memory-updated" || data.source === memoryTabId) return;
+    const revisionAtRead = localStateRevision;
+    const storedState = await readPersistedState();
+    if (!storedState) return;
+    const hadPendingLocalChanges = revisionAtRead !== lastPersistedRevision;
+    const previousState = JSON.stringify(state);
+    state = mergeAccountMemory(state, storedState);
+    if (previousState === JSON.stringify(state)) return;
+    localStateRevision += 1;
+    if (hadPendingLocalChanges) void saveState();
+    else {
+      lastPersistedRevision = localStateRevision;
+      restoreBulletinDraftInputs();
+    }
+    refreshMemoryViews();
+  });
+  window.addEventListener("storage", (event) => {
+    if (stateDb || event.key !== STORAGE_KEY || !event.newValue) return;
+    try {
+      const incoming = normalizeState(JSON.parse(event.newValue));
+      state = mergeAccountMemory(state, incoming);
+      refreshMemoryViews();
+    } catch { /* Ignore malformed data from another tab and keep this tab's state. */ }
+  });
+}
 function queueDatabaseMemorySync(immediate = false) {
   if (!firebaseAccount || !databaseSyncReady || !firebaseSdk) return Promise.resolve(null);
   clearTimeout(databaseSaveTimer);
   const account = firebaseAccount;
-  const snapshot = JSON.parse(JSON.stringify(state));
+  let snapshot = JSON.parse(JSON.stringify(state));
   let resolveSync;
   const completion = new Promise((resolve) => { resolveSync = resolve; });
   const sync = () => {
     databaseSyncChain = databaseSyncChain.then(async () => {
       if (!databaseSyncReady || firebaseAccount?.uid !== account.uid || snapshot.localUpdatedAt !== state.localUpdatedAt) return false;
-      const cloudSnapshot = await prepareMemoryImagesForDatabase(snapshot, account);
+      let cloudSnapshot = await prepareMemoryImagesForDatabase(snapshot, account);
       if (firebaseAccount?.uid !== account.uid || snapshot.localUpdatedAt !== state.localUpdatedAt) return false;
       state = { ...state, bulletins: cloudSnapshot.bulletins, profiles: { ...DEFAULT_PROFILES } };
-      await persistStateLocally();
-      await firebaseSdk.saveMemory(account, cloudSnapshot);
-      lastDatabaseSyncSucceeded = true;
-      setFirebaseStatus(`Hafıza Neon veritabanı ve bu cihazla eşitlendi: ${account.email || account.uid}`);
-      return true;
-    }).catch(() => {
+      if (!(await persistStateLocally())) throw new Error("Yerel hafıza yazılamadı; bulut eşitlemesi durduruldu.");
+      snapshot = JSON.parse(JSON.stringify(state));
+      cloudSnapshot = await prepareMemoryImagesForDatabase(snapshot, account);
+      let expectedUpdatedAt = databaseMemoryUpdatedAt;
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        if (!databaseSyncReady || firebaseAccount?.uid !== account.uid || snapshot.localUpdatedAt !== state.localUpdatedAt) return false;
+        try {
+          const updatedAt = await firebaseSdk.saveMemory(account, cloudSnapshot, expectedUpdatedAt);
+          if (firebaseAccount?.uid !== account.uid) return false;
+          databaseMemoryUpdatedAt = updatedAt;
+          lastDatabaseSyncSucceeded = true;
+          setFirebaseStatus(`Hafıza Neon veritabanı ve bu cihazla eşitlendi: ${account.email || account.uid}`);
+          return true;
+        } catch (error) {
+          if (error?.status !== 409 || !error.payload) throw error;
+          expectedUpdatedAt = error.payload.updatedAt || null;
+          databaseMemoryUpdatedAt = expectedUpdatedAt;
+          const remoteMemory = normalizeState(error.payload.memory);
+          const mergedSnapshot = mergeAccountMemory(cloudSnapshot, remoteMemory);
+          state = mergeAccountMemory(state, mergedSnapshot);
+          const previousTimestamp = Date.parse(state.localUpdatedAt || "") || 0;
+          state.localUpdatedAt = new Date(Math.max(Date.now(), previousTimestamp + 1)).toISOString();
+          localStateRevision += 1;
+          if (!(await persistStateLocally())) throw new Error("Çakışan kayıtlar birleştirildi ancak cihaz hafızasına yazılamadı.");
+          refreshMemoryViews();
+          snapshot = JSON.parse(JSON.stringify(state));
+          cloudSnapshot = await prepareMemoryImagesForDatabase(snapshot, account);
+          state = { ...state, bulletins: cloudSnapshot.bulletins, profiles: { ...DEFAULT_PROFILES } };
+          if (!(await persistStateLocally())) throw new Error("Birleştirilen kayıt cihaz hafızasına yazılamadı.");
+          snapshot = JSON.parse(JSON.stringify(state));
+          if (attempt === 2) throw new Error("Diğer sekmede kayıt sürerken eşitleme tamamlanamadı; birleştirilmiş veriler bu cihazda korundu.");
+        }
+      }
+      return false;
+    }).catch((error) => {
       lastDatabaseSyncSucceeded = false;
-      setFirebaseStatus("Neon eşitlemesi başarısız. Bu cihazdaki kayıt korunuyor; veritabanı bağlantısını kontrol edin.", true);
+      setFirebaseStatus(error?.message || "Neon eşitlemesi başarısız. Bu cihazdaki kayıt korunuyor; bağlantıyı kontrol edin.", true);
       return false;
     });
     databaseSyncChain.then(resolveSync);
@@ -741,10 +867,11 @@ async function initializeFirebaseMemory() {
   $("firebaseSignOutButton")?.addEventListener("click", async () => {
     if (!firebaseAccount || !databaseSyncReady) return;
     try {
-      await firebaseSdk.saveMemory(firebaseAccount, JSON.parse(JSON.stringify(state)));
+      if (!(await queueDatabaseMemorySync(true))) throw new Error("Son eşitleme tamamlanmadı.");
       await api.signOut();
       firebaseAccount = null;
       databaseSyncReady = false;
+      databaseMemoryUpdatedAt = null;
       state = normalizeState(null);
       lastAnalysis = [];
       persistStateLocally();
@@ -757,6 +884,7 @@ async function initializeFirebaseMemory() {
     if (user) localStateRevision += 1;
     firebaseAccount = user || null;
     databaseSyncReady = false;
+    databaseMemoryUpdatedAt = null;
     $("firebaseSignOutButton").hidden = !user;
     $("firebaseAuthForm").hidden = Boolean(user) && !(emailLinkInUrl && !savedEmail);
     if (!user) {
@@ -771,8 +899,10 @@ async function initializeFirebaseMemory() {
     }
     setFirebaseStatus("Neon kişisel hafızası okunuyor…");
     try {
-      const remoteMemory = await api.loadMemory(user);
+      const loadedMemory = await api.loadMemory(user);
       if (firebaseAccount?.uid !== user.uid) return;
+      databaseMemoryUpdatedAt = loadedMemory.updatedAt || null;
+      const remoteMemory = loadedMemory.memory;
       const localMemory = state.firebaseOwnerUid && state.firebaseOwnerUid !== user.uid ? normalizeState(null) : state;
       singleEvidenceCache = null;
       state = remoteMemory ? mergeAccountMemory(localMemory, remoteMemory) : normalizeState(localMemory);
@@ -785,8 +915,8 @@ async function initializeFirebaseMemory() {
       databaseSyncReady = true;
       const cloudMemory = await prepareMemoryImagesForDatabase(JSON.parse(JSON.stringify(state)), user);
       state = { ...state, bulletins: cloudMemory.bulletins, profiles: { ...DEFAULT_PROFILES } };
-      persistStateLocally();
-      await api.saveMemory(user, cloudMemory);
+      await persistStateLocally();
+      if (!(await queueDatabaseMemorySync(true))) throw new Error("İlk Neon eşitlemesi tamamlanamadı; cihaz kayıtları korundu.");
       try {
         const savedRaces = state.bulletins
           .filter((bulletin) => bulletin.kind === "program" && bulletin.status === "saved" && bulletin.analysisStatus === "complete")
@@ -1570,11 +1700,21 @@ async function generateCouponSuggestions() {
     const persisted = savedCount ? await saveState() : true;
     if (savedCount && !persisted) state.coupons = previousCoupons;
     if (savedCount) renderCouponHistory();
+    const generatedCount = Object.values(lastCoupons).filter((coupon) => !coupon.error && !coupon.completedOnly && !coupon.incompleteStarted).length;
+    const blockedCount = cards.length - generatedCount;
+    const budgetErrors = Object.entries(lastCoupons)
+      .filter(([, coupon]) => coupon.error)
+      .map(([key, coupon]) => `${getPoolLabel(key)}: ${coupon.error}`);
     showMessage(status, savedCount
       ? persisted
         ? `${savedCount} kupon önerisi oluşturulup bu cihazda “oynanmadı” olarak kaydedildi. Harici bahis oynanmadı.`
         : "Kupon önerisi oluşturuldu ancak kayıt kalıcı hafızaya yazılamadı; yedeği kontrol edin."
-      : "Kupon önerisi ekranda oluşturuldu. Yeni bir bahis kaydı eklenmedi; mevcut kayıtlar korunuyor.", persisted ? "success" : "error");
+      : generatedCount
+        ? `${generatedCount} kupon önerisi ekranda oluşturuldu. Yeni bir bahis kaydı eklenmedi; mevcut kayıtlar korunuyor.`
+        : budgetErrors.length
+          ? `Kupon oluşturulmadı. ${budgetErrors.join(" ")}`
+          : `Bülten için oynanabilir kupon oluşturulmadı; eksik veya başlamış koşu gerekçeleri kartlarda gösteriliyor.${blockedCount ? ` Engellenen altılı: ${blockedCount}.` : ""}`,
+      savedCount && persisted || generatedCount ? "success" : "error");
   } catch (error) {
     showMessage(status, error?.message || "Kupon önerisi oluşturulamadı.", "error");
   }
@@ -3224,6 +3364,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderCouponHistory();
   $("appStatus").textContent = restoreFailed ? "● Yerel yedek kullanılıyor" : "● Hazır";
   if (restoreFailed) $("appStatus").title = "Ana hafıza yüklenemedi; tarayıcı yedeğiyle devam ediliyor.";
+  initializeMemoryBroadcastChannel();
   document.querySelector(".shell")?.removeAttribute("inert");
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     const alreadyControlled = Boolean(navigator.serviceWorker.controller);

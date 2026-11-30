@@ -40,7 +40,12 @@
             }
           });
           const result = await response.json().catch(() => ({}));
-          if (!response.ok) throw new Error(result.error || "Neon veritabanı isteği tamamlanamadı.");
+          if (!response.ok) {
+            const error = new Error(result.error || "Neon veritabanı isteği tamamlanamadı.");
+            error.status = response.status;
+            error.payload = result;
+            throw error;
+          }
           return result;
         })();
         try {
@@ -77,22 +82,22 @@
 
       async function loadMemory(user) {
         const result = await requestForUser("/api/user-memory", user);
-        if (result.memory) return result.memory;
+        if (result.memory) return { memory: result.memory, updatedAt: result.updatedAt || null };
         try {
           // Existing Firebase memory is imported only when this account has no Neon record.
-          return await loadLegacyFirebaseMemory(user);
+          return { memory: await loadLegacyFirebaseMemory(user), updatedAt: result.updatedAt || null };
         } catch {
-          return null;
+          return { memory: null, updatedAt: result.updatedAt || null };
         }
       }
 
-      async function saveMemory(user, state) {
+      async function saveMemory(user, state, expectedUpdatedAt = null) {
         const result = await requestForUser("/api/user-memory", user, {
           method: "PUT",
-          body: JSON.stringify({ memory: state })
+          body: JSON.stringify({ memory: state, expectedUpdatedAt })
         });
-        if (result.saved !== true) throw new Error("Neon hafızası kaydedilemedi.");
-        return true;
+        if (result.saved !== true || !result.updatedAt) throw new Error("Neon hafızası kaydedilemedi.");
+        return result.updatedAt;
       }
 
       async function loadUnknownAncestors(user) {

@@ -44,6 +44,13 @@ test('reads Turkish month-name dates and normalizes copied whitespace', () => {
   assert.equal(parseRaces(bulletin)[0].horses[0].name, 'KIR AT');
 });
 
+test('recognizes Turkish venues provided in city and race-place header fields', () => {
+  for (const venueHeader of ['Şehir: Bursa', 'Yarış Yeri: Bursa Osmangazi']) {
+    const metadata = parseBulletinMetadata(`${venueHeader}\n30.11.2026\n1. Koşu 14:00 Maiden 1400 Kum`);
+    assert.deepEqual(metadata, { date: '2026-11-30', city: 'Bursa', country: 'Türkiye', countryCode: 'TR', venueConfig: '' });
+  }
+});
+
 test('does not accept impossible bulletin dates', () => {
   assert.deepEqual(parseBulletinMetadata('İzmir Yarış Programı\n31.02.2026\n1. Koşu 14:00'), { date: null, city: 'İzmir', country: 'Türkiye', countryCode: 'TR', venueConfig: '' });
 });
