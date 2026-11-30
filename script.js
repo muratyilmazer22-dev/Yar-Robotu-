@@ -1642,6 +1642,7 @@ async function runAnalysis(onProgress) {
   lastCoupons = {};
   lastAnalyzedBulletin = input;
   await generateCouponSuggestions();
+  setTab("analiz");
   if (locallySaved) $("hamBultenInput").value = "";
 }
 
