@@ -488,6 +488,28 @@ async function restoreState() {
   } catch { /* The legacy copy remains available as a fallback. */ }
   return legacy;
 }
+function renderDraftConflictNotice(draft) {
+  const target = $("bultenUyariAlani");
+  if (!target) return;
+  target.querySelector(".draft-conflict-notice")?.remove();
+  const versions = Array.isArray(draft?.conflictVersions) ? draft.conflictVersions : [];
+  if (!versions.length) return;
+  const notice = document.createElement("section");
+  notice.className = "alert draft-conflict-notice";
+  notice.setAttribute("role", "alert");
+  const title = document.createElement("strong");
+  title.textContent = "Aynı bülten taslağı başka bir sekmede de düzenlendi. Her iki sürüm korundu; aşağıdan alternatif sürümü geri yükleyebilirsiniz.";
+  notice.append(title);
+  versions.forEach((version, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.draftConflictIndex = String(index);
+    const excerpt = String(version.text || "").replace(/\s+/g, " ").slice(0, 72) || "Metin içermeyen taslak";
+    button.textContent = `Geri yükle: ${excerpt}${excerpt.length >= 72 ? "…" : ""}`;
+    notice.append(button);
+  });
+  target.append(notice);
+}
 function restoreBulletinDraftInputs() {
   const savedProgramDraft = state.bulletins.find((item) => item.id === "draft-program");
   const savedResultDraft = state.bulletins.find((item) => item.id === "draft-result");
@@ -496,6 +518,7 @@ function restoreBulletinDraftInputs() {
     if (savedProgramDraft.budget) $("butceInput").value = savedProgramDraft.budget;
     if (savedProgramDraft.unit) $("birimInput").value = savedProgramDraft.unit;
   }
+  renderDraftConflictNotice(savedProgramDraft);
   if (savedResultDraft) {
     $("sonucluBultenInput").value = savedResultDraft.text || "";
     if (savedResultDraft.date) $("resultsDateInput").value = savedResultDraft.date;
@@ -685,22 +708,8 @@ function setFirebaseStatus(message, isError = false) {
   status.textContent = message;
   status.classList.toggle("error", isError);
 }
-function memoryRecordTimestamp(item) {
-  return Date.parse(item.updatedAt || item.analyzedAt || item.savedAt || item.createdAt || item.predictionCreatedAt || item.at || "") || 0;
-}
 function mergeMemoryRecords(remoteRecords, localRecords, keyOf) {
-  const merged = new Map();
-  for (const item of remoteRecords || []) merged.set(keyOf(item), item);
-  for (const item of localRecords || []) {
-    const key = keyOf(item);
-    const previous = merged.get(key);
-    const incomingTime = memoryRecordTimestamp(item);
-    const previousTime = previous ? memoryRecordTimestamp(previous) : -1;
-    if (!previous || incomingTime > previousTime || (incomingTime === previousTime && JSON.stringify(item) > JSON.stringify(previous))) {
-      merged.set(key, item);
-    }
-  }
-  return [...merged.values()];
+  return window.RaceMemoryMerge.mergeMemoryRecords(remoteRecords, localRecords, keyOf);
 }
 function predictionKey(item) {
   return window.RaceLearningEvaluation.predictionIdentity(item);
@@ -761,6 +770,7 @@ function initializeMemoryBroadcastChannel() {
       lastPersistedRevision = localStateRevision;
       restoreBulletinDraftInputs();
     }
+    renderDraftConflictNotice(state.bulletins.find((item) => item.id === "draft-program"));
     refreshMemoryViews();
   });
   window.addEventListener("storage", (event) => {
@@ -1519,59 +1529,31 @@ function buildCoupon(races, budget, unit) {
     return { race, difficulty: window.CouponOptimizer.classifyRaceDifficulty(ranked), ...window.CouponOptimizer.prioritizeCoverageCandidate(ranked) };
   });
   if (openLegs.some(({ ranked }) => !ranked.length)) return { error: "Açık ayaklardan birinde koşabilir at bulunamadı." };
-  if (!Number.isFinite(budget) || budget <= 0 || !Number.isFinite(unit) || unit <= 0) return { error: "Bütçe ve kolon fiyatı sıfırdan büyük olmalıdır." };
-  const maxColumns = Math.floor(budget / unit);
-  if (!Number.isSafeInteger(maxColumns)) return { error: "Bütçe, güvenli kolon hesabı sınırını aşıyor." };
-  if (maxColumns < 1) return { error: "Bütçe, en az bir kolonun birim fiyatını karşılamıyor." };
-
-  const picks = openLegs.map(({ race, ranked, candidate, candidateIndex, marketFavorite, marketFavoriteIndex, difficulty }) => {
-    return {
-      no: race.no,
-      ranked,
-      difficulty,
-      marketFavorite,
-      marketFavoriteIndex,
-      coverageCandidate: candidate,
-      coverageCandidateIndex: candidateIndex,
-      coverageBonus: candidate ? window.CouponOptimizer.SURPRISE_COVERAGE_UTILITY_BONUS : 0,
-      count: 1,
-      singleEligible: window.CouponOptimizer.isValidatedSingle(ranked)
-    };
-  });
-  let fullColumns = 1;
-  let allHorsesFit = true;
-  for (const pick of picks) {
-    if (fullColumns > maxColumns / pick.ranked.length) {
-      allHorsesFit = false;
-      break;
-    }
-    fullColumns *= pick.ranked.length;
-  }
-
-  let columns;
-  if (allHorsesFit) {
-    picks.forEach((pick) => { pick.count = pick.ranked.length; });
-    columns = fullColumns;
-  } else {
-    const best = window.CouponOptimizer.optimizeCouponCounts(picks, maxColumns, false);
-    if (!best) {
-      const minimumColumns = window.CouponOptimizer.getMinimumSafeColumns(picks);
-      const minimumBudget = Math.round(minimumColumns * unit * 100) / 100;
-      return {
-        error: `Bu altılı için ${budget.toFixed(2)} TL bütçe ${maxColumns} kolon ediyor; en az ${minimumColumns} kolon (${minimumBudget.toFixed(2)} TL) gerekiyor. Bütçeyi artırın veya kupon birim fiyatını düşürün.`,
-        minimumColumns,
-        minimumBudget
-      };
-    }
-    picks.forEach((pick, index) => { pick.count = best.counts[index]; });
-    columns = best.columns;
-  }
+  if (!Number.isFinite(unit) || unit <= 0) return { error: "Kolon fiyatı sıfırdan büyük olmalıdır." };
+  const picks = openLegs.map(({ race, ranked, candidate, candidateIndex, marketFavorite, marketFavoriteIndex, difficulty }) => ({
+    no: race.no,
+    ranked,
+    difficulty,
+    marketFavorite,
+    marketFavoriteIndex,
+    coverageCandidate: candidate,
+    coverageCandidateIndex: candidateIndex,
+    coverageBonus: candidate ? window.CouponOptimizer.SURPRISE_COVERAGE_UTILITY_BONUS : 0,
+    count: 1,
+    singleEligible: window.CouponOptimizer.isValidatedSingle(ranked)
+  }));
+  const plan = window.CouponOptimizer.getFlexibleCouponPlan(picks, budget, unit);
+  if (plan.error) return { error: plan.error };
+  picks.forEach((pick, index) => { pick.count = plan.counts[index]; });
+  const columns = plan.columns;
+  const maxColumns = plan.maxColumns;
+  const budgetExceeded = plan.budgetExceeded;
 
   for (const pick of picks) {
     pick.budgetNarrowed = pick.count < pick.ranked.length && columns / pick.count * (pick.count + 1) > maxColumns;
     pick.excludedHorses = pick.ranked.slice(pick.count).flatMap((unit) => unit.members || [unit]);
   }
-  return { picks, columns, total: Math.round(columns * unit * 100) / 100, budget, maxColumns, budgetNarrowed: picks.some((pick) => pick.budgetNarrowed), finishedNos: [] };
+  return { picks, columns, total: plan.total, budget: plan.referenceBudget, maxColumns, budgetNarrowed: false, budgetExceeded, finishedNos: [] };
 }
 function formatCoupon(coupon, poolTitle) {
   if (coupon.error) return `<article class="card coupon-detail"><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">${escapeHtml(coupon.error)}</p></article>`;
@@ -1600,9 +1582,11 @@ function formatCoupon(coupon, poolTitle) {
   }
   if (coupon.completedOnly) return `<article class="card coupon-detail"><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Koşular tamamlandı; kupon oluşturulmadı.</p></article>`;
 
-  const warning = coupon.budgetNarrowed
-    ? `<div class="alert">Bütçe bazı ayaklardaki at sayısını sınırladı.</div>`
-    : "";
+  const warning = coupon.budgetExceeded
+    ? `<div class="alert">Tam kapsamlı kupon ${coupon.columns} kolon ve ${coupon.total.toFixed(2)} TL tutuyor; referans bütçeniz ${coupon.budget.toFixed(2)} TL. Bütçe sınırı uygulanmadı, hiçbir at bütçe nedeniyle elenmedi.</div>`
+    : coupon.budgetNarrowed
+      ? `<div class="alert">Bütçe bazı ayaklardaki at sayısını sınırladı.</div>`
+      : "";
   const lowConfidenceLegs = coupon.picks
     .filter((pick) => pick.ranked.length > 1 && pick.count > 1 && (pick.ranked[0]?.confidence === "Düşük" || Number(pick.ranked[0]?.independentCoverage) < MIN_SINGLE_COVERAGE))
     .map((pick) => `${pick.no}. koşu`);
@@ -1628,13 +1612,12 @@ function formatCoupon(coupon, poolTitle) {
   const excludedNote = excludedPicks.length
     ? `<p class="coupon-intro">Bütçe nedeniyle alınmayan seçimler: ${excludedPicks.map((pick) => `${pick.no}. koşu: ${pick.excludedHorses.map((horse) => `${Number.isSafeInteger(horse.number) && horse.number > 0 ? `#${horse.number}` : "No belirtilmemiş"} ${escapeHtml(horse.name || "İsimsiz at")}`).join(", ")}`).join(" · ")}</p>`
     : "";
-  const unusedBudget = Math.max(0, coupon.budget - coupon.total);
   const legs = coupon.picks.map((pick) => {
     const selectedUnits = pick.ranked.slice(0, pick.count);
     const labels = selectedUnits.map((unit) => `<span class="coupon-horse">${Number.isSafeInteger(unit.number) && unit.number > 0 ? `#${unit.number}` : "No belirtilmemiş"} ${escapeHtml(unit.name)}</span>${unit.isCoupled ? `<small class="coupon-coupling-note">${unit.strongestEkuriSelection ? "Güçlü eküri önceliği · " : ""}Eküri ortağı: ${unit.members.slice(1).map((member) => `${Number.isSafeInteger(member.number) && member.number > 0 ? `#${member.number}` : "No belirtilmemiş"} ${escapeHtml(member.name)}`).join(", ")}. Tek seçim; eküri ortağı kazanırsa da bu seçim kazanır.</small>` : ""}`).join("");
     return `<li class="coupon-leg"><strong>${pick.no}. Koşu <span class="difficulty-label difficulty-${escapeHtml(pick.difficulty?.key || "unknown")}">${escapeHtml(pick.difficulty?.label || "Belirsiz")}</span></strong><div class="coupon-horses">${labels}</div></li>`;
   }).join("");
-  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Model önerisi · daha net / zorlu / kaos ayaklar puan dağılımı ve doğrulanmış veri kapsamına göre etiketlenir; belirsiz ayaklara bütçede öncelik verilir. Etiket garanti değildir · eküri grubu kuponda tek seçim sayılır · bütçe sınırı aşılmaz · otomatik hafızaya kaydedilir</p></header>${warning}${lowConfidenceNote}${completed}${marketFavoriteNote}${coverageNote}<ol class="coupon-legs">${legs}</ol>${excludedNote}<div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>Üst bütçe ${coupon.budget.toFixed(2)} TL · Kullanılmayan ${unusedBudget.toFixed(2)} TL</span></div></article>`;
+  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Tam kapsamlı model önerisi · tüm koşabilir atlar her ayakta kapsanır; eküri grubu kuponda tek seçim sayılır. Referans bütçe üst sınır değildir; gereken tutar açıkça gösterilir ve gerçek bahis/ödeme yapılmaz.</p></header>${warning}${lowConfidenceNote}${completed}${marketFavoriteNote}${coverageNote}<ol class="coupon-legs">${legs}</ol>${excludedNote}<div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>Referans bütçe ${coupon.budget.toFixed(2)} TL · tam kapsamlı tutar; bütçe sınırı uygulanmaz</span></div></article>`;
 }
 const POOL_KEYS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const POOL_ORDINALS = ["Birinci", "İkinci", "Üçüncü", "Dördüncü", "Beşinci", "Altıncı"];
@@ -3219,6 +3202,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
   });
   $("loadArchivedResultsButton")?.addEventListener("click", loadArchivedResults);
+  $("bultenUyariAlani")?.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-draft-conflict-index]");
+    if (!button) return;
+    const index = Number(button.dataset.draftConflictIndex);
+    const currentDraft = state.bulletins.find((item) => item.id === "draft-program");
+    const selectedVersion = currentDraft?.conflictVersions?.[index];
+    if (!selectedVersion) return;
+    const resolvedAt = Date.now();
+    const resolvedDraft = { ...selectedVersion, id: "draft-program", kind: "program", status: "draft", updatedAt: new Date(resolvedAt).toISOString(), conflictsResolvedAt: resolvedAt, conflictVersions: [] };
+    state.bulletins = [...state.bulletins.filter((item) => item.id !== "draft-program"), resolvedDraft];
+    $("hamBultenInput").value = resolvedDraft.text || "";
+    if (resolvedDraft.budget) $("butceInput").value = resolvedDraft.budget;
+    if (resolvedDraft.unit) $("birimInput").value = resolvedDraft.unit;
+    renderDraftConflictNotice(resolvedDraft);
+    await saveState();
+    showMessage($("bultenUyariAlani"), "Seçtiğiniz bülten sürümü geri yüklendi ve eşzamanlı düzenleme çözüldü.", "success");
+  });
   $("hamBultenInput")?.addEventListener("input", () => {
     saveBulletinDraft("program", { text: $("hamBultenInput").value });
   });

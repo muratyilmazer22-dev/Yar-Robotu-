@@ -238,7 +238,7 @@
       return new RegExp(`(^|[^a-z0-9])${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`).test(normalized);
     })) || null;
     const normalizedCourses = RACECOURSES.map((name) => ({ name, normalized: fold(name) }));
-    const isRaceDayHeader = (line) => /hipodrom|yarış programı|racecourse|race program|venue/i.test(line) || Boolean(parseDateFromLine(line));
+    const isRaceDayHeader = (line) => /hipodrom|yarış\s+programı|program|racecourse|race\s+program|venue|tjk/i.test(line) || Boolean(parseDateFromLine(line));
     const exactCityLine = headerLines.map((line) => line.trim()).find((line) => normalizedCourses.some((course) => fold(line) === course.normalized));
     const venueCity = normalizedCourses.find((course) => new RegExp(`^${course.normalized}(?:\\b|\\s)`).test(fold(venueLine)))?.name || '';
     const turkishCity = exactCityLine
