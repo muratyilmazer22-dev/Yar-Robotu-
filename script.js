@@ -991,6 +991,8 @@ function restoreStoredAnalysis() {
     .filter((item) => item.kind === "program" && item.status === "saved" && item.text
       && item.date === latestPrediction.date && normalize(item.city || "") === normalize(latestPrediction.city || ""))
     .sort((a, b) => String(b.analyzedAt || b.savedAt || "").localeCompare(String(a.analyzedAt || a.savedAt || "")))[0];
+  const draft = state.bulletins.find((item) => item.id === "draft-program" && item.text?.trim());
+  if (draft && draft.text.trim() !== archivedBulletin?.text?.trim()) return;
   const source = archivedBulletin || state.bulletins.find((item) => item.id === "draft-program" && item.text
     && item.date === latestPrediction.date && normalize(item.city || "") === normalize(latestPrediction.city || ""));
   if (!source) return;
@@ -1605,7 +1607,6 @@ async function runAnalysis(onProgress) {
   if (locallySaved) {
     clearTimeout(bulletinSaveTimer);
     state.bulletins = state.bulletins.filter((item) => item.id !== "draft-program");
-    $("hamBultenInput").value = "";
     await saveState();
   }
   if (locallySaved && firebaseAccount && databaseSyncReady) {
@@ -1640,9 +1641,11 @@ async function runAnalysis(onProgress) {
   showMessage(warning, `${statusMessage} ${dataHandlingMessage}`, persistenceFailed ? "error" : "success");
   lastCoupons = {};
   lastAnalyzedBulletin = input;
-  setTab("analiz");
   await generateCouponSuggestions();
+  setTab("analiz");
+  if (locallySaved) $("hamBultenInput").value = "";
 }
+
 function softmaxScores(horses, weights) {
   return window.RaceScoring.softmaxScores(horses, weights);
 }
@@ -3040,6 +3043,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   const invalidateAnalyzedCoupon = () => {
     lastAnalyzedBulletin = "";
+    lastCoupons = {};
+    $("kosuSonucAlani")?.replaceChildren();
+    $("kuponAlani")?.replaceChildren();
+    $("dogrulamaRaporuAlani")?.replaceChildren();
+    const bulletinStatus = $("bultenUyariAlani");
+    const hasDraftText = Boolean($("hamBultenInput")?.value.trim());
+    if (hasDraftText) {
+      bulletinStatus.textContent = "Bülten değişti; eski yarış kurgusu temizlendi. Yeni bülteni analiz edin.";
+      bulletinStatus.setAttribute("role", "status");
+      bulletinStatus.setAttribute("aria-live", "polite");
+    } else {
+      bulletinStatus.replaceChildren();
+    }
   };
   $("hamBultenInput")?.addEventListener("input", invalidateAnalyzedCoupon);
   $("butceInput")?.addEventListener("input", () => saveBulletinDraft("program", { text: $("hamBultenInput").value, budget: $("butceInput").value }));
