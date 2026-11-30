@@ -488,8 +488,78 @@ async function restoreState() {
   } catch { /* The legacy copy remains available as a fallback. */ }
   return legacy;
 }
+function renderDraftConflictNotice(draft) {
+  const target = $("bultenUyariAlani");
+  if (!target) return;
+  target.querySelector(".draft-conflict-notice")?.remove();
+  const versions = Array.isArray(draft?.conflictVersions) ? draft.conflictVersions : [];
+  if (!versions.length) return;
+  const notice = document.createElement("section");
+  notice.className = "alert draft-conflict-notice";
+  notice.setAttribute("role", "alert");
+  const title = document.createElement("strong");
+  title.textContent = "Aynı bülten taslağı başka bir sekmede de düzenlendi. Her iki sürüm korundu; aşağıdan alternatif sürümü geri yükleyebilirsiniz.";
+  notice.append(title);
+  versions.forEach((version, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.draftConflictIndex = String(index);
+    const excerpt = String(version.text || "").replace(/\s+/g, " ").slice(0, 72) || "Metin içermeyen taslak";
+    button.textContent = `Geri yükle: ${excerpt}${excerpt.length >= 72 ? "…" : ""}`;
+    notice.append(button);
+  });
+  target.append(notice);
+}
+function restoreBulletinDraftInputs() {
+  const savedProgramDraft = state.bulletins.find((item) => item.id === "draft-program");
+  const savedResultDraft = state.bulletins.find((item) => item.id === "draft-result");
+  if (savedProgramDraft) {
+    $("hamBultenInput").value = savedProgramDraft.text || "";
+    if (savedProgramDraft.budget) $("butceInput").value = savedProgramDraft.budget;
+    if (savedProgramDraft.unit) $("birimInput").value = savedProgramDraft.unit;
+  }
+  renderDraftConflictNotice(savedProgramDraft);
+  if (savedResultDraft) {
+    $("sonucluBultenInput").value = savedResultDraft.text || "";
+    if (savedResultDraft.date) $("resultsDateInput").value = savedResultDraft.date;
+    if (savedResultDraft.city) $("resultsCityInput").value = savedResultDraft.city;
+    if (savedResultDraft.image) void applySavedResultDraftImage();
+  }
+}
+function applyLateStartupRestore(restoredState, revisionAtFallback) {
+  const localChangesExist = localStateRevision !== revisionAtFallback;
+  state = localChangesExist
+    ? mergeAccountMemory(state, restoredState)
+    : normalizeState(restoredState);
+  if (localChangesExist) state.localUpdatedAt = new Date().toISOString();
+  else restoreBulletinDraftInputs();
+  if (state.predictions.length) lastAnalysis = state.predictions;
+  restoreLatestPredictionTarget();
+  restoreStoredAnalysis();
+  updateMemory();
+  renderTrainingReport();
+  renderCouponHistory();
+  renderSystemComparison();
+  if (localChangesExist) {
+    void persistStateLocally().then((saved) => {
+      if (!saved) showMessage($("ogrenmeLogAlani"), "Gecikmeli hafıza birleştirildi ancak kalıcı kayıt doğrulanamadı; yedeği indirin.", "error");
+    });
+  }
+  const appStatus = $("appStatus");
+  if (appStatus) {
+    appStatus.textContent = "● Yerel hafıza yüklendi";
+    window.setTimeout(() => {
+      if (appStatus.textContent === "● Yerel hafıza yüklendi") appStatus.textContent = "● Hazır";
+    }, 5000);
+  }
+}
 let state = normalizeState(null);
 let stateDb = null;
+let localStateRevision = 0;
+let lastPersistedRevision = 0;
+let memoryBroadcastChannel = null;
+const memoryTabId = window.crypto?.randomUUID?.() || `tab-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+let databaseMemoryVersion = null;
   let sharedAutomaticModel = null;
   let sharedModelVersion = null;
   let latestModelTrainingRun = null;
@@ -531,6 +601,7 @@ let singleEvidenceCache = null;
 let firebaseSdk = null;
 let firebaseAccount = null;
 let databaseSyncReady = false;
+let databaseMemoryUpdatedAt = null;
 let lastDatabaseSyncSucceeded = null;
   let databaseSaveTimer = null;
   let bulletinSaveTimer = null;
@@ -568,10 +639,21 @@ function persistStateLocally() {
   if (stateDb) {
     return new Promise((resolve) => {
       let settled = false;
+      let mergedState = null;
+      const revisionAtWrite = localStateRevision;
       const finish = (saved) => {
         if (settled) return;
         settled = true;
         window.clearTimeout(timeoutId);
+        if (saved && mergedState) {
+          const previousState = JSON.stringify(state);
+          state = revisionAtWrite === localStateRevision
+            ? mergedState
+            : mergeAccountMemory(state, mergedState);
+          if (revisionAtWrite === localStateRevision) lastPersistedRevision = revisionAtWrite;
+          if (previousState !== JSON.stringify(state)) refreshMemoryViews();
+          memoryBroadcastChannel?.postMessage({ type: "memory-updated", source: memoryTabId });
+        }
         resolve(saved);
       };
       const timeoutId = window.setTimeout(() => {
@@ -580,7 +662,17 @@ function persistStateLocally() {
       }, 5000);
       try {
         const transaction = stateDb.transaction("app", "readwrite");
-        transaction.objectStore("app").put({ id: "current", value: JSON.parse(JSON.stringify(state)) });
+        const store = transaction.objectStore("app");
+        const currentRequest = store.get("current");
+        currentRequest.onsuccess = () => {
+          const outgoingState = normalizeState(JSON.parse(JSON.stringify(state)));
+          const storedState = currentRequest.result?.value;
+          mergedState = storedState
+            ? mergeAccountMemory(outgoingState, normalizeState(storedState))
+            : outgoingState;
+          store.put({ id: "current", value: mergedState });
+        };
+        currentRequest.onerror = () => transaction.abort();
         transaction.oncomplete = () => finish(true);
         transaction.onabort = transaction.onerror = () => {
           showMessage($("ogrenmeLogAlani"), "Tarayıcı hafızasına yazılamadı. Yedeği indirip saklayın.", "error");
@@ -592,13 +684,23 @@ function persistStateLocally() {
       }
     });
   }
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    return Promise.resolve(true);
-  } catch {
-    showMessage($("ogrenmeLogAlani"), "Tarayıcı depolaması dolu veya kullanılamıyor. Yedeği indirip saklayın.", "error");
-    return Promise.resolve(false);
+  const writeLegacyState = () => {
+    try {
+      const persistedState = loadLegacyState();
+      state = mergeAccountMemory(state, persistedState);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      lastPersistedRevision = localStateRevision;
+      memoryBroadcastChannel?.postMessage({ type: "memory-updated", source: memoryTabId });
+      return true;
+    } catch {
+      showMessage($("ogrenmeLogAlani"), "Tarayıcı depolaması dolu veya kullanılamıyor. Yedeği indirip saklayın.", "error");
+      return false;
+    }
+  };
+  if (navigator.locks?.request) {
+    return navigator.locks.request("race-robot-memory-write", writeLegacyState).catch(() => false);
   }
+  return Promise.resolve(writeLegacyState());
 }
 function setFirebaseStatus(message, isError = false) {
   const status = $("firebaseMemoryStatus");
@@ -607,10 +709,7 @@ function setFirebaseStatus(message, isError = false) {
   status.classList.toggle("error", isError);
 }
 function mergeMemoryRecords(remoteRecords, localRecords, keyOf) {
-  const merged = new Map();
-  for (const item of remoteRecords || []) merged.set(keyOf(item), item);
-  for (const item of localRecords || []) merged.set(keyOf(item), item);
-  return [...merged.values()];
+  return window.RaceMemoryMerge.mergeMemoryRecords(remoteRecords, localRecords, keyOf);
 }
 function predictionKey(item) {
   return window.RaceLearningEvaluation.predictionIdentity(item);
@@ -625,33 +724,114 @@ function mergeAccountMemory(localState, remoteState) {
   return normalizeState({
     ...latest,
     predictions: mergePredictionHistory(remoteState.predictions, localState.predictions),
-  outcomes: mergeMemoryRecords(remoteState.outcomes, localState.outcomes, (item) => item.sourceKey || `${String(item.at || "").slice(0, 10)}:${item.city || ""}:${item.raceNo}:${item.winner}`),
-  coupons: mergeMemoryRecords(remoteState.coupons, localState.coupons, (item) => item.id || JSON.stringify(item)),
-  bulletins: mergeMemoryRecords(remoteState.bulletins, localState.bulletins, (item) => item.id || JSON.stringify(item)),
-  memoryNotes: mergeMemoryRecords(remoteState.memoryNotes, localState.memoryNotes, (item) => item.id || JSON.stringify(item))
+    outcomes: mergeMemoryRecords(remoteState.outcomes, localState.outcomes, (item) => item.sourceKey || `${String(item.at || "").slice(0, 10)}:${item.city || ""}:${item.raceNo}:${item.winner}`),
+    coupons: mergeMemoryRecords(remoteState.coupons, localState.coupons, (item) => item.id || JSON.stringify(item)),
+    shadowComparisons: mergeMemoryRecords(remoteState.shadowComparisons, localState.shadowComparisons, (item) => item.id || JSON.stringify(item)),
+    bulletins: mergeMemoryRecords(remoteState.bulletins, localState.bulletins, (item) => item.id || JSON.stringify(item)),
+    memoryNotes: mergeMemoryRecords(remoteState.memoryNotes, localState.memoryNotes, (item) => item.id || JSON.stringify(item))
+  });
+}
+function readPersistedState() {
+  if (!stateDb) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    try {
+      const request = stateDb.transaction("app", "readonly").objectStore("app").get("current");
+      request.onsuccess = () => resolve(request.result?.value ? normalizeState(request.result.value) : null);
+      request.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+function refreshMemoryViews() {
+  if (state.predictions.length) lastAnalysis = state.predictions;
+  restoreLatestPredictionTarget();
+  restoreStoredAnalysis();
+  updateMemory();
+  renderTrainingReport();
+  renderCouponHistory();
+  renderSystemComparison();
+}
+function initializeMemoryBroadcastChannel() {
+  if (!("BroadcastChannel" in window)) return;
+  memoryBroadcastChannel = new BroadcastChannel("race-robot-memory-v1");
+  memoryBroadcastChannel.addEventListener("message", async ({ data }) => {
+    if (data?.type !== "memory-updated" || data.source === memoryTabId) return;
+    const revisionAtRead = localStateRevision;
+    const storedState = await readPersistedState();
+    if (!storedState) return;
+    const hadPendingLocalChanges = revisionAtRead !== lastPersistedRevision;
+    const previousState = JSON.stringify(state);
+    state = mergeAccountMemory(state, storedState);
+    if (previousState === JSON.stringify(state)) return;
+    localStateRevision += 1;
+    if (hadPendingLocalChanges) void saveState();
+    else {
+      lastPersistedRevision = localStateRevision;
+      restoreBulletinDraftInputs();
+    }
+    renderDraftConflictNotice(state.bulletins.find((item) => item.id === "draft-program"));
+    refreshMemoryViews();
+  });
+  window.addEventListener("storage", (event) => {
+    if (stateDb || event.key !== STORAGE_KEY || !event.newValue) return;
+    try {
+      const incoming = normalizeState(JSON.parse(event.newValue));
+      state = mergeAccountMemory(state, incoming);
+      refreshMemoryViews();
+    } catch { /* Ignore malformed data from another tab and keep this tab's state. */ }
   });
 }
 function queueDatabaseMemorySync(immediate = false) {
   if (!firebaseAccount || !databaseSyncReady || !firebaseSdk) return Promise.resolve(null);
   clearTimeout(databaseSaveTimer);
   const account = firebaseAccount;
-  const snapshot = JSON.parse(JSON.stringify(state));
+  let snapshot = JSON.parse(JSON.stringify(state));
   let resolveSync;
   const completion = new Promise((resolve) => { resolveSync = resolve; });
   const sync = () => {
     databaseSyncChain = databaseSyncChain.then(async () => {
       if (!databaseSyncReady || firebaseAccount?.uid !== account.uid || snapshot.localUpdatedAt !== state.localUpdatedAt) return false;
-      const cloudSnapshot = await prepareMemoryImagesForDatabase(snapshot, account);
+      let cloudSnapshot = await prepareMemoryImagesForDatabase(snapshot, account);
       if (firebaseAccount?.uid !== account.uid || snapshot.localUpdatedAt !== state.localUpdatedAt) return false;
       state = { ...state, bulletins: cloudSnapshot.bulletins, profiles: { ...DEFAULT_PROFILES } };
-      await persistStateLocally();
-      await firebaseSdk.saveMemory(account, cloudSnapshot);
-      lastDatabaseSyncSucceeded = true;
-      setFirebaseStatus(`Hafıza Neon veritabanı ve bu cihazla eşitlendi: ${account.email || account.uid}`);
-      return true;
-    }).catch(() => {
+      if (!(await persistStateLocally())) throw new Error("Yerel hafıza yazılamadı; bulut eşitlemesi durduruldu.");
+      snapshot = JSON.parse(JSON.stringify(state));
+      cloudSnapshot = await prepareMemoryImagesForDatabase(snapshot, account);
+      let expectedUpdatedAt = databaseMemoryUpdatedAt;
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        if (!databaseSyncReady || firebaseAccount?.uid !== account.uid || snapshot.localUpdatedAt !== state.localUpdatedAt) return false;
+        try {
+          const updatedAt = await firebaseSdk.saveMemory(account, cloudSnapshot, expectedUpdatedAt);
+          if (firebaseAccount?.uid !== account.uid) return false;
+          databaseMemoryUpdatedAt = updatedAt;
+          lastDatabaseSyncSucceeded = true;
+          setFirebaseStatus(`Hafıza Neon veritabanı ve bu cihazla eşitlendi: ${account.email || account.uid}`);
+          return true;
+        } catch (error) {
+          if (error?.status !== 409 || !error.payload) throw error;
+          expectedUpdatedAt = error.payload.updatedAt || null;
+          databaseMemoryUpdatedAt = expectedUpdatedAt;
+          const remoteMemory = normalizeState(error.payload.memory);
+          const mergedSnapshot = mergeAccountMemory(cloudSnapshot, remoteMemory);
+          state = mergeAccountMemory(state, mergedSnapshot);
+          const previousTimestamp = Date.parse(state.localUpdatedAt || "") || 0;
+          state.localUpdatedAt = new Date(Math.max(Date.now(), previousTimestamp + 1)).toISOString();
+          localStateRevision += 1;
+          if (!(await persistStateLocally())) throw new Error("Çakışan kayıtlar birleştirildi ancak cihaz hafızasına yazılamadı.");
+          refreshMemoryViews();
+          snapshot = JSON.parse(JSON.stringify(state));
+          cloudSnapshot = await prepareMemoryImagesForDatabase(snapshot, account);
+          state = { ...state, bulletins: cloudSnapshot.bulletins, profiles: { ...DEFAULT_PROFILES } };
+          if (!(await persistStateLocally())) throw new Error("Birleştirilen kayıt cihaz hafızasına yazılamadı.");
+          snapshot = JSON.parse(JSON.stringify(state));
+          if (attempt === 2) throw new Error("Diğer sekmede kayıt sürerken eşitleme tamamlanamadı; birleştirilmiş veriler bu cihazda korundu.");
+        }
+      }
+      return false;
+    }).catch((error) => {
       lastDatabaseSyncSucceeded = false;
-      setFirebaseStatus("Neon eşitlemesi başarısız. Bu cihazdaki kayıt korunuyor; veritabanı bağlantısını kontrol edin.", true);
+      setFirebaseStatus(error?.message || "Neon eşitlemesi başarısız. Bu cihazdaki kayıt korunuyor; bağlantıyı kontrol edin.", true);
       return false;
     });
     databaseSyncChain.then(resolveSync);
@@ -697,10 +877,11 @@ async function initializeFirebaseMemory() {
   $("firebaseSignOutButton")?.addEventListener("click", async () => {
     if (!firebaseAccount || !databaseSyncReady) return;
     try {
-      await firebaseSdk.saveMemory(firebaseAccount, JSON.parse(JSON.stringify(state)));
+      if (!(await queueDatabaseMemorySync(true))) throw new Error("Son eşitleme tamamlanmadı.");
       await api.signOut();
       firebaseAccount = null;
       databaseSyncReady = false;
+      databaseMemoryUpdatedAt = null;
       state = normalizeState(null);
       lastAnalysis = [];
       persistStateLocally();
@@ -710,8 +891,10 @@ async function initializeFirebaseMemory() {
     }
   });
   api.onAuthStateChanged(async (user) => {
+    if (user) localStateRevision += 1;
     firebaseAccount = user || null;
     databaseSyncReady = false;
+    databaseMemoryUpdatedAt = null;
     $("firebaseSignOutButton").hidden = !user;
     $("firebaseAuthForm").hidden = Boolean(user) && !(emailLinkInUrl && !savedEmail);
     if (!user) {
@@ -726,8 +909,10 @@ async function initializeFirebaseMemory() {
     }
     setFirebaseStatus("Neon kişisel hafızası okunuyor…");
     try {
-      const remoteMemory = await api.loadMemory(user);
+      const loadedMemory = await api.loadMemory(user);
       if (firebaseAccount?.uid !== user.uid) return;
+      databaseMemoryUpdatedAt = loadedMemory.updatedAt || null;
+      const remoteMemory = loadedMemory.memory;
       const localMemory = state.firebaseOwnerUid && state.firebaseOwnerUid !== user.uid ? normalizeState(null) : state;
       singleEvidenceCache = null;
       state = remoteMemory ? mergeAccountMemory(localMemory, remoteMemory) : normalizeState(localMemory);
@@ -740,8 +925,8 @@ async function initializeFirebaseMemory() {
       databaseSyncReady = true;
       const cloudMemory = await prepareMemoryImagesForDatabase(JSON.parse(JSON.stringify(state)), user);
       state = { ...state, bulletins: cloudMemory.bulletins, profiles: { ...DEFAULT_PROFILES } };
-      persistStateLocally();
-      await api.saveMemory(user, cloudMemory);
+      await persistStateLocally();
+      if (!(await queueDatabaseMemorySync(true))) throw new Error("İlk Neon eşitlemesi tamamlanamadı; cihaz kayıtları korundu.");
       try {
         const savedRaces = state.bulletins
           .filter((bulletin) => bulletin.kind === "program" && bulletin.status === "saved" && bulletin.analysisStatus === "complete")
@@ -768,6 +953,7 @@ async function initializeFirebaseMemory() {
   }
 }
 async function saveState() {
+  localStateRevision += 1;
   singleEvidenceCache = null;
   state.localUpdatedAt = new Date().toISOString();
   lastDatabaseSyncSucceeded = null;
@@ -1024,6 +1210,7 @@ function compactResultsTools() {
   panel.append(details);
 }
 function saveBulletinDraft(kind, details = {}) {
+  localStateRevision += 1;
   const id = `draft-${kind}`;
   const existing = state.bulletins.find((item) => item.id === id) || {};
   const draft = {
@@ -1342,59 +1529,31 @@ function buildCoupon(races, budget, unit) {
     return { race, difficulty: window.CouponOptimizer.classifyRaceDifficulty(ranked), ...window.CouponOptimizer.prioritizeCoverageCandidate(ranked) };
   });
   if (openLegs.some(({ ranked }) => !ranked.length)) return { error: "Açık ayaklardan birinde koşabilir at bulunamadı." };
-  if (!Number.isFinite(budget) || budget <= 0 || !Number.isFinite(unit) || unit <= 0) return { error: "Bütçe ve kolon fiyatı sıfırdan büyük olmalıdır." };
-  const maxColumns = Math.floor(budget / unit);
-  if (!Number.isSafeInteger(maxColumns)) return { error: "Bütçe, güvenli kolon hesabı sınırını aşıyor." };
-  if (maxColumns < 1) return { error: "Bütçe, en az bir kolonun birim fiyatını karşılamıyor." };
-
-  const picks = openLegs.map(({ race, ranked, candidate, candidateIndex, marketFavorite, marketFavoriteIndex, difficulty }) => {
-    return {
-      no: race.no,
-      ranked,
-      difficulty,
-      marketFavorite,
-      marketFavoriteIndex,
-      coverageCandidate: candidate,
-      coverageCandidateIndex: candidateIndex,
-      coverageBonus: candidate ? window.CouponOptimizer.SURPRISE_COVERAGE_UTILITY_BONUS : 0,
-      count: 1,
-      singleEligible: window.CouponOptimizer.isValidatedSingle(ranked)
-    };
-  });
-  let fullColumns = 1;
-  let allHorsesFit = true;
-  for (const pick of picks) {
-    if (fullColumns > maxColumns / pick.ranked.length) {
-      allHorsesFit = false;
-      break;
-    }
-    fullColumns *= pick.ranked.length;
-  }
-
-  let columns;
-  if (allHorsesFit) {
-    picks.forEach((pick) => { pick.count = pick.ranked.length; });
-    columns = fullColumns;
-  } else {
-    const best = window.CouponOptimizer.optimizeCouponCounts(picks, maxColumns, false);
-    if (!best) {
-      const minimumColumns = window.CouponOptimizer.getMinimumSafeColumns(picks);
-      const minimumBudget = Math.round(minimumColumns * unit * 100) / 100;
-      return {
-        error: `Bu altılı için ${budget.toFixed(2)} TL bütçe ${maxColumns} kolon ediyor; en az ${minimumColumns} kolon (${minimumBudget.toFixed(2)} TL) gerekiyor. Bütçeyi artırın veya kupon birim fiyatını düşürün.`,
-        minimumColumns,
-        minimumBudget
-      };
-    }
-    picks.forEach((pick, index) => { pick.count = best.counts[index]; });
-    columns = best.columns;
-  }
+  if (!Number.isFinite(unit) || unit <= 0) return { error: "Kolon fiyatı sıfırdan büyük olmalıdır." };
+  const picks = openLegs.map(({ race, ranked, candidate, candidateIndex, marketFavorite, marketFavoriteIndex, difficulty }) => ({
+    no: race.no,
+    ranked,
+    difficulty,
+    marketFavorite,
+    marketFavoriteIndex,
+    coverageCandidate: candidate,
+    coverageCandidateIndex: candidateIndex,
+    coverageBonus: candidate ? window.CouponOptimizer.SURPRISE_COVERAGE_UTILITY_BONUS : 0,
+    count: 1,
+    singleEligible: window.CouponOptimizer.isValidatedSingle(ranked)
+  }));
+  const plan = window.CouponOptimizer.getFlexibleCouponPlan(picks, budget, unit);
+  if (plan.error) return { error: plan.error };
+  picks.forEach((pick, index) => { pick.count = plan.counts[index]; });
+  const columns = plan.columns;
+  const maxColumns = plan.maxColumns;
+  const budgetExceeded = plan.budgetExceeded;
 
   for (const pick of picks) {
     pick.budgetNarrowed = pick.count < pick.ranked.length && columns / pick.count * (pick.count + 1) > maxColumns;
     pick.excludedHorses = pick.ranked.slice(pick.count).flatMap((unit) => unit.members || [unit]);
   }
-  return { picks, columns, total: Math.round(columns * unit * 100) / 100, budget, maxColumns, budgetNarrowed: picks.some((pick) => pick.budgetNarrowed), finishedNos: [] };
+  return { picks, columns, total: plan.total, budget: plan.referenceBudget, maxColumns, budgetNarrowed: false, budgetExceeded, finishedNos: [] };
 }
 function formatCoupon(coupon, poolTitle) {
   if (coupon.error) return `<article class="card coupon-detail"><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">${escapeHtml(coupon.error)}</p></article>`;
@@ -1423,9 +1582,11 @@ function formatCoupon(coupon, poolTitle) {
   }
   if (coupon.completedOnly) return `<article class="card coupon-detail"><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Koşular tamamlandı; kupon oluşturulmadı.</p></article>`;
 
-  const warning = coupon.budgetNarrowed
-    ? `<div class="alert">Bütçe bazı ayaklardaki at sayısını sınırladı.</div>`
-    : "";
+  const warning = coupon.budgetExceeded
+    ? `<div class="alert">Tam kapsamlı kupon ${coupon.columns} kolon ve ${coupon.total.toFixed(2)} TL tutuyor; referans bütçeniz ${coupon.budget.toFixed(2)} TL. Bütçe sınırı uygulanmadı, hiçbir at bütçe nedeniyle elenmedi.</div>`
+    : coupon.budgetNarrowed
+      ? `<div class="alert">Bütçe bazı ayaklardaki at sayısını sınırladı.</div>`
+      : "";
   const lowConfidenceLegs = coupon.picks
     .filter((pick) => pick.ranked.length > 1 && pick.count > 1 && (pick.ranked[0]?.confidence === "Düşük" || Number(pick.ranked[0]?.independentCoverage) < MIN_SINGLE_COVERAGE))
     .map((pick) => `${pick.no}. koşu`);
@@ -1451,13 +1612,12 @@ function formatCoupon(coupon, poolTitle) {
   const excludedNote = excludedPicks.length
     ? `<p class="coupon-intro">Bütçe nedeniyle alınmayan seçimler: ${excludedPicks.map((pick) => `${pick.no}. koşu: ${pick.excludedHorses.map((horse) => `${Number.isSafeInteger(horse.number) && horse.number > 0 ? `#${horse.number}` : "No belirtilmemiş"} ${escapeHtml(horse.name || "İsimsiz at")}`).join(", ")}`).join(" · ")}</p>`
     : "";
-  const unusedBudget = Math.max(0, coupon.budget - coupon.total);
   const legs = coupon.picks.map((pick) => {
     const selectedUnits = pick.ranked.slice(0, pick.count);
     const labels = selectedUnits.map((unit) => `<span class="coupon-horse">${Number.isSafeInteger(unit.number) && unit.number > 0 ? `#${unit.number}` : "No belirtilmemiş"} ${escapeHtml(unit.name)}</span>${unit.isCoupled ? `<small class="coupon-coupling-note">${unit.strongestEkuriSelection ? "Güçlü eküri önceliği · " : ""}Eküri ortağı: ${unit.members.slice(1).map((member) => `${Number.isSafeInteger(member.number) && member.number > 0 ? `#${member.number}` : "No belirtilmemiş"} ${escapeHtml(member.name)}`).join(", ")}. Tek seçim; eküri ortağı kazanırsa da bu seçim kazanır.</small>` : ""}`).join("");
     return `<li class="coupon-leg"><strong>${pick.no}. Koşu <span class="difficulty-label difficulty-${escapeHtml(pick.difficulty?.key || "unknown")}">${escapeHtml(pick.difficulty?.label || "Belirsiz")}</span></strong><div class="coupon-horses">${labels}</div></li>`;
   }).join("");
-  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Model önerisi · daha net / zorlu / kaos ayaklar puan dağılımı ve doğrulanmış veri kapsamına göre etiketlenir; belirsiz ayaklara bütçede öncelik verilir. Etiket garanti değildir · eküri grubu kuponda tek seçim sayılır · bütçe sınırı aşılmaz · otomatik hafızaya kaydedilir</p></header>${warning}${lowConfidenceNote}${completed}${marketFavoriteNote}${coverageNote}<ol class="coupon-legs">${legs}</ol>${excludedNote}<div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>Üst bütçe ${coupon.budget.toFixed(2)} TL · Kullanılmayan ${unusedBudget.toFixed(2)} TL</span></div></article>`;
+  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Tam kapsamlı model önerisi · tüm koşabilir atlar her ayakta kapsanır; eküri grubu kuponda tek seçim sayılır. Referans bütçe üst sınır değildir; gereken tutar açıkça gösterilir ve gerçek bahis/ödeme yapılmaz.</p></header>${warning}${lowConfidenceNote}${completed}${marketFavoriteNote}${coverageNote}<ol class="coupon-legs">${legs}</ol>${excludedNote}<div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>Referans bütçe ${coupon.budget.toFixed(2)} TL · tam kapsamlı tutar; bütçe sınırı uygulanmaz</span></div></article>`;
 }
 const POOL_KEYS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const POOL_ORDINALS = ["Birinci", "İkinci", "Üçüncü", "Dördüncü", "Beşinci", "Altıncı"];
@@ -1523,11 +1683,21 @@ async function generateCouponSuggestions() {
     const persisted = savedCount ? await saveState() : true;
     if (savedCount && !persisted) state.coupons = previousCoupons;
     if (savedCount) renderCouponHistory();
+    const generatedCount = Object.values(lastCoupons).filter((coupon) => !coupon.error && !coupon.completedOnly && !coupon.incompleteStarted).length;
+    const blockedCount = cards.length - generatedCount;
+    const budgetErrors = Object.entries(lastCoupons)
+      .filter(([, coupon]) => coupon.error)
+      .map(([key, coupon]) => `${getPoolLabel(key)}: ${coupon.error}`);
     showMessage(status, savedCount
       ? persisted
         ? `${savedCount} kupon önerisi oluşturulup bu cihazda “oynanmadı” olarak kaydedildi. Harici bahis oynanmadı.`
         : "Kupon önerisi oluşturuldu ancak kayıt kalıcı hafızaya yazılamadı; yedeği kontrol edin."
-      : "Kupon önerisi ekranda oluşturuldu. Yeni bir bahis kaydı eklenmedi; mevcut kayıtlar korunuyor.", persisted ? "success" : "error");
+      : generatedCount
+        ? `${generatedCount} kupon önerisi ekranda oluşturuldu. Yeni bir bahis kaydı eklenmedi; mevcut kayıtlar korunuyor.`
+        : budgetErrors.length
+          ? `Kupon oluşturulmadı. ${budgetErrors.join(" ")}`
+          : `Bülten için oynanabilir kupon oluşturulmadı; eksik veya başlamış koşu gerekçeleri kartlarda gösteriliyor.${blockedCount ? ` Engellenen altılı: ${blockedCount}.` : ""}`,
+      savedCount && persisted || generatedCount ? "success" : "error");
   } catch (error) {
     showMessage(status, error?.message || "Kupon önerisi oluşturulamadı.", "error");
   }
@@ -2989,15 +3159,21 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   let restoreFailed = false;
   let restoreTimeout;
+  let restorePromise;
   try {
+    restorePromise = restoreState();
     const restoreResult = await Promise.race([
-      restoreState().then((restoredState) => ({ restoredState })),
+      restorePromise.then((restoredState) => ({ restoredState })),
       new Promise((resolve) => {
         restoreTimeout = window.setTimeout(() => resolve({ timedOut: true }), 1800);
       })
     ]);
     if (restoreResult.timedOut) {
       state = loadLegacyState();
+      const revisionAtFallback = localStateRevision;
+      void restorePromise
+        .then((restoredState) => applyLateStartupRestore(restoredState, revisionAtFallback))
+        .catch(() => {});
       restoreFailed = true;
     } else {
       state = restoreResult.restoredState;
@@ -3015,19 +3191,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const todayLocal = currentLocalDate();
   $("resultsDateInput").value = todayLocal;
   $("manualCouponDate").value = todayLocal;
-  const savedProgramDraft = state.bulletins.find((item) => item.id === "draft-program");
-  const savedResultDraft = state.bulletins.find((item) => item.id === "draft-result");
-  if (savedProgramDraft) {
-    $("hamBultenInput").value = savedProgramDraft.text || "";
-    if (savedProgramDraft.budget) $("butceInput").value = savedProgramDraft.budget;
-    if (savedProgramDraft.unit) $("birimInput").value = savedProgramDraft.unit;
-  }
-  if (savedResultDraft) {
-    $("sonucluBultenInput").value = savedResultDraft.text || "";
-    if (savedResultDraft.date) $("resultsDateInput").value = savedResultDraft.date;
-    if (savedResultDraft.city) $("resultsCityInput").value = savedResultDraft.city;
-    applySavedResultDraftImage();
-  }
+  restoreBulletinDraftInputs();
   restoreLatestPredictionTarget();
   restoreStoredAnalysis();
   $("resultsContextInput")?.addEventListener("change", () => {
@@ -3038,6 +3202,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
   });
   $("loadArchivedResultsButton")?.addEventListener("click", loadArchivedResults);
+  $("bultenUyariAlani")?.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-draft-conflict-index]");
+    if (!button) return;
+    const index = Number(button.dataset.draftConflictIndex);
+    const currentDraft = state.bulletins.find((item) => item.id === "draft-program");
+    const selectedVersion = currentDraft?.conflictVersions?.[index];
+    if (!selectedVersion) return;
+    const resolvedAt = Date.now();
+    const resolvedDraft = { ...selectedVersion, id: "draft-program", kind: "program", status: "draft", updatedAt: new Date(resolvedAt).toISOString(), conflictsResolvedAt: resolvedAt, conflictVersions: [] };
+    state.bulletins = [...state.bulletins.filter((item) => item.id !== "draft-program"), resolvedDraft];
+    $("hamBultenInput").value = resolvedDraft.text || "";
+    if (resolvedDraft.budget) $("butceInput").value = resolvedDraft.budget;
+    if (resolvedDraft.unit) $("birimInput").value = resolvedDraft.unit;
+    renderDraftConflictNotice(resolvedDraft);
+    await saveState();
+    showMessage($("bultenUyariAlani"), "Seçtiğiniz bülten sürümü geri yüklendi ve eşzamanlı düzenleme çözüldü.", "success");
+  });
   $("hamBultenInput")?.addEventListener("input", () => {
     saveBulletinDraft("program", { text: $("hamBultenInput").value });
   });
@@ -3183,6 +3364,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderCouponHistory();
   $("appStatus").textContent = restoreFailed ? "● Yerel yedek kullanılıyor" : "● Hazır";
   if (restoreFailed) $("appStatus").title = "Ana hafıza yüklenemedi; tarayıcı yedeğiyle devam ediliyor.";
+  initializeMemoryBroadcastChannel();
   document.querySelector(".shell")?.removeAttribute("inert");
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     const alreadyControlled = Boolean(navigator.serviceWorker.controller);

@@ -1,4 +1,4 @@
-const { eq } = require('drizzle-orm');
+const { and, eq } = require('drizzle-orm');
 const { userRaceMemory } = require('../lib/db/schema');
 const { verifyFirebaseIdToken: defaultVerifyToken } = require('../lib/history-import-security');
 
@@ -28,7 +28,7 @@ function cleanMemory(input) {
   return memory;
 }
 
-function createUserMemoryHandler({ database, verifyToken = defaultVerifyToken } = {}) {
+function createUserMemoryHandler({ database, verifyToken = defaultVerifyToken, clock = Date.now } = {}) {
   return async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -44,22 +44,51 @@ function createUserMemoryHandler({ database, verifyToken = defaultVerifyToken } 
 
     try {
       const activeDatabase = database || require('../lib/db').db;
+      const loadCurrentRecord = async () => {
+        const [record] = await activeDatabase.select({
+          memory: userRaceMemory.memory,
+          updatedAt: userRaceMemory.updatedAt
+        }).from(userRaceMemory).where(eq(userRaceMemory.ownerId, ownerId)).limit(1);
+        return record || null;
+      };
       if (req.method === 'GET') {
-        const [record] = await activeDatabase.select({ memory: userRaceMemory.memory })
-          .from(userRaceMemory)
-          .where(eq(userRaceMemory.ownerId, ownerId))
-          .limit(1);
-        return res.status(200).json({ memory: record?.memory || null });
+        const current = await loadCurrentRecord();
+        return res.status(200).json({
+          memory: current?.memory || null,
+          updatedAt: current?.updatedAt?.toISOString?.() || null
+        });
       }
 
       const memory = cleanMemory(req.body?.memory);
       if (!memory) return res.status(400).json({ error: 'Hafıza biçimi geçersiz veya kayıt boyutu sınırı aşıldı.' });
-      const updatedAt = new Date();
-      await activeDatabase.insert(userRaceMemory).values({ ownerId, memory, updatedAt }).onConflictDoUpdate({
-        target: userRaceMemory.ownerId,
-        set: { memory, updatedAt }
+      const expectedUpdatedAt = req.body?.expectedUpdatedAt ?? null;
+      const expectedDate = expectedUpdatedAt === null ? null : new Date(expectedUpdatedAt);
+      if (expectedUpdatedAt !== null && (typeof expectedUpdatedAt !== 'string' || Number.isNaN(expectedDate.getTime()))) {
+        return res.status(400).json({ error: 'Hafıza sürümü geçersiz.' });
+      }
+
+      const nextTimestamp = expectedDate ? expectedDate.getTime() + 1 : 0;
+      const updatedAt = new Date(Math.max(clock(), nextTimestamp));
+      let savedRecord;
+      if (expectedDate) {
+        [savedRecord] = await activeDatabase.update(userRaceMemory)
+          .set({ memory, updatedAt })
+          .where(and(eq(userRaceMemory.ownerId, ownerId), eq(userRaceMemory.updatedAt, expectedDate)))
+          .returning({ updatedAt: userRaceMemory.updatedAt });
+      } else {
+        [savedRecord] = await activeDatabase.insert(userRaceMemory)
+          .values({ ownerId, memory, updatedAt })
+          .onConflictDoNothing({ target: userRaceMemory.ownerId })
+          .returning({ updatedAt: userRaceMemory.updatedAt });
+      }
+      if (savedRecord) return res.status(200).json({ saved: true, updatedAt: savedRecord.updatedAt.toISOString() });
+
+      const latest = await loadCurrentRecord();
+      return res.status(409).json({
+        error: 'Hafıza başka bir sekmede güncellendi.',
+        memory: latest?.memory || null,
+        updatedAt: latest?.updatedAt?.toISOString?.() || null
       });
-      return res.status(200).json({ saved: true, updatedAt: updatedAt.toISOString() });
     } catch (error) {
       console.error('[user-memory] Database operation failed:', error?.code || error?.name || 'USER_MEMORY_FAILED');
       return res.status(503).json({ error: 'Neon kişisel hafızası şu anda kullanılamıyor.' });

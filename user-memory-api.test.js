@@ -22,13 +22,15 @@ test('user memory rejects invalid or oversized payloads and excludes shared arch
   });
 });
 
-test('user memory reads and writes are scoped to the verified account owner', async () => {
+test('user memory reads and writes are scoped to the verified account owner with compare-and-swap versions', async () => {
   let stored;
   let selectedOwner;
   let writtenOwner;
+  let rejectNextUpdate = false;
   const database = {
     select(fields) {
       assert.equal(fields.memory, userRaceMemory.memory);
+      assert.equal(fields.updatedAt, userRaceMemory.updatedAt);
       return { from(table) {
         assert.equal(table, userRaceMemory);
         return { where(condition) {
@@ -41,7 +43,24 @@ test('user memory reads and writes are scoped to the verified account owner', as
       assert.equal(table, userRaceMemory);
       return { values(value) {
         writtenOwner = value.ownerId;
-        return { onConflictDoUpdate: async ({ set }) => { stored = { memory: set.memory }; } };
+        return { onConflictDoNothing: () => ({ returning: async () => {
+          if (stored) return [];
+          stored = { memory: value.memory, updatedAt: value.updatedAt };
+          return [{ updatedAt: stored.updatedAt }];
+        } }) };
+      } };
+    },
+    update(table) {
+      assert.equal(table, userRaceMemory);
+      return { set(value) {
+        return { where: (condition) => ({ returning: async () => {
+          if (rejectNextUpdate) {
+            rejectNextUpdate = false;
+            return [];
+          }
+          stored = { ...stored, memory: value.memory, updatedAt: value.updatedAt };
+          return [{ updatedAt: stored.updatedAt }];
+        } }) };
       } };
     }
   };
@@ -57,7 +76,71 @@ test('user memory reads and writes are scoped to the verified account owner', as
   await handler({ method: 'GET', headers }, getResponse);
   assert.equal(getResponse.statusCode, 200);
   assert.deepEqual(getResponse.body.memory, { predictions: [], outcomes: [] });
+  assert.ok(getResponse.body.updatedAt);
   assert.ok(selectedOwner);
+
+  rejectNextUpdate = true;
+  const conflictResponse = createResponse();
+  await handler({ method: 'PUT', headers, body: { expectedUpdatedAt: getResponse.body.updatedAt, memory: { predictions: [{ id: 'local' }], outcomes: [] } } }, conflictResponse);
+  assert.equal(conflictResponse.statusCode, 409);
+  assert.deepEqual(conflictResponse.body.memory, { predictions: [], outcomes: [] });
+  assert.equal(conflictResponse.body.updatedAt, getResponse.body.updatedAt);
+
+  const retryResponse = createResponse();
+  await handler({ method: 'PUT', headers, body: { expectedUpdatedAt: conflictResponse.body.updatedAt, memory: { predictions: [{ id: 'local' }], outcomes: [] } } }, retryResponse);
+  assert.equal(retryResponse.statusCode, 200);
+  assert.deepEqual(stored.memory, { predictions: [{ id: 'local' }], outcomes: [] });
+});
+
+test('same-version concurrent writes use a strictly newer version and return the winning memory on conflict', async () => {
+  const initialUpdatedAt = new Date('2026-01-01T00:00:00.000Z');
+  let stored = { memory: { predictions: [], outcomes: [] }, updatedAt: initialUpdatedAt };
+  const database = {
+    select() {
+      return { from() {
+        return { where() {
+          return { limit: async () => [stored] };
+        } };
+      } };
+    },
+    update() {
+      return { set(value) {
+        return { where() {
+          return { returning: async () => {
+            if (stored.updatedAt.getTime() !== initialUpdatedAt.getTime()) return [];
+            stored = { memory: value.memory, updatedAt: value.updatedAt };
+            return [{ updatedAt: stored.updatedAt }];
+          } };
+        } };
+      } };
+    }
+  };
+  const handler = createUserMemoryHandler({
+    database,
+    verifyToken: async () => 'user-42',
+    clock: () => initialUpdatedAt.getTime()
+  });
+  const request = (id) => ({
+    method: 'PUT',
+    headers: { authorization: 'Bearer valid' },
+    body: { expectedUpdatedAt: initialUpdatedAt.toISOString(), memory: { predictions: [{ id }], outcomes: [] } }
+  });
+  const firstResponse = createResponse();
+  const secondResponse = createResponse();
+
+  await Promise.all([
+    handler(request('tab-a'), firstResponse),
+    handler(request('tab-b'), secondResponse)
+  ]);
+
+  const responses = [firstResponse, secondResponse];
+  const saved = responses.find((response) => response.statusCode === 200);
+  const conflict = responses.find((response) => response.statusCode === 409);
+  assert.ok(saved);
+  assert.ok(conflict);
+  assert.equal(Date.parse(saved.body.updatedAt), initialUpdatedAt.getTime() + 1);
+  assert.deepEqual(conflict.body.memory, stored.memory);
+  assert.equal(conflict.body.updatedAt, saved.body.updatedAt);
 });
 
 test('user memory rejects requests without a verified Firebase identity', async () => {

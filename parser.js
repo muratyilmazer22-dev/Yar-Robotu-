@@ -230,7 +230,7 @@
     let country = explicitCountry ? parseCountry(explicitCountry[1]) : null;
     if (!country) country = headerLines.map(parseCountry).find(Boolean) || null;
 
-    const venueLine = headerLines.map((line) => line.match(/^\s*(?:racecourse|hipodrom(?:u)?|venue|track)\s*[:：-]\s*(.+?)\s*$/i)).find(Boolean)?.[1] || '';
+    const venueLine = headerLines.map((line) => line.match(/^\s*(?:racecourse|hipodrom(?:u)?|venue|track|city|şehir|il|yarış\s+yeri)\s*[:：-]\s*(.+?)\s*$/i)).find(Boolean)?.[1] || '';
     const venueSearchText = venueLine || headerLines.join(' ');
     const venue = FOREIGN_VENUES.find((course) => course.aliases.some((alias) => {
       const token = fold(alias).replace(/[^a-z0-9]+/g, ' ').trim();
@@ -238,11 +238,12 @@
       return new RegExp(`(^|[^a-z0-9])${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`).test(normalized);
     })) || null;
     const normalizedCourses = RACECOURSES.map((name) => ({ name, normalized: fold(name) }));
-    const isRaceDayHeader = (line) => /hipodrom|yarış programı|racecourse|race program|venue/i.test(line) || Boolean(parseDateFromLine(line));
+    const isRaceDayHeader = (line) => /hipodrom|yarış\s+programı|program|racecourse|race\s+program|venue|tjk/i.test(line) || Boolean(parseDateFromLine(line));
     const exactCityLine = headerLines.map((line) => line.trim()).find((line) => normalizedCourses.some((course) => fold(line) === course.normalized));
+    const venueCity = normalizedCourses.find((course) => new RegExp(`^${course.normalized}(?:\\b|\\s)`).test(fold(venueLine)))?.name || '';
     const turkishCity = exactCityLine
       ? normalizedCourses.find((course) => course.normalized === fold(exactCityLine))?.name || ''
-      : normalizedCourses.find((course) => headerLines.some((line) => isRaceDayHeader(line) && new RegExp(`(^|[^a-z])${course.normalized}([^a-z]|$)`).test(fold(line))))?.name || '';
+      : venueCity || normalizedCourses.find((course) => headerLines.some((line) => isRaceDayHeader(line) && new RegExp(`(^|[^a-z])${course.normalized}([^a-z]|$)`).test(fold(line))))?.name || '';
     const city = venue?.city || turkishCity || (venueLine ? venueLine.replace(/\s*\([^)]*\)\s*$/, '').trim() : '');
     if (!country && venue) country = COUNTRIES.find((entry) => entry.code === venue.countryCode) || null;
     if (!country && turkishCity) country = COUNTRIES.find((entry) => entry.code === 'TR') || null;
