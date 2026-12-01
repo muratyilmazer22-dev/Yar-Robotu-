@@ -10,7 +10,8 @@ const raceRelations = require('../lib/race-relations');
 const { getWinnerRank, getWinnerRankBucket, summarizeWinnerRankContexts } = require('../lib/backtest-metrics');
 const { createReturnMetrics, recordReturn, finalizeReturnMetrics } = require('../lib/backtest-economics');
 const { evaluateWalkForward } = require('../lib/advanced-model-evaluation');
-const { partitionBacktestRows, trustedTjkSource } = require('../lib/archive-quality');
+const { assessRaceQuality, partitionBacktestRows, trustedTjkSource } = require('../lib/archive-quality');
+const { summarizeSixLegPools } = require('../lib/six-leg-metrics');
 
 function validDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const parsed = new Date(`${value}T00:00:00Z`); return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
@@ -42,6 +43,10 @@ module.exports = async function handler(req, res) {
       .where(and(gte(raceHistory.raceDate, from), lte(raceHistory.raceDate, to)))
       .orderBy(raceHistory.raceDate, raceHistory.city, raceHistory.raceNo);
     const { eligible: analysisRows, excluded: qualityExcludedRows } = partitionBacktestRows(rows);
+    const qualityExclusionReasons = {};
+    for (const row of qualityExcludedRows) {
+      for (const issue of assessRaceQuality(row).issues) qualityExclusionReasons[issue] = (qualityExclusionReasons[issue] || 0) + 1;
+    }
     const [storedAutomaticModel] = await db.select({ memoryValue: robotMemory.memoryValue }).from(robotMemory).where(eq(robotMemory.memoryKey, MODEL_KEY)).limit(1);
     const automaticModel = storedAutomaticModel?.memoryValue || null;
     const acceptedValidation = automaticModel?.lastAcceptedValidation || null;
@@ -69,6 +74,8 @@ module.exports = async function handler(req, res) {
     let randomPickRateTotal = 0;
     let winnerTopThreeRankHits = 0;
     const winnerRankCounts = { "1": 0, "2–3": 0, "4–6": 0, "7+": 0 };
+    const exactWinnerRankCounts = {};
+    const sixLegPoolRaces = [];
     let totalWinnerRank = 0;
     let marketFavoriteHits = 0;
     let surpriseCandidateRaces = 0;
@@ -80,6 +87,7 @@ module.exports = async function handler(req, res) {
     let automaticBaselineBrierTotal = 0;
     let automaticLearnedBrierTotal = 0;
     const returnMetrics = { fixed: createReturnMetrics(), favorite: createReturnMetrics(), automatic: createReturnMetrics() };
+    const derivedFeatureCounts = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((feature) => [feature, { present: 0, total: 0 }]));
     const contextIndex = raceContext.createIndex(analysisRows);
     const walkForwardRaces = [];
     const contextualWinnerRanks = [];
@@ -130,6 +138,13 @@ module.exports = async function handler(req, res) {
         horses: scoringHorses
       };
       const scores = analyzeRace(scoringRace);
+      for (const horse of scores) {
+        for (const feature of Object.keys(derivedFeatureCounts)) {
+          const count = derivedFeatureCounts[feature];
+          count.total += 1;
+          if (Number.isFinite(horse.features?.[feature])) count.present += 1;
+        }
+      }
       const matched = scores.map((horse) => ({ horse, place: finishById.get(identity(horse)) })).filter((entry) => Number.isFinite(entry.place));
       const winnerEntry = matched.find((entry) => entry.place === 1);
       if (!winnerEntry) {
@@ -151,6 +166,13 @@ module.exports = async function handler(req, res) {
           finishPosition: finishById.get(identity(horse)) ?? null,
           agf: Number.isFinite(horse.agf) ? horse.agf : null,
           features: horse.features,
+          coverage: horse.coverage,
+          runningStyle: horse.runningStyle,
+          isFrontRunner: horse.isFrontRunner,
+          frontRunner: horse.frontRunner,
+          isSprinter: horse.isSprinter,
+          style: horse.style,
+          runningType: horse.runningType,
           marketAgreement: horse.marketAgreement
         }))
       });
@@ -160,6 +182,8 @@ module.exports = async function handler(req, res) {
       if (hits > 0) topThreeHitRaces += 1;
       const winnerRank = getWinnerRank(scores, winnerEntry.horse.number);
       const winnerRankBucket = getWinnerRankBucket(winnerRank);
+      if (winnerRank) exactWinnerRankCounts[String(winnerRank)] = (exactWinnerRankCounts[String(winnerRank)] || 0) + 1;
+      sixLegPoolRaces.push({ date: raceDate, city: String(row.city || ''), raceNo: Number(row.raceNo), winnerRank });
       if (winnerRankBucket) {
         winnerRankCounts[winnerRankBucket] += 1;
         totalWinnerRank += winnerRank;
@@ -245,17 +269,21 @@ module.exports = async function handler(req, res) {
 
     const walkForwardValidation = evaluateWalkForward(walkForwardRaces);
     const archiveDates = [...new Set(rows.map((row) => String(row.raceDate || '').slice(0, 10)).filter((date) => validDate(date)))].sort();
-    const featureFields = {
+    const featureCoverage = Object.fromEntries(Object.entries(derivedFeatureCounts).map(([feature, count]) => [feature, {
+      ...count,
+      rate: count.total ? Number((count.present / count.total * 100).toFixed(1)) : null
+    }]));
+    const sourceFieldChecks = {
       jockeyFit: (runner) => Boolean(String(runner.jockey || '').trim()),
       trackFit: (_, program) => Boolean(String(program.surface || '').trim()),
       distanceFit: (_, program) => Number.isFinite(Number(program.distance)) && Number(program.distance) > 0,
       weightFit: (runner) => Number.isFinite(Number(runner.weight)) && Number(runner.weight) > 0,
       pedigree: (runner) => Boolean(String(runner.sire || runner.origin || '').trim())
     };
-    const featureCoverage = Object.fromEntries(Object.entries(featureFields).map(([feature, hasValue]) => {
+    const sourceFieldCoverage = Object.fromEntries(Object.entries(sourceFieldChecks).map(([feature, hasValue]) => {
       let total = 0;
       let present = 0;
-      for (const row of rows) {
+      for (const row of analysisRows) {
         const program = row.program || {};
         for (const runner of Array.isArray(program.runners) ? program.runners : []) {
           if (runner.scratched) continue;
@@ -272,7 +300,8 @@ module.exports = async function handler(req, res) {
       distinctDates: archiveDates.length,
       trustedTjkRaces: rows.filter((row) => trustedTjkSource(row.sourceUrls)).length,
       unverifiedSourceRaces: rows.filter((row) => !trustedTjkSource(row.sourceUrls)).length,
-      featureCoverage
+      featureCoverage,
+      sourceFieldCoverage
     };
     const rate = (value, total) => total ? Number((value / total * 100).toFixed(1)) : null;
     return res.status(200).json({
@@ -282,7 +311,9 @@ module.exports = async function handler(req, res) {
       to,
       storedRaces: rows.length,
       qualityExcludedRaces: qualityExcludedRows.length,
+      qualityExclusionReasons,
       analysisEligibleRaces: analysisRows.length,
+      sixLegPoolProxy: summarizeSixLegPools(sixLegPoolRaces),
       evaluatedRaces,
       omittedRaces,
       topThreeHitRaceRate: rate(topThreeHitRaces, evaluatedRaces),
@@ -292,6 +323,7 @@ module.exports = async function handler(req, res) {
       winnerTopThreeRankRate: rate(winnerTopThreeRankHits, evaluatedRaces),
       averageWinnerRank: evaluatedRaces ? Number((totalWinnerRank / evaluatedRaces).toFixed(2)) : null,
       winnerRankCounts,
+      exactWinnerRankCounts,
       winnerRankContext: summarizeWinnerRankContexts(contextualWinnerRanks),
       marketFavoriteHitRate: rate(marketFavoriteHits, evaluatedRaces),
       returnMetrics: {

@@ -419,7 +419,11 @@
           positiveDrivers,
           counterSignals,
           riskFlags,
-          rankStability: Math.max(0, 100 - rankShift * 25),
+          rankStability: Math.round(Math.min(
+            Math.max(0, 100 - rankShift * 25),
+            horse.coverage,
+            horse.independentCoverage
+          )),
           baseRank,
           withoutMarketRank,
           marketRank,

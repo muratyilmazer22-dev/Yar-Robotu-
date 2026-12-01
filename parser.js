@@ -266,7 +266,7 @@
     let current = null;
     let headers = null;
 
-    const normalizedText = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').replace(/(?<!\d)(?=\d+\.\s*(?:Koşu|Race)\s+\d{1,2}[.:]\d{2})/gi, '\n');
+    const normalizedText = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').replace(/(?<!\d)(?=\d{1,2}\.\s*(?:Koşu|Race)\b)/gi, '\n');
     for (const raw of normalizedText.split(/\r?\n/)) {
       const line = raw.trim();
       if (!line) continue;
@@ -336,15 +336,15 @@
         const plainHorseMatch = line.match(/^(\d{1,2})[.)]?\s+(.+?)\s+(\d{1,2}y\s+[a-z]\s+[a-z])(?:\s+(.*))?$/i);
         if (plainHorseMatch) {
           const horseNumber = Number(plainHorseMatch[1]);
-          const parsedHorse = splitNameAndTack(plainHorseMatch[2]);
+          const parsedHorse = splitNameAndTack(plainHorseMatch[2].replace(/\s*\(\d{1,2}\)\s*/, ' '));
           const name = parsedHorse.name;
           const trailingText = plainHorseMatch[4] || '';
-          const pedigreeMatch = trailingText.match(/^(.+?\s*-\s*.+?\s*\/\s*.+?)\s+(\d{2}(?:[.,]\d)?)(?:\s+(.+))?$/);
+          const pedigreeMatch = trailingText.match(/^(.+?\s*-\s*.+?\s*\/\s*.+?)\s+(\d{2}(?:[.,]\d)?)(?:\s*\+\s*\d+(?:[.,]\d+)?)?(?:\s+(.+))?$/);
           const origin = pedigreeMatch?.[1]?.trim() || '';
           const pedigree = parseOrigin(origin);
           const weight = pedigreeMatch ? parseNumber(pedigreeMatch[2]) : null;
           const jockeyText = pedigreeMatch?.[3]?.trim() || '';
-          const compactStats = jockeyText.match(/(?:^|\s)(\d{1,2})(?:DS)?\s+(\d{1,3})\s+([0-9-]{3,6})\s+(\d{1,3})\s+(\d{1,2})\s+(\d{1,2}[.:]\d{2}[.:]\d{2})(?:\s+(-|\d+(?:[.,]\d+)?))?(?:\s+(%?\d+(?:[.,]\d+)?(?:\(\d+\))?(?:\s+%?\d+(?:[.,]\d+)?(?:\(\d+\))?)?))?\s*$/);
+          const compactStats = jockeyText.match(/(?:^|\s)(\d{1,2})(?:DS)?\s+(\d{1,3})\s+([0-9-]{3,6})\s+(\d{1,3})\s+(\d{1,2})(?:\s+(\d{1,2}[.:]\d{2}[.:]\d{2}))?(?:\s+(-|\d+(?:[.,]\d+)?))?(?:\s+(%?\d+(?:[.,]\d+)?(?:\(\d+\))?(?:\s+%?\d+(?:[.,]\d+)?(?:\(\d+\))?)?))?\s*$/);
           const peopleText = compactStats ? jockeyText.slice(0, compactStats.index).trim() : jockeyText;
           const jockey = peopleText.match(/^([A-ZÇĞİÖŞÜ.]+(?:\s+AP)?)/i)?.[1] || '';
           const agfValues = compactStats ? parseAgfValues(compactStats[8] || '') : [];
