@@ -46,6 +46,13 @@ test('an official 6’lı Ganyan marker overrides the generic first pool and sta
   assert.deepEqual(getPoolStarts(races, bulletin), [2]);
 });
 
+test('creates first and second six-leg pools only from both official bulletin markers', () => {
+  const races = Array.from({ length: 14 }, (_, index) => ({ no: index + 1 }));
+  const bulletin = `3. Koşu 14:00\n6’lı Ganyan Bu koşudan başlar\n9. Koşu 16:00\n6'lı Ganyan Bu koşudan başlar`;
+
+  assert.deepEqual(getPoolStarts(races, bulletin), [3, 9]);
+});
+
 test('does not infer a second altılı start from race count on longer cards', () => {
   const races = Array.from({ length: 8 }, (_, index) => ({ no: index + 1 }));
 

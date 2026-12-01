@@ -2,6 +2,23 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { analyzeRace, analyzeBulletinRace } = require('./scoring');
 
+test('bulletin rankings include every active runner in descending model probability', () => {
+  const ranked = analyzeBulletinRace({
+    distance: 1400,
+    surface: 'Kum',
+    horses: [
+      { number: 8, name: 'AT SEKİZ', handicapPoints: 35, form: '888888', agf: 4 },
+      { number: 2, name: 'AT İKİ', handicapPoints: 80, form: '111111', agf: 36 },
+      { number: 5, name: 'AT BEŞ', handicapPoints: 62, form: '223322', agf: 18 }
+    ]
+  });
+
+  assert.equal(ranked.length, 3);
+  assert.deepEqual([...ranked].sort((a, b) => b.modelShare - a.modelShare), ranked);
+  assert.deepEqual(ranked.map((horse) => horse.number).sort((a, b) => a - b), [2, 5, 8]);
+  assert.ok(ranked.every((horse) => Number.isFinite(horse.score) && Number.isFinite(horse.modelShare)));
+});
+
 test('race context discovers venue-specific distance and surface combinations with safe fallbacks', () => {
   const { raceContextKeys } = require('./scoring');
   const race = { city: 'İstanbul', surface: 'Kum', type: 'HANDİKAP', distance: 1200 };

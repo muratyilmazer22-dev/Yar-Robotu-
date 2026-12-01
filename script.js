@@ -1340,8 +1340,8 @@ function currentLocalDate() {
 }
 function parseNumber(value) { const result = Number(String(value || "").replace(",", ".")); return Number.isFinite(result) ? result : null; }
 function parseRaces(text, options = {}) {
-  const parsedRaces = window.RaceParser.parseRaces(text, options);
-  const races = parsedRaces.map((race) => {
+  const detailed = window.RaceParser.parseRacesDetailed(text, options);
+  const races = detailed.races.map((race) => {
     const raceType = normalize(race.raceType || "");
     const type = window.RaceClassHistory.classTypeLabel(race.raceType || race.raceCategory || race.title || "");
     const horses = race.horses.map((horse) => ({
@@ -1361,8 +1361,12 @@ function parseRaces(text, options = {}) {
       inProgress: race.status === "in-progress"
     };
   });
-  const warnings = races.length ? window.BulletinQuality.auditRaces(races) : ["Koşu ve at satırı bulunamadı. Bülteni sekme ayrımları korunacak şekilde yeniden kopyalayın."];
-  return { races, warnings };
+  const structuralWarnings = detailed.warnings || [];
+  const warnings = [...new Set([
+    ...structuralWarnings,
+    ...(races.length ? window.BulletinQuality.auditRaces(races) : ["Koşu ve at satırı bulunamadı. Bülteni sekme ayrımları korunacak şekilde yeniden kopyalayın."])
+  ])];
+  return { races, warnings, blockingWarnings: structuralWarnings };
 }
 function scoreRace(race) {
   const cached = scoreCache.get(race);
@@ -1702,6 +1706,10 @@ async function generateCouponSuggestions() {
   }
   const unit = parseNumber($("birimInput")?.value);
   const parsed = parseRaces(input);
+  if (parsed.blockingWarnings.length) {
+    showMessage(status, `Bülten tam okunmadığı için altılı oluşturulmadı. ${parsed.blockingWarnings.join(" ")}`, "error");
+    return;
+  }
   const metadata = window.RaceParser.parseBulletinMetadata(input);
   const city = String(metadata.city || parsed.races[0]?.city || "").slice(0, 80);
   const date = metadata.date || parsed.races[0]?.date || currentLocalDate();
@@ -1782,6 +1790,8 @@ async function analyze() {
 async function runAnalysis(onProgress) {
   const input = $("hamBultenInput").value.trim();
   lastAnalyzedBulletin = "";
+  lastAnalysis = [];
+  lastCoupons = {};
   const warning = $("bultenUyariAlani");
   warning.innerHTML = "";
   $("dogrulamaRaporuAlani").innerHTML = "";
@@ -1798,6 +1808,22 @@ async function runAnalysis(onProgress) {
     state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? { ...item, analysisStatus: "parse-failed", analyzedAt: new Date().toISOString() } : item);
     const saved = await saveState();
     showMessage(warning, saved ? "Bülten metni kaydedildi ancak biçimi çözümlenemedi; eksik koşu veya at bilgisi tahmin edilmedi." : "Bülten metni çözümlenemedi ve hafızaya kaydedilemedi; yedeği indirin.", "error");
+    return;
+  }
+  if (parsed.blockingWarnings.length) {
+    state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? {
+      ...item,
+      analysisStatus: "parse-incomplete",
+      analyzedAt: new Date().toISOString(),
+      analyzedRaceCount: parsed.races.length,
+      parseWarnings: parsed.blockingWarnings
+    } : item);
+    await saveState();
+    const horseCount = parsed.races.reduce((total, race) => total + race.horses.length, 0);
+    $("dogrulamaRaporuAlani").innerHTML = `<section class="card" role="alert"><h2>Bülten eksik okunmuş olabilir</h2><p>${parsed.races.length} koşu ve ${horseCount} at satırı çözümlendi.</p><ul>${parsed.blockingWarnings.map((message) => `<li>${escapeHtml(message)}</li>`).join("")}</ul><p>Bülteni kontrol edip eksik satırları düzelterek yeniden analiz edin. Eksik veriyle tahmin veya altılı oluşturulmadı.</p></section>`;
+    showMessage(warning, "Okuma denetimi eksik veya hatalı at satırı buldu; güvenli olmak için analiz ve kupon üretimi durduruldu.", "error");
+    $("analysisEmptyState")?.remove();
+    setTab("analiz");
     return;
   }
   parsed.races.forEach((race) => {
@@ -1864,7 +1890,10 @@ async function runAnalysis(onProgress) {
     ? new Date(`${bulletinDate}T00:00:00`).toLocaleDateString("tr-TR")
     : `${new Date(`${couponDate}T00:00:00`).toLocaleDateString("tr-TR")} (bültende tarih bulunamadı; bugün kullanıldı)`;
   const horseCount = parsed.races.reduce((total, race) => total + race.horses.length, 0);
-  $("dogrulamaRaporuAlani").innerHTML = `<section class="card" aria-live="polite"><h2>Bülten okuma özeti</h2><p class="sub">${escapeHtml(couponCity || "Hipodrom bültende tanınmadı")} · ${escapeHtml(detectedDate)} · ${parsed.races.length} koşu · ${horseCount} at okundu.</p></section>`;
+  const warningMarkup = parsed.warnings.length
+    ? `<div class="alert"><strong>Okuma kontrolü</strong><ul>${parsed.warnings.map((message) => `<li>${escapeHtml(message)}</li>`).join("")}</ul></div>`
+    : "";
+  $("dogrulamaRaporuAlani").innerHTML = `<section class="card" aria-live="polite"><h2>Bülten okuma özeti</h2><p class="sub">${escapeHtml(couponCity || "Hipodrom bültende tanınmadı")} · ${escapeHtml(detectedDate)} · ${parsed.races.length} koşu · ${horseCount} at okundu.</p>${warningMarkup}</section>`;
   const dataHandlingMessage = "Eksik yarış ve at bilgileri uydurulmadı; seyrek veya çelişen sinyallerin etkisi otomatik azaltıldı.";
   showMessage(warning, `${statusMessage} ${dataHandlingMessage}`, persistenceFailed ? "error" : "success");
   lastCoupons = {};
