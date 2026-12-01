@@ -278,8 +278,9 @@
       const archiveQuality = data.archiveDataQuality || {};
       const provenance = document.createElement('p');
       provenance.className = 'sub';
-      const featureCoverage = Object.entries(archiveQuality.featureCoverage || {}).map(([key, value]) => `${featureLabels[key] || key} ${value.present}/${value.total}`).join(' · ');
-      provenance.textContent = `Arşiv kaynağı: ${archiveQuality.trustedTjkRaces || 0}/${archiveQuality.races || 0} TJK bağlantısı doğrulandı; ${archiveQuality.unverifiedSourceRaces || 0} kaydın kaynağı doğrulanamadı. Arşiv tarih aralığı ${archiveQuality.from || '—'} – ${archiveQuality.to || '—'} (${archiveQuality.distinctDates || 0} gün). Alan kapsamı: ${featureCoverage || 'ölçülemedi'}. Jokey/pist/mesafe/kilo/pedigri bağlamı doğrulanmış TJK arşivinden veya eşleşmiş kişisel bülten-sonuç kaydından türetilir.`;
+      const featureCoverage = Object.entries(archiveQuality.featureCoverage || {}).map(([key, value]) => `${featureLabels[key] || key} ${value.present}/${value.total} (%${value.rate ?? '—'})`).join(' · ');
+      const sourceFieldCoverage = Object.entries(archiveQuality.sourceFieldCoverage || {}).map(([key, value]) => `${featureLabels[key] || key} ${value.present}/${value.total}`).join(' · ');
+      provenance.textContent = `Arşiv kaynağı: ${archiveQuality.trustedTjkRaces || 0}/${archiveQuality.races || 0} TJK bağlantısı doğrulandı; ${archiveQuality.unverifiedSourceRaces || 0} kaydın kaynağı doğrulanamadı. Arşiv tarih aralığı ${archiveQuality.from || '—'} – ${archiveQuality.to || '—'} (${archiveQuality.distinctDates || 0} gün). Gerçek puanlama girdisi kullanılabilirliği: ${featureCoverage || 'ölçülemedi'}; ham bülten alanı varlığı: ${sourceFieldCoverage || 'ölçülemedi'}. Ham alanın bulunması, ilgili geçmişe dayalı puanın üretilebildiği anlamına gelmez.`;
       const note = document.createElement('p');
       note.className = 'sub';
       const qualityIssueLabels = {
