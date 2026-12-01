@@ -3388,6 +3388,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("horseMemoryQueryForm")?.requestSubmit();
   });
   $("analyzeButton")?.addEventListener("click", analyze);
+  $("hamBultenInput")?.addEventListener("paste", () => setTimeout(() => {
+    if ($("hamBultenInput").value.trim()) void analyze();
+  }, 0));
+  $("sonucluBultenInput")?.addEventListener("paste", () => setTimeout(() => {
+    if ($("sonucluBultenInput").value.trim()) void handleCompareResults();
+  }, 0));
   $("clearButton")?.addEventListener("click", () => { $("hamBultenInput").value = ""; saveBulletinDraft("program", { text: "" }); $("bultenUyariAlani").innerHTML = ""; });
   $("chooseAnalystImageButton")?.addEventListener("click", () => $("analystImageInput")?.click());
   $("analystImageInput")?.addEventListener("change", (event) => {
