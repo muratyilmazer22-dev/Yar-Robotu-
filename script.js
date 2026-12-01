@@ -1553,7 +1553,7 @@ function buildCoupon(races, budget, unit) {
     pick.budgetNarrowed = plan.budgetNarrowed;
     pick.excludedHorses = pick.ranked.slice(pick.count).flatMap((unit) => unit.members || [unit]);
   }
-  return { picks, columns, total: plan.total, budget: plan.referenceBudget, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetExceeded, finishedNos: [] };
+  return { picks, columns, total: plan.total, budget: plan.referenceBudget, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [] };
 }
 function formatCoupon(coupon, poolTitle) {
   if (coupon.error) return `<article class="card coupon-detail"><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">${escapeHtml(coupon.error)}</p></article>`;
@@ -1584,9 +1584,11 @@ function formatCoupon(coupon, poolTitle) {
 
   const warning = coupon.budgetExceeded
     ? `<div class="alert">Hesaplanan kupon bütçe üst sınırını aşıyor (${coupon.total.toFixed(2)} TL / ${coupon.budget.toFixed(2)} TL). Bu kupon bütçeye uygun değildir.</div>`
-    : coupon.budgetNarrowed
-      ? `<div class="alert">Bütçe üst sınırına uymak için bazı ayaklarda daha az at seçildi; güvenli tek-at kuralı korunuyor.</div>`
-      : "";
+    : coupon.budgetCoverageLimited
+      ? `<div class="alert">Girilen bütçe güvenli kapsam için yetersiz olduğundan bazı ayaklarda yalnızca model lideri seçildi. Bu daha dar kapsamlı bir alternatiftir; tek-at seçimleri doğrulanmış/güvenli değildir. Tutar girilen üst sınırı aşmaz.</div>`
+      : coupon.budgetNarrowed
+        ? `<div class="alert">Bütçe üst sınırına uymak için bazı ayaklarda daha az at seçildi; doğrulanmamış tek-at kuralı korunuyor.</div>`
+        : "";
   const lowConfidenceLegs = coupon.picks
     .filter((pick) => pick.ranked.length > 1 && pick.count > 1 && (pick.ranked[0]?.confidence === "Düşük" || Number(pick.ranked[0]?.independentCoverage) < MIN_SINGLE_COVERAGE))
     .map((pick) => `${pick.no}. koşu`);
@@ -1617,7 +1619,7 @@ function formatCoupon(coupon, poolTitle) {
     const labels = selectedUnits.map((unit) => `<span class="coupon-horse">${Number.isSafeInteger(unit.number) && unit.number > 0 ? `#${unit.number}` : "No belirtilmemiş"} ${escapeHtml(unit.name)}</span>${unit.isCoupled ? `<small class="coupon-coupling-note">${unit.strongestEkuriSelection ? "Güçlü eküri önceliği · " : ""}Eküri ortağı: ${unit.members.slice(1).map((member) => `${Number.isSafeInteger(member.number) && member.number > 0 ? `#${member.number}` : "No belirtilmemiş"} ${escapeHtml(member.name)}`).join(", ")}. Tek seçim; eküri ortağı kazanırsa da bu seçim kazanır.</small>` : ""}`).join("");
     return `<li class="coupon-leg"><strong>${pick.no}. Koşu <span class="difficulty-label difficulty-${escapeHtml(pick.difficulty?.key || "unknown")}">${escapeHtml(pick.difficulty?.label || "Belirsiz")}</span></strong><div class="coupon-horses">${labels}</div></li>`;
   }).join("");
-  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Bütçe üst sınırı içinde model önerisi · seçim kapsamı bütçeye göre optimize edilir; doğrulanmamış tek at seçimi yapılmaz. 0 bütçe değeri tam kapsamlı öneri üretir. Eküri grubu kuponda tek seçim sayılır; gerçek bahis veya ödeme yapılmaz.</p></header>${warning}${lowConfidenceNote}${completed}${marketFavoriteNote}${coverageNote}<ol class="coupon-legs">${legs}</ol>${excludedNote}<div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div></article>`;
+  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Bütçe üst sınırı içinde model önerisi · seçim kapsamı girdiğiniz bütçeye göre optimize edilir${coupon.budgetCoverageLimited ? "; bütçe güvenli kapsamı karşılamadığında tek-at daraltması yalnızca bütçeye uymak için kullanılır ve doğrulanmış/güvenli kabul edilmez" : "; yeterli bütçede doğrulanmamış tek-at seçimi yapılmaz"}. 0 bütçe değeri tam kapsamlı öneri üretir. Eküri grubu kuponda tek seçim sayılır; gerçek bahis veya ödeme yapılmaz.</p></header>${warning}${lowConfidenceNote}${completed}${marketFavoriteNote}${coverageNote}<ol class="coupon-legs">${legs}</ol>${excludedNote}<div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div></article>`;
 }
 const POOL_KEYS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const POOL_ORDINALS = ["Birinci", "İkinci", "Üçüncü", "Dördüncü", "Beşinci", "Altıncı"];
@@ -1645,7 +1647,16 @@ async function generateCouponSuggestions() {
     showMessage(status, "Önce güncel bülteni analiz edin; değiştirilen bülten için eski tahminlerden kupon üretilmez.", "error");
     return;
   }
-  const budget = parseNumber($("butceInput")?.value);
+  const budgetValue = $("butceInput")?.value.trim() ?? "";
+  if (!budgetValue) {
+    showMessage(status, "Kupon oluşturmak için altılı başına bütçe sınırınızı girin. Sınırsız bütçe için 0 yazın.", "error");
+    return;
+  }
+  const budget = parseNumber(budgetValue);
+  if (budget === null || budget < 0) {
+    showMessage(status, "Bütçe sıfır veya daha büyük bir tutar olmalıdır.", "error");
+    return;
+  }
   const unit = parseNumber($("birimInput")?.value);
   const parsed = parseRaces(input);
   const metadata = window.RaceParser.parseBulletinMetadata(input);

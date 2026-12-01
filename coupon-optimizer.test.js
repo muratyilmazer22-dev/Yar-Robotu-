@@ -202,15 +202,41 @@ test('minimum safe coupon columns honor the one-single limit and refuse unsuppor
   assert.equal(getMinimumSafeColumns([unsupported, unsupported]), 4);
 });
 
-test('positive budgets below the safe minimum do not produce an over-budget coupon', () => {
+test('budgets below the safe minimum create a clearly limited plan without exceeding the user limit', () => {
   const eligible = { singleEligible: true, ranked: [{ independentCoverage: 82 }, {}] };
   const uncertain = { singleEligible: false, ranked: [{ independentCoverage: 20 }, {}] };
   const plan = getFlexibleCouponPlan([eligible, uncertain], 1, 1);
+  const tooSmall = getFlexibleCouponPlan([eligible, uncertain], 0.5, 1);
 
-  assert.match(plan.error, /Bütçe güvenli kupon için yetersiz/);
+  assert.equal(plan.budgetCoverageLimited, true);
   assert.equal(plan.minimumColumns, 2);
-  assert.equal(plan.minimumCost, 2);
+  assert.deepEqual(plan.counts, [1, 1]);
+  assert.equal(plan.columns, 1);
+  assert.equal(plan.total, 1);
+  assert.equal(plan.budgetExceeded, false);
+  assert.match(tooSmall.error, /tek kolon için yetersiz/);
   assert.deepEqual(getFlexibleCouponPlan([eligible, uncertain], 0, 1).counts, [2, 2]);
+});
+
+test('flexible budgeting scales unsupported single selections only as far as the entered ceiling requires', () => {
+  const picks = Array.from({ length: 6 }, () => leg([0.6, 0.4], 25, false));
+  const moderateBudget = getFlexibleCouponPlan(picks, 50, 1.25);
+  const fortyFiveBudget = getFlexibleCouponPlan(picks, 45, 1.25);
+  const smallerBudget = getFlexibleCouponPlan(picks, 20, 1.25);
+
+  assert.equal(moderateBudget.referenceBudget, 50);
+  assert.equal(moderateBudget.total, 40);
+  assert.equal(fortyFiveBudget.referenceBudget, 45);
+  assert.equal(fortyFiveBudget.total, 40);
+  assert.equal(fortyFiveBudget.budgetExceeded, false);
+  assert.equal(fortyFiveBudget.counts.filter((count) => count === 1).length, 1);
+  assert.equal(moderateBudget.budgetCoverageLimited, true);
+  assert.equal(moderateBudget.counts.filter((count) => count === 1).length, 1);
+  assert.ok(moderateBudget.total <= 50);
+  assert.equal(smallerBudget.referenceBudget, 20);
+  assert.equal(smallerBudget.total, 20);
+  assert.equal(smallerBudget.counts.filter((count) => count === 1).length, 2);
+  assert.ok(smallerBudget.total <= 20);
 });
 
 test('flexible budgeting stays within a feasible ceiling without using unsupported singles', () => {
