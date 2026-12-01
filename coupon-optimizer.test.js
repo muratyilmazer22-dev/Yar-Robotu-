@@ -221,10 +221,15 @@ test('budgets below the safe minimum create a clearly limited plan without excee
 test('flexible budgeting scales unsupported single selections only as far as the entered ceiling requires', () => {
   const picks = Array.from({ length: 6 }, () => leg([0.6, 0.4], 25, false));
   const moderateBudget = getFlexibleCouponPlan(picks, 50, 1.25);
+  const fortyFiveBudget = getFlexibleCouponPlan(picks, 45, 1.25);
   const smallerBudget = getFlexibleCouponPlan(picks, 20, 1.25);
 
   assert.equal(moderateBudget.referenceBudget, 50);
   assert.equal(moderateBudget.total, 40);
+  assert.equal(fortyFiveBudget.referenceBudget, 45);
+  assert.equal(fortyFiveBudget.total, 40);
+  assert.equal(fortyFiveBudget.budgetExceeded, false);
+  assert.equal(fortyFiveBudget.counts.filter((count) => count === 1).length, 1);
   assert.equal(moderateBudget.budgetCoverageLimited, true);
   assert.equal(moderateBudget.counts.filter((count) => count === 1).length, 1);
   assert.ok(moderateBudget.total <= 50);
