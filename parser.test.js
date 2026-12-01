@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseRaces, parseRaceConditions, parseBulletinMetadata } = require('./parser');
+const { parseRaces, parseRacesDetailed, parseRaceConditions, parseBulletinMetadata } = require('./parser');
 const { auditCouponPool } = require('./lib/bulletin-quality');
 const { getPoolStarts } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
@@ -60,6 +60,23 @@ test('recognizes Turkish venues provided in city and race-place header fields', 
 
 test('does not accept impossible bulletin dates', () => {
   assert.deepEqual(parseBulletinMetadata('İzmir Yarış Programı\n31.02.2026\n1. Koşu 14:00'), { date: null, city: 'İzmir', country: 'Türkiye', countryCode: 'TR', venueConfig: '' });
+});
+
+test('reports a malformed runner row and an empty race instead of silently omitting them', () => {
+  const bulletin = [
+    '1. Koşu 14:00 Maiden 1400 Kum',
+    'At No\tAt İsmi\tYaş\tOrijin',
+    '\tKIR AT\t3y a d\tTOROK - ANOTHER / LUXOR',
+    '2. Koşu 14:30 Maiden 1400 Kum',
+    'At No\tAt İsmi',
+    '1\tAK AT'
+  ].join('\n');
+
+  const parsed = parseRacesDetailed(bulletin);
+
+  assert.deepEqual(parsed.races.map((race) => race.no), [2]);
+  assert.ok(parsed.warnings.some((warning) => warning.includes('1. koşu başlığı bulundu')));
+  assert.ok(parsed.warnings.some((warning) => warning.includes('1. koşuda en az bir at satırı okunamadı')));
 });
 
 test('attaches bulletin conditions to every parsed race', () => {
@@ -586,7 +603,7 @@ test('parses TJK plain-text race rows and keeps program numbers separate from eq
   assert.equal(races[1].horses[0].jockey, 'M.T.COŞKUN AP');
   assert.equal(auditCouponPool([
     ...races,
-    ...[4, 5, 6, 7].map((no) => ({ no, horses: [{ horseNumber: 1, scratched: false }] }))
+    ...[4, 5, 6, 7].map((no) => ({ no, horses: [{ horseNumber: 1, name: `AT ${no}`, scratched: false }] }))
   ]).ok, true);
 });
 
@@ -658,7 +675,7 @@ test('ignores tabular continuation fragments without horse numbers in TJK bullet
   ]);
   assert.equal(auditCouponPool([
     ...races,
-    ...[4, 5, 6, 7].map((no) => ({ no, horses: [{ horseNumber: 1 }] }))
+    ...[4, 5, 6, 7].map((no) => ({ no, horses: [{ horseNumber: 1, name: `AT ${no}` }] }))
   ]).ok, true);
 });
 

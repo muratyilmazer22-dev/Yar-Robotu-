@@ -260,8 +260,10 @@
     return { weather: weatherMatch?.[1] || '', trackCondition: trackMatch?.[1] || '', surfaceChange: changeMatch?.[1]?.trim() || '' };
   }
 
-  function parseRaces(text, options = {}) {
+  function parseRacesDetailed(text, options = {}) {
     const races = [];
+    const unreadableRaceNumbers = new Set();
+    const emptyRaceNumbers = [];
     const conditions = parseRaceConditions(text);
     let current = null;
     let headers = null;
@@ -272,7 +274,10 @@
       if (!line) continue;
       const raceHeader = line.match(/^(\d+)\.\s*(?:Koşu|Race)\s+(?:(\d{1,2}[.:]\d{2})\s*)?(.*)$/i);
       if (raceHeader) {
-        if (current) races.push(current);
+        if (current) {
+          if (!current.horses.length) emptyRaceNumbers.push(current.no);
+          races.push(current);
+        }
         const detail = raceHeader[3] || '';
         const raceConditions = parseRaceDistanceSurface(detail);
         current = {
@@ -376,6 +381,11 @@
             });
           }
         }
+        const plainRowCandidate = /^\d{1,2}[.)]?\s+\S/.test(line)
+          && (/\b\d{1,2}y\s+[a-zçğıöşü]\s+[a-zçğıöşü]\b/i.test(line) || /[-–—].*\//.test(line));
+        if ((plainHorseMatch && !isUsableHorseName(splitNameAndTack(plainHorseMatch[2]).name)) || (!plainHorseMatch && plainRowCandidate)) {
+          unreadableRaceNumbers.add(current.no);
+        }
         continue;
       }
       const normalizedHeaders = cells.map(normalizeHeader);
@@ -409,7 +419,16 @@
         horseNumber = compactIndexIsRowOrdinal || parenthesesAreResultPlaces
           ? null
           : (numberIndex >= 0 ? parseNumber(cells[numberIndex]) : null) ?? (horseMatch ? Number(horseMatch[1]) : null) ?? (combinedNumberMatch ? Number(combinedNumberMatch[1]) : null) ?? (hashNumberMatch ? Number(hashNumberMatch[1]) : null);
-        if (numberIndex >= 0 && !compactIndexIsRowOrdinal && (!Number.isSafeInteger(horseNumber) || horseNumber < 1)) continue;
+        const hasHorseAttributes = headers.some((header, index) =>
+          (header.includes('yas') && /^\d{1,2}y\s+[a-zçğıöşü]\s+[a-zçğıöşü]$/i.test(String(cells[index] || '').trim()))
+          || (header.includes('orijin') && /[-–—].*\//.test(String(cells[index] || ''))));
+        const numberCell = numberIndex >= 0 ? String(cells[numberIndex] || '').trim() : '';
+        const hasRunnerNumber = /^#?\d{1,2}$/.test(numberCell);
+        const looksLikeHorseRow = Boolean(hasRunnerNumber || horseMatch || hashNumberMatch || hasHorseAttributes);
+        if (numberIndex >= 0 && !compactIndexIsRowOrdinal && (!Number.isSafeInteger(horseNumber) || horseNumber < 1)) {
+          if (looksLikeHorseRow) unreadableRaceNumbers.add(current.no);
+          continue;
+        }
         const explicitRankIndex = headers.findIndex((header) => header.includes('sira') || header.includes('sonuc') || header.includes('result') || header.includes('rank') || header.includes('placing') || header.includes('position'));
         const shortRankIndex = headers.indexOf('s');
         const hasResultTimeColumn = headers.some((header) => ['derece', 'time', 'zaman', 'finish time'].includes(header));
@@ -439,7 +458,10 @@
         const rawName = (combinedNumberMatch ? combinedNumberMatch[2] : hashNumberMatch ? hashNumberMatch[2] : rowName).replace(/\s*\(\d{1,2}\).*$/, '').replace(/^\s*\d{1,2}\s*[-–.)]\s*/, '').trim();
         const parsedHorse = splitNameAndTack(rawName);
         const name = parsedHorse.name;
-        if (!isUsableHorseName(name)) continue;
+        if (!isUsableHorseName(name)) {
+          if (looksLikeHorseRow) unreadableRaceNumbers.add(current.no);
+          continue;
+        }
         current.horses.push({
           no: horseNumber,
           horseNumber,
@@ -520,7 +542,10 @@
       });
     }
 
-    if (current) races.push(current);
+    if (current) {
+      if (!current.horses.length) emptyRaceNumbers.push(current.no);
+      races.push(current);
+    }
     for (const race of races) {
       const unlabelledEkuri = race.horses.filter((horse) => horse.couplingGroup === '__TEXT_EKURI_UNSPECIFIED__');
       for (const horse of unlabelledEkuri) {
@@ -548,8 +573,20 @@
       race.countryCode = metadata.countryCode;
       race.venueConfig = metadata.venueConfig;
     }
-    return races.filter((race) => race.horses.length > 0);
+    const parsedRaces = races.filter((race) => race.horses.length > 0);
+    const parsedNumbers = new Set(parsedRaces.map((race) => race.no));
+    const warnings = [
+      ...emptyRaceNumbers
+        .filter((number) => !parsedNumbers.has(number))
+        .map((number) => `${number}. koşu başlığı bulundu ancak okunabilir at satırı bulunamadı.`),
+      ...[...unreadableRaceNumbers].map((number) => `${number}. koşuda en az bir at satırı okunamadı; eksik atla analiz/kupon üretmeyin.`)
+    ];
+    return { races: parsedRaces, warnings: [...new Set(warnings)] };
   }
 
-  return { parseRaces, parseRaceConditions, parseBulletinMetadata, parseTack, parseMargin, parseOdds, parseRaceDistanceSurface };
+  function parseRaces(text, options = {}) {
+    return parseRacesDetailed(text, options).races;
+  }
+
+  return { parseRaces, parseRacesDetailed, parseRaceConditions, parseBulletinMetadata, parseTack, parseMargin, parseOdds, parseRaceDistanceSurface };
 });
