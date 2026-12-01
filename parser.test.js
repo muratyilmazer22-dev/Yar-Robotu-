@@ -617,6 +617,25 @@ test('extracts scoring fields from whitespace-flattened TJK runner rows', () => 
   ]);
 });
 
+test('extracts Emanet market and form fields when the TJK row has no best time', () => {
+  const [race] = parseRaces([
+    '4. Koşu 15.30Handikap 15 /H2, 2 Yaşlı İngilizler, 1300 Sentetik',
+    'N At İsmi Yaş Orijin(Baba - Anne) Sıklet Jokey Sahip Antrenör St HP Son 6 Y. KGS s20 En İyi D. Gny AGF İdm',
+    '6 EMANET (1) KG DB SK 2y d e KLIMT (USA)- HİLALCAN / VELOCIRAPTOR (GB) 55,5+1.50 E.ÇANKAYA İHSAN ERTEN F.KİP 2 50 1520 16 17 9,80 %5(6) %6(5)'
+  ].join('\n'));
+
+  assert.equal(race.horses[0].name, 'EMANET');
+  assert.equal(race.horses[0].weight, 55.5);
+  assert.equal(race.horses[0].programStartNumber, 2);
+  assert.equal(race.horses[0].handicapPoints, 50);
+  assert.equal(race.horses[0].form, '1520');
+  assert.equal(race.horses[0].daysSinceLastRace, 16);
+  assert.equal(race.horses[0].jockey, 'E.ÇANKAYA');
+  assert.equal(race.horses[0].odds, 9.8);
+  assert.deepEqual(race.horses[0].agfValues, [5, 6]);
+  assert.equal(race.horses[0].agf, 6);
+});
+
 test('ignores tabular continuation fragments without horse numbers in TJK bulletins', () => {
   const bulletin = [
     '2. Koşu 15.00 Maiden 1300 Kum',
