@@ -374,8 +374,6 @@
       backtestButton.disabled = false;
     }
   });
-
-  loadSummary();
 })();
 const STORAGE_KEY = "race-analysis-v1";
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
@@ -952,14 +950,14 @@ async function initializeFirebaseMemory() {
     });
   }
 }
-async function saveState() {
+async function saveState({ updateViews = true } = {}) {
   localStateRevision += 1;
   singleEvidenceCache = null;
   state.localUpdatedAt = new Date().toISOString();
   lastDatabaseSyncSucceeded = null;
   const localSaved = await persistStateLocally();
   if (!localSaved) return false;
-  updateMemory();
+  if (updateViews) updateMemory();
   if (firebaseAccount && databaseSyncReady) void queueDatabaseMemorySync(true);
   return true;
 }
@@ -1231,7 +1229,7 @@ function saveBulletinDraft(kind, details = {}) {
   };
   state.bulletins = [...state.bulletins.filter((item) => item.id !== id), draft];
   clearTimeout(bulletinSaveTimer);
-  bulletinSaveTimer = window.setTimeout(saveState, 250);
+  bulletinSaveTimer = window.setTimeout(() => saveState({ updateViews: false }), 650);
   return draft;
 }
 function archiveBulletin(kind, details = {}) {
@@ -1721,6 +1719,10 @@ async function analyze() {
   const originalLabel = button.textContent;
   button.textContent = "Bülten okunuyor…";
   try {
+    if ($("hamBultenInput")?.value.trim() && !archiveCacheLoaded) {
+      button.textContent = "Geçmiş analiz verisi hazırlanıyor…";
+      await requestHistoricalArchiveSync({ force: archiveSyncAttempted });
+    }
     await runAnalysis((completed, total) => {
       button.textContent = `Koşular analiz ediliyor… ${completed}/${total}`;
     });
@@ -2095,26 +2097,53 @@ function renderArchiveMetric(label, value) {
   item.append(title, strong);
   return item;
 }
-async function loadArchiveSummary() {
-  const target = $("historySummary");
-  if (!target) return;
-  try {
-    const response = await window.RaceRobotRecovery.createRecoveryFetch()("/api/history/", { headers: { Accept: "application/json" } });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Arşiv özeti alınamadı.");
-    const auditedCount = Number(data.qualitySummary?.auditedCount || 0);
-    const needsReview = Number(data.qualitySummary?.needsReview || 0);
-    target.replaceChildren(
-      renderArchiveMetric("Arşiv kayıtlı koşu", Number(data.raceCount || 0).toLocaleString("tr-TR")),
-      renderArchiveMetric("İlk kayıt", data.firstDate || "—"),
-      renderArchiveMetric("Son kayıt", data.lastDate || "—"),
-      renderArchiveMetric("Kalite incelemesi", auditedCount ? `${needsReview} inceleme / ${auditedCount} denetim` : "Henüz denetim yok")
-    );
-  } catch {
-    target.textContent = "Arşiv özeti şu anda alınamadı; kayıtlı verileriniz değişmedi.";
-  }
+let archiveSummaryPromise = null;
+let archiveSummaryLoaded = false;
+function loadArchiveSummary() {
+  if (archiveSummaryLoaded) return Promise.resolve(true);
+  if (archiveSummaryPromise) return archiveSummaryPromise;
+  archiveSummaryPromise = (async () => {
+    const target = $("historySummary");
+    const status = $("historyStatus");
+    if (!target) return false;
+    try {
+      const response = await window.RaceRobotRecovery.createRecoveryFetch()("/api/history/", { headers: { Accept: "application/json" } });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Arşiv özeti alınamadı.");
+      const auditedCount = Number(data.qualitySummary?.auditedCount || 0);
+      const needsReview = Number(data.qualitySummary?.needsReview || 0);
+      target.replaceChildren(
+        renderArchiveMetric("Arşiv kayıtlı koşu", Number(data.raceCount || 0).toLocaleString("tr-TR")),
+        renderArchiveMetric("İlk kayıt", data.firstDate || "—"),
+        renderArchiveMetric("Son kayıt", data.lastDate || "—"),
+        renderArchiveMetric("Kalite incelemesi", auditedCount ? `${needsReview} inceleme / ${auditedCount} denetim` : "Henüz denetim yok")
+      );
+      if (status) status.textContent = "Arşiv özeti güncel. Geçmiş koşular analiz sırasında veya elle eşitleme isteğinde yüklenir.";
+      archiveSummaryLoaded = true;
+      return true;
+    } catch {
+      target.textContent = "Arşiv özeti şu anda alınamadı; kayıtlı verileriniz değişmedi.";
+      if (status) status.textContent = "Arşiv özeti alınamadı; kayıtlı verileriniz değişmedi.";
+      return false;
+    } finally {
+      archiveSummaryPromise = null;
+    }
+  })();
+  return archiveSummaryPromise;
 }
 let archiveSyncInProgress = false;
+let archiveSyncPromise = null;
+let archiveSyncAttempted = false;
+let archiveCacheLoaded = false;
+function requestHistoricalArchiveSync({ force = false } = {}) {
+  if (archiveSyncPromise) return archiveSyncPromise;
+  if (archiveCacheLoaded && !force) return Promise.resolve(true);
+  archiveSyncAttempted = true;
+  archiveSyncPromise = syncHistoricalArchive().finally(() => {
+    archiveSyncPromise = null;
+  });
+  return archiveSyncPromise;
+}
 async function syncHistoricalArchive() {
   if (archiveSyncInProgress) return;
   archiveSyncInProgress = true;
@@ -2139,6 +2168,7 @@ async function syncHistoricalArchive() {
     }
     syncedRaceHistoryRows = archive;
     rebuildHistoricalIndexes();
+    archiveCacheLoaded = true;
     const converted = archive.map(archiveRowToOutcome).filter(Boolean);
     let freshCount = 0;
     let correctedCount = 0;
@@ -2181,8 +2211,10 @@ async function syncHistoricalArchive() {
     renderTrainingReport();
     updateMemory();
     if (status) status.textContent = `Neon arşivinden ${converted.length.toLocaleString("tr-TR")} sonuçlu koşu alındı; ${freshCount.toLocaleString("tr-TR")} yeni koşu eklendi; ${correctedCount.toLocaleString("tr-TR")} eski sonuç düzeltildi. Son arşiv tarihi: ${state.archiveLatestDate || "bilinmiyor"}. ${state.trainingReport?.updated ? "Ayrılmış doğrulamada iyileşme görüldü; öğrenilmiş ağırlıklar etkin." : `Ağırlıklar ${MODEL_MIN_RACES} yarış ve ayrılmış doğrulama şartıyla güncellenir.`} ${persistence ? resultPersistenceNote(persistence) : "Kayıtlı sonuçlar zaten güncel; kişisel hafızada değişiklik yapılmadı."}`;
+    return true;
   } catch {
     if (status) status.textContent = "Neon yarış arşivine şu an ulaşılamadı. Bu cihazdaki kayıtlar korunuyor; bağlantı kurulduğunda arşiv yeniden kontrol edilir.";
+    return false;
   } finally {
     archiveSyncInProgress = false;
     if (refreshButton) {
@@ -3231,7 +3263,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     showMessage($("bultenUyariAlani"), "Seçtiğiniz bülten sürümü geri yüklendi ve eşzamanlı düzenleme çözüldü.", "success");
   });
   $("hamBultenInput")?.addEventListener("input", () => {
-    saveBulletinDraft("program", { text: $("hamBultenInput").value });
+    const bulletinText = $("hamBultenInput").value;
+    saveBulletinDraft("program", { text: bulletinText });
+    if (bulletinText.trim() && !archiveSyncAttempted) void requestHistoricalArchiveSync();
   });
   const invalidateAnalyzedCoupon = () => {
     lastAnalyzedBulletin = "";
@@ -3340,7 +3374,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("readResultsImageButton")?.addEventListener("click", extractResultsFromImage);
   $("learnButton")?.addEventListener("click", handleCompareResults);
   $("exportBackupBtn").addEventListener("click", exportBackup);
-  $("refreshArchiveBtn")?.addEventListener("click", syncHistoricalArchive);
+  $("refreshArchiveBtn")?.addEventListener("click", () => void requestHistoricalArchiveSync({ force: true }));
   $("importBackupInput").addEventListener("change", (event) => {
     importBackup(event.target.files?.[0]);
     event.target.value = "";
@@ -3352,6 +3386,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!tab) return;
     const panelName = tab.getAttribute("aria-controls")?.replace(/^panel-/, "");
     if (panelName) setTab(panelName);
+    if (panelName === "ogrenme") void loadArchiveSummary();
   });
   sectionNav?.addEventListener("keydown", (event) => {
     const currentTab = event.target.closest('[role="tab"]');
@@ -3393,8 +3428,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       })
       .catch(() => {});
   }
-  loadArchiveSummary();
   const archiveStatus = $("archiveStatus");
-  if (archiveStatus) archiveStatus.textContent = "Mevcut yarış arşivi otomatik eşitleniyor…";
-  void syncHistoricalArchive();
+  if (archiveStatus) archiveStatus.textContent = "Yarış geçmişi, bülten analizi başladığında veya elle eşitlediğinizde yüklenir.";
 });
