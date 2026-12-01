@@ -1431,14 +1431,15 @@ function reasoningMarkup(horse) {
   const risks = reasoning.riskFlags.length
     ? `<ul>${reasoning.riskFlags.map((risk) => `<li>${escapeHtml(risk)}</li>`).join("")}</ul>`
     : "<p>Bu karşılaştırmada belirgin bir veri uyarısı yok.</p>";
-  const stability = Number(reasoning.rankStability) >= 75 ? "Daha kararlı" : "Duyarlı";
+  const stabilityScore = Number(reasoning.rankStability) || 0;
+  const stability = stabilityScore >= 75 ? "Daha kararlı" : stabilityScore >= 50 ? "Duyarlı" : "Veri yetersiz";
   const coupledNote = horse.isCoupled ? " Eküri sıralaması grup olasılığını toplar; gerekçe en güçlü üyeye aittir." : "";
   const evidence = Array.isArray(reasoning.evidence) && reasoning.evidence.length
     ? `<ul>${reasoning.evidence.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
     : "<p>Pedigri, idman veya sıklet için doğrulanmış sinyal yok; bu alanlarda neden-sonuç iddiası üretilmedi.</p>";
   const paceLabel = reasoning.paceScenario === "high" ? "Yüksek tempo" : reasoning.paceScenario === "low" ? "Düşük tempo" : "Dengeli / stil verisi yok";
   const dynamicLabel = reasoning.dynamicWeightMode === "uzak-vade" ? "orijin-idman-derece önceliği" : reasoning.dynamicWeightMode === "son-dakika" ? "AGF ve piyasa hareketi önceliği" : "standart ağırlıklar";
-  return `<details class="horse-reasoning"><summary>Karar gerekçesi · ${stability} (%${Number(reasoning.rankStability)})</summary><p>${escapeHtml(reasoning.summary)}${coupledNote}</p><p><strong>Tempo senaryosu:</strong> ${paceLabel} · ${Number(reasoning.frontRunnerCount) || 0} önde giden at tespit edildi. <strong>Ağırlık modu:</strong> ${dynamicLabel}.</p>${evidence}<p><strong>Olumlu:</strong> ${formatDrivers(reasoning.positiveDrivers)}<br><strong>Karşı sinyal:</strong> ${formatDrivers(reasoning.counterSignals)}</p><p><strong>Duyarlılık:</strong> temel ağırlıklarla sıra ${reasoning.baseRank}; piyasa sinyali çıkarılınca sıra ${reasoning.withoutMarketRank}. Bu karşılaştırma sıralama kararlılığını gösterir; model olasılığı varsayıma dayalıdır ve kesin oran değildir.</p>${risks}</details>`;
+  return `<details class="horse-reasoning"><summary>Karar gerekçesi · ${stability} (%${Number(reasoning.rankStability)})</summary><p>${escapeHtml(reasoning.summary)}${coupledNote}</p><p><strong>Tempo senaryosu:</strong> ${paceLabel} · ${Number(reasoning.frontRunnerCount) || 0} önde giden at tespit edildi. <strong>Ağırlık modu:</strong> ${dynamicLabel}.</p>${evidence}<p><strong>Olumlu:</strong> ${formatDrivers(reasoning.positiveDrivers)}<br><strong>Karşı sinyal:</strong> ${formatDrivers(reasoning.counterSignals)}</p><p><strong>Sıra dayanıklılığı:</strong> %${stabilityScore} · temel ağırlıklarla sıra ${reasoning.baseRank}; piyasa sinyali çıkarılınca sıra ${reasoning.withoutMarketRank}. Bu değer senaryo sırası uyumunu veri kapsamıyla birlikte sınırlar; tek başına kazanma olasılığı veya kesin oran değildir.</p>${risks}</details>`;
 }
 function formatHistoricalPace(timePace) {
   const pace = Number(timePace);

@@ -458,6 +458,12 @@ test('missing horse numbers do not collapse distinct runners in the main ranking
   assert.deepEqual(new Set(ranked.map((horse) => horse.name)), new Set(['SANÇARLI BEY', 'FIRTINA BİÇEN']));
 });
 
+test('rank stability is capped by available evidence coverage', () => {
+  const ranked = analyzeRace({ horses: [{ number: 1 }, { number: 2 }] });
+
+  assert.ok(ranked.every((horse) => horse.reasoning.rankStability === 0));
+});
+
 test('analysis explains positive evidence, counter-signals, and missing-data risks', () => {
   const ranked = analyzeRace({
     horses: [
