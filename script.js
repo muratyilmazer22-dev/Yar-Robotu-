@@ -173,9 +173,9 @@
       metrics.className = 'stats';
       metrics.append(
         renderMetric('Değerlendirilen koşu', Number(data.evaluatedRaces || 0).toLocaleString('tr-TR')),
-        renderMetric('İlk 3 içinden en az 1 isabet', data.topThreeHitRaceRate == null ? '—' : `${data.topThreeHitRaceRate}%`),
-        renderMetric('İlk 3 ortalama isabet', data.averageTopThreeHits == null ? '—' : String(data.averageTopThreeHits)),
-        renderMetric('Model lideri birinci', data.winnerHitRate == null ? '—' : `${data.winnerHitRate}%`),
+        renderMetric('Puanlı ilk 3 ile gerçek ilk 3 çakışması', data.topThreeHitRaceRate == null ? '—' : `${data.topThreeHitRaceRate}%`),
+        renderMetric('Puanlı ilk 3 içindeki gerçek ilk 3 at ortalaması', data.averageTopThreeHits == null ? '—' : String(data.averageTopThreeHits)),
+        renderMetric('Kazanan modelin 1. sırasında', data.winnerHitRate == null ? '—' : `${data.winnerHitRate}%`),
         renderMetric('Rastgele seçim referansı', data.randomPickHitRate == null ? '—' : `${data.randomPickHitRate}%`),
         renderMetric('Kazanan ilk 3 sıramızda', data.winnerTopThreeRankRate == null ? '—' : `${data.winnerTopThreeRankRate}%`),
         renderMetric('Kazananın ortalama sırası', data.averageWinnerRank == null ? '—' : String(data.averageWinnerRank)),
@@ -282,7 +282,21 @@
       provenance.textContent = `Arşiv kaynağı: ${archiveQuality.trustedTjkRaces || 0}/${archiveQuality.races || 0} TJK bağlantısı doğrulandı; ${archiveQuality.unverifiedSourceRaces || 0} kaydın kaynağı doğrulanamadı. Arşiv tarih aralığı ${archiveQuality.from || '—'} – ${archiveQuality.to || '—'} (${archiveQuality.distinctDates || 0} gün). Alan kapsamı: ${featureCoverage || 'ölçülemedi'}. Jokey/pist/mesafe/kilo/pedigri bağlamı doğrulanmış TJK arşivinden veya eşleşmiş kişisel bülten-sonuç kaydından türetilir.`;
       const note = document.createElement('p');
       note.className = 'sub';
-      note.textContent = `Tek günlük veya küçük örnek sonuçları genellemez. Kaydedilmiş ${Number(data.storedRaces || 0).toLocaleString('tr-TR')} koşudan ${Number(data.qualityExcludedRaces || 0).toLocaleString('tr-TR')} kalite denetimini geçemediği, ${Number(data.omittedRaces || 0).toLocaleString('tr-TR')} tanesi de gerekli program/sonuç eşleşmesi olmadığı için test dışı kaldı. Ana metrikler yalnızca kalite denetimini geçen kayıtları kullanır; doğrulanmış otomatik model, ağırlıkların eğitiminde kullanılmamış ayrı tarih diliminde yukarıda ayrıca karşılaştırılır. ${data.method} ${data.returnMetrics?.basis || ''}`;
+      const qualityIssueLabels = {
+        program_missing_or_incomplete: 'eksik koşu programı',
+        runner_identity_invalid: 'geçersiz at numarası',
+        results_missing: 'eksik sonuç',
+        result_identity_invalid: 'geçersiz sonuç at numarası',
+        finish_position_invalid: 'geçersiz bitiriş sırası',
+        result_runner_not_in_program: 'programda olmayan sonuç atı',
+        duplicate_runner_numbers: 'yinelenen program at numarası',
+        duplicate_result_numbers: 'yinelenen sonuç at numarası',
+        winner_count_invalid: 'tek kazanan doğrulanamadı'
+      };
+      const qualityExclusionSummary = Object.entries(data.qualityExclusionReasons || {})
+        .map(([issue, count]) => `${qualityIssueLabels[issue] || issue}: ${count}`)
+        .join(' · ');
+      note.textContent = `Tek günlük veya küçük örnek sonuçları genellemez. Kaydedilmiş ${Number(data.storedRaces || 0).toLocaleString('tr-TR')} koşudan ${Number(data.qualityExcludedRaces || 0).toLocaleString('tr-TR')} kalite denetimini geçemediği, ${Number(data.omittedRaces || 0).toLocaleString('tr-TR')} tanesi de gerekli program/sonuç eşleşmesi olmadığı için test dışı kaldı.${qualityExclusionSummary ? ` Dışlama nedenleri (bir kayıtta birden çok neden olabilir): ${qualityExclusionSummary}.` : ''} Ana metrikler yalnızca kalite denetimini geçen kayıtları kullanır; doğrulanmış otomatik model, ağırlıkların eğitiminde kullanılmamış ayrı tarih diliminde yukarıda ayrıca karşılaştırılır. ${data.method} ${data.returnMetrics?.basis || ''}`;
       const rankBreakdown = document.createElement('section');
       const rankTitle = document.createElement('h3');
       rankTitle.textContent = 'Kazananın model sıralamasındaki yeri';
@@ -290,10 +304,15 @@
       rankNote.className = 'sub';
       rankNote.textContent = 'Bu ölçüm, en yüksek puanlı seçimimizin dışında kazananların ne sıklıkta kaldığını gösterir. Sıralama puanı kazanma olasılığı değildir.';
       const rankList = document.createElement('ul');
-      const rankLabels = [['1', 'Model lideri'], ['2–3', '2.–3. sıra'], ['4–6', '4.–6. sıra'], ['7+', '7. sıra ve altı']];
+      const rankLabels = [
+        ...Array.from({ length: 6 }, (_, index) => [String(index + 1), `${index + 1}. sıra`]),
+        ['7+', '7. sıra ve sonrası']
+      ];
       for (const [key, label] of rankLabels) {
         const row = document.createElement('li');
-        const count = Number(data.winnerRankCounts?.[key] || 0);
+        const count = key === '7+'
+          ? Object.entries(data.exactWinnerRankCounts || {}).reduce((total, [rank, value]) => total + (Number(rank) >= 7 ? Number(value) || 0 : 0), 0)
+          : Number(data.exactWinnerRankCounts?.[key] || 0);
         const rate = data.evaluatedRaces ? (count / data.evaluatedRaces * 100).toFixed(1) : '0.0';
         row.textContent = `${label}: ${count} koşu (%${rate})`;
         rankList.append(row);
@@ -352,6 +371,30 @@
         forwardContextList.append(row);
       }
       forwardContextBreakdown.append(forwardContextTitle, forwardContextNote, forwardContextList);
+      const sixLegProxy = data.sixLegPoolProxy || {};
+      const sixLegBlock = document.createElement('section');
+      const sixLegTitle = document.createElement('h3');
+      sixLegTitle.textContent = '6/6 geçmiş kontrolü';
+      const sixLegNote = document.createElement('p');
+      sixLegNote.className = 'sub';
+      sixLegNote.textContent = `${sixLegProxy.basis || 'Tarihsel altılı başlangıç verisi bulunmuyor.'} Tam eşleşen ${sixLegProxy.completePools || 0} gün/hipodrom grubu ve ${sixLegProxy.incompleteGroups || 0} eksik grup.`;
+      const sixLegList = document.createElement('ul');
+      const sixLegRows = [
+        `Altı ayakta da model lideri kazandı: ${sixLegProxy.perfectLeaderPools || 0}/${sixLegProxy.completePools || 0} (${sixLegProxy.perfectLeaderPoolRate ?? '—'}%)`,
+        `Altı kazananın tamamı puanlı ilk 3 içindeydi: ${sixLegProxy.perfectTopThreePools || 0}/${sixLegProxy.completePools || 0} (${sixLegProxy.perfectTopThreePoolRate ?? '—'}%)`,
+        `Tek ayakta lider isabeti: ${sixLegProxy.leaderLegHitRate ?? '—'}% · Kazanan ilk 3 sırada: ${sixLegProxy.topThreeLegHitRate ?? '—'}%`
+      ];
+      for (const text of sixLegRows) {
+        const item = document.createElement('li');
+        item.textContent = text;
+        sixLegList.append(item);
+      }
+      for (const pool of sixLegProxy.pools || []) {
+        const item = document.createElement('li');
+        item.textContent = `${pool.date} · ${pool.city}: lider ${pool.leaderHits}/6, ilk-3 ${pool.topThreeHits}/6 · kazanan sıraları ${pool.ranks.join(', ')}`;
+        sixLegList.append(item);
+      }
+      sixLegBlock.append(sixLegTitle, sixLegNote, sixLegList);
       const breakdown = document.createElement('section');
       const breakdownTitle = document.createElement('h3');
       breakdownTitle.textContent = 'Yarış türüne göre';
@@ -367,7 +410,7 @@
         breakdownList.append(item);
       }
       breakdown.append(breakdownTitle, breakdownList);
-      backtestSummary.replaceChildren(metrics, provenance, validationBlock, automaticValidationBlock, walkForwardBlock, note, rankBreakdown, contextRankBreakdown, forwardContextBreakdown, breakdown);
+      backtestSummary.replaceChildren(metrics, provenance, validationBlock, automaticValidationBlock, walkForwardBlock, note, rankBreakdown, contextRankBreakdown, forwardContextBreakdown, sixLegBlock, breakdown);
     } catch (error) {
       backtestSummary.textContent = error.message || 'Geriye dönük test çalıştırılamadı.';
     } finally {

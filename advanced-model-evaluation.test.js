@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { BASE_WEIGHTS } = require('./lib/automatic-learning');
+const { detectPaceScenario, theoreticalWinProbabilities } = require('./scoring');
 const { normalizeProbabilities, marketProbabilities, summarizeProbabilities, summarizePlackettLuceRanking, summarizeWinnerRankContextsByModel, selectMarketBlend, evaluateWalkForward } = require('./lib/advanced-model-evaluation');
 
 test('probability normalization rejects invalid or degenerate inputs', () => {
@@ -101,14 +102,18 @@ test('walk-forward folds train only on earlier race dates and mark too few folds
       date,
       winner: 1,
       horses: [
-        { number: 1, agf: 70, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 90])) },
-        { number: 2, agf: 30, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 20])) }
+        { number: 1, agf: 70, coverage: 100, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 90])) },
+        { number: 2, agf: 30, coverage: 100, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 20])) }
       ],
       raceId: raceIndex
     }));
   }).flat();
   const report = evaluateWalkForward(races, { minimumEvidenceFolds: 6 });
+  const sampleRace = races.find((race) => race.date === '2026-01-19' && race.raceId === 0);
+  const expectedProbabilities = theoreticalWinProbabilities(sampleRace.horses, BASE_WEIGHTS, detectPaceScenario(sampleRace, sampleRace.horses));
+  const expectedBrier = expectedProbabilities.reduce((total, probability, index) => total + (probability - Number(sampleRace.horses[index].number === sampleRace.winner)) ** 2, 0);
 
+  assert.ok(Math.abs(report.byModel.fixed.brier - expectedBrier) < 1e-12);
   assert.equal(report.folds, 5);
   assert.equal(report.races, 50);
   assert.equal(report.from, '2026-01-19');
@@ -131,8 +136,8 @@ test('walk-forward caps expensive model refits while sampling chronological test
       date,
       winner: 1,
       horses: [
-        { number: 1, agf: 70, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 90])) },
-        { number: 2, agf: 30, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 20])) }
+        { number: 1, agf: 70, coverage: 100, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 90])) },
+        { number: 2, agf: 30, coverage: 100, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 20])) }
       ]
     }));
   }).flat();
