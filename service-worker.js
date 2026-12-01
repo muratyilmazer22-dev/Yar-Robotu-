@@ -1,5 +1,6 @@
-const CACHE_NAME = "race-analysis-shell-v47";
+const CACHE_NAME = "race-analysis-shell-v48";
 const APP_FILES = ["./", "./index.html", "./script.js", "./firebase-memory-loader.js", "./aygir_veritabani.json", "./parser.js", "./scoring.js", "./class-history.js", "./lib/sire-profiles.js", "./lib/pedigree-history.js", "./lib/personal-race-archive.js", "./lib/race-context.js", "./lib/race-relations.js", "./lib/coupon-optimizer.js", "./lib/ekuri.js", "./lib/bulletin-quality.js", "./lib/coupon-results.js", "./lib/memory-merge.js", "./lib/coupon-learning.js", "./lib/learning-evaluation.js", "./lib/model-selection.js", "./lib/recovery.js", "./lib/result-evidence.js", "./manifest.webmanifest", "./horse-icon-192.png", "./horse-icon-512.png"];
+const APP_PATHS = new Set(APP_FILES.map((file) => new URL(file, self.registration.scope).pathname));
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
@@ -12,18 +13,18 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const requestUrl = new URL(request.url);
-  if (request.method !== "GET" || requestUrl.origin !== self.location.origin || requestUrl.pathname.startsWith("/api/")) return;
+  if (request.method !== "GET" || requestUrl.origin !== self.location.origin || requestUrl.pathname.startsWith("/api/") || !APP_PATHS.has(requestUrl.pathname)) return;
 
   event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request);
+    if (cached) return cached;
     try {
       const response = await fetch(request);
-      if (response.ok) {
-        const cache = await caches.open(CACHE_NAME);
-        await cache.put(request, response.clone());
-      }
+      if (response.ok) await cache.put(request, response.clone());
       return response;
     } catch {
-      return await caches.match(request) || (request.mode === "navigate" ? await caches.match("./index.html") : Response.error());
+      return request.mode === "navigate" ? await cache.match("./index.html") || Response.error() : Response.error();
     }
   })());
 });

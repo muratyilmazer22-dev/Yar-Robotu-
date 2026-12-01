@@ -54,8 +54,6 @@ test('Firebase ID tokens are checked by the configured Firebase project', async 
 test('GET returns the complete archive summary and quality counts', async () => {
   const results = [
     [{ raceCount: 166, firstDate: '2026-11-13', lastDate: '2026-11-23' }],
-    [{ raceDate: '2026-11-23', city: 'Ankara', raceNo: 1, importedAt: new Date('2026-11-23T12:00:00Z') }],
-    [],
     [{ auditedCount: 166, needsReview: 0 }]
   ];
   let queryIndex = 0;
