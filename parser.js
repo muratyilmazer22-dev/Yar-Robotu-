@@ -266,7 +266,7 @@
     let current = null;
     let headers = null;
 
-    const normalizedText = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').replace(/(?<!\d)(?=\d+\.\s*(?:Koşu|Race)\s+\d{1,2}[.:]\d{2})/gi, '\n');
+    const normalizedText = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').replace(/(?<!\d)(?=\d{1,2}\.\s*(?:Koşu|Race)\b)/gi, '\n');
     for (const raw of normalizedText.split(/\r?\n/)) {
       const line = raw.trim();
       if (!line) continue;

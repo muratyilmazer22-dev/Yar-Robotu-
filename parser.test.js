@@ -129,6 +129,23 @@ test('splits compacted race headings and ignores navigation, prize and betting t
   assert.equal(races[0].horses[0].damSire, 'NEVZATBEY');
 });
 
+test('splits every compacted race heading even when a time is omitted', () => {
+  const bulletin = [
+    '1. Koşu 14.30 Maiden 1200 Kum 2. Koşu Handikap 1400 Çim',
+    'At İsmi\tAGF',
+    'KIR AT (1)\t%24',
+    'AK AT (2)\t%10',
+    '3. Koşu 16:00 Şartlı 1500 Sentetik',
+    'At İsmi\tAGF',
+    'YEL AT (1)\t%18'
+  ].join('\n');
+
+  const races = parseRaces(bulletin);
+
+  assert.deepEqual(races.map((race) => race.no), [2, 3]);
+  assert.deepEqual(races.map((race) => race.horses.length), [2, 1]);
+});
+
 test('parses KGS as days since the horse last raced and leaves missing values unknown', () => {
   const bulletin = [
     '1. Koşu 14:00 Maiden 1400 Kum',
