@@ -37,8 +37,9 @@
     return [...new Set(keys)];
   }
 
+  const MARKET_SHARE_CAP = 0.3;
   const BASE_WEIGHTS = { rating: 0.22, form: 0.19, market: 0.17, pedigree: 0.11, groupFit: 0.045, classHistory: 0.07, timeFit: 0.06, rivalFit: 0.025, venueFit: 0.045, weatherFit: 0.025, trackFit: 0.035, jockeyFit: 0.025, jockeyPairFit: 0.03, distanceFit: 0.02, restFit: 0.015, weightFit: 0.015, tackFit: 0.015, speed: 0.035, workoutFit: 0.025, marketMovementFit: 0.01 };
-  const BULLETIN_WEIGHTS = { rating: 0.22, form: 0.16, market: 0.22, pedigree: 0.06, groupFit: 0.04, classHistory: 0.04, timeFit: 0.04, rivalFit: 0.035, venueFit: 0.025, weatherFit: 0.015, trackFit: 0.03, jockeyFit: 0.025, jockeyPairFit: 0.025, distanceFit: 0.025, restFit: 0.025, weightFit: 0.025, tackFit: 0.015, speed: 0.015, workoutFit: 0.01, marketMovementFit: 0.005 };
+  const BULLETIN_WEIGHTS = { rating: 0.22, form: 0.18, market: 0.16, pedigree: 0.10, groupFit: 0.04, classHistory: 0.04, timeFit: 0.04, rivalFit: 0.035, venueFit: 0.025, weatherFit: 0.015, trackFit: 0.03, jockeyFit: 0.025, jockeyPairFit: 0.025, distanceFit: 0.025, restFit: 0.025, weightFit: 0.025, tackFit: 0.015, speed: 0.015, workoutFit: 0.01, marketMovementFit: 0.005 };
   const FEATURE_LABELS = {
     rating: "HP", form: "Son form", market: "AGF/oran", pedigree: "Pedigri", groupFit: "Grup gücü",
     classHistory: "Sınıf kalitesi", timeFit: "Geçmiş derece", rivalFit: "Rakip geçmişi", venueFit: "Hipodrom",
@@ -131,7 +132,14 @@
     if (minutesToPostValue !== null && minutesToPostValue > 240) {
       if (applyShare(['pedigree', 'workoutFit', 'timeFit'], 0.8)) mode = 'uzak-vade';
     } else if (minutesToPostValue !== null && minutesToPostValue >= 0 && minutesToPostValue < 15) {
-      if (applyShare(['market', 'marketMovementFit'], 0.5)) mode = 'son-dakika';
+      if (applyShare(['market', 'marketMovementFit'], MARKET_SHARE_CAP)) mode = 'son-dakika';
+    }
+    const marketKeys = ['market', 'marketMovementFit'].filter((key) => available.has(key) && Number(adjusted[key]) > 0);
+    const totalAdjusted = Object.keys(adjusted).filter((key) => available.has(key)).reduce((sum, key) => sum + Math.max(0, Number(adjusted[key]) || 0), 0);
+    const marketTotal = marketKeys.reduce((sum, key) => sum + Number(adjusted[key]), 0);
+    if (totalAdjusted > 0 && marketTotal / totalAdjusted > MARKET_SHARE_CAP) {
+      const factor = MARKET_SHARE_CAP * (totalAdjusted - marketTotal) / ((1 - MARKET_SHARE_CAP) * marketTotal);
+      for (const key of marketKeys) adjusted[key] *= factor;
     }
     return { weights: adjusted, mode };
   }
@@ -337,6 +345,19 @@
     return ranked.map((horse, index) => ({ ...horse, modelShare: shares[index] })).sort((a, b) => b.modelShare - a.modelShare);
   }
 
+  function buildScoreBreakdown(horse) {
+    const features = horse.features || {};
+    const round = (value) => Number.isFinite(value) ? Math.round(value * 10) / 10 : null;
+    const originValues = ['pedigree', 'trackFit', 'distanceFit'].map((key) => features[key]).filter(Number.isFinite);
+    return {
+      agf: round(features.market),
+      hp: round(features.rating),
+      form: round(features.form),
+      originTrack: originValues.length ? round(originValues.reduce((sum, value) => sum + value, 0) / originValues.length) : null,
+      total: round(horse.score)
+    };
+  }
+
   function analyzeRace(race, options = {}) {
     const contextKeys = raceContextKeys(race);
     const contextualWeights = contextKeys.map((key) => options.contextWeights?.[key]).find(Boolean) || {};
@@ -413,6 +434,7 @@
         paceScenario: pace.scenario,
         dynamicWeightMode: dynamic.mode,
         countryContextAvailable: hasCountryContext,
+        breakdown: buildScoreBreakdown(horse),
         reasoning: {
           summary,
           evidence,
