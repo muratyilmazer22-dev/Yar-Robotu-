@@ -1813,7 +1813,7 @@ async function runAnalysis(onProgress) {
   const archivedBulletin = archiveBulletin("program", { text: input, date: couponDate, city: couponCity, budget: $("butceInput")?.value || "", unit: $("birimInput")?.value || "" });
   const parsed = parseRaces(input);
   if (!parsed.races.length) {
-    state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? { ...item, analysisStatus: "parse-failed", analyzedAt: new Date().toISOString() } : item);
+    state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? { ...item, analysisStatus: "parse-failed", analyzedAt: new Date().toISOString(), updatedAt: new Date().toISOString() } : item);
     const saved = await saveState();
     showMessage(warning, saved ? "Bülten metni kaydedildi ancak biçimi çözümlenemedi; eksik koşu veya at bilgisi tahmin edilmedi." : "Bülten metni çözümlenemedi ve hafızaya kaydedilemedi; yedeği indirin.", "error");
     return;
@@ -1823,6 +1823,7 @@ async function runAnalysis(onProgress) {
       ...item,
       analysisStatus: "parse-incomplete",
       analyzedAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
       analyzedRaceCount: parsed.races.length,
       parseWarnings: parsed.blockingWarnings
     } : item);
@@ -1861,6 +1862,7 @@ async function runAnalysis(onProgress) {
     ...item,
     analysisStatus: "complete",
     analyzedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
     analyzedRaceCount: parsed.races.length,
     predictionRaceCount: lastAnalysis.length
   } : item);
