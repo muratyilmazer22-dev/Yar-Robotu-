@@ -640,6 +640,8 @@ let lastAnalyzedBulletin = "";
 let lastParsedRaces = [];
 let analysisReasoningCache = new Map();
 let analysisReasoningSequence = 0;
+let analysisTableCache = new Map();
+let analysisTableSequence = 0;
 let analysisRenderToken = 0;
 let resultComparisonInProgress = false;
 let deferredInstallPrompt = null;
@@ -680,6 +682,12 @@ window.addEventListener("racerobot:recovery-succeeded", (event) => {
 });
 window.addEventListener("racerobot:recovery-failed", (event) => {
   recordRecoveryDiagnostic("recovery-exhausted", event.detail);
+  const path = String(event.detail?.path || "");
+  const optionalArchive = /^\/api\/(?:race-history|history|backtest|shadow-signals|model-memory)(?:\/|$)/.test(path);
+  if (optionalArchive) {
+    showRecoveryStatus("● Arşiv servisi geçici olarak kullanılamıyor; yerel analiz çalışır", false);
+    return;
+  }
   showRecoveryStatus("● Servis geçici olarak kullanılamıyor", true);
 });
 window.addEventListener("error", () => recordRecoveryDiagnostic("runtime-error"));
@@ -771,13 +779,20 @@ function mergeAccountMemory(localState, remoteState) {
   const localTime = Date.parse(localState.localUpdatedAt || "") || 0;
   const remoteTime = Date.parse(remoteState.localUpdatedAt || "") || 0;
   const latest = remoteTime > localTime ? remoteState : localState;
+  const localBulletins = localState.bulletins || [];
+  const localDraftIds = new Set(localBulletins.filter((item) => item.status === "draft").map((item) => item.id));
+  const mergedBulletins = mergeMemoryRecords(
+    (remoteState.bulletins || []).filter((item) => item.status !== "draft"),
+    localBulletins,
+    (item) => item.id || JSON.stringify(item)
+  ).filter((item) => item.status !== "draft" || localDraftIds.has(item.id));
   return normalizeState({
     ...latest,
     predictions: mergePredictionHistory(remoteState.predictions, localState.predictions),
     outcomes: mergeMemoryRecords(remoteState.outcomes, localState.outcomes, (item) => item.sourceKey || `${String(item.at || "").slice(0, 10)}:${item.city || ""}:${item.raceNo}:${item.winner}`),
     coupons: mergeMemoryRecords(remoteState.coupons, localState.coupons, (item) => item.id || JSON.stringify(item)),
     shadowComparisons: mergeMemoryRecords(remoteState.shadowComparisons, localState.shadowComparisons, (item) => item.id || JSON.stringify(item)),
-    bulletins: mergeMemoryRecords(remoteState.bulletins, localState.bulletins, (item) => item.id || JSON.stringify(item)),
+    bulletins: mergedBulletins,
     memoryNotes: mergeMemoryRecords(remoteState.memoryNotes, localState.memoryNotes, (item) => item.id || JSON.stringify(item))
   });
 }
@@ -1094,7 +1109,7 @@ async function applySavedResultDraftImage() {
 function resultsContextKey(date, city) {
   return `${date}|${normalize(city || "")}`;
 }
-function renderResultsContextOptions(selectedDate = $("resultsDateInput")?.value, selectedCity = $("resultsCityInput")?.value) {
+function renderResultsContextOptions(selectedDate = $("resultsDateInput")?.value, selectedCity = $("resultsCityInput")?.value, prefill = true) {
   const select = $("resultsContextInput");
   if (!select) return;
   const contexts = new Map();
@@ -1144,8 +1159,10 @@ function renderResultsContextOptions(selectedDate = $("resultsDateInput")?.value
   else if (sortedContexts.length) {
     const fallback = sortedContexts.find(([, context]) => context.date === selectedDate) || sortedContexts[0];
     select.value = fallback[0];
-    $("resultsDateInput").value = fallback[1].date;
-    $("resultsCityInput").value = fallback[1].city;
+    if (prefill) {
+      $("resultsDateInput").value = fallback[1].date;
+      $("resultsCityInput").value = fallback[1].city;
+    }
   }
   const selected = select.selectedOptions[0];
   const archiveButton = $("loadArchivedResultsButton");
@@ -1213,6 +1230,17 @@ function restoreLatestPredictionTarget() {
     renderResultsContextOptions();
     return;
   }
+  const latestHasResult = state.bulletins.some((item) => item.kind === "result" && item.status === "saved"
+    && item.date === latestPrediction.date && normalize(item.city || "") === normalize(latestPrediction.city || ""));
+  if (latestHasResult) {
+    const keepEmpty = !$("sonucluBultenInput")?.value.trim();
+    if (keepEmpty) {
+      $("resultsDateInput").value = "";
+      $("resultsCityInput").value = "";
+    }
+    renderResultsContextOptions(undefined, undefined, !keepEmpty);
+    return;
+  }
   $("resultsDateInput").value = latestPrediction.date;
   $("resultsCityInput").value = latestPrediction.city || "";
   renderResultsContextOptions();
@@ -1236,12 +1264,15 @@ function restoreStoredAnalysis() {
   const predictionsForRun = state.predictions.filter((item) => latestPrediction.runId
     ? item.runId === latestPrediction.runId
     : item.date === latestPrediction.date && normalize(item.city || "") === normalize(latestPrediction.city || ""));
+  const currentRun = lastAnalysis[0];
+  const sameRun = latestPrediction.runId
+    ? currentRun?.runId === latestPrediction.runId
+    : currentRun?.date === latestPrediction.date && normalize(currentRun?.city || "") === normalize(latestPrediction.city || "");
+  if (sameRun && $("kosuSonucAlani")?.childElementCount) return;
   scoreCache = new WeakMap();
   lastAnalysis = predictionsForRun;
   $("analysisEmptyState")?.remove();
   renderAnalysis(parsed.races);
-
-  lastCoupons = {};
 }
 function compactResultsTools() {
   const panel = $("panel-ogrenme");
@@ -1306,7 +1337,7 @@ function showMessage(target, text, type = "") {
   target.setAttribute("role", type === "error" ? "alert" : "status");
   target.setAttribute("aria-live", type === "error" ? "assertive" : "polite");
   target.innerHTML = `<div class="alert ${type}">${escapeHtml(text)}</div>`;
-  target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  target.scrollIntoView({ behavior: "auto", block: "nearest" });
 }
 function renderDeterministicModelInventory() {
   const summary = $("deterministicInventorySummary");
@@ -1480,6 +1511,14 @@ function loadReasoningDetails(details) {
   body.innerHTML = reasoningBodyMarkup(horse);
   details.dataset.reasoningLoaded = "1";
 }
+function loadAnalysisTable(details) {
+  if (!details || details.dataset.tableLoaded === "1") return;
+  const ranked = analysisTableCache.get(details.dataset.analysisTableKey);
+  const body = details.querySelector("[data-analysis-table-body]");
+  if (!ranked || !body) return;
+  body.innerHTML = analysisTableMarkup(ranked);
+  details.dataset.tableLoaded = "1";
+}
 function formatHistoricalPace(timePace) {
   const pace = Number(timePace);
   if (!Number.isFinite(pace) || pace <= 0) return "Geçmiş derece verisi yok";
@@ -1563,6 +1602,9 @@ function renderHorseMemoryQuery(command) {
   target.innerHTML = `<p><strong>${escapeHtml(horseName)}</strong> · ${starts.length} doğrulanmış arşiv startı · ${notes.length} eşleşen hafıza notu</p>${noHistory ? `<p>${escapeHtml(noHistory)}</p>` : `<ol>${startMarkup}${starts.length > 25 ? `<li>En yeni 25 kayıt gösteriliyor; toplam ${starts.length} kayıt var.</li>` : ""}</ol>`}${noNotes ? `<p>${escapeHtml(noNotes)}</p>` : `<p>Hafıza notları kullanıcının eklediği metinlerdir; kaynak doğrulanmadıkça bunlar puanlamaya alınmaz.</p><ul>${noteMarkup}</ul>`}`;
 }
 
+function analysisTableMarkup(ranked) {
+  return `<p class="hint">Bülten HP, form, AGF/oran verileri; varsa yalnızca yarış tarihinden önceki doğrulanmış arşivden pist, hava, jokey-at uyumu, mesafe, kilo, takı, rakip ve soy hattı sinyalleri birlikte değerlendirilir. Eksik eşleşmeler puanlanmaz; veri yoksa alan bilinmiyor kalır. AGF ve oran uyuşmazsa piyasa etkisi düşürülür. Puan ve göreli sıralama kazanma olasılığı değildir.</p><div class="analysis-table-wrap" role="region" aria-label="Atların detaylı analiz tablosu" tabindex="0"><table class="analysis-table"><thead><tr><th scope="col">Sıra</th><th scope="col">At no</th><th scope="col">At adı</th><th scope="col">Genel</th><th scope="col">Form</th><th scope="col">Piyasa</th><th scope="col">Pedigri</th><th scope="col">Rakip geçmişi</th><th scope="col">Jokey performansı</th><th scope="col">At-jokey uyumu</th><th scope="col">Mesafe</th><th scope="col">Kilo</th><th scope="col">Grup gücü</th><th scope="col">Derece uyumu</th><th scope="col">HP</th><th scope="col">AGF</th><th scope="col">Oran</th><th scope="col">Son 6</th></tr></thead><tbody>${ranked.map((horse, index) => `<tr${index === 0 ? ' class="leader-row"' : ""}><td>${index + 1}</td><td>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</td><td>${escapeHtml(horse.name)}</td><td>${horse.score.toFixed(1)}</td><td>${horse.features.form === null ? "—" : horse.features.form.toFixed(1)}</td><td>${horse.features.market === null ? "—" : horse.features.market.toFixed(1)}</td><td>${horse.features.pedigree === null ? "—" : `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak yok")}`}</td><td>${horse.features.rivalFit === null ? "—" : horse.features.rivalFit.toFixed(1)}</td><td>${horse.features.jockeyFit === null ? "—" : horse.features.jockeyFit.toFixed(1)}</td><td>${horse.features.jockeyPairFit === null ? "—" : horse.features.jockeyPairFit.toFixed(1)}</td><td>${horse.features.distanceFit === null ? "—" : horse.features.distanceFit.toFixed(1)}</td><td>${horse.features.weightFit === null ? "—" : horse.features.weightFit.toFixed(1)}</td><td>${horse.features.groupFit === null ? "—" : horse.features.groupFit.toFixed(1)}</td><td>${horse.features.timeFit === null ? "—" : horse.features.timeFit.toFixed(1)}</td><td>${horse.hp === null ? "—" : horse.hp}</td><td>${horse.agf === null ? "—" : `%${horse.agf}`}</td><td>${horse.odds === null ? "—" : horse.odds}</td><td>${horse.last6 || "—"}</td></tr>`).join("")}</tbody></table></div>`;
+}
 function buildRaceMarkup(race, repeatedJockeyCount) {
     const contextLabels = [race.weather && `Hava: ${race.weather}`, race.trackCondition && `Pist: ${race.trackCondition}`, race.surfaceChange && `Pist değişikliği: ${race.surfaceChange}`].filter(Boolean).map(escapeHtml).join(" · ");
     const locationLabel = [race.city, race.country].filter(Boolean).join(" · ");
@@ -1592,7 +1634,12 @@ function buildRaceMarkup(race, repeatedJockeyCount) {
       ? "Ülke/hipodrom için doğrulanmış ayrı model verisi bulunmadığından genel model kullanılıyor."
       : "";
     const relationshipNote = `<p class="hint historical-summary">Bu analiz bülten verilerini, varsa yarış tarihinden önceki doğrulanmış geçmişi (at/jokey, pist, mesafe, sıklet, takı, rakip ve soy hattı) birlikte değerlendirir. Eşleşme yoksa alan bilinmiyor bırakılır. ${repeatedJockeyCount ? `${repeatedJockeyCount} jokey bültende birden fazla ayakta görünüyor.` : "Bültende ayaklar arasında tekrarlanan jokey yok."} Eküri yalnızca bültendeki açık eküri kodu aynı olan atlarda uygulanır; ${ekuriPairCount ? `${ekuriPairCount} eküri grubu bulundu.` : "bu bültende açık eküri kodu bulunmadı."} Eksik değerler bilinmiyor olarak bırakılır; geçmiş kayıtlarla tamamlanmaz.${regionalModelNote ? ` ${regionalModelNote}` : ""}</p>`;
-    const metricTable = ranked.length ? `<details class="analysis-details"><summary>Detaylı analiz tablosu</summary><p class="hint">Bülten HP, form, AGF/oran verileri; varsa yalnızca yarış tarihinden önceki doğrulanmış arşivden pist, hava, jokey-at uyumu, mesafe, kilo, takı, rakip ve soy hattı sinyalleri birlikte değerlendirilir. Eksik eşleşmeler puanlanmaz; veri yoksa alan bilinmiyor kalır. AGF ve oran uyuşmazsa piyasa etkisi düşürülür. Puan ve göreli sıralama kazanma olasılığı değildir.</p><div class="analysis-table-wrap" role="region" aria-label="Atların detaylı analiz tablosu" tabindex="0"><table class="analysis-table"><thead><tr><th scope="col">Sıra</th><th scope="col">At no</th><th scope="col">At adı</th><th scope="col">Genel</th><th scope="col">Form</th><th scope="col">Piyasa</th><th scope="col">Pedigri</th><th scope="col">Rakip geçmişi</th><th scope="col">Jokey performansı</th><th scope="col">At-jokey uyumu</th><th scope="col">Mesafe</th><th scope="col">Kilo</th><th scope="col">Grup gücü</th><th scope="col">Derece uyumu</th><th scope="col">HP</th><th scope="col">AGF</th><th scope="col">Oran</th><th scope="col">Son 6</th></tr></thead><tbody>${ranked.map((horse, index) => `<tr${index === 0 ? ' class="leader-row"' : ""}><td>${index + 1}</td><td>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</td><td>${escapeHtml(horse.name)}</td><td>${horse.score.toFixed(1)}</td><td>${horse.features.form === null ? "—" : horse.features.form.toFixed(1)}</td><td>${horse.features.market === null ? "—" : horse.features.market.toFixed(1)}</td><td>${horse.features.pedigree === null ? "—" : `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak yok")}`}</td><td>${horse.features.rivalFit === null ? "—" : horse.features.rivalFit.toFixed(1)}</td><td>${horse.features.jockeyFit === null ? "—" : horse.features.jockeyFit.toFixed(1)}</td><td>${horse.features.jockeyPairFit === null ? "—" : horse.features.jockeyPairFit.toFixed(1)}</td><td>${horse.features.distanceFit === null ? "—" : horse.features.distanceFit.toFixed(1)}</td><td>${horse.features.weightFit === null ? "—" : horse.features.weightFit.toFixed(1)}</td><td>${horse.features.groupFit === null ? "—" : horse.features.groupFit.toFixed(1)}</td><td>${horse.features.timeFit === null ? "—" : horse.features.timeFit.toFixed(1)}</td><td>${horse.hp === null ? "—" : horse.hp}</td><td>${horse.agf === null ? "—" : `%${horse.agf}`}</td><td>${horse.odds === null ? "—" : horse.odds}</td><td>${horse.last6 || "—"}</td></tr>`).join("")}</tbody></table></div></details>` : "";
+    let metricTable = "";
+    if (ranked.length) {
+      const analysisTableKey = `t${analysisTableSequence++}`;
+      analysisTableCache.set(analysisTableKey, ranked);
+      metricTable = `<details class="analysis-details" data-analysis-table-key="${analysisTableKey}"><summary>Detaylı analiz tablosu</summary><div data-analysis-table-body></div></details>`;
+    }
     return `<article class="race">${heading}<p class="hint">${singleNote}</p>${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${horse.features.classHistory === null ? "—" : horse.features.classHistory.toFixed(1)} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${horse.features.pedigree === null ? "verisi yok" : `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}`}</small></span>${reasoningMarkup(horse)}<span class="score"><small>PUAN</small>${horse.score.toFixed(1)}</span><small class="horse-meta">${horse.agf === null ? "AGF yok" : `AGF %${horse.agf}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small></div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
 }
 function yieldToBrowser() {
@@ -1604,14 +1651,24 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
   const renderToken = ++analysisRenderToken;
   analysisReasoningCache.clear();
   analysisReasoningSequence = 0;
+  analysisTableCache.clear();
+  analysisTableSequence = 0;
   target.innerHTML = "";
   target.setAttribute("aria-busy", "true");
-  for (const race of races) {
-    if (renderToken !== analysisRenderToken) return;
-    target.insertAdjacentHTML("beforeend", buildRaceMarkup(race, repeatedJockeyCount));
-    await yieldToBrowser();
+  try {
+    for (const race of races) {
+      if (renderToken !== analysisRenderToken) return;
+      try {
+        target.insertAdjacentHTML("beforeend", buildRaceMarkup(race, repeatedJockeyCount));
+      } catch (error) {
+        console.error("[v0] Race render failed:", race?.no, error);
+        target.insertAdjacentHTML("beforeend", `<article class="race"><p class="alert error">${escapeHtml(String(race?.no || "—"))}. koşu görüntülenemedi; diğer koşular etkilenmedi.</p></article>`);
+      }
+      await yieldToBrowser();
+    }
+  } finally {
+    if (renderToken === analysisRenderToken) target.removeAttribute("aria-busy");
   }
-  if (renderToken === analysisRenderToken) target.removeAttribute("aria-busy");
 }
 function buildCoupon(races, budget, unit) {
   const audit = window.BulletinQuality.auditCouponPool(races);
@@ -1740,7 +1797,8 @@ async function generateCouponSuggestions() {
   const target = $("kuponAlani");
   const status = $("couponCreateStatus");
   if (!target || !status) return;
-  const input = $("hamBultenInput")?.value.trim() || "";
+  const typedInput = $("hamBultenInput")?.value.trim() || "";
+  const input = typedInput || lastAnalyzedBulletin;
   if (!input || input !== lastAnalyzedBulletin || !lastAnalysis.length) {
     showMessage(status, "Önce güncel bülteni analiz edin; değiştirilen bülten için eski tahminlerden kupon üretilmez.", "error");
     return;
@@ -1849,6 +1907,13 @@ async function analyze() {
     button.removeAttribute("aria-busy");
     button.textContent = originalLabel;
   }
+}
+function clearProgramForm() {
+  const input = $("hamBultenInput");
+  if (input) input.value = "";
+  state.bulletins = state.bulletins.filter((item) => item.id !== "draft-program");
+  clearTimeout(bulletinSaveTimer);
+  void saveState({ updateViews: false });
 }
 async function runAnalysis(onProgress) {
   const input = $("hamBultenInput").value.trim();
@@ -1968,6 +2033,11 @@ async function runAnalysis(onProgress) {
   lastCoupons = {};
   lastAnalyzedBulletin = input;
   await generateCouponSuggestions();
+  const couponReady = Object.keys(lastCoupons).length > 0;
+  if (locallySaved && couponReady) {
+    clearProgramForm();
+    showMessage(warning, `${statusMessage} ${dataHandlingMessage} Kupon üretildi; bülten giriş ekranı temizlendi.`, "success");
+  }
   setTab("analiz");
 }
 
@@ -2519,6 +2589,17 @@ function resultPersistenceNote(persistence) {
   if (persistence.cloudEnabled && !persistence.cloudSaved) return "Cihaz kaydı korundu ancak hesap eşitlemesi tamamlanamadı; bağlantı düzelince yeniden kaydedin.";
   return persistence.cloudSaved ? "Cihaza ve hesabınıza kaydedildi." : "Bu cihazda kaydedildi; başka cihazlarla eşitlemek için e-posta bağlantısıyla giriş yapın.";
 }
+function clearResultForm() {
+  $("sonucluBultenInput").value = "";
+  $("resultsDateInput").value = "";
+  $("resultsCityInput").value = "";
+  selectedResultImage = null;
+  storedResultImage = null;
+  $("resultsImagePreview").hidden = true;
+  $("readResultsImageButton").disabled = true;
+  if (resultImagePreviewUrl) URL.revokeObjectURL(resultImagePreviewUrl);
+  resultImagePreviewUrl = null;
+}
 async function persistResultAndClearDraft() {
   const previousBulletins = state.bulletins;
   state.bulletins = state.bulletins.filter((item) => item.id !== "draft-result");
@@ -2532,15 +2613,7 @@ async function persistResultAndClearDraft() {
     throw error;
   }
   if (persistence.saved) {
-    $("sonucluBultenInput").value = "";
-    $("resultsDateInput").value = "";
-    $("resultsCityInput").value = "";
-    selectedResultImage = null;
-    storedResultImage = null;
-    $("resultsImagePreview").hidden = true;
-    $("readResultsImageButton").disabled = true;
-    if (resultImagePreviewUrl) URL.revokeObjectURL(resultImagePreviewUrl);
-    resultImagePreviewUrl = null;
+    clearResultForm();
   } else {
     state.bulletins = previousBulletins;
     updateMemory();
@@ -2767,7 +2840,7 @@ async function compareResults() {
   if (saved) {
     const previousBulletins = state.bulletins;
     state.bulletins = state.bulletins.filter((item) => item.id !== "draft-result");
-    if (await saveState()) $("sonucluBultenInput").value = "";
+    if (await saveState()) clearResultForm();
     else state.bulletins = previousBulletins;
   }
   const duplicates = outcomes.length - merged.added - merged.corrected;
@@ -3338,6 +3411,10 @@ function resetHistory() {
   state = { ...DEFAULT_STATE, profiles: { ...DEFAULT_PROFILES }, coupons: [] };
   lastAnalysis = [];
   lastCoupons = {};
+  lastParsedRaces = [];
+  analysisRenderToken += 1;
+  analysisReasoningCache.clear();
+  analysisTableCache.clear();
   saveState();
   $("ogrenmeLogAlani").innerHTML = "";
   showMessage($("ogrenmeLogAlani"), "Öğrenme geçmişi varsayılanlara döndürüldü.", "success");
@@ -3400,12 +3477,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.addEventListener("toggle", (event) => {
     const details = event.target;
     if (details?.matches?.("details.horse-reasoning")) loadReasoningDetails(details);
+    if (details?.matches?.("details.analysis-details")) loadAnalysisTable(details);
   }, true);
   document.addEventListener("click", (event) => {
     const summary = event.target instanceof Element ? event.target.closest("summary") : null;
     const details = summary?.parentElement;
     if (details?.classList?.contains("horse-reasoning")) {
       window.setTimeout(() => loadReasoningDetails(details), 0);
+    }
+    if (details?.classList?.contains("analysis-details")) {
+      window.setTimeout(() => loadAnalysisTable(details), 0);
     }
   });
   void initializeFirebaseMemory();
@@ -3449,6 +3530,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const invalidateAnalyzedCoupon = () => {
     lastAnalyzedBulletin = "";
     lastCoupons = {};
+    lastParsedRaces = [];
+    analysisRenderToken += 1;
+    analysisReasoningCache.clear();
+    analysisTableCache.clear();
     $("kosuSonucAlani")?.replaceChildren();
     $("kuponAlani")?.replaceChildren();
     $("dogrulamaRaporuAlani")?.replaceChildren();
@@ -3485,6 +3570,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("horseMemoryQueryForm")?.requestSubmit();
   });
   $("analyzeButton")?.addEventListener("click", analyze);
+  $("recalculateCouponButton")?.addEventListener("click", () => void generateCouponSuggestions());
   $("hamBultenInput")?.addEventListener("paste", () => setTimeout(() => {
     if ($("hamBultenInput").value.trim()) void analyze();
   }, 0));

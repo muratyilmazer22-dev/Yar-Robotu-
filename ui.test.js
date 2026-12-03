@@ -22,5 +22,11 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /insertAdjacentHTML\("beforeend", buildRaceMarkup/);
   assert.match(script, /data-reasoning-body/);
   assert.match(script, /loadReasoningDetails/);
+  assert.match(script, /data-analysis-table-body/);
+  assert.match(script, /loadAnalysisTable/);
+  assert.match(script, /Kupon üretildi; bülten giriş ekranı temizlendi/);
+  assert.match(script, /function clearResultForm/);
+  assert.match(script, /Arşiv servisi geçici olarak kullanılamıyor/);
+  assert.match(html, /id="recalculateCouponButton"/);
   assert.match(html, /content-visibility:auto/);
 });
