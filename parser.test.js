@@ -62,6 +62,24 @@ test('does not accept impossible bulletin dates', () => {
   assert.deepEqual(parseBulletinMetadata('İzmir Yarış Programı\n31.02.2026\n1. Koşu 14:00'), { date: null, city: 'İzmir', country: 'Türkiye', countryCode: 'TR', venueConfig: '' });
 });
 
+test('prefers the selected Turkish racecourse over foreign navigation venues', () => {
+  const bulletin = [
+    '03/12/2026 Perşembe - Yarış Programı',
+    'İzmir (7. Y.G.)',
+    'Antalya (7. Y.G.)',
+    'Karma',
+    'Chantilly Fransa (YD 2)',
+    'Southwell Birleşik Krallık (YD 3)',
+    '1. Koşu 03.00 Handikap 1400 Kum',
+    'At No\tAt İsmi',
+    '1\tKIR AT'
+  ].join('\n');
+
+  assert.deepEqual(parseBulletinMetadata(bulletin), {
+    date: '2026-12-03', city: 'İzmir', country: 'Türkiye', countryCode: 'TR', venueConfig: ''
+  });
+});
+
 test('reports a malformed runner row and an empty race instead of silently omitting them', () => {
   const bulletin = [
     '1. Koşu 14:00 Maiden 1400 Kum',
