@@ -30,6 +30,8 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /function horseStrategyMarkup/);
   assert.match(script, /headToHeadAgainstField/);
   assert.match(script, /At geçmişi \/ strateji/);
+  assert.match(script, /Bülten potansiyeli/);
+  assert.match(script, /Eküri grubu tek seçimdir/);
   assert.match(html, /id="recalculateCouponButton"/);
   assert.match(html, /content-visibility:auto/);
 });
