@@ -783,3 +783,127 @@ test('converts fractional prices, decimal prices, and even-money text consistent
   assert.equal(parseOdds('Evens'), 2);
   assert.equal(parseOdds('-'), null);
 });
+
+test('parses localized distance separators without confusing dates or prize amounts', () => {
+  const { parseRaceDistanceSurface } = require('./parser');
+  for (const detail of ['1.400 Kum', '1,400 Kum', '1 400 Kum', '29.11.2026 Maiden 1.400 Kum', '500.000 TL ödüllü 1400 Kum']) {
+    assert.deepEqual(parseRaceDistanceSurface(detail), { distance: 1400, surface: 'Kum' }, detail);
+  }
+});
+
+test('keeps horse numbers and finish positions from compact result tables that also print a rank column', () => {
+  const detailed = parseRacesDetailed([
+    '1. Koşu 14:00 Sonuçlu Maiden 1400 Kum',
+    'N\tAt İsmi\tSıra\tDerece',
+    '9\tKIR AT\t1\t1.23.45',
+    '3\tAK AT\t2\t1.24.10'
+  ].join('\n'));
+
+  assert.deepEqual(detailed.warnings, []);
+  assert.deepEqual(detailed.races[0].horses.map((horse) => ({ no: horse.no, rank: horse.rank })), [
+    { no: 9, rank: 1 },
+    { no: 3, rank: 2 }
+  ]);
+});
+
+test('reads Turkish tabular form, best time, and start number without treating starting price as the start number', () => {
+  const [race] = parseRaces([
+    '1. Koşu 14:00 Handikap 1.400 Kum',
+    'N\tAt İsmi\tSt\tSon 6 Y.\tEn İyi D.\tStarting Price',
+    '1\tKIR AT KG\t2\t112321\t1.34.33\t5/2'
+  ].join('\n'));
+  const [horse] = race.horses;
+
+  assert.equal(horse.name, 'KIR AT');
+  assert.deepEqual(horse.tack, ['KG']);
+  assert.equal(horse.form, '112321');
+  assert.equal(horse.bestTime, '1.34.33');
+  assert.equal(horse.programStartNumber, 2);
+  assert.equal(horse.odds, 3.5);
+});
+
+test('preserves equipment after a parenthesized runner number and removes scratched markers', () => {
+  const [race] = parseRaces([
+    '1. Koşu 14:00 Maiden 1400 Kum',
+    'N\tAt İsmi',
+    '1\tEFLAH (1) KG DB',
+    '2\tTUMBUL (Koşmaz)'
+  ].join('\n'));
+
+  assert.deepEqual(race.horses.map((horse) => ({ name: horse.name, tack: horse.tack, scratched: horse.scratched })), [
+    { name: 'EFLAH', tack: ['KG', 'DB'], scratched: false },
+    { name: 'TUMBUL', tack: [], scratched: true }
+  ]);
+});
+
+test('does not warn about numeric continuation fragments in full multi-column tables', () => {
+  const detailed = parseRacesDetailed([
+    '1. Koşu 14:00 Maiden 1400 Kum',
+    'N\tAt İsmi\tYaş\tOrijin\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tEn İyi D.\tGny\tAGF',
+    '1\tSUFERING KG DB SK\t2y a d\tGÜNGÖR BABA- GÖLCÜK FIRTINASI / YOUNG PRINCE\t59\tM.AKYAVUZ',
+    '10\t6\t7\t19\t\t98.65\t%1(10)',
+    '2. Koşu 14:30 Maiden 1400 Kum',
+    'At No\tAt İsmi',
+    '1\tAK AT'
+  ].join('\n'));
+
+  assert.deepEqual(detailed.warnings, []);
+  assert.deepEqual(detailed.races.map((race) => race.no), [1, 2]);
+});
+
+test('recognizes race headings that only contain the race number and Koşu', () => {
+  const races = parseRaces([
+    '1. Koşu',
+    'At İsmi\tAGF',
+    'KIR AT (1)\t%24',
+    '2. Koşu',
+    'At İsmi\tAGF',
+    'AK AT (1)\t%10'
+  ].join('\n'));
+
+  assert.deepEqual(races.map((race) => [race.no, race.horses.map((horse) => horse.name)]), [
+    [1, ['KIR AT']],
+    [2, ['AK AT']]
+  ]);
+});
+
+test('warns when the same race number appears more than once', () => {
+  const detailed = parseRacesDetailed([
+    '1. Koşu 14:00 Maiden 1400 Kum',
+    'At No\tAt İsmi',
+    '1\tKIR AT',
+    '1. Koşu 14:30 Handikap 1600 Çim',
+    'At No\tAt İsmi',
+    '1\tAK AT'
+  ].join('\n'));
+
+  assert.match(detailed.warnings.join(' '), /1\. koşu numarası bültende birden fazla kez geçiyor/);
+});
+
+test('normalizes localized decimal and thousand separators across horse fields', () => {
+  const [race] = parseRaces([
+    '1. Koşu 14:00 Handikap 1.400 Kum',
+    'At No\tAt İsmi\tSıklet\tGny\tAGF',
+    '1\tKIR AT\t56,5\t2,40\t%34(1) %37(1)',
+    '2\tAK AT\t57.5\t2.40\t34 % 37 %'
+  ].join('\n'));
+
+  assert.equal(race.horses[0].weight, 56.5);
+  assert.equal(race.horses[0].odds, 2.4);
+  assert.deepEqual(race.horses[0].agfValues, [34, 37]);
+  assert.equal(race.horses[1].weight, 57.5);
+  assert.equal(race.horses[1].odds, 2.4);
+  assert.deepEqual(race.horses[1].agfValues, [34, 37]);
+});
+
+test('does not read a dotted thousand-separated distance as the race time', () => {
+  const [race] = parseRaces([
+    '1. Koşu 1.400 Kum',
+    'At İsmi\tAGF',
+    'KIR AT (1)\t%24'
+  ].join('\n'));
+
+  assert.equal(race.time, '');
+  assert.equal(race.distance, 1400);
+  assert.equal(race.surface, 'Kum');
+});

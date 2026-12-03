@@ -1,0 +1,75 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+function responseRecorder() {
+  return {
+    statusCode: null,
+    body: null,
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
+    status(code) { this.statusCode = code; return this; },
+    json(body) { this.body = body; return this; }
+  };
+}
+
+test('backtest reports an unavailable archive instead of crashing when the database is not configured', async () => {
+  const saved = {
+    DATABASE_URL: process.env.DATABASE_URL,
+    SUPABASE_POSTGRES_URL: process.env.SUPABASE_POSTGRES_URL,
+    SUPABASE_POSTGRES_URL_NON_POOLING: process.env.SUPABASE_POSTGRES_URL_NON_POOLING
+  };
+  delete process.env.DATABASE_URL;
+  delete process.env.SUPABASE_POSTGRES_URL;
+  delete process.env.SUPABASE_POSTGRES_URL_NON_POOLING;
+  try {
+    const handler = require('./api/backtest');
+    const response = responseRecorder();
+    await handler({ method: 'GET', query: {} }, response);
+    assert.equal(response.statusCode, 503);
+    assert.match(response.body.error, /not configured|temporarily unavailable/i);
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+});
+
+test('race history reports an unavailable archive instead of throwing on an invalid database URL', async () => {
+  const saved = {
+    DATABASE_URL: process.env.DATABASE_URL,
+    SUPABASE_POSTGRES_URL: process.env.SUPABASE_POSTGRES_URL,
+    SUPABASE_POSTGRES_URL_NON_POOLING: process.env.SUPABASE_POSTGRES_URL_NON_POOLING
+  };
+  process.env.DATABASE_URL = 'not-a-postgres-url';
+  delete process.env.SUPABASE_POSTGRES_URL;
+  delete process.env.SUPABASE_POSTGRES_URL_NON_POOLING;
+  try {
+    const handler = require('./api/race-history');
+    const response = responseRecorder();
+    await handler({ method: 'GET', query: {} }, response);
+    assert.equal(response.statusCode, 503);
+    assert.match(response.body.error, /temporarily unavailable/i);
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+});
+
+test('firebase config route loads as CommonJS and returns the public web configuration', async () => {
+  const saved = process.env.apiKey;
+  process.env.apiKey = 'test-public-api-key';
+  try {
+    const handler = require('./api/firebase-config');
+    assert.equal(typeof handler, 'function');
+    const response = responseRecorder();
+    handler({ method: 'GET' }, response);
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.body.apiKey, 'test-public-api-key');
+  } finally {
+    if (saved === undefined) delete process.env.apiKey;
+    else process.env.apiKey = saved;
+  }
+});
