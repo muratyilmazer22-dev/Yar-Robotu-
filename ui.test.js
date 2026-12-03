@@ -32,6 +32,12 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /At geçmişi \/ strateji/);
   assert.match(script, /Bülten potansiyeli/);
   assert.match(script, /Eküri grubu tek seçimdir/);
+  assert.match(script, /Soy DNA profili/);
+  assert.match(script, /Uyum profili/);
+  assert.match(html, /pedigree-dosage\.js/);
+  const serviceWorker = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
+  assert.match(serviceWorker, /lib\/pedigree-dosage\.js/);
+  assert.match(serviceWorker, /race-analysis-shell-v58/);
   assert.match(html, /id="recalculateCouponButton"/);
   assert.match(html, /content-visibility:auto/);
 });

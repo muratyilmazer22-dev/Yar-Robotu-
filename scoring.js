@@ -3,12 +3,6 @@
   if (typeof module === 'object' && module.exports) module.exports = engine;
   else root.RaceScoring = engine;
 })(typeof globalThis === 'undefined' ? this : globalThis, function () {
-  const DEFAULT_DNA = {};
-
-  function normalizeName(value) {
-    return String(value || '').toLocaleUpperCase('tr-TR').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9 ]/g, '').trim();
-  }
-
   function distanceBand(distance) {
     const value = Number(distance);
     if (!Number.isFinite(value) || value <= 0) return 'mesafe-belirsiz';
@@ -252,19 +246,7 @@
     const totalWeight = Object.values(weights).reduce((sum, weight) => sum + weight, 0) || 1;
     const ranked = active.map((horse) => {
       const recent = horse.last6 ? String(horse.last6).replace(/[^0-9]/g, '').slice(0, 6).split('').map(Number).filter((value) => value >= 0 && value <= 9).map((place) => place === 0 ? 10 : place) : [];
-      const getProfileScore = profileScoreFn || ((name, distance) => {
-        const profile = DEFAULT_DNA[normalizeName(name)];
-        if (!profile) return null;
-        const values = [profile.B, profile.I, profile.C, profile.S, profile.P].map((value) => Number(value) || 0);
-        const total = values.reduce((sum, value) => sum + value, 0);
-        if (!total) return null;
-        const [speed, intermediate, classic, stamina, staminaPlus] = values;
-        const speedFit = (speed + intermediate) / total;
-        const staminaFit = (stamina + staminaPlus) / total;
-        const middleFit = (classic + intermediate) / total;
-        if (!Number.isFinite(Number(distance)) || Number(distance) <= 0) return null;
-        return 45 + 55 * (distance <= 1300 ? speedFit : distance >= 1800 ? staminaFit : middleFit);
-      });
+      const getProfileScore = profileScoreFn || (() => null);
       const sire = horse.sire ? getProfileScore(horse.sire, race.distance) : null;
       const dam = horse.dam ? getProfileScore(horse.dam, race.distance) : null;
       const damSire = horse.damSire ? getProfileScore(horse.damSire, race.distance) : null;
@@ -488,6 +470,6 @@
       .map((horse) => ({ ...horse, features: { ...horse.features, analystFit: null } }));
   }
 
-  return { DEFAULT_DNA, BASE_WEIGHTS, BULLETIN_WEIGHTS, FEATURE_LABELS, normalizeName, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace, analyzeBulletinRace };
+  return { BASE_WEIGHTS, BULLETIN_WEIGHTS, FEATURE_LABELS, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace, analyzeBulletinRace };
 
 });

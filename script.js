@@ -444,6 +444,7 @@ const sireProfileIndexReady = fetch("/aygir_veritabani.json", { cache: "no-cache
 let classHistoryArchive = new Map();
 let raceRelationArchive = new Map();
 let pedigreeHistoryArchive = new Map();
+let pedigreeDosageIndex = new Map();
   let raceContextArchive = new Map();
   let syncedRaceHistoryRows = [];
   let personalArchiveRaceCount = 0;
@@ -462,6 +463,7 @@ let pedigreeHistoryArchive = new Map();
     raceRelationArchive = window.RaceRelations.createIndex(archive);
     raceContextArchive = window.RaceContextPerformance.createIndex(archive);
     pedigreeHistoryArchive = window.RacePedigreeHistory.createIndex(archive);
+    pedigreeDosageIndex = window.RacePedigreeDosage?.createIndex(state.memoryNotes, sireProfileDatabase) || new Map();
     personalArchiveRaceCount = personalRows.length;
     const runners = archive.flatMap((row) => Array.isArray(row.program?.runners) ? row.program.runners : []);
     const pedigreeRows = runners.filter((runner) => String(runner.sire || runner.damSire || runner.dam || "").trim()).length;
@@ -475,31 +477,29 @@ let pedigreeHistoryArchive = new Map();
   }
 const MEMORY_NOTE_CATEGORIES = Object.freeze({ analysis: "At analizi / NotebookLM", gallop: "Galop / sprint", pedigree: "Soy kütüğü / orijin", race: "Koşu / hipodrom notu", general: "Genel not" });
 const MAX_MEMORY_NOTE_CHARACTERS = 50000;
-const DEFAULT_STATE = { version: 3, profiles: {}, predictions: [], outcomes: [], coupons: [], shadowComparisons: [], bulletins: [], memoryNotes: [], modelWeights: { ...BASE_WEIGHTS }, lastGoodModelWeights: { ...BASE_WEIGHTS }, modelWeightVersions: [], contextWeights: {} };
-const DEFAULT_PROFILES = {};
+const DEFAULT_STATE = { version: 3, predictions: [], outcomes: [], coupons: [], bulletins: [], memoryNotes: [], modelWeights: { ...BASE_WEIGHTS }, lastGoodModelWeights: { ...BASE_WEIGHTS }, modelWeightVersions: [], contextWeights: {} };
 
 function normalizeState(saved) {
-  const hasPersonalLearningState = saved?.learningSource === PERSONAL_LEARNING_SOURCE;
-  const modelWeights = { ...BASE_WEIGHTS, ...(hasPersonalLearningState ? saved?.modelWeights || {} : {}) };
-  const hasWeightHistory = hasPersonalLearningState && Array.isArray(saved?.modelWeightVersions) && saved.modelWeightVersions.length > 0;
-  const modelWeightVersions = hasWeightHistory ? saved.modelWeightVersions.slice(-20) : [];
+  const { profiles: _legacyProfiles, shadowComparisons: _legacyShadowComparisons, ...savedState } = saved && typeof saved === "object" ? saved : {};
+  const hasPersonalLearningState = savedState.learningSource === PERSONAL_LEARNING_SOURCE;
+  const modelWeights = { ...BASE_WEIGHTS, ...(hasPersonalLearningState ? savedState.modelWeights || {} : {}) };
+  const hasWeightHistory = hasPersonalLearningState && Array.isArray(savedState.modelWeightVersions) && savedState.modelWeightVersions.length > 0;
+  const modelWeightVersions = hasWeightHistory ? savedState.modelWeightVersions.slice(-20) : [];
   return {
     ...DEFAULT_STATE,
-    ...(saved && typeof saved === "object" ? saved : {}),
+    ...savedState,
     version: 3,
-    profiles: { ...DEFAULT_PROFILES },
-    predictions: Array.isArray(saved?.predictions) ? saved.predictions : [],
-    outcomes: Array.isArray(saved?.outcomes) ? saved.outcomes : [],
-    coupons: Array.isArray(saved?.coupons) ? saved.coupons : [],
-    shadowComparisons: Array.isArray(saved?.shadowComparisons) ? saved.shadowComparisons : [],
-    bulletins: Array.isArray(saved?.bulletins) ? saved.bulletins : [],
-    memoryNotes: Array.isArray(saved?.memoryNotes) ? saved.memoryNotes : [],
+    predictions: Array.isArray(savedState.predictions) ? savedState.predictions : [],
+    outcomes: Array.isArray(savedState.outcomes) ? savedState.outcomes : [],
+    coupons: Array.isArray(savedState.coupons) ? savedState.coupons : [],
+    bulletins: Array.isArray(savedState.bulletins) ? savedState.bulletins : [],
+    memoryNotes: Array.isArray(savedState.memoryNotes) ? savedState.memoryNotes : [],
     modelWeights,
     learningSource: PERSONAL_LEARNING_SOURCE,
-    trainingReport: hasPersonalLearningState ? saved?.trainingReport || null : null,
-    lastGoodModelWeights: hasPersonalLearningState ? { ...BASE_WEIGHTS, ...(saved?.lastGoodModelWeights || saved?.modelWeights || {}) } : { ...BASE_WEIGHTS },
+    trainingReport: hasPersonalLearningState ? savedState.trainingReport || null : null,
+    lastGoodModelWeights: hasPersonalLearningState ? { ...BASE_WEIGHTS, ...(savedState.lastGoodModelWeights || savedState.modelWeights || {}) } : { ...BASE_WEIGHTS },
     modelWeightVersions,
-    contextWeights: hasPersonalLearningState && saved?.contextWeights && typeof saved.contextWeights === "object" ? saved.contextWeights : {}
+    contextWeights: hasPersonalLearningState && savedState.contextWeights && typeof savedState.contextWeights === "object" ? savedState.contextWeights : {}
   };
 }
 function loadLegacyState() {
@@ -792,7 +792,6 @@ function mergeAccountMemory(localState, remoteState) {
     predictions: mergePredictionHistory(remoteState.predictions, localState.predictions),
     outcomes: mergeMemoryRecords(remoteState.outcomes, localState.outcomes, (item) => item.sourceKey || `${String(item.at || "").slice(0, 10)}:${item.city || ""}:${item.raceNo}:${item.winner}`),
     coupons: mergeMemoryRecords(remoteState.coupons, localState.coupons, (item) => item.id || JSON.stringify(item)),
-    shadowComparisons: mergeMemoryRecords(remoteState.shadowComparisons, localState.shadowComparisons, (item) => item.id || JSON.stringify(item)),
     bulletins: mergedBulletins,
     memoryNotes: mergeMemoryRecords(remoteState.memoryNotes, localState.memoryNotes, (item) => item.id || JSON.stringify(item))
   });
@@ -858,7 +857,7 @@ function queueDatabaseMemorySync(immediate = false) {
       if (!databaseSyncReady || firebaseAccount?.uid !== account.uid || snapshot.localUpdatedAt !== state.localUpdatedAt) return false;
       let cloudSnapshot = await prepareMemoryImagesForDatabase(snapshot, account);
       if (firebaseAccount?.uid !== account.uid || snapshot.localUpdatedAt !== state.localUpdatedAt) return false;
-      state = { ...state, bulletins: cloudSnapshot.bulletins, profiles: { ...DEFAULT_PROFILES } };
+      state = { ...state, bulletins: cloudSnapshot.bulletins };
       if (!(await persistStateLocally())) throw new Error("Yerel hafıza yazılamadı; bulut eşitlemesi durduruldu.");
       snapshot = JSON.parse(JSON.stringify(state));
       cloudSnapshot = await prepareMemoryImagesForDatabase(snapshot, account);
@@ -886,7 +885,7 @@ function queueDatabaseMemorySync(immediate = false) {
           refreshMemoryViews();
           snapshot = JSON.parse(JSON.stringify(state));
           cloudSnapshot = await prepareMemoryImagesForDatabase(snapshot, account);
-          state = { ...state, bulletins: cloudSnapshot.bulletins, profiles: { ...DEFAULT_PROFILES } };
+          state = { ...state, bulletins: cloudSnapshot.bulletins };
           if (!(await persistStateLocally())) throw new Error("Birleştirilen kayıt cihaz hafızasına yazılamadı.");
           snapshot = JSON.parse(JSON.stringify(state));
           if (attempt === 2) throw new Error("Diğer sekmede kayıt sürerken eşitleme tamamlanamadı; birleştirilmiş veriler bu cihazda korundu.");
@@ -988,7 +987,7 @@ async function initializeFirebaseMemory() {
       updateMemory();
       databaseSyncReady = true;
       const cloudMemory = await prepareMemoryImagesForDatabase(JSON.parse(JSON.stringify(state)), user);
-      state = { ...state, bulletins: cloudMemory.bulletins, profiles: { ...DEFAULT_PROFILES } };
+      state = { ...state, bulletins: cloudMemory.bulletins };
       await persistStateLocally();
       if (!(await queueDatabaseMemorySync(true))) throw new Error("İlk Neon eşitlemesi tamamlanamadı; cihaz kayıtları korundu.");
       try {
@@ -1075,7 +1074,7 @@ async function prepareMemoryImagesForDatabase(memory, user) {
       bulletins.push(bulletin);
     }
   }
-  return { ...memory, profiles: { ...DEFAULT_PROFILES }, bulletins };
+  return { ...memory, bulletins };
 }
 async function loadResultImageData(image) {
   if (image?.dataUrl) return image.dataUrl;
@@ -1429,21 +1428,28 @@ function scoreRace(race) {
       .filter((start) => start.date < cutoff)
       .slice(0, 3);
     const headToHead = window.RaceRelations.headToHeadAgainstField(race, horse, raceRelationArchive, cutoff);
+    const classHistoryScore = window.RaceClassHistory.scoreForHorse(classHistoryArchive, horse.name, race.type || race.raceType, cutoff);
+    const groupFit = window.RaceClassHistory.groupFitForHorse(classHistoryArchive, horse.name, cutoff);
+    const rivalFit = window.RaceRelations.scoreAgainstField(race, horse, raceRelationArchive, cutoff);
+    const pair = window.RaceRelations.scoreHorseJockeyPair(raceRelationArchive, horse, race.raceType || race.type, cutoff);
+    const pedigreeFit = window.RacePedigreeHistory.scoreForHorse(pedigreeHistoryArchive, horse, race, cutoff);
+    const pedigreeDosage = window.RacePedigreeDosage?.evaluateHorse(pedigreeDosageIndex, horse, race) || null;
+    const dosageFit = Number.isFinite(Number(pedigreeDosage?.pedigreeScore)) ? Number(pedigreeDosage.pedigreeScore) : null;
+    const combinedPedigreeFit = pedigreeFit !== null && dosageFit !== null
+      ? Math.round((pedigreeFit * 0.65 + dosageFit * 0.35) * 10) / 10
+      : pedigreeFit ?? dosageFit;
     horseHistoryDetails.set(normalize(horse.name), {
       classMovement,
       timedStarts: Number(context.timedStarts) || 0,
       recentTime: context.recentTime || null,
       recentStarts,
       headToHead,
-      historicalStarts: Number(context.historicalStarts) || 0
+      historicalStarts: Number(context.historicalStarts) || 0,
+      pedigreeArchiveFit: pedigreeFit,
+      pedigreeDosage
     });
-    const classHistoryScore = window.RaceClassHistory.scoreForHorse(classHistoryArchive, horse.name, race.type || race.raceType, cutoff);
-    const groupFit = window.RaceClassHistory.groupFitForHorse(classHistoryArchive, horse.name, cutoff);
-    const rivalFit = window.RaceRelations.scoreAgainstField(race, horse, raceRelationArchive, cutoff);
-    const pair = window.RaceRelations.scoreHorseJockeyPair(raceRelationArchive, horse, race.raceType || race.type, cutoff);
-    const pedigreeFit = window.RacePedigreeHistory.scoreForHorse(pedigreeHistoryArchive, horse, race, cutoff);
     return {
-      pedigreeFit, classHistoryScore, groupFit, rivalFit,
+      pedigreeFit: combinedPedigreeFit, classHistoryScore, groupFit, rivalFit,
       venueFit: context.venueFit, weatherFit: context.weatherFit, trackFit: context.trackFit,
       jockeyFit: context.jockeyFit, jockeyPairFit: pair?.score ?? null,
       distanceFit: context.distanceFit, daysSinceLastRace: context.restDays,
@@ -1461,7 +1467,15 @@ function scoreRace(race) {
     modelWeights: activeModel.modelWeights,
     contextWeights: activeModel.contextWeights,
     sireProfileScore: (horse, context) => window.RaceSireProfiles?.scoreForHorse(sireProfileIndex, horse, context) ?? null
-  }).map((horse) => ({ ...horse, ...(horseHistoryDetails.get(normalize(horse.name)) || { classMovement: null, timedStarts: 0, recentTime: null }) }));
+  }).map((horse) => {
+    const details = horseHistoryDetails.get(normalize(horse.name)) || { classMovement: null, timedStarts: 0, recentTime: null, pedigreeArchiveFit: null, pedigreeDosage: null };
+    const dnaMatched = Boolean(details.pedigreeDosage?.matched);
+    const archiveSource = details.pedigreeArchiveFit !== null && details.pedigreeArchiveFit !== undefined
+      ? "Arşiv soy hattı"
+      : horse.pedigreeSource === "Veri yok" || horse.pedigreeSource === "Arşiv soy hattı" ? null : horse.pedigreeSource;
+    const source = dnaMatched ? (archiveSource ? `${archiveSource} + DNA` : "Soy DNA profili") : horse.pedigreeSource;
+    return { ...horse, ...details, pedigreeSource: source };
+  });
   scoreCache.set(race, ranked);
   return ranked;
 }
@@ -1554,12 +1568,15 @@ function horseStrategyMarkup(horse) {
     .filter((member, index, all) => member?.signal === "Sürpriz adayı"
       && all.findIndex((item) => item === member) === index)
     .sort((a, b) => (Number(b.performanceScore) - Number(b.marketScore)) - (Number(a.performanceScore) - Number(a.marketScore)))[0] || null;
-  if (!starts.length && !rivals.length && !horse.classMovement && !potential) return "";
+  const dna = horse.pedigreeDosage || null;
+  const hasDna = Boolean(dna && (dna.matched || dna.sireMatched || dna.damsireMatched));
+  if (!starts.length && !rivals.length && !horse.classMovement && !potential && !hasDna) return "";
   const summaryBits = [];
   if (historicalStarts) summaryBits.push(`${historicalStarts} doğrulanmış start`);
   if (horse.classMovement) summaryBits.push(horse.classMovement.direction);
   if (rivals.length) summaryBits.push(`${rivals.length} rövanş rakibi`);
   if (potential) summaryBits.push("bülten potansiyeli");
+  if (hasDna) summaryBits.push("DNA profili");
   const startMarkup = starts.map((start) => {
     const place = numeric(start.place) ? `${Number(start.place)}.` : "sıra yok";
     const distance = numeric(start.distance) ? `${Number(start.distance)} m` : "mesafe yok";
@@ -1599,7 +1616,25 @@ function horseStrategyMarkup(horse) {
   const potentialMarkup = potential
     ? `<p><strong>Bülten potansiyeli:</strong> ${escapeHtml(potential.name || "İsimsiz at")}${numeric(potential.number) ? ` (#${Number(potential.number)})` : ""} ${historicalStarts ? "doğrulanmış geçmişine ek olarak" : "doğrulanmış arşiv geçmişi olmasa da"} bülten sinyalleriyle izleniyor${potentialEdge !== null ? `; bağımsız performans puanı piyasa sinyalinden ${potentialEdge >= 0 ? "+" : ""}${potentialEdge.toFixed(1)} yukarıda` : ""}. Kupon optimizasyonunda ek kapsama adayı olarak değerlendirilebilir; kazanma garantisi değildir.</p>`
     : "";
-  return `<details class="horse-reasoning horse-strategy"><summary>At geçmişi / strateji · ${escapeHtml(summaryBits.join(" · ") || "doğrulanmış kayıt")}</summary><div class="horse-reasoning-body horse-strategy-body">${horse.classMovement ? `<p><strong>Sınıf:</strong> ${escapeHtml(formatClassMovement(horse.classMovement))}</p>` : ""}${potentialMarkup}${startMarkup ? `<p><strong>Son doğrulanmış startlar</strong></p><ul>${startMarkup}</ul>` : ""}${rivalMarkup ? `<p><strong>Bugünkü rakiplerle geçmiş</strong></p><ul>${rivalMarkup}</ul>` : "<p>Bugünkü rakiplerle doğrulanmış geçmiş karşılaşma yok.</p>"}${tacticalMarkup}<p>Geçmiş kayıtlar yalnızca doğrulanmış arşivden gelir; puan etkisi sınırlıdır ve kesin sonuç tahmini değildir.</p></div></details>`;
+  const profileBits = [
+    ["Pist", horse.features?.trackFit],
+    ["Mesafe", horse.features?.distanceFit],
+    ["Derece", horse.features?.timeFit],
+    ["Dinlenme", horse.features?.restFit]
+  ].filter(([, value]) => numeric(value)).map(([label, value]) => `${label} ${Number(value).toFixed(0)}/100`);
+  const paceScenario = horse.reasoning?.paceScenario;
+  if (paceScenario) profileBits.push(`Tempo ${paceScenario === "high" ? "yüksek" : paceScenario === "low" ? "düşük" : "dengeli"}`);
+  const profileMarkup = profileBits.length ? `<p><strong>Uyum profili:</strong> ${profileBits.join(" · ")}. Pist/mesafe/derece değerleri yalnızca eşleşen doğrulanmış geçmişten gelir.</p>` : "";
+  const dnaBits = hasDna ? [
+    dna.cdClass ? `CD sınıfı ${escapeHtml(dna.cdClass)}` : "",
+    numeric(dna.di) ? `DI ${Number(dna.di).toFixed(2)}` : "",
+    numeric(dna.cd) ? `CD ${Number(dna.cd).toFixed(2)}` : "",
+    numeric(dna.idealDistance) ? `ideal mesafe ${Math.round(Number(dna.idealDistance))} m` : "",
+    numeric(dna.surfaceDistanceAdjustment) && Number(dna.surfaceDistanceAdjustment) > 0 ? `sentetik/ağır çim düzeltmesi +${Math.round(Number(dna.surfaceDistanceAdjustment))} m` : "",
+    numeric(dna.dataCoverage) ? `veri kapsamı %${Math.round(Number(dna.dataCoverage))}` : ""
+  ].filter(Boolean) : [];
+  const dnaMarkup = hasDna ? `<p><strong>${dna.matched ? "Soy DNA profili" : "Tahmini DNA profili"}:</strong> ${dnaBits.join(" · ") || "kayıt sınırlı"}. ${dna.source ? `Kaynak: ${escapeHtml(dna.source)}. ` : ""}Bu profil baba/kısrak babası DNA puanlarından türetilir; kesin sonuç değildir.</p>` : "";
+  return `<details class="horse-reasoning horse-strategy"><summary>At geçmişi / strateji · ${escapeHtml(summaryBits.join(" · ") || "doğrulanmış kayıt")}</summary><div class="horse-reasoning-body horse-strategy-body">${profileMarkup}${dnaMarkup}${horse.classMovement ? `<p><strong>Sınıf:</strong> ${escapeHtml(formatClassMovement(horse.classMovement))}</p>` : ""}${potentialMarkup}${startMarkup ? `<p><strong>Son doğrulanmış startlar</strong></p><ul>${startMarkup}</ul>` : ""}${rivalMarkup ? `<p><strong>Bugünkü rakiplerle geçmiş</strong></p><ul>${rivalMarkup}</ul>` : "<p>Bugünkü rakiplerle doğrulanmış geçmiş karşılaşma yok.</p>"}${tacticalMarkup}<p>Geçmiş kayıtlar yalnızca doğrulanmış arşivden gelir; puan etkisi sınırlıdır ve kesin sonuç tahmini değildir.</p></div></details>`;
 }
 function matchingMemoryNotesMarkup(horse) {
   const horseName = normalize(horse.name || "").replace(/[^A-Z0-9]+/g, " ").trim();
@@ -3181,9 +3216,11 @@ function importBackup(file) {
   reader.onload = () => {
     try {
       const imported = JSON.parse(String(reader.result || ""));
-      if (!imported || typeof imported !== "object" || !Array.isArray(imported.outcomes) || !Array.isArray(imported.predictions) || !imported.profiles || typeof imported.profiles !== "object") throw new Error("Yedek dosyasının biçimi geçersiz.");
-      state = { ...DEFAULT_STATE, ...imported, profiles: { ...DEFAULT_PROFILES, ...imported.profiles }, modelWeights: { ...BASE_WEIGHTS, ...(imported.modelWeights || {}) } };
+      if (!imported || typeof imported !== "object" || !Array.isArray(imported.outcomes) || !Array.isArray(imported.predictions)) throw new Error("Yedek dosyasının biçimi geçersiz.");
+      const { profiles: _legacyProfiles, shadowComparisons: _legacyShadowComparisons, ...importedState } = imported;
+      state = { ...DEFAULT_STATE, ...importedState, modelWeights: { ...BASE_WEIGHTS, ...(imported.modelWeights || {}) } };
       lastAnalysis = state.predictions;
+      rebuildHistoricalIndexes();
       saveState();
       showMessage($("ogrenmeLogAlani"), "Yedek bu tarayıcıya aktarıldı.", "success");
     } catch (error) {
@@ -3314,6 +3351,7 @@ function initializeMemoryNotes() {
         status.classList.add("error");
         return;
       }
+      rebuildHistoricalIndexes();
       input.value = "";
       updateMemoryNoteCharacterCount();
       const categoryLabel = MEMORY_NOTE_CATEGORIES[category] || MEMORY_NOTE_CATEGORIES.general;
@@ -3344,6 +3382,7 @@ function initializeMemoryNotes() {
       state.memoryNotes = previousNotes.filter((item) => item.id !== note.id);
       const saved = await saveState();
       if (!saved) state.memoryNotes = previousNotes;
+      if (saved) rebuildHistoricalIndexes();
       updateMemory();
       status.textContent = saved ? firebaseAccount && databaseSyncReady && lastDatabaseSyncSucceeded !== true ? "Not bu cihazdan silindi; hesap eşitlemesi başarısız olabilir. Üstteki bağlantı durumunu kontrol edin." : "Not hafıza bankasından silindi ve cihaz kaydı güncellendi." : "Silme işlemi cihaz hafızasına kaydedilemedi; not korundu.";
       status.classList.toggle("error", !saved);
@@ -3479,7 +3518,8 @@ function renderSystemComparison() {
 function resetHistory() {
   const scope = "Bu tarayıcıdaki";
   if (!window.confirm(`${scope} bülten arşivi, hafıza notları, fotoğraflar, yarış sonuçları ve kupon sonuç kayıtları silinsin mi?`)) return;
-  state = { ...DEFAULT_STATE, profiles: { ...DEFAULT_PROFILES }, coupons: [] };
+  state = { ...DEFAULT_STATE, coupons: [] };
+  rebuildHistoricalIndexes();
   lastAnalysis = [];
   lastCoupons = {};
   lastParsedRaces = [];
@@ -3747,6 +3787,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   if (state.predictions?.length) lastAnalysis = state.predictions;
   compactResultsTools();
+  rebuildHistoricalIndexes();
   updateMemory();
   renderTrainingReport();
   $("appStatus").textContent = restoreFailed ? "● Yerel yedek kullanılıyor" : "● Hazır";
