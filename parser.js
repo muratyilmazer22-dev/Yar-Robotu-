@@ -317,8 +317,18 @@
     let headers = null;
 
     const normalizedText = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').replace(/(?<!\d)(?=\d{1,2}\.\s*(?:Koşu|Race)\b)/gi, '\n');
+    const sourceLines = [];
     for (const raw of normalizedText.split(/\r?\n/)) {
-      const line = raw.trim();
+      const trimmed = raw.trim();
+      const previous = sourceLines.at(-1);
+      if (trimmed && previous && /^\s*\d{1,2}\t/.test(previous) && /^(?:\d{1,3}[.,]\d+|-|%\d+(?:\(\d+\))?)(?:\t|$)/.test(trimmed)) {
+        sourceLines[sourceLines.length - 1] = `${previous}\t${trimmed}`;
+        continue;
+      }
+      sourceLines.push(raw);
+    }
+    for (const sourceLine of sourceLines) {
+      const line = sourceLine.trim();
       if (!line) continue;
       const raceHeader = line.match(/^(\d+)\.\s*(?:Koşu|Race)\s+(?:(\d{1,2}[.:]\d{2})\s*)?(.*)$/i);
       if (raceHeader) {
@@ -351,7 +361,7 @@
         continue;
       }
 
-      const cells = splitCells(raw);
+      const cells = splitCells(sourceLine);
       if (!cells) {
         const plainNumberedHorseMatch = line.match(/^(\d{1,2})\s*(?:no(?:['’]?lu)?|numaral[ıi])\s+(.+?)(?:\s+at[ıi])?(?:\s+(ek[üu]ri)(?:\s+grubu)?(?:\s+([a-z0-9]+))?)?$/i);
         if (plainNumberedHorseMatch) {
