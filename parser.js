@@ -260,6 +260,54 @@
     return { weather: weatherMatch?.[1] || '', trackCondition: trackMatch?.[1] || '', surfaceChange: changeMatch?.[1]?.trim() || '' };
   }
 
+  const INLINE_RUNNER_CELL = /^(?:(\d{1,2})\.\s+)?(.+?)\s*\((?:(\d{1,2})|koşmaz|kosmaz)\)(.*)$/i;
+
+  function parseInlineRunnerRow(cells, status) {
+    if (cells.length < 3) return null;
+    const match = cells[0].match(INLINE_RUNNER_CELL);
+    if (!match) return null;
+    const [, leadingNumber, rawName, printedNumberText, trailing] = match;
+    const name = rawName.trim();
+    if (!isUsableHorseName(name)) return null;
+    const finished = status === 'finished';
+    const printedNumber = printedNumberText ? Number(printedNumberText) : null;
+    const origin = cells.slice(2).find((cell) => / [-–—] /.test(cell) && !/^(?:derece|gny|agf):/i.test(cell)) || '';
+    const pedigree = parseOrigin(origin);
+    const oddsCell = cells.find((cell) => /^gny:/i.test(cell)) || '';
+    const agfCell = cells.find((cell) => /^agf:/i.test(cell)) || '';
+    const agfValues = parseAgfValues(agfCell.replace(/^agf:\s*/i, ''));
+    const scratched = /koşmaz|kosmaz/i.test(cells[0]);
+    const rank = finished && printedNumber ? printedNumber : 0;
+    return {
+      no: finished ? null : printedNumber,
+      horseNumber: finished ? null : printedNumber,
+      bulletinRowNumber: leadingNumber ? Number(leadingNumber) : null,
+      parentheticalHorseNumber: finished ? null : printedNumber,
+      name,
+      sire: pedigree.sire,
+      dam: pedigree.dam,
+      damSire: pedigree.damSire,
+      origin,
+      age: '',
+      weight: parseNumber(cells[1]),
+      handicapPoints: null,
+      programStartNumber: null,
+      daysSinceLastRace: null,
+      jockey: cells[2].trim(),
+      form: '',
+      agf: agfValues.at(-1) ?? null,
+      agfPrevious: agfValues.length > 1 ? agfValues[0] : null,
+      agfValues,
+      odds: parseOdds(oddsCell.replace(/^gny:\s*/i, '')),
+      couplingGroup: '',
+      tack: parseTack(trailing),
+      margin: '',
+      marginLengths: null,
+      scratched,
+      rank: scratched ? 0 : rank
+    };
+  }
+
   function parseRacesDetailed(text, options = {}) {
     const races = [];
     const unreadableRaceNumbers = new Set();
@@ -387,6 +435,17 @@
           unreadableRaceNumbers.add(current.no);
         }
         continue;
+      }
+      if (!headers) {
+        const inlineRunner = parseInlineRunnerRow(cells, current.status);
+        if (inlineRunner) {
+          current.horses.push(inlineRunner);
+          continue;
+        }
+        if (cells.length >= 3 && /\(\d{1,2}\)|\(koşmaz\)/i.test(cells[0])) {
+          unreadableRaceNumbers.add(current.no);
+          continue;
+        }
       }
       const normalizedHeaders = cells.map(normalizeHeader);
       const nameIndex = normalizedHeaders.findIndex(isHorseNameHeader);
