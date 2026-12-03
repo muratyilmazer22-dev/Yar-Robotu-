@@ -784,7 +784,6 @@ test('converts fractional prices, decimal prices, and even-money text consistent
   assert.equal(parseOdds('-'), null);
 });
 
- fix/bulletin-parse-resilience
 test('parses localized distance separators without confusing dates or prize amounts', () => {
   const { parseRaceDistanceSurface } = require('./parser');
   for (const detail of ['1.400 Kum', '1,400 Kum', '1 400 Kum', '29.11.2026 Maiden 1.400 Kum', '500.000 TL ödüllü 1400 Kum']) {
@@ -907,7 +906,8 @@ test('does not read a dotted thousand-separated distance as the race time', () =
   assert.equal(race.time, '');
   assert.equal(race.distance, 1400);
   assert.equal(race.surface, 'Kum');
-=======
+});
+
 test('reads header-less pipe-delimited result rows with finish order, odds and AGF', () => {
   const results = [
     '2. Koşu 15.00 ŞARTLI 3 1400m Kum',
@@ -936,5 +936,5 @@ test('reports a pipe-delimited runner row it cannot read instead of dropping it 
     '3. - (1) | 58kg | A.KURŞUN | | Gny: 2,25'
   ].join('\n');
   const parsed = parseRacesDetailed(bulletin, { resultContext: true });
-  assert.ok(parsed.warnings.some((warning) => warning.includes('1. koşuda en az bir at satırı okunamadı'))); main
+  assert.ok(parsed.warnings.some((warning) => warning.includes('1. koşuda en az bir at satırı okunamadı')));
 });

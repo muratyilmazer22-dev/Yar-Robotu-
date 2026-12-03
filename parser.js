@@ -366,12 +366,8 @@
     let current = null;
     let headers = null;
 
- fix/bulletin-parse-resilience
     const normalizedText = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').replace(/(?<!\d)(?=\d{1,2}\.\s*(?:Koşu|Race)(?![a-zçğıöşü]))/gi, '\n');
-=======
-    const normalizedText = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').replace(/(?<!\d)(?=\d{1,2}\.\s*(?:Koşu|Race)\b)/gi, '\n');
     const sourceLines = [];
- main
     for (const raw of normalizedText.split(/\r?\n/)) {
       const trimmed = raw.trim();
       const previous = sourceLines.at(-1);
