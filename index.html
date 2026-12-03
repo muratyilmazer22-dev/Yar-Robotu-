@@ -83,7 +83,7 @@
     }
 
     .section-nav {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
       padding: 7px;
       border: 1px solid var(--line);
@@ -330,6 +330,9 @@
 
     .coupon-builder{display:grid;gap:12px}.coupon-builder h2,.coupon-builder .sub{margin-bottom:0}.coupon-builder>#kuponAlani:not([hidden]){display:grid;gap:10px}.coupon-history-tools>summary{cursor:pointer;color:var(--accent);font-weight:700}.coupon-history-tools[open]>summary{margin-bottom:14px}.coupon-manual-form{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}.coupon-manual-form .btn{grid-column:1/-1}.coupon-history-tools #couponMetrics{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}.coupon-history-tools #sixLegEvaluation{margin:12px 0}.coupon-history-tools #couponHistoryArea{display:grid;gap:10px}.coupon-history-tools #couponCreateStatus:empty{display:none}@media(max-width:520px){.coupon-manual-form{grid-template-columns:1fr}.coupon-manual-form .btn{grid-column:auto}}
     .system-comparison-legs{display:grid;gap:0}.system-comparison-leg{display:grid;gap:7px;padding:13px 0;border-top:1px solid var(--line)}.system-comparison-leg strong{font-size:14px}.system-comparison-leg small{display:block;color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}.system-comparison-status{margin:12px 0 0;padding:12px;border-radius:10px;background:var(--surface2);color:var(--text)}.system-comparison-result{display:flex;align-items:center;justify-content:space-between;gap:12px}.system-comparison-result strong{font-variant-numeric:tabular-nums}.system-comparison-row{display:grid;grid-template-columns:1fr auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.system-comparison-row:last-child{border-bottom:0}.race{color:var(--text)}.race .horse-info>strong{color:var(--text)}.race .horse-info>small{color:var(--muted)}.race .horse-info>small.leader-label{color:var(--accent)}.race .horse-meta,.race .historical-evidence,.race .hint{color:var(--muted)}.section-tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+    .race,.coupon,.coupon-record{content-visibility:auto;contain-intrinsic-size:auto 420px}
+    .horse-reasoning-body{padding-top:4px}
+    [aria-busy="true"]{cursor:progress}
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
