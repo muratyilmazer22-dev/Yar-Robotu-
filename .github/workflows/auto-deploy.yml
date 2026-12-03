@@ -1,0 +1,54 @@
+name: Auto deploy to main
+
+on:
+  push:
+    branches-ignore:
+      - main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-deploy-main
+  cancel-in-progress: false
+
+jobs:
+  test-and-merge:
+    name: Test and merge to main
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out pushed commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run full test suite
+        run: npm test
+
+      - name: Merge tested commit into main
+        env:
+          SOURCE_BRANCH: ${{ github.ref_name }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout -B main origin/main
+          if ! git merge --no-ff --no-edit "$SOURCE_SHA"; then
+            git merge --abort || true
+            echo "::error::Merge conflict while merging $SOURCE_BRANCH into main. Main was not changed."
+            exit 1
+          fi
+          git push origin main
