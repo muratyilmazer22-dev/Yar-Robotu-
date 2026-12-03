@@ -8,22 +8,42 @@
   }
 
   function parseNumber(value) {
-    const match = String(value || '').replace(/\s/g, '').replace(',', '.').match(/-?\d+(?:\.\d+)?/);
-    return match ? Number(match[0]) : null;
+    const tokenMatch = String(value ?? '').replace(/[\s\u00a0]/g, '').match(/-?\d[\d.,]*/);
+    if (!tokenMatch) return null;
+    let token = tokenMatch[0];
+    const commas = (token.match(/,/g) || []).length;
+    const dots = (token.match(/\./g) || []).length;
+    if (commas && dots) {
+      const decimalSeparator = token.lastIndexOf(',') > token.lastIndexOf('.') ? ',' : '.';
+      const thousandsSeparator = decimalSeparator === ',' ? '.' : ',';
+      token = token.split(thousandsSeparator).join('').replace(decimalSeparator, '.');
+    } else if (commas > 1 || dots > 1) {
+      token = token.replace(/[.,]/g, '');
+    } else if (commas === 1) {
+      token = token.replace(',', '.');
+    }
+    const number = Number(token);
+    return Number.isFinite(number) ? number : null;
   }
 
   function parseOdds(value) {
-    const text = String(value || '').trim().replace(/,/g, '.');
+    const text = String(value || '').trim();
     if (/^(?:evs|evens)$/i.test(text)) return 2;
-    const fractional = text.match(/^(\d+(?:\.\d+)?)\s*[/-]\s*(\d+(?:\.\d+)?)$/);
-    if (fractional && Number(fractional[2]) > 0) return Number(fractional[1]) / Number(fractional[2]) + 1;
+    const mixedFraction = text.match(/^(\d+)\s+(\d+)\s*[/-]\s*(\d+)$/);
+    if (mixedFraction && Number(mixedFraction[3]) > 0) {
+      return Number(mixedFraction[1]) + Number(mixedFraction[2]) / Number(mixedFraction[3]) + 1;
+    }
+    const fractional = text.match(/^(\d+(?:[.,]\d+)?)\s*[/-]\s*(\d+(?:[.,]\d+)?)$/);
+    if (fractional && Number(fractional[2].replace(',', '.')) > 0) {
+      return Number(fractional[1].replace(',', '.')) / Number(fractional[2].replace(',', '.')) + 1;
+    }
     const odds = parseNumber(text);
     return odds !== null && odds > 0 ? odds : null;
   }
 
   function parseAgfValues(value) {
-    const matches = [...String(value || '').matchAll(/%\s*(\d+(?:[.,]\d+)?)/g)]
-      .map((match) => Number(match[1].replace(',', '.')))
+    const matches = [...String(value || '').matchAll(/%\s*(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s*%/g)]
+      .map((match) => Number((match[1] || match[2]).replace(',', '.')))
       .filter((number) => Number.isFinite(number) && number >= 0 && number <= 100);
     if (matches.length) return matches;
     const fallback = parseNumber(value);
@@ -43,6 +63,18 @@
 
   function normalizeHeader(value) {
     return fold(value).replace(/[.#°º]/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function isFormHeader(header) {
+    return header === 'form' || header === 'formlar' || header.includes('son 6') || header.includes('last 6') || header.includes('recent form');
+  }
+
+  function isBestTimeHeader(header) {
+    return header === 'en iyi d' || header.includes('en iyi') || header === 'best time' || header === 'best';
+  }
+
+  function isStartNumberHeader(header) {
+    return header === 'st' || header === 'start' || header === 'stall' || header === 'start no' || header === 'stall no' || header.includes('start no');
   }
 
   function isHorseNameHeader(header) {
@@ -73,7 +105,7 @@
     return { sire, dam, damSire };
   }
 
-  const TACK_CODES = new Set(['K', 'KG', 'DB', 'SK', 'SKG', 'G', 'YP', 'YPK', 'SG', 'SGK']);
+  const TACK_CODES = new Set(['K', 'KG', 'DB', 'SK', 'SKG', 'G', 'GKR', 'YP', 'YPK', 'SG', 'SGK']);
 
   function parseTack(value) {
     return [...new Set(String(value || '').toLocaleUpperCase('tr-TR').match(/[A-ZÇĞİÖŞÜ]+/g) || [])]
@@ -89,8 +121,17 @@
     return { name: words.join(' ').trim(), tack: [...new Set(tack)] };
   }
 
+  function cleanRunnerName(value) {
+    return String(value || '')
+      .replace(/^\s*#?\s*\d{1,2}\s*[-–.)]\s*/, ' ')
+      .replace(/\s*\(\d{1,2}\)\s*/g, ' ')
+      .replace(/\s*[\(\[]?\s*(?:koşmaz|kosmaz|scratched)\s*[\)\]]?\s*/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   function parseMargin(value) {
-    const text = String(value || '').trim().replace(/,/g, '.');
+    const text = String(value || '').trim();
     const fraction = text.match(/^(\d+)?\s*(\d+)\s*\/\s*(\d+)/);
     if (fraction) {
       const whole = Number(fraction[1] || 0);
@@ -98,8 +139,7 @@
       const denominator = Number(fraction[3]);
       return denominator > 0 ? whole + numerator / denominator : null;
     }
-    const number = text.match(/^\s*(\d+(?:\.\d+)?)/);
-    return number ? Number(number[1]) : null;
+    return parseNumber(text);
   }
 
   function raceStatusFromText(value) {
@@ -207,10 +247,20 @@
   }
 
   function parseRaceDistanceSurface(detail) {
-    const metric = String(detail || '').match(/(?<!\d)(\d{1,2},\d{3}|\d{3,4})\s*(?:m(?:et(?:er|re)s?)?)?\b/i);
-    const furlongs = String(detail || '').match(/(?<!\d)(\d+(?:[.,]\d+)?)\s*(?:f|furlongs?)\b/i);
-    const distance = metric
-      ? Number(metric[1].replace(/,/g, ''))
+    const text = String(detail || '')
+      .replace(/\b\d{4}-\d{1,2}-\d{1,2}\b/g, ' ')
+      .replace(/\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b/g, ' ');
+    const metricMatches = [...text.matchAll(/(?<!\d)(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?|\d{1,2}\s+\d{3}|\d{3,4})(?![.,\d])(?:\s*m(?:et(?:er|re)s?)?)?\b/gi)];
+    const metricDistances = metricMatches
+      .map((match) => {
+        const raw = match[1];
+        const value = /^\d{1,3}(?:[.,]\d{3})+$/.test(raw) ? Number(raw.replace(/[.,]/g, '')) : parseNumber(raw);
+        return Math.round(value);
+      })
+      .filter((distance) => Number.isFinite(distance) && distance >= 100 && distance <= 5000);
+    const furlongs = text.match(/(?<!\d)(\d+(?:[.,]\d+)?)\s*(?:f|furlongs?)\b/i);
+    const distance = metricDistances.length
+      ? metricDistances[0]
       : furlongs ? Math.round(Number(furlongs[1].replace(',', '.')) * 201.168) : null;
     const normalized = fold(detail);
     const surface = /\b(?:all weather|all-weather|synthetic|polytrack|tapeta|sentetik|aw)\b/.test(normalized)
@@ -316,7 +366,7 @@
     let current = null;
     let headers = null;
 
-    const normalizedText = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').replace(/(?<!\d)(?=\d{1,2}\.\s*(?:Koşu|Race)\b)/gi, '\n');
+    const normalizedText = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').replace(/(?<!\d)(?=\d{1,2}\.\s*(?:Koşu|Race)(?![a-zçğıöşü]))/gi, '\n');
     const sourceLines = [];
     for (const raw of normalizedText.split(/\r?\n/)) {
       const trimmed = raw.trim();
@@ -330,20 +380,24 @@
     for (const sourceLine of sourceLines) {
       const line = sourceLine.trim();
       if (!line) continue;
-      const raceHeader = line.match(/^(\d+)\.\s*(?:Koşu|Race)\s+(?:(\d{1,2}[.:]\d{2})\s*)?(.*)$/i);
+      const raceHeader = line.match(/^(\d+)\.\s*(?:Koşu|Race)(?![a-zçğıöşü])\s*(?:((?:[01]?\d|2[0-3])[.:][0-5]\d)(?!\d)\s*)?(.*)$/i);
       if (raceHeader) {
         if (current) {
           if (!current.horses.length) emptyRaceNumbers.push(current.no);
           races.push(current);
         }
-        const detail = raceHeader[3] || '';
+        const rawTime = raceHeader[2] || '';
+        const [hours, minutes] = rawTime.split(/[.:]/).map(Number);
+        const timeIsValid = Boolean(rawTime) && hours <= 23 && minutes <= 59;
+        const detail = `${timeIsValid ? '' : rawTime} ${raceHeader[3] || ''}`.trim();
+        const displayDetail = detail.replace(/^\s*\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\s*/, '').trim();
         const raceConditions = parseRaceDistanceSurface(detail);
         current = {
           no: Number(raceHeader[1]),
-          time: raceHeader[2] || '',
+          time: timeIsValid ? rawTime : '',
           status: raceStatusFromText(detail) !== 'scheduled' ? raceStatusFromText(detail) : options.resultContext ? 'finished' : 'scheduled',
-          title: detail.split(',')[0].trim() || 'Koşu',
-          raceType: detail.split(',')[0].trim() || '',
+          title: displayDetail.split(',')[0].trim() || 'Koşu',
+          raceType: displayDetail.split(',')[0].trim() || '',
           distance: raceConditions.distance,
           surface: raceConditions.surface,
           weather: conditions.weather,
@@ -366,7 +420,7 @@
         const plainNumberedHorseMatch = line.match(/^(\d{1,2})\s*(?:no(?:['’]?lu)?|numaral[ıi])\s+(.+?)(?:\s+at[ıi])?(?:\s+(ek[üu]ri)(?:\s+grubu)?(?:\s+([a-z0-9]+))?)?$/i);
         if (plainNumberedHorseMatch) {
           const horseNumber = Number(plainNumberedHorseMatch[1]);
-          const name = plainNumberedHorseMatch[2].trim();
+          const name = cleanRunnerName(plainNumberedHorseMatch[2]);
           if (isUsableHorseName(name)) {
             current.horses.push({
               no: horseNumber,
@@ -390,7 +444,7 @@
               couplingGroup: plainNumberedHorseMatch[3]
                 ? plainNumberedHorseMatch[4] ? plainNumberedHorseMatch[4].toLocaleUpperCase('tr-TR') : '__TEXT_EKURI_UNSPECIFIED__'
                 : '',
-              scratched: false,
+              scratched: /koşmaz|scratched/i.test(plainNumberedHorseMatch[2]),
               rank: 0
             });
           }
@@ -399,7 +453,7 @@
         const plainHorseMatch = line.match(/^(\d{1,2})[.)]?\s+(.+?)\s+(\d{1,2}y\s+[a-z]\s+[a-z])(?:\s+(.*))?$/i);
         if (plainHorseMatch) {
           const horseNumber = Number(plainHorseMatch[1]);
-          const parsedHorse = splitNameAndTack(plainHorseMatch[2].replace(/\s*\(\d{1,2}\)\s*/, ' '));
+          const parsedHorse = splitNameAndTack(cleanRunnerName(plainHorseMatch[2]));
           const name = parsedHorse.name;
           const trailingText = plainHorseMatch[4] || '';
           const pedigreeMatch = trailingText.match(/^(.+?\s*-\s*.+?\s*\/\s*.+?)\s+(\d{2}(?:[.,]\d)?)(?:\s*\+\s*\d+(?:[.,]\d+)?)?(?:\s+(.+))?$/);
@@ -434,7 +488,7 @@
               agfValues,
               odds: compactStats ? parseNumber(compactStats[7]) : null,
               couplingGroup: '',
-              scratched: /koşmaz|scratched/i.test(name),
+              scratched: /koşmaz|scratched/i.test(plainHorseMatch[2]),
               rank: 0
             });
           }
@@ -471,16 +525,24 @@
       let legacyNo = null;
       if (headers) {
         const indexOf = (fragment) => headers.findIndex((header) => header === fragment || header.includes(fragment));
-        const horseCellIndex = headers.findIndex(isHorseNameHeader);
-        rowName = cells[horseCellIndex] || '';
-        const horseMatch = rowName.match(/\((\d{1,2})\)/) || rowName.match(/^\s*(\d{1,2})\s*[-–.)]\s*/);
-        const hashNumberMatch = rowName.match(/^\s*#\s*(\d{1,2})\s+(.+)$/);
         const column = (fragment) => {
           const index = indexOf(fragment);
           return index >= 0 ? cells[index] || '' : '';
         };
+        const columnBy = (predicate) => {
+          const index = headers.findIndex(predicate);
+          return index >= 0 ? cells[index] || '' : '';
+        };
+        const horseCellIndex = headers.findIndex(isHorseNameHeader);
+        rowName = cells[horseCellIndex] || '';
+        const horseMatch = rowName.match(/\((\d{1,2})\)/) || rowName.match(/^\s*(\d{1,2})\s*[-–.)]\s*/);
+        const hashNumberMatch = rowName.match(/^\s*#\s*(\d{1,2})\s+(.+)$/);
         const numberIndex = headers.findIndex(isHorseNumberHeader);
-        const compactIndexIsRowOrdinal = current.status === 'finished' && numberIndex >= 0 && headers[numberIndex] === 'n';
+        const explicitRankIndex = headers.findIndex((header) => header.includes('sira') || header.includes('sonuc') || header.includes('result') || header.includes('rank') || header.includes('placing') || header.includes('position'));
+        const shortRankIndex = headers.indexOf('s');
+        const hasResultTimeColumn = headers.some((header) => ['derece', 'time', 'zaman', 'finish time'].includes(header));
+        const hasExplicitRankColumn = explicitRankIndex >= 0 || (hasResultTimeColumn && shortRankIndex >= 0);
+        const compactIndexIsRowOrdinal = current.status === 'finished' && numberIndex >= 0 && headers[numberIndex] === 'n' && !hasExplicitRankColumn;
         const parenthesesAreResultPlaces = current.status === 'finished' && numberIndex < 0;
         const combinedNumberMatch = horseCellIndex === 0 && /^(?:n|no|at no|at numarasi|horse no|horse number|runner no|program no|program numarasi)\s+at (?:ismi|adi|name)\b/.test(headers[0])
           ? rowName.match(/^\s*(\d{1,2})\s+(.+)$/)
@@ -492,15 +554,13 @@
           (header.includes('yas') && /^\d{1,2}y\s+[a-zçğıöşü]\s+[a-zçğıöşü]$/i.test(String(cells[index] || '').trim()))
           || (header.includes('orijin') && /[-–—].*\//.test(String(cells[index] || ''))));
         const numberCell = numberIndex >= 0 ? String(cells[numberIndex] || '').trim() : '';
-        const hasRunnerNumber = /^#?\d{1,2}$/.test(numberCell);
-        const looksLikeHorseRow = Boolean(hasRunnerNumber || horseMatch || hashNumberMatch || hasHorseAttributes);
+        const rowCellsMatchHeaders = cells.length === headers.length;
+        // A continuation fragment can start with a bare number; only treat it as a runner row when its shape or attributes match.
+        const looksLikeHorseRow = Boolean(horseMatch || hashNumberMatch || hasHorseAttributes || (rowCellsMatchHeaders && numberCell));
         if (numberIndex >= 0 && !compactIndexIsRowOrdinal && (!Number.isSafeInteger(horseNumber) || horseNumber < 1)) {
           if (looksLikeHorseRow) unreadableRaceNumbers.add(current.no);
           continue;
         }
-        const explicitRankIndex = headers.findIndex((header) => header.includes('sira') || header.includes('sonuc') || header.includes('result') || header.includes('rank') || header.includes('placing') || header.includes('position'));
-        const shortRankIndex = headers.indexOf('s');
-        const hasResultTimeColumn = headers.some((header) => ['derece', 'time', 'zaman', 'finish time'].includes(header));
         const rankIndex = explicitRankIndex >= 0 ? explicitRankIndex : hasResultTimeColumn ? shortRankIndex : -1;
         assumedRank = rankIndex >= 0 ? parseNumber(cells[rankIndex]) : current.status === 'finished' && horseMatch ? Number(horseMatch[1]) : null;
         const marginIndex = headers.findIndex((header) => /boy fark|fark|margin|beaten distance/.test(header));
@@ -511,11 +571,12 @@
         const agfText = column('agf');
         const agfValues = parseAgfValues(agfText);
         const agf = agfValues.at(-1) ?? null;
-        const form = column('form');
+        const form = columnBy(isFormHeader);
+        const bestTime = columnBy(isBestTimeHeader);
         const age = column('yas');
         const jockey = column('jokey');
         const handicapPoints = parseNumber(column('hp'));
-        const programStartNumber = parseNumber(column('st'));
+        const programStartNumber = parseNumber(columnBy(isStartNumberHeader));
         const daysSinceLastRace = parseNumber(column('kgs'));
         const oddsIndex = headers.findIndex(isOddsHeader);
         const odds = oddsIndex >= 0 ? parseOdds(cells[oddsIndex]) : null;
@@ -524,7 +585,7 @@
         const couplingGroup = column('ekuri') || column('ekuri grubu') || column('ekuri no');
         const weight = parseNumber(weightText);
         const tackText = column('takı') || column('taki') || column('aksesuar') || column('equipment');
-        const rawName = (combinedNumberMatch ? combinedNumberMatch[2] : hashNumberMatch ? hashNumberMatch[2] : rowName).replace(/\s*\(\d{1,2}\).*$/, '').replace(/^\s*\d{1,2}\s*[-–.)]\s*/, '').trim();
+        const rawName = cleanRunnerName(combinedNumberMatch ? combinedNumberMatch[2] : hashNumberMatch ? hashNumberMatch[2] : rowName);
         const parsedHorse = splitNameAndTack(rawName);
         const name = parsedHorse.name;
         if (!isUsableHorseName(name)) {
@@ -548,6 +609,7 @@
           daysSinceLastRace,
           jockey,
           form,
+          bestTime,
           agf,
           agfPrevious: agfValues.length > 1 ? agfValues[0] : null,
           agfValues,
@@ -577,10 +639,10 @@
       horseNumber = current.status === 'finished' ? null : horseMatch ? Number(horseMatch[1]) : legacyNo;
       if (current.status === 'finished' && horseMatch && !Number.isFinite(assumedRank)) assumedRank = Number(horseMatch[1]);
       if (current.status !== 'finished') assumedRank = null;
-      const rawName = rowName.replace(/\s*\(\d{1,2}\).*$/, '').trim();
+      const rawName = cleanRunnerName(rowName);
       const parsedHorse = splitNameAndTack(rawName);
       const name = parsedHorse.name;
-      if (!name) continue;
+      if (!isUsableHorseName(name)) continue;
       const origin = cells.find((cell, index) => index > 1 && /[-–—].*\//.test(cell)) || '';
       const pedigree = parseOrigin(origin);
       const weight = parseNumber(cells.find((cell) => /^\d{2}(?:[.,]\d)?(?:\s*\+\s*\d+(?:[.,]\d+)?)?/.test(cell)));
@@ -644,7 +706,11 @@
     }
     const parsedRaces = races.filter((race) => race.horses.length > 0);
     const parsedNumbers = new Set(parsedRaces.map((race) => race.no));
+    const raceNumberCounts = new Map();
+    for (const race of races) raceNumberCounts.set(race.no, (raceNumberCounts.get(race.no) || 0) + 1);
+    const duplicateRaceNumbers = [...raceNumberCounts.entries()].filter(([, count]) => count > 1).map(([number]) => number);
     const warnings = [
+      ...duplicateRaceNumbers.map((number) => `${number}. koşu numarası bültende birden fazla kez geçiyor; eksik ayakla analiz/kupon üretmeyin.`),
       ...emptyRaceNumbers
         .filter((number) => !parsedNumbers.has(number))
         .map((number) => `${number}. koşu başlığı bulundu ancak okunabilir at satırı bulunamadı.`),

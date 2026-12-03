@@ -30,8 +30,9 @@ module.exports = async function handler(request, response) {
     return response.status(503).json({ error: "Historical archive is not configured" });
   }
 
-  const pool = new Pool({ connectionString: secureDatabaseConnectionString(databaseUrl), max: 1, connectionTimeoutMillis: 5000, idleTimeoutMillis: 1000 });
+  let pool;
   try {
+    pool = new Pool({ connectionString: secureDatabaseConnectionString(databaseUrl), max: 1, connectionTimeoutMillis: 5000, idleTimeoutMillis: 1000 });
     const db = drizzle(pool);
     const today = new Date().toISOString().slice(0, 10);
     const date = request.query?.date;
@@ -69,6 +70,6 @@ module.exports = async function handler(request, response) {
   } catch {
     return response.status(503).json({ error: "Historical archive is temporarily unavailable" });
   } finally {
-    await pool.end().catch(() => {});
+    if (pool) await pool.end().catch(() => {});
   }
 };

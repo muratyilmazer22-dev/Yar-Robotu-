@@ -1,5 +1,4 @@
 const { and, eq, gte, lte } = require('drizzle-orm');
-const { db } = require('../lib/db');
 const { raceHistory, robotMemory } = require('../lib/db/schema');
 const { MODEL_KEY, MODEL_VERSION } = require('../lib/model-version');
 const { analyzeRace, normalizeName, BASE_WEIGHTS, softmaxScores } = require('../scoring');
@@ -38,8 +37,15 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Use a valid archived date range that does not extend into the future.' });
   }
 
+  let database;
   try {
-    const rows = await db.select().from(raceHistory)
+    ({ db: database } = require('../lib/db'));
+  } catch {
+    return res.status(503).json({ error: 'The archive database is not configured or temporarily unavailable.' });
+  }
+
+  try {
+    const rows = await database.select().from(raceHistory)
       .where(and(gte(raceHistory.raceDate, from), lte(raceHistory.raceDate, to)))
       .orderBy(raceHistory.raceDate, raceHistory.city, raceHistory.raceNo);
     const { eligible: analysisRows, excluded: qualityExcludedRows } = partitionBacktestRows(rows);
@@ -47,7 +53,7 @@ module.exports = async function handler(req, res) {
     for (const row of qualityExcludedRows) {
       for (const issue of assessRaceQuality(row).issues) qualityExclusionReasons[issue] = (qualityExclusionReasons[issue] || 0) + 1;
     }
-    const [storedAutomaticModel] = await db.select({ memoryValue: robotMemory.memoryValue }).from(robotMemory).where(eq(robotMemory.memoryKey, MODEL_KEY)).limit(1);
+    const [storedAutomaticModel] = await database.select({ memoryValue: robotMemory.memoryValue }).from(robotMemory).where(eq(robotMemory.memoryKey, MODEL_KEY)).limit(1);
     const automaticModel = storedAutomaticModel?.memoryValue || null;
     const acceptedValidation = automaticModel?.lastAcceptedValidation || null;
     const automaticWeights = automaticModel?.weights;
@@ -389,6 +395,10 @@ module.exports = async function handler(req, res) {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unexpected server error.';
+    const unavailableCodes = new Set(['ECONNREFUSED', 'ECONNRESET', 'ENOTFOUND', 'ETIMEDOUT', '57P01', '57P02', '57P03']);
+    if (unavailableCodes.has(error?.code) || /connection url is not configured|must use the postgres|temporarily unavailable/i.test(message)) {
+      return res.status(503).json({ error: 'The archive database is temporarily unavailable.' });
+    }
     return res.status(500).json({ error: message });
   }
 };

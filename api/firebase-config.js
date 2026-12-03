@@ -1,4 +1,4 @@
-export default function handler(request, response) {
+module.exports = function handler(request, response) {
   response.setHeader("Cache-Control", "no-store");
   response.setHeader("Allow", "GET");
   if (request.method !== "GET") {
