@@ -706,9 +706,9 @@
     }
     const parsedRaces = races.filter((race) => race.horses.length > 0);
     const parsedNumbers = new Set(parsedRaces.map((race) => race.no));
-    const raceNumberCounts = new Map();
-    for (const race of races) raceNumberCounts.set(race.no, (raceNumberCounts.get(race.no) || 0) + 1);
-    const duplicateRaceNumbers = [...raceNumberCounts.entries()].filter(([, count]) => count > 1).map(([number]) => number);
+    const parsedRaceNumberCounts = new Map();
+    for (const race of parsedRaces) parsedRaceNumberCounts.set(race.no, (parsedRaceNumberCounts.get(race.no) || 0) + 1);
+    const duplicateRaceNumbers = [...parsedRaceNumberCounts.entries()].filter(([, count]) => count > 1).map(([number]) => number);
     const warnings = [
       ...duplicateRaceNumbers.map((number) => `${number}. koşu numarası bültende birden fazla kez geçiyor; eksik ayakla analiz/kupon üretmeyin.`),
       ...emptyRaceNumbers
