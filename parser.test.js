@@ -144,6 +144,7 @@ test('splits compacted race headings and ignores navigation, prize and betting t
   assert.equal(races[0].horses[0].sire, 'SERDÜMEN');
   assert.equal(races[0].horses[0].dam, 'ALYÜZ');
   assert.equal(races[0].horses[0].damSire, 'NEVZATBEY');
+  assert.deepEqual(parseRacesDetailed(bulletin).warnings, []);
 });
 
 test('splits every compacted race heading even when a time is omitted', () => {
