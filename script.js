@@ -455,9 +455,9 @@ let pedigreeHistoryArchive = new Map();
   }
   function rebuildHistoricalIndexes() {
     const personalRows = window.PersonalRaceArchive.buildArchive(state.bulletins, (text) => window.RaceParser.parseRaces(text));
-    const officialKeys = new Set(syncedRaceHistoryRows.map((row) => `${String(row.race_date || row.raceDate || "").slice(0, 10)}|${normalize(row.city || "")}|${Number(row.race_no ?? row.raceNo)}`));
-    const archive = [...syncedRaceHistoryRows, ...personalRows.filter((row) => !officialKeys.has(`${String(row.race_date || "").slice(0, 10)}|${normalize(row.city || "")}|${Number(row.race_no)}`))]
-      .filter((row) => window.RaceContextPerformance.trustedHistoricalSource(row));
+    const trustedOfficialRows = syncedRaceHistoryRows.filter((row) => window.RaceContextPerformance.trustedHistoricalSource(row));
+    const officialKeys = new Set(trustedOfficialRows.map((row) => `${String(row.race_date || row.raceDate || "").slice(0, 10)}|${normalize(row.city || "")}|${Number(row.race_no ?? row.raceNo)}`));
+    const archive = [...trustedOfficialRows, ...personalRows.filter((row) => !officialKeys.has(`${String(row.race_date || "").slice(0, 10)}|${normalize(row.city || "")}|${Number(row.race_no)}`))];
     classHistoryArchive = window.RaceClassHistory.createIndex(archive);
     raceRelationArchive = window.RaceRelations.createIndex(archive);
     raceContextArchive = window.RaceContextPerformance.createIndex(archive);
