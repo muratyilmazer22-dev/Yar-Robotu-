@@ -185,20 +185,23 @@
     const lower = Math.min(...distributions.map(({ mean, deviation }) => mean - 9 * deviation));
     const upper = Math.max(...distributions.map(({ mean, deviation }) => mean + 9 * deviation));
     const step = (upper - lower) / intervalCount;
-    const probabilities = distributions.map((distribution, targetIndex) => {
-      let integral = 0;
-      for (let point = 0; point <= intervalCount; point += 1) {
-        const x = lower + point * step;
-        const z = (x - distribution.mean) / distribution.deviation;
-        const density = Math.exp(-0.5 * z * z) / (distribution.deviation * Math.sqrt(2 * Math.PI));
-        const winningFactor = distributions.reduce((product, other, otherIndex) => {
-          if (otherIndex === targetIndex) return product;
-          return product * normalCdf((x - other.mean) / other.deviation);
-        }, 1);
-        integral += (point === 0 || point === intervalCount ? 1 : point % 2 ? 4 : 2) * density * winningFactor;
+    const integrals = distributions.map(() => 0);
+    for (let point = 0; point <= intervalCount; point += 1) {
+      const x = lower + point * step;
+      const weight = point === 0 || point === intervalCount ? 1 : point % 2 ? 4 : 2;
+      const cdfs = distributions.map((other) => normalCdf((x - other.mean) / other.deviation));
+      const prefix = [1];
+      for (let index = 0; index < cdfs.length; index += 1) prefix.push(prefix[index] * cdfs[index]);
+      let suffix = 1;
+      for (let index = distributions.length - 1; index >= 0; index -= 1) {
+        const { mean, deviation } = distributions[index];
+        const z = (x - mean) / deviation;
+        const density = Math.exp(-0.5 * z * z) / (deviation * Math.sqrt(2 * Math.PI));
+        integrals[index] += weight * density * prefix[index] * suffix;
+        suffix *= cdfs[index];
       }
-      return integral * step / 3;
-    });
+    }
+    const probabilities = integrals.map((integral) => integral * step / 3);
     const total = probabilities.reduce((sum, probability) => sum + probability, 0);
     return probabilities.map((probability) => total > 0 ? probability / total : 1 / horses.length);
   }
