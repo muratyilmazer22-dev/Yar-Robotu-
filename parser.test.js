@@ -783,3 +783,34 @@ test('converts fractional prices, decimal prices, and even-money text consistent
   assert.equal(parseOdds('Evens'), 2);
   assert.equal(parseOdds('-'), null);
 });
+
+test('reads header-less pipe-delimited result rows with finish order, odds and AGF', () => {
+  const results = [
+    '2. Koşu 15.00 ŞARTLI 3 1400m Kum',
+    '1. SERCAN BEY(1) K | 58kg | A.KURŞUN | TILSIT (USA) - LAST DIANA | Derece: 1:30.19 | Gny: 2,25 | AGF: %28.42(2)',
+    '4. SHAWSHANK(2) K | 58kg | SER.YILDIZ AP | BODEMEISTER (USA) - KATUŞA | Derece: 1:31.63 | Gny: 3,20 | AGF: %4.37(3)',
+    '6. DREAM CHASER(Koşmaz) DB SK | 51,5 +1.00kg | MÜS.ÇELİK | BODEMEISTER (USA) - LOVE SPICE (GB) | AGF: %9.68(6)'
+  ].join('\n');
+  const parsed = parseRacesDetailed(results, { resultContext: true });
+  const [race] = parsed.races;
+  assert.deepEqual(parsed.warnings, []);
+  assert.equal(race.horses.length, 3);
+  assert.deepEqual(race.horses[0].name, 'SERCAN BEY');
+  assert.equal(race.horses[0].rank, 1);
+  assert.equal(race.horses[0].odds, 2.25);
+  assert.equal(race.horses[0].agf, 28.42);
+  assert.equal(race.horses[0].sire, 'TILSIT (USA)');
+  assert.equal(race.horses[0].dam, 'LAST DIANA');
+  assert.equal(race.horses[0].jockey, 'A.KURŞUN');
+  assert.equal(race.horses[1].rank, 2);
+  assert.equal(race.horses[2].scratched, true);
+});
+
+test('reports a pipe-delimited runner row it cannot read instead of dropping it silently', () => {
+  const bulletin = [
+    '1. Koşu 14:00 Maiden 1400 Kum',
+    '3. - (1) | 58kg | A.KURŞUN | | Gny: 2,25'
+  ].join('\n');
+  const parsed = parseRacesDetailed(bulletin, { resultContext: true });
+  assert.ok(parsed.warnings.some((warning) => warning.includes('1. koşuda en az bir at satırı okunamadı')));
+});

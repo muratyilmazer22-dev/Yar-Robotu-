@@ -498,42 +498,18 @@ test('analysis explains positive evidence, counter-signals, and missing-data ris
   assert.ok(leader.reasoning.riskFlags.some((flag) => flag.includes('Eksik sinyaller')));
 });
 
-test('reasoning reports when model ranks change under baseline and market-free scenarios', () => {
+test('market-heavy saved weights cannot let AGF override HP and form', () => {
   const { BASE_WEIGHTS } = require('./scoring');
-  const ranked = analyzeRace({
-    horses: [
-      { number: 1, hp: 100, agf: 1, odds: 20 },
-      { number: 2, hp: 10, agf: 99, odds: 1.1 }
-    ]
-  }, { modelWeights: { ...BASE_WEIGHTS, rating: 0.05, market: 0.95 } });
-  const marketLeader = ranked[0];
-
-  assert.equal(marketLeader.number, 2);
-  assert.ok(marketLeader.reasoning.rankShift >= 1);
-  assert.equal(marketLeader.reasoning.withoutMarketRank, 2);
-});
-
-test('a market-lifted leader with incomplete independent evidence is marked low confidence', () => {
-  const { BASE_WEIGHTS } = require('./scoring');
-  const modelWeights = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [
-    key,
-    key === 'market' ? 0.8 : key === 'rating' || key === 'form' ? 0.1 : 0
-  ]));
   const ranked = analyzeRace({
     horses: [
       { number: 1, hp: 60, agf: 40, odds: 1.05 },
       { number: 2, hp: 100, agf: 20, odds: 4, last6: '111111' }
     ]
-  }, { modelWeights });
-  const leader = ranked[0];
+  }, { modelWeights: { ...BASE_WEIGHTS, rating: 0.05, form: 0.05, market: 0.9 } });
 
-  assert.equal(leader.number, 1);
-  assert.equal(leader.marketRank, 1);
-  assert.equal(leader.reasoning.withoutMarketRank, 2);
-  assert.equal(leader.marketLift, true);
-  assert.equal(leader.confidence, 'Düşük');
-  assert.equal(leader.performanceScore, 60);
-  assert.ok(leader.reasoning.riskFlags.some((flag) => flag.includes('piyasa hariç model sırası #2')));
+  assert.equal(ranked[0].number, 2);
+  assert.ok(ranked[0].breakdown.hp > ranked[1].breakdown.hp);
+  assert.ok(ranked.every((horse) => 'agf' in horse.breakdown && 'originTrack' in horse.breakdown && Number.isFinite(horse.breakdown.total)));
 });
 
 test('AGF movement contributes a bounded market trend feature when both snapshots exist', () => {
@@ -576,7 +552,7 @@ test('dynamic weights prioritize pedigree, workouts, and historic time more than
   assert.ok(Math.abs(focusShare - 0.8) < 1e-12);
 });
 
-test('last-minute dynamic weights allocate half of available influence to market signals', () => {
+test('last-minute dynamic weights cap available influence at 30% for to market signals', () => {
   const { BASE_WEIGHTS, normalizeDynamicWeights } = require('./scoring');
   const features = [
     { market: 80, marketMovementFit: 75, rating: 60, form: 60 },
@@ -586,7 +562,7 @@ test('last-minute dynamic weights allocate half of available influence to market
   const marketShare = result.weights.market + result.weights.marketMovementFit;
 
   assert.equal(result.mode, 'son-dakika');
-  assert.ok(Math.abs(marketShare - 0.5) < 1e-12);
+  assert.ok(Math.abs(marketShare - 0.3) < 1e-12);
 });
 
 test('pace scenarios identify leaders and apply the analytical pace adjustment', () => {

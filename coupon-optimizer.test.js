@@ -129,6 +129,8 @@ test('a supported surprise candidate is promoted to the second coupon slot witho
       name: 'Value runner',
       modelShare: 0.1,
       signal: 'Sürpriz adayı',
+      agf: 8,
+      features: { rating: 80 },
       independentCoverage: 60,
       coverage: 55,
       performanceScore: 74,
@@ -147,7 +149,7 @@ test('a clear two-signal market favorite leads coupon coverage even below the mo
   const result = prioritizeCoverageCandidate([
     { number: 3, name: 'Model leader', modelShare: 0.55, signal: 'Sinyaller uyumlu', marketRank: 2, agf: 20, odds: 3.4 },
     { number: 1, name: 'Market favorite', modelShare: 0.3, signal: 'Sinyaller uyumlu', marketRank: 1, agf: 37, odds: 1.95, marketScore: 88, performanceScore: 80, independentCoverage: 75, coverage: 72, marketAgreement: 90 },
-    { number: 6, name: 'Value runner', modelShare: 0.15, signal: 'Sürpriz adayı', independentCoverage: 60, coverage: 55, performanceScore: 74, marketScore: 60 }
+    { number: 6, name: 'Value runner', modelShare: 0.15, signal: 'Sürpriz adayı', agf: 8, features: { rating: 80 }, independentCoverage: 60, coverage: 55, performanceScore: 74, marketScore: 60 }
   ]);
 
   assert.deepEqual(result.ranked.map((horse) => horse.number), [1, 3, 6]);

@@ -31,7 +31,10 @@ function createDatabase() {
     },
     transaction(callback) {
       return callback({
-        execute: async (statement) => assert.ok(statement),
+        execute: async (statement) => {
+          assert.ok(statement);
+          return { rows: [] };
+        },
         insert: database.insert,
         select: database.select,
         update: database.update

@@ -1439,9 +1439,12 @@ function reasoningMarkup(horse) {
   const evidence = Array.isArray(reasoning.evidence) && reasoning.evidence.length
     ? `<ul>${reasoning.evidence.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
     : "<p>Pedigri, idman veya sıklet için doğrulanmış sinyal yok; bu alanlarda neden-sonuç iddiası üretilmedi.</p>";
+  const bd = horse.breakdown;
+  const fmt = (value) => Number.isFinite(Number(value)) && value !== null ? Number(value).toFixed(1) : "—";
+  const breakdownNote = bd ? `<p><strong>Skor dökümü:</strong> AGF ${fmt(bd.agf)} · HP ${fmt(bd.hp)} · Form ${fmt(bd.form)} · Orijin/Pist ${fmt(bd.originTrack)} · Toplam ${fmt(bd.total)}</p>` : "";
   const paceLabel = reasoning.paceScenario === "high" ? "Yüksek tempo" : reasoning.paceScenario === "low" ? "Düşük tempo" : "Dengeli / stil verisi yok";
   const dynamicLabel = reasoning.dynamicWeightMode === "uzak-vade" ? "orijin-idman-derece önceliği" : reasoning.dynamicWeightMode === "son-dakika" ? "AGF ve piyasa hareketi önceliği" : "standart ağırlıklar";
-  return `<details class="horse-reasoning"><summary>Karar gerekçesi · ${stability} (%${Number(reasoning.rankStability)})</summary><p>${escapeHtml(reasoning.summary)}${coupledNote}</p><p><strong>Tempo senaryosu:</strong> ${paceLabel} · ${Number(reasoning.frontRunnerCount) || 0} önde giden at tespit edildi. <strong>Ağırlık modu:</strong> ${dynamicLabel}.</p>${evidence}<p><strong>Olumlu:</strong> ${formatDrivers(reasoning.positiveDrivers)}<br><strong>Karşı sinyal:</strong> ${formatDrivers(reasoning.counterSignals)}</p><p><strong>Sıra dayanıklılığı:</strong> %${stabilityScore} · temel ağırlıklarla sıra ${reasoning.baseRank}; piyasa sinyali çıkarılınca sıra ${reasoning.withoutMarketRank}. Bu değer senaryo sırası uyumunu veri kapsamıyla birlikte sınırlar; tek başına kazanma olasılığı veya kesin oran değildir.</p>${risks}</details>`;
+  return `<details class="horse-reasoning"><summary>Karar gerekçesi · ${stability} (%${Number(reasoning.rankStability)})</summary><p>${escapeHtml(reasoning.summary)}${coupledNote}</p>${breakdownNote}<p><strong>Tempo senaryosu:</strong> ${paceLabel} · ${Number(reasoning.frontRunnerCount) || 0} önde giden at tespit edildi. <strong>Ağırlık modu:</strong> ${dynamicLabel}.</p>${evidence}<p><strong>Olumlu:</strong> ${formatDrivers(reasoning.positiveDrivers)}<br><strong>Karşı sinyal:</strong> ${formatDrivers(reasoning.counterSignals)}</p><p><strong>Sıra dayanıklılığı:</strong> %${stabilityScore} · temel ağırlıklarla sıra ${reasoning.baseRank}; piyasa sinyali çıkarılınca sıra ${reasoning.withoutMarketRank}. Bu değer senaryo sırası uyumunu veri kapsamıyla birlikte sınırlar; tek başına kazanma olasılığı veya kesin oran değildir.</p>${risks}</details>`;
 }
 function formatHistoricalPace(timePace) {
   const pace = Number(timePace);
@@ -1661,10 +1664,10 @@ function formatCoupon(coupon, poolTitle) {
   const excludedNote = excludedPicks.length
     ? `<p class="coupon-intro">Bütçe nedeniyle alınmayan seçimler: ${excludedPicks.map((pick) => `${pick.no}. koşu: ${pick.excludedHorses.map((horse) => `${Number.isSafeInteger(horse.number) && horse.number > 0 ? `#${horse.number}` : "No belirtilmemiş"} ${escapeHtml(horse.name || "İsimsiz at")}`).join(", ")}`).join(" · ")}</p>`
     : "";
-  const legs = coupon.picks.map((pick) => {
+  const legs = coupon.picks.map((pick, legIndex) => {
     const selectedUnits = pick.ranked.slice(0, pick.count);
     const labels = selectedUnits.map((unit) => `<span class="coupon-horse">${Number.isSafeInteger(unit.number) && unit.number > 0 ? `#${unit.number}` : "No belirtilmemiş"} ${escapeHtml(unit.name)}</span>${unit.isCoupled ? `<small class="coupon-coupling-note">${unit.strongestEkuriSelection ? "Güçlü eküri önceliği · " : ""}Eküri ortağı: ${unit.members.slice(1).map((member) => `${Number.isSafeInteger(member.number) && member.number > 0 ? `#${member.number}` : "No belirtilmemiş"} ${escapeHtml(member.name)}`).join(", ")}. Tek seçim; eküri ortağı kazanırsa da bu seçim kazanır.</small>` : ""}`).join("");
-    return `<li class="coupon-leg"><strong>${pick.no}. Koşu <span class="difficulty-label difficulty-${escapeHtml(pick.difficulty?.key || "unknown")}">${escapeHtml(pick.difficulty?.label || "Belirsiz")}</span></strong><div class="coupon-horses">${labels}</div></li>`;
+    return `<li class="coupon-leg"><strong>${legIndex + 1}. Ayak - Koşu ${pick.no} <span class="difficulty-label difficulty-${escapeHtml(pick.difficulty?.key || "unknown")}">${escapeHtml(pick.difficulty?.label || "Belirsiz")}</span></strong><div class="coupon-horses">${labels}</div><small class="coupon-leg-reason">${escapeHtml(window.CouponOptimizer.describeLegSelection(pick))}</small></li>`;
   }).join("");
   return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Bütçe üst sınırı içinde model önerisi · seçim kapsamı girdiğiniz bütçeye göre optimize edilir${coupon.budgetCoverageLimited ? "; bütçe güvenli kapsamı karşılamadığında tek-at daraltması yalnızca bütçeye uymak için kullanılır ve doğrulanmış/güvenli kabul edilmez" : "; yeterli bütçede doğrulanmamış tek-at seçimi yapılmaz"}. 0 bütçe değeri tam kapsamlı öneri üretir. Eküri grubu kuponda tek seçim sayılır; gerçek bahis veya ödeme yapılmaz.</p></header>${warning}${lowConfidenceNote}${completed}${marketFavoriteNote}${coverageNote}<ol class="coupon-legs">${legs}</ol>${excludedNote}<div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div></article>`;
 }
@@ -1721,6 +1724,11 @@ async function generateCouponSuggestions() {
   const poolStarts = window.CouponOptimizer.getPoolStarts(sortedRaces, input);
   if (!poolStarts.length) {
     showMessage(status, "Bültenden altılı başlangıç koşusu belirlenemedi.", "error");
+    return;
+  }
+  const overlapIndex = poolStarts.slice(1).findIndex((start, index) => start < poolStarts[index] + 6);
+  if (overlapIndex >= 0) {
+    showMessage(status, `Altılı başlangıçları çakışıyor: ${poolStarts[overlapIndex]}. ve ${poolStarts[overlapIndex + 1]}. koşular aynı ayakları paylaşıyor. Kupon oluşturulmadı.`, "error");
     return;
   }
   target.hidden = false;
@@ -1805,7 +1813,7 @@ async function runAnalysis(onProgress) {
   const archivedBulletin = archiveBulletin("program", { text: input, date: couponDate, city: couponCity, budget: $("butceInput")?.value || "", unit: $("birimInput")?.value || "" });
   const parsed = parseRaces(input);
   if (!parsed.races.length) {
-    state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? { ...item, analysisStatus: "parse-failed", analyzedAt: new Date().toISOString() } : item);
+    state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? { ...item, analysisStatus: "parse-failed", analyzedAt: new Date().toISOString(), updatedAt: new Date().toISOString() } : item);
     const saved = await saveState();
     showMessage(warning, saved ? "Bülten metni kaydedildi ancak biçimi çözümlenemedi; eksik koşu veya at bilgisi tahmin edilmedi." : "Bülten metni çözümlenemedi ve hafızaya kaydedilemedi; yedeği indirin.", "error");
     return;
@@ -1815,6 +1823,7 @@ async function runAnalysis(onProgress) {
       ...item,
       analysisStatus: "parse-incomplete",
       analyzedAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
       analyzedRaceCount: parsed.races.length,
       parseWarnings: parsed.blockingWarnings
     } : item);
@@ -1853,6 +1862,7 @@ async function runAnalysis(onProgress) {
     ...item,
     analysisStatus: "complete",
     analyzedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
     analyzedRaceCount: parsed.races.length,
     predictionRaceCount: lastAnalysis.length
   } : item);
@@ -3380,6 +3390,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("horseMemoryQueryForm")?.requestSubmit();
   });
   $("analyzeButton")?.addEventListener("click", analyze);
+  $("hamBultenInput")?.addEventListener("paste", () => setTimeout(() => {
+    if ($("hamBultenInput").value.trim()) void analyze();
+  }, 0));
+  $("sonucluBultenInput")?.addEventListener("paste", () => setTimeout(() => {
+    if ($("sonucluBultenInput").value.trim()) void handleCompareResults();
+  }, 0));
   $("clearButton")?.addEventListener("click", () => { $("hamBultenInput").value = ""; saveBulletinDraft("program", { text: "" }); $("bultenUyariAlani").innerHTML = ""; });
   $("chooseAnalystImageButton")?.addEventListener("click", () => $("analystImageInput")?.click());
   $("analystImageInput")?.addEventListener("change", (event) => {
