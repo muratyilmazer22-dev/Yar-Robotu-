@@ -27,6 +27,19 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /Kupon üretildi; bülten giriş ekranı temizlendi/);
   assert.match(script, /function clearResultForm/);
   assert.match(script, /Arşiv servisi geçici olarak kullanılamıyor/);
+  assert.match(script, /function horseStrategyMarkup/);
+  assert.match(script, /headToHeadAgainstField/);
+  assert.match(script, /At geçmişi \/ strateji/);
   assert.match(html, /id="recalculateCouponButton"/);
   assert.match(html, /content-visibility:auto/);
+});
+
+test('branch pushes are tested, merged to main, and can trigger Vercel production', () => {
+  const workflow = fs.readFileSync(require('node:path').join(__dirname, '.github/workflows/auto-deploy.yml'), 'utf8');
+
+  assert.match(workflow, /branches-ignore:\s*\n\s*- main/);
+  assert.match(workflow, /npm test/);
+  assert.match(workflow, /git push origin main/);
+  assert.match(workflow, /VERCEL_DEPLOY_HOOK/);
+  assert.match(workflow, /curl .*--request POST/);
 });
