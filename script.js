@@ -659,12 +659,16 @@ window.RaceRobotDiagnostics = Object.freeze({ recent: () => recoveryDiagnostics.
 function showRecoveryStatus(message, isError) {
   const status = $("appStatus");
   if (!status) return;
+  window.clearTimeout(showRecoveryStatus.timer);
   status.textContent = message;
   status.classList.toggle("error", isError);
   status.title = isError ? "Geçici servis sorunu. Yerel analiz ve kayıtlar kullanılabilir; sonra yeniden deneyin." : "";
-  if (!isError) window.setTimeout(() => {
-    if (status.textContent === message) status.textContent = "● Hazır";
-  }, 5000);
+  showRecoveryStatus.timer = window.setTimeout(() => {
+    if (status.textContent !== message) return;
+    status.textContent = isError ? "● Yerel mod" : "● Hazır";
+    status.classList.remove("error");
+    status.title = isError ? "Çevrimdışı özellikler kullanılabilir; bağlantı gelince yeniden denenecek." : "";
+  }, isError ? 8000 : 5000);
 }
 window.addEventListener("racerobot:recovery-succeeded", (event) => {
   recordRecoveryDiagnostic("recovered", event.detail);
@@ -677,7 +681,7 @@ window.addEventListener("racerobot:recovery-failed", (event) => {
 window.addEventListener("error", () => recordRecoveryDiagnostic("runtime-error"));
 window.addEventListener("unhandledrejection", () => recordRecoveryDiagnostic("unhandled-rejection"));
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-function persistStateLocally() {
+function persistStateLocally({ refreshViews = true } = {}) {
   if (stateDb) {
     return new Promise((resolve) => {
       let settled = false;
@@ -693,7 +697,7 @@ function persistStateLocally() {
             ? mergedState
             : mergeAccountMemory(state, mergedState);
           if (revisionAtWrite === localStateRevision) lastPersistedRevision = revisionAtWrite;
-          if (previousState !== JSON.stringify(state)) refreshMemoryViews();
+          if (previousState !== JSON.stringify(state) && refreshViews) refreshMemoryViews();
           memoryBroadcastChannel?.postMessage({ type: "memory-updated", source: memoryTabId });
         }
         resolve(saved);
@@ -791,8 +795,6 @@ function refreshMemoryViews() {
   restoreStoredAnalysis();
   updateMemory();
   renderTrainingReport();
-  renderCouponHistory();
-  renderSystemComparison();
 }
 function initializeMemoryBroadcastChannel() {
   if (!("BroadcastChannel" in window)) return;
@@ -999,9 +1001,9 @@ async function saveState({ updateViews = true } = {}) {
   singleEvidenceCache = null;
   state.localUpdatedAt = new Date().toISOString();
   lastDatabaseSyncSucceeded = null;
-  const localSaved = await persistStateLocally();
+  const localSaved = await persistStateLocally({ refreshViews: false });
   if (!localSaved) return false;
-  if (updateViews) updateMemory();
+  if (updateViews) refreshMemoryViews();
   if (firebaseAccount && databaseSyncReady) void queueDatabaseMemorySync(true);
   return true;
 }
@@ -1338,7 +1340,13 @@ function currentLocalDate() {
   const now = new Date();
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
-function parseNumber(value) { const result = Number(String(value || "").replace(",", ".")); return Number.isFinite(result) ? result : null; }
+function parseNumber(value) {
+  const text = String(value ?? "").trim().replace(/\s/g, "");
+  if (!text) return null;
+  const normalized = text.includes(",") ? text.replace(/\./g, "").replace(",", ".") : text;
+  const result = Number(normalized);
+  return Number.isFinite(result) ? result : null;
+}
 function parseRaces(text, options = {}) {
   const detailed = window.RaceParser.parseRacesDetailed(text, options);
   const races = detailed.races.map((race) => {
@@ -1531,6 +1539,7 @@ function renderHorseMemoryQuery(command) {
 
 function renderAnalysis(races, targetId = "kosuSonucAlani") {
   const target = $(targetId);
+  const repeatedJockeyCount = window.RaceRelations.repeatedJockeysAcrossLegs(races);
   target.innerHTML = races.map((race) => {
     const contextLabels = [race.weather && `Hava: ${race.weather}`, race.trackCondition && `Pist: ${race.trackCondition}`, race.surfaceChange && `Pist değişikliği: ${race.surfaceChange}`].filter(Boolean).map(escapeHtml).join(" · ");
     const locationLabel = [race.city, race.country].filter(Boolean).join(" · ");
@@ -1550,7 +1559,6 @@ function renderAnalysis(races, targetId = "kosuSonucAlani") {
       : ranked.length > 1
         ? `Lider farkı ${leaderGap} puan · bültendeki kullanılabilir sinyal kapsamı %${ranked[0].coverage}. Yalnızca yarış öncesi doğrulanmış arşiv verileri kullanılır. Bu göreli puan farkı kazanma olasılığı değildir.`
         : "Bültende tek koşabilir at bulundu; bu, kazanma garantisi veya olasılık tahmini değildir.";
-    const repeatedJockeyCount = window.RaceRelations.repeatedJockeysAcrossLegs(races);
     const ekuriCounts = new Map();
     for (const horse of race.horses) {
       const group = window.RaceEkuri.normalizeGroup(horse.couplingGroup);
@@ -1782,7 +1790,12 @@ async function analyze() {
   try {
     if ($("hamBultenInput")?.value.trim() && !archiveCacheLoaded) {
       button.textContent = "Geçmiş analiz verisi hazırlanıyor…";
-      await requestHistoricalArchiveSync({ force: archiveSyncAttempted });
+      const archiveSync = requestHistoricalArchiveSync({ force: archiveSyncAttempted });
+      const archiveTimedOut = await Promise.race([
+        archiveSync.then(() => false),
+        new Promise((resolve) => window.setTimeout(() => resolve(true), 2500))
+      ]);
+      if (archiveTimedOut) button.textContent = "Arşiv arka planda hazırlanıyor; analiz başlıyor…";
     }
     await runAnalysis((completed, total) => {
       button.textContent = `Koşular analiz ediliyor… ${completed}/${total}`;
@@ -1910,7 +1923,6 @@ async function runAnalysis(onProgress) {
   lastAnalyzedBulletin = input;
   await generateCouponSuggestions();
   setTab("analiz");
-  if (locallySaved) $("hamBultenInput").value = "";
 }
 
 function softmaxScores(horses, weights) {
@@ -2865,8 +2877,19 @@ async function addManualCoupon(event) {
   $("manualCouponDate").value = currentLocalDate();
   $("manualCouponPayout").value = "0";
 }
+let savedPredictionIndex = { predictions: null, entries: new Map() };
 function findSavedPrediction(date, city, raceNo) {
-  return state.predictions.filter((prediction) => prediction.date === date && normalize(prediction.city || "") === normalize(city || "") && Number(prediction.no) === Number(raceNo)).sort((a, b) => String(b.predictionCreatedAt || "").localeCompare(String(a.predictionCreatedAt || "")))[0];
+  const predictions = Array.isArray(state.predictions) ? state.predictions : [];
+  if (savedPredictionIndex.predictions !== predictions) {
+    const entries = new Map();
+    for (const prediction of predictions) {
+      const key = `${prediction.date}|${normalize(prediction.city || "")}|${Number(prediction.no)}`;
+      const current = entries.get(key);
+      if (!current || String(prediction.predictionCreatedAt || "").localeCompare(String(current.predictionCreatedAt || "")) > 0) entries.set(key, prediction);
+    }
+    savedPredictionIndex = { predictions, entries };
+  }
+  return savedPredictionIndex.entries.get(`${date}|${normalize(city || "")}|${Number(raceNo)}`) || null;
 }
 function renderCouponHistory() {
   const target = $("couponHistoryArea");
@@ -2925,7 +2948,8 @@ function renderCouponHistory() {
     target.innerHTML = '<p class="muted">Henüz kupon kaydı yok. Analizler ve sonuç eşleşmeleri burada otomatik görünür.</p>';
     return;
   }
-  target.innerHTML = records.map((record) => {
+  const visibleRecords = records.slice(0, 50);
+  target.innerHTML = visibleRecords.map((record) => {
     const pool = getPoolLabel(record.poolType);
     const date = escapeHtml(record.date || "Tarih yok");
     const venue = record.city ? ` · ${escapeHtml(record.city)}` : "";
@@ -2948,7 +2972,9 @@ function renderCouponHistory() {
     const status = COUPON_STATUS_LABELS[record.status] || "Durum belirtilmedi";
     const payout = Number.isFinite(Number(record.payout)) ? ` · ödeme ${money(Number(record.payout))}` : "";
     return `<article class="coupon-record"><h3>${pool} · ${date}${venue}</h3><p>${escapeHtml(record.source || "Kupon")} · ${ticket} · ${escapeHtml(status)}${payout}</p>${legs}${legSummary}${legLearningReport}</article>`;
-  }).join("");
+  }).join("") + (records.length > visibleRecords.length
+    ? `<p class="sub">En yeni ${visibleRecords.length} kupon gösteriliyor; toplam ${records.length.toLocaleString("tr-TR")} kayıt var.</p>`
+    : "");
 }
 function exportBackup() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -3151,19 +3177,31 @@ function initializeMemoryNotes() {
 
 function updateMemory() {
   const n = state.outcomes.length;
-  const top3 = state.outcomes.filter((item) => item.top3Hit).length;
-  const top1 = state.outcomes.filter((item) => item.top1Hit).length;
-  const trainable = state.outcomes.filter((item) => Array.isArray(item.horses) && item.horses.length > 1).length;
-  const singleResults = state.outcomes.filter((item) => item.singleCandidate);
-  const singleHits = singleResults.filter((item) => item.singleHit).length;
+  let top3 = 0;
+  let top1 = 0;
+  let trainable = 0;
+  let singleResults = 0;
+  let singleHits = 0;
+  let surpriseFeedbackCount = 0;
+  const probabilityFeedback = [];
+  for (const item of state.outcomes) {
+    if (item.top3Hit) top3 += 1;
+    if (item.top1Hit) top1 += 1;
+    if (Array.isArray(item.horses) && item.horses.length > 1) trainable += 1;
+    if (item.singleCandidate) {
+      singleResults += 1;
+      if (item.singleHit) singleHits += 1;
+    }
+    if (item.predictionAccuracy?.surpriseWinner === true) surpriseFeedbackCount += 1;
+    const brier = item.predictionAccuracy?.multiclassBrier;
+    if (brier !== null && brier !== undefined && Number.isFinite(Number(brier))) probabilityFeedback.push(Number(brier));
+  }
   const contextCount = Object.keys(state.contextWeights || {}).length;
   const report = state.trainingReport;
-  const probabilityFeedback = state.outcomes.map((item) => item.predictionAccuracy?.multiclassBrier).filter((value) => value !== null && value !== undefined && Number.isFinite(Number(value))).map(Number);
   const meanProbabilityBrier = probabilityFeedback.length ? probabilityFeedback.reduce((sum, value) => sum + value, 0) / probabilityFeedback.length : null;
-  const surpriseFeedbackCount = state.outcomes.filter((item) => item.predictionAccuracy?.surpriseWinner === true).length;
   $("modelBadge").textContent = `Uyarlamalı model · v${state.version}`;
   $("statsArea").innerHTML = n
-    ? `<div class="stats"><div class="stat"><b>${n}</b><span>ölçülen koşu</span></div><div class="stat"><b>%${Math.round(top3 / n * 100)}</b><span>ilk 3 içi isabet oranı</span></div><div class="stat"><b>%${Math.round(top1 / n * 100)}</b><span>model lideri isabeti</span></div></div><div class="meter" aria-label="İlk üç isabet oranı"><span style="width:${Math.round(top3 / n * 100)}%"></span></div><p class="hint">Kişisel karşılaştırmalar bu cihazdaki kayıtlarla, Neon resmi yarış arşiviyle birlikte değerlendirilir. ${trainable < MODEL_MIN_RACES ? `Ağırlık kalibrasyonu için ${MODEL_MIN_RACES} uygun yarış gerekir; şu an ${trainable} var.` : !report?.validatedAt ? "En az 5 ayrı tarihli eğitim/doğrulama ayrımı henüz oluşmadı; başlangıç ağırlıkları kullanılıyor." : report.updated ? `Ağırlıklar zamana göre ayrılmış doğrulama diliminde iyileşti (Brier ${report.baselineBrier.toFixed(3)} → ${report.validationBrier.toFixed(3)}; doğrulama ${report.validationRaces} koşu).` : "Ayrılmış tarih doğrulamasında en az %2 iyileşme görülmedi; başlangıç ağırlıkları korundu."} Tek seçim eşiği geçmişi: ${singleHits}/${singleResults.length}${singleResults.length < 30 ? " (örnek yetersiz: 30’dan az aday)" : ""}; doğrulanmış pist/koşu türü ağırlığı: ${contextCount}. ${meanProbabilityBrier === null ? "Henüz eşleşmiş analitik model sonucu yok." : `Eşleşmiş ${probabilityFeedback.length} yarışta çok sınıflı Brier ${meanProbabilityBrier.toFixed(3)} (düşük daha iyi); ${surpriseFeedbackCount} sürpriz kazananın tahmin anındaki özellik gerekçesi kaydedildi.`} Tahmin olasılığı garanti değildir.</p>`
+    ? `<div class="stats"><div class="stat"><b>${n}</b><span>ölçülen koşu</span></div><div class="stat"><b>%${Math.round(top3 / n * 100)}</b><span>ilk 3 içi isabet oranı</span></div><div class="stat"><b>%${Math.round(top1 / n * 100)}</b><span>model lideri isabeti</span></div></div><div class="meter" aria-label="İlk üç isabet oranı"><span style="width:${Math.round(top3 / n * 100)}%"></span></div><p class="hint">Kişisel karşılaştırmalar bu cihazdaki kayıtlarla, Neon resmi yarış arşiviyle birlikte değerlendirilir. ${trainable < MODEL_MIN_RACES ? `Ağırlık kalibrasyonu için ${MODEL_MIN_RACES} uygun yarış gerekir; şu an ${trainable} var.` : !report?.validatedAt ? "En az 5 ayrı tarihli eğitim/doğrulama ayrımı henüz oluşmadı; başlangıç ağırlıkları kullanılıyor." : report.updated ? `Ağırlıklar zamana göre ayrılmış doğrulama diliminde iyileşti (Brier ${report.baselineBrier.toFixed(3)} → ${report.validationBrier.toFixed(3)}; doğrulama ${report.validationRaces} koşu).` : "Ayrılmış tarih doğrulamasında en az %2 iyileşme görülmedi; başlangıç ağırlıkları korundu."} Tek seçim eşiği geçmişi: ${singleHits}/${singleResults}${singleResults < 30 ? " (örnek yetersiz: 30’dan az aday)" : ""}; doğrulanmış pist/koşu türü ağırlığı: ${contextCount}. ${meanProbabilityBrier === null ? "Henüz eşleşmiş analitik model sonucu yok." : `Eşleşmiş ${probabilityFeedback.length} yarışta çok sınıflı Brier ${meanProbabilityBrier.toFixed(3)} (düşük daha iyi); ${surpriseFeedbackCount} sürpriz kazananın tahmin anındaki özellik gerekçesi kaydedildi.`} Tahmin olasılığı garanti değildir.</p>`
     : `<p class="muted">Henüz ölçülmüş sonuç yok. Yüzde hesaplamak için tahminleri gerçek sonuçlarla karşılaştırın.</p>`;
   $("historyArea").innerHTML = n ? `<table class="table"><thead><tr><th>Hipodrom / koşu</th><th>Kazanan</th><th>İlk üç</th><th>Lider</th><th>Tarih</th></tr></thead><tbody>${state.outcomes.slice(-30).reverse().map((item) => `<tr><td>${escapeHtml(item.city || "Manuel")} · ${item.raceNo}</td><td>#${item.winner} ${escapeHtml(item.winnerName)}</td><td>${item.top3Hit ? "Evet" : "Hayır"}</td><td>${item.top1Hit ? "Evet" : "Hayır"}</td><td>${new Date(item.at).toLocaleDateString("tr-TR")}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Karşılaştırma geçmişi henüz yok.</p>`;
   renderMemoryNotes();
@@ -3497,7 +3535,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   compactResultsTools();
   updateMemory();
   renderTrainingReport();
-  renderCouponHistory();
   $("appStatus").textContent = restoreFailed ? "● Yerel yedek kullanılıyor" : "● Hazır";
   if (restoreFailed) $("appStatus").title = "Ana hafıza yüklenemedi; tarayıcı yedeğiyle devam ediliyor.";
   initializeMemoryBroadcastChannel();
