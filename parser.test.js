@@ -389,6 +389,20 @@ test('recognizes explicit completed and in-progress race labels independently', 
   assert.deepEqual(races[1].horses.map((horse) => [horse.horseNumber, horse.rank]), [[2, 0], [1, 0]]);
 });
 
+test('parses Turkish and English decimal separators in weight, odds, and AGF columns', () => {
+  const races = parseRaces([
+    '1. Koşu 14:00 Maiden 1400 Kum',
+    'At No\tAt İsmi\tSıklet\tGny\tAGF',
+    '1\tTÜRK ONDALIK\t55,5\t9,80\t%12,5',
+    '2\tENGLISH DECIMAL\t56.5\t10.25\t%13.5'
+  ].join('\n'));
+
+  assert.deepEqual(races[0].horses.map((horse) => [horse.name, horse.weight, horse.odds, horse.agf]), [
+    ['TÜRK ONDALIK', 55.5, 9.8, 12.5],
+    ['ENGLISH DECIMAL', 56.5, 10.25, 13.5]
+  ]);
+});
+
 test('reads winner rank from result tables without a time column', () => {
   const results = [
     '3. Koşu 15:30 Maiden',

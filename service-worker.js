@@ -1,5 +1,5 @@
-const CACHE_NAME = "race-analysis-shell-v53";
-const APP_FILES = ["./", "./index.html", "./script.js", "./firebase-memory-loader.js", "./aygir_veritabani.json", "./parser.js", "./scoring.js", "./class-history.js", "./lib/sire-profiles.js", "./lib/pedigree-history.js", "./lib/personal-race-archive.js", "./lib/race-context.js", "./lib/race-relations.js", "./lib/coupon-optimizer.js", "./lib/ekuri.js", "./lib/bulletin-quality.js", "./lib/coupon-results.js", "./lib/memory-merge.js", "./lib/coupon-learning.js", "./lib/learning-evaluation.js", "./lib/model-selection.js", "./lib/recovery.js", "./lib/result-evidence.js", "./manifest.webmanifest", "./horse-icon-192.png", "./horse-icon-512.png"];
+const CACHE_NAME = "race-analysis-shell-v58";
+const APP_FILES = ["./", "./index.html", "./script.js", "./firebase-memory-loader.js", "./aygir_veritabani.json", "./parser.js", "./scoring.js", "./class-history.js", "./lib/sire-profiles.js", "./lib/pedigree-history.js", "./lib/pedigree-dosage.js", "./lib/personal-race-archive.js", "./lib/race-context.js", "./lib/race-relations.js", "./lib/coupon-optimizer.js", "./lib/ekuri.js", "./lib/bulletin-quality.js", "./lib/coupon-results.js", "./lib/memory-merge.js", "./lib/coupon-learning.js", "./lib/learning-evaluation.js", "./lib/model-selection.js", "./lib/recovery.js", "./lib/result-evidence.js", "./manifest.webmanifest", "./horse-icon-192.png", "./horse-icon-512.png"];
 const APP_PATHS = new Set(APP_FILES.map((file) => new URL(file, self.registration.scope).pathname));
 
 self.addEventListener("install", (event) => {

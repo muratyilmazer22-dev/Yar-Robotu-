@@ -16,6 +16,8 @@ test('class labels are converted into ordered approximate tiers', () => {
   assert.ok(classRank('Handikap 15') > classRank('Maiden'));
   assert.equal(classRank('tanımsız'), null);
   assert.equal(classTypeLabel('KV-8'), 'Kısa Vade 8');
+  assert.equal(classTypeLabel('Handikap 1400 Kum'), 'Handikap');
+  assert.equal(classRank('Handikap 1400 Kum'), null);
   assert.equal(classTypeLabel('Şartlı 3'), 'Şartlı 3');
   assert.equal(classTypeLabel('Satış 2'), 'Satış');
   assert.ok(classRank('Kısa Vade 8') > classRank('Handikap 15'));

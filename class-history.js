@@ -15,7 +15,7 @@
     const text = classText(value);
     if (text.includes("maiden")) return "Maiden";
     if (text.includes("satis") || text.includes("selling")) return "Satış";
-    const levelMatch = text.match(/(?:handikap|handicap|kv|kisa vade|sartli|acik|open|grup|g)\s*[- ]?(\d{1,2})/);
+    const levelMatch = text.match(/(?:handikap|handicap|kv|kisa vade|sartli|acik|open|grup|g)\s*[- ]?(\d{1,2})(?!\d)/);
     const level = Number(levelMatch?.[1]);
     if (text.includes("handikap") || text.includes("handicap")) {
       if (level >= 21 && level <= 24) return "Handikap 21-24";
@@ -38,7 +38,7 @@
 
   function classTypeLabel(value) {
     const text = classText(value);
-    const numbered = text.match(/(?:handikap|handicap|kv|kisa vade|sartli|acik|open|grup|g)\s*[- ]?(\d{1,2})/);
+    const numbered = text.match(/(?:handikap|handicap|kv|kisa vade|sartli|acik|open|grup|g)\s*[- ]?(\d{1,2})(?!\d)/);
     const level = Number(numbered?.[1]);
     if (text.includes("maiden")) return "Maiden";
     if (text.includes("satis") || text.includes("selling")) return "Satış";
@@ -52,14 +52,14 @@
 
   function classRank(value) {
     const text = classText(value);
-    const numbered = text.match(/(?:handikap|handicap|kv|kisa vade|sartli|acik|open|grup|g)\s*[- ]?(\d{1,2})/);
+    const numbered = text.match(/(?:handikap|handicap|kv|kisa vade|sartli|acik|open|grup|g)\s*[- ]?(\d{1,2})(?!\d)/);
     const level = Number(numbered?.[1]);
     if (text.includes("maiden")) return 5;
     if (text.includes("satis") || text.includes("selling")) return 10;
-    if (text.includes("sartli") || text.includes("conditions")) return level >= 4 ? 18 : level >= 2 ? 16 : 12;
-    if (text.includes("handikap") || text.includes("handicap")) return level >= 21 ? 22 : level >= 16 ? 17 : level >= 13 ? 15 : 14;
-    if (text.includes("kv") || text.includes("kisa vade") || text.includes("short term")) return level === 6 ? 20 : level === 7 ? 21 : level === 8 ? 23 : level === 9 ? 24 : level ? 20 + level : 19;
-    if (text.includes("acik") || text.includes("open") || text.includes("grup") || /\bg\s*\d/.test(text)) return level ? 31 + (10 - level) : 30;
+    if (text.includes("sartli") || text.includes("conditions")) return level >= 4 ? 18 : level >= 2 ? 16 : level === 1 ? 12 : null;
+    if (text.includes("handikap") || text.includes("handicap")) return level >= 21 ? 22 : level >= 16 ? 17 : level >= 13 ? 15 : level >= 1 ? 14 : null;
+    if (text.includes("kv") || text.includes("kisa vade") || text.includes("short term")) return level === 6 ? 20 : level === 7 ? 21 : level === 8 ? 23 : level === 9 ? 24 : level ? 20 + level : null;
+    if (text.includes("acik") || text.includes("open") || text.includes("grup") || /\bg\s*\d/.test(text)) return level ? 31 + (10 - level) : null;
     return null;
   }
 

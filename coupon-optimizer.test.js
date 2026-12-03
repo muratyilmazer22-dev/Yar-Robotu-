@@ -30,6 +30,22 @@ test('always keeps the highest-strength eküri group in the first coupon slot', 
   assert.deepEqual(couponOrder.slice(0, constrainedCoupon.counts[0])[0].members.map((horse) => horse.number), [1, 2]);
 });
 
+test('a coupled unit covers all members and the next budget slot adds the next independent horse', () => {
+  const grouped = selectionUnits([
+    { number: 1, name: 'EKURI GÜÇLÜ', couplingGroup: 'A', modelShare: 0.30, score: 74, independentCoverage: 60 },
+    { number: 2, name: 'EKURI ORTAK', couplingGroup: 'A', modelShare: 0.20, score: 68, independentCoverage: 60 },
+    { number: 3, name: 'SONRAKİ GÜÇLÜ', modelShare: 0.28, score: 72, independentCoverage: 65 },
+    { number: 4, name: 'DİĞER', modelShare: 0.12, score: 60, independentCoverage: 55 }
+  ]);
+  const oneSlot = getFlexibleCouponPlan([{ ranked: grouped, singleEligible: false }], 1, 1);
+  const twoSlots = getFlexibleCouponPlan([{ ranked: grouped, singleEligible: false }], 2, 1);
+  const selected = (plan) => grouped.slice(0, plan.counts[0]).flatMap((unit) => unit.members || [unit]).map((horse) => horse.number);
+
+  assert.deepEqual(selected(oneSlot), [1, 2]);
+  assert.deepEqual(selected(twoSlots), [1, 2, 3]);
+  assert.equal(grouped.length, 3);
+});
+
 test('does not guess the second altılı start when the bulletin has no official marker', () => {
   const races = Array.from({ length: 7 }, (_, index) => ({ no: index + 1 }));
 
