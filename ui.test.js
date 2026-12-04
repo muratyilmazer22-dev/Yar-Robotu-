@@ -38,7 +38,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   const serviceWorker = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
   assert.match(serviceWorker, /lib\/pedigree-dosage\.js/);
   assert.match(serviceWorker, /kurgu\/app\.js/);
-  assert.match(serviceWorker, /race-analysis-shell-v62/);
+  assert.match(serviceWorker, /race-analysis-shell-v63/);
   assert.match(html, /id="recalculateCouponButton"/);
   assert.match(html, /content-visibility:auto/);
 });
@@ -52,7 +52,12 @@ test('main app links to the Kurgu Studio and its assets are present', () => {
   assert.match(studioHtml, /id="outlineButton"/);
   assert.match(studioHtml, /id="createDraftButton"/);
   assert.match(studioHtml, /id="googleSignInButton"/);
+  assert.match(studioHtml, /id="passwordInput"/);
+  assert.match(studioHtml, /id="passwordSignInButton"/);
+  assert.match(studioHtml, /id="passwordSignUpButton"/);
   assert.match(studioApp, /signInWithGoogle/);
+  assert.match(studioApp, /signInWithPassword/);
+  assert.match(studioApp, /createUserWithPassword/);
   assert.match(studioApp, /async function createDraftText/);
   assert.match(studioApp, /elements\.createDraftButton\.addEventListener\('click', createDraftText\)/);
 });

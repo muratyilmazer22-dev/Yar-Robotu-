@@ -910,6 +910,18 @@ function queueDatabaseMemorySync(immediate = false) {
   else databaseSaveTimer = window.setTimeout(sync, 900);
   return completion;
 }
+function firebasePasswordAuthMessage(error) {
+  const code = error?.code || "";
+  if (code === "auth/weak-password") return "Şifre en az 6 karakter olmalıdır.";
+  if (code === "auth/email-already-in-use") return "Bu e-posta zaten kayıtlı; şifreyle giriş yapın.";
+  if (code === "auth/invalid-email") return "Geçerli bir e-posta adresi girin.";
+  if (code === "auth/missing-password") return "Şifre girin.";
+  if (code === "auth/too-many-requests") return "Çok fazla deneme yapıldı; biraz sonra tekrar deneyin.";
+  if (code === "auth/operation-not-allowed") return "E-posta/şifre girişi Firebase’de etkin değil.";
+  if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found"].includes(code)) return "E-posta veya şifre hatalı.";
+  return `Giriş tamamlanamadı (${code || "bilinmeyen-hata"}).`;
+}
+
 async function initializeFirebaseMemory() {
   const api = await window.RaceRobotFirebaseReady;
   if (!api?.ok) {
@@ -944,6 +956,32 @@ async function initializeFirebaseMemory() {
     }
   });
 
+  const passwordInput = $("firebasePassword");
+  async function handlePasswordAuth(mode) {
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    if (!email || !password) {
+      setFirebaseStatus("E-posta ve şifre girin.", true);
+      return;
+    }
+    const signInButton = $("firebasePasswordSignIn");
+    const signUpButton = $("firebasePasswordSignUp");
+    const buttons = [signInButton, signUpButton].filter(Boolean);
+    buttons.forEach((button) => { button.disabled = true; });
+    setFirebaseStatus(mode === "signIn" ? "Şifreyle giriş yapılıyor…" : "Hesap oluşturuluyor…");
+    try {
+      if (mode === "signIn") await api.signInWithPassword(email, password);
+      else await api.createUserWithPassword(email, password);
+      setFirebaseStatus(mode === "signIn" ? "Giriş yapıldı; hafızanız eşitleniyor…" : "Hesap oluşturuldu; hafızanız eşitleniyor…");
+    } catch (error) {
+      setFirebaseStatus(firebasePasswordAuthMessage(error), true);
+    } finally {
+      buttons.forEach((button) => { button.disabled = false; });
+    }
+  }
+  $("firebasePasswordSignIn")?.addEventListener("click", () => handlePasswordAuth("signIn"));
+  $("firebasePasswordSignUp")?.addEventListener("click", () => handlePasswordAuth("signUp"));
+
   $("firebaseSignOutButton")?.addEventListener("click", async () => {
     if (!firebaseAccount || !databaseSyncReady) return;
     try {
@@ -973,7 +1011,7 @@ async function initializeFirebaseMemory() {
       } else if (emailLinkInUrl) {
         setFirebaseStatus("E-posta bağlantısı doğrulanıyor…");
       } else {
-        setFirebaseStatus("Parola gerekmez. E-posta bağlantısıyla giriş yapınca kişisel hafızanız Neon veritabanına otomatik eşitlenir.");
+        setFirebaseStatus("Google, e-posta bağlantısı veya e-posta/şifre ile giriş yapınca kişisel hafızanız Neon veritabanına otomatik eşitlenir.");
       }
       return;
     }

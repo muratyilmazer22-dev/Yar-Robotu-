@@ -139,6 +139,8 @@
           handleCodeInApp: true
         }),
         completeEmailSignIn: (email, url) => authSdk.signInWithEmailLink(auth, email, url),
+        signInWithPassword: (email, password) => authSdk.signInWithEmailAndPassword(auth, email, password),
+        createUserWithPassword: (email, password) => authSdk.createUserWithEmailAndPassword(auth, email, password),
         signOut: () => authSdk.signOut(auth),
         loadMemory,
         saveMemory,

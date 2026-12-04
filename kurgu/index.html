@@ -35,11 +35,14 @@
       <div class="card-copy">
         <p class="eyebrow">Güvenli erişim</p>
         <h2 id="signInTitle">Yazı alanınıza giriş yapın</h2>
-        <p>Google ile veya e-posta bağlantısıyla giriş yapın. Taslaklarınız hesabınıza özel olarak kaydedilir.</p>
+        <p>Google, e-posta bağlantısı veya e-posta/şifre ile giriş yapın. Taslaklarınız hesabınıza özel olarak kaydedilir.</p>
       </div>
       <form id="signInForm" class="sign-in-form">
         <label for="emailInput">E-posta adresi</label>
         <div class="form-row"><input id="emailInput" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="ornek@eposta.com"><button class="button button-primary" type="submit">Giriş bağlantısı gönder</button></div>
+        <label for="passwordInput">Şifre</label>
+        <div class="form-row"><input id="passwordInput" name="password" type="password" autocomplete="current-password" minlength="6" maxlength="128" placeholder="En az 6 karakter"><button class="button button-primary" id="passwordSignInButton" type="button">Şifreyle giriş yap</button></div>
+        <button class="button button-secondary full-width" id="passwordSignUpButton" type="button">Hesap oluştur</button>
         <p class="form-divider">veya</p>
         <button class="button button-secondary full-width" id="googleSignInButton" type="button">Google ile giriş yap</button>
         <p class="form-status" id="authStatus" role="status" aria-live="polite"></p>

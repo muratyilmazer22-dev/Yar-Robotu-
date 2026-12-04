@@ -4,6 +4,9 @@ const elements = {
   signInPanel: document.querySelector('#signInPanel'),
   signInForm: document.querySelector('#signInForm'),
   emailInput: document.querySelector('#emailInput'),
+  passwordInput: document.querySelector('#passwordInput'),
+  passwordSignInButton: document.querySelector('#passwordSignInButton'),
+  passwordSignUpButton: document.querySelector('#passwordSignUpButton'),
   googleSignInButton: document.querySelector('#googleSignInButton'),
   authStatus: document.querySelector('#authStatus'),
   workspace: document.querySelector('#workspace'),
@@ -317,6 +320,18 @@ async function createDraftText() {
   elements.draftInput.focus();
 }
 
+function passwordAuthMessage(error) {
+  const code = error?.code || '';
+  if (code === 'auth/weak-password') return 'Şifre en az 6 karakter olmalıdır.';
+  if (code === 'auth/email-already-in-use') return 'Bu e-posta zaten kayıtlı; şifreyle giriş yapın.';
+  if (code === 'auth/invalid-email') return 'Geçerli bir e-posta adresi girin.';
+  if (code === 'auth/missing-password') return 'Şifre girin.';
+  if (code === 'auth/too-many-requests') return 'Çok fazla deneme yapıldı; biraz sonra tekrar deneyin.';
+  if (code === 'auth/operation-not-allowed') return 'E-posta/şifre girişi Firebase’de etkin değil.';
+  if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(code)) return 'E-posta veya şifre hatalı.';
+  return `Giriş tamamlanamadı (${code || 'bilinmeyen-hata'}).`;
+}
+
 async function handleAuth() {
   try {
     const configResponse = await fetch('/api/firebase-config', { cache: 'no-store' });
@@ -330,6 +345,8 @@ async function handleAuth() {
       isEmailSignInLink: (url) => authSdk.isSignInWithEmailLink(auth, url),
       sendEmailSignInLink: (email, url) => authSdk.sendSignInLinkToEmail(auth, email, { url, handleCodeInApp: true }),
       completeEmailSignIn: (email, url) => authSdk.signInWithEmailLink(auth, email, url),
+      signInWithPassword: (email, password) => authSdk.signInWithEmailAndPassword(auth, email, password),
+      createUserWithPassword: (email, password) => authSdk.createUserWithEmailAndPassword(auth, email, password),
       signInWithGoogle: () => authSdk.signInWithPopup(auth, new authSdk.GoogleAuthProvider()),
       signOut: () => authSdk.signOut(auth)
     };
@@ -375,6 +392,30 @@ async function handleAuth() {
         elements.googleSignInButton.disabled = false;
       }
     });
+
+    async function handlePasswordAuth(mode) {
+      const email = elements.emailInput.value.trim();
+      const password = elements.passwordInput.value;
+      if (!email || !password) {
+        elements.authStatus.textContent = 'E-posta ve şifre girin.';
+        return;
+      }
+      const buttons = [elements.passwordSignInButton, elements.passwordSignUpButton];
+      buttons.forEach((button) => { button.disabled = true; });
+      elements.authStatus.textContent = mode === 'signIn' ? 'Şifreyle giriş yapılıyor…' : 'Hesap oluşturuluyor…';
+      try {
+        if (mode === 'signIn') await authApi.signInWithPassword(email, password);
+        else await authApi.createUserWithPassword(email, password);
+        elements.authStatus.textContent = mode === 'signIn' ? 'Giriş yapıldı.' : 'Hesap oluşturuldu ve giriş yapıldı.';
+      } catch (error) {
+        elements.authStatus.textContent = passwordAuthMessage(error);
+      } finally {
+        buttons.forEach((button) => { button.disabled = false; });
+      }
+    }
+
+    elements.passwordSignInButton.addEventListener('click', () => handlePasswordAuth('signIn'));
+    elements.passwordSignUpButton.addEventListener('click', () => handlePasswordAuth('signUp'));
 
     elements.signOutButton.addEventListener('click', async () => {
       if (dirty && !window.confirm('Kaydedilmemiş değişiklikleriniz var. Yine de oturumu kapatmak istiyor musunuz?')) return;
