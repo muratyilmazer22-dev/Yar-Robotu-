@@ -3659,7 +3659,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   };
   $("hamBultenInput")?.addEventListener("input", invalidateAnalyzedCoupon);
-  $("butceInput")?.addEventListener("input", () => saveBulletinDraft("program", { text: $("hamBultenInput").value, budget: $("butceInput").value }));
+  let budgetRecalcTimer;
+  $("butceInput")?.addEventListener("input", () => {
+    saveBulletinDraft("program", { text: $("hamBultenInput").value, budget: $("butceInput").value });
+    clearTimeout(budgetRecalcTimer);
+    budgetRecalcTimer = setTimeout(() => {
+      if ($("butceInput").value.trim() && lastAnalyzedBulletin && lastAnalysis.length) void generateCouponSuggestions();
+    }, 500);
+  });
   $("birimInput")?.addEventListener("input", () => saveBulletinDraft("program", { text: $("hamBultenInput").value, unit: $("birimInput").value }));
   $("sonucluBultenInput")?.addEventListener("input", () => {
       saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });

@@ -131,7 +131,7 @@
     const marketKeys = ['market', 'marketMovementFit'].filter((key) => available.has(key) && Number(adjusted[key]) > 0);
     const totalAdjusted = Object.keys(adjusted).filter((key) => available.has(key)).reduce((sum, key) => sum + Math.max(0, Number(adjusted[key]) || 0), 0);
     const marketTotal = marketKeys.reduce((sum, key) => sum + Number(adjusted[key]), 0);
-    if (totalAdjusted > 0 && marketTotal / totalAdjusted > MARKET_SHARE_CAP) {
+    if (totalAdjusted > marketTotal && marketTotal / totalAdjusted > MARKET_SHARE_CAP) {
       const factor = MARKET_SHARE_CAP * (totalAdjusted - marketTotal) / ((1 - MARKET_SHARE_CAP) * marketTotal);
       for (const key of marketKeys) adjusted[key] *= factor;
     }
