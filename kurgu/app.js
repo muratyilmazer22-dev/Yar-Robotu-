@@ -366,9 +366,9 @@ async function handleAuth() {
     authApi.onAuthStateChanged(async (user) => {
       currentUser = user || null;
       elements.signInPanel.hidden = Boolean(user);
-      elements.workspace.hidden = !user;
+      elements.workspace.hidden = false;
       elements.signOutButton.hidden = !user;
-      elements.sessionLabel.textContent = user ? (user.email || 'Oturum açık') : 'Oturum kapalı';
+      elements.sessionLabel.textContent = user ? (user.email || 'Oturum açık') : 'Yerel taslak';
       elements.saveButton.disabled = !user || !dirty;
       if (user) {
         elements.authStatus.textContent = '';
@@ -376,7 +376,7 @@ async function handleAuth() {
       } else {
         documents = [];
         setFields();
-        setStatus('Taslaklarınızı görmek için giriş yapın.');
+        setStatus('Yerel taslak modu: kurgu iskeletini oluşturabilir, kopyalayabilir veya indirebilirsiniz. Buluta kaydetmek için giriş yapın.');
       }
       await refreshArchiveContext();
     });
@@ -393,9 +393,12 @@ async function handleAuth() {
       }
     }
   } catch {
-    elements.sessionLabel.textContent = 'Giriş servisine ulaşılamıyor';
+    elements.sessionLabel.textContent = 'Yerel taslak';
     elements.signInPanel.hidden = false;
-    elements.authStatus.textContent = 'Giriş yapılandırması yüklenemedi. Biraz sonra yeniden deneyin.';
+    elements.workspace.hidden = false;
+    elements.authStatus.textContent = 'Giriş yapılandırması yüklenemedi. Kurgu taslağını bu cihazda oluşturabilirsiniz; buluta kaydetmek için giriş gerekir.';
+    setFields();
+    setStatus('Yerel taslak modu: kurgu iskeletini oluşturabilir, kopyalayabilir veya indirebilirsiniz. Buluta kaydetmek için giriş yapın.');
   }
 }
 
