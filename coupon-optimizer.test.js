@@ -69,6 +69,13 @@ test('creates first and second six-leg pools only from both official bulletin ma
   assert.deepEqual(getPoolStarts(races, bulletin), [3, 9]);
 });
 
+test('creates first and second pools at the official 2nd and 4th race markers', () => {
+  const races = Array.from({ length: 9 }, (_, index) => ({ no: index + 1 }));
+  const bulletin = `2. Koşu 15:30\n6'LI GANYAN Bu koşudan başlar\n4. Koşu 16:30\n6'LI GANYAN Bu koşudan başlar`;
+
+  assert.deepEqual(getPoolStarts(races, bulletin), [2, 4]);
+});
+
 test('does not infer a second altılı start from race count on longer cards', () => {
   const races = Array.from({ length: 8 }, (_, index) => ({ no: index + 1 }));
 

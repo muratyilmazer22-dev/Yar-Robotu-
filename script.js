@@ -2091,13 +2091,6 @@ async function analyze() {
     button.textContent = originalLabel;
   }
 }
-function clearProgramForm() {
-  const input = $("hamBultenInput");
-  if (input) input.value = "";
-  state.bulletins = state.bulletins.filter((item) => item.id !== "draft-program");
-  clearTimeout(bulletinSaveTimer);
-  void saveState({ updateViews: false });
-}
 async function runAnalysis(onProgress) {
   const input = $("hamBultenInput").value.trim();
   lastAnalyzedBulletin = "";
@@ -2221,8 +2214,7 @@ async function runAnalysis(onProgress) {
   await generateCouponSuggestions();
   const couponReady = Object.values(lastCoupons).some((coupon) => !coupon.error && !coupon.completedOnly && !coupon.incompleteStarted);
   if (locallySaved && couponReady) {
-    clearProgramForm();
-    showMessage(warning, `${statusMessage} ${dataHandlingMessage} Kupon üretildi; bülten giriş ekranı temizlendi.`, "success");
+    showMessage(warning, `${statusMessage} ${dataHandlingMessage} Kupon üretildi; bülten alanı düzenleme için korundu.`, "success");
   }
   setTab("analiz");
 }
@@ -3778,9 +3770,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("analyzeButton")?.addEventListener("click", analyze);
   $("recalculateCouponButton")?.addEventListener("click", () => void generateCouponSuggestions());
-  $("hamBultenInput")?.addEventListener("paste", () => setTimeout(() => {
-    if ($("hamBultenInput").value.trim()) void analyze();
-  }, 0));
   $("sonucluBultenInput")?.addEventListener("paste", () => setTimeout(() => {
     if ($("sonucluBultenInput").value.trim()) void handleCompareResults();
   }, 0));
