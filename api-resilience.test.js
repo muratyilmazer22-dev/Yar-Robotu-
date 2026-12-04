@@ -12,6 +12,14 @@ function responseRecorder() {
   };
 }
 
+test('backtest identity handles archive no/number fields and normalizes fallback names', () => {
+  const { identity } = require('./api/backtest');
+  assert.equal(identity({ no: 5 }), 'number:5');
+  assert.equal(identity({ horseNumber: null, no: 7 }), 'number:7');
+  assert.equal(identity({ name: 'KIR AT' }), 'name:KIR AT');
+  assert.equal(identity({ name: '  Vıctory—Gallop  ' }), 'name:VICTORY GALLOP');
+});
+
 test('backtest reports an unavailable archive instead of crashing when the database is not configured', async () => {
   const saved = {
     DATABASE_URL: process.env.DATABASE_URL,
