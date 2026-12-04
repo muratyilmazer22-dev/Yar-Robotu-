@@ -24,7 +24,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /loadReasoningDetails/);
   assert.match(script, /data-analysis-table-body/);
   assert.match(script, /loadAnalysisTable/);
-  assert.match(script, /Kupon üretildi; bülten giriş ekranı temizlendi/);
+  assert.match(script, /Kupon üretildi; bülten alanı düzenleme için korundu/);
   assert.match(script, /function clearResultForm/);
   assert.match(script, /Arşiv servisi geçici olarak kullanılamıyor/);
   assert.match(script, /function horseStrategyMarkup/);
@@ -38,10 +38,11 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   const serviceWorker = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
   assert.match(serviceWorker, /lib\/pedigree-dosage\.js/);
   assert.match(serviceWorker, /kurgu\/app\.js/);
-  assert.match(serviceWorker, /race-analysis-shell-v65/);
+  assert.match(serviceWorker, /race-analysis-shell-v66/);
   assert.match(html, /id="recalculateCouponButton"/);
   assert.match(html, /id="venueSelect"/);
   assert.match(script, /parseBulletinVenues/);
+  assert.doesNotMatch(script, /hamBultenInput"\)\?\.addEventListener\("paste"/);
   assert.doesNotMatch(script, /Altılı başlangıçları çakışıyor/);
   assert.match(html, /content-visibility:auto/);
 });
