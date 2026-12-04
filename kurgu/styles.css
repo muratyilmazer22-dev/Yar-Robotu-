@@ -57,6 +57,7 @@ textarea::placeholder, input::placeholder { color: var(--muted); opacity: .75; }
 .button-danger { border-color: var(--line); background: var(--paper); color: var(--muted); }
 .button-danger:hover { border-color: var(--accent); color: var(--accent); }
 .button-small { min-height: 34px; padding: 6px 10px; }
+.form-divider { margin: 12px 0 8px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-align: center; text-transform: uppercase; }
 .form-status, .editor-status, .noscript { min-height: 20px; margin: 9px 0 0; color: var(--muted); font-size: 13px; }
 .workspace { display: grid; grid-template-columns: 270px minmax(0, 1fr); align-items: start; gap: 18px; }
 .library, .editor { border: 1px solid var(--line); background: var(--paper); }

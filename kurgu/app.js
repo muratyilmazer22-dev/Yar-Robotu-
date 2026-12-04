@@ -4,6 +4,7 @@ const elements = {
   signInPanel: document.querySelector('#signInPanel'),
   signInForm: document.querySelector('#signInForm'),
   emailInput: document.querySelector('#emailInput'),
+  googleSignInButton: document.querySelector('#googleSignInButton'),
   authStatus: document.querySelector('#authStatus'),
   workspace: document.querySelector('#workspace'),
   sessionLabel: document.querySelector('#sessionLabel'),
@@ -329,6 +330,7 @@ async function handleAuth() {
       isEmailSignInLink: (url) => authSdk.isSignInWithEmailLink(auth, url),
       sendEmailSignInLink: (email, url) => authSdk.sendSignInLinkToEmail(auth, email, { url, handleCodeInApp: true }),
       completeEmailSignIn: (email, url) => authSdk.signInWithEmailLink(auth, email, url),
+      signInWithGoogle: () => authSdk.signInWithPopup(auth, new authSdk.GoogleAuthProvider()),
       signOut: () => authSdk.signOut(auth)
     };
 
@@ -354,6 +356,22 @@ async function handleAuth() {
         elements.authStatus.textContent = 'Giriş bağlantısı gönderilemedi veya doğrulanamadı. E-posta adresini ve Firebase e-posta bağlantısı ayarını kontrol edin.';
       } finally {
         button.disabled = false;
+      }
+    });
+
+    elements.googleSignInButton.addEventListener('click', async () => {
+      elements.googleSignInButton.disabled = true;
+      elements.authStatus.textContent = 'Google oturumu açılıyor…';
+      try {
+        await authApi.signInWithGoogle();
+        elements.authStatus.textContent = 'Google oturumu açıldı.';
+      } catch (error) {
+        const message = error?.code === 'auth/popup-blocked'
+          ? 'Google giriş penceresi engellendi. Tarayıcı izinlerini kontrol edip tekrar deneyin.'
+          : 'Google ile giriş tamamlanamadı. E-posta bağlantısıyla giriş yapmayı deneyin.';
+        elements.authStatus.textContent = message;
+      } finally {
+        elements.googleSignInButton.disabled = false;
       }
     });
 
@@ -398,6 +416,7 @@ async function handleAuth() {
     elements.workspace.hidden = false;
     const signInButton = elements.signInForm.querySelector('button[type="submit"]');
     if (signInButton) signInButton.disabled = true;
+    if (elements.googleSignInButton) elements.googleSignInButton.disabled = true;
     elements.authStatus.textContent = 'Giriş yapılandırması yüklenemedi. Kurgu taslağını bu cihazda oluşturabilirsiniz; buluta kaydetmek için giriş gerekir.';
     setFields();
     setStatus('Yerel taslak modu: kurgu iskeletini oluşturabilir, kopyalayabilir veya indirebilirsiniz. Buluta kaydetmek için giriş yapın.');
