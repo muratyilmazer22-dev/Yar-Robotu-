@@ -38,7 +38,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   const serviceWorker = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
   assert.match(serviceWorker, /lib\/pedigree-dosage\.js/);
   assert.match(serviceWorker, /kurgu\/app\.js/);
-  assert.match(serviceWorker, /race-analysis-shell-v70/);
+  assert.match(serviceWorker, /race-analysis-shell-v71/);
   assert.match(html, /id="recalculateCouponButton"/);
   assert.match(html, /id="venueSelect"/);
   assert.match(html, /id="hamBultenInput"[^>]*spellcheck="false"/);
