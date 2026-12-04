@@ -228,7 +228,15 @@
     { city: 'Saratoga', countryCode: 'US', aliases: ['saratoga race course'] },
     { city: 'Keeneland', countryCode: 'US', aliases: ['keeneland'] },
     { city: 'Flemington', countryCode: 'AU', aliases: ['flemington'] },
+    { city: 'Toowoomba', countryCode: 'AU', aliases: ['toowoomba'] },
     { city: 'Kenilworth', countryCode: 'ZA', aliases: ['kenilworth'] },
+    { city: 'Newcastle', countryCode: 'GB', aliases: ['newcastle'] },
+    { city: 'Belmont Park', countryCode: 'US', aliases: ['belmont park'] },
+    { city: 'Gulfstream Park', countryCode: 'US', aliases: ['gulfstream park'] },
+    { city: 'Fair Grounds', countryCode: 'US', aliases: ['fair grounds'] },
+    { city: 'Oaklawn Park', countryCode: 'US', aliases: ['oaklawn park'] },
+    { city: 'Turfway Park', countryCode: 'US', aliases: ['turfway park'] },
+    { city: 'Charles Town', countryCode: 'US', aliases: ['charles town'] },
     { city: 'Selangor', countryCode: 'MY', aliases: ['selangor turf club'] }
   ];
   const TURKISH_MONTHS = new Map([
@@ -301,6 +309,33 @@
         ? 'Çim'
         : /\b(?:dirt|sand|kum)\b/.test(normalized) ? 'Kum' : 'Belirtilmedi';
     return { distance: Number.isFinite(distance) && distance > 0 ? distance : null, surface };
+  }
+
+  function parseBulletinVenues(text) {
+    const lines = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').split(/\r?\n/);
+    const firstRaceIndex = lines.findIndex((line) => /^\s*\d{1,2}\.\s*(?:Koşu|Race)\b/i.test(line));
+    const headerLines = lines.slice(0, firstRaceIndex < 0 ? 30 : firstRaceIndex).slice(0, 30);
+    const normalizedCourses = RACECOURSES.map((name) => ({ name, normalized: fold(name) }));
+    const venues = [];
+    const seen = new Set();
+    const add = (city, countryCode) => {
+      const key = `${fold(city)}|${countryCode}`;
+      if (!city || seen.has(key)) return;
+      seen.add(key);
+      const country = COUNTRIES.find((entry) => entry.code === countryCode);
+      venues.push({ city, country: country?.name || '', countryCode });
+    };
+    for (const line of headerLines) {
+      const turkish = normalizedCourses.find((course) => new RegExp(`(^|[^a-z0-9])${course.normalized}([^a-z0-9]|$)`).test(fold(line)));
+      if (turkish) add(turkish.name, 'TR');
+      const foreign = FOREIGN_VENUES.find((course) => course.aliases.some((alias) => {
+        const token = fold(alias).replace(/[^a-z0-9]+/g, ' ').trim();
+        const normalized = fold(line).replace(/[^a-z0-9]+/g, ' ').trim();
+        return new RegExp(`(^|[^a-z0-9])${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`).test(normalized);
+      }));
+      if (foreign) add(foreign.city, foreign.countryCode);
+    }
+    return venues;
   }
 
   function parseBulletinMetadata(text) {
@@ -755,5 +790,5 @@
     return parseRacesDetailed(text, options).races;
   }
 
-  return { parseRaces, parseRacesDetailed, parseRaceConditions, parseBulletinMetadata, parseTack, parseMargin, parseOdds, parseRaceDistanceSurface };
+  return { parseRaces, parseRacesDetailed, parseRaceConditions, parseBulletinMetadata, parseBulletinVenues, parseTack, parseMargin, parseOdds, parseRaceDistanceSurface };
 });

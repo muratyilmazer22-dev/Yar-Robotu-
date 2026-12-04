@@ -1948,6 +1948,36 @@ function formatIncompletePool(races, start, title) {
   const missing = missingNos.length ? ` Eksik koşu numaraları: ${missingNos.join(", ")}.` : "";
   return `<div class="card"><h2>${title} · kupon için 6 koşu gerekli</h2><p class="hint">Bu bir analiz hatası değil: ${availableNos.size}/6 koşu bulundu.${missing} Bulunan koşuların tahminleri aşağıda görüntülenir; yalnızca altılı kupon, altı koşu tamamlanınca hesaplanır.</p></div>`;
 }
+function populateVenueOptions(text) {
+  const select = $("venueSelect");
+  if (!select || !window.RaceParser?.parseBulletinVenues) return;
+  const current = select.value;
+  const venues = window.RaceParser.parseBulletinVenues(text);
+  const metadata = window.RaceParser.parseBulletinMetadata(text);
+  const auto = new Option("Otomatik algıla", "");
+  select.replaceChildren(auto);
+  for (const venue of venues) {
+    const option = new Option(`${venue.city} · ${venue.country}`, [venue.city, venue.country, venue.countryCode].map(encodeURIComponent).join("|"));
+    option.dataset.city = venue.city;
+    select.add(option);
+  }
+  if ([...select.options].some((option) => option.value === current)) {
+    select.value = current;
+    return;
+  }
+  const detected = [...select.options].find((option) => option.dataset.city === metadata.city);
+  select.value = detected?.value || "";
+}
+
+function resolveVenueSelection(metadata) {
+  const selected = $("venueSelect")?.value;
+  if (selected) {
+    const [city, country, countryCode] = selected.split("|").map(decodeURIComponent);
+    return { city, country, countryCode };
+  }
+  return { city: metadata.city || "", country: metadata.country || "", countryCode: metadata.countryCode || "" };
+}
+
 async function generateCouponSuggestions() {
   const target = $("kuponAlani");
   const status = $("couponCreateStatus");
@@ -1977,21 +2007,19 @@ async function generateCouponSuggestions() {
     return;
   }
   const metadata = window.RaceParser.parseBulletinMetadata(input);
-  const city = String(metadata.city || parsed.races[0]?.city || "").slice(0, 80);
+  const venue = resolveVenueSelection(metadata);
+  const city = String(venue.city || parsed.races[0]?.city || "").slice(0, 80);
   const date = metadata.date || parsed.races[0]?.date || currentLocalDate();
   parsed.races.forEach((race) => {
     race.date = race.date || date;
-    race.city = race.city || city;
+    if (city) race.city = city;
+    if (venue.country) race.country = venue.country;
+    if (venue.countryCode) race.countryCode = venue.countryCode;
   });
   const sortedRaces = [...parsed.races].sort((a, b) => a.no - b.no);
   const poolStarts = window.CouponOptimizer.getPoolStarts(sortedRaces, input);
   if (!poolStarts.length) {
     showMessage(status, "Bültenden altılı başlangıç koşusu belirlenemedi.", "error");
-    return;
-  }
-  const overlapIndex = poolStarts.slice(1).findIndex((start, index) => start < poolStarts[index] + 6);
-  if (overlapIndex >= 0) {
-    showMessage(status, `Altılı başlangıçları çakışıyor: ${poolStarts[overlapIndex]}. ve ${poolStarts[overlapIndex + 1]}. koşular aynı ayakları paylaşıyor. Kupon oluşturulmadı.`, "error");
     return;
   }
   target.hidden = false;
@@ -2003,7 +2031,7 @@ async function generateCouponSuggestions() {
     const cards = poolStarts.map((start, index) => {
       const legs = sortedRaces.filter((race) => race.no >= start && race.no < start + 6);
       const complete = Array.from({ length: 6 }, (_, offset) => legs.some((race) => race.no === start + offset)).every(Boolean);
-      const title = `${POOL_ORDINALS[index] || `Altılı ${index + 1}`} altılı · ${start}–${start + 5}. koşular`;
+      const title = `${POOL_ORDINALS[index] || `Altılı ${index + 1}`} altılı · ${city ? `${city} · ` : ""}${start}–${start + 5}. koşular`;
       if (!complete) return formatIncompletePool(legs, start, title);
       const poolKey = getPoolKey(index);
       const coupon = buildCoupon(legs, budget, unit);
@@ -2083,7 +2111,8 @@ async function runAnalysis(onProgress) {
   $("kosuSonucAlani").innerHTML = "";
   if (!input) { showMessage(warning, "Önce analiz etmek istediğiniz bülteni yapıştırın.", "error"); return; }
   const metadata = window.RaceParser.parseBulletinMetadata(input);
-  const couponCity = String(metadata.city || "").slice(0, 80);
+  const venue = resolveVenueSelection(metadata);
+  const couponCity = String(venue.city || "").slice(0, 80);
   const bulletinDate = metadata.date || "";
   const couponDate = bulletinDate || currentLocalDate();
   const archivedBulletin = archiveBulletin("program", { text: input, date: couponDate, city: couponCity, budget: $("butceInput")?.value || "", unit: $("birimInput")?.value || "" });
@@ -2114,7 +2143,9 @@ async function runAnalysis(onProgress) {
   parsed.races.forEach((race) => {
     race.externalSignals = null;
     race.date = race.date || couponDate;
-    race.city = race.city || couponCity;
+    if (couponCity) race.city = couponCity;
+    if (venue.country) race.country = venue.country;
+    if (venue.countryCode) race.countryCode = venue.countryCode;
   });
   lastParsedRaces = parsed.races;
   scoreCache = new WeakMap();
@@ -3685,8 +3716,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("hamBultenInput")?.addEventListener("input", () => {
     const bulletinText = $("hamBultenInput").value;
     saveBulletinDraft("program", { text: bulletinText });
+    populateVenueOptions(bulletinText);
     if (bulletinText.trim() && !archiveSyncAttempted) void requestHistoricalArchiveSync();
   });
+  populateVenueOptions($("hamBultenInput")?.value || "");
   const invalidateAnalyzedCoupon = () => {
     lastAnalyzedBulletin = "";
     lastCoupons = {};
@@ -3717,6 +3750,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     }, 500);
   });
   $("birimInput")?.addEventListener("input", () => saveBulletinDraft("program", { text: $("hamBultenInput").value, unit: $("birimInput").value }));
+  $("venueSelect")?.addEventListener("change", () => {
+    invalidateAnalyzedCoupon();
+    const status = $("bultenUyariAlani");
+    if (status && $("hamBultenInput")?.value.trim()) {
+      showMessage(status, "Yarış yeri değişti; etiketlerin ve kuponun güncellenmesi için analizi yeniden başlatın.", "success");
+    }
+  });
   $("sonucluBultenInput")?.addEventListener("input", () => {
       saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
   });
