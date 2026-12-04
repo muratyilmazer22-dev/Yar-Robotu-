@@ -2103,6 +2103,7 @@ async function runAnalysis(onProgress) {
   $("kuponAlani").innerHTML = "";
   $("kosuSonucAlani").innerHTML = "";
   if (!input) { showMessage(warning, "Önce analiz etmek istediğiniz bülteni yapıştırın.", "error"); return; }
+  populateVenueOptions(input);
   const metadata = window.RaceParser.parseBulletinMetadata(input);
   const venue = resolveVenueSelection(metadata);
   const couponCity = String(venue.city || "").slice(0, 80);
