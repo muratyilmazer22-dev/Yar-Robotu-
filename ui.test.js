@@ -38,12 +38,13 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   const serviceWorker = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
   assert.match(serviceWorker, /lib\/pedigree-dosage\.js/);
   assert.match(serviceWorker, /kurgu\/app\.js/);
-  assert.match(serviceWorker, /race-analysis-shell-v67/);
+  assert.match(serviceWorker, /race-analysis-shell-v68/);
   assert.match(html, /id="recalculateCouponButton"/);
   assert.match(html, /id="venueSelect"/);
   assert.match(script, /parseBulletinVenues/);
   assert.doesNotMatch(script, /bulletinText\.trim\(\) && !archiveSyncAttempted/);
   assert.match(script, /venueOptionsTimer/);
+  assert.doesNotMatch(script, /sonucluBultenInput"\)\?\.addEventListener\("paste"/);
   assert.doesNotMatch(script, /Altılı başlangıçları çakışıyor/);
   assert.match(html, /content-visibility:auto/);
 });

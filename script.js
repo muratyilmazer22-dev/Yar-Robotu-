@@ -3775,9 +3775,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("analyzeButton")?.addEventListener("click", analyze);
   $("recalculateCouponButton")?.addEventListener("click", () => void generateCouponSuggestions());
-  $("sonucluBultenInput")?.addEventListener("paste", () => setTimeout(() => {
-    if ($("sonucluBultenInput").value.trim()) void handleCompareResults();
-  }, 0));
   $("clearButton")?.addEventListener("click", () => { $("hamBultenInput").value = ""; saveBulletinDraft("program", { text: "" }); $("bultenUyariAlani").innerHTML = ""; });
   $("chooseAnalystImageButton")?.addEventListener("click", () => $("analystImageInput")?.click());
   $("analystImageInput")?.addEventListener("change", (event) => {
