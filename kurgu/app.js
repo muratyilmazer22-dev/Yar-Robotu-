@@ -366,9 +366,10 @@ async function handleAuth() {
         await authApi.signInWithGoogle();
         elements.authStatus.textContent = 'Google oturumu açıldı.';
       } catch (error) {
-        const message = error?.code === 'auth/popup-blocked'
+        const code = error?.code || 'bilinmeyen-hata';
+        const message = code === 'auth/popup-blocked'
           ? 'Google giriş penceresi engellendi. Tarayıcı izinlerini kontrol edip tekrar deneyin.'
-          : 'Google ile giriş tamamlanamadı. E-posta bağlantısıyla giriş yapmayı deneyin.';
+          : `Google ile giriş tamamlanamadı (${code}). E-posta bağlantısıyla giriş yapmayı deneyin.`;
         elements.authStatus.textContent = message;
       } finally {
         elements.googleSignInButton.disabled = false;
