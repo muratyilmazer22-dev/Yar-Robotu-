@@ -3705,11 +3705,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     await saveState();
     showMessage($("bultenUyariAlani"), "Seçtiğiniz bülten sürümü geri yüklendi ve eşzamanlı düzenleme çözüldü.", "success");
   });
+  let venueOptionsTimer;
   $("hamBultenInput")?.addEventListener("input", () => {
     const bulletinText = $("hamBultenInput").value;
     saveBulletinDraft("program", { text: bulletinText });
-    populateVenueOptions(bulletinText);
-    if (bulletinText.trim() && !archiveSyncAttempted) void requestHistoricalArchiveSync();
+    clearTimeout(venueOptionsTimer);
+    venueOptionsTimer = window.setTimeout(() => populateVenueOptions($("hamBultenInput")?.value || ""), 300);
+  });
+  $("hamBultenInput")?.addEventListener("paste", () => {
+    clearTimeout(venueOptionsTimer);
+    window.setTimeout(() => populateVenueOptions($("hamBultenInput")?.value || ""), 0);
   });
   populateVenueOptions($("hamBultenInput")?.value || "");
   const invalidateAnalyzedCoupon = () => {
