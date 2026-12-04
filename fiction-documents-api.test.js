@@ -101,3 +101,14 @@ test('saving and deleting a draft accepts only a well-formed document id', async
   assert.equal(deleteResponse.statusCode, 200);
   assert.equal(deleted.length, 1);
 });
+
+test('fiction documents migration creates the table and owner index used by the API', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const sql = fs.readFileSync(path.join(__dirname, 'db/migrations/20261204_bulletin_fiction_documents.sql'), 'utf8');
+  assert.match(sql, /create table if not exists public\.bulletin_fiction_documents/);
+  for (const column of ['id uuid', 'owner_id text', 'title text', 'source_text text', 'outline_text text', 'draft_text text', 'created_at timestamptz', 'updated_at timestamptz']) {
+    assert.match(sql, new RegExp(column.replace(/ /g, '\\s+')));
+  }
+  assert.match(sql, /bulletin_fiction_documents_owner_updated_idx/);
+});

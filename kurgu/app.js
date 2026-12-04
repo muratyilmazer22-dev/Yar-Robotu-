@@ -396,6 +396,8 @@ async function handleAuth() {
     elements.sessionLabel.textContent = 'Yerel taslak';
     elements.signInPanel.hidden = false;
     elements.workspace.hidden = false;
+    const signInButton = elements.signInForm.querySelector('button[type="submit"]');
+    if (signInButton) signInButton.disabled = true;
     elements.authStatus.textContent = 'Giriş yapılandırması yüklenemedi. Kurgu taslağını bu cihazda oluşturabilirsiniz; buluta kaydetmek için giriş gerekir.';
     setFields();
     setStatus('Yerel taslak modu: kurgu iskeletini oluşturabilir, kopyalayabilir veya indirebilirsiniz. Buluta kaydetmek için giriş yapın.');
