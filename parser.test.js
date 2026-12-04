@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseRaces, parseRacesDetailed, parseRaceConditions, parseBulletinMetadata } = require('./parser');
+const { parseRaces, parseRacesDetailed, parseRaceConditions, parseBulletinMetadata, parseBulletinVenues } = require('./parser');
 const { auditCouponPool } = require('./lib/bulletin-quality');
 const { getPoolStarts } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
@@ -78,6 +78,29 @@ test('prefers the selected Turkish racecourse over foreign navigation venues', (
   assert.deepEqual(parseBulletinMetadata(bulletin), {
     date: '2026-12-03', city: 'İzmir', country: 'Türkiye', countryCode: 'TR', venueConfig: ''
   });
+});
+
+test('lists Turkish and foreign venues so the correct race card can be selected', () => {
+  const bulletin = [
+    '05/12/2026 Cumartesi - Yarış Programı',
+    'Adana (8. Y.G.)',
+    'İstanbul (6. Y.G.)',
+    'Karma',
+    'Toowoomba Avustralya',
+    'Chantilly Fransa',
+    'Newcastle Birleşik Krallık',
+    'Gulfstream Park ABD',
+    '1. Koşu 15.00 Şartlı 1300 Kum'
+  ].join('\n');
+
+  assert.deepEqual(parseBulletinVenues(bulletin), [
+    { city: 'Adana', country: 'Türkiye', countryCode: 'TR' },
+    { city: 'İstanbul', country: 'Türkiye', countryCode: 'TR' },
+    { city: 'Toowoomba', country: 'Avustralya', countryCode: 'AU' },
+    { city: 'Chantilly', country: 'Fransa', countryCode: 'FR' },
+    { city: 'Newcastle', country: 'Birleşik Krallık', countryCode: 'GB' },
+    { city: 'Gulfstream Park', country: 'ABD', countryCode: 'US' }
+  ]);
 });
 
 test('reports a malformed runner row and an empty race instead of silently omitting them', () => {
