@@ -2139,7 +2139,7 @@ async function runAnalysis(onProgress) {
   lastCoupons = {};
   lastAnalyzedBulletin = input;
   await generateCouponSuggestions();
-  const couponReady = Object.keys(lastCoupons).length > 0;
+  const couponReady = Object.values(lastCoupons).some((coupon) => !coupon.error && !coupon.completedOnly && !coupon.incompleteStarted);
   if (locallySaved && couponReady) {
     clearProgramForm();
     showMessage(warning, `${statusMessage} ${dataHandlingMessage} Kupon üretildi; bülten giriş ekranı temizlendi.`, "success");

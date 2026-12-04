@@ -37,9 +37,22 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(html, /pedigree-dosage\.js/);
   const serviceWorker = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
   assert.match(serviceWorker, /lib\/pedigree-dosage\.js/);
-  assert.match(serviceWorker, /race-analysis-shell-v58/);
+  assert.match(serviceWorker, /kurgu\/app\.js/);
+  assert.match(serviceWorker, /race-analysis-shell-v59/);
   assert.match(html, /id="recalculateCouponButton"/);
   assert.match(html, /content-visibility:auto/);
+});
+
+test('main app links to the Kurgu Studio and its assets are present', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const studioHtml = fs.readFileSync(require('node:path').join(__dirname, 'kurgu/index.html'), 'utf8');
+  const studioApp = fs.readFileSync(require('node:path').join(__dirname, 'kurgu/app.js'), 'utf8');
+
+  assert.match(html, /href="\/kurgu\/"/);
+  assert.match(studioHtml, /id="outlineButton"/);
+  assert.match(studioHtml, /id="createDraftButton"/);
+  assert.match(studioApp, /async function createDraftText/);
+  assert.match(studioApp, /elements\.createDraftButton\.addEventListener\('click', createDraftText\)/);
 });
 
 test('branch pushes are tested, merged to main, and can trigger Vercel production', () => {
