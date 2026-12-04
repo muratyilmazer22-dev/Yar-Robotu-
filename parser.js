@@ -50,6 +50,38 @@
     return fallback !== null && fallback >= 0 && fallback <= 100 ? [fallback] : [];
   }
 
+  function parseCompactStats(value) {
+    const text = String(value || '').trim();
+    const withHp = text.match(/(?:^|\s)(\d{1,2})(?:DS)?\s+(\d{1,3})\s+([0-9-]{3,6})\s+(\d{1,3})\s+(\d{1,2})(?:\s+(\d{1,2}[.:]\d{2}[.:]\d{2}))?(?:\s+(-|\d+(?:[.,]\d+)?))?(?:\s+(%?\d+(?:[.,]\d+)?(?:\(\d+\))?(?:\s+%?\d+(?:[.,]\d+)?(?:\(\d+\))?)?))?\s*$/);
+    if (withHp) {
+      return {
+        index: withHp.index,
+        start: withHp[1],
+        hp: withHp[2],
+        form: withHp[3],
+        kgs: withHp[4],
+        s20: withHp[5],
+        bestTime: withHp[6] || '',
+        odds: withHp[7] || '',
+        agfText: withHp[8] || ''
+      };
+    }
+    // TJK rows can omit HP while keeping the remaining compact columns.
+    const withoutHp = text.match(/(?:^|\s)(\d{1,2})(?:DS)?\s+([0-9-]{2,6})\s+(\d{1,3})\s+(\d{1,2})(?:\s+(\d{1,2}[.:]\d{2}[.:]\d{2}))?(?:\s+(-|\d+(?:[.,]\d+)?))?(?:\s+(%?\d+(?:[.,]\d+)?(?:\(\d+\))?(?:\s+%?\d+(?:[.,]\d+)?(?:\(\d+\))?)?))?\s*$/);
+    if (!withoutHp) return null;
+    return {
+      index: withoutHp.index,
+      start: withoutHp[1],
+      hp: '',
+      form: withoutHp[2],
+      kgs: withoutHp[3],
+      s20: withoutHp[4],
+      bestTime: withoutHp[5] || '',
+      odds: withoutHp[6] || '',
+      agfText: withoutHp[7] || ''
+    };
+  }
+
   function isUsableHorseName(value) {
     const name = String(value || '').trim();
     return Boolean(name) && !/^(?:%?\s*\d+(?:[.,]\d+)?\s*%?|[-–—]+)$/.test(name);
@@ -461,10 +493,10 @@
           const pedigree = parseOrigin(origin);
           const weight = pedigreeMatch ? parseNumber(pedigreeMatch[2]) : null;
           const jockeyText = pedigreeMatch?.[3]?.trim() || '';
-          const compactStats = jockeyText.match(/(?:^|\s)(\d{1,2})(?:DS)?\s+(\d{1,3})\s+([0-9-]{3,6})\s+(\d{1,3})\s+(\d{1,2})(?:\s+(\d{1,2}[.:]\d{2}[.:]\d{2}))?(?:\s+(-|\d+(?:[.,]\d+)?))?(?:\s+(%?\d+(?:[.,]\d+)?(?:\(\d+\))?(?:\s+%?\d+(?:[.,]\d+)?(?:\(\d+\))?)?))?\s*$/);
+          const compactStats = parseCompactStats(jockeyText);
           const peopleText = compactStats ? jockeyText.slice(0, compactStats.index).trim() : jockeyText;
           const jockey = peopleText.match(/^([A-ZÇĞİÖŞÜ.]+(?:\s+AP)?)/i)?.[1] || '';
-          const agfValues = compactStats ? parseAgfValues(compactStats[8] || '') : [];
+          const agfValues = compactStats ? parseAgfValues(compactStats.agfText) : [];
           if (isUsableHorseName(name)) {
             current.horses.push({
               no: horseNumber,
@@ -476,17 +508,17 @@
               origin,
               age: plainHorseMatch[3],
               weight,
-              handicapPoints: compactStats ? parseNumber(compactStats[2]) : null,
-              programStartNumber: compactStats ? parseNumber(compactStats[1]) : null,
-              daysSinceLastRace: compactStats ? parseNumber(compactStats[4]) : null,
+              handicapPoints: compactStats ? parseNumber(compactStats.hp) : null,
+              programStartNumber: compactStats ? parseNumber(compactStats.start) : null,
+              daysSinceLastRace: compactStats ? parseNumber(compactStats.kgs) : null,
               jockey,
-              form: compactStats?.[3] || '',
-              bestTime: compactStats?.[6] || '',
+              form: compactStats?.form || '',
+              bestTime: compactStats?.bestTime || '',
               tack: parsedHorse.tack,
               agf: agfValues.at(-1) ?? null,
               agfPrevious: agfValues.length > 1 ? agfValues[0] : null,
               agfValues,
-              odds: compactStats ? parseNumber(compactStats[7]) : null,
+              odds: compactStats ? parseNumber(compactStats.odds) : null,
               couplingGroup: '',
               scratched: /koşmaz|scratched/i.test(plainHorseMatch[2]),
               rank: 0

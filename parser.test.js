@@ -667,6 +667,22 @@ test('extracts scoring fields from whitespace-flattened TJK runner rows', () => 
   ]);
 });
 
+test('extracts form and KGS from TJK rows whose HP cell is blank', () => {
+  const [race] = parseRaces([
+    '3. Koşu 16.00Maiden/Satış , 2 Yaşlı İngilizler, 57 kg, 1300 Kum',
+    'N At İsmi Yaş Orijin(Baba - Anne) Sıklet Jokey Sahip Antrenör St HP Son 6 Y. KGS s20 En İyi D. Gny AGF İdm',
+    '1 FUAT HAN t DB SKG SK 2y d e GOOD CURRY- SEKOYA / LION HEART (USA) 55 M.ÇELİK AP CAFER KEÇECİOĞLU Y.TUNCAY 6 80 55 18 1.32.01 -'
+  ].join('\n'));
+
+  assert.equal(race.horses[0].name, 'FUAT HAN t');
+  assert.equal(race.horses[0].handicapPoints, null);
+  assert.equal(race.horses[0].programStartNumber, 6);
+  assert.equal(race.horses[0].form, '80');
+  assert.equal(race.horses[0].daysSinceLastRace, 55);
+  assert.equal(race.horses[0].bestTime, '1.32.01');
+  assert.equal(race.horses[0].jockey, 'M.ÇELİK AP');
+});
+
 test('extracts Emanet market and form fields when the TJK row has no best time', () => {
   const [race] = parseRaces([
     '4. Koşu 15.30Handikap 15 /H2, 2 Yaşlı İngilizler, 1300 Sentetik',
