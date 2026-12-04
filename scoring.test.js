@@ -639,6 +639,34 @@ test('race post time is calculated relative to Turkey time and invalid input sta
   assert.equal(minutesUntilPost({ date: 'bad-date', postTime: '16:00' }), null);
 });
 
+test('probability calibration shrinks overconfident leaders toward the field baseline', () => {
+  const { calibrateProbabilities, PROBABILITY_SHRINK } = require('./scoring');
+  const raw = [0.62, 0.14, 0.09, 0.05, 0.04, 0.03, 0.02, 0.01];
+  const calibrated = calibrateProbabilities(raw, PROBABILITY_SHRINK);
+
+  assert.ok(Math.abs(calibrated.reduce((sum, value) => sum + value, 0) - 1) < 1e-12);
+  assert.ok(calibrated[0] < raw[0]);
+  assert.ok(calibrated[0] > 1 / raw.length);
+  assert.deepEqual([...calibrated].sort((a, b) => b - a), calibrated);
+  assert.deepEqual(calibrateProbabilities(raw, 0), raw);
+  assert.deepEqual(calibrateProbabilities([0.9, 0.1], 0.75), [0.9, 0.1]);
+});
+
+test('archive-derived form score fills a missing bulletin form signal', () => {
+  const { BASE_WEIGHTS } = require('./scoring');
+  const modelWeights = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, key === 'form' ? 1 : 0]));
+  const ranked = analyzeRace({
+    horses: [
+      { number: 1, formScore: 90 },
+      { number: 2, formScore: 20 }
+    ]
+  }, { modelWeights, disableDynamicWeights: true });
+
+  assert.equal(ranked[0].number, 1);
+  assert.equal(ranked[0].features.form, 90);
+  assert.equal(ranked[1].features.form, 20);
+});
+
 test('same-class horse-jockey pairing performance influences the race ranking', () => {
   const { BASE_WEIGHTS } = require('./scoring');
   const modelWeights = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, key === 'jockeyPairFit' ? 1 : 0]));

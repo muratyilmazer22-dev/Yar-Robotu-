@@ -1,7 +1,7 @@
 const { and, eq, gte, lte } = require('drizzle-orm');
 const { raceHistory, robotMemory } = require('../lib/db/schema');
 const { MODEL_KEY, MODEL_VERSION } = require('../lib/model-version');
-const { analyzeRace, normalizeName, BASE_WEIGHTS, softmaxScores } = require('../scoring');
+const { analyzeRace, BASE_WEIGHTS, PROBABILITY_SHRINK, softmaxScores } = require('../scoring');
 const classHistory = require('../class-history');
 const raceContext = require('../lib/race-context');
 const pedigreeHistory = require('../lib/pedigree-history');
@@ -16,9 +16,25 @@ function validDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const parsed = new Date(`${value}T00:00:00Z`); return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
+function normalizeIdentityName(value) {
+  return String(value || '').toLocaleUpperCase('tr-TR').normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'I').replace(/[^A-Z0-9]+/g, ' ').trim();
+}
+
 function identity(horse) {
-  if (horse.horseNumber != null && Number.isFinite(Number(horse.horseNumber))) return `number:${Number(horse.horseNumber)}`;
-  return `name:${normalizeName(horse.name)}`;
+  const number = horse?.horseNumber ?? horse?.no ?? horse?.number;
+  if (number != null && Number.isFinite(Number(number))) return `number:${Number(number)}`;
+  return `name:${normalizeIdentityName(horse?.name)}`;
+}
+
+function archiveFormScore(index, horse, raceDate) {
+  if (String(horse?.form || '').trim()) return null;
+  const prior = raceContext.findHorseStarts(index, horse?.name, raceDate)
+    .filter((start) => start.date < raceDate)
+    .slice(0, 6);
+  if (!prior.length) return null;
+  const average = prior.reduce((sum, start) => sum + Math.max(0, 10 - Math.min(10, Number(start.place) || 10)), 0) / prior.length;
+  return Math.round(average * 10);
 }
 
 
@@ -92,6 +108,11 @@ module.exports = async function handler(req, res) {
     let automaticMarketFavoriteHits = 0;
     let automaticBaselineBrierTotal = 0;
     let automaticLearnedBrierTotal = 0;
+    let calibrationRaces = 0;
+    let calibrationTopProbabilityTotal = 0;
+    let calibrationWinnerProbabilityTotal = 0;
+    let calibrationBrierTotal = 0;
+    let calibrationLogLossTotal = 0;
     const returnMetrics = { fixed: createReturnMetrics(), favorite: createReturnMetrics(), automatic: createReturnMetrics() };
     const derivedFeatureCounts = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((feature) => [feature, { present: 0, total: 0 }]));
     const contextIndex = raceContext.createIndex(analysisRows);
@@ -128,6 +149,7 @@ module.exports = async function handler(req, res) {
           jockey: horse.jockey,
           weight: horse.weight
         }, raceDate),
+        formScore: archiveFormScore(contextIndex, horse, raceDate),
         classHistoryScore: classHistory.scoreForHorse(classIndex, horse.name, program.raceType || program.raceCategory || program.title || '', raceDate),
         groupFit: classHistory.groupFitForHorse(classIndex, horse.name, raceDate),
         pedigreeFit: pedigreeHistory.scoreForHorse(pedigreeIndex, horse, { surface: program.surface, distance: program.distance }, raceDate),
@@ -159,6 +181,15 @@ module.exports = async function handler(req, res) {
       }
 
       evaluatedRaces += 1;
+      const leaderProbability = Number(scores[0]?.theoreticalProbability);
+      const winnerProbability = Number(winnerEntry.horse.theoreticalProbability);
+      if (Number.isFinite(leaderProbability) && Number.isFinite(winnerProbability) && winnerProbability > 0) {
+        calibrationRaces += 1;
+        calibrationTopProbabilityTotal += leaderProbability;
+        calibrationWinnerProbabilityTotal += winnerProbability;
+        calibrationLogLossTotal -= Math.log(winnerProbability);
+        calibrationBrierTotal += scores.reduce((total, horse) => total + ((Number(horse.theoreticalProbability) || 0) - Number(identity(horse) === identity(winnerEntry.horse))) ** 2, 0);
+      }
       walkForwardRaces.push({
         date: raceDate,
         city: String(row.city || ''),
@@ -325,6 +356,17 @@ module.exports = async function handler(req, res) {
       topThreeHitRaceRate: rate(topThreeHitRaces, evaluatedRaces),
       averageTopThreeHits: evaluatedRaces ? Number((totalTopThreeHits / evaluatedRaces).toFixed(2)) : null,
       winnerHitRate: rate(winnerHits, evaluatedRaces),
+      probabilityCalibration: {
+        method: 'uniform_shrink',
+        shrink: PROBABILITY_SHRINK,
+        races: calibrationRaces,
+        averageLeaderProbability: calibrationRaces ? Number((calibrationTopProbabilityTotal / calibrationRaces * 100).toFixed(1)) : null,
+        averageWinnerProbability: calibrationRaces ? Number((calibrationWinnerProbabilityTotal / calibrationRaces * 100).toFixed(1)) : null,
+        observedTop1Rate: rate(winnerHits, calibrationRaces),
+        brier: calibrationRaces ? Number((calibrationBrierTotal / calibrationRaces).toFixed(4)) : null,
+        logLoss: calibrationRaces ? Number((calibrationLogLossTotal / calibrationRaces).toFixed(4)) : null,
+        note: 'Model olasılıkları arşivdeki gerçek kazanma oranına göre düzgünleştirilir; lider olasılığı tek başına kazanma garantisi değildir.'
+      },
       randomPickHitRate: evaluatedRaces ? Number((randomPickRateTotal / evaluatedRaces * 100).toFixed(1)) : null,
       winnerTopThreeRankRate: rate(winnerTopThreeRankHits, evaluatedRaces),
       averageWinnerRank: evaluatedRaces ? Number((totalWinnerRank / evaluatedRaces).toFixed(2)) : null,
@@ -402,3 +444,7 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: message });
   }
 };
+
+module.exports.identity = identity;
+module.exports.normalizeIdentityName = normalizeIdentityName;
+module.exports.archiveFormScore = archiveFormScore;

@@ -319,6 +319,13 @@
         rankList.append(row);
       }
       rankBreakdown.append(rankTitle, rankNote, rankList);
+      const probabilityCalibration = data.probabilityCalibration;
+      if (probabilityCalibration?.races) {
+        const calibrationNote = document.createElement('p');
+        calibrationNote.className = 'sub';
+        calibrationNote.textContent = `Olasılık kalibrasyonu (${probabilityCalibration.method}, shrink ${probabilityCalibration.shrink}): liderin ortalama tahmini %${probabilityCalibration.averageLeaderProbability}, gerçek lider isabeti %${probabilityCalibration.observedTop1Rate}; Brier ${probabilityCalibration.brier}, log-loss ${probabilityCalibration.logLoss}. ${probabilityCalibration.note}`;
+        rankBreakdown.append(calibrationNote);
+      }
       const contextRankBreakdown = document.createElement('section');
       const contextRankTitle = document.createElement('h3');
       contextRankTitle.textContent = '4. ve altı sıradaki kazananlar — tarih ve yarış bağlamı';
@@ -1427,6 +1434,9 @@ function scoreRace(race) {
     const recentStarts = window.RaceContextPerformance.findHorseStarts(raceContextArchive, horse.name, cutoff)
       .filter((start) => start.date < cutoff)
       .slice(0, 3);
+    const archiveFormScore = recentStarts.length
+      ? Math.round(recentStarts.reduce((sum, start) => sum + Math.max(0, 10 - Math.min(10, Number(start.place) || 10)), 0) / recentStarts.length * 10)
+      : null;
     const headToHead = window.RaceRelations.headToHeadAgainstField(race, horse, raceRelationArchive, cutoff);
     const classHistoryScore = window.RaceClassHistory.scoreForHorse(classHistoryArchive, horse.name, race.type || race.raceType, cutoff);
     const groupFit = window.RaceClassHistory.groupFitForHorse(classHistoryArchive, horse.name, cutoff);
@@ -1450,6 +1460,7 @@ function scoreRace(race) {
     });
     return {
       pedigreeFit: combinedPedigreeFit, classHistoryScore, groupFit, rivalFit,
+      formScore: String(horse.form || "").trim() ? null : archiveFormScore,
       venueFit: context.venueFit, weatherFit: context.weatherFit, trackFit: context.trackFit,
       jockeyFit: context.jockeyFit, jockeyPairFit: pair?.score ?? null,
       distanceFit: context.distanceFit, daysSinceLastRace: context.restDays,
@@ -2139,7 +2150,7 @@ async function runAnalysis(onProgress) {
   lastCoupons = {};
   lastAnalyzedBulletin = input;
   await generateCouponSuggestions();
-  const couponReady = Object.keys(lastCoupons).length > 0;
+  const couponReady = Object.values(lastCoupons).some((coupon) => !coupon.error && !coupon.completedOnly && !coupon.incompleteStarted);
   if (locallySaved && couponReady) {
     clearProgramForm();
     showMessage(warning, `${statusMessage} ${dataHandlingMessage} Kupon üretildi; bülten giriş ekranı temizlendi.`, "success");
