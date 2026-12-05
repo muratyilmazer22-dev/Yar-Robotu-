@@ -11,6 +11,9 @@ const { createReturnMetrics, recordReturn, finalizeReturnMetrics } = require('..
 const { evaluateWalkForward } = require('../lib/advanced-model-evaluation');
 const { assessRaceQuality, partitionBacktestRows, trustedTjkSource } = require('../lib/archive-quality');
 const { summarizeSixLegPools } = require('../lib/six-leg-metrics');
+const { selectionUnits } = require('../lib/ekuri');
+const { prioritizeCoverageCandidate, classifyRaceDifficulty, isValidatedSingle, SURPRISE_COVERAGE_UTILITY_BONUS } = require('../lib/coupon-optimizer');
+const { evaluateSixLegPlans } = require('../lib/six-leg-plan-backtest');
 
 function validDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const parsed = new Date(`${value}T00:00:00Z`); return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
@@ -117,6 +120,7 @@ module.exports = async function handler(req, res) {
     const derivedFeatureCounts = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((feature) => [feature, { present: 0, total: 0 }]));
     const contextIndex = raceContext.createIndex(analysisRows);
     const walkForwardRaces = [];
+    const racePlanIndex = new Map();
     const contextualWinnerRanks = [];
     const classIndex = classHistory.createIndex(analysisRows);
     const pedigreeIndex = pedigreeHistory.createIndex(analysisRows);
@@ -215,6 +219,26 @@ module.exports = async function handler(req, res) {
           marketAgreement: horse.marketAgreement
         }))
       });
+      const countryCode = String(row.countryCode || program.countryCode || '').toLocaleUpperCase('tr-TR');
+      const foreignContext = Boolean(countryCode && !['TR', 'TÜRKİYE', 'TURKIYE', 'TURKEY'].includes(countryCode));
+      const prioritized = prioritizeCoverageCandidate(selectionUnits(scores), { foreignContext });
+      racePlanIndex.set(`${raceDate}|${String(row.city || '')}|${Number(row.raceNo)}`, {
+        date: raceDate,
+        city: String(row.city || ''),
+        no: Number(row.raceNo),
+        ranked: prioritized.ranked,
+        winner: { number: Number(winnerEntry.horse.number), name: winnerEntry.horse.name, couplingGroup: winnerEntry.horse.couplingGroup },
+        difficulty: classifyRaceDifficulty(prioritized.ranked),
+        marketFavorite: prioritized.marketFavorite,
+        marketFavoriteIndex: prioritized.marketFavoriteIndex,
+        marketContender: prioritized.marketContender,
+        marketContenderIndex: prioritized.marketContenderIndex,
+        marketContenderIndices: prioritized.marketContenderIndices,
+        coverageCandidate: prioritized.candidate,
+        coverageCandidateIndex: prioritized.candidateIndex,
+        coverageBonus: prioritized.candidate ? SURPRISE_COVERAGE_UTILITY_BONUS : 0,
+        singleEligible: isValidatedSingle(prioritized.ranked)
+      });
       const selected = scores.slice(0, 3).map((horse) => ({ horse, place: finishById.get(identity(horse)) }));
       const hits = selected.filter((entry) => Number.isFinite(entry.place) && entry.place <= 3).length;
       totalTopThreeHits += hits;
@@ -307,6 +331,7 @@ module.exports = async function handler(req, res) {
     }
 
     const walkForwardValidation = evaluateWalkForward(walkForwardRaces);
+    const sixLegPlanEvaluation = evaluateSixLegPlans(racePlanIndex, { unit: 1.25 });
     const archiveDates = [...new Set(rows.map((row) => String(row.raceDate || '').slice(0, 10)).filter((date) => validDate(date)))].sort();
     const featureCoverage = Object.fromEntries(Object.entries(derivedFeatureCounts).map(([feature, count]) => [feature, {
       ...count,
@@ -353,6 +378,7 @@ module.exports = async function handler(req, res) {
       qualityExclusionReasons,
       analysisEligibleRaces: analysisRows.length,
       sixLegPoolProxy: summarizeSixLegPools(sixLegPoolRaces),
+      sixLegPlanEvaluation,
       evaluatedRaces,
       omittedRaces,
       topThreeHitRaceRate: rate(topThreeHitRaces, evaluatedRaces),
