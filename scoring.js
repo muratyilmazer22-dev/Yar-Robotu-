@@ -228,6 +228,16 @@
     return Math.max(0, Math.min(100, 50 + ((previousOdds - odds) / previousOdds) * 25));
   }
 
+  function compareRankedHorses(a, b) {
+    const shareDifference = (Number(b.modelShare) || 0) - (Number(a.modelShare) || 0);
+    if (Math.abs(shareDifference) > 1e-12) return shareDifference;
+    const agfDifference = (Number(b.agf) || 0) - (Number(a.agf) || 0);
+    if (agfDifference) return agfDifference;
+    const aNumber = Number.isSafeInteger(a.number) && a.number > 0 ? a.number : Number.MAX_SAFE_INTEGER;
+    const bNumber = Number.isSafeInteger(b.number) && b.number > 0 ? b.number : Number.MAX_SAFE_INTEGER;
+    return aNumber - bNumber;
+  }
+
   function scoreRaceWithWeights(race, weights, profileScoreFn, sireProfileScoreFn) {
     const active = (Array.isArray(race?.horses) ? race.horses : []).filter((horse) => !horse.scratched).map((horse) => ({
       ...horse,
@@ -344,7 +354,9 @@
       return { ...horse, score: Math.round(score * 10) / 10, rawScore: Math.round(rawScore * 10) / 10, features, pedigreeSource, performanceScore, marketScore: features.market, marketAgreement, marketConflict, missingSignals, coverage, independentCoverage, confidence, signal };
     });
     const shares = softmaxScores(ranked, weights);
-    return ranked.map((horse, index) => ({ ...horse, modelShare: shares[index] })).sort((a, b) => b.modelShare - a.modelShare);
+    return ranked
+      .map((horse, index) => ({ ...horse, modelShare: shares[index] }))
+      .sort(compareRankedHorses);
   }
 
   function buildScoreBreakdown(horse) {

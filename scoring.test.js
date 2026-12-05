@@ -713,3 +713,18 @@ test('bulletin analysis accepts a separate dosage distance signal', () => {
   assert.equal(ranked[0].number, 2);
   assert.equal(ranked[0].features.dosageDistanceFit, 95);
 });
+
+test('identical model shares break ties by horse number for deterministic output', () => {
+  const ranked = analyzeBulletinRace({
+    distance: 1400,
+    surface: 'Kum',
+    horses: [
+      { number: 2, name: 'İKİZ B', handicapPoints: 70, form: '111111', agf: 20 },
+      { number: 1, name: 'İKİZ A', handicapPoints: 70, form: '111111', agf: 20 }
+    ]
+  });
+
+  assert.equal(ranked.length, 2);
+  assert.equal(ranked[0].modelShare, ranked[1].modelShare);
+  assert.deepEqual(ranked.map((horse) => horse.number), [1, 2]);
+});
