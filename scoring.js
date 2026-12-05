@@ -32,12 +32,12 @@
   }
 
   const MARKET_SHARE_CAP = 0.3;
-  const BASE_WEIGHTS = { rating: 0.22, form: 0.19, market: 0.17, pedigree: 0.11, groupFit: 0.045, classHistory: 0.07, timeFit: 0.06, rivalFit: 0.025, venueFit: 0.045, weatherFit: 0.025, trackFit: 0.035, jockeyFit: 0.025, jockeyPairFit: 0.03, distanceFit: 0.02, restFit: 0.015, weightFit: 0.015, tackFit: 0.015, speed: 0.035, workoutFit: 0.025, marketMovementFit: 0.01 };
-  const BULLETIN_WEIGHTS = { rating: 0.22, form: 0.18, market: 0.16, pedigree: 0.10, groupFit: 0.04, classHistory: 0.04, timeFit: 0.04, rivalFit: 0.035, venueFit: 0.025, weatherFit: 0.015, trackFit: 0.03, jockeyFit: 0.025, jockeyPairFit: 0.025, distanceFit: 0.025, restFit: 0.025, weightFit: 0.025, tackFit: 0.015, speed: 0.015, workoutFit: 0.01, marketMovementFit: 0.005 };
+  const BASE_WEIGHTS = { rating: 0.22, form: 0.19, market: 0.17, pedigree: 0.07, dosageDistanceFit: 0.04, groupFit: 0.045, classHistory: 0.07, timeFit: 0.06, rivalFit: 0.025, venueFit: 0.045, weatherFit: 0.025, trackFit: 0.035, jockeyFit: 0.025, jockeyPairFit: 0.03, distanceFit: 0.02, restFit: 0.015, weightFit: 0.015, tackFit: 0.015, speed: 0.035, workoutFit: 0.025, marketMovementFit: 0.01 };
+  const BULLETIN_WEIGHTS = { rating: 0.22, form: 0.18, market: 0.16, pedigree: 0.06, dosageDistanceFit: 0.04, groupFit: 0.04, classHistory: 0.04, timeFit: 0.04, rivalFit: 0.035, venueFit: 0.025, weatherFit: 0.015, trackFit: 0.03, jockeyFit: 0.025, jockeyPairFit: 0.025, distanceFit: 0.025, restFit: 0.025, weightFit: 0.025, tackFit: 0.015, speed: 0.015, workoutFit: 0.01, marketMovementFit: 0.005 };
   const FEATURE_LABELS = {
-    rating: "HP", form: "Son form", market: "AGF/oran", pedigree: "Pedigri", groupFit: "Grup gücü",
+    rating: "HP", form: "Son form", market: "AGF/oran", pedigree: "Pedigri kalitesi", dosageDistanceFit: "Dosaj mesafe uyumu", groupFit: "Grup gücü",
     classHistory: "Sınıf kalitesi", timeFit: "Geçmiş derece", rivalFit: "Rakip geçmişi", venueFit: "Hipodrom",
-    weatherFit: "Hava", trackFit: "Pist", jockeyFit: "Jokey/antrenör", jockeyPairFit: "At-jokey uyumu", distanceFit: "Mesafe",
+    weatherFit: "Hava", trackFit: "Pist", jockeyFit: "Jokey/antrenör", jockeyPairFit: "At-jokey uyumu", distanceFit: "Geçmiş mesafe",
     restFit: "Dinlenme aralığı", weightFit: "Sıklet", tackFit: "Takı geçmişi", speed: "Temel hız", workoutFit: "İdman", marketMovementFit: "Anlık piyasa hareketi"
   };
 
@@ -299,6 +299,7 @@
         jockeyFit: horse.jockeyFit !== null && horse.jockeyFit !== undefined && Number.isFinite(Number(horse.jockeyFit)) ? Number(horse.jockeyFit) : null,
         jockeyPairFit: horse.jockeyPairFit !== null && horse.jockeyPairFit !== undefined && Number.isFinite(Number(horse.jockeyPairFit)) ? Number(horse.jockeyPairFit) : null,
         distanceFit: horse.distanceFit !== null && horse.distanceFit !== undefined && Number.isFinite(Number(horse.distanceFit)) ? Number(horse.distanceFit) : null,
+        dosageDistanceFit: horse.dosageDistanceFit !== null && horse.dosageDistanceFit !== undefined && Number.isFinite(Number(horse.dosageDistanceFit)) ? Number(horse.dosageDistanceFit) : null,
         restFit: horse.daysSinceLastRace !== null && horse.daysSinceLastRace !== undefined && horse.daysSinceLastRace !== "" && Number.isFinite(Number(horse.daysSinceLastRace)) && Number(horse.daysSinceLastRace) >= 0
           ? Math.max(20, Math.min(100, 100 - Math.abs(Number(horse.daysSinceLastRace) - 28) * 1.4))
           : horse.restFit !== null && horse.restFit !== undefined && Number.isFinite(Number(horse.restFit))
@@ -349,7 +350,7 @@
   function buildScoreBreakdown(horse) {
     const features = horse.features || {};
     const round = (value) => Number.isFinite(value) ? Math.round(value * 10) / 10 : null;
-    const originValues = ['pedigree', 'trackFit', 'distanceFit'].map((key) => features[key]).filter(Number.isFinite);
+    const originValues = ['pedigree', 'dosageDistanceFit', 'trackFit', 'distanceFit'].map((key) => features[key]).filter(Number.isFinite);
     return {
       agf: round(features.market),
       hp: round(features.rating),
@@ -469,7 +470,7 @@
       const fields = ['number', 'horseNumber', 'no', 'name', 'sire', 'dam', 'damSire', 'origin', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'agfPrevious', 'agfValues', 'odds', 'oddsPrevious', 'weight', 'timePace', 'daysSinceLastRace', 'couplingGroup', 'scratched'];
       const safeRunner = Object.fromEntries(fields.filter((key) => runner[key] !== undefined).map((key) => [key, runner[key]]));
       const history = historicalSignals[index] && typeof historicalSignals[index] === 'object' ? historicalSignals[index] : {};
-      const signalFields = ['pedigreeFit', 'groupFit', 'classHistoryScore', 'formScore', 'timePace', 'rivalFit', 'venueFit', 'weatherFit', 'trackFit', 'jockeyFit', 'jockeyPairFit', 'distanceFit', 'daysSinceLastRace', 'restFit', 'weightFit', 'tackFit', 'workoutFit'];
+      const signalFields = ['pedigreeFit', 'dosageDistanceFit', 'groupFit', 'classHistoryScore', 'formScore', 'timePace', 'rivalFit', 'venueFit', 'weatherFit', 'trackFit', 'jockeyFit', 'jockeyPairFit', 'distanceFit', 'daysSinceLastRace', 'restFit', 'weightFit', 'tackFit', 'workoutFit'];
       for (const key of signalFields) {
         const value = history[key];
         if (value !== null && value !== undefined && Number.isFinite(Number(value))) safeRunner[key] = Number(value);

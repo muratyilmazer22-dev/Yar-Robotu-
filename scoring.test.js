@@ -681,3 +681,35 @@ test('same-class horse-jockey pairing performance influences the race ranking', 
   assert.ok(ranked[0].score > ranked[1].score);
   assert.equal(ranked[0].features.jockeyPairFit, 90);
 });
+
+test('pedigree quality, dosage distance, and historical distance are separate score features', () => {
+  const { BASE_WEIGHTS } = require('./scoring');
+  const race = {
+    distance: 1400,
+    horses: [
+      { number: 1, pedigreeFit: 90, dosageDistanceFit: 20, distanceFit: 10 },
+      { number: 2, pedigreeFit: 40, dosageDistanceFit: 95, distanceFit: 80 }
+    ]
+  };
+  const weightsFor = (feature) => Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, key === feature ? 1 : 0]));
+
+  assert.equal(analyzeRace(race, { modelWeights: weightsFor('pedigree') })[0].number, 1);
+  assert.equal(analyzeRace(race, { modelWeights: weightsFor('dosageDistanceFit') })[0].number, 2);
+  assert.equal(analyzeRace(race, { modelWeights: weightsFor('distanceFit') })[0].number, 2);
+  assert.equal(analyzeRace(race, { modelWeights: weightsFor('dosageDistanceFit') })[0].features.dosageDistanceFit, 95);
+});
+
+test('bulletin analysis accepts a separate dosage distance signal', () => {
+  const { BASE_WEIGHTS } = require('./scoring');
+  const modelWeights = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, key === 'dosageDistanceFit' ? 1 : 0]));
+  const ranked = analyzeBulletinRace({
+    distance: 1400,
+    horses: [{ number: 1, name: 'LOW DOSAGE' }, { number: 2, name: 'HIGH DOSAGE' }]
+  }, [
+    { dosageDistanceFit: 20 },
+    { dosageDistanceFit: 95 }
+  ], { modelWeights });
+
+  assert.equal(ranked[0].number, 2);
+  assert.equal(ranked[0].features.dosageDistanceFit, 95);
+});

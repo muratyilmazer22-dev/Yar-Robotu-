@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, isValidatedSingle, getMinimumSafeColumns, getFlexibleCouponPlan, optimizeCouponCounts, describeLegSelection } = require('./lib/coupon-optimizer');
+const { scoreShape, getTrapAwareCounts, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, isValidatedSingle, getMinimumSafeColumns, getFlexibleCouponPlan, optimizeCouponCounts, describeLegSelection } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -393,4 +393,72 @@ test('a well-supported, sufficiently separated leader can qualify as a single', 
     { score: 82, independentCoverage: 80, confidence: 'Yüksek' },
     { score: 60, independentCoverage: 70, confidence: 'Orta' }
   ]), true);
+});
+
+test('score shape separates a clear leader from a tight-pack trap leg', () => {
+  const clear = scoreShape([100, 63, 57, 57, 55].map((score) => ({ score })));
+  const trap = scoreShape([100, 63, 61, 52, 52].map((score) => ({ score })));
+
+  assert.equal(clear.trap, false);
+  assert.equal(trap.trap, true);
+  assert.equal(trap.secondThirdGap, 2);
+});
+
+test('a trap leg is classified separately and receives broad coverage', () => {
+  const ranked = [100, 63, 61, 52, 52].map((score, index) => ({
+    score,
+    modelShare: index === 0 ? 0.6 : 0.1,
+    independentCoverage: 60
+  }));
+  const difficulty = classifyRaceDifficulty(ranked);
+  const counts = getTrapAwareCounts([{ ranked, difficulty, singleEligible: true }], 10);
+
+  assert.equal(difficulty.key, 'trap');
+  assert.equal(counts[0], 5);
+});
+
+test('Toowoomba-style score table yields a concentrated coupon that covers all top-four winners', () => {
+  const tables = [
+    [100, 63, 57, 57, 55],
+    [100, 91, 54, 52, 51],
+    [100, 63, 61, 52, 52],
+    [100, 91, 66, 61, 55],
+    [100, 91, 82, 52, 51],
+    [99, 98, 77, 65, 62]
+  ];
+  const winnerIndex = [0, 0, 3, 0, 1, 3];
+  const legs = tables.map((scores, legIndex) => {
+    const shares = legIndex === 5 ? [0.4, 0.35, 0.15, 0.05, 0.05] : [0.6, 0.1, 0.1, 0.1, 0.1];
+    const ranked = scores.map((score, index) => ({
+      score,
+      modelShare: shares[index],
+      independentCoverage: 60,
+      confidence: 'Orta'
+    }));
+    return {
+      ranked,
+      difficulty: classifyRaceDifficulty(ranked),
+      singleEligible: scores[0] - scores[1] >= 14.5
+    };
+  });
+  const plan = getFlexibleCouponPlan(legs, 48, 1);
+
+  assert.deepEqual(plan.counts, [1, 1, 4, 1, 2, 4]);
+  assert.equal(plan.total, 32);
+  plan.counts.forEach((count, index) => {
+    assert.ok(count > winnerIndex[index], `leg ${index + 1} must cover the winner at index ${winnerIndex[index]}`);
+  });
+});
+
+test('foreign context skips market-favorite and contender promotion', () => {
+  const result = prioritizeCoverageCandidate([
+    { number: 1, name: 'Model leader', modelShare: 0.55, score: 100, marketRank: 3, agf: 4, odds: 9 },
+    { number: 2, name: 'Model second', modelShare: 0.25, score: 91, marketRank: 2, agf: 6, odds: 7 },
+    { number: 3, name: 'Market favorite', modelShare: 0.2, score: 60, marketRank: 1, agf: 35, odds: 2.1, marketScore: 90, performanceScore: 80, independentCoverage: 70, coverage: 65, marketAgreement: 85 }
+  ], { foreignContext: true });
+
+  assert.deepEqual(result.ranked.map((unit) => unit.number), [1, 2, 3]);
+  assert.equal(result.marketFavorite, null);
+  assert.equal(result.marketContender, null);
+  assert.equal(result.foreignContext, true);
 });

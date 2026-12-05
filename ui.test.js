@@ -34,6 +34,12 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /Eküri grubu tek seçimdir/);
   assert.match(script, /Soy DNA profili/);
   assert.match(script, /Uyum profili/);
+  assert.match(script, /function distanceDosageMarkup/);
+  assert.match(script, /Mesafe \/ dozaj analizi/);
+  assert.match(script, /Dosaj mesafe/);
+  assert.match(script, /Geçmiş mesafe/);
+  assert.match(script, /Aşırı stayer profili/);
+  assert.match(script, /DI\/CD hesaplanamadı/);
   assert.match(html, /pedigree-dosage\.js/);
   const serviceWorker = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
   assert.match(serviceWorker, /lib\/pedigree-dosage\.js/);
