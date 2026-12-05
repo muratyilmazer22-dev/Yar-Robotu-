@@ -566,7 +566,10 @@ function restoreBulletinDraftInputs() {
   if (savedProgramDraft) {
     $("hamBultenInput").value = savedProgramDraft.text || "";
     if (savedProgramDraft.budget) $("butceInput").value = savedProgramDraft.budget;
-    if (savedProgramDraft.unit) $("birimInput").value = savedProgramDraft.unit;
+    if (savedProgramDraft.unit) {
+      $("birimInput").value = savedProgramDraft.unit;
+      $("birimInput").dataset.auto = "false";
+    }
   }
   renderDraftConflictNotice(savedProgramDraft);
   if (savedResultDraft) {
@@ -1901,6 +1904,8 @@ function buildCoupon(races, budget, unit) {
   const plan = window.CouponOptimizer.getFlexibleCouponPlan(picks, budget, unit);
   if (plan.error) return { error: plan.error };
   picks.forEach((pick, index) => { pick.count = plan.counts[index]; });
+  const verification = window.CouponOptimizer.verifyCouponPlan(picks, plan, budget, unit);
+  if (!verification.ok) return { error: `Kupon doğrulanamadı: ${verification.error}` };
   const columns = plan.columns;
   const maxColumns = plan.maxColumns;
   const budgetExceeded = plan.budgetExceeded;
@@ -1910,6 +1915,20 @@ function buildCoupon(races, budget, unit) {
     pick.excludedHorses = pick.ranked.slice(pick.count).flatMap((unit) => unit.members || [unit]);
   }
   return { picks, columns, total: plan.total, budget: plan.referenceBudget, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [] };
+}
+function singleRecommendationsMarkup(coupon) {
+  const candidates = window.CouponOptimizer.rankSingleCandidates(coupon.picks || []);
+  if (!candidates.length) return "";
+  const items = candidates.map(({ pick, leader, score, eligible, rank }) => {
+    const label = eligible
+      ? rank === 1 ? "💎 Önerilen 1. Tek" : rank <= 3 ? `🎯 Önerilen ${rank}. Tek` : `Önerilen ${rank}. Tek`
+      : rank === 1 ? "💎 En güçlü tek adayı" : `Tek adayı ${rank}`;
+    const number = Number.isSafeInteger(leader.number) && leader.number > 0 ? `#${leader.number}` : "No belirtilmemiş";
+    const agf = Number.isFinite(Number(leader.agf)) ? `AGF %${Number(leader.agf)}` : "AGF yok";
+    const status = eligible ? "Tek adayı" : "Çoklu ayak · tek değil";
+    return `<li><strong>${label}</strong> · ${pick.no}. koşu ${number} ${escapeHtml(leader.name || "İsimsiz at")} <small>${status} · Tek güven ${score.toFixed(1)} · ${agf}</small></li>`;
+  }).join("");
+  return `<details class="coupon-singles" open><summary>Tek önerileri · Tek güven skoru</summary><p class="hint">Tek güven = (1.-2. fark) × 2.5 + (1.-3. fark) × 1.0 + AGF × 0.4. Yalnızca doğrulanmış/güvenli ayaklar tek adayıdır; diğerleri çoklu ayağa bırakılır. Kazanma garantisi değildir.</p><ol>${items}</ol></details>`;
 }
 function formatCoupon(coupon, poolTitle) {
   if (coupon.error) return `<article class="card coupon-detail"><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">${escapeHtml(coupon.error)}</p></article>`;
@@ -1981,7 +2000,7 @@ function formatCoupon(coupon, poolTitle) {
     const labels = selectedUnits.map((unit) => `<span class="coupon-horse">${Number.isSafeInteger(unit.number) && unit.number > 0 ? `#${unit.number}` : "No belirtilmemiş"} ${escapeHtml(unit.name)}</span>${unit.isCoupled ? `<small class="coupon-coupling-note">${unit.strongestEkuriSelection ? "Güçlü eküri önceliği · " : ""}Eküri ortağı: ${unit.members.slice(1).map((member) => `${Number.isSafeInteger(member.number) && member.number > 0 ? `#${member.number}` : "No belirtilmemiş"} ${escapeHtml(member.name)}`).join(", ")}. Eküri grubu tek seçimdir; gruptaki tüm atlar kapsanır ve ortak kazanırsa da bu seçim kazanır. Aynı ayakta sonraki bağımsız at ayrı seçim olarak eklenebilir.</small>` : ""}`).join("");
     return `<li class="coupon-leg"><strong>${legIndex + 1}. Ayak - Koşu ${pick.no} <span class="difficulty-label difficulty-${escapeHtml(pick.difficulty?.key || "unknown")}">${escapeHtml(pick.difficulty?.label || "Belirsiz")}</span></strong><div class="coupon-horses">${labels}</div><small class="coupon-leg-reason">${escapeHtml(window.CouponOptimizer.describeLegSelection(pick))}</small></li>`;
   }).join("");
-  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Bütçe üst sınırı içinde model önerisi · seçim kapsamı girdiğiniz bütçeye göre optimize edilir${coupon.budgetCoverageLimited ? "; bütçe güvenli kapsamı karşılamadığında tek-at daraltması yalnızca bütçeye uymak için kullanılır ve doğrulanmış/güvenli kabul edilmez" : "; yeterli bütçede doğrulanmamış tek-at seçimi yapılmaz"}. 0 bütçe değeri tam kapsamlı öneri üretir. Eküri grubu kuponda tek seçim sayılır; gerçek bahis veya ödeme yapılmaz.</p></header>${warning}${lastPreRaceCheck}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}<ol class="coupon-legs">${legs}</ol>${excludedNote}<div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div></article>`;
+  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Bütçe üst sınırı içinde model önerisi · seçim kapsamı girdiğiniz bütçeye göre optimize edilir${coupon.budgetCoverageLimited ? "; bütçe güvenli kapsamı karşılamadığında tek-at daraltması yalnızca bütçeye uymak için kullanılır ve doğrulanmış/güvenli kabul edilmez" : "; yeterli bütçede doğrulanmamış tek-at seçimi yapılmaz"}. 0 bütçe değeri tam kapsamlı öneri üretir. Eküri grubu kuponda tek seçim sayılır; gerçek bahis veya ödeme yapılmaz.</p></header>${warning}${lastPreRaceCheck}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}${singleRecommendationsMarkup(coupon)}<ol class="coupon-legs">${legs}</ol>${excludedNote}<div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div></article>`;
 }
 const POOL_KEYS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const POOL_ORDINALS = ["Birinci", "İkinci", "Üçüncü", "Dördüncü", "Beşinci", "Altıncı"];
@@ -2000,6 +2019,20 @@ function formatIncompletePool(races, start, title) {
   const missing = missingNos.length ? ` Eksik koşu numaraları: ${missingNos.join(", ")}.` : "";
   return `<div class="card"><h2>${title} · kupon için 6 koşu gerekli</h2><p class="hint">Bu bir analiz hatası değil: ${availableNos.size}/6 koşu bulundu.${missing} Bulunan koşuların tahminleri aşağıda görüntülenir; yalnızca altılı kupon, altı koşu tamamlanınca hesaplanır.</p></div>`;
 }
+function updateUnitPriceHint({ apply = false } = {}) {
+  const select = $("venueSelect");
+  const input = $("birimInput");
+  const hint = $("birimFiyatOneri");
+  if (!select || !input || !window.CouponOptimizer?.recommendedUnitPrice) return;
+  const venueText = select.selectedOptions?.[0]?.textContent || "";
+  const recommended = window.CouponOptimizer.recommendedUnitPrice(venueText);
+  if (hint) hint.textContent = `Önerilen: ${recommended.price.toFixed(2)} TL · ${recommended.label}`;
+  if (apply && input.dataset.auto !== "false") {
+    input.value = recommended.price.toFixed(2);
+    input.dataset.auto = "true";
+  }
+}
+
 function populateVenueOptions(text) {
   const select = $("venueSelect");
   if (!select || !window.RaceParser?.parseBulletinVenues) return;
@@ -2015,10 +2048,12 @@ function populateVenueOptions(text) {
   }
   if ([...select.options].some((option) => option.value === current)) {
     select.value = current;
+    updateUnitPriceHint();
     return;
   }
   const detected = [...select.options].find((option) => option.dataset.city === metadata.city);
   select.value = detected?.value || "";
+  updateUnitPriceHint();
 }
 
 function resolveVenueSelection(metadata) {
@@ -3779,7 +3814,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     state.bulletins = [...state.bulletins.filter((item) => item.id !== "draft-program"), resolvedDraft];
     $("hamBultenInput").value = resolvedDraft.text || "";
     if (resolvedDraft.budget) $("butceInput").value = resolvedDraft.budget;
-    if (resolvedDraft.unit) $("birimInput").value = resolvedDraft.unit;
+    if (resolvedDraft.unit) {
+      $("birimInput").value = resolvedDraft.unit;
+      $("birimInput").dataset.auto = "false";
+    }
     renderDraftConflictNotice(resolvedDraft);
     await saveState();
     showMessage($("bultenUyariAlani"), "Seçtiğiniz bülten sürümü geri yüklendi ve eşzamanlı düzenleme çözüldü.", "success");
@@ -3825,8 +3863,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       if ($("butceInput").value.trim() && lastAnalyzedBulletin && lastAnalysis.length) void generateCouponSuggestions();
     }, 500);
   });
-  $("birimInput")?.addEventListener("input", () => saveBulletinDraft("program", { text: $("hamBultenInput").value, unit: $("birimInput").value }));
+  $("birimInput")?.addEventListener("input", () => {
+    $("birimInput").dataset.auto = "false";
+    saveBulletinDraft("program", { text: $("hamBultenInput").value, unit: $("birimInput").value });
+  });
   $("venueSelect")?.addEventListener("change", () => {
+    updateUnitPriceHint({ apply: true });
     invalidateAnalyzedCoupon();
     const status = $("bultenUyariAlani");
     if (status && $("hamBultenInput")?.value.trim()) {

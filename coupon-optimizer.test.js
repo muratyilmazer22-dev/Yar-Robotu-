@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreShape, getTrapAwareCounts, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, isValidatedSingle, getMinimumSafeColumns, getFlexibleCouponPlan, optimizeCouponCounts, describeLegSelection } = require('./lib/coupon-optimizer');
+const { scoreShape, getTrapAwareCounts, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, optimizeCouponCounts, describeLegSelection } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -461,4 +461,49 @@ test('foreign context skips market-favorite and contender promotion', () => {
   assert.equal(result.marketFavorite, null);
   assert.equal(result.marketContender, null);
   assert.equal(result.foreignContext, true);
+});
+
+test('scores single confidence from top-three gaps and AGF', () => {
+  assert.equal(singleConfidenceScore([
+    { score: 100, agf: 30 },
+    { score: 90 },
+    { score: 80 }
+  ]), 57);
+  assert.equal(singleConfidenceScore([{ score: 100 }]), 0);
+  assert.equal(singleConfidenceScore([]), null);
+});
+
+test('ranks single candidates and marks protected market legs as non-single', () => {
+  const candidates = rankSingleCandidates([
+    { no: 1, singleEligible: true, ranked: [{ number: 1, name: 'A', score: 100, agf: 30 }, { number: 2, name: 'B', score: 90 }, { number: 3, name: 'C', score: 80 }] },
+    { no: 2, singleEligible: false, ranked: [{ number: 4, name: 'D', score: 95, agf: 10 }, { number: 5, name: 'E', score: 94 }, { number: 6, name: 'F', score: 93 }] }
+  ]);
+  assert.equal(candidates[0].pick.no, 1);
+  assert.equal(candidates[0].rank, 1);
+  assert.equal(candidates[0].eligible, true);
+  assert.equal(candidates[1].pick.no, 2);
+  assert.equal(candidates[1].eligible, false);
+});
+
+test('recommends venue-specific unit prices and falls back to TJK', () => {
+  assert.deepEqual(recommendedUnitPrice('Finger Lakes · ABD'), { price: 1.75, label: "Finger Lakes 4'lü Ganyan" });
+  assert.deepEqual(recommendedUnitPrice('San Isidro · Arjantin'), { price: 1.00, label: "San Isidro 6'lı Ganyan" });
+  assert.deepEqual(recommendedUnitPrice('İstanbul · Türkiye'), { price: 1.25, label: "TJK 6'lı Ganyan" });
+  assert.deepEqual(recommendedUnitPrice('Bilinmeyen Hipodrom'), { price: 1.25, label: "TJK 6'lı Ganyan (varsayılan)" });
+});
+
+test('verifies coupon columns, total, budget and protected market entries', () => {
+  const picks = [1, 1, 4, 1, 2, 4].map((count) => ({
+    singleEligible: false,
+    marketFavoriteIndex: -1,
+    marketContenderIndex: -1,
+    ranked: Array.from({ length: count }, (_, index) => ({ number: index + 1 }))
+  }));
+  const plan = { counts: [1, 1, 4, 1, 2, 4], columns: 32, total: 40, budgetCoverageLimited: false };
+  assert.deepEqual(verifyCouponPlan(picks, plan, 50, 1.25), { ok: true, columns: 32, total: 40 });
+  assert.equal(verifyCouponPlan(picks, plan, 30, 1.25).ok, false);
+  assert.equal(verifyCouponPlan(picks, { ...plan, columns: 31 }, 50, 1.25).ok, false);
+  assert.equal(verifyCouponPlan(picks, { ...plan, counts: [1, 1, 4, 1, 2, 0] }, 50, 1.25).ok, false);
+  const protectedPicks = picks.map((pick, index) => index === 0 ? { ...pick, marketFavoriteIndex: 1 } : pick);
+  assert.equal(verifyCouponPlan(protectedPicks, plan, 50, 1.25).ok, false);
 });
