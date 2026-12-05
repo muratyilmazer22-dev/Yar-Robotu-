@@ -3,22 +3,35 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 391 tests at v84).
+- Tests: `npm test` (Node test runner; 396 tests at v85).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
-## Current state (v84)
-- Cache: `race-analysis-shell-v84`.
+## Current state (v85)
+- Cache: `race-analysis-shell-v85`.
 - `api/backtest.js` returns `sixLegPoolProxy` and `sixLegPlanEvaluation`.
 - `lib/six-leg-plan-backtest.js` evaluates balanced vs `sixHunter` plans on archived 1–6 and 3–8 pools.
 - Backtest client timeout is 55s; `api/backtest.js` maxDuration is 60s.
 - Coupon mode is selected automatically by `selectCouponMode`; the manual selector was removed.
+
+## Correctness fixes in v85
+- `getSixHunterPlan` now enforces the protected market favorite/contender floor when the budget can afford it; it marks `budgetCoverageLimited` when the floor does not fit.
+- Both coupon plan functions reject an empty leg instead of returning an invalid 1-column plan.
+- `getSixHunterPlan` short-circuits to full coverage when the budget can cover every ranked unit, avoiding a large-budget DP search.
+- Regression tests cover all three cases.
 
 ## Automatic coupon mode
 - Budget below 240 columns (300 TL at 1.25 TL): balanced.
 - At 240+ columns, if there are at least 2 strong favorites and 2 chaotic legs: 6/6 hunter.
 - At 240+ columns, if there are at least 3 easy legs and 2 hard legs: 6/6 hunter.
 - Otherwise: balanced. The selected mode and reason are shown on the coupon card.
+
+## Audit findings (2026-12-05)
+- Per-horse calibration is reasonable on 310 races: leader predicted 21.8%, observed top-1 24.8%, Brier 0.856, log-loss 2.1432.
+- Walk-forward is not validated: 22 dates / 4 folds; 63 races. Market still leads: top-1 32.8%, Brier 0.833, log-loss 1.985.
+- Coupon-level 6/6 estimates are conservative in the small plan backtest: at 300 TL predicted 0.894% vs observed 4% (1/25); at 1,286.25 TL predicted 2.374% vs observed 8% (2/25). Do not treat the estimate as calibrated.
+- Feature coverage is thin: dosageDistanceFit, rivalFit, jockeyPairFit, speed, workoutFit, marketMovementFit are 0% in the current archive. The model is mostly rating, market, weight, jockey, form/class/rest, and pedigree.
+- The second Altılı high-budget sample favors balanced 2/16 vs sixHunter 0/16; the first Altılı favors sixHunter 2/25 vs balanced 0/25. Combined 2/41 vs 2/41. Do not hard-code pool-specific mode rules on this sample.
 
 ## Calibration and model decisions
 - Probability calibration uses `uniform_shrink` with shrink 0.75 for 10+ runner fields.

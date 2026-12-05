@@ -716,3 +716,105 @@ test('automatic coupon mode can use the net/easy-hard branch', () => {
   assert.equal(selected.mode, 'sixHunter');
   assert.match(selected.reason, /net/);
 });
+
+test('six hunter plan protects the market contender on a single-eligible leg', () => {
+  const shares = [
+    [0.119, 0.104, 0.1099, 0.1049, 0.1163, 0.1026, 0.157, 0.098, 0.0883],
+    [0.1191, 0.1259, 0.0808, 0.1084, 0.1245, 0.125, 0.1273, 0.119, 0.0699],
+    [0.0945, 0.0802, 0.1384, 0.0816, 0.0917, 0.1273, 0.1093, 0.1462, 0.1309],
+    [0.0854, 0.1359, 0.115, 0.1155, 0.1291, 0.1357, 0.0741, 0.0861, 0.1233],
+    [0.0898, 0.1397, 0.0823, 0.0854, 0.1538, 0.0896, 0.1368, 0.1136, 0.109],
+    [0.1126, 0.1357, 0.1055, 0.1061, 0.1099, 0.0978, 0.1323, 0.1055, 0.0947]
+  ];
+  const picks = shares.map((row, index) => ({
+    no: index + 1,
+    ranked: row.map((modelShare, horseIndex) => ({ number: horseIndex + 1, modelShare, independentCoverage: 60 })),
+    difficulty: { key: ['easy', 'hard', 'trap', 'chaos', 'easy', 'hard'][index] },
+    marketFavoriteIndex: 0,
+    marketContenderIndex: 1,
+    marketContenderIndices: [1],
+    coverageCandidateIndex: null,
+    coverageBonus: 0,
+    count: 1,
+    singleEligible: index === 0
+  }));
+
+  const plan = getSixHunterPlan(picks, 300, 1.25);
+  assert.equal(plan.error, undefined);
+  assert.equal(plan.budgetCoverageLimited, false);
+  assert.ok(plan.counts[0] >= 2, `single-eligible leg must keep the market contender: ${plan.counts[0]}`);
+  assert.equal(plan.columns, plan.counts.reduce((total, count) => total * count, 1));
+  assert.equal(plan.total, Math.round(plan.columns * 1.25 * 100) / 100);
+  assert.deepEqual(verifyCouponPlan(picks, plan, 300, 1.25), { ok: true, columns: plan.columns, total: plan.total });
+});
+
+test('six hunter plan relaxes the market floor only when the budget cannot cover it', () => {
+  const picks = Array.from({ length: 6 }, (_, index) => ({
+    no: index + 1,
+    ranked: Array.from({ length: 6 }, (_, horseIndex) => ({ number: horseIndex + 1, modelShare: 1 / 6, independentCoverage: 60 })),
+    difficulty: { key: 'hard' },
+    marketFavoriteIndex: 0,
+    marketContenderIndex: 1,
+    marketContenderIndices: [1],
+    coverageCandidateIndex: null,
+    coverageBonus: 0,
+    count: 1,
+    singleEligible: index === 0
+  }));
+
+  const plan = getSixHunterPlan(picks, 1.25, 1.25);
+  assert.equal(plan.error, undefined);
+  assert.equal(plan.budgetCoverageLimited, true);
+  assert.ok(plan.counts.some((count) => count === 1));
+  assert.equal(verifyCouponPlan(picks, plan, 1.25, 1.25).ok, true);
+});
+
+test('coupon plans reject an empty leg instead of returning an invalid coupon', () => {
+  const picks = Array.from({ length: 6 }, (_, index) => ({
+    no: index + 1,
+    ranked: index === 2 ? [] : [{ number: 1, modelShare: 1 }],
+    difficulty: { key: 'easy' },
+    marketFavoriteIndex: 0,
+    marketContenderIndex: 0,
+    coverageCandidateIndex: null,
+    coverageBonus: 0,
+    count: 1,
+    singleEligible: true
+  }));
+
+  assert.deepEqual(getFlexibleCouponPlan(picks, 0, 1.25), { error: 'Açık ayaklardan birinde koşabilir at bulunamadı.' });
+  assert.deepEqual(getSixHunterPlan(picks, 0, 1.25), { error: 'Açık ayaklardan birinde koşabilir at bulunamadı.' });
+});
+
+test('six hunter marks the plan budget-limited when the protected market floor does not fit', () => {
+  const picks = Array.from({ length: 6 }, (_, index) => ({
+    no: index + 1,
+    ranked: Array.from({ length: 6 }, (_, horseIndex) => ({ number: horseIndex + 1, modelShare: 1 / 6, independentCoverage: 60 })),
+    difficulty: { key: 'hard' },
+    marketFavoriteIndex: 0,
+    marketContenderIndex: 1,
+    marketContenderIndices: [1],
+    coverageCandidateIndex: null,
+    coverageBonus: 0,
+    count: 1,
+    singleEligible: index === 0
+  }));
+
+  const plan = getSixHunterPlan(picks, 40, 1.25);
+  assert.equal(plan.error, undefined);
+  assert.equal(plan.budgetCoverageLimited, true);
+  assert.ok(plan.columns <= 32);
+  assert.equal(verifyCouponPlan(picks, plan, 40, 1.25).ok, true);
+});
+
+test('six hunter returns full coverage without searching a large budget', () => {
+  const picks = Array.from({ length: 6 }, () => hunterLeg([0.5, 0.3, 0.2]));
+  const plan = getSixHunterPlan(picks, 1e9, 1);
+
+  assert.equal(plan.error, undefined);
+  assert.deepEqual(plan.counts, [3, 3, 3, 3, 3, 3]);
+  assert.equal(plan.columns, 3 ** 6);
+  assert.equal(plan.total, 3 ** 6);
+  assert.equal(plan.sixLegProbability, 1);
+  assert.equal(plan.budgetCoverageLimited, false);
+});
