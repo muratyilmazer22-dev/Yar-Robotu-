@@ -182,6 +182,18 @@ test('a clear two-signal market favorite leads coupon coverage even below the mo
   assert.equal(result.candidateIndex, 2);
 });
 
+test('protects a low-AGF short-odds favorite as a coupon anchor', () => {
+  const result = prioritizeCoverageCandidate([
+    { number: 1, name: 'Model leader', modelShare: 0.40, marketRank: 2, agf: 9, odds: 4.8, coverage: 65, independentCoverage: 60, performanceScore: 72, marketScore: 62, marketAgreement: 55 },
+    { number: 9, name: 'Second choice', modelShare: 0.25, marketRank: 3, agf: 4, odds: 4.0, coverage: 60, independentCoverage: 55, performanceScore: 65, marketScore: 60, marketAgreement: 55 },
+    { number: 11, name: 'Third choice', modelShare: 0.20, marketRank: 4, agf: 6, odds: 5.5, coverage: 50, independentCoverage: 45, performanceScore: 58, marketScore: 52, marketAgreement: 50 },
+    { number: 10, name: 'Cracker Essgee', modelShare: 0.15, marketRank: 1, agf: 4, odds: 2.75, coverage: 35, independentCoverage: 32, performanceScore: 50, marketScore: 75, marketAgreement: 45 }
+  ]);
+
+  assert.equal(result.marketFavorite.number, 10);
+  assert.equal(result.ranked[0].number, 10);
+});
+
 test('does not promote a high-AGF favorite without strong independent model evidence', () => {
   const result = prioritizeCoverageCandidate([
     { number: 3, name: 'Model leader', modelShare: 0.55, marketRank: 2, agf: 20, odds: 3.4 },
