@@ -47,7 +47,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(serviceWorker, /lib\/result-context\.js/);
   assert.match(serviceWorker, /lib\/pre-race-check\.js/);
   assert.match(serviceWorker, /kurgu\/app\.js/);
-  assert.match(serviceWorker, /race-analysis-shell-v87/);
+  assert.match(serviceWorker, /race-analysis-shell-v88/);
   assert.match(html, /id="recalculateCouponButton"/);
   assert.doesNotMatch(html, /id="couponModeInput"/);
   assert.doesNotMatch(html, /Dengeli · 4\/6 istikrar/);
@@ -55,6 +55,8 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(html, /Kupon modu: sistem tarafından otomatik seçilir/);
   assert.match(html, /6\/6 avcısı/);
   assert.match(script, /getSixHunterPlan/);
+  assert.match(script, /6\/6 avcısı planı uygulanamadı; dengeli plana geçildi/);
+  assert.match(script, /bütçe tam kapsamı karşılamadığında kapsam daraltılır/);
   assert.match(script, /selectCouponMode/);
   assert.match(script, /modeReason/);
   assert.match(script, /sixLegPlanEvaluation/);

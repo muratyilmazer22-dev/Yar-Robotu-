@@ -76,6 +76,27 @@ test('creates first and second pools at the official 2nd and 4th race markers', 
   assert.deepEqual(getPoolStarts(races, bulletin), [2, 4]);
 });
 
+test('reads Altılı markers and explicit start numbers from a preamble', () => {
+  const races = Array.from({ length: 8 }, (_, index) => ({ no: index + 1 }));
+  const bulletin = `Birinci Altılı 1. koşudan başlar\nİkinci Altılı 3. koşudan başlar\n1. Koşu 14:00`;
+
+  assert.deepEqual(getPoolStarts(races, bulletin), [1, 3]);
+});
+
+test('does not guess a start for an ambiguous preamble marker without a race header or explicit number', () => {
+  const races = Array.from({ length: 8 }, (_, index) => ({ no: index + 1 }));
+  const bulletin = `6'lı Ganyan bu koşudan başlar\n1. Koşu 14:00`;
+
+  assert.deepEqual(getPoolStarts(races, bulletin), []);
+});
+
+test('uses an explicit start number when the marker sits before the first race header', () => {
+  const races = Array.from({ length: 8 }, (_, index) => ({ no: index + 1 }));
+  const bulletin = `6'lı Ganyan 3. koşudan başlar\n1. Koşu 14:00`;
+
+  assert.deepEqual(getPoolStarts(races, bulletin), [3]);
+});
+
 test('does not infer a second altılı start from race count on longer cards', () => {
   const races = Array.from({ length: 8 }, (_, index) => ({ no: index + 1 }));
 

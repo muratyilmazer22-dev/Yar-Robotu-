@@ -3,12 +3,12 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 396 tests at v87).
+- Tests: `npm test` (Node test runner; 399 tests at v88).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
-## Current state (v87)
-- Cache: `race-analysis-shell-v87`.
+## Current state (v88)
+- Cache: `race-analysis-shell-v88`.
 - `api/backtest.js` returns `sixLegPoolProxy` and `sixLegPlanEvaluation`.
 - `lib/six-leg-plan-backtest.js` evaluates balanced vs `sixHunter` plans on archived 1–6 and 3–8 pools.
 - Backtest client timeout is 55s; `api/backtest.js` maxDuration is 60s.
@@ -19,7 +19,10 @@
 - Both coupon plan functions reject an empty leg instead of returning an invalid 1-column plan.
 - `getSixHunterPlan` short-circuits to full coverage when the budget can cover every ranked unit, avoiding a large-budget DP search.
 - Regression tests cover all three cases.
-- The detailed analysis table now escapes the raw `last6` form string, closing a stored/self-XSS sink from pasted bulletins.
+- The detailed analysis table escapes the raw `last6` form string, closing a stored/self-XSS sink from pasted bulletins.
+- Pool start detection accepts Altılı markers and explicit start numbers, including markers in a preamble.
+- Auto mode falls back to balanced if the 6/6 hunter cannot produce a valid plan.
+- Budget/coverage notices no longer claim a single-at narrowing unless the plan actually uses one.
 
 ## Automatic coupon mode
 - Budget below 240 columns (300 TL at 1.25 TL): balanced.
