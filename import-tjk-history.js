@@ -4,6 +4,7 @@ const { createQualityAuditRows, assessRaceQuality } = require('./lib/archive-qua
 const { raceHistoryAudit } = require('./lib/db/schema');
 const { refreshAutomaticModel } = require('./lib/automatic-learning');
 const { sql } = require('drizzle-orm');
+const { parseTjkCsv, parseCsvLink, parseMeetingConditions } = require('./lib/tjk-csv');
 
 const ORIGIN = 'https://www.tjk.org';
 const TURKEY_CITY_IDS = new Set(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
@@ -57,13 +58,36 @@ function threeMonthsAgo(isoDate) {
   return `${targetYear}-${String(targetMonth).padStart(2, '0')}-${String(Math.min(day, lastDay)).padStart(2, '0')}`;
 }
 
-async function getPage(url) {
+async function getPage(url, accept = 'text/html') {
   const response = await fetch(url, {
-    headers: { 'User-Agent': 'YarisRobot historical results importer/1.0', Accept: 'text/html' },
+    headers: { 'User-Agent': 'YarisRobot historical results importer/1.0', Accept: accept },
     signal: AbortSignal.timeout(20000)
   });
   if (!response.ok) throw new Error(`TJK returned HTTP ${response.status} for ${new URL(url).pathname}`);
   return response.text();
+}
+
+async function parseCityResultPage(html, raceDate, city, sourceUrl, warnings = []) {
+  const csvUrl = parseCsvLink(html);
+  if (csvUrl) {
+    try {
+      const csv = await getPage(csvUrl, 'text/csv,text/plain,*/*');
+      const conditions = parseMeetingConditions(html);
+      const races = parseTjkCsv(csv, {
+        raceDate,
+        city,
+        sourceUrl: csvUrl,
+        csvUrl,
+        weather: conditions.weather,
+        trackConditions: conditions.tracks
+      });
+      if (races.length) return races;
+      warnings.push(`${raceDate} ${city}: TJK CSV contained no complete races; HTML fallback used.`);
+    } catch (error) {
+      warnings.push(`${raceDate} ${city}: TJK CSV failed (${error.message}); HTML fallback used.`);
+    }
+  }
+  return parseRacePage(html, raceDate, city, sourceUrl);
 }
 
 function parseCityLinks(indexHtml) {
@@ -124,6 +148,9 @@ function parseRacePage(html, raceDate, city, sourceUrl) {
         damSire: (damLine[1] || '').trim(),
         weight: numeric(row[5]),
         jockey: row[6] || '',
+        owner: row[7] || '',
+        trainer: row[8] || '',
+        tack: [...new Set((nameCell.match(/\b(?:KG|K|DB|SKG|SK|GKR)\b/gi) || []).map((code) => code.toUpperCase()))],
         handicapPoints: numeric(row[15]),
         agf: numeric(row[11]),
         form: '',
@@ -157,7 +184,7 @@ function parseRacePage(html, raceDate, city, sourceUrl) {
   return races;
 }
 
-async function importArchive({ now = new Date(), startDate = null, endDate = null } = {}) {
+async function importArchive({ now = new Date(), startDate = null, endDate = null, refreshModel = true } = {}) {
   const to = endDate || getIstanbulToday(now);
   const from = startDate || threeMonthsAgo(to);
   if (from > to) throw new Error('Start date must not be after end date.');
@@ -173,7 +200,7 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
         await new Promise((resolve) => setTimeout(resolve, REQUEST_DELAY_MS));
         try {
           const html = await getPage(link.url);
-          records.push(...parseRacePage(html, date, link.city, link.url));
+          records.push(...await parseCityResultPage(html, date, link.city, link.url, warnings));
         } catch (error) {
           warnings.push(`${date} ${link.city}: ${error.message}`);
         }
@@ -212,15 +239,33 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
     }
   }
 
-  console.log(JSON.stringify({ from, to, fetchedCompleteRaces: records.length, insertedRaces: inserted.length, existingRacesSkipped: records.length - inserted.length, needsReview: records.filter((row) => assessRaceQuality(row).status !== 'complete').length, warningCount: warnings.length, warningSamples: warnings.slice(0, 10) }, null, 2));
+  const summary = {
+    from,
+    to,
+    fetchedCompleteRaces: records.length,
+    insertedRaces: inserted.length,
+    existingRacesSkipped: records.length - inserted.length,
+    needsReview: records.filter((row) => assessRaceQuality(row).status !== 'complete').length,
+    warningCount: warnings.length,
+    warningSamples: warnings.slice(0, 10)
+  };
+  console.log(JSON.stringify(summary, null, 2));
 
-  if (inserted.length) {
+  if (inserted.length && refreshModel) {
     const model = await refreshAutomaticModel({ database: db, now });
-    console.log(JSON.stringify({ modelRefresh: { runId: model.runId, refreshedAt: model.refreshedAt, report: model.report } }, null, 2));
-  } else {
-    const [count] = await db.select({ count: sql`count(*)::int` }).from(raceHistory);
-    console.log(JSON.stringify({ modelRefresh: 'Skipped because no new races were inserted', archiveRaceCount: count.count }));
+    const modelRefresh = { runId: model.runId, refreshedAt: model.refreshedAt, report: model.report };
+    console.log(JSON.stringify({ modelRefresh }, null, 2));
+    return { ...summary, modelRefresh };
   }
+  if (inserted.length) {
+    const modelRefresh = 'Skipped; the scheduled model refresh will train on the new archive.';
+    console.log(JSON.stringify({ modelRefresh }, null, 2));
+    return { ...summary, modelRefresh };
+  }
+  const [count] = await db.select({ count: sql`count(*)::int` }).from(raceHistory);
+  const modelRefresh = 'Skipped because no new races were inserted';
+  console.log(JSON.stringify({ modelRefresh, archiveRaceCount: count.count }, null, 2));
+  return { ...summary, modelRefresh, archiveRaceCount: count.count };
 }
 
 if (require.main === module) {
@@ -232,4 +277,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { decodeEntities, textFromHtml, dateToTjk, threeMonthsAgo, parseCityLinks, parseRacePage, importArchive };
+module.exports = { decodeEntities, textFromHtml, dateToTjk, threeMonthsAgo, parseCityLinks, parseRacePage, parseCityResultPage, importArchive };
