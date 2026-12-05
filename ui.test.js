@@ -47,7 +47,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(serviceWorker, /lib\/result-context\.js/);
   assert.match(serviceWorker, /lib\/pre-race-check\.js/);
   assert.match(serviceWorker, /kurgu\/app\.js/);
-  assert.match(serviceWorker, /race-analysis-shell-v86/);
+  assert.match(serviceWorker, /race-analysis-shell-v87/);
   assert.match(html, /id="recalculateCouponButton"/);
   assert.doesNotMatch(html, /id="couponModeInput"/);
   assert.doesNotMatch(html, /Dengeli · 4\/6 istikrar/);
@@ -58,6 +58,8 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /selectCouponMode/);
   assert.match(script, /modeReason/);
   assert.match(script, /sixLegPlanEvaluation/);
+  assert.match(script, /escapeHtml\(horse\.last6 \|\| "—"\)/);
+  assert.doesNotMatch(script, /\$\{horse\.last6 \|\| "—"\}/);
   assert.match(script, /createRecoveryFetch\(\{ timeoutMs: 55000 \}\)\(`\/api\/backtest/);
   assert.match(script, /6\/6 avcısı · bütçeli geçmiş test/);
   assert.match(html, /id="venueSelect"/);
