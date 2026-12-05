@@ -3,8 +3,9 @@ const { raceHistory } = require('./lib/db/schema');
 const { createQualityAuditRows, assessRaceQuality } = require('./lib/archive-quality');
 const { raceHistoryAudit } = require('./lib/db/schema');
 const { refreshAutomaticModel } = require('./lib/automatic-learning');
-const { sql } = require('drizzle-orm');
+const { and, gte, lte, sql } = require('drizzle-orm');
 const { parseTjkCsv, parseCsvLink, parseMeetingConditions } = require('./lib/tjk-csv');
+const { partitionRecordsForUpsert } = require('./lib/archive-enrichment');
 
 const ORIGIN = 'https://www.tjk.org';
 const TURKEY_CITY_IDS = new Set(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
@@ -218,22 +219,47 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
     throw new Error(`No complete local TJK race results were fetched for ${from} through ${to}; nothing was written to the archive.`);
   }
 
-  const inserted = [];
-  for (let offset = 0; offset < records.length; offset += 100) {
-    const batch = records.slice(offset, offset + 100);
-    const saved = await db.insert(raceHistory).values(batch).onConflictDoNothing().returning({ raceDate: raceHistory.raceDate, city: raceHistory.city, raceNo: raceHistory.raceNo });
-    inserted.push(...saved);
+  const existingRows = await db.select({
+    raceDate: raceHistory.raceDate,
+    city: raceHistory.city,
+    raceNo: raceHistory.raceNo,
+    program: raceHistory.program,
+    results: raceHistory.results
+  }).from(raceHistory).where(and(gte(raceHistory.raceDate, from), lte(raceHistory.raceDate, to)));
+  const { inserts, updates, skipped } = partitionRecordsForUpsert(records, existingRows);
+  const toWrite = [...inserts, ...updates];
+  const written = [];
+  for (let offset = 0; offset < toWrite.length; offset += 100) {
+    const batch = toWrite.slice(offset, offset + 100);
+    const saved = await db.insert(raceHistory).values(batch)
+      .onConflictDoUpdate({
+        target: [raceHistory.raceDate, raceHistory.city, raceHistory.raceNo],
+        set: {
+          program: sql.raw('excluded.program'),
+          results: sql.raw('excluded.results'),
+          sourceUrls: sql.raw('excluded.source_urls'),
+          importedAt: new Date()
+        }
+      })
+      .returning({ raceDate: raceHistory.raceDate, city: raceHistory.city, raceNo: raceHistory.raceNo });
+    written.push(...saved);
   }
 
-  if (inserted.length) {
-    const insertedKeys = new Set(inserted.map((row) => `${row.raceDate}|${row.city}|${row.raceNo}`));
-    const insertedRecords = records.filter((row) => insertedKeys.has(`${row.raceDate}|${row.city}|${row.raceNo}`));
-    const audits = insertedRecords.flatMap((record) => createQualityAuditRows(
-      record.raceDate,
-      [record],
-      warnings.filter((warning) => warning.startsWith(`${record.raceDate} `)),
-      'tjk_official_historical_backfill'
-    ));
+  if (toWrite.length) {
+    const audits = [
+      ...inserts.flatMap((record) => createQualityAuditRows(
+        record.raceDate,
+        [record],
+        warnings.filter((warning) => warning.startsWith(`${record.raceDate} `)),
+        'tjk_official_historical_backfill'
+      )),
+      ...updates.flatMap((record) => createQualityAuditRows(
+        record.raceDate,
+        [record],
+        warnings.filter((warning) => warning.startsWith(`${record.raceDate} `)),
+        'tjk_official_archive_enrichment'
+      ))
+    ];
     for (let offset = 0; offset < audits.length; offset += 100) {
       await db.insert(raceHistoryAudit).values(audits.slice(offset, offset + 100));
     }
@@ -243,27 +269,29 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
     from,
     to,
     fetchedCompleteRaces: records.length,
-    insertedRaces: inserted.length,
-    existingRacesSkipped: records.length - inserted.length,
+    insertedRaces: inserts.length,
+    updatedRaces: updates.length,
+    existingRacesSkipped: skipped.length,
+    writtenRaces: written.length,
     needsReview: records.filter((row) => assessRaceQuality(row).status !== 'complete').length,
     warningCount: warnings.length,
     warningSamples: warnings.slice(0, 10)
   };
   console.log(JSON.stringify(summary, null, 2));
 
-  if (inserted.length && refreshModel) {
+  if (toWrite.length && refreshModel) {
     const model = await refreshAutomaticModel({ database: db, now });
     const modelRefresh = { runId: model.runId, refreshedAt: model.refreshedAt, report: model.report };
     console.log(JSON.stringify({ modelRefresh }, null, 2));
     return { ...summary, modelRefresh };
   }
-  if (inserted.length) {
-    const modelRefresh = 'Skipped; the scheduled model refresh will train on the new archive.';
+  if (toWrite.length) {
+    const modelRefresh = 'Skipped; the scheduled model refresh will train on the enriched archive.';
     console.log(JSON.stringify({ modelRefresh }, null, 2));
     return { ...summary, modelRefresh };
   }
   const [count] = await db.select({ count: sql`count(*)::int` }).from(raceHistory);
-  const modelRefresh = 'Skipped because no new races were inserted';
+  const modelRefresh = 'Skipped because no richer races were found';
   console.log(JSON.stringify({ modelRefresh, archiveRaceCount: count.count }, null, 2));
   return { ...summary, modelRefresh, archiveRaceCount: count.count };
 }
