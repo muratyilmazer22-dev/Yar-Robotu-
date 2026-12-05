@@ -34,6 +34,7 @@ test('model refresh endpoint rejects unauthenticated requests without starting a
 test('model refresh endpoint returns a traceable run result for authorized cron requests', async () => {
   const handler = createModelRefreshHandler({
     refresh: async () => ({ model: 'model-v7', runId: 42, refreshedAt: '2026-11-25T04:00:00.000Z', report: { updated: false } }),
+    sync: async () => ({ insertedRaces: 2 }),
     getSecret: () => 'test-secret'
   });
   const res = response();
@@ -43,6 +44,7 @@ test('model refresh endpoint returns a traceable run result for authorized cron 
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.runId, 42);
   assert.equal(res.body.model, 'model-v7');
+  assert.equal(res.body.sync.insertedRaces, 2);
 });
 
 test('model refresh endpoint rejects methods other than GET', async () => {

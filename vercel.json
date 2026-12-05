@@ -6,9 +6,6 @@
     "api/model-refresh.js": {
       "maxDuration": 300
     },
-    "api/tjk-sync.js": {
-      "maxDuration": 300
-    },
     "api/backtest.js": {
       "maxDuration": 30
     },
@@ -17,18 +14,35 @@
     }
   },
   "crons": [
-    { "path": "/api/model-refresh", "schedule": "0 4 * * *" },
-    { "path": "/api/tjk-sync", "schedule": "0 20 * * *" }
+    {
+      "path": "/api/model-refresh",
+      "schedule": "0 4 * * *"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Strict-Transport-Security", "value": "max-age=63072000" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
       ]
     }
   ]
