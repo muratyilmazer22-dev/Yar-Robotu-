@@ -1841,7 +1841,7 @@ function buildCoupon(races, budget, unit) {
   });
   if (openLegs.some(({ ranked }) => !ranked.length)) return { error: "Açık ayaklardan birinde koşabilir at bulunamadı." };
   if (!Number.isFinite(unit) || unit <= 0) return { error: "Kolon fiyatı sıfırdan büyük olmalıdır." };
-  const picks = openLegs.map(({ race, ranked, candidate, candidateIndex, marketFavorite, marketFavoriteIndex, marketContender, marketContenderIndex, difficulty }) => ({
+  const picks = openLegs.map(({ race, ranked, candidate, candidateIndex, marketFavorite, marketFavoriteIndex, marketContender, marketContenderIndex, marketContenderIndices, difficulty }) => ({
     no: race.no,
     ranked,
     difficulty,
@@ -1849,6 +1849,7 @@ function buildCoupon(races, budget, unit) {
     marketFavoriteIndex,
     marketContender,
     marketContenderIndex,
+    marketContenderIndices,
     coverageCandidate: candidate,
     coverageCandidateIndex: candidateIndex,
     coverageBonus: candidate ? window.CouponOptimizer.SURPRISE_COVERAGE_UTILITY_BONUS : 0,
@@ -2107,8 +2108,10 @@ function previousProgramFor(date, city, excludeId) {
     .sort((a, b) => String(b.savedAt || b.updatedAt || "").localeCompare(String(a.savedAt || a.updatedAt || "")))[0] || null;
 }
 function preRaceCheckMarkup(races, text, previousProgram) {
+  if (!window.PreRaceCheck) return "";
   const updateAt = window.PreRaceCheck.bulletinUpdateTime(text);
-  const changes = previousProgram ? window.PreRaceCheck.comparePreRaceChanges(races, window.RaceParser.parseRaces(previousProgram.text).races) : null;
+  const previousRaces = previousProgram ? (window.RaceParser.parseRaces(previousProgram.text).races || []) : [];
+  const changes = previousProgram ? window.PreRaceCheck.comparePreRaceChanges(races, previousRaces) : null;
   const notices = window.PreRaceCheck.buildNotices({
     scratches: changes?.scratches || [],
     jockeyChanges: changes?.jockeyChanges || [],
