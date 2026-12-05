@@ -1899,7 +1899,7 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
     if (renderToken === analysisRenderToken) target.removeAttribute("aria-busy");
   }
 }
-function buildCoupon(races, budget, unit) {
+function buildCoupon(races, budget, unit, mode = "balanced") {
   const audit = window.BulletinQuality.auditCouponPool(races);
   if (!audit.ok) {
     if (audit.code === "finished-race" || audit.code === "race-in-progress") {
@@ -1931,7 +1931,9 @@ function buildCoupon(races, budget, unit) {
     count: 1,
     singleEligible: window.CouponOptimizer.isValidatedSingle(ranked)
   }));
-  const plan = window.CouponOptimizer.getFlexibleCouponPlan(picks, budget, unit);
+  const plan = mode === "sixHunter"
+    ? window.CouponOptimizer.getSixHunterPlan(picks, budget, unit)
+    : window.CouponOptimizer.getFlexibleCouponPlan(picks, budget, unit);
   if (plan.error) return { error: plan.error };
   picks.forEach((pick, index) => { pick.count = plan.counts[index]; });
   const verification = window.CouponOptimizer.verifyCouponPlan(picks, plan, budget, unit);
@@ -1944,7 +1946,7 @@ function buildCoupon(races, budget, unit) {
     pick.budgetNarrowed = plan.budgetNarrowed;
     pick.excludedHorses = pick.ranked.slice(pick.count).flatMap((unit) => unit.members || [unit]);
   }
-  return { picks, columns, total: plan.total, budget: plan.referenceBudget, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [] };
+  return { picks, columns, total: plan.total, budget: plan.referenceBudget, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: plan.mode || mode, coverageByLeg: plan.coverageByLeg || null, sixLegProbability: plan.sixLegProbability || null };
 }
 function formatAgf(value) {
   const number = Number(value);
@@ -1996,13 +1998,20 @@ function formatCoupon(coupon, poolTitle) {
   }
   if (coupon.completedOnly) return `<article class="card coupon-detail"><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Koşular tamamlandı; kupon oluşturulmadı.</p></article>`;
 
+  const sixHunter = coupon.mode === "sixHunter";
+  const sixHunterProbability = Number(coupon.sixLegProbability);
+  const sixHunterNote = sixHunter
+    ? `<div class="alert">6/6 avcısı modu: güçlü favoriler bilinçli banko, düşük kapsamlı/kaotik ayaklar geniş tutuldu. Tahmini 6/6 olasılığı ${Number.isFinite(sixHunterProbability) ? `%${(sixHunterProbability * 100).toFixed(3)}` : "—"}. Yüksek maliyet/varyans profili; banko tek-atlar doğrulanmış/güvenli tek-at değildir.</div>`
+    : "";
   const warning = coupon.budgetExceeded
     ? `<div class="alert">Hesaplanan kupon bütçe üst sınırını aşıyor (${coupon.total.toFixed(2)} TL / ${coupon.budget.toFixed(2)} TL). Bu kupon bütçeye uygun değildir.</div>`
-    : coupon.budgetCoverageLimited
-      ? `<div class="alert">Girilen bütçe güvenli kapsam için yetersiz olduğundan bazı ayaklarda yalnızca model lideri seçildi. Bu daha dar kapsamlı bir alternatiftir; tek-at seçimleri doğrulanmış/güvenli değildir. Tutar girilen üst sınırı aşmaz.</div>`
-      : coupon.budgetNarrowed
-        ? `<div class="alert">Bütçe üst sınırına uymak için bazı ayaklarda daha az at seçildi; doğrulanmamış tek-at kuralı korunuyor.</div>`
-        : "";
+    : sixHunter
+      ? sixHunterNote
+      : coupon.budgetCoverageLimited
+        ? `<div class="alert">Girilen bütçe güvenli kapsam için yetersiz olduğundan bazı ayaklarda yalnızca model lideri seçildi. Bu daha dar kapsamlı bir alternatiftir; tek-at seçimleri doğrulanmış/güvenli değildir. Tutar girilen üst sınırı aşmaz.</div>`
+        : coupon.budgetNarrowed
+          ? `<div class="alert">Bütçe üst sınırına uymak için bazı ayaklarda daha az at seçildi; doğrulanmamış tek-at kuralı korunuyor.</div>`
+          : "";
   const lowConfidenceLegs = coupon.picks
     .filter((pick) => pick.ranked.length > 1 && pick.count > 1 && (pick.ranked[0]?.confidence === "Düşük" || Number(pick.ranked[0]?.independentCoverage) < MIN_SINGLE_COVERAGE))
     .map((pick) => `${pick.no}. koşu`);
@@ -2039,7 +2048,10 @@ function formatCoupon(coupon, poolTitle) {
     const labels = selectedUnits.map((unit) => `<span class="coupon-horse">${Number.isSafeInteger(unit.number) && unit.number > 0 ? `#${unit.number}` : "No belirtilmemiş"} ${escapeHtml(unit.name)}</span>${unit.isCoupled ? `<small class="coupon-coupling-note">${unit.strongestEkuriSelection ? "Güçlü eküri önceliği · " : ""}Eküri ortağı: ${unit.members.slice(1).map((member) => `${Number.isSafeInteger(member.number) && member.number > 0 ? `#${member.number}` : "No belirtilmemiş"} ${escapeHtml(member.name)}`).join(", ")}. Eküri grubu tek seçimdir; gruptaki tüm atlar kapsanır ve ortak kazanırsa da bu seçim kazanır. Aynı ayakta sonraki bağımsız at ayrı seçim olarak eklenebilir.</small>` : ""}`).join("");
     return `<li class="coupon-leg"><strong>${legIndex + 1}. Ayak - Koşu ${pick.no} <span class="difficulty-label difficulty-${escapeHtml(pick.difficulty?.key || "unknown")}">${escapeHtml(pick.difficulty?.label || "Belirsiz")}</span></strong><div class="coupon-horses">${labels}</div><small class="coupon-leg-reason">${escapeHtml(window.CouponOptimizer.describeLegSelection(pick))}</small></li>`;
   }).join("");
-  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Bütçe üst sınırı içinde model önerisi · seçim kapsamı girdiğiniz bütçeye göre optimize edilir${coupon.budgetCoverageLimited ? "; bütçe güvenli kapsamı karşılamadığında tek-at daraltması yalnızca bütçeye uymak için kullanılır ve doğrulanmış/güvenli kabul edilmez" : "; yeterli bütçede doğrulanmamış tek-at seçimi yapılmaz"}. 0 bütçe değeri tam kapsamlı öneri üretir. Eküri grubu kuponda tek seçim sayılır; gerçek bahis veya ödeme yapılmaz.</p></header>${warning}${lastPreRaceCheck}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}${singleRecommendationsMarkup(coupon)}<ol class="coupon-legs">${legs}</ol>${excludedNote}<div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div></article>`;
+  const couponIntro = sixHunter
+    ? `6/6 avcısı modu · güçlü favorilere banko, düşük kapsamlı/kaotik ayaklara geniş seçim. Tahmini 6/6 olasılığı ${Number.isFinite(sixHunterProbability) ? `%${(sixHunterProbability * 100).toFixed(3)}` : "—"}; bu yüksek maliyet/varyans profilidir ve kazanç garantisi değildir. 0 bütçe tam kapsamlı öneri üretir. Eküri grubu kuponda tek seçim sayılır; gerçek bahis veya ödeme yapılmaz.`
+    : `Bütçe üst sınırı içinde model önerisi · seçim kapsamı girdiğiniz bütçeye göre optimize edilir${coupon.budgetCoverageLimited ? "; bütçe güvenli kapsamı karşılamadığında tek-at daraltması yalnızca bütçeye uymak için kullanılır ve doğrulanmış/güvenli kabul edilmez" : "; yeterli bütçede doğrulanmamış tek-at seçimi yapılmaz"}. 0 bütçe değeri tam kapsamlı öneri üretir. Eküri grubu kuponda tek seçim sayılır; gerçek bahis veya ödeme yapılmaz.`;
+  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">${couponIntro}</p></header>${warning}${lastPreRaceCheck}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}${sixHunter ? "" : singleRecommendationsMarkup(coupon)}<ol class="coupon-legs">${legs}</ol>${excludedNote}<div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div></article>`;
 }
 const POOL_KEYS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const POOL_ORDINALS = ["Birinci", "İkinci", "Üçüncü", "Dördüncü", "Beşinci", "Altıncı"];
@@ -2180,7 +2192,8 @@ async function generateCouponSuggestions() {
       const title = `${POOL_ORDINALS[index] || `Altılı ${index + 1}`} altılı · ${city ? `${city} · ` : ""}${start}–${start + 5}. koşular`;
       if (!complete) return formatIncompletePool(legs, start, title);
       const poolKey = getPoolKey(index);
-      const coupon = buildCoupon(legs, budget, unit);
+      const couponMode = $("couponModeInput")?.value === "sixHunter" ? "sixHunter" : "balanced";
+      const coupon = buildCoupon(legs, budget, unit, couponMode);
       lastCoupons[poolKey] = coupon;
       if (!coupon.error && !coupon.completedOnly && !coupon.incompleteStarted && saveGeneratedCoupon(poolKey, lastAnalysis[0]?.runId)) savedCount += 1;
       return formatCoupon(coupon, title);
@@ -3332,6 +3345,7 @@ function saveGeneratedCoupon(poolKey, runId) {
   const record = {
     id: createCouponId(), analysisRunId: runId, date, city, poolType: poolKey, cost: coupon.total, payout: null, status: "suggested",
     source: "Yarış Robotu", columns: coupon.columns, unit: parseNumber($("birimInput")?.value),
+    mode: coupon.mode || "balanced",
     modelVersion: MODEL_VERSION,
     legs: coupon.picks.map((pick) => ({
       raceNo: pick.no,

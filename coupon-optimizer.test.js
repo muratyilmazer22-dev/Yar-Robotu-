@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreShape, getTrapAwareCounts, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, optimizeCouponCounts, describeLegSelection } = require('./lib/coupon-optimizer');
+const { scoreShape, getTrapAwareCounts, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -541,6 +541,59 @@ test('verifies coupon columns, total, budget and protected market entries', () =
   assert.equal(verifyCouponPlan(picks, { ...plan, counts: [1, 1, 4, 1, 2, 0] }, 50, 1.25).ok, false);
   const protectedPicks = picks.map((pick, index) => index === 0 ? { ...pick, marketFavoriteIndex: 1 } : pick);
   assert.equal(verifyCouponPlan(protectedPicks, plan, 50, 1.25).ok, false);
+});
+
+function hunterLeg(shares, singleEligible = false) {
+  return {
+    ranked: shares.map((share, index) => ({ number: index + 1, name: `At ${index + 1}`, modelShare: share })),
+    singleEligible
+  };
+}
+
+test('six hunter mode bankos strong favorites and spreads low-coverage legs within budget', () => {
+  const picks = [
+    hunterLeg([0.30, 0.10, 0.08, 0.06, 0.05, 0.04]),
+    hunterLeg([0.22, 0.18, 0.15, 0.12, 0.10, 0.08]),
+    hunterLeg([0.15, 0.14, 0.13, 0.12, 0.11, 0.10]),
+    hunterLeg([0.28, 0.12, 0.10, 0.08, 0.06, 0.05]),
+    hunterLeg([0.20, 0.18, 0.16, 0.14, 0.12, 0.10]),
+    hunterLeg([0.35, 0.15, 0.10, 0.08, 0.06, 0.05])
+  ];
+  const plan = getSixHunterPlan(picks, 100, 1);
+
+  assert.equal(plan.mode, 'sixHunter');
+  assert.ok(plan.columns <= 100);
+  assert.ok(plan.total <= 100);
+  assert.equal(plan.counts.reduce((total, count) => total * count, 1), plan.columns);
+  assert.ok(plan.counts.some((count) => count === 1));
+  assert.ok(plan.counts.some((count) => count >= 3));
+  assert.ok(plan.sixLegProbability > 0 && plan.sixLegProbability <= 1);
+  assert.equal(verifyCouponPlan(picks, plan, 100, 1).ok, true);
+});
+
+test('six hunter mode returns full coverage for zero budget', () => {
+  const picks = [hunterLeg([0.5, 0.3, 0.2]), hunterLeg([0.6, 0.4])];
+  const plan = getSixHunterPlan(picks, 0, 1.25);
+
+  assert.deepEqual(plan.counts, [3, 2]);
+  assert.equal(plan.columns, 6);
+  assert.equal(plan.total, 7.5);
+  assert.equal(plan.sixLegProbability, 1);
+});
+
+test('six hunter mode is deterministic and keeps a single-runner leg at one pick', () => {
+  const picks = [
+    hunterLeg([1]),
+    hunterLeg([0.3, 0.2, 0.15, 0.1, 0.1, 0.05, 0.05, 0.05]),
+    hunterLeg([0.25, 0.2, 0.15, 0.1, 0.1, 0.1, 0.1])
+  ];
+  const first = getSixHunterPlan(picks, 80, 1);
+  const second = getSixHunterPlan(picks, 80, 1);
+
+  assert.deepEqual(first, second);
+  assert.equal(first.counts[0], 1);
+  assert.equal(first.counts.reduce((total, count) => total * count, 1), first.columns);
+  assert.ok(first.total <= 80);
 });
 
 test('coupon planning is deterministic and preserves column, total and budget invariants', () => {
