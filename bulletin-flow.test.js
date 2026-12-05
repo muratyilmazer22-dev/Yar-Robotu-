@@ -52,3 +52,47 @@ test('multi-race bulletin flows through parsing, audit, scoring, coupon building
   assert.equal(outcome.top3Hit, true);
   assert.equal(outcome.winnerName, scored[0][0].name);
 });
+
+test('TJK markdown result becomes a verified learning outcome after number and place mapping', () => {
+  const text = [
+    '04/12/2026 Cuma - Yarış Sonuçları',
+    'Penn National ABD (YD 9)',
+    '1. Koşu 01.45',
+    '| Forma | S | At İsmi | Derece | Gny | AGF | St |',
+    '| --- | --- | --- | --- | --- | --- | --- |',
+    '| [](silk.jpg) | 1 | [LIKEASTRAIGHTSHOT(8)](https://www.tjk.org/at/8) |  | 2,35 | %29 | 8 |',
+    '| [](silk.jpg) | 2 | [MI AMOL(3)](https://www.tjk.org/at/3) |  | 3,10 | %14 | 3 |',
+    '| [](silk.jpg) | 3 | [ZEPHYR\'S JEWEL(6)](https://www.tjk.org/at/6) |  | 4,85 | %18 | 6 |'
+  ].join('\n');
+
+  const parsed = parseRacesDetailed(text, { resultContext: true });
+  const race = parsed.races[0];
+  const comparisonRace = {
+    ...race,
+    horses: race.horses.map((horse) => ({
+      ...horse,
+      number: horse.horseNumber,
+      place: Number(horse.rank) > 0 ? Number(horse.rank) : null
+    }))
+  };
+  const validPlaces = comparisonRace.horses.map((horse) => horse.place).filter((place) => place === null || (Number.isSafeInteger(place) && place >= 1));
+  const validNumbers = comparisonRace.horses.map((horse) => Number(horse.number)).filter((number) => Number.isSafeInteger(number) && number >= 1);
+  const winners = comparisonRace.horses.filter((horse) => horse.place === 1);
+
+  assert.equal(validPlaces.length, comparisonRace.horses.length);
+  assert.equal(new Set(validNumbers).size, validNumbers.length);
+  assert.deepEqual(winners.map((horse) => horse.number), [8]);
+
+  const prediction = {
+    ...comparisonRace,
+    horses: comparisonRace.horses.map((horse, index) => ({
+      ...horse,
+      modelShare: index === 0 ? 0.6 : 0.2,
+      score: 80 - index
+    }))
+  };
+  const outcome = outcomeFromPrediction(prediction, winners[0].number);
+  assert.equal(outcome.winner, 8);
+  assert.equal(outcome.top1Hit, true);
+  assert.equal(outcome.top3Hit, true);
+});

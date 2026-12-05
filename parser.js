@@ -87,9 +87,20 @@
     return Boolean(name) && !/^(?:%?\s*\d+(?:[.,]\d+)?\s*%?|[-–—]+)$/.test(name);
   }
 
+  function stripMarkup(value) {
+    return String(value || '')
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/https?:\/\/\S+/gi, ' ')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   function splitCells(line) {
-    if (line.includes('\t')) return line.split('\t').map((cell) => cell.trim());
-    if (line.includes('|')) return line.split('|').map((cell) => cell.trim());
+    if (line.includes('\t')) return line.split('\t').map((cell) => stripMarkup(cell));
+    if (line.includes('|')) return line.split('|').map((cell) => stripMarkup(cell));
     return null;
   }
 
@@ -154,7 +165,7 @@
   }
 
   function cleanRunnerName(value) {
-    return String(value || '')
+    return stripMarkup(value)
       .replace(/^\s*#?\s*\d{1,2}\s*[-–.)]\s*/, ' ')
       .replace(/\s*\(\d{1,2}\)\s*/g, ' ')
       .replace(/\s*[\(\[]?\s*(?:koşmaz|kosmaz|scratched)\s*[\)\]]?\s*/gi, ' ')
@@ -235,6 +246,7 @@
     { city: 'Gulfstream Park', countryCode: 'US', aliases: ['gulfstream park'] },
     { city: 'Fair Grounds', countryCode: 'US', aliases: ['fair grounds'] },
     { city: 'Oaklawn Park', countryCode: 'US', aliases: ['oaklawn park'] },
+    { city: 'Penn National', countryCode: 'US', aliases: ['penn national'] },
     { city: 'Turfway Park', countryCode: 'US', aliases: ['turfway park'] },
     { city: 'Charles Town', countryCode: 'US', aliases: ['charles town'] },
     { city: 'Selangor', countryCode: 'MY', aliases: ['selangor turf club'] }
@@ -610,7 +622,9 @@
         const hasResultTimeColumn = headers.some((header) => ['derece', 'time', 'zaman', 'finish time'].includes(header));
         const hasExplicitRankColumn = explicitRankIndex >= 0 || (hasResultTimeColumn && shortRankIndex >= 0);
         const compactIndexIsRowOrdinal = current.status === 'finished' && numberIndex >= 0 && headers[numberIndex] === 'n' && !hasExplicitRankColumn;
-        const parenthesesAreResultPlaces = current.status === 'finished' && numberIndex < 0;
+        // TJK result tables put the program number in the horse-name parentheses and the finish
+        // position in a separate "S" column; only treat parentheses as places when no such column exists.
+        const parenthesesAreResultPlaces = current.status === 'finished' && numberIndex < 0 && !hasExplicitRankColumn;
         const combinedNumberMatch = horseCellIndex === 0 && /^(?:n|no|at no|at numarasi|horse no|horse number|runner no|program no|program numarasi)\s+at (?:ismi|adi|name)\b/.test(headers[0])
           ? rowName.match(/^\s*(\d{1,2})\s+(.+)$/)
           : null;

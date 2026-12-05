@@ -1840,12 +1840,14 @@ function buildCoupon(races, budget, unit) {
   });
   if (openLegs.some(({ ranked }) => !ranked.length)) return { error: "Açık ayaklardan birinde koşabilir at bulunamadı." };
   if (!Number.isFinite(unit) || unit <= 0) return { error: "Kolon fiyatı sıfırdan büyük olmalıdır." };
-  const picks = openLegs.map(({ race, ranked, candidate, candidateIndex, marketFavorite, marketFavoriteIndex, difficulty }) => ({
+  const picks = openLegs.map(({ race, ranked, candidate, candidateIndex, marketFavorite, marketFavoriteIndex, marketContender, marketContenderIndex, difficulty }) => ({
     no: race.no,
     ranked,
     difficulty,
     marketFavorite,
     marketFavoriteIndex,
+    marketContender,
+    marketContenderIndex,
     coverageCandidate: candidate,
     coverageCandidateIndex: candidateIndex,
     coverageBonus: candidate ? window.CouponOptimizer.SURPRISE_COVERAGE_UTILITY_BONUS : 0,
@@ -1920,6 +1922,12 @@ function formatCoupon(coupon, poolTitle) {
   const marketFavoriteNote = marketFavoriteNotes.length
     ? `<p class="coupon-intro">Favori kontrolü: ${marketFavoriteNotes.join(" · ")}. AGF ve oran kazanma garantisi değildir.</p>`
     : "";
+  const marketContenderNotes = coupon.picks
+    .filter((pick) => pick.marketContender)
+    .map((pick) => `${pick.no}. koşu #${pick.marketContender.number ?? "?"} ${escapeHtml(pick.marketContender.name || "isimsiz at")} (AGF %${pick.marketContender.agf}, oran ${pick.marketContender.odds.toFixed(2)}, piyasa sırası #${pick.marketContender.marketRank}) ikinci/üçüncü piyasa adayı olarak kapsama alındı`);
+  const marketContenderNote = marketContenderNotes.length
+    ? `<p class="coupon-intro">Piyasa koruması: ${marketContenderNotes.join(" · ")}. Bu, modelin düşük AGF'li uzun atları tek başına öne çıkarmasını engeller; kazanma garantisi değildir.</p>`
+    : "";
   const excludedPicks = coupon.picks.filter((pick) => pick.excludedHorses.length);
   const excludedNote = excludedPicks.length
     ? `<p class="coupon-intro">Bütçe nedeniyle alınmayan seçimler: ${excludedPicks.map((pick) => `${pick.no}. koşu: ${pick.excludedHorses.map((horse) => `${Number.isSafeInteger(horse.number) && horse.number > 0 ? `#${horse.number}` : "No belirtilmemiş"} ${escapeHtml(horse.name || "İsimsiz at")}`).join(", ")}`).join(" · ")}</p>`
@@ -1929,7 +1937,7 @@ function formatCoupon(coupon, poolTitle) {
     const labels = selectedUnits.map((unit) => `<span class="coupon-horse">${Number.isSafeInteger(unit.number) && unit.number > 0 ? `#${unit.number}` : "No belirtilmemiş"} ${escapeHtml(unit.name)}</span>${unit.isCoupled ? `<small class="coupon-coupling-note">${unit.strongestEkuriSelection ? "Güçlü eküri önceliği · " : ""}Eküri ortağı: ${unit.members.slice(1).map((member) => `${Number.isSafeInteger(member.number) && member.number > 0 ? `#${member.number}` : "No belirtilmemiş"} ${escapeHtml(member.name)}`).join(", ")}. Eküri grubu tek seçimdir; gruptaki tüm atlar kapsanır ve ortak kazanırsa da bu seçim kazanır. Aynı ayakta sonraki bağımsız at ayrı seçim olarak eklenebilir.</small>` : ""}`).join("");
     return `<li class="coupon-leg"><strong>${legIndex + 1}. Ayak - Koşu ${pick.no} <span class="difficulty-label difficulty-${escapeHtml(pick.difficulty?.key || "unknown")}">${escapeHtml(pick.difficulty?.label || "Belirsiz")}</span></strong><div class="coupon-horses">${labels}</div><small class="coupon-leg-reason">${escapeHtml(window.CouponOptimizer.describeLegSelection(pick))}</small></li>`;
   }).join("");
-  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Bütçe üst sınırı içinde model önerisi · seçim kapsamı girdiğiniz bütçeye göre optimize edilir${coupon.budgetCoverageLimited ? "; bütçe güvenli kapsamı karşılamadığında tek-at daraltması yalnızca bütçeye uymak için kullanılır ve doğrulanmış/güvenli kabul edilmez" : "; yeterli bütçede doğrulanmamış tek-at seçimi yapılmaz"}. 0 bütçe değeri tam kapsamlı öneri üretir. Eküri grubu kuponda tek seçim sayılır; gerçek bahis veya ödeme yapılmaz.</p></header>${warning}${lowConfidenceNote}${completed}${marketFavoriteNote}${coverageNote}<ol class="coupon-legs">${legs}</ol>${excludedNote}<div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div></article>`;
+  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Bütçe üst sınırı içinde model önerisi · seçim kapsamı girdiğiniz bütçeye göre optimize edilir${coupon.budgetCoverageLimited ? "; bütçe güvenli kapsamı karşılamadığında tek-at daraltması yalnızca bütçeye uymak için kullanılır ve doğrulanmış/güvenli kabul edilmez" : "; yeterli bütçede doğrulanmamış tek-at seçimi yapılmaz"}. 0 bütçe değeri tam kapsamlı öneri üretir. Eküri grubu kuponda tek seçim sayılır; gerçek bahis veya ödeme yapılmaz.</p></header>${warning}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}<ol class="coupon-legs">${legs}</ol>${excludedNote}<div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div></article>`;
 }
 const POOL_KEYS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const POOL_ORDINALS = ["Birinci", "İkinci", "Üçüncü", "Dördüncü", "Beşinci", "Altıncı"];

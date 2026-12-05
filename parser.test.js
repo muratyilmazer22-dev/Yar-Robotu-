@@ -770,6 +770,34 @@ test('captures runner tack and numeric beaten margins without adding gear tags t
   assert.equal(result.horses[1].marginLengths, 0.5);
 });
 
+test('reads TJK markdown result tables with an S finish column and parenthesized program numbers', () => {
+  const text = [
+    '04/12/2026 Cuma - Yarış Sonuçları',
+    'Penn National ABD (YD 9)',
+    '1. Koşu 01.45',
+    '| Forma | S | At İsmi | Yaş | Orijin(Baba - Anne) | Sıklet | Jokey | Sahip | Antrenörü | Derece | Gny | AGF | St | Fark | G. Çık. | HP |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| [](silk.jpg) | 1 | [LIKEASTRAIGHTSHOT(8)](https://www.tjk.org/at/1) | 4y a k | UNCLE LINO - RUNS LIKE L / SUNDAY BREAK (JPN) | 56,5 | [DAVID CORA](https://www.tjk.org/jokey/1) | MELISSA HOUGHTON | T. BERNARD HOUGHTON |  | 2,35 | [%29(1)](https://www.tjk.org/agf/1) | 8 |  |  | 57 |',
+    '| [](silk.jpg) | 2 | [MI AMOL(3)](https://www.tjk.org/at/3) | 3y d d | EMPEROR TIBERIUS - PICASSO MOON (ELUSIVE QUALITY) | 53 | [JATNIEL RAMOS](https://www.tjk.org/jokey/2) | TRENDING STABLE | JOSUE ARCE |  | 3,10 | [%14(4)](https://www.tjk.org/agf/3) | 3 |  |  | 46 |',
+    '| [](silk.jpg) |  | [SLASH ALLEY(7)](https://www.tjk.org/at/7)(Koşmaz) | 3y k d | EMPIRE WAY - SEAN\'S CREATION (CREATIVE CAUSE) | 56 | [ELISEO RUIZ](https://www.tjk.org/jokey/7) | BRAN JAM STABLE AND | LOUIS C. LINDER, JR. | Koşmaz |  | [%1(8)](https://www.tjk.org/agf/7) | 7 |  |  | 45 |'
+  ].join('\n');
+
+  const parsed = parseRacesDetailed(text, { resultContext: true });
+  const [race] = parsed.races;
+
+  assert.equal(parsed.warnings.length, 0);
+  assert.equal(race.status, 'finished');
+  assert.deepEqual(race.horses.map((horse) => [horse.horseNumber, horse.name, horse.rank, horse.scratched]), [
+    [8, 'LIKEASTRAIGHTSHOT', 1, false],
+    [3, 'MI AMOL', 2, false],
+    [7, 'SLASH ALLEY', 0, true]
+  ]);
+  assert.equal(race.horses[0].jockey, 'DAVID CORA');
+  assert.equal(race.horses[0].odds, 2.35);
+  assert.equal(race.horses[0].agf, 29);
+  assert.equal(parseBulletinMetadata(text).city, 'Penn National');
+});
+
 test('result entry mode treats a parenthesized finish position as a completed race result', () => {
   const [race] = parseRaces([
     '4. Koşu 19:00 Maiden 1400 Kum',
