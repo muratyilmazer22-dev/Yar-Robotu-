@@ -2175,6 +2175,7 @@ function preRaceCheckMarkup(races, text, previousProgram) {
   const changes = previousProgram ? window.PreRaceCheck.comparePreRaceChanges(races, previousRaces) : null;
   const notices = window.PreRaceCheck.buildNotices({
     scratches: changes?.scratches || [],
+    removed: changes?.removed || [],
     jockeyChanges: changes?.jockeyChanges || [],
     compared: changes?.compared || 0,
     updateAt,
