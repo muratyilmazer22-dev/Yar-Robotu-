@@ -65,8 +65,12 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /createRecoveryFetch\(\{ timeoutMs: 55000 \}\)\(`\/api\/backtest/);
   assert.match(script, /6\/6 avcısı · bütçeli geçmiş test/);
   assert.match(html, /id="venueSelect"/);
+  assert.match(html, /id="venueNotice"/);
   assert.match(html, /id="hamBultenInput"[^>]*spellcheck="false"/);
   assert.match(script, /parseBulletinVenues/);
+  assert.match(script, /setVenueNotice/);
+  assert.match(script, /Bültende birden fazla hipodrom var/);
+  assert.match(script, /const selected = current \?/);
   assert.doesNotMatch(script, /bulletinText\.trim\(\) && !archiveSyncAttempted/);
   assert.match(script, /venueOptionsTimer/);
   assert.match(script, /singleRecommendationsMarkup/);

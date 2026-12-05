@@ -2157,6 +2157,13 @@ function updateUnitPriceHint({ apply = false } = {}) {
   }
 }
 
+function setVenueNotice(text, isError = false) {
+  const notice = $("venueNotice");
+  if (!notice) return;
+  notice.textContent = text;
+  notice.classList.toggle("error", Boolean(isError));
+  notice.style.color = isError ? "var(--red)" : "";
+}
 function populateVenueOptions(text) {
   const select = $("venueSelect");
   if (!select || !window.RaceParser?.parseBulletinVenues) return;
@@ -2170,13 +2177,22 @@ function populateVenueOptions(text) {
     option.dataset.city = venue.city;
     select.add(option);
   }
-  if ([...select.options].some((option) => option.value === current)) {
+  const selected = current ? [...select.options].find((option) => option.value === current) : null;
+  if (selected) {
     select.value = current;
+    setVenueNotice(`Seçili hipodrom: ${selected.textContent}`);
     updateUnitPriceHint();
     return;
   }
   const detected = [...select.options].find((option) => option.dataset.city === metadata.city);
   select.value = detected?.value || "";
+  if (detected) {
+    setVenueNotice(`${metadata.city}${metadata.country ? ` · ${metadata.country}` : ""} otomatik seçildi.`);
+  } else if (venues.length > 1) {
+    setVenueNotice("Bültende birden fazla hipodrom var. Yarış kartının hipodromunu seçin; aksi halde analiz başlatılmaz.", true);
+  } else {
+    setVenueNotice("");
+  }
   updateUnitPriceHint();
 }
 
@@ -2219,6 +2235,11 @@ async function generateCouponSuggestions() {
   }
   const metadata = window.RaceParser.parseBulletinMetadata(input);
   const venue = resolveVenueSelection(metadata);
+  const venueCandidates = window.RaceParser.parseBulletinVenues?.(input) || [];
+  if (!venue.city && !parsed.races[0]?.city && venueCandidates.length > 1) {
+    showMessage(status, "Bültende birden fazla hipodrom var; kupon etiketi için hipodromu seçin.", "error");
+    return;
+  }
   const city = String(venue.city || parsed.races[0]?.city || "").slice(0, 80);
   const date = metadata.date || parsed.races[0]?.date || currentLocalDate();
   parsed.races.forEach((race) => {
@@ -2353,6 +2374,11 @@ async function runAnalysis(onProgress) {
   populateVenueOptions(input);
   const metadata = window.RaceParser.parseBulletinMetadata(input);
   const venue = resolveVenueSelection(metadata);
+  const venueCandidates = window.RaceParser.parseBulletinVenues?.(input) || [];
+  if (!venue.city && venueCandidates.length > 1) {
+    showMessage(warning, "Bültende birden fazla hipodrom var; yarış kartının hipodromunu seçin. Yanlış hipodrom etiketiyle analiz başlatılmadı.", "error");
+    return;
+  }
   const couponCity = String(venue.city || "").slice(0, 80);
   const bulletinDate = metadata.date || "";
   const couponDate = bulletinDate || currentLocalDate();
@@ -4032,6 +4058,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("venueSelect")?.addEventListener("change", () => {
     updateUnitPriceHint({ apply: true });
     invalidateAnalyzedCoupon();
+    const select = $("venueSelect");
+    if (select?.value) {
+      setVenueNotice(`Seçili hipodrom: ${select.selectedOptions?.[0]?.textContent || ""}`);
+    } else {
+      const input = $("hamBultenInput")?.value.trim() || "";
+      const venues = window.RaceParser?.parseBulletinVenues?.(input) || [];
+      setVenueNotice(venues.length > 1 ? "Bültende birden fazla hipodrom var. Yarış kartının hipodromunu seçin; aksi halde analiz başlatılmaz." : "", venues.length > 1);
+    }
     const status = $("bultenUyariAlani");
     if (status && $("hamBultenInput")?.value.trim()) {
       showMessage(status, "Yarış yeri değişti; etiketlerin ve kuponun güncellenmesi için analizi yeniden başlatın.", "success");
