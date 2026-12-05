@@ -47,7 +47,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(serviceWorker, /lib\/result-context\.js/);
   assert.match(serviceWorker, /lib\/pre-race-check\.js/);
   assert.match(serviceWorker, /kurgu\/app\.js/);
-  assert.match(serviceWorker, /race-analysis-shell-v85/);
+  assert.match(serviceWorker, /race-analysis-shell-v86/);
   assert.match(html, /id="recalculateCouponButton"/);
   assert.doesNotMatch(html, /id="couponModeInput"/);
   assert.doesNotMatch(html, /Dengeli · 4\/6 istikrar/);

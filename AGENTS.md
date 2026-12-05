@@ -7,15 +7,15 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
-## Current state (v85)
-- Cache: `race-analysis-shell-v85`.
+## Current state (v86)
+- Cache: `race-analysis-shell-v86`.
 - `api/backtest.js` returns `sixLegPoolProxy` and `sixLegPlanEvaluation`.
 - `lib/six-leg-plan-backtest.js` evaluates balanced vs `sixHunter` plans on archived 1–6 and 3–8 pools.
 - Backtest client timeout is 55s; `api/backtest.js` maxDuration is 60s.
 - Coupon mode is selected automatically by `selectCouponMode`; the manual selector was removed.
 
-## Correctness fixes in v85
-- `getSixHunterPlan` now enforces the protected market favorite/contender floor when the budget can afford it; it marks `budgetCoverageLimited` when the floor does not fit.
+## Correctness fixes in v85/v86
+- `getSixHunterPlan` keeps the v84 budget-limited plan, then re-runs with the protected market favorite/contender floor only when the original plan would be rejected as non-budget-limited; if the floor cannot fit, it marks `budgetCoverageLimited`.
 - Both coupon plan functions reject an empty leg instead of returning an invalid 1-column plan.
 - `getSixHunterPlan` short-circuits to full coverage when the budget can cover every ranked unit, avoiding a large-budget DP search.
 - Regression tests cover all three cases.
