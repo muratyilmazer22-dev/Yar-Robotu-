@@ -3,12 +3,12 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 399 tests at v88).
+- Tests: `npm test` (Node test runner; 402 tests at v91).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
-## Current state (v88)
-- Cache: `race-analysis-shell-v88`.
+## Current state (v91)
+- Cache: `race-analysis-shell-v91`.
 - `api/backtest.js` returns `sixLegPoolProxy` and `sixLegPlanEvaluation`.
 - `lib/six-leg-plan-backtest.js` evaluates balanced vs `sixHunter` plans on archived 1–6 and 3–8 pools.
 - Backtest client timeout is 55s; `api/backtest.js` maxDuration is 60s.
@@ -19,6 +19,9 @@
 - Both coupon plan functions reject an empty leg instead of returning an invalid 1-column plan.
 - `getSixHunterPlan` short-circuits to full coverage when the budget can cover every ranked unit, avoiding a large-budget DP search.
 - Regression tests cover all three cases.
+- `preRaceCheckMarkup` uses `RaceParser.parseRaces` array output directly; the app-level `parseRaces` wrapper returns `{ races }`, so reading `.races` from the parser call produced an empty previous program and always warned that horse numbers/names could not be matched. v89 fixes this and adds name-based matching for renumbered runners.
+- v90 prevents background memory refreshes from re-rendering stored analysis while a new analysis is running. `restoreStoredAnalysis` now returns early when `analysisInProgress`; otherwise its `renderAnalysis` incremented `analysisRenderToken` and the new run aborted before saving predictions/coupons. Restored analyses now keep `lastAnalyzedBulletin`/`lastParsedRaces`, so “Kuponu yeniden hesapla” works after a reload. Hydration uses `latestPredictionRun` instead of the full prediction history so coupon run IDs and the manual coupon date use the latest run.
+- v91 sets `analysisInProgress` before the archive-sync await, so a background `saveState` during archive preparation cannot restore the old analysis and steal the render token.
 - The detailed analysis table escapes the raw `last6` form string, closing a stored/self-XSS sink from pasted bulletins.
 - Pool start detection accepts Altılı markers and explicit start numbers, including markers in a preamble.
 - Auto mode falls back to balanced if the 6/6 hunter cannot produce a valid plan.

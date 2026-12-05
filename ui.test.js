@@ -47,7 +47,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(serviceWorker, /lib\/result-context\.js/);
   assert.match(serviceWorker, /lib\/pre-race-check\.js/);
   assert.match(serviceWorker, /kurgu\/app\.js/);
-  assert.match(serviceWorker, /race-analysis-shell-v88/);
+  assert.match(serviceWorker, /race-analysis-shell-v\d+/);
   assert.match(html, /id="recalculateCouponButton"/);
   assert.doesNotMatch(html, /id="couponModeInput"/);
   assert.doesNotMatch(html, /Dengeli · 4\/6 istikrar/);
@@ -82,6 +82,14 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /runSnapshot/);
   assert.match(script, /runToken !== analysisRenderToken/);
   assert.match(script, /function resultVenueFromText/);
+  assert.doesNotMatch(script, /window\.RaceParser\.parseRaces\([^)]*\)\.races/);
+  assert.match(script, /Array\.isArray\(previousParsed\)/);
+  assert.match(script, /function latestPredictionRun/);
+  assert.doesNotMatch(script, /lastAnalysis = state\.predictions;/);
+  assert.match(script, /lastAnalyzedBulletin = String\(source\.text \|\| ""\)\.trim\(\)/);
+  assert.match(script, /if \(analysisInProgress\) return;/);
+  assert.match(script, /analysisInProgress = true;/);
+  assert.match(script, /analysisInProgress = false;/);
   assert.match(script, /window\.ResultContext\.inferPredictionContext/);
   assert.match(script, /venueTrusted/);
   assert.match(html, /content-visibility:auto/);

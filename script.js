@@ -629,7 +629,7 @@ function applyLateStartupRestore(restoredState, revisionAtFallback) {
     : normalizeState(restoredState);
   if (localChangesExist) state.localUpdatedAt = new Date().toISOString();
   else restoreBulletinDraftInputs();
-  if (state.predictions.length) lastAnalysis = state.predictions;
+  if (state.predictions.length) lastAnalysis = latestPredictionRun(state.predictions);
   restoreLatestPredictionTarget();
   restoreStoredAnalysis();
   updateMemory();
@@ -698,6 +698,7 @@ let analysisReasoningSequence = 0;
 let analysisTableCache = new Map();
 let analysisTableSequence = 0;
 let analysisRenderToken = 0;
+let analysisInProgress = false;
 let resultComparisonInProgress = false;
 let resultsVenueTouched = false;
 let deferredInstallPrompt = null;
@@ -861,7 +862,7 @@ function readPersistedState() {
   });
 }
 function refreshMemoryViews() {
-  if (state.predictions.length) lastAnalysis = state.predictions;
+  if (state.predictions.length) lastAnalysis = latestPredictionRun(state.predictions);
   restoreLatestPredictionTarget();
   restoreStoredAnalysis();
   updateMemory();
@@ -1071,7 +1072,7 @@ async function initializeFirebaseMemory() {
       state = remoteMemory ? mergeAccountMemory(localMemory, remoteMemory) : normalizeState(localMemory);
       state.firebaseOwnerUid = user.uid;
       state.localUpdatedAt = new Date().toISOString();
-      if (state.predictions?.length) lastAnalysis = state.predictions;
+      if (state.predictions?.length) lastAnalysis = latestPredictionRun(state.predictions);
       restoreLatestPredictionTarget();
       persistStateLocally();
       updateMemory();
@@ -1355,7 +1356,17 @@ function restoreLatestPredictionTarget() {
   $("resultsCityInput").value = latestPrediction.city || "";
   renderResultsContextOptions();
 }
+function latestPredictionRun(predictions) {
+  const items = Array.isArray(predictions) ? predictions : [];
+  if (!items.length) return [];
+  const latest = [...items].sort((a, b) => `${a.date || ""}${a.predictionCreatedAt || ""}`.localeCompare(`${b.date || ""}${b.predictionCreatedAt || ""}`)).at(-1);
+  return items.filter((item) => latest.runId
+    ? item.runId === latest.runId
+    : item.date === latest.date && normalize(item.city || "") === normalize(latest.city || ""));
+}
 function restoreStoredAnalysis() {
+  // A background memory refresh must not replace or cancel the analysis the user just started.
+  if (analysisInProgress) return;
   const latestPrediction = [...state.predictions].sort((a, b) => `${a.date || ""}${a.predictionCreatedAt || ""}`.localeCompare(`${b.date || ""}${b.predictionCreatedAt || ""}`)).at(-1);
   if (!latestPrediction) return;
 
@@ -1381,8 +1392,9 @@ function restoreStoredAnalysis() {
   if (sameRun && $("kosuSonucAlani")?.childElementCount) return;
   scoreCache = new WeakMap();
   analysisSnapshot = null;
-  lastAnalyzedBulletin = "";
-  lastParsedRaces = [];
+  // Keep the restored analysis eligible for coupon recalculation instead of disabling it.
+  lastAnalyzedBulletin = String(source.text || "").trim();
+  lastParsedRaces = parsed.races;
   lastCoupons = {};
   lastAnalysis = predictionsForRun;
   $("analysisEmptyState")?.remove();
@@ -2276,6 +2288,7 @@ async function analyze() {
   button.setAttribute("aria-busy", "true");
   const originalLabel = button.textContent;
   button.textContent = "Bülten okunuyor…";
+  analysisInProgress = true;
   try {
     if ($("hamBultenInput")?.value.trim() && !archiveCacheLoaded) {
       button.textContent = "Geçmiş analiz verisi hazırlanıyor…";
@@ -2292,6 +2305,7 @@ async function analyze() {
   } catch (error) {
     showMessage($("bultenUyariAlani"), error?.message || "Analiz tamamlanamadı. Girdi ve bağlantıyı kontrol edip tekrar deneyin.", "error");
   } finally {
+    analysisInProgress = false;
     button.disabled = false;
     button.removeAttribute("aria-busy");
     button.textContent = originalLabel;
@@ -2306,7 +2320,9 @@ function previousProgramFor(date, city, excludeId) {
 function preRaceCheckMarkup(races, text, previousProgram) {
   if (!window.PreRaceCheck) return "";
   const updateAt = window.PreRaceCheck.bulletinUpdateTime(text);
-  const previousRaces = previousProgram ? (window.RaceParser.parseRaces(previousProgram.text).races || []) : [];
+  // RaceParser.parseRaces returns an array directly (the app-level parseRaces wrapper returns { races }).
+  const previousParsed = previousProgram ? window.RaceParser.parseRaces(previousProgram.text) : null;
+  const previousRaces = Array.isArray(previousParsed) ? previousParsed : previousParsed?.races || [];
   const changes = previousProgram ? window.PreRaceCheck.comparePreRaceChanges(races, previousRaces) : null;
   const notices = window.PreRaceCheck.buildNotices({
     scratches: changes?.scratches || [],
@@ -3547,7 +3563,7 @@ function importBackup(file) {
       if (!imported || typeof imported !== "object" || !Array.isArray(imported.outcomes) || !Array.isArray(imported.predictions)) throw new Error("Yedek dosyasının biçimi geçersiz.");
       const { profiles: _legacyProfiles, shadowComparisons: _legacyShadowComparisons, ...importedState } = imported;
       state = { ...DEFAULT_STATE, ...importedState, modelWeights: { ...BASE_WEIGHTS, ...(imported.modelWeights || {}) } };
-      lastAnalysis = state.predictions;
+      lastAnalysis = latestPredictionRun(state.predictions);
       rebuildHistoricalIndexes();
       saveState();
       showMessage($("ogrenmeLogAlani"), "Yedek bu tarayıcıya aktarıldı.", "success");
@@ -4141,7 +4157,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const panelName = tabs[nextIndex].getAttribute("aria-controls")?.replace(/^panel-/, "");
     if (panelName) setTab(panelName, { focus: true });
   });
-  if (state.predictions?.length) lastAnalysis = state.predictions;
+  if (state.predictions?.length) lastAnalysis = latestPredictionRun(state.predictions);
   compactResultsTools();
   rebuildHistoricalIndexes();
   updateMemory();
