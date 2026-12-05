@@ -141,11 +141,23 @@
   function parseOrigin(origin) {
     const parts = String(origin || '').split(/\s*[-–—]\s*/);
     const sire = (parts[0] || '').trim();
-    const damLine = parts.slice(1).join(' - ');
-    const damParts = damLine.split(/\s*\/\s*/);
-    const dam = (damParts[0] || '').trim();
-    const damSire = (damParts.slice(1).join(' / ') || '').trim();
-    return { sire, dam, damSire };
+    let damLine = parts.slice(1).join(' - ').trim();
+    let damSire = '';
+    if (damLine) {
+      const slashParts = damLine.split(/\s*\/\s*/);
+      damLine = (slashParts[0] || '').trim();
+      damSire = (slashParts.slice(1).join(' / ') || '').trim();
+      if (!damSire) {
+        // TJK prints the dam's sire in the last parenthetical group:
+        // "SIRE - DAM (DAM SIRE (COUNTRY))". Keep a dam country suffix such as "(GB)".
+        const damMatch = damLine.match(/^(.*?)\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*$/);
+        if (damMatch && !/^[A-Z]{2,3}$/.test(damMatch[2].trim())) {
+          damLine = damMatch[1].trim();
+          damSire = damMatch[2].trim();
+        }
+      }
+    }
+    return { sire, dam: damLine, damSire };
   }
 
   const TACK_CODES = new Set(['K', 'KG', 'DB', 'SK', 'SKG', 'G', 'GKR', 'YP', 'YPK', 'SG', 'SGK']);
@@ -282,6 +294,12 @@
     { city: 'Charles Town', countryCode: 'US', aliases: ['charles town'] },
     { city: 'Selangor', countryCode: 'MY', aliases: ['selangor turf club'] }
   ];
+  // Distinctive surfaces used only to disambiguate a race card when the bulletin
+  // header lists several possible racecourses (for example TJK navigation tabs).
+  const VENUE_SURFACE_HINTS = new Map([
+    ['Turfway Park', ['tapeta']],
+    ['Newcastle', ['tapeta']]
+  ]);
   const TURKISH_MONTHS = new Map([
     ['ocak', 1], ['subat', 2], ['mart', 3], ['nisan', 4], ['mayis', 5], ['haziran', 6],
     ['temmuz', 7], ['agustos', 8], ['eylul', 9], ['ekim', 10], ['kasim', 11], ['aralik', 12]
@@ -327,6 +345,15 @@
       const token = fold(alias).replace(/[^a-z0-9]+/g, ' ').trim();
       return new RegExp(`(^|[^a-z0-9])${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`).test(normalized);
     })) || null;
+  }
+
+  function humanizeRaceText(value) {
+    return String(value || '')
+      .replace(/([a-zçğıöşü])([A-ZÇĞİÖŞÜ])/g, '$1 $2')
+      .replace(/([A-ZÇĞİÖŞÜ])([A-ZÇĞİÖŞÜ][a-zçğıöşü])/g, '$1 $2')
+      .replace(/(\d)([A-ZÇĞİÖŞÜ][a-zçğıöşü])/g, '$1 $2')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
   function parseRaceDistanceSurface(detail) {
@@ -381,6 +408,42 @@
     return venues;
   }
 
+  function raceCardSection(text) {
+    const lines = String(text || '').replace(/\u00a0/g, ' ').split(/\r?\n/);
+    const firstRaceIndex = lines.findIndex((line) => /^\s*\d{1,2}\.\s*(?:Koşu|Race)\b/i.test(line));
+    return lines.slice(firstRaceIndex < 0 ? 0 : firstRaceIndex).join('\n');
+  }
+
+  function inferVenueFromRaceCard(text, venues) {
+    if (!venues.length) return null;
+    const card = raceCardSection(text);
+    if (!card) return null;
+    const prizeSection = card.match(/(?:ikramiye|ödül|odul|prize)[\s\S]{0,400}/i)?.[0] || '';
+    const currency = /\$/.test(prizeSection) ? '$'
+      : /£/.test(prizeSection) ? '£'
+        : /€/.test(prizeSection) ? '€'
+          : /(?:₺|\bTL\b)/i.test(prizeSection) ? 'TL' : '';
+    const currencyCountries = currency === '$' ? ['US', 'CA', 'AU', 'HK', 'SG', 'MY', 'NZ']
+      : currency === '£' ? ['GB', 'IE']
+        : currency === '€' ? ['FR', 'DE', 'IE', 'BE', 'IT', 'ES']
+          : currency === 'TL' ? ['TR'] : null;
+    let candidates = currencyCountries
+      ? venues.filter((venue) => currencyCountries.includes(venue.countryCode))
+      : [...venues];
+    if (!candidates.length) return null;
+    const normalized = fold(card);
+    const surface = /\b(?:tapeta|sentetik|synthetic|all weather|all-weather)\b/.test(normalized) ? 'tapeta'
+      : /\b(?:polytrack|psf)\b/.test(normalized) ? 'polytrack'
+        : /\b(?:dirt|kum|sand)\b/.test(normalized) ? 'dirt'
+          : /\b(?:turf|cim|grass)\b/.test(normalized) ? 'turf' : '';
+    if (surface) {
+      const matched = candidates.filter((venue) => (VENUE_SURFACE_HINTS.get(venue.city) || []).includes(surface));
+      if (matched.length === 1) return matched[0];
+      if (matched.length > 1) candidates = matched;
+    }
+    return candidates.length === 1 ? candidates[0] : null;
+  }
+
   function parseBulletinMetadata(text) {
     const lines = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').split(/\r?\n/);
     const firstRaceIndex = lines.findIndex((line) => /^\s*\d{1,2}\.\s*(?:Koşu|Race)\b/i.test(line));
@@ -397,16 +460,40 @@
       const normalized = fold(line).replace(/[^a-z0-9]+/g, ' ').trim();
       return new RegExp(`(^|[^a-z0-9])${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`).test(normalized);
     })) || null;
-    const venueMatch = (venueLine ? [venueLine] : headerLines)
-      .map((line) => ({ turkish: turkishCourseInLine(line), foreign: foreignVenueInLine(line) }))
-      .find((match) => match.turkish || match.foreign);
-    const turkishCity = venueMatch?.turkish?.name || '';
-    const venue = venueMatch?.foreign || null;
-    const city = turkishCity || venue?.city || (venueLine ? venueLine.replace(/\s*\([^)]*\)\s*$/, '').trim() : '');
-    const venueCountry = turkishCity
-      ? COUNTRIES.find((entry) => entry.code === 'TR') || null
-      : venue ? COUNTRIES.find((entry) => entry.code === venue.countryCode) || null : null;
-    if (!country) country = venueCountry || headerLines.map(parseCountry).find(Boolean) || null;
+    const venues = parseBulletinVenues(text);
+    let city = '';
+    let venueCountry = null;
+    if (venueLine) {
+      const turkish = turkishCourseInLine(venueLine);
+      const foreign = foreignVenueInLine(venueLine);
+      city = turkish?.name || foreign?.city || venueLine.replace(/\s*\([^)]*\)\s*$/, '').trim();
+      venueCountry = turkish
+        ? COUNTRIES.find((entry) => entry.code === 'TR') || null
+        : foreign ? COUNTRIES.find((entry) => entry.code === foreign.countryCode) || null : null;
+    } else if (venues.length === 1) {
+      city = venues[0].city;
+      venueCountry = COUNTRIES.find((entry) => entry.code === venues[0].countryCode) || null;
+    } else if (venues.length > 1) {
+      // TJK headers list every racecourse as navigation. Picking the first one labels a
+      // foreign race card as the first Turkish track. Only use a race-card inference;
+      // otherwise leave the venue empty and let the user select it.
+      const inferred = inferVenueFromRaceCard(text, venues);
+      if (inferred) {
+        city = inferred.city;
+        venueCountry = COUNTRIES.find((entry) => entry.code === inferred.countryCode) || null;
+      }
+    } else {
+      const venueMatch = headerLines
+        .map((line) => ({ turkish: turkishCourseInLine(line), foreign: foreignVenueInLine(line) }))
+        .find((match) => match.turkish || match.foreign);
+      const turkishCity = venueMatch?.turkish?.name || '';
+      const foreign = venueMatch?.foreign || null;
+      city = turkishCity || foreign?.city || '';
+      venueCountry = turkishCity
+        ? COUNTRIES.find((entry) => entry.code === 'TR') || null
+        : foreign ? COUNTRIES.find((entry) => entry.code === foreign.countryCode) || null : null;
+    }
+    if (!country && city) country = venueCountry || headerLines.map(parseCountry).find(Boolean) || null;
     const explicitCourseConfig = headerLines.map((line) => line.match(/^\s*(?:course|track|pist)\s*(?:configuration|config|konfigürasyonu|düzeni)\s*[:：-]\s*(.+?)\s*$/i)).find(Boolean)?.[1] || '';
     const countryName = country?.name || (explicitCountry ? explicitCountry[1].trim() : '');
     return { date, city, country: countryName, countryCode: country?.code || '', venueConfig: explicitCourseConfig };
@@ -454,6 +541,7 @@
       programStartNumber: null,
       daysSinceLastRace: null,
       jockey: cells[2].trim(),
+      trainer: '',
       form: '',
       agf: agfValues.at(-1) ?? null,
       agfPrevious: agfValues.length > 1 ? agfValues[0] : null,
@@ -473,6 +561,7 @@
     const unreadableRaceNumbers = new Set();
     const emptyRaceNumbers = [];
     const conditions = parseRaceConditions(text);
+    const ekuriNotes = new Map();
     let current = null;
     let headers = null;
 
@@ -499,8 +588,8 @@
         const rawTime = raceHeader[2] || '';
         const [hours, minutes] = rawTime.split(/[.:]/).map(Number);
         const timeIsValid = Boolean(rawTime) && hours <= 23 && minutes <= 59;
-        const detail = `${timeIsValid ? '' : rawTime} ${raceHeader[3] || ''}`.trim();
-        const displayDetail = detail.replace(/^\s*\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\s*/, '').trim();
+        const detail = humanizeRaceText(`${timeIsValid ? '' : rawTime} ${raceHeader[3] || ''}`.trim());
+        const displayDetail = humanizeRaceText(detail.replace(/^\s*\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\s*/, '').trim());
         const raceConditions = parseRaceDistanceSurface(detail);
         current = {
           no: Number(raceHeader[1]),
@@ -519,6 +608,16 @@
         continue;
       }
       if (!current) continue;
+      const ekuriNumbers = [...line.matchAll(/\((\d{1,2})\)/g)].map((match) => Number(match[1]));
+      if (/\bek[üu]ri/i.test(line) && ekuriNumbers.length >= 2 && !/^\s*\d{1,2}\t/.test(sourceLine)) {
+        const uniqueNumbers = [...new Set(ekuriNumbers)].filter((number) => number >= 1);
+        if (uniqueNumbers.length >= 2) {
+          const notes = ekuriNotes.get(current.no) || [];
+          notes.push(uniqueNumbers);
+          ekuriNotes.set(current.no, notes);
+        }
+        continue;
+      }
       const explicitStatus = raceStatusFromText(line);
       if (explicitStatus !== 'scheduled') {
         current.status = explicitStatus;
@@ -546,6 +645,7 @@
               programStartNumber: null,
               daysSinceLastRace: null,
               jockey: '',
+              trainer: '',
               form: '',
               agf: null,
               agfPrevious: null,
@@ -590,6 +690,7 @@
               programStartNumber: compactStats ? parseNumber(compactStats.start) : null,
               daysSinceLastRace: compactStats ? parseNumber(compactStats.kgs) : null,
               jockey,
+              trainer: '',
               form: compactStats?.form || '',
               bestTime: compactStats?.bestTime || '',
               tack: parsedHorse.tack,
@@ -680,13 +781,17 @@
         const origin = column('orijin');
         const pedigree = parseOrigin(origin);
         const weightText = column('siklet');
-        const agfText = column('agf');
+        const extraAgf = cells.length > headers.length
+          ? cells.slice(headers.length).filter((cell) => /%/.test(cell)).join(' ')
+          : '';
+        const agfText = [column('agf'), extraAgf].filter(Boolean).join(' ');
         const agfValues = parseAgfValues(agfText);
         const agf = agfValues.at(-1) ?? null;
         const form = columnBy(isFormHeader);
         const bestTime = columnBy(isBestTimeHeader);
         const age = column('yas');
         const jockey = column('jokey');
+        const trainer = column('antrenor') || column('trainer');
         const handicapPoints = parseNumber(column('hp'));
         const programStartNumber = parseNumber(columnBy(isStartNumberHeader));
         const daysSinceLastRace = parseNumber(column('kgs'));
@@ -720,6 +825,7 @@
           programStartNumber,
           daysSinceLastRace,
           jockey,
+          trainer,
           form,
           bestTime,
           agf,
@@ -776,6 +882,7 @@
         handicapPoints: null,
         programStartNumber: null,
         jockey,
+        trainer: '',
         form,
         tack: parsedHorse.tack,
         agf: agfMatch ? Number(agfMatch[1].replace(',', '.')) : null,
@@ -790,6 +897,14 @@
       races.push(current);
     }
     for (const race of races) {
+      (ekuriNotes.get(race.no) || []).forEach((numbers, index) => {
+        const group = `TEXT_EKURI_${race.no}_${index + 1}`;
+        for (const horse of race.horses) {
+          if (!horse.couplingGroup && numbers.includes(Number(horse.horseNumber ?? horse.no))) {
+            horse.couplingGroup = group;
+          }
+        }
+      });
       const unlabelledEkuri = race.horses.filter((horse) => horse.couplingGroup === '__TEXT_EKURI_UNSPECIFIED__');
       for (const horse of unlabelledEkuri) {
         horse.couplingGroup = unlabelledEkuri.length === 2 ? 'TEXT_EKURI' : '';

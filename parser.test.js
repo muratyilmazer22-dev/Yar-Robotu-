@@ -62,8 +62,9 @@ test('does not accept impossible bulletin dates', () => {
   assert.deepEqual(parseBulletinMetadata('İzmir Yarış Programı\n31.02.2026\n1. Koşu 14:00'), { date: null, city: 'İzmir', country: 'Türkiye', countryCode: 'TR', venueConfig: '' });
 });
 
-test('prefers the selected Turkish racecourse over foreign navigation venues', () => {
+test('prefers an explicitly selected Turkish racecourse over foreign navigation venues', () => {
   const bulletin = [
+    'Yarış Yeri: İzmir',
     '03/12/2026 Perşembe - Yarış Programı',
     'İzmir (7. Y.G.)',
     'Antalya (7. Y.G.)',
@@ -78,6 +79,120 @@ test('prefers the selected Turkish racecourse over foreign navigation venues', (
   assert.deepEqual(parseBulletinMetadata(bulletin), {
     date: '2026-12-03', city: 'İzmir', country: 'Türkiye', countryCode: 'TR', venueConfig: ''
   });
+});
+
+test('does not label a multi-venue domestic card as the first listed Turkish track', () => {
+  const bulletin = [
+    '05/12/2026 Cumartesi - Yarış Programı',
+    'Adana (8. Y.G.)',
+    'İstanbul (6. Y.G.)',
+    'Karma',
+    '1. Koşu 14:00 Maiden 1400 Kum',
+    'At No\tAt İsmi\tAGF',
+    '1\tKIR AT\t%24'
+  ].join('\n');
+
+  assert.deepEqual(parseBulletinMetadata(bulletin), {
+    date: '2026-12-05', city: '', country: '', countryCode: '', venueConfig: ''
+  });
+});
+
+test('infers Turfway Park from a Tapeta race card with dollar prizes among TJK navigation venues', () => {
+  const bulletin = [
+    '05/12/2026 Cumartesi - Yarış Programı',
+    'Adana (8. Y.G.)',
+    'İstanbul (6. Y.G.)',
+    'Karma',
+    'Gulfstream Park ABD (YD 6)',
+    'Turfway Park ABD (YD 9)',
+    '1. Koşu 01.55 Maiden , 2 Yaşlı İngilizler, kg, 1600 Tapeta',
+    'Ikramiye:',
+    '1.)30.240 $2.)9.600 $3.)4.800 $',
+    'N\tAt İsmi\tYaş\tOrijin(Baba - Anne)\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tGny\tAGF\tİdm',
+    '3\tHONOR AND COURAGE (USA)\t2y a e\tHONOR CODE (USA) - HOGANS HOLIDAY (THE FACTOR (USA))\t51,5\tBRODY MARTINEZ\tSOUTHWEST RACING STA\tGENARO GARCIA\t3\t53\t00252\t36\t\t2.50\t%32(1)\t',
+    '8\tPSALM ONE EIGHTEEN (USA)(Koşmaz) \t2y a e\tOLYMPIAD - CRY HALLELUJAH (STREET CRY (IRE))\t54\tALBIN JIMENEZ\tBREEZE EASY LLC AND\tCORIE ANDERSON\t8\t64\t485\t16\t\t-\t%36(8)\t'
+  ].join('\n');
+
+  const metadata = parseBulletinMetadata(bulletin);
+  const [race] = parseRaces(bulletin);
+
+  assert.deepEqual(metadata, {
+    date: '2026-12-05', city: 'Turfway Park', country: 'ABD', countryCode: 'US', venueConfig: ''
+  });
+  assert.equal(race.city, 'Turfway Park');
+  assert.equal(race.countryCode, 'US');
+  assert.equal(race.title, 'Maiden');
+  const honor = race.horses.find((horse) => horse.horseNumber === 3);
+  assert.equal(honor.name, 'HONOR AND COURAGE (USA)');
+  assert.equal(honor.jockey, 'BRODY MARTINEZ');
+  assert.equal(honor.trainer, 'GENARO GARCIA');
+  assert.equal(honor.weight, 51.5);
+  assert.equal(honor.handicapPoints, 53);
+  assert.equal(honor.daysSinceLastRace, 36);
+  assert.equal(honor.agf, 32);
+  assert.equal(honor.odds, 2.5);
+  assert.equal(honor.sire, 'HONOR CODE (USA)');
+  assert.equal(honor.dam, 'HOGANS HOLIDAY');
+  assert.equal(honor.damSire, 'THE FACTOR (USA)');
+  assert.equal(honor.scratched, false);
+  const psalm = race.horses.find((horse) => horse.horseNumber === 8);
+  assert.equal(psalm.name, 'PSALM ONE EIGHTEEN (USA)');
+  assert.equal(psalm.scratched, true);
+  assert.equal(psalm.agf, 36);
+  assert.equal(psalm.sire, 'OLYMPIAD');
+  assert.equal(psalm.dam, 'CRY HALLELUJAH');
+  assert.equal(psalm.damSire, 'STREET CRY (IRE)');
+});
+
+test('keeps a dam country suffix when the origin has no dam sire', () => {
+  const [race] = parseRaces([
+    '1. Koşu 14:00 Maiden 1600 Tapeta',
+    'N\tAt İsmi\tYaş\tOrijin\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tGny\tAGF\tİdm',
+    '1\tCOUNTRY DAM (USA)\t2y a e\tSIRE (USA) - DAM (GB)\t54\tJOCKEY\tOWNER\tTRAINER\t1\t50\t123\t20\t\t3.00\t%5(1)\t'
+  ].join('\n'));
+
+  assert.equal(race.horses[0].dam, 'DAM (GB)');
+  assert.equal(race.horses[0].damSire, '');
+});
+
+test('merges a second AGF line into the AGF column', () => {
+  const [race] = parseRaces([
+    '1. Koşu 14:00 Maiden 1600 Tapeta',
+    'N\tAt İsmi\tYaş\tOrijin\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tGny\tAGF\tİdm',
+    '1\tBELTANDSUSPENDERS (USA)\t2y d d\tMIND CONTROL - OCEAN SIZE (MACLEAN\'S MUSIC)\t54,5\tGUILLERMO RODRIGUEZ\tTEAM ADAMS RACING LL\tRACHEL SELLS\t1\t47\t3167\t26\t\t999.99\t%4(8)\t',
+    '%5(8)'
+  ].join('\n'));
+
+  assert.deepEqual(race.horses[0].agfValues, [4, 5]);
+  assert.equal(race.horses[0].agf, 5);
+  assert.equal(race.horses[0].agfPrevious, 4);
+});
+
+test('cleans concatenated race title words from TJK HTML text', () => {
+  const [race] = parseRaces([
+    '2. Koşu 02.25 MAIDEN SATIŞ KOŞUSUMaiden , 3 ve Yukarı İngilizler, kg, 1600 Tapeta',
+    'At No\tAt İsmi',
+    '1\tKIR AT'
+  ].join('\n'));
+
+  assert.equal(race.title, 'MAIDEN SATIŞ KOŞUSU Maiden');
+  assert.equal(race.raceType, 'MAIDEN SATIŞ KOŞUSU Maiden');
+});
+
+test('applies a separate ekuri note to the listed runners', () => {
+  const [race] = parseRaces([
+    '1. Koşu 14:00 Maiden 1600 Tapeta',
+    'At No\tAt İsmi\tAGF',
+    '7\tUNLIMITED (USA)\t%7(3)',
+    '10\tQUINTILLION (USA)\t%4(3)',
+    '[(7)UNLIMITED (USA),(10)QUINTILLION (USA)] eküridir.'
+  ].join('\n'));
+
+  assert.equal(race.horses[0].couplingGroup, race.horses[1].couplingGroup);
+  assert.ok(race.horses[0].couplingGroup);
+  const units = selectionUnits(race.horses.map((horse) => ({ ...horse, number: horse.horseNumber, score: 1, modelShare: 0.5 })));
+  assert.equal(units.length, 1);
+  assert.equal(units[0].isCoupled, true);
 });
 
 test('lists Turkish and foreign venues so the correct race card can be selected', () => {
