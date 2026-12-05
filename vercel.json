@@ -6,6 +6,9 @@
     "api/model-refresh.js": {
       "maxDuration": 300
     },
+    "api/tjk-sync.js": {
+      "maxDuration": 300
+    },
     "api/backtest.js": {
       "maxDuration": 30
     },
@@ -14,7 +17,8 @@
     }
   },
   "crons": [
-    { "path": "/api/model-refresh", "schedule": "0 4 * * *" }
+    { "path": "/api/model-refresh", "schedule": "0 4 * * *" },
+    { "path": "/api/tjk-sync", "schedule": "0 20 * * *" }
   ],
   "headers": [
     {

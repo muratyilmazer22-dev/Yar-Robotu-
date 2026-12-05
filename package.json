@@ -1,7 +1,8 @@
 {
   "scripts": {
     "start": "bash -lc 'set -a; [ ! -f .env.development.local ] || . ./.env.development.local; set +a; vercel dev --local --listen 8080'",
-    "test": "node --env-file-if-exists=.env.development.local --test"
+    "test": "node --env-file-if-exists=.env.development.local --test",
+    "import:tjk": "node --env-file-if-exists=.env.development.local import-tjk-history.js"
   },
   "engines": {
     "node": ">=22"
