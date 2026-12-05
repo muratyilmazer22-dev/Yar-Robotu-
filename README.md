@@ -35,6 +35,16 @@ Kurgu Studio bulut kayıtları için migration'ı bir kez çalıştırın:
 db/migrations/20261204_bulletin_fiction_documents.sql
 ```
 
+## TJK arşivi
+
+`/api/model-refresh` her gün TJK’dan sonuçları çeker ve modeli tazeler. Arşiv 18 ayrı günden azsa senkron otomatik olarak `TJK_BOOTSTRAP_DAYS` (varsayılan 14) günlük pencereye genişler. Daha zengin CSV kayıtları mevcut koşuların üzerine yazılır; böylece eski kayıtlardaki antrenör, derece, AGF ve takı eksikleri tamamlanır.
+
+Manuel geri doldurma:
+
+```bash
+DATABASE_URL=... npm run import:tjk
+```
+
 ## Canlıya alma
 
 1. Değişiklikleri branch'e push edin.
