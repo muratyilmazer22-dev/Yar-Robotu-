@@ -260,6 +260,29 @@ test('prefers a stronger second market contender over a weaker third contender',
   assert.equal(result.ranked[1].number, 2);
 });
 
+test('promotes a low-model AGF/odds contender and refuses to banko that leg', () => {
+  const result = prioritizeCoverageCandidate([
+    { number: 1, name: 'Favorite', modelShare: 0.5, marketRank: 1, agf: 40, odds: 2, score: 80, independentCoverage: 70 },
+    { number: 2, name: 'Model second', modelShare: 0.3, marketRank: 4, agf: 20, odds: 9, score: 70, independentCoverage: 60 },
+    { number: 3, name: 'Model third', modelShare: 0.15, marketRank: 3, agf: 15, odds: 6, score: 55, independentCoverage: 55 },
+    { number: 4, name: 'Low model, strong market', modelShare: 0.05, marketRank: 2, agf: 10, odds: 5, score: 40, independentCoverage: 50 }
+  ]);
+
+  assert.equal(result.marketContender.number, 4);
+  assert.equal(result.ranked[1].number, 4);
+  assert.equal(result.ranked[1].marketContender, true);
+  assert.equal(isValidatedSingle(result.ranked), false);
+});
+
+test('does not reserve a third pick on one leg while another leg has an uncovered contender', () => {
+  const first = leg([0.55, 0.25, 0.15, 0.05], 100);
+  const second = leg([0.5, 0.3, 0.2], 100);
+  first.marketContenderIndex = 1;
+  second.marketContenderIndex = 1;
+
+  assert.deepEqual(optimizeCouponCounts([first, second], 4, false).counts, [2, 2]);
+});
+
 test('surprise labels without enough independent evidence do not get promoted', () => {
   const result = prioritizeCoverageCandidate([
     { number: 1, modelShare: 0.7, signal: 'Sinyaller uyumlu' },

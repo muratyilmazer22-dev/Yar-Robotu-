@@ -646,6 +646,7 @@ let lastAnalysis = [];
 let lastCoupons = {};
 let lastAnalyzedBulletin = "";
 let lastParsedRaces = [];
+let lastPreRaceCheck = "";
 let analysisReasoningCache = new Map();
 let analysisReasoningSequence = 0;
 let analysisTableCache = new Map();
@@ -1924,7 +1925,7 @@ function formatCoupon(coupon, poolTitle) {
     : "";
   const marketContenderNotes = coupon.picks
     .filter((pick) => pick.marketContender)
-    .map((pick) => `${pick.no}. koşu #${pick.marketContender.number ?? "?"} ${escapeHtml(pick.marketContender.name || "isimsiz at")} (AGF %${pick.marketContender.agf}, oran ${pick.marketContender.odds.toFixed(2)}, piyasa sırası #${pick.marketContender.marketRank}) ikinci/üçüncü piyasa adayı olarak kapsama alındı`);
+    .map((pick) => `${pick.no}. koşu #${pick.marketContender.number ?? "?"} ${escapeHtml(pick.marketContender.name || "isimsiz at")} (AGF %${pick.marketContender.agf}, oran ${pick.marketContender.odds.toFixed(2)}, AGF sırası #${pick.marketContender.agfRank || "—"}, oran sırası #${pick.marketContender.oddsRank || "—"}) ikinci/üçüncü piyasa adayı olarak kapsama alındı`);
   const marketContenderNote = marketContenderNotes.length
     ? `<p class="coupon-intro">Piyasa koruması: ${marketContenderNotes.join(" · ")}. Bu, modelin düşük AGF'li uzun atları tek başına öne çıkarmasını engeller; kazanma garantisi değildir.</p>`
     : "";
@@ -1937,7 +1938,7 @@ function formatCoupon(coupon, poolTitle) {
     const labels = selectedUnits.map((unit) => `<span class="coupon-horse">${Number.isSafeInteger(unit.number) && unit.number > 0 ? `#${unit.number}` : "No belirtilmemiş"} ${escapeHtml(unit.name)}</span>${unit.isCoupled ? `<small class="coupon-coupling-note">${unit.strongestEkuriSelection ? "Güçlü eküri önceliği · " : ""}Eküri ortağı: ${unit.members.slice(1).map((member) => `${Number.isSafeInteger(member.number) && member.number > 0 ? `#${member.number}` : "No belirtilmemiş"} ${escapeHtml(member.name)}`).join(", ")}. Eküri grubu tek seçimdir; gruptaki tüm atlar kapsanır ve ortak kazanırsa da bu seçim kazanır. Aynı ayakta sonraki bağımsız at ayrı seçim olarak eklenebilir.</small>` : ""}`).join("");
     return `<li class="coupon-leg"><strong>${legIndex + 1}. Ayak - Koşu ${pick.no} <span class="difficulty-label difficulty-${escapeHtml(pick.difficulty?.key || "unknown")}">${escapeHtml(pick.difficulty?.label || "Belirsiz")}</span></strong><div class="coupon-horses">${labels}</div><small class="coupon-leg-reason">${escapeHtml(window.CouponOptimizer.describeLegSelection(pick))}</small></li>`;
   }).join("");
-  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Bütçe üst sınırı içinde model önerisi · seçim kapsamı girdiğiniz bütçeye göre optimize edilir${coupon.budgetCoverageLimited ? "; bütçe güvenli kapsamı karşılamadığında tek-at daraltması yalnızca bütçeye uymak için kullanılır ve doğrulanmış/güvenli kabul edilmez" : "; yeterli bütçede doğrulanmamış tek-at seçimi yapılmaz"}. 0 bütçe değeri tam kapsamlı öneri üretir. Eküri grubu kuponda tek seçim sayılır; gerçek bahis veya ödeme yapılmaz.</p></header>${warning}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}<ol class="coupon-legs">${legs}</ol>${excludedNote}<div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div></article>`;
+  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">Bütçe üst sınırı içinde model önerisi · seçim kapsamı girdiğiniz bütçeye göre optimize edilir${coupon.budgetCoverageLimited ? "; bütçe güvenli kapsamı karşılamadığında tek-at daraltması yalnızca bütçeye uymak için kullanılır ve doğrulanmış/güvenli kabul edilmez" : "; yeterli bütçede doğrulanmamış tek-at seçimi yapılmaz"}. 0 bütçe değeri tam kapsamlı öneri üretir. Eküri grubu kuponda tek seçim sayılır; gerçek bahis veya ödeme yapılmaz.</p></header>${warning}${lastPreRaceCheck}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}<ol class="coupon-legs">${legs}</ol>${excludedNote}<div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div></article>`;
 }
 const POOL_KEYS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const POOL_ORDINALS = ["Birinci", "İkinci", "Üçüncü", "Dördüncü", "Beşinci", "Altıncı"];
@@ -2099,12 +2100,32 @@ async function analyze() {
     button.textContent = originalLabel;
   }
 }
+function previousProgramFor(date, city, excludeId) {
+  return state.bulletins
+    .filter((item) => item.kind === "program" && item.status === "saved" && item.id !== excludeId && item.text
+      && item.date === date && (!city || !item.city || item.city === city))
+    .sort((a, b) => String(b.savedAt || b.updatedAt || "").localeCompare(String(a.savedAt || a.updatedAt || "")))[0] || null;
+}
+function preRaceCheckMarkup(races, text, previousProgram) {
+  const updateAt = window.PreRaceCheck.bulletinUpdateTime(text);
+  const changes = previousProgram ? window.PreRaceCheck.comparePreRaceChanges(races, window.RaceParser.parseRaces(previousProgram.text).races) : null;
+  const notices = window.PreRaceCheck.buildNotices({
+    scratches: changes?.scratches || [],
+    jockeyChanges: changes?.jockeyChanges || [],
+    compared: changes?.compared || 0,
+    updateAt,
+    hasPrevious: Boolean(previousProgram)
+  });
+  if (!notices.length) return "";
+  return `<section class="alert pre-race-check" role="status"><strong>Yarış öncesi son kontrol</strong><ul>${notices.map((notice) => `<li>${escapeHtml(notice)}</li>`).join("")}</ul></section>`;
+}
 async function runAnalysis(onProgress) {
   const input = $("hamBultenInput").value.trim();
   lastAnalyzedBulletin = "";
   lastAnalysis = [];
   lastCoupons = {};
   lastParsedRaces = [];
+  lastPreRaceCheck = "";
   const warning = $("bultenUyariAlani");
   warning.innerHTML = "";
   $("dogrulamaRaporuAlani").innerHTML = "";
@@ -2150,6 +2171,9 @@ async function runAnalysis(onProgress) {
     if (venue.countryCode) race.countryCode = venue.countryCode;
   });
   lastParsedRaces = parsed.races;
+  const previousProgram = previousProgramFor(couponDate, couponCity, archivedBulletin.id);
+  lastPreRaceCheck = preRaceCheckMarkup(parsed.races, input, previousProgram);
+  if (lastPreRaceCheck) warning.innerHTML = lastPreRaceCheck;
   scoreCache = new WeakMap();
   const openRaces = parsed.races.filter((race) => !race.finished);
   const results = openRaces.length ? await analyzeRaces(openRaces, onProgress) : [];
