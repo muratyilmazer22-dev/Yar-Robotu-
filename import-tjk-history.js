@@ -9,7 +9,10 @@ const { partitionRecordsForUpsert } = require('./lib/archive-enrichment');
 
 const ORIGIN = 'https://www.tjk.org';
 const TURKEY_CITY_IDS = new Set(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
-const REQUEST_DELAY_MS = 180;
+const REQUEST_DELAY_MS = 400;
+const REQUEST_TIMEOUT_MS = 30000;
+const REQUEST_ATTEMPTS = 3;
+const REQUEST_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 
 function decodeEntities(value) {
   return String(value || '')
@@ -59,13 +62,27 @@ function threeMonthsAgo(isoDate) {
   return `${targetYear}-${String(targetMonth).padStart(2, '0')}-${String(Math.min(day, lastDay)).padStart(2, '0')}`;
 }
 
-async function getPage(url, accept = 'text/html') {
-  const response = await fetch(url, {
-    headers: { 'User-Agent': 'YarisRobot historical results importer/1.0', Accept: accept },
-    signal: AbortSignal.timeout(20000)
-  });
-  if (!response.ok) throw new Error(`TJK returned HTTP ${response.status} for ${new URL(url).pathname}`);
-  return response.text();
+async function getPage(url, accept = 'text/html', { attempts = REQUEST_ATTEMPTS, timeoutMs = REQUEST_TIMEOUT_MS, retryDelayMs = 1500 } = {}) {
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      const response = await fetch(url, {
+        headers: { 'User-Agent': REQUEST_USER_AGENT, Accept: accept },
+        signal: AbortSignal.timeout(timeoutMs)
+      });
+      if (!response.ok) {
+        const error = new Error(`TJK returned HTTP ${response.status} for ${new URL(url).pathname}`);
+        if (response.status !== 429 && response.status < 500) error.retryable = false;
+        throw error;
+      }
+      return response.text();
+    } catch (error) {
+      lastError = error;
+      if (error.retryable === false || attempt === attempts) break;
+      await new Promise((resolve) => setTimeout(resolve, retryDelayMs * attempt));
+    }
+  }
+  throw lastError;
 }
 
 async function parseCityResultPage(html, raceDate, city, sourceUrl, warnings = []) {
@@ -305,4 +322,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { decodeEntities, textFromHtml, dateToTjk, threeMonthsAgo, parseCityLinks, parseRacePage, parseCityResultPage, importArchive };
+module.exports = { decodeEntities, textFromHtml, dateToTjk, threeMonthsAgo, parseCityLinks, parseRacePage, parseCityResultPage, getPage, importArchive };
