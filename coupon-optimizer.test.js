@@ -21,7 +21,7 @@ test('always keeps the highest-strength eküri group in the first coupon slot', 
     { number: 4, name: 'Z', modelShare: 0.26, score: 76 }
   ]);
   const couponOrder = prioritizeCoverageCandidate(grouped).ranked;
-  const constrainedCoupon = optimizeCouponCounts([{ ranked: couponOrder, singleEligible: true }], 1, false);
+  const constrainedCoupon = optimizeCouponCounts([{ ranked: couponOrder, singleEligible: true }], 1);
 
   assert.equal(grouped.length, 3);
   assert.equal(couponOrder[0].isCoupled, true);
@@ -124,7 +124,7 @@ test('difficulty weighting allocates extra budget to a chaotic leg first', () =>
   const chaos = { ...leg([0.9, 0.1], 80), difficulty: { key: 'chaos' } };
 
   assert.ok(getAllocationPriority(chaos) > getAllocationPriority(easy));
-  assert.deepEqual(optimizeCouponCounts([easy, chaos], 2, false).counts, [1, 2]);
+  assert.deepEqual(optimizeCouponCounts([easy, chaos], 2).counts, [1, 2]);
 });
 
 test('uncertain legs receive greater coverage priority', () => {
@@ -137,7 +137,7 @@ test('uncertain legs receive greater coverage priority', () => {
 test('budget expansion goes to the less reliable leg before the stable leader', () => {
   const strong = leg([0.9, 0.1], 100);
   const uncertain = leg([0.6, 0.4], 20);
-  const optimized = optimizeCouponCounts([strong, uncertain], 2, false);
+  const optimized = optimizeCouponCounts([strong, uncertain], 2);
 
   assert.deepEqual(optimized.counts, [1, 2]);
   assert.equal(optimized.columns, 2);
@@ -292,7 +292,7 @@ test('does not reserve a third pick on one leg while another leg has an uncovere
   first.marketContenderIndex = 1;
   second.marketContenderIndex = 1;
 
-  assert.deepEqual(optimizeCouponCounts([first, second], 4, false).counts, [2, 2]);
+  assert.deepEqual(optimizeCouponCounts([first, second], 4).counts, [2, 2]);
 });
 
 test('surprise labels without enough independent evidence do not get promoted', () => {
@@ -308,7 +308,7 @@ test('surprise labels without enough independent evidence do not get promoted', 
 test('the optimizer allocates a constrained extra slot to a qualified surprise-coverage leg', () => {
   const surpriseLeg = { ...leg([0.9, 0.1], 100), coverageCandidateIndex: 1, coverageBonus: SURPRISE_COVERAGE_UTILITY_BONUS };
   const stableLeg = leg([0.9, 0.1], 100);
-  const optimized = optimizeCouponCounts([surpriseLeg, stableLeg], 2, false);
+  const optimized = optimizeCouponCounts([surpriseLeg, stableLeg], 2);
 
   assert.deepEqual(optimized.counts, [2, 1]);
   assert.equal(optimized.columns, 2);
@@ -384,8 +384,7 @@ test('low-confidence leaders are never approved as single selections', () => {
   ];
 
   assert.equal(isValidatedSingle(ranked), false);
-  assert.equal(optimizeCouponCounts([leg([0.7, 0.3], 100, false)], 1, false), null);
-  assert.equal(optimizeCouponCounts([leg([0.7, 0.3], 100, false)], 1, true), null);
+  assert.equal(optimizeCouponCounts([leg([0.7, 0.3], 100, false)], 1), null);
 });
 
 test('a well-supported, sufficiently separated leader can qualify as a single', () => {
@@ -489,6 +488,8 @@ test('recommends venue-specific unit prices and falls back to TJK', () => {
   assert.deepEqual(recommendedUnitPrice('Finger Lakes · ABD'), { price: 1.75, label: "Finger Lakes 4'lü Ganyan" });
   assert.deepEqual(recommendedUnitPrice('San Isidro · Arjantin'), { price: 1.00, label: "San Isidro 6'lı Ganyan" });
   assert.deepEqual(recommendedUnitPrice('İstanbul · Türkiye'), { price: 1.25, label: "TJK 6'lı Ganyan" });
+  assert.deepEqual(recommendedUnitPrice('İstanbul'), { price: 1.25, label: "TJK 6'lı Ganyan" });
+  assert.deepEqual(recommendedUnitPrice('ŞANLIURFA'), { price: 1.25, label: "TJK 6'lı Ganyan" });
   assert.deepEqual(recommendedUnitPrice('Bilinmeyen Hipodrom'), { price: 1.25, label: "TJK 6'lı Ganyan (varsayılan)" });
 });
 

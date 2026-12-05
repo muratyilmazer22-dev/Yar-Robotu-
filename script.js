@@ -781,9 +781,6 @@ function setFirebaseStatus(message, isError = false) {
 function mergeMemoryRecords(remoteRecords, localRecords, keyOf) {
   return window.RaceMemoryMerge.mergeMemoryRecords(remoteRecords, localRecords, keyOf);
 }
-function predictionKey(item) {
-  return window.RaceLearningEvaluation.predictionIdentity(item);
-}
 function mergePredictionHistory(existing, incoming) {
   return window.RaceLearningEvaluation.mergePredictions(existing, incoming);
 }
@@ -1701,28 +1698,6 @@ function horseStrategyMarkup(horse) {
   const dnaMarkup = hasDna ? `<p><strong>${dnaLabel}:</strong> ${dnaBits.join(" · ") || "kayıt sınırlı"}. ${dna.source ? `Kaynak: ${escapeHtml(dna.source)}. ` : ""}${dnaNote}</p>` : "";
   return `<details class="horse-reasoning horse-strategy"><summary>At geçmişi / strateji · ${escapeHtml(summaryBits.join(" · ") || "doğrulanmış kayıt")}</summary><div class="horse-reasoning-body horse-strategy-body">${profileMarkup}${dnaMarkup}${horse.classMovement ? `<p><strong>Sınıf:</strong> ${escapeHtml(formatClassMovement(horse.classMovement))}</p>` : ""}${potentialMarkup}${startMarkup ? `<p><strong>Son doğrulanmış startlar</strong></p><ul>${startMarkup}</ul>` : ""}${rivalMarkup ? `<p><strong>Bugünkü rakiplerle geçmiş</strong></p><ul>${rivalMarkup}</ul>` : "<p>Bugünkü rakiplerle doğrulanmış geçmiş karşılaşma yok.</p>"}${tacticalMarkup}<p>Geçmiş kayıtlar yalnızca doğrulanmış arşivden gelir; puan etkisi sınırlıdır ve kesin sonuç tahmini değildir.</p></div></details>`;
 }
-function matchingMemoryNotesMarkup(horse) {
-  const horseName = normalize(horse.name || "").replace(/[^A-Z0-9]+/g, " ").trim();
-  if (horseName.length < 4) return "";
-  const matches = (state.memoryNotes || []).filter((note) => {
-    if (!note || typeof note.content !== "string") return false;
-    const content = ` ${normalize(note.content).replace(/[^A-Z0-9]+/g, " ").trim()} `;
-    return content.includes(` ${horseName} `);
-  }).slice(-5).reverse();
-  if (!matches.length) return "";
-  const noteMarkup = matches.map((note) => {
-    const content = String(note.content || "").trim();
-    const normalizedContent = normalize(content).replace(/[^A-Z0-9]+/g, " ");
-    const normalizedHorse = normalize(horse.name || "").replace(/[^A-Z0-9]+/g, " ").trim();
-    const matchIndex = normalizedContent.indexOf(normalizedHorse);
-    const start = Math.max(0, matchIndex - 180);
-    const end = Math.min(content.length, start + 420);
-    const excerpt = `${start ? "…" : ""}${content.slice(start, end)}${end < content.length ? "…" : ""}`;
-    const label = MEMORY_NOTE_CATEGORIES[note.category] || MEMORY_NOTE_CATEGORIES.general;
-    return `<li><strong>${escapeHtml(label)}:</strong> ${escapeHtml(excerpt)}</li>`;
-  }).join("");
-  return `<details class="horse-reasoning memory-context"><summary>Hafızadaki eşleşen notlar · ${matches.length}</summary><p>Kişisel hafızadaki at adı eşleşmeleri bağlam olarak gösterilir; serbest metin notlar puanı otomatik değiştirmez.</p><ul>${noteMarkup}</ul></details>`;
-}
 function renderHorseMemoryQuery(command) {
   const target = $("horseMemoryQueryResults");
   if (!target) return;
@@ -1916,6 +1891,14 @@ function buildCoupon(races, budget, unit) {
   }
   return { picks, columns, total: plan.total, budget: plan.referenceBudget, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [] };
 }
+function formatAgf(value) {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? `%${number}` : "—";
+}
+function formatOdds(value) {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? number.toFixed(2) : "—";
+}
 function singleRecommendationsMarkup(coupon) {
   const candidates = window.CouponOptimizer.rankSingleCandidates(coupon.picks || []);
   if (!candidates.length) return "";
@@ -1924,7 +1907,8 @@ function singleRecommendationsMarkup(coupon) {
       ? rank === 1 ? "💎 Önerilen 1. Tek" : rank <= 3 ? `🎯 Önerilen ${rank}. Tek` : `Önerilen ${rank}. Tek`
       : rank === 1 ? "💎 En güçlü tek adayı" : `Tek adayı ${rank}`;
     const number = Number.isSafeInteger(leader.number) && leader.number > 0 ? `#${leader.number}` : "No belirtilmemiş";
-    const agf = Number.isFinite(Number(leader.agf)) ? `AGF %${Number(leader.agf)}` : "AGF yok";
+    const agfText = formatAgf(leader.agf);
+    const agf = agfText === "—" ? "AGF yok" : `AGF ${agfText}`;
     const status = eligible ? "Tek adayı" : "Çoklu ayak · tek değil";
     return `<li><strong>${label}</strong> · ${pick.no}. koşu ${number} ${escapeHtml(leader.name || "İsimsiz at")} <small>${status} · Tek güven ${score.toFixed(1)} · ${agf}</small></li>`;
   }).join("");
@@ -1981,13 +1965,13 @@ function formatCoupon(coupon, poolTitle) {
     : "";
   const marketFavoriteNotes = coupon.picks
     .filter((pick) => pick.marketFavorite)
-    .map((pick) => `${pick.no}. koşu #${pick.marketFavorite.number ?? "?"} ${escapeHtml(pick.marketFavorite.name || "isimsiz at")} (AGF %${pick.marketFavorite.agf}, oran ${pick.marketFavorite.odds.toFixed(2)}, model sırası #${pick.marketFavorite.modelRank}) güçlü piyasa favorisi olduğu için kupon sıralamasında korundu`);
+    .map((pick) => `${pick.no}. koşu #${pick.marketFavorite.number ?? "?"} ${escapeHtml(pick.marketFavorite.name || "isimsiz at")} (AGF ${formatAgf(pick.marketFavorite.agf)}, oran ${formatOdds(pick.marketFavorite.odds)}, model sırası #${pick.marketFavorite.modelRank}) güçlü piyasa favorisi olduğu için kupon sıralamasında korundu`);
   const marketFavoriteNote = marketFavoriteNotes.length
     ? `<p class="coupon-intro">Favori kontrolü: ${marketFavoriteNotes.join(" · ")}. AGF ve oran kazanma garantisi değildir.</p>`
     : "";
   const marketContenderNotes = coupon.picks
     .filter((pick) => pick.marketContender)
-    .map((pick) => `${pick.no}. koşu #${pick.marketContender.number ?? "?"} ${escapeHtml(pick.marketContender.name || "isimsiz at")} (AGF %${pick.marketContender.agf}, oran ${pick.marketContender.odds.toFixed(2)}, AGF sırası #${pick.marketContender.agfRank || "—"}, oran sırası #${pick.marketContender.oddsRank || "—"}) ikinci/üçüncü piyasa adayı olarak kapsama alındı`);
+    .map((pick) => `${pick.no}. koşu #${pick.marketContender.number ?? "?"} ${escapeHtml(pick.marketContender.name || "isimsiz at")} (AGF ${formatAgf(pick.marketContender.agf)}, oran ${formatOdds(pick.marketContender.odds)}, AGF sırası #${pick.marketContender.agfRank || "—"}, oran sırası #${pick.marketContender.oddsRank || "—"}) ikinci/üçüncü piyasa adayı olarak kapsama alındı`);
   const marketContenderNote = marketContenderNotes.length
     ? `<p class="coupon-intro">Piyasa koruması: ${marketContenderNotes.join(" · ")}. Bu, modelin düşük AGF'li uzun atları tek başına öne çıkarmasını engeller; kazanma garantisi değildir.</p>`
     : "";
