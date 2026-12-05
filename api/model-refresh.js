@@ -1,5 +1,6 @@
 const { timingSafeEqual } = require('node:crypto');
 const { refreshAutomaticModel } = require('../lib/automatic-learning');
+const { syncRecentTjkResults } = require('../lib/tjk-sync');
 const { MODEL_VERSION } = require('../lib/model-version');
 
 function isAuthorized(authorization, secret) {
@@ -9,7 +10,7 @@ function isAuthorized(authorization, secret) {
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
-function createModelRefreshHandler({ refresh = refreshAutomaticModel, getSecret = () => process.env.CRON_SECRET } = {}) {
+function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syncRecentTjkResults, getSecret = () => process.env.CRON_SECRET } = {}) {
   return async function modelRefreshHandler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -24,6 +25,15 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, getSecret 
       return res.status(401).json({ error: 'Unauthorized.' });
     }
 
+    let syncResult = null;
+    let syncError = null;
+    try {
+      syncResult = await sync();
+    } catch (error) {
+      syncError = error?.code || error?.name || 'TJK_SYNC_FAILED';
+      console.error('[model-refresh] TJK result sync failed:', syncError);
+    }
+
     try {
       const model = await refresh();
       return res.status(200).json({
@@ -31,7 +41,9 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, getSecret 
         model: model.model || MODEL_VERSION,
         runId: model.runId,
         refreshedAt: model.refreshedAt,
-        report: model.report
+        report: model.report,
+        sync: syncResult,
+        syncError
       });
     } catch (error) {
       console.error('[model-refresh] Scheduled model refresh failed:', error?.code || error?.name || 'MODEL_REFRESH_FAILED');
