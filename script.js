@@ -166,7 +166,7 @@
     backtestSummary.textContent = 'Geriye dönük test hesaplanıyor…';
     try {
       const query = new URLSearchParams({ from: backtestStartInput.value, to: backtestEndInput.value });
-      const response = await window.RaceRobotRecovery.createRecoveryFetch()(`/api/backtest?${query}`, { headers: { Accept: 'application/json' } });
+      const response = await window.RaceRobotRecovery.createRecoveryFetch({ timeoutMs: 55000 })(`/api/backtest?${query}`, { headers: { Accept: 'application/json' } });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Test çalıştırılamadı.');
       const metrics = document.createElement('div');
