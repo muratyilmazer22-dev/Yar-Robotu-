@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, isValidatedSingle, getMinimumSafeColumns, getFlexibleCouponPlan, optimizeCouponCounts } = require('./lib/coupon-optimizer');
+const { classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, isValidatedSingle, getMinimumSafeColumns, getFlexibleCouponPlan, optimizeCouponCounts, describeLegSelection } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -204,6 +204,83 @@ test('keeps an already-leading market favorite and uses the next coupon slot nor
   assert.equal(result.ranked[0].marketFavorite, true);
   assert.equal(result.marketFavoriteIndex, 0);
   assert.equal(result.marketFavorite.modelRank, 1);
+});
+
+test('keeps the strongest second market contender in the first two coupon slots', () => {
+  const result = prioritizeCoverageCandidate([
+    { number: 5, name: 'Favorite', modelShare: 0.45, marketRank: 1, agf: 42, odds: 3.35, coverage: 70, independentCoverage: 60, score: 82 },
+    { number: 1, name: 'Model second', modelShare: 0.25, marketRank: 4, agf: 5, odds: 12, coverage: 60, independentCoverage: 50, score: 70 },
+    { number: 2, name: 'Longshot', modelShare: 0.2, marketRank: 3, agf: 6, odds: 10.15, coverage: 60, independentCoverage: 50, score: 65 },
+    { number: 4, name: 'Market second', modelShare: 0.1, marketRank: 2, agf: 7, odds: 6.75, coverage: 60, independentCoverage: 50, score: 60 }
+  ]);
+
+  assert.deepEqual(result.ranked.slice(0, 2).map((unit) => unit.number), [5, 4]);
+  assert.equal(result.marketContender.number, 4);
+  assert.equal(result.marketContenderIndex, 1);
+  assert.equal(result.ranked[1].marketContender, true);
+  assert.match(describeLegSelection({ ranked: result.ranked, count: 2, marketContender: result.marketContender, marketContenderIndex: result.marketContenderIndex }), /Piyasa koruması/);
+
+  const plan = getFlexibleCouponPlan([{ ranked: result.ranked, singleEligible: true }], 2, 1);
+  assert.equal(plan.counts[0], 2);
+});
+
+test('keeps a coupled market leader first and adds the independent market contender second', () => {
+  const units = selectionUnits([
+    { number: 5, name: 'Coupled leader', couplingGroup: 'A', modelShare: 0.4, marketRank: 1, agf: 42, odds: 3.35, coverage: 70, independentCoverage: 60, score: 80 },
+    { number: 8, name: 'Coupled partner', couplingGroup: 'A', modelShare: 0.1, marketRank: 2, agf: 7, odds: 3.35, coverage: 70, independentCoverage: 60, score: 70 },
+    { number: 2, name: 'Model second', modelShare: 0.2, marketRank: 4, agf: 21, odds: 10.75, coverage: 60, independentCoverage: 50, score: 75 },
+    { number: 4, name: 'Independent contender', modelShare: 0.12, marketRank: 2, agf: 7, odds: 6.75, coverage: 60, independentCoverage: 50, score: 60 }
+  ]);
+  const result = prioritizeCoverageCandidate(units);
+
+  assert.deepEqual(result.ranked[0].members.map((horse) => horse.number), [5, 8]);
+  assert.equal(result.ranked[1].number, 4);
+  assert.equal(result.marketContender.number, 4);
+});
+
+test('does not replace an already-covered market contender with a stronger outsider', () => {
+  const result = prioritizeCoverageCandidate([
+    { number: 1, name: 'Favorite', modelShare: 0.42, marketRank: 1, agf: 48, odds: 1.85, coverage: 70, independentCoverage: 60, score: 77 },
+    { number: 4, name: 'Covered contender', modelShare: 0.12, marketRank: 3, agf: 12, odds: 6.5, coverage: 60, independentCoverage: 50, score: 59 },
+    { number: 8, name: 'Strong outsider', modelShare: 0.18, marketRank: 2, agf: 20, odds: 2.55, coverage: 60, independentCoverage: 50, score: 66 }
+  ]);
+
+  assert.deepEqual(result.ranked.slice(0, 2).map((unit) => unit.number), [1, 4]);
+  assert.equal(result.marketContender.number, 4);
+});
+
+test('prefers a stronger second market contender over a weaker third contender', () => {
+  const result = prioritizeCoverageCandidate([
+    { number: 6, name: 'Favorite', modelShare: 0.4, marketRank: 1, agf: 32, odds: 4.65, coverage: 70, independentCoverage: 60, score: 78 },
+    { number: 3, name: 'Weak market third', modelShare: 0.2, marketRank: 3, agf: 4, odds: 6.75, coverage: 60, independentCoverage: 50, score: 62 },
+    { number: 2, name: 'Strong market second', modelShare: 0.15, marketRank: 2, agf: 19, odds: 4.35, coverage: 60, independentCoverage: 50, score: 58 }
+  ]);
+
+  assert.equal(result.marketContender.number, 2);
+  assert.equal(result.ranked[1].number, 2);
+});
+
+test('promotes a low-model AGF/odds contender and refuses to banko that leg', () => {
+  const result = prioritizeCoverageCandidate([
+    { number: 1, name: 'Favorite', modelShare: 0.5, marketRank: 1, agf: 40, odds: 2, score: 80, independentCoverage: 70 },
+    { number: 2, name: 'Model second', modelShare: 0.3, marketRank: 4, agf: 20, odds: 9, score: 70, independentCoverage: 60 },
+    { number: 3, name: 'Model third', modelShare: 0.15, marketRank: 3, agf: 15, odds: 6, score: 55, independentCoverage: 55 },
+    { number: 4, name: 'Low model, strong market', modelShare: 0.05, marketRank: 2, agf: 10, odds: 5, score: 40, independentCoverage: 50 }
+  ]);
+
+  assert.equal(result.marketContender.number, 4);
+  assert.equal(result.ranked[1].number, 4);
+  assert.equal(result.ranked[1].marketContender, true);
+  assert.equal(isValidatedSingle(result.ranked), false);
+});
+
+test('does not reserve a third pick on one leg while another leg has an uncovered contender', () => {
+  const first = leg([0.55, 0.25, 0.15, 0.05], 100);
+  const second = leg([0.5, 0.3, 0.2], 100);
+  first.marketContenderIndex = 1;
+  second.marketContenderIndex = 1;
+
+  assert.deepEqual(optimizeCouponCounts([first, second], 4, false).counts, [2, 2]);
 });
 
 test('surprise labels without enough independent evidence do not get promoted', () => {
