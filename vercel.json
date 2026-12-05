@@ -14,10 +14,7 @@
     }
   },
   "crons": [
-    {
-      "path": "/api/model-refresh",
-      "schedule": "0 4 * * *"
-    }
+    { "path": "/api/model-refresh", "schedule": "0 4 * * *" }
   ],
   "headers": [
     {
