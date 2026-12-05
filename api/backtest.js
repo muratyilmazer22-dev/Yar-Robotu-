@@ -147,7 +147,9 @@ module.exports = async function handler(req, res) {
           surfaceChange: program.surfaceChange,
           distance: program.distance,
           jockey: horse.jockey,
-          weight: horse.weight
+          trainer: horse.trainer,
+          weight: horse.weight,
+          tack: horse.tack
         }, raceDate),
         formScore: archiveFormScore(contextIndex, horse, raceDate),
         classHistoryScore: classHistory.scoreForHorse(classIndex, horse.name, program.raceType || program.raceCategory || program.title || '', raceDate),
