@@ -3,16 +3,22 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 386 tests at v83).
+- Tests: `npm test` (Node test runner; 391 tests at v84).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
-## Current state (v83)
-- Cache: `race-analysis-shell-v83`.
+## Current state (v84)
+- Cache: `race-analysis-shell-v84`.
 - `api/backtest.js` returns `sixLegPoolProxy` and `sixLegPlanEvaluation`.
 - `lib/six-leg-plan-backtest.js` evaluates balanced vs `sixHunter` plans on archived 1–6 and 3–8 pools.
 - Backtest client timeout is 55s; `api/backtest.js` maxDuration is 60s.
-- 6/6 hunter is opt-in (`couponModeInput`), not the default.
+- Coupon mode is selected automatically by `selectCouponMode`; the manual selector was removed.
+
+## Automatic coupon mode
+- Budget below 240 columns (300 TL at 1.25 TL): balanced.
+- At 240+ columns, if there are at least 2 strong favorites and 2 chaotic legs: 6/6 hunter.
+- At 240+ columns, if there are at least 3 easy legs and 2 hard legs: 6/6 hunter.
+- Otherwise: balanced. The selected mode and reason are shown on the coupon card.
 
 ## Calibration and model decisions
 - Probability calibration uses `uniform_shrink` with shrink 0.75 for 10+ runner fields.

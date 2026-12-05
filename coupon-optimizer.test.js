@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreShape, getTrapAwareCounts, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection } = require('./lib/coupon-optimizer');
+const { scoreShape, getTrapAwareCounts, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -670,4 +670,49 @@ test('shared-leg comparison expands coupled eküri groups to their member number
   assert.deepEqual(leg.secondNumbers, [2]);
   assert.deepEqual(leg.commonNumbers, [2]);
   assert.equal(leg.identical, false);
+});
+
+function modePick(leaderShare, difficultyKey, marketFavorite = null) {
+  return {
+    ranked: [{ modelShare: leaderShare, independentCoverage: 70 }],
+    difficulty: { key: difficultyKey },
+    marketFavorite
+  };
+}
+
+test('automatic coupon mode stays balanced at low budget', () => {
+  const picks = [modePick(0.4, 'easy'), modePick(0.4, 'easy'), modePick(0.2, 'chaos'), modePick(0.2, 'chaos'), modePick(0.25, 'hard'), modePick(0.25, 'hard')];
+  const selected = selectCouponMode(picks, 80, 1.25);
+  assert.equal(selected.mode, 'balanced');
+  assert.equal(selected.metrics.columns, 64);
+  assert.match(selected.reason, /6\/6 avcısı için en az/);
+});
+
+test('automatic coupon mode uses 6/6 hunter with strong banko, chaos, and enough budget', () => {
+  const picks = [modePick(0.4, 'easy'), modePick(0.4, 'easy'), modePick(0.2, 'chaos'), modePick(0.2, 'chaos'), modePick(0.25, 'hard'), modePick(0.25, 'hard')];
+  const selected = selectCouponMode(picks, 300, 1.25);
+  assert.equal(selected.mode, 'sixHunter');
+  assert.equal(selected.metrics.strongFavorites, 2);
+  assert.equal(selected.metrics.chaoticLegs, 2);
+});
+
+test('automatic coupon mode stays balanced when the pool has no chaos', () => {
+  const picks = [modePick(0.4, 'easy'), modePick(0.4, 'easy'), modePick(0.35, 'easy'), modePick(0.35, 'easy'), modePick(0.35, 'easy'), modePick(0.35, 'easy')];
+  const selected = selectCouponMode(picks, 1286.25, 1.25);
+  assert.equal(selected.mode, 'balanced');
+  assert.match(selected.reason, /Banko\/kaos dengesi/);
+});
+
+test('automatic coupon mode respects unit price and no-budget cases', () => {
+  const picks = [modePick(0.4, 'easy'), modePick(0.4, 'easy'), modePick(0.2, 'chaos'), modePick(0.2, 'chaos'), modePick(0.25, 'hard'), modePick(0.25, 'hard')];
+  assert.equal(selectCouponMode(picks, 300, 2).mode, 'balanced');
+  assert.equal(selectCouponMode(picks, 0, 1.25).mode, 'balanced');
+  assert.equal(selectCouponMode(picks.slice(0, 5), 300, 1.25).mode, 'balanced');
+});
+
+test('automatic coupon mode can use the net/easy-hard branch', () => {
+  const picks = [modePick(0.3, 'easy'), modePick(0.3, 'easy'), modePick(0.3, 'easy'), modePick(0.2, 'hard'), modePick(0.2, 'hard'), modePick(0.2, 'chaos')];
+  const selected = selectCouponMode(picks, 300, 1.25);
+  assert.equal(selected.mode, 'sixHunter');
+  assert.match(selected.reason, /net/);
 });
