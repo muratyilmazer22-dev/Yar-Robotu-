@@ -41,11 +41,13 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /Aşırı stayer profili/);
   assert.match(script, /DI\/CD hesaplanamadı/);
   assert.match(html, /pedigree-dosage\.js/);
+  assert.match(html, /lib\/result-context\.js/);
   const serviceWorker = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
   assert.match(serviceWorker, /lib\/pedigree-dosage\.js/);
+  assert.match(serviceWorker, /lib\/result-context\.js/);
   assert.match(serviceWorker, /lib\/pre-race-check\.js/);
   assert.match(serviceWorker, /kurgu\/app\.js/);
-  assert.match(serviceWorker, /race-analysis-shell-v75/);
+  assert.match(serviceWorker, /race-analysis-shell-v80/);
   assert.match(html, /id="recalculateCouponButton"/);
   assert.match(html, /id="venueSelect"/);
   assert.match(html, /id="hamBultenInput"[^>]*spellcheck="false"/);
@@ -58,6 +60,15 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(html, /id="birimFiyatOneri"/);
   assert.doesNotMatch(script, /sonucluBultenInput"\)\?\.addEventListener\("paste"/);
   assert.doesNotMatch(script, /Altılı başlangıçları çakışıyor/);
+  assert.match(script, /Zincir bağlantı · ortak ayak uyarısı/);
+  assert.match(script, /getPoolOverlaps/);
+  assert.match(script, /analyzeSharedLegs/);
+  assert.match(script, /captureAnalysisSnapshot/);
+  assert.match(script, /runSnapshot/);
+  assert.match(script, /runToken !== analysisRenderToken/);
+  assert.match(script, /function resultVenueFromText/);
+  assert.match(script, /window\.ResultContext\.inferPredictionContext/);
+  assert.match(script, /venueTrusted/);
   assert.match(html, /content-visibility:auto/);
 });
 

@@ -652,6 +652,17 @@ test('probability calibration shrinks overconfident leaders toward the field bas
   assert.deepEqual(calibrateProbabilities([0.9, 0.1], 0.75), [0.9, 0.1]);
 });
 
+test('probability calibration keeps a model signal in large fields', () => {
+  const { calibrateProbabilities } = require('./scoring');
+  const raw = [0.30, 0.18, 0.12, 0.10, 0.08, 0.06, 0.05, 0.04, 0.03, 0.02, 0.015, 0.005];
+  const calibrated = calibrateProbabilities(raw, 0.75);
+
+  assert.ok(Math.abs(calibrated.reduce((sum, value) => sum + value, 0) - 1) < 1e-12);
+  assert.ok(calibrated[0] > 1 / raw.length, 'leader should stay above uniform');
+  assert.ok(calibrated[0] < raw[0], 'leader should still be shrunk');
+  assert.ok(calibrated[1] > calibrated[2] && calibrated[2] > calibrated[3], 'ordering should be preserved');
+});
+
 test('archive-derived form score fills a missing bulletin form signal', () => {
   const { BASE_WEIGHTS } = require('./scoring');
   const modelWeights = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, key === 'form' ? 1 : 0]));
@@ -727,6 +738,33 @@ test('identical model shares break ties by horse number for deterministic output
   assert.equal(ranked.length, 2);
   assert.equal(ranked[0].modelShare, ranked[1].modelShare);
   assert.deepEqual(ranked.map((horse) => horse.number), [1, 2]);
+});
+
+test('analysis output follows model share, AGF and horse-number tie-break order', () => {
+  const ranked = analyzeRace({
+    distance: 1600,
+    surface: 'Çim',
+    horses: [
+      { number: 4, hp: 72, form: '121212', agf: 24, odds: 4.5 },
+      { number: 1, hp: 72, form: '121212', agf: 24, odds: 4.5 },
+      { number: 7, hp: 88, form: '111111', agf: 35, odds: 2.1 },
+      { number: 2, hp: 60, form: '333333', agf: 12, odds: 9 },
+      { number: 5, hp: 80, form: '211211', agf: 28, odds: 3.2 }
+    ]
+  }, { disableDynamicWeights: true });
+
+  for (let index = 1; index < ranked.length; index += 1) {
+    const previous = ranked[index - 1];
+    const current = ranked[index];
+    if (Math.abs(previous.modelShare - current.modelShare) > 1e-12) {
+      assert.ok(previous.modelShare > current.modelShare, `share order at ${index}`);
+      continue;
+    }
+    const previousAgf = Number(previous.agf) || 0;
+    const currentAgf = Number(current.agf) || 0;
+    assert.ok(previousAgf >= currentAgf, `AGF tie-break at ${index}`);
+    if (previousAgf === currentAgf) assert.ok(previous.number < current.number, `number tie-break at ${index}`);
+  }
 });
 
 test('score gradient matches finite differences for learned weight updates', () => {

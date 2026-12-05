@@ -103,6 +103,22 @@ test('lists Turkish and foreign venues so the correct race card can be selected'
   ]);
 });
 
+test('recognizes major French racecourses and their country', () => {
+  for (const [venue, city] of [
+    ['Vincennes', 'Vincennes'],
+    ['ParisLongchamp', 'ParisLongchamp'],
+    ['Saint-Cloud', 'Saint-Cloud'],
+    ['Cagnes-sur-Mer', 'Cagnes-sur-Mer'],
+    ['Deauville', 'Deauville'],
+    ['Pau', 'Pau']
+  ]) {
+    const metadata = parseBulletinMetadata(`${venue} Fransa\n05.12.2026\n1. Koşu 14:00 Maiden 1400 Çim`);
+    assert.equal(metadata.city, city, venue);
+    assert.equal(metadata.country, 'Fransa', venue);
+    assert.equal(metadata.countryCode, 'FR', venue);
+  }
+});
+
 test('reports a malformed runner row and an empty race instead of silently omitting them', () => {
   const bulletin = [
     '1. Koşu 14:00 Maiden 1400 Kum',

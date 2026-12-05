@@ -173,7 +173,7 @@
     if (!Array.isArray(probabilities) || probabilities.length < 2) return probabilities;
     const uniform = 1 / probabilities.length;
     // Small fields stay sharper; the archive calibration is based on 8+ runner fields.
-    const factor = Math.max(0, Math.min(1, shrink * (probabilities.length - 2) / 6));
+    const factor = Math.max(0, Math.min(shrink, shrink * (probabilities.length - 2) / 6));
     return probabilities.map((probability) => (1 - factor) * probability + factor * uniform);
   }
 
@@ -470,7 +470,7 @@
           dynamicWeightMode: dynamic.mode
         }
       };
-    }).sort((a, b) => b.modelShare - a.modelShare);
+    }).sort(compareRankedHorses);
   }
 
   function analyzeBulletinRace(race, historicalSignals = [], options = {}) {

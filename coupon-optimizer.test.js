@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreShape, getTrapAwareCounts, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, optimizeCouponCounts, describeLegSelection } = require('./lib/coupon-optimizer');
+const { scoreShape, getTrapAwareCounts, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, optimizeCouponCounts, describeLegSelection } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -250,6 +250,22 @@ test('keeps a coupled market leader first and adds the independent market conten
   assert.equal(result.marketContender.number, 4);
 });
 
+test('keeps the market leader in the first two slots when a contender and value runner are promoted', () => {
+  const units = selectionUnits([
+    { number: 3, name: 'Coupled leader', couplingGroup: 'A', modelShare: 0.11, marketRank: 2, agf: 19, odds: 3.85, performanceScore: 69, independentCoverage: 50, coverage: 50, marketAgreement: 92, marketScore: 46, score: 60 },
+    { number: 8, name: 'Coupled partner', couplingGroup: 'A', modelShare: 0.07, marketRank: 4, agf: 3, odds: 3.85, performanceScore: 58, independentCoverage: 50, coverage: 50, marketAgreement: 66, marketScore: 19, score: 50 },
+    { number: 12, name: 'Market leader', modelShare: 0.15, marketRank: 1, agf: 39, odds: 1.6, performanceScore: 59, independentCoverage: 50, coverage: 50, marketAgreement: 100, marketScore: 100, score: 65 },
+    { number: 10, name: 'Contender', modelShare: 0.085, marketRank: 3, agf: 9, odds: 11.4, performanceScore: 71, independentCoverage: 50, coverage: 50, marketAgreement: 91, marketScore: 20, score: 56 },
+    { number: 7, name: 'Value runner', modelShare: 0.065, marketRank: 12, agf: 1, odds: 34.6, signal: 'Sürpriz adayı', features: { rating: 80 }, performanceScore: 64, independentCoverage: 50, coverage: 50, marketAgreement: 98, marketScore: 3, score: 49 }
+  ]);
+  const result = prioritizeCoverageCandidate(units);
+
+  assert.equal(result.ranked[0].number, 3);
+  assert.equal(result.ranked[1].number, 12);
+  assert.ok(result.ranked.findIndex((unit) => unit.number === 10) >= 2);
+  assert.ok(result.ranked.findIndex((unit) => unit.number === 7) >= 2);
+});
+
 test('does not replace an already-covered market contender with a stronger outsider', () => {
   const result = prioritizeCoverageCandidate([
     { number: 1, name: 'Favorite', modelShare: 0.42, marketRank: 1, agf: 48, odds: 1.85, coverage: 70, independentCoverage: 60, score: 77 },
@@ -391,6 +407,24 @@ test('a well-supported, sufficiently separated leader can qualify as a single', 
   assert.equal(isValidatedSingle([
     { score: 82, independentCoverage: 80, confidence: 'Yüksek' },
     { score: 60, independentCoverage: 70, confidence: 'Orta' }
+  ]), true);
+});
+
+test('does not single when a market favorite sits behind the model leader', () => {
+  assert.equal(isValidatedSingle([
+    { score: 82, independentCoverage: 80, confidence: 'Yüksek', odds: 2.2 },
+    { score: 60, independentCoverage: 70, confidence: 'Orta', odds: 5.5, marketFavorite: true }
+  ]), false);
+});
+
+test('does not single when the runner-up is close in the market', () => {
+  assert.equal(isValidatedSingle([
+    { score: 82, independentCoverage: 80, confidence: 'Yüksek', odds: 2.0 },
+    { score: 60, independentCoverage: 70, confidence: 'Orta', odds: 2.8 }
+  ]), false);
+  assert.equal(isValidatedSingle([
+    { score: 82, independentCoverage: 80, confidence: 'Yüksek', odds: 2.0 },
+    { score: 60, independentCoverage: 70, confidence: 'Orta', odds: 4.2 }
   ]), true);
 });
 
@@ -538,4 +572,49 @@ test('budget-limited plans may drop a protected market contender but remain veri
   assert.equal(plan.budgetCoverageLimited, true);
   assert.ok(plan.counts.includes(1));
   assert.deepEqual(verifyCouponPlan(picks, plan, 50, 1.25), { ok: true, columns: plan.columns, total: plan.total });
+});
+
+test('reports every shared leg between overlapping six-leg pools', () => {
+  assert.deepEqual(getPoolOverlaps([1, 3]), [{ firstStart: 1, secondStart: 3, sharedNos: [3, 4, 5, 6] }]);
+  assert.deepEqual(getPoolOverlaps([1, 7]), []);
+  assert.deepEqual(getPoolOverlaps([1, 3, 5]), [
+    { firstStart: 1, secondStart: 3, sharedNos: [3, 4, 5, 6] },
+    { firstStart: 1, secondStart: 5, sharedNos: [5, 6] },
+    { firstStart: 3, secondStart: 5, sharedNos: [5, 6, 7, 8] }
+  ]);
+});
+
+test('compares shared-leg selections between two coupons and exposes the chain risk', () => {
+  const pick = (no, count, ...numbers) => ({
+    no,
+    count,
+    ranked: numbers.map((number) => ({ number, name: `AT ${number}` }))
+  });
+  const first = { picks: [pick(3, 2, 1, 2), pick(4, 1, 5)] };
+  const second = { picks: [pick(3, 3, 1, 2, 3), pick(4, 2, 6, 7)] };
+  const legs = analyzeSharedLegs(first, second, [3, 4]);
+
+  assert.deepEqual(legs[0], {
+    raceNo: 3,
+    firstNumbers: [1, 2],
+    secondNumbers: [1, 2, 3],
+    commonNumbers: [1, 2],
+    firstOnly: [],
+    secondOnly: [3],
+    identical: false
+  });
+  assert.deepEqual(legs[1].commonNumbers, []);
+  assert.deepEqual(legs[1].firstOnly, [5]);
+  assert.deepEqual(legs[1].secondOnly, [6, 7]);
+});
+
+test('shared-leg comparison expands coupled eküri groups to their member numbers', () => {
+  const first = { picks: [{ no: 3, count: 1, ranked: [{ members: [{ number: 1 }, { number: 2 }] }] }] };
+  const second = { picks: [{ no: 3, count: 1, ranked: [{ number: 2 }] }] };
+  const [leg] = analyzeSharedLegs(first, second, [3]);
+
+  assert.deepEqual(leg.firstNumbers, [1, 2]);
+  assert.deepEqual(leg.secondNumbers, [2]);
+  assert.deepEqual(leg.commonNumbers, [2]);
+  assert.equal(leg.identical, false);
 });

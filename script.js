@@ -453,6 +453,7 @@ let raceRelationArchive = new Map();
 let pedigreeHistoryArchive = new Map();
 let pedigreeDosageIndex = new Map();
   let raceContextArchive = new Map();
+  let analysisSnapshot = null;
   let syncedRaceHistoryRows = [];
   let personalArchiveRaceCount = 0;
   async function queueUnknownPedigreeNames(races) {
@@ -481,6 +482,23 @@ let pedigreeDosageIndex = new Map();
     }
     scoreCache = new WeakMap();
     return personalRows;
+  }
+  function captureAnalysisSnapshot() {
+    return {
+      raceContextArchive,
+      classHistoryArchive,
+      raceRelationArchive,
+      pedigreeHistoryArchive,
+      pedigreeDosageIndex,
+      sireProfileIndex,
+      activeModel: window.RaceModelSelection.resolveActiveModel({
+        sharedModel: sharedAutomaticModel,
+        expectedVersion: sharedModelVersion,
+        personalWeights: state.modelWeights,
+        personalContextWeights: state.contextWeights,
+        featureKeys: Object.keys(BASE_WEIGHTS)
+      })
+    };
   }
 const MEMORY_NOTE_CATEGORIES = Object.freeze({ analysis: "At analizi / NotebookLM", gallop: "Galop / sprint", pedigree: "Soy kütüğü / orijin", race: "Koşu / hipodrom notu", general: "Genel not" });
 const MAX_MEMORY_NOTE_CHARACTERS = 50000;
@@ -656,6 +674,7 @@ let analysisTableCache = new Map();
 let analysisTableSequence = 0;
 let analysisRenderToken = 0;
 let resultComparisonInProgress = false;
+let resultsVenueTouched = false;
 let deferredInstallPrompt = null;
 let singleEvidenceCache = null;
 let firebaseSdk = null;
@@ -1155,7 +1174,7 @@ async function applySavedResultDraftImage() {
 function resultsContextKey(date, city) {
   return `${date}|${normalize(city || "")}`;
 }
-function renderResultsContextOptions(selectedDate = $("resultsDateInput")?.value, selectedCity = $("resultsCityInput")?.value, prefill = true) {
+function renderResultsContextOptions(selectedDate = $("resultsDateInput")?.value, selectedCity = $("resultsCityInput")?.value, prefill = true, preferDraft = true) {
   const select = $("resultsContextInput");
   if (!select) return;
   const contexts = new Map();
@@ -1179,6 +1198,12 @@ function renderResultsContextOptions(selectedDate = $("resultsDateInput")?.value
   }
   const sortedContexts = [...contexts.entries()].sort((a, b) => b[1].date.localeCompare(a[1].date) || b[1].latestAt.localeCompare(a[1].latestAt));
   const selectedKey = selectedDate && selectedCity ? resultsContextKey(selectedDate, selectedCity) : "";
+  const draftVenue = resultVenueFromText($("sonucluBultenInput")?.value || "");
+  const draftCity = draftVenue.city;
+  const draftKey = draftCity ? resultsContextKey(draftVenue.date || selectedDate || "", draftCity) : "";
+  const draftForeign = Boolean(draftVenue.countryCode && draftVenue.countryCode.toLocaleUpperCase("tr-TR") !== "TR");
+  const useDraftVenue = preferDraft && Boolean(draftKey) && selectedKey !== draftKey;
+  const distrustSelected = preferDraft && draftForeign && !draftKey && !resultsVenueTouched;
   select.replaceChildren();
   const option = (key, label, date = "", city = "") => {
     const element = document.createElement("option");
@@ -1188,11 +1213,16 @@ function renderResultsContextOptions(selectedDate = $("resultsDateInput")?.value
     element.dataset.city = city;
     return element;
   };
+  if (distrustSelected) select.append(option("", "Hipodrom bültenden algılanamadı · seçin", "", ""));
   if (selectedKey && !contexts.has(selectedKey)) {
     const dateLabel = new Date(`${selectedDate}T00:00:00`).toLocaleDateString("tr-TR");
     select.append(option(selectedKey, `${selectedCity} · ${dateLabel} · eşleşen arşiv kaydı yok`, selectedDate, selectedCity));
   }
-  if (!sortedContexts.length && !selectedKey) {
+  if (draftKey && !contexts.has(draftKey) && draftKey !== selectedKey) {
+    const dateLabel = draftVenue.date ? new Date(`${draftVenue.date}T00:00:00`).toLocaleDateString("tr-TR") : "tarih bültende yok";
+    select.append(option(draftKey, `${draftCity} · ${dateLabel} · bültenden algılandı`, draftVenue.date || selectedDate || "", draftCity));
+  }
+  if (!sortedContexts.length && !selectedKey && !draftKey) {
     select.append(option("", "Henüz kayıtlı bülten veya analiz yok"));
   }
   for (const [key, context] of sortedContexts) {
@@ -1201,8 +1231,17 @@ function renderResultsContextOptions(selectedDate = $("resultsDateInput")?.value
     const sourceLabel = context.hasPrediction && context.hasProgram ? " · tahmin + bülten" : context.hasProgram ? " · bülten arşivi" : " · tahmin arşivi";
     select.append(option(key, `${context.city} · ${dateLabel}${raceCount ? ` · ${raceCount} koşu` : ""}${sourceLabel}`, context.date, context.city));
   }
-  if (selectedKey) select.value = selectedKey;
-  else if (sortedContexts.length) {
+  if (useDraftVenue) {
+    select.value = draftKey;
+    if (prefill) {
+      if (draftVenue.date) $("resultsDateInput").value = draftVenue.date;
+      $("resultsCityInput").value = draftCity;
+    }
+  } else if (distrustSelected) {
+    select.value = "";
+    if (prefill) $("resultsCityInput").value = "";
+  } else if (selectedKey) select.value = selectedKey;
+  else if (sortedContexts.length && !draftForeign) {
     const fallback = sortedContexts.find(([, context]) => context.date === selectedDate) || sortedContexts[0];
     select.value = fallback[0];
     if (prefill) {
@@ -1316,6 +1355,10 @@ function restoreStoredAnalysis() {
     : currentRun?.date === latestPrediction.date && normalize(currentRun?.city || "") === normalize(latestPrediction.city || "");
   if (sameRun && $("kosuSonucAlani")?.childElementCount) return;
   scoreCache = new WeakMap();
+  analysisSnapshot = null;
+  lastAnalyzedBulletin = "";
+  lastParsedRaces = [];
+  lastCoupons = {};
   lastAnalysis = predictionsForRun;
   $("analysisEmptyState")?.remove();
   renderAnalysis(parsed.races);
@@ -1457,37 +1500,49 @@ function parseRaces(text, options = {}) {
   ])];
   return { races, warnings, blockingWarnings: structuralWarnings };
 }
-function scoreRace(race) {
+function scoreRace(race, options = {}) {
   const cached = scoreCache.get(race);
   if (cached) return cached;
+  const snapshot = options.snapshot || null;
+  const contextArchive = snapshot?.raceContextArchive || raceContextArchive;
+  const classArchive = snapshot?.classHistoryArchive || classHistoryArchive;
+  const relationArchive = snapshot?.raceRelationArchive || raceRelationArchive;
+  const pedigreeArchive = snapshot?.pedigreeHistoryArchive || pedigreeHistoryArchive;
+  const dosageIndex = snapshot?.pedigreeDosageIndex || pedigreeDosageIndex;
+  const sireIndex = snapshot?.sireProfileIndex || sireProfileIndex;
   const cutoff = String(race.date || race.raceDate || new Date().toISOString().slice(0, 10)).slice(0, 10);
   const horses = Array.isArray(race.horses) ? race.horses : [];
+  const horseDetailKey = (horse) => {
+    const number = Number(horse?.number ?? horse?.horseNumber ?? horse?.no);
+    const name = normalize(horse?.name || "");
+    return Number.isSafeInteger(number) && number > 0 ? `no:${number}|${name}` : `name:${name}`;
+  };
   const horseHistoryDetails = new Map();
   const historicalSignals = horses.map((horse) => {
-    const context = window.RaceContextPerformance.scoreForHorse(raceContextArchive, horse.name, {
+    const context = window.RaceContextPerformance.scoreForHorse(contextArchive, horse.name, {
       date: cutoff, city: race.city, country: race.country, countryCode: race.countryCode, surface: race.surface, weather: race.weather,
       trackCondition: race.trackCondition, surfaceChange: race.surfaceChange,
       distance: race.distance, jockey: horse.jockey, trainer: horse.trainer, weight: horse.weight, tack: horse.tack
     }, cutoff);
-    const classMovement = window.RaceClassHistory.classMovementForHorse(classHistoryArchive, horse.name, race.type || race.raceType, cutoff);
-    const recentStarts = window.RaceContextPerformance.findHorseStarts(raceContextArchive, horse.name, cutoff)
+    const classMovement = window.RaceClassHistory.classMovementForHorse(classArchive, horse.name, race.type || race.raceType, cutoff);
+    const recentStarts = window.RaceContextPerformance.findHorseStarts(contextArchive, horse.name, cutoff)
       .filter((start) => start.date < cutoff)
       .slice(0, 3);
     const archiveFormScore = recentStarts.length
       ? Math.round(recentStarts.reduce((sum, start) => sum + Math.max(0, 10 - Math.min(10, Number(start.place) || 10)), 0) / recentStarts.length * 10)
       : null;
-    const headToHead = window.RaceRelations.headToHeadAgainstField(race, horse, raceRelationArchive, cutoff);
-    const classHistoryScore = window.RaceClassHistory.scoreForHorse(classHistoryArchive, horse.name, race.type || race.raceType, cutoff);
-    const groupFit = window.RaceClassHistory.groupFitForHorse(classHistoryArchive, horse.name, cutoff);
-    const rivalFit = window.RaceRelations.scoreAgainstField(race, horse, raceRelationArchive, cutoff);
-    const pair = window.RaceRelations.scoreHorseJockeyPair(raceRelationArchive, horse, race.raceType || race.type, cutoff);
-    const pedigreeFit = window.RacePedigreeHistory.scoreForHorse(pedigreeHistoryArchive, horse, race, cutoff);
-    const pedigreeDosage = window.RacePedigreeDosage?.evaluateHorse(pedigreeDosageIndex, horse, race) || null;
+    const headToHead = window.RaceRelations.headToHeadAgainstField(race, horse, relationArchive, cutoff);
+    const classHistoryScore = window.RaceClassHistory.scoreForHorse(classArchive, horse.name, race.type || race.raceType, cutoff);
+    const groupFit = window.RaceClassHistory.groupFitForHorse(classArchive, horse.name, cutoff);
+    const rivalFit = window.RaceRelations.scoreAgainstField(race, horse, relationArchive, cutoff);
+    const pair = window.RaceRelations.scoreHorseJockeyPair(relationArchive, horse, race.raceType || race.type, cutoff);
+    const pedigreeFit = window.RacePedigreeHistory.scoreForHorse(pedigreeArchive, horse, race, cutoff);
+    const pedigreeDosage = window.RacePedigreeDosage?.evaluateHorse(dosageIndex, horse, race) || null;
     const dosageFit = Number.isFinite(Number(pedigreeDosage?.pedigreeScore)) ? Number(pedigreeDosage.pedigreeScore) : null;
     const combinedPedigreeFit = pedigreeFit !== null && dosageFit !== null
       ? Math.round((pedigreeFit * 0.65 + dosageFit * 0.35) * 10) / 10
       : pedigreeFit ?? dosageFit;
-    horseHistoryDetails.set(normalize(horse.name), {
+    horseHistoryDetails.set(horseDetailKey(horse), {
       classMovement,
       timedStarts: Number(context.timedStarts) || 0,
       recentTime: context.recentTime || null,
@@ -1507,7 +1562,7 @@ function scoreRace(race) {
       weightFit: context.weightFit, tackFit: context.tackFit, timePace: context.timePace
     };
   });
-  const activeModel = window.RaceModelSelection.resolveActiveModel({
+  const activeModel = snapshot?.activeModel || window.RaceModelSelection.resolveActiveModel({
     sharedModel: sharedAutomaticModel,
     expectedVersion: sharedModelVersion,
     personalWeights: state.modelWeights,
@@ -1517,9 +1572,9 @@ function scoreRace(race) {
   const ranked = window.RaceScoring.analyzeBulletinRace(race, historicalSignals, {
     modelWeights: activeModel.modelWeights,
     contextWeights: activeModel.contextWeights,
-    sireProfileScore: (horse, context) => window.RaceSireProfiles?.scoreForHorse(sireProfileIndex, horse, context) ?? null
+    sireProfileScore: (horse, context) => window.RaceSireProfiles?.scoreForHorse(sireIndex, horse, context) ?? null
   }).map((horse) => {
-    const details = horseHistoryDetails.get(normalize(horse.name)) || { classMovement: null, timedStarts: 0, recentTime: null, pedigreeArchiveFit: null, pedigreeDosage: null };
+    const details = horseHistoryDetails.get(horseDetailKey(horse)) || { classMovement: null, timedStarts: 0, recentTime: null, pedigreeArchiveFit: null, pedigreeDosage: null };
     const dnaMatched = Boolean(details.pedigreeDosage?.matched);
     const archiveSource = details.pedigreeArchiveFit !== null && details.pedigreeArchiveFit !== undefined
       ? "Arşiv soy hattı"
@@ -1530,10 +1585,10 @@ function scoreRace(race) {
   scoreCache.set(race, ranked);
   return ranked;
 }
-async function analyzeRaces(races, onProgress) {
+async function analyzeRaces(races, onProgress, snapshot = analysisSnapshot) {
   const results = [];
   for (let index = 0; index < races.length; index += 1) {
-    results.push(scoreRace(races[index]));
+    results.push(scoreRace(races[index], { snapshot }));
     onProgress?.(index + 1, races.length);
     await new Promise((resolve) => setTimeout(resolve, 0));
   }
@@ -1783,7 +1838,7 @@ function buildRaceMarkup(race, repeatedJockeyCount) {
       return `<article class="race">${heading}<p class="alert">Sonuçlu koşu · ${resultSummary}. Bu ayak için tahmin gösterilmiyor.</p></article>`;
     }
     if (race.inProgress) return `<article class="race">${heading}<p class="alert">Yarış devam ediyor · sonuç bekleniyor. Bu ayak için tahmin gösterilmiyor.</p></article>`;
-    const ranked = window.RaceEkuri.selectionUnits(scoreRace(race));
+    const ranked = window.RaceEkuri.selectionUnits(scoreRace(race, { snapshot: analysisSnapshot }));
     const leaderGap = ranked.length > 1 ? Number((ranked[0].score - ranked[1].score).toFixed(1)) : 0;
     const lowEvidenceLeader = Boolean(ranked[0] && (ranked[0].confidence === "Düşük" || Number(ranked[0].independentCoverage) < MIN_SINGLE_COVERAGE));
     const singleNote = lowEvidenceLeader
@@ -1848,13 +1903,13 @@ function buildCoupon(races, budget, unit) {
   const audit = window.BulletinQuality.auditCouponPool(races);
   if (!audit.ok) {
     if (audit.code === "finished-race" || audit.code === "race-in-progress") {
-      const analysisOnly = window.CouponOptimizer.buildAnalysisOnlyPool(races, (race) => window.RaceEkuri.selectionUnits(scoreRace(race)));
+      const analysisOnly = window.CouponOptimizer.buildAnalysisOnlyPool(races, (race) => window.RaceEkuri.selectionUnits(scoreRace(race, { snapshot: analysisSnapshot })));
       return { incompleteStarted: true, races, analysisOnly, finishedNos: audit.finishedNos || [], inProgressNos: audit.inProgressNos || [] };
     }
     return { error: audit.error };
   }
   const openLegs = races.map((race) => {
-    const ranked = window.RaceEkuri.selectionUnits(scoreRace(race));
+    const ranked = window.RaceEkuri.selectionUnits(scoreRace(race, { snapshot: analysisSnapshot }));
     const countryCode = String(race.countryCode || race.country || "").toLocaleUpperCase("tr-TR");
     const foreignContext = Boolean(countryCode && !["TR", "TÜRKİYE", "TURKIYE", "TURKEY"].includes(countryCode));
     return { race, difficulty: window.CouponOptimizer.classifyRaceDifficulty(ranked), ...window.CouponOptimizer.prioritizeCoverageCandidate(ranked, { foreignContext }) };
@@ -1997,6 +2052,26 @@ function getPoolLabel(poolKey) {
   const numberedPool = /^pool(\d+)$/.exec(poolKey);
   return numberedPool ? `Altılı ${numberedPool[1]}` : "Altılı";
 }
+function formatHorseNumbers(numbers) {
+  return numbers.length ? numbers.map((number) => `#${number}`).join(", ") : "seçim yok";
+}
+function poolChainMarkup(pools) {
+  if (!Array.isArray(pools) || pools.length < 2 || !window.CouponOptimizer?.getPoolOverlaps) return "";
+  const byStart = new Map(pools.map((pool) => [pool.start, pool]));
+  const sections = window.CouponOptimizer.getPoolOverlaps(pools.map((pool) => pool.start)).map(({ firstStart, secondStart, sharedNos }) => {
+    const first = byStart.get(firstStart);
+    const second = byStart.get(secondStart);
+    if (!first || !second) return "";
+    const legs = window.CouponOptimizer.analyzeSharedLegs(first.coupon, second.coupon, sharedNos);
+    const identicalCount = legs.filter((leg) => leg.identical).length;
+    const impossibleTogether = legs.filter((leg) => !leg.commonNumbers.length);
+    const rows = legs.map((leg) => `<li><strong>${leg.raceNo}. koşu</strong> · ${escapeHtml(first.label)}: ${formatHorseNumbers(leg.firstNumbers)} · ${escapeHtml(second.label)}: ${formatHorseNumbers(leg.secondNumbers)} · ortak: ${formatHorseNumbers(leg.commonNumbers)}</li>`).join("");
+    const combined = (Number(first.coupon.total) || 0) + (Number(second.coupon.total) || 0);
+    return `<section class="coupon-chain-pair"><h4>${escapeHtml(first.label)} ↔ ${escapeHtml(second.label)}</h4><p>${sharedNos.length} ortak ayak: ${sharedNos.map((no) => `${no}. koşu`).join(", ")}. Ortak ayaklar iki kuponun da zorunlu ayağıdır. Bir ortak ayakta iki kuponun seçimlerinde kazanan at yoksa iki kupon da kaybeder; seçimler farklıysa biri tutup diğeri kaybedebilir.</p><ul>${rows}</ul><p>Ortak ayaklarda aynı seçim: ${identicalCount}/${legs.length}. ${impossibleTogether.length ? `Ortak seçim bulunmayan ayaklar (${impossibleTogether.map((leg) => `${leg.raceNo}. koşu`).join(", ")}) yüzünden bu iki kupon aynı anda kazanamaz.` : "İki kupon ancak ortak ayaklardaki ortak atlar tutarsa birlikte kazanabilir."}</p><p>İki kuponun toplam bedeli: ${combined.toFixed(2)} TL. Ortak bir ayağa at eklemek maliyeti iki kuponda birden artırır.</p></section>`;
+  }).filter(Boolean).join("");
+  if (!sections) return "";
+  return `<article class="card coupon-chain" role="note"><h3>Zincir bağlantı · ortak ayak uyarısı</h3>${sections}<p class="hint">Bu uyarı yalnızca ortak ayakların fark edilmesini sağlar; kazanç garantisi değildir ve gerçek bahis yapılmaz.</p></article>`;
+}
 function formatIncompletePool(races, start, title) {
   const availableNos = new Set(races.map((race) => race.no));
   const missingNos = Array.from({ length: 6 }, (_, index) => start + index).filter((no) => !availableNos.has(no));
@@ -2110,7 +2185,14 @@ async function generateCouponSuggestions() {
       if (!coupon.error && !coupon.completedOnly && !coupon.incompleteStarted && saveGeneratedCoupon(poolKey, lastAnalysis[0]?.runId)) savedCount += 1;
       return formatCoupon(coupon, title);
     });
-    target.innerHTML = cards.join("");
+    const generatedPools = poolStarts.map((start, index) => {
+      const poolKey = getPoolKey(index);
+      const coupon = lastCoupons[poolKey];
+      return coupon && !coupon.error && !coupon.completedOnly && !coupon.incompleteStarted
+        ? { start, poolKey, label: getPoolLabel(poolKey), coupon }
+        : null;
+    }).filter(Boolean);
+    target.innerHTML = poolChainMarkup(generatedPools) + cards.join("");
     target.hidden = false;
     const persisted = savedCount ? await saveState() : true;
     if (savedCount && !persisted) state.coupons = previousCoupons;
@@ -2185,7 +2267,9 @@ function preRaceCheckMarkup(races, text, previousProgram) {
   return `<section class="alert pre-race-check" role="status"><strong>Yarış öncesi son kontrol</strong><ul>${notices.map((notice) => `<li>${escapeHtml(notice)}</li>`).join("")}</ul></section>`;
 }
 async function runAnalysis(onProgress) {
+  const runToken = analysisRenderToken;
   const input = $("hamBultenInput").value.trim();
+  analysisSnapshot = null;
   lastAnalyzedBulletin = "";
   lastAnalysis = [];
   lastCoupons = {};
@@ -2240,8 +2324,11 @@ async function runAnalysis(onProgress) {
   lastPreRaceCheck = preRaceCheckMarkup(parsed.races, input, previousProgram);
   if (lastPreRaceCheck) warning.innerHTML = lastPreRaceCheck;
   scoreCache = new WeakMap();
+  const runSnapshot = captureAnalysisSnapshot();
+  analysisSnapshot = runSnapshot;
   const openRaces = parsed.races.filter((race) => !race.finished);
-  const results = openRaces.length ? await analyzeRaces(openRaces, onProgress) : [];
+  const results = openRaces.length ? await analyzeRaces(openRaces, onProgress, runSnapshot) : [];
+  if (runToken !== analysisRenderToken) return;
   const predictionCreatedAt = new Date().toISOString();
   const runId = window.crypto?.randomUUID?.() || `run-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   lastAnalysis = openRaces.map((race, index) => ({
@@ -2250,6 +2337,8 @@ async function runAnalysis(onProgress) {
     city: couponCity,
     runId,
     predictionCreatedAt,
+    country: race.country,
+    countryCode: race.countryCode,
     surface: race.surface,
     type: race.type,
     distance: race.distance,
@@ -2825,32 +2914,31 @@ async function extractResultsFromImage() {
     button.textContent = "Görselden metni oku";
   }
 }
+function resultVenueFromText(text) {
+  const metadata = window.RaceParser?.parseBulletinMetadata?.(String(text || "")) || {};
+  return {
+    date: String(metadata.date || ""),
+    city: String(metadata.city || "").trim(),
+    country: String(metadata.country || "").trim(),
+    countryCode: String(metadata.countryCode || "").trim()
+  };
+}
 function inferResultPredictionContext(races) {
-  const contexts = new Map();
-  for (const prediction of state.predictions) {
-    if (!prediction.date || !Array.isArray(prediction.horses)) continue;
-    const key = resultsContextKey(prediction.date, prediction.city || "");
-    const context = contexts.get(key) || { date: prediction.date, city: prediction.city || "", predictions: [], nameMatches: 0, numberMatches: 0, latestAt: "" };
-    context.predictions.push(prediction);
-    context.latestAt = String(prediction.predictionCreatedAt || "") > context.latestAt ? String(prediction.predictionCreatedAt || "") : context.latestAt;
-    contexts.set(key, context);
+  return window.ResultContext?.inferPredictionContext
+    ? window.ResultContext.inferPredictionContext(state.predictions, races, { normalize, resultsContextKey })
+    : null;
+}
+function syncResultVenueFromText() {
+  const text = $("sonucluBultenInput")?.value.trim() || "";
+  if (!text) return;
+  const venue = resultVenueFromText(text);
+  const foreign = Boolean(venue.countryCode && venue.countryCode.toLocaleUpperCase("tr-TR") !== "TR");
+  if (!venue.city) {
+    if (foreign && !resultsVenueTouched && $("resultsCityInput")?.value.trim()) $("resultsCityInput").value = "";
+    return;
   }
-  for (const context of contexts.values()) {
-    for (const race of races) {
-      const winners = race.horses.filter((horse) => Number(horse.place) === 1);
-      if (winners.length !== 1) continue;
-      const [winner] = winners;
-      const runs = context.predictions.filter((prediction) => Number(prediction.no) === Number(race.no));
-      const matchingHorse = runs.flatMap((prediction) => prediction.horses || []).find((horse) => Number(horse.number) === Number(winner.number));
-      if (!matchingHorse) continue;
-      context.numberMatches += 1;
-      if (winner.name && normalize(matchingHorse.name || "") === normalize(winner.name)) context.nameMatches += 1;
-    }
-  }
-  const candidates = [...contexts.values()].filter((context) => context.numberMatches > 0)
-    .sort((a, b) => b.nameMatches - a.nameMatches || b.numberMatches - a.numberMatches || b.latestAt.localeCompare(a.latestAt));
-  if (candidates.length > 1 && candidates[0].nameMatches === candidates[1].nameMatches && candidates[0].numberMatches === candidates[1].numberMatches) return null;
-  return candidates[0] || null;
+  if ($("resultsCityInput")?.value.trim() !== venue.city) $("resultsCityInput").value = venue.city;
+  if (venue.date && $("resultsDateInput")?.value !== venue.date) $("resultsDateInput").value = venue.date;
 }
 async function persistCurrentMemory() {
   singleEvidenceCache = null;
@@ -2870,6 +2958,7 @@ function clearResultForm() {
   $("sonucluBultenInput").value = "";
   $("resultsDateInput").value = "";
   $("resultsCityInput").value = "";
+  resultsVenueTouched = false;
   selectedResultImage = null;
   storedResultImage = null;
   $("resultsImagePreview").hidden = true;
@@ -2950,18 +3039,32 @@ async function compareResults() {
   }
   archivedSubmission = { ...archivedSubmission, reviewedByUser: true, reviewedAt: new Date().toISOString() };
   state.bulletins = state.bulletins.map((item) => item.id === archivedSubmission.id ? archivedSubmission : item);
+  const resultVenue = resultVenueFromText(resultText);
+  const resultForeign = Boolean(resultVenue.countryCode && resultVenue.countryCode.toLocaleUpperCase("tr-TR") !== "TR");
   const inferredContext = inferResultPredictionContext(parsed.races);
   const selectedContext = $("resultsContextInput")?.selectedOptions[0];
   const manuallySelected = Boolean(selectedContext?.dataset.date && $("resultsContextInput").closest("details")?.open);
-  const requestedDate = manuallySelected ? selectedContext.dataset.date : inferredContext?.date || $("resultsDateInput").value || archivedSubmission.date || "";
-  const requestedCity = manuallySelected ? selectedContext.dataset.city : inferredContext?.city || $("resultsCityInput").value.trim() || archivedSubmission.city || "";
+  // The bulletin is the source of truth. A prefilled or inferred venue is only used
+  // when the result text itself names one, a horse-name match confirms it, or the user
+  // chose/touched the venue explicitly.
+  const venueTrusted = manuallySelected || Boolean(resultVenue.city) || Boolean(inferredContext?.city) || resultsVenueTouched;
+  if (!venueTrusted) {
+    archivedSubmission = { ...archivedSubmission, date: "", city: "" };
+    state.bulletins = state.bulletins.map((item) => item.id === archivedSubmission.id ? archivedSubmission : item);
+    await saveState();
+    showMessage(target, "Sonuç bülteninde tarih veya hipodrom okunamadı. Yanlış eşleşmemek için tarih ve hipodromu elle seçip tekrar deneyin. Sonuç ham metin olarak arşivlendi; öğrenmeye katılmadı.", "error");
+    updateMemory();
+    return;
+  }
+  const requestedDate = manuallySelected ? selectedContext.dataset.date : resultVenue.date || inferredContext?.date || $("resultsDateInput").value || archivedSubmission.date || "";
+  const requestedCity = manuallySelected ? selectedContext.dataset.city : resultVenue.city || inferredContext?.city || $("resultsCityInput").value.trim() || archivedSubmission.city || "";
   const parseSavedRaces = (text) => window.RaceParser.parseRaces(text);
   let programContext = window.PersonalRaceArchive.findProgramContext(parsed.races, state.bulletins, parseSavedRaces, {
     date: requestedDate,
     city: requestedCity,
     resultBulletin: archivedSubmission
   });
-  if (!programContext && !manuallySelected) {
+  if (!programContext && !manuallySelected && !resultVenue.city && !resultForeign) {
     programContext = window.PersonalRaceArchive.findProgramContext(parsed.races, state.bulletins, parseSavedRaces, { resultBulletin: archivedSubmission });
   }
   const programRowsByRace = new Map((programContext?.rows || []).map((row) => [Number(row.race_no), row]));
@@ -2990,8 +3093,8 @@ async function compareResults() {
     const winners = horses.filter((horse) => Number(horse.place) === 1);
     return validNumbers && validPlaces && winners.length === 1 ? [race] : [];
   });
-  const resultDate = manuallySelected ? selectedContext.dataset.date : programContext?.date || inferredContext?.date || requestedDate;
-  const resolvedCity = manuallySelected ? selectedContext.dataset.city : programContext?.city || inferredContext?.city || requestedCity;
+  const resultDate = manuallySelected ? selectedContext.dataset.date : resultVenue.date || programContext?.date || inferredContext?.date || requestedDate;
+  const resolvedCity = manuallySelected ? selectedContext.dataset.city : resultVenue.city || programContext?.city || inferredContext?.city || requestedCity;
   const resultCity = normalize(resolvedCity);
   if (!resultDate) {
     const resultsHelp = state.predictions.length
@@ -3006,7 +3109,7 @@ async function compareResults() {
   }
   $("resultsDateInput").value = resultDate;
   $("resultsCityInput").value = resolvedCity;
-  renderResultsContextOptions(resultDate, resolvedCity);
+  renderResultsContextOptions(resultDate, resolvedCity, true, !manuallySelected);
   archivedSubmission = {
     ...archivedSubmission,
     date: resultDate,
@@ -3691,6 +3794,8 @@ function resetHistory() {
   if (!window.confirm(`${scope} bülten arşivi, hafıza notları, fotoğraflar, yarış sonuçları ve kupon sonuç kayıtları silinsin mi?`)) return;
   state = { ...DEFAULT_STATE, coupons: [] };
   rebuildHistoricalIndexes();
+  analysisSnapshot = null;
+  lastAnalyzedBulletin = "";
   lastAnalysis = [];
   lastCoupons = {};
   lastParsedRaces = [];
@@ -3782,6 +3887,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("resultsContextInput")?.addEventListener("change", () => {
     const selected = $("resultsContextInput").selectedOptions[0];
     if (!selected?.dataset.date) return;
+    resultsVenueTouched = true;
     $("resultsDateInput").value = selected.dataset.date;
     $("resultsCityInput").value = selected.dataset.city || "";
     saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
@@ -3820,6 +3926,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   populateVenueOptions($("hamBultenInput")?.value || "");
   const invalidateAnalyzedCoupon = () => {
+    analysisSnapshot = null;
     lastAnalyzedBulletin = "";
     lastCoupons = {};
     lastParsedRaces = [];
@@ -3861,12 +3968,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
   $("sonucluBultenInput")?.addEventListener("input", () => {
+      syncResultVenueFromText();
       saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
   });
   $("resultsDateInput")?.addEventListener("change", () => {
     saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
   });
   $("resultsCityInput")?.addEventListener("input", () => {
+    resultsVenueTouched = true;
     saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
   });
   $("manualCouponForm")?.addEventListener("submit", addManualCoupon);
