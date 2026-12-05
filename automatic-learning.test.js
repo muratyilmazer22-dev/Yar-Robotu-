@@ -174,3 +174,45 @@ test('legacy shadow signal data is ignored by future training without deleting i
   assert.equal(Object.hasOwn(example.horses[0].features, 'analystFit'), false);
   assert.equal(Object.hasOwn(example.horses[1].features, 'analystFit'), false);
 });
+
+test('model fitter sorts shuffled archive rows before splitting training and holdout', () => {
+  const dates = Array.from({ length: 20 }, (_, index) => `2026-01-${String(index + 1).padStart(2, '0')}`);
+  const makeRace = (date, index) => ({
+    date,
+    winner: 1,
+    id: index,
+    horses: [
+      { number: 1, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 90])), marketScore: 90, odds: 2.5 },
+      { number: 2, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 20])), marketScore: 20, odds: 4 }
+    ]
+  });
+  const races = dates.flatMap((date, day) => [0, 1, 2].map((index) => makeRace(date, day * 3 + index))).reverse();
+
+  const report = fitModel(races);
+
+  assert.equal(report.verified, true);
+  assert.equal(report.trainingFrom, '2026-01-01');
+  assert.equal(report.trainingTo, '2026-01-12');
+  assert.equal(report.validationStartDate, '2026-01-13');
+  assert.equal(report.holdoutStartDate, '2026-01-17');
+});
+
+test('holdout ranking breaks exact score ties by horse number', () => {
+  const dates = Array.from({ length: 20 }, (_, index) => `2026-01-${String(index + 1).padStart(2, '0')}`);
+  const makeRace = (date, index) => ({
+    date,
+    winner: 1,
+    id: index,
+    horses: [
+      { number: 2, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 90])), marketScore: 90, odds: 4 },
+      { number: 1, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 90])), marketScore: 90, odds: 2.5 }
+    ]
+  });
+  const races = dates.flatMap((date, day) => [0, 1, 2].map((index) => makeRace(date, day * 3 + index))).reverse();
+
+  const report = fitModel(races);
+
+  assert.equal(report.verified, true);
+  assert.equal(report.holdoutEvaluation.fixed.hitRate, 1);
+  assert.equal(report.holdoutEvaluation.learned.hitRate, 1);
+});

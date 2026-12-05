@@ -728,3 +728,38 @@ test('identical model shares break ties by horse number for deterministic output
   assert.equal(ranked[0].modelShare, ranked[1].modelShare);
   assert.deepEqual(ranked.map((horse) => horse.number), [1, 2]);
 });
+
+test('score gradient matches finite differences for learned weight updates', () => {
+  const { BASE_WEIGHTS, weightedFeatureScore, weightedFeatureScoreGradient } = require('./scoring');
+  const features = { rating: 82, form: 64, market: 71, pedigree: 55, classHistory: 60, timeFit: 58, workoutFit: 70, speed: 66, marketMovementFit: 45 };
+  const weights = { ...BASE_WEIGHTS };
+  const gradient = weightedFeatureScoreGradient(features, weights, 80);
+  const epsilon = 1e-6;
+
+  for (const key of Object.keys(weights)) {
+    const plus = { ...weights, [key]: weights[key] + epsilon };
+    const minus = { ...weights, [key]: weights[key] - epsilon };
+    const numeric = (weightedFeatureScore(features, plus, plus, 80).score - weightedFeatureScore(features, minus, minus, 80).score) / (2 * epsilon);
+    assert.ok(Math.abs(numeric - gradient[key]) < 1e-5, `${key} gradient does not match finite difference`);
+  }
+});
+
+test('probability integration converges as the interval count grows', () => {
+  const { BASE_WEIGHTS, theoreticalWinProbabilities } = require('./scoring');
+  const features = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 60]));
+  const horses = [90, 75, 55, 40].map((rating, index) => ({
+    number: index + 1,
+    features: { ...features, rating, form: rating, market: rating },
+    coverage: 80,
+    marketAgreement: 75
+  }));
+
+  const coarse = theoreticalWinProbabilities(horses, BASE_WEIGHTS, {}, 600);
+  const fine = theoreticalWinProbabilities(horses, BASE_WEIGHTS, {}, 2400);
+
+  assert.equal(coarse.length, horses.length);
+  assert.equal(fine.length, horses.length);
+  coarse.forEach((probability, index) => {
+    assert.ok(Math.abs(probability - fine[index]) < 1e-4, `runner ${index + 1} probability did not converge`);
+  });
+});

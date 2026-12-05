@@ -21,8 +21,32 @@ test('detects a late scratch and a jockey change against the saved program', () 
   assert.deepEqual(comparePreRaceChanges(current, previous), {
     scratches: ['5. koşu #8 LADY ZETA'],
     jockeyChanges: ['5. koşu #4 MY TWO SOPHIA\'S: A. JOCKEY → C. JOCKEY'],
+    removed: [],
     compared: 2
   });
+});
+
+test('detects a runner removed from the updated bulletin without treating a missing race as a scratch', () => {
+  const previous = [{
+    no: 3,
+    horses: [
+      { horseNumber: 1, name: 'KALAN AT' },
+      { horseNumber: 2, name: 'ÇIKARILAN AT' }
+    ]
+  }, {
+    no: 4,
+    horses: [{ horseNumber: 1, name: 'BAŞKA KOŞU' }]
+  }];
+  const current = [{
+    no: 3,
+    horses: [{ horseNumber: 1, name: 'KALAN AT' }]
+  }];
+
+  const changes = comparePreRaceChanges(current, previous);
+  assert.deepEqual(changes.removed, ['3. koşu #2 ÇIKARILAN AT']);
+  assert.equal(changes.compared, 1);
+  assert.deepEqual(changes.scratches, []);
+  assert.deepEqual(changes.jockeyChanges, []);
 });
 
 test('reads bulletin update time and warns when the pre-race check is stale', () => {

@@ -508,3 +508,34 @@ test('verifies coupon columns, total, budget and protected market entries', () =
   const protectedPicks = picks.map((pick, index) => index === 0 ? { ...pick, marketFavoriteIndex: 1 } : pick);
   assert.equal(verifyCouponPlan(protectedPicks, plan, 50, 1.25).ok, false);
 });
+
+test('coupon planning is deterministic and preserves column, total and budget invariants', () => {
+  const picks = Array.from({ length: 6 }, (_, index) => ({
+    ...leg([0.3, 0.2, 0.1], 80),
+    no: index + 1,
+    difficulty: { key: index === 2 ? 'trap' : 'hard', label: index === 2 ? 'Tuzak ayak' : 'Zorlu ayak' }
+  }));
+
+  const plan = getFlexibleCouponPlan(picks, 50, 1.25);
+  const repeated = getFlexibleCouponPlan(picks, 50, 1.25);
+  assert.deepEqual(plan, repeated);
+  assert.equal(plan.columns, plan.counts.reduce((total, count) => total * count, 1));
+  assert.equal(plan.total, Math.round(plan.columns * 1.25 * 100) / 100);
+  assert.ok(plan.total <= 50);
+  assert.deepEqual(verifyCouponPlan(picks, plan, 50, 1.25), { ok: true, columns: plan.columns, total: plan.total });
+});
+
+test('budget-limited plans may drop a protected market contender but remain verifiable', () => {
+  const picks = Array.from({ length: 6 }, (_, index) => ({
+    ...leg([0.3, 0.2, 0.1], 80),
+    no: index + 1,
+    difficulty: { key: 'hard', label: 'Zorlu ayak' },
+    marketFavoriteIndex: -1,
+    marketContenderIndex: 1
+  }));
+
+  const plan = getFlexibleCouponPlan(picks, 50, 1.25);
+  assert.equal(plan.budgetCoverageLimited, true);
+  assert.ok(plan.counts.includes(1));
+  assert.deepEqual(verifyCouponPlan(picks, plan, 50, 1.25), { ok: true, columns: plan.columns, total: plan.total });
+});
