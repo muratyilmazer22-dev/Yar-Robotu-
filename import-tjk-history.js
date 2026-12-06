@@ -6,6 +6,7 @@ const { refreshAutomaticModel } = require('./lib/automatic-learning');
 const { and, gte, lte, sql } = require('drizzle-orm');
 const { parseTjkCsv, parseCsvLink, parseMeetingConditions } = require('./lib/tjk-csv');
 const { partitionRecordsForUpsert } = require('./lib/archive-enrichment');
+const { normalizeArchiveRows } = require('./lib/archive-normalization');
 
 const ORIGIN = 'https://www.tjk.org';
 const TURKEY_CITY_IDS = new Set(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
@@ -243,7 +244,8 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
     program: raceHistory.program,
     results: raceHistory.results
   }).from(raceHistory).where(and(gte(raceHistory.raceDate, from), lte(raceHistory.raceDate, to)));
-  const { inserts, updates, skipped } = partitionRecordsForUpsert(records, existingRows);
+  const normalizedRecords = normalizeArchiveRows(records);
+  const { inserts, updates, skipped } = partitionRecordsForUpsert(normalizedRecords, existingRows);
   const toWrite = [...inserts, ...updates];
   const written = [];
   for (let offset = 0; offset < toWrite.length; offset += 100) {
