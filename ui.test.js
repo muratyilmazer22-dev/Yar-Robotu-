@@ -78,6 +78,9 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /parseBulletinVenues/);
   assert.match(script, /setVenueNotice/);
   assert.match(script, /Bültende birden fazla hipodrom var/);
+  assert.doesNotMatch(script, /Yanlış hipodrom etiketiyle analiz başlatılmadı/);
+  assert.match(script, /analiz hipodrom etiketi olmadan başlar/);
+  assert.match(script, /kupon hipodrom etiketi olmadan oluşturuluyor/);
   assert.match(script, /const selected = current \?/);
   assert.doesNotMatch(script, /bulletinText\.trim\(\) && !archiveSyncAttempted/);
   assert.match(script, /venueOptionsTimer/);

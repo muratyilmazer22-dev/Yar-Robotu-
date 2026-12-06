@@ -144,6 +144,40 @@ test('infers Turfway Park from a Tapeta race card with dollar prizes among TJK n
   assert.equal(psalm.damSire, 'STREET CRY (IRE)');
 });
 
+test('infers a foreign venue from a Turkish "İkramiye:" prize block among TJK navigation venues', () => {
+  const bulletin = [
+    '06/12/2026 Pazar - Yarış Programı',
+    'Adana (8. Y.G.)',
+    'İstanbul (6. Y.G.)',
+    'Karma',
+    'Gulfstream Park ABD (YD 6)',
+    '1. Koşu 01.55 Maiden , 2 Yaşlı İngilizler, kg, 1600 Kum',
+    'İkramiye:',
+    '1.)30.240 $2.)9.600 $3.)4.800 $',
+    'N\tAt İsmi\tYaş\tOrijin\tSıklet',
+    '3\tHONOR AND COURAGE (USA)\t2y a e\tHONOR CODE - HOGANS\t51,5'
+  ].join('\n');
+
+  assert.deepEqual(parseBulletinMetadata(bulletin), {
+    date: '2026-12-06', city: 'Gulfstream Park', country: 'ABD', countryCode: 'US', venueConfig: ''
+  });
+});
+
+test('reads Turkish uppercase header labels such as HİPODROM and ÜLKE', () => {
+  const bulletin = [
+    'HİPODROM: İZMİR',
+    'ÜLKE: TÜRKİYE',
+    '06.12.2026',
+    '1. Koşu 14:00 Maiden 1400 Kum',
+    'At No\tAt İsmi',
+    '1\tKIR AT'
+  ].join('\n');
+
+  assert.deepEqual(parseBulletinMetadata(bulletin), {
+    date: '2026-12-06', city: 'İzmir', country: 'Türkiye', countryCode: 'TR', venueConfig: ''
+  });
+});
+
 test('keeps a dam country suffix when the origin has no dam sire', () => {
   const [race] = parseRaces([
     '1. Koşu 14:00 Maiden 1600 Tapeta',
