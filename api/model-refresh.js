@@ -1,5 +1,6 @@
 const { timingSafeEqual } = require('node:crypto');
 const { refreshAutomaticModel } = require('../lib/automatic-learning');
+const { repairArchiveDatabase } = require('../lib/archive-repair-db');
 const { syncRecentTjkResults } = require('../lib/tjk-sync');
 const { MODEL_VERSION } = require('../lib/model-version');
 
@@ -10,7 +11,7 @@ function isAuthorized(authorization, secret) {
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
-function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syncRecentTjkResults, getSecret = () => process.env.CRON_SECRET } = {}) {
+function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syncRecentTjkResults, repair = repairArchiveDatabase, getSecret = () => process.env.CRON_SECRET } = {}) {
   return async function modelRefreshHandler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -34,6 +35,15 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syn
       console.error('[model-refresh] TJK result sync failed:', syncError);
     }
 
+    let archiveRepair = null;
+    let repairError = null;
+    try {
+      archiveRepair = await repair();
+    } catch (error) {
+      repairError = error?.code || error?.name || 'ARCHIVE_REPAIR_FAILED';
+      console.error('[model-refresh] Archive repair failed:', repairError);
+    }
+
     try {
       const model = await refresh();
       return res.status(200).json({
@@ -43,7 +53,9 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syn
         refreshedAt: model.refreshedAt,
         report: model.report,
         sync: syncResult,
-        syncError
+        syncError,
+        archiveRepair,
+        repairError
       });
     } catch (error) {
       console.error('[model-refresh] Scheduled model refresh failed:', error?.code || error?.name || 'MODEL_REFRESH_FAILED');

@@ -1,5 +1,6 @@
-const { eq, sql } = require('drizzle-orm');
-const { raceHistory, raceHistoryAudit } = require('../lib/db/schema');
+const { sql } = require('drizzle-orm');
+const { raceHistory } = require('../lib/db/schema');
+const { loadArchiveQualitySummary } = require('../lib/archive-quality-summary');
 
 function createHistoryHandler({ database } = {}) {
   return async function handler(req, res) {
@@ -18,10 +19,7 @@ function createHistoryHandler({ database } = {}) {
         firstDate: sql`min(${raceHistory.raceDate})`,
         lastDate: sql`max(${raceHistory.raceDate})`
       }).from(raceHistory);
-      const [qualitySummary] = await activeDatabase.select({
-        auditedCount: sql`count(*)::int`,
-        needsReview: sql`count(*) FILTER (WHERE ${raceHistoryAudit.details}->'quality'->>'status' = 'needs_review')::int`
-      }).from(raceHistoryAudit).where(eq(raceHistoryAudit.eventType, 'import_quality'));
+      const qualitySummary = await loadArchiveQualitySummary(activeDatabase);
       return res.status(200).json({ ...summary, qualitySummary });
     } catch {
       return res.status(503).json({ error: 'The history archive is temporarily unavailable.' });

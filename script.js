@@ -63,13 +63,15 @@
       if (!response.ok) throw new Error(data.error || 'Arşiv bilgisi alınamadı.');
       const auditedCount = Number(data.qualitySummary?.auditedCount || 0);
       const needsReview = Number(data.qualitySummary?.needsReview || 0);
+      const raceCount = Number(data.raceCount || 0);
+      const analysisEligible = Number(data.qualitySummary?.analysisEligible ?? raceCount);
       summary.replaceChildren(
-        renderMetric('Neon kayıtlı koşu', Number(data.raceCount || 0).toLocaleString('tr-TR')),
+        renderMetric('Neon kayıtlı koşu', `${raceCount.toLocaleString('tr-TR')} kayıtlı · ${analysisEligible.toLocaleString('tr-TR')} analiz`),
         renderMetric('İlk kayıt', data.firstDate || '—'),
         renderMetric('Son kayıt', data.lastDate || '—'),
         renderMetric('Arşiv kalite kayıtları', auditedCount ? `${needsReview} inceleme / ${auditedCount} denetim` : 'Henüz denetim yok')
       );
-      setStatus(Number(data.raceCount || 0) && data.lastDate ? `Mevcut arşivdeki son kayıt: ${data.lastDate}. Kalite denetimleri kalıcı olarak saklanır.` : 'Neon geçmiş arşivi şu anda boş.');
+      setStatus(raceCount && data.lastDate ? `Mevcut arşivdeki son kayıt: ${data.lastDate}. ${analysisEligible} koşu analiz/geri test için uygun; ${needsReview} koşu kalite incelemesi bekliyor.` : 'Neon geçmiş arşivi şu anda boş.');
       return true;
     } catch (error) {
       setStatus(error.message || 'Neon arşivi yüklenemedi.', true);
@@ -416,6 +418,25 @@
           const poolItem = document.createElement('li');
           poolItem.textContent = `${pool.label}: ${pool.pools} tamamlanmış pool`;
           planList.append(poolItem);
+          if (pool.oracle) {
+            const oracleItem = document.createElement('li');
+            const feasible = (pool.oracle.byBudget || []).map((row) => `${row.budget} TL: ${row.feasiblePools}/${row.pools}`).join(' · ');
+            oracleItem.textContent = `Oracle üst sınırı (tüm kazananları kapsamak için en az kolon): ${feasible} pool · medyan ${pool.oracle.medianColumns ?? '—'} kolon. ${pool.oracle.note || ''}`;
+            planList.append(oracleItem);
+            if (Array.isArray(pool.oracle.details) && pool.oracle.details.length) {
+              const oracleDetails = document.createElement('details');
+              const oracleSummary = document.createElement('summary');
+              oracleSummary.textContent = 'Oracle kolon detayları — küçük kurgu hedefleri';
+              const oracleList = document.createElement('ul');
+              for (const detail of pool.oracle.details) {
+                const row = document.createElement('li');
+                row.textContent = `${detail.date} · ${detail.city}: kazanan sıraları ${detail.winnerRanks.join(', ')} → ${detail.columns} kolon (${detail.cost} TL)`;
+                oracleList.append(row);
+              }
+              oracleDetails.append(oracleSummary, oracleList);
+              planList.append(oracleDetails);
+            }
+          }
           for (const row of pool.byBudget || []) {
             const balanced = row.balanced || {};
             const hunter = row.sixHunter || {};
@@ -1834,7 +1855,36 @@ function renderHorseMemoryQuery(command) {
 }
 
 function analysisTableMarkup(ranked) {
-  return `<p class="hint">Bülten HP, form, AGF/oran verileri; varsa yalnızca yarış tarihinden önceki doğrulanmış arşivden pist, hava, jokey/antrenör geçmişi, jokey-at uyumu, mesafe, kilo, takı, rakip ve soy hattı sinyalleri birlikte değerlendirilir. Eksik eşleşmeler puanlanmaz; veri yoksa alan bilinmiyor kalır. AGF ve oran uyuşmazsa piyasa etkisi düşürülür. Puan ve göreli sıralama kazanma olasılığı değildir.</p><div class="analysis-table-wrap" role="region" aria-label="Atların detaylı analiz tablosu" tabindex="0"><table class="analysis-table"><thead><tr><th scope="col">Sıra</th><th scope="col">At no</th><th scope="col">At adı</th><th scope="col">Genel</th><th scope="col">Form</th><th scope="col">Piyasa</th><th scope="col">Pedigri kalitesi</th><th scope="col">Dosaj mesafe</th><th scope="col">Rakip geçmişi</th><th scope="col">Jokey/antrenör performansı</th><th scope="col">At-jokey uyumu</th><th scope="col">Geçmiş mesafe</th><th scope="col">Kilo</th><th scope="col">Grup gücü</th><th scope="col">Derece uyumu</th><th scope="col">HP</th><th scope="col">AGF</th><th scope="col">Oran</th><th scope="col">Son 6</th></tr></thead><tbody>${ranked.map((horse, index) => `<tr${index === 0 ? ' class="leader-row"' : ""}><td>${index + 1}</td><td>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</td><td>${escapeHtml(horse.name)}</td><td>${horse.score.toFixed(1)}</td><td>${horse.features.form === null ? "—" : horse.features.form.toFixed(1)}</td><td>${horse.features.market === null ? "—" : horse.features.market.toFixed(1)}</td><td>${horse.features.pedigree === null ? "—" : `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak yok")}`}</td><td>${horse.features.dosageDistanceFit === null ? "—" : horse.features.dosageDistanceFit.toFixed(1)}</td><td>${horse.features.rivalFit === null ? "—" : horse.features.rivalFit.toFixed(1)}</td><td>${horse.features.jockeyFit === null ? "—" : horse.features.jockeyFit.toFixed(1)}</td><td>${horse.features.jockeyPairFit === null ? "—" : horse.features.jockeyPairFit.toFixed(1)}</td><td>${horse.features.distanceFit === null ? "—" : horse.features.distanceFit.toFixed(1)}</td><td>${horse.features.weightFit === null ? "—" : horse.features.weightFit.toFixed(1)}</td><td>${horse.features.groupFit === null ? "—" : horse.features.groupFit.toFixed(1)}</td><td>${horse.features.timeFit === null ? "—" : horse.features.timeFit.toFixed(1)}</td><td>${horse.hp === null ? "—" : horse.hp}</td><td>${horse.agf === null ? "—" : `%${horse.agf}`}</td><td>${horse.odds === null ? "—" : horse.odds}</td><td>${escapeHtml(horse.last6 || "—")}</td></tr>`).join("")}</tbody></table></div>`;
+  const featureColumns = [
+    { key: "form", label: "Form", value: (horse) => horse.features.form === null ? "—" : horse.features.form.toFixed(1) },
+    { key: "market", label: "Piyasa", value: (horse) => horse.features.market === null ? "—" : horse.features.market.toFixed(1) },
+    { key: "pedigree", label: "Pedigri kalitesi", value: (horse) => horse.features.pedigree === null ? "—" : `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak yok")}` },
+    { key: "dosageDistanceFit", label: "Dosaj mesafe", value: (horse) => horse.features.dosageDistanceFit === null ? "—" : horse.features.dosageDistanceFit.toFixed(1) },
+    { key: "rivalFit", label: "Rakip geçmişi", value: (horse) => horse.features.rivalFit === null ? "—" : horse.features.rivalFit.toFixed(1) },
+    { key: "jockeyFit", label: "Jokey/antrenör performansı", value: (horse) => horse.features.jockeyFit === null ? "—" : horse.features.jockeyFit.toFixed(1) },
+    { key: "jockeyPairFit", label: "At-jokey uyumu", value: (horse) => horse.features.jockeyPairFit === null ? "—" : horse.features.jockeyPairFit.toFixed(1) },
+    { key: "distanceFit", label: "Geçmiş mesafe", value: (horse) => horse.features.distanceFit === null ? "—" : horse.features.distanceFit.toFixed(1) },
+    { key: "weightFit", label: "Kilo", value: (horse) => horse.features.weightFit === null ? "—" : horse.features.weightFit.toFixed(1) },
+    { key: "groupFit", label: "Grup gücü", value: (horse) => horse.features.groupFit === null ? "—" : horse.features.groupFit.toFixed(1) },
+    { key: "timeFit", label: "Derece uyumu", value: (horse) => horse.features.timeFit === null ? "—" : horse.features.timeFit.toFixed(1) }
+  ];
+  const visibleFeatures = featureColumns.filter((column) => ranked.some((horse) => horse.features && horse.features[column.key] !== null && horse.features[column.key] !== undefined));
+  const headers = ["Sıra", "At no", "At adı", "Genel", ...visibleFeatures.map((column) => column.label), "HP", "AGF", "Oran", "Son 6"];
+  const rows = ranked.map((horse, index) => {
+    const cells = [
+      index + 1,
+      Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—",
+      escapeHtml(horse.name),
+      horse.score.toFixed(1),
+      ...visibleFeatures.map((column) => column.value(horse)),
+      horse.hp === null ? "—" : horse.hp,
+      horse.agf === null ? "—" : `%${horse.agf}`,
+      horse.odds === null ? "—" : horse.odds,
+      escapeHtml(horse.last6 || "—")
+    ];
+    return `<tr${index === 0 ? ' class="leader-row"' : ""}>${cells.map((cell) => `<td>${cell}</td>`).join("")}</tr>`;
+  }).join("");
+  return `<p class="hint">Bülten HP, form, AGF/oran verileri; varsa yalnızca yarış tarihinden önceki doğrulanmış arşivden pist, hava, jokey/antrenör geçmişi, jokey-at uyumu, mesafe, kilo, takı, rakip ve soy hattı sinyalleri birlikte değerlendirilir. Eksik eşleşmeler puanlanmaz; veri yoksa alan bilinmiyor kalır. AGF ve oran uyuşmazsa piyasa etkisi düşürülür. Puan ve göreli sıralama kazanma olasılığı değildir.</p><div class="analysis-table-wrap" role="region" aria-label="Atların detaylı analiz tablosu" tabindex="0"><table class="analysis-table"><thead><tr>${headers.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function distanceDosageMarkup(ranked) {
   const horses = [...new Map((Array.isArray(ranked) ? ranked : [])
@@ -2734,10 +2784,12 @@ async function refreshRemoteMemory() {
   const modelLearningStatus = $("modelLearningStatus");
   if (modelLearningStatus) {
     const completed = Number(memory.completedRaceCount || 0).toLocaleString("tr-TR");
+    const eligible = Number(memory.analysisEligibleRaces ?? memory.completedRaceCount ?? 0).toLocaleString("tr-TR");
+    const excluded = Number(memory.qualityExcludedRaces || 0).toLocaleString("tr-TR");
     const days = Number(memory.distinctRaceDays || 0);
     const freshness = latestModelTrainingRun?.modelVersion === MODEL_VERSION ? "Bu uygulama sürümünde" : "Önceki model sürümünde";
     const waiting = days < 18 ? ` Arşivde ${days}/18 ayrı yarış günü var; ileri-tarih eğitim ve doğrulama dilimleri henüz oluşmadığı için model ağırlıkları korunuyor.` : " Arşiv, ileri-tarih dilimleri için gereken ayrı gün eşiğini karşılıyor.";
-    modelLearningStatus.textContent = `${completed} sonuçlu arşiv koşusu · ${memory.firstDate || "—"}–${memory.lastDate || "—"}. Son zamanlanmış iş: ${modelRefreshRunText()} (${freshness}).${waiting}`;
+    modelLearningStatus.textContent = `${eligible} analiz-edilebilir arşiv koşusu (${completed} kayıtlı, ${excluded} kalite dışı) · ${memory.firstDate || "—"}–${memory.lastDate || "—"}. Son zamanlanmış iş: ${modelRefreshRunText()} (${freshness}).${waiting}`;
   }
     const automated = sharedAutomaticModel;
     const activeModel = window.RaceModelSelection.resolveActiveModel({
@@ -2758,7 +2810,7 @@ async function refreshRemoteMemory() {
         ? " · ortak aday model doğrulamayı geçemedi; kişisel model korunuyor"
         : " · henüz doğrulanmış ortak model yok; analiz kişisel model/temel ağırlıklarla sürüyor";
     const learnedContexts = Object.keys(automated?.contextWeights || {}).length;
-  target.textContent = `Kalıcı Neon hafızası: ${Number(memory.completedRaceCount || 0).toLocaleString("tr-TR")} sonuçlu arşiv koşusu · ${memory.firstDate || "—"} – ${memory.lastDate || "—"}${automatedStatus}. Otomatik model yalnızca geçmiş resmî yarış sonuçlarıyla güncellenir; değişiklikler ileri tarih doğrulamasından geçmedikçe etkinleşmez. ${learnedContexts} doğrulanmış bağlam modeli ortak hafızada. Mevcut arşiv ve kayıtlar korunur; kişisel analiz geçmişi giriş yaptıysanız eşitlenir, aksi halde bu cihazda kalır.`;
+  target.textContent = `Kalıcı Neon hafızası: ${Number(memory.analysisEligibleRaces ?? memory.completedRaceCount ?? 0).toLocaleString("tr-TR")} analiz-edilebilir arşiv koşusu (${Number(memory.completedRaceCount || 0).toLocaleString("tr-TR")} kayıtlı, ${Number(memory.qualityExcludedRaces || 0).toLocaleString("tr-TR")} kalite dışı) · ${memory.firstDate || "—"} – ${memory.lastDate || "—"}${automatedStatus}. Otomatik model yalnızca geçmiş resmî yarış sonuçlarıyla güncellenir; değişiklikler ileri tarih doğrulamasından geçmedikçe etkinleşmez. ${learnedContexts} doğrulanmış bağlam modeli ortak hafızada. Mevcut arşiv ve kayıtlar korunur; kişisel analiz geçmişi giriş yaptıysanız eşitlenir, aksi halde bu cihazda kalır.`;
     return memory;
   } catch {
     target.textContent = "Neon kalıcı hafızasına şu an ulaşılamıyor; bu cihazdaki kayıtlar korunuyor.";
@@ -2790,13 +2842,15 @@ function loadArchiveSummary() {
       if (!response.ok) throw new Error(data.error || "Arşiv özeti alınamadı.");
       const auditedCount = Number(data.qualitySummary?.auditedCount || 0);
       const needsReview = Number(data.qualitySummary?.needsReview || 0);
+      const raceCount = Number(data.raceCount || 0);
+      const analysisEligible = Number(data.qualitySummary?.analysisEligible ?? raceCount);
       target.replaceChildren(
-        renderArchiveMetric("Arşiv kayıtlı koşu", Number(data.raceCount || 0).toLocaleString("tr-TR")),
+        renderArchiveMetric("Arşiv kayıtlı koşu", `${raceCount.toLocaleString("tr-TR")} kayıtlı · ${analysisEligible.toLocaleString("tr-TR")} analiz`),
         renderArchiveMetric("İlk kayıt", data.firstDate || "—"),
         renderArchiveMetric("Son kayıt", data.lastDate || "—"),
         renderArchiveMetric("Kalite incelemesi", auditedCount ? `${needsReview} inceleme / ${auditedCount} denetim` : "Henüz denetim yok")
       );
-      if (status) status.textContent = "Arşiv özeti güncel. Geçmiş koşular analiz sırasında veya elle eşitleme isteğinde yüklenir.";
+      if (status) status.textContent = `Arşiv özeti güncel: ${analysisEligible} analiz-edilebilir, ${needsReview} inceleme bekleyen koşu. Geçmiş koşular analiz sırasında veya elle eşitleme isteğinde yüklenir.`;
       archiveSummaryLoaded = true;
       return true;
     } catch {

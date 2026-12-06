@@ -35,6 +35,7 @@ test('model refresh endpoint returns a traceable run result for authorized cron 
   const handler = createModelRefreshHandler({
     refresh: async () => ({ model: 'model-v7', runId: 42, refreshedAt: '2026-11-25T04:00:00.000Z', report: { updated: false } }),
     sync: async () => ({ insertedRaces: 2 }),
+    repair: async () => ({ scanned: 10, repaired: 2, unresolved: 1 }),
     getSecret: () => 'test-secret'
   });
   const res = response();
@@ -45,6 +46,24 @@ test('model refresh endpoint returns a traceable run result for authorized cron 
   assert.equal(res.body.runId, 42);
   assert.equal(res.body.model, 'model-v7');
   assert.equal(res.body.sync.insertedRaces, 2);
+  assert.equal(res.body.archiveRepair.repaired, 2);
+});
+
+test('archive repair failure does not block the scheduled model refresh', async () => {
+  const handler = createModelRefreshHandler({
+    refresh: async () => ({ model: 'model-v7', runId: 43, refreshedAt: '2026-11-25T04:00:00.000Z', report: { updated: false } }),
+    sync: async () => ({ insertedRaces: 0 }),
+    repair: async () => { throw new Error('repair failed'); },
+    getSecret: () => 'test-secret'
+  });
+  const res = response();
+
+  await handler({ method: 'GET', headers: { authorization: 'Bearer test-secret' } }, res);
+
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.runId, 43);
+  assert.equal(res.body.archiveRepair, null);
+  assert.equal(res.body.repairError, 'Error');
 });
 
 test('model refresh endpoint rejects methods other than GET', async () => {

@@ -1,6 +1,7 @@
 const { desc, eq, sql } = require('drizzle-orm');
 const { raceHistory, robotMemory, modelTrainingRuns } = require('../lib/db/schema');
 const { MODEL_KEY, MODEL_VERSION } = require('../lib/model-version');
+const { loadArchiveQualitySummary } = require('../lib/archive-quality-summary');
 
 function createModelMemoryHandler({ database } = {}) {
   return async function handler(req, res) {
@@ -20,6 +21,7 @@ function createModelMemoryHandler({ database } = {}) {
         firstDate: sql`min(${raceHistory.raceDate})`,
         lastDate: sql`max(${raceHistory.raceDate})`
       }).from(raceHistory);
+      const qualitySummary = await loadArchiveQualitySummary(activeDatabase);
       const [automaticModel] = await activeDatabase.select({ memoryValue: robotMemory.memoryValue }).from(robotMemory).where(eq(robotMemory.memoryKey, MODEL_KEY)).limit(1);
       const trainingRunFields = {
         id: modelTrainingRuns.id,
@@ -37,6 +39,9 @@ function createModelMemoryHandler({ database } = {}) {
         model: automaticModel?.memoryValue?.model || MODEL_VERSION,
         raceCount: Number(archive.raceCount || 0),
         completedRaceCount: Number(archive.completedRaceCount || 0),
+        analysisEligibleRaces: qualitySummary.analysisEligible,
+        qualityExcludedRaces: qualitySummary.needsReview,
+        qualitySummary,
         distinctRaceDays: Number(archive.distinctRaceDays || 0),
         firstDate: archive.firstDate || null,
         lastDate: archive.lastDate || null,

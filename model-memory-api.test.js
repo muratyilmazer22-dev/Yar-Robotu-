@@ -3,8 +3,10 @@ const assert = require('node:assert/strict');
 const { createModelMemoryHandler } = require('./api/model-memory');
 const { robotMemory, raceHistory, modelTrainingRuns } = require('./lib/db/schema');
 const { MODEL_VERSION } = require('./lib/model-version');
+const { clearArchiveQualitySummaryCache } = require('./lib/archive-quality-summary');
 
 test('model memory GET returns the current snapshot without writing to the database', async () => {
+  clearArchiveQualitySummaryCache();
   const archive = {
     raceCount: 12,
     completedRaceCount: 10,
@@ -17,6 +19,10 @@ test('model memory GET returns the current snapshot without writing to the datab
   const trainingRuns = [{ id: 3, modelVersion: MODEL_VERSION, accepted: true }];
   let queryIndex = 0;
   let writes = 0;
+  const completeRows = Array.from({ length: 12 }, (_, index) => ({
+    program: { runners: [{ no: index * 2 + 1 }, { no: index * 2 + 2 }] },
+    results: { runners: [{ no: index * 2 + 1, finishPosition: 1 }, { no: index * 2 + 2, finishPosition: 2 }] }
+  }));
   const database = {
     select() {
       const currentQuery = queryIndex++;
@@ -27,6 +33,10 @@ test('model memory GET returns the current snapshot without writing to the datab
             return Promise.resolve([archive]);
           }
           if (currentQuery === 1) {
+            assert.equal(table, raceHistory);
+            return Promise.resolve(completeRows);
+          }
+          if (currentQuery === 2) {
             assert.equal(table, robotMemory);
             return {
               where: () => ({
@@ -37,7 +47,7 @@ test('model memory GET returns the current snapshot without writing to the datab
               })
             };
           }
-          if (currentQuery === 2) {
+          if (currentQuery === 3) {
             assert.equal(table, modelTrainingRuns);
             return {
               orderBy: () => ({
@@ -48,7 +58,7 @@ test('model memory GET returns the current snapshot without writing to the datab
               })
             };
           }
-          assert.equal(currentQuery, 3);
+          assert.equal(currentQuery, 4);
           assert.equal(table, modelTrainingRuns);
           return {
             where: () => ({
@@ -82,6 +92,9 @@ test('model memory GET returns the current snapshot without writing to the datab
   assert.equal(response.headers['Cache-Control'], 'no-store');
   assert.equal(response.body.raceCount, 12);
   assert.equal(response.body.completedRaceCount, 10);
+  assert.equal(response.body.analysisEligibleRaces, 12);
+  assert.equal(response.body.qualityExcludedRaces, 0);
+  assert.deepEqual(response.body.qualitySummary, { auditedCount: 12, needsReview: 0, analysisEligible: 12, issueCounts: {} });
   assert.equal(response.body.distinctRaceDays, 9);
   assert.equal(response.body.automaticModel, automaticModel);
   assert.equal(response.body.model, MODEL_VERSION);
