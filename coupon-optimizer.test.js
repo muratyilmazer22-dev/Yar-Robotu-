@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreShape, getTrapAwareCounts, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, applyCouponMarketFloor, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
+const { scoreShape, getTrapAwareCounts, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, applyCouponMarketFloor, findLongshotSingles, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -12,6 +12,19 @@ function leg(shares, independentCoverage, singleEligible = true) {
     }))
   };
 }
+
+test('longshot single detector flags a one-horse pick outside the top four market ranks', () => {
+  const picks = [
+    { no: 1, count: 1, ranked: [{ number: 7, name: 'UZUN AT', marketRank: 7 }] },
+    { no: 2, count: 1, ranked: [{ number: 3, name: 'FAVORI', marketRank: 1 }] },
+    { no: 3, count: 2, ranked: [{ number: 5, name: 'IKI SECIM', marketRank: 8 }] },
+    { no: 4, count: 1, ranked: [{ number: 9, name: 'EKURI', members: [{ marketRank: 2 }, { marketRank: 6 }] }] }
+  ];
+
+  assert.deepEqual(findLongshotSingles(picks), [
+    { no: 1, number: 7, name: 'UZUN AT', marketRank: 7 }
+  ]);
+});
 
 test('always keeps the highest-strength eküri group in the first coupon slot', () => {
   const grouped = selectionUnits([

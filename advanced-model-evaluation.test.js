@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { BASE_WEIGHTS } = require('./lib/automatic-learning');
 const { detectPaceScenario, theoreticalWinProbabilities } = require('./scoring');
-const { normalizeProbabilities, marketProbabilities, summarizeProbabilities, summarizePlackettLuceRanking, summarizeWinnerRankContextsByModel, selectMarketBlend, evaluateWalkForward, EXPERIMENTAL_MARKET_HEAVY_WEIGHTS } = require('./lib/advanced-model-evaluation');
+const { normalizeProbabilities, marketProbabilities, summarizeProbabilities, summarizePlackettLuceRanking, summarizeWinnerRankContextsByModel, selectMarketBlend, evaluateWalkForward, EXPERIMENTAL_MARKET_HEAVY_WEIGHTS, marketResidualProbabilities, selectMarketResidualStrength } = require('./lib/advanced-model-evaluation');
 
 test('experimental market-heavy weights stay outside the live baseline', () => {
   assert.equal(BASE_WEIGHTS.jockeyVenueFit, undefined);
@@ -23,6 +23,38 @@ test('market probabilities require complete, valid pre-race AGF coverage', () =>
   assert.deepEqual(marketProbabilities([{ agf: 25 }, { agf: 75 }]), [0.25, 0.75]);
   assert.equal(marketProbabilities([{ agf: 25 }, { agf: null }]), null);
   assert.equal(marketProbabilities([{ agf: 0 }, { agf: 0 }]), null);
+});
+
+test('market-anchored residual starts at the market and only tilts with model evidence', () => {
+  const race = {
+    winner: 1,
+    horses: [
+      { number: 1, agf: 90, coverage: 100, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 20])) },
+      { number: 2, agf: 10, coverage: 100, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 90])) }
+    ]
+  };
+  const marketOnly = marketResidualProbabilities(race, BASE_WEIGHTS, 0);
+  const tilted = marketResidualProbabilities(race, BASE_WEIGHTS, 1);
+
+  assert.ok(Math.abs(marketOnly[0] - 0.9) < 1e-9);
+  assert.ok(tilted[0] < marketOnly[0]);
+  assert.ok(Math.abs(tilted.reduce((sum, value) => sum + value, 0) - 1) < 1e-9);
+});
+
+test('residual strength is selected on earlier calibration races and never worse than market', () => {
+  const races = Array.from({ length: 20 }, () => ({
+    winner: 1,
+    horses: [
+      { number: 1, agf: 90, coverage: 100, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 20])) },
+      { number: 2, agf: 10, coverage: 100, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 90])) }
+    ]
+  }));
+  const selection = selectMarketResidualStrength(races, BASE_WEIGHTS);
+
+  assert.equal(selection.races, 20);
+  assert.ok(selection.strength >= 0 && selection.strength <= 1);
+  const marketOnly = summarizeProbabilities(races.map((race) => ({ ...race, candidate: marketProbabilities(race.horses) })), 'candidate');
+  assert.ok(selection.logLoss <= marketOnly.logLoss + 1e-12);
 });
 
 test('probability report calculates multiclass Brier, log-loss, top-one and calibration', () => {
@@ -132,6 +164,7 @@ test('walk-forward folds train only on earlier race dates and mark too few folds
   assert.equal(report.byModel.market.races, 50);
   assert.equal(report.byModel.marketBlend.races, 50);
   assert.equal(report.byModel.marketHeavy.races, 50);
+  assert.equal(report.byModel.marketResidual.races, 50);
   assert.equal(report.signalEvaluation.rating.races, 50);
   assert.equal(report.signalEvaluation.rating.excludedRaces, 0);
   assert.equal(report.signalEvaluation.rating.validated, false);

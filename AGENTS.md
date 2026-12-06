@@ -3,9 +3,16 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 454 tests at v106).
+- Tests: `npm test` (Node test runner; 457 tests at v107).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v107)
+- Cache: `race-analysis-shell-v107`.
+- v107 adds `marketResidual` to `lib/advanced-model-evaluation.js`: it anchors on normalized AGF market probabilities and adds a regularized model-logit residual, with the tilt strength selected on earlier calibration races. On the production 5-fold walk-forward (73 AGF-complete races) it scores top-1 35.6%, Brier 0.798, log-loss 1.904 versus pure market 37.0%/0.796/1.900; it selects strength 0 in 3 of 5 folds, so it is **not promoted** and live weights are unchanged. The walk-forward UI shows it as “Piyasa + model artığı (deneme)”.
+- `jockeyVenueFit` now uses field-relative performance (`expected mid-field rank - actual place`) instead of raw win/top-3 rate, with the same shrinkage and weight 0. On the production walk-forward it covers 30 races and scores 16.7% top-1 versus the 26.7% fixed baseline; it still does not beat the baseline and stays experimental.
+- Coupon cards now run `findLongshotSingles` after allocation: a budget-limited single whose public market rank is worse than 4 triggers a hard warning that the coupon is not market-safe. The v105 market floor normally prevents this; the warning is a regression guard, not a replacement for the floor.
+- TJK imports normalize `countryCode`/`surface` before `partitionRecordsForUpsert`, so new archive rows stay canonical.
 
 ## Current state (v106)
 - Cache: `race-analysis-shell-v106`.
