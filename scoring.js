@@ -217,6 +217,22 @@
     return calibrateProbabilities(probabilities.map((probability) => total > 0 ? probability / total : 1 / horses.length));
   }
 
+  // Single entry point for the probability model the app ships: same normal-integral means,
+  // coverage-derived deviation and uniform shrink. Coverage is derived here when a caller only
+  // has stored features, so browser and server training score exactly the same distribution.
+  function raceWinProbabilities(horses, weights, pace = { bonusHorseNumbers: [] }) {
+    const prepared = (Array.isArray(horses) ? horses : []).map((horse) => {
+      const stored = Number(horse?.coverage);
+      return {
+        ...horse,
+        coverage: Number.isFinite(stored) && stored > 0
+          ? stored
+          : weightedFeatureScore(horse?.features, weights, weights, horse?.marketAgreement).coverage
+      };
+    });
+    return theoreticalWinProbabilities(prepared, weights, pace);
+  }
+
   function marketMovementScore(horse) {
     const rawAgf = horse.agf;
     const rawPreviousAgf = horse.agfPrevious ?? (Array.isArray(horse.agfValues) ? horse.agfValues.at(-2) : null);
@@ -527,6 +543,6 @@
       .map((horse) => ({ ...horse, features: { ...horse.features, analystFit: null } }));
   }
 
-  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, FEATURE_LABELS, PROBABILITY_SHRINK, calibrateProbabilities, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace, analyzeBulletinRace };
+  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, FEATURE_LABELS, PROBABILITY_SHRINK, calibrateProbabilities, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace, analyzeBulletinRace };
 
 });

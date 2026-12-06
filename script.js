@@ -2587,12 +2587,8 @@ function softmaxScores(horses, weights) {
 // per-horse coverage deviation, then uniform shrink). Softmax remains the smooth gradient
 // surrogate inside fitModelWeights, but it is no longer used as the reported metric.
 function probabilitiesForWeights(race, weights) {
-  const horses = race.horses.map((horse) => ({
-    ...horse,
-    coverage: window.RaceScoring.weightedFeatureScore(horse.features, weights, weights, horse.marketAgreement).coverage
-  }));
   const pace = window.RaceScoring.detectPaceScenario(race, race.horses);
-  return window.RaceScoring.theoreticalWinProbabilities(horses, weights, pace);
+  return window.RaceScoring.raceWinProbabilities(race.horses, weights, pace);
 }
 function brierScore(races, weights) {
   if (!races.length) return Infinity;
