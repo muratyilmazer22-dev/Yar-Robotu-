@@ -69,6 +69,19 @@ test('all document operations require a verified account before database access'
   }
 });
 
+test('an unavailable database returns a controlled 503 instead of an unhandled failure', async () => {
+  const handler = createFictionDocumentsHandler({
+    verifyToken: async () => 'firebase-user-1',
+    getDatabase: () => { throw new Error('Database URL is not configured.'); }
+  });
+  const response = responseStub();
+
+  await handler({ method: 'GET', headers: { authorization: 'Bearer valid' } }, response);
+
+  assert.equal(response.statusCode, 503);
+  assert.match(response.body.error, /kullanılamıyor/);
+});
+
 test('creating a draft scopes it to the verified Firebase user', async () => {
   const inserted = [];
   const handler = createFictionDocumentsHandler({ database: fakeDatabase({ inserted }), verifyToken: async (token) => token === 'valid-token' ? 'firebase-user-1' : null });

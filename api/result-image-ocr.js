@@ -10,6 +10,11 @@ function hasValidImageSignature(buffer, mimeType) {
   return false;
 }
 
+function clientIp(headers = {}, socket) {
+  const forwarded = String(headers["x-real-ip"] || headers["x-forwarded-for"] || "").split(",")[0].trim();
+  return forwarded || socket?.remoteAddress || "unknown";
+}
+
 function isRateLimited(ip, now = Date.now()) {
   for (const [key, entry] of requestsByIp) {
     if (entry.resetAt <= now) requestsByIp.delete(key);
@@ -49,8 +54,7 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: "Görsel biçimi doğrulanamadı veya dosya sınırı aşıldı." });
   }
 
-  const forwardedIp = String(req.headers["x-real-ip"] || "").split(",")[0].trim();
-  const ip = forwardedIp || req.socket?.remoteAddress || "unknown";
+  const ip = clientIp(req.headers, req.socket);
   if (isRateLimited(ip)) {
     return res.status(429).json({ error: "Görsel okuma sınırına ulaşıldı. Birkaç dakika sonra tekrar deneyin." });
   }
@@ -88,3 +92,4 @@ module.exports = async function handler(req, res) {
     return res.status(502).json({ error: "Görsel şu an okunamadı. Biraz sonra yeniden deneyin." });
   }
 };
+module.exports.clientIp = clientIp;

@@ -4,16 +4,8 @@ const { getDatabaseUrl, secureDatabaseConnectionString } = require("../lib/db/co
 const { and, asc, desc, eq, sql } = require("drizzle-orm");
 const { publiclyVerifiedSourceUrls } = require("../lib/archive-quality");
 const { normalizeArchiveRows } = require("../lib/archive-normalization");
-const { date, jsonb, pgTable, smallint, text } = require("drizzle-orm/pg-core");
-
-const raceHistory = pgTable("race_history", {
-  city: text("city"),
-  raceDate: date("race_date", { mode: "string" }),
-  raceNo: smallint("race_no"),
-  program: jsonb("program"),
-  results: jsonb("results"),
-  sourceUrls: jsonb("source_urls")
-});
+const { raceHistory } = require("../lib/db/schema");
+const { todayInTurkey } = require("../lib/race-dates");
 
 function isIsoDate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -35,7 +27,7 @@ module.exports = async function handler(request, response) {
   try {
     pool = new Pool({ connectionString: secureDatabaseConnectionString(databaseUrl), max: 1, connectionTimeoutMillis: 5000, idleTimeoutMillis: 1000 });
     const db = drizzle(pool);
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayInTurkey();
     const date = request.query?.date;
     const city = request.query?.city;
     if (date !== undefined && (!isIsoDate(date) || date > today)) {

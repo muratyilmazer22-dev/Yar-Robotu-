@@ -24,7 +24,7 @@ function validateDocument(body) {
   return { value: { title, sourceText, outlineText, draftText } };
 }
 
-function createFictionDocumentsHandler({ database, verifyToken = verifyFirebaseIdToken } = {}) {
+function createFictionDocumentsHandler({ database, verifyToken = verifyFirebaseIdToken, getDatabase = () => require('../lib/db').db } = {}) {
   return async function handler(request, response) {
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('X-Content-Type-Options', 'nosniff');
@@ -39,8 +39,8 @@ function createFictionDocumentsHandler({ database, verifyToken = verifyFirebaseI
     const ownerId = await verifyToken(getBearerToken(request));
     if (!ownerId) return response.status(401).json({ error: 'Taslaklarınıza erişmek için giriş yapın.' });
 
-    const activeDatabase = database || require('../lib/db').db;
     try {
+      const activeDatabase = database || getDatabase();
       if (request.method === 'GET') {
         const documents = await activeDatabase.select({
           id: bulletinFictionDocuments.id,

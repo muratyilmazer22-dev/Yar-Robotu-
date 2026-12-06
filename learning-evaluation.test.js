@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { evaluateForwardComparison, isPersonalBulletinOutcome, mergeOutcome, mergeOutcomes, mergePredictions, latestOutcomePerRace } = require('./lib/learning-evaluation');
+const { evaluateForwardComparison, isPersonalBulletinOutcome, mergeOutcome, mergeOutcomes, mergePredictions, latestOutcomePerRace, rankForWeights } = require('./lib/learning-evaluation');
 
 function outcome(date, winner = 1) {
   return {
@@ -21,6 +21,15 @@ test('preserves each forecast run and deduplicates same-race model training to t
   const earlyOutcome = { ...outcome('2026-11-23'), raceNo: 4, predictionCreatedAt: morning.predictionCreatedAt, sourceKey: 'run:morning' };
   const lateOutcome = { ...outcome('2026-11-23', 2), raceNo: 4, predictionCreatedAt: late.predictionCreatedAt, sourceKey: 'run:late' };
   assert.deepEqual(latestOutcomePerRace([earlyOutcome, lateOutcome]), [lateOutcome]);
+});
+
+test('browser ranking breaks exact score ties by horse number', () => {
+  const horses = [
+    { number: 3, features: { rating: 80 }, marketAgreement: null },
+    { number: 1, features: { rating: 80 }, marketAgreement: null }
+  ];
+
+  assert.deepEqual(rankForWeights(horses, { rating: 1 }).map((horse) => horse.number), [1, 3]);
 });
 
 test('compares stored model, market favorite, and fixed baseline on the same forward dates', () => {

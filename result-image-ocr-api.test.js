@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const handler = require("./api/result-image-ocr");
+const { clientIp } = handler;
 
 function createResponse() {
   return {
@@ -12,6 +13,12 @@ function createResponse() {
     json(value) { this.body = value; return this; }
   };
 }
+
+test("rate limiting uses the platform forwarded client address before the socket", () => {
+  assert.equal(clientIp({ "x-forwarded-for": "203.0.113.7, 10.0.0.2" }, { remoteAddress: "10.0.0.1" }), "203.0.113.7");
+  assert.equal(clientIp({ "x-real-ip": "198.51.100.4" }, { remoteAddress: "10.0.0.1" }), "198.51.100.4");
+  assert.equal(clientIp({}, { remoteAddress: "::1" }), "::1");
+});
 
 test("result image OCR rejects unsupported methods", async () => {
   const res = createResponse();

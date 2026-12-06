@@ -1,7 +1,7 @@
 const { and, eq, gte, lte } = require('drizzle-orm');
 const { raceHistory, robotMemory } = require('../lib/db/schema');
 const { MODEL_KEY, MODEL_VERSION } = require('../lib/model-version');
-const { analyzeRace, BASE_WEIGHTS, PROBABILITY_SHRINK, softmaxScores } = require('../scoring');
+const { analyzeRace, BASE_WEIGHTS, PROBABILITY_SHRINK, raceWinProbabilities } = require('../scoring');
 const classHistory = require('../class-history');
 const raceContext = require('../lib/race-context');
 const pedigreeHistory = require('../lib/pedigree-history');
@@ -9,6 +9,7 @@ const raceRelations = require('../lib/race-relations');
 const { getWinnerRank, getWinnerRankBucket, summarizeWinnerRankContexts } = require('../lib/backtest-metrics');
 const { createReturnMetrics, recordReturn, finalizeReturnMetrics } = require('../lib/backtest-economics');
 const { evaluateWalkForward } = require('../lib/advanced-model-evaluation');
+const { todayInTurkey } = require('../lib/race-dates');
 
 // The walk-forward refits the model for every fold; on the three-month archive that is far more
 // than one request should spend. Reuse the result for a few minutes on the same instance.
@@ -64,7 +65,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed.' });
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayInTurkey();
   const from = req.query.from || '1900-01-01';
   const to = req.query.to || today;
   if (!validDate(from) || !validDate(to) || from > to || to > today) {
@@ -325,8 +326,8 @@ module.exports = async function handler(req, res) {
         if (learnedWinnerRank === 1) automaticModelTop1Hits += 1;
         if (learnedFavorite?.number === winnerEntry.horse.number) automaticMarketFavoriteHits += 1;
         recordReturn(returnMetrics.automatic, learnedScores[0], winnerEntry.horse.number, winningOdds);
-        const baselineProbabilities = softmaxScores(scores, BASE_WEIGHTS);
-        const learnedProbabilities = softmaxScores(learnedScores, automaticWeights);
+        const baselineProbabilities = raceWinProbabilities(scores, BASE_WEIGHTS);
+        const learnedProbabilities = raceWinProbabilities(learnedScores, automaticWeights);
         automaticBaselineBrierTotal += baselineProbabilities.reduce((total, probability, index) => total + (probability - Number(scores[index].number === winnerEntry.horse.number)) ** 2, 0);
         automaticLearnedBrierTotal += learnedProbabilities.reduce((total, probability, index) => total + (probability - Number(learnedScores[index].number === winnerEntry.horse.number)) ** 2, 0);
         automaticValidationRaces += 1;

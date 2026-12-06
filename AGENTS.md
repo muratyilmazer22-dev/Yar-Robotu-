@@ -3,9 +3,20 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 468 tests at v108).
+- Tests: `npm test` (Node test runner; 484 tests at v109).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v109)
+- Cache: `race-analysis-shell-v109`; the worker precaches `lib/model-version.js` so the browser and server cannot load different model versions.
+- **Model version is one module.** `lib/model-version.js` is UMD; `script.js` reads `window.RaceModelVersion.MODEL_VERSION`. A contract test loads the same file in a browser VM and compares it with the server export.
+- **Zero-preserving weight projection.** Browser and server `projectWeights` both zero features whose `BASE_WEIGHTS` entry is 0, normalize the rest, and fall back to `BASE_WEIGHTS` only when every weight is zero. The old 0.02 floor silently re-enabled disabled features.
+- **One probability definition for every metric.** `scoring.raceWinProbabilities` re-derives coverage for the weight set being scored and falls back to stored coverage only when features are unavailable. `api/backtest.js` uses it for both baseline and learned Brier instead of softmax.
+- **Deterministic browser ranking.** `lib/learning-evaluation.js` `rankForWeights` now breaks exact score ties by horse number, matching `lib/automatic-learning.js` and the live analysis output.
+- **Shared date helpers.** `lib/race-dates.js` owns `dateInTurkey`/`shiftDate`/`todayInTurkey`; `automatic-learning`, `tjk-sync`, `import-tjk-history`, `/api/backtest`, and `/api/race-history` use it instead of private copies. API "today" checks, the training cutoff, and the browser race-date default now follow the Turkey calendar, not UTC or the device timezone.
+- **Trap-aware coupon floor.** `lib/coupon-optimizer.js` keeps the protected market favorite inside every trap/hard/easy target and stops reducing a leg below that floor, so the protected floor cannot be optimized away.
+- **API failure boundaries.** `api/fiction-documents.js` returns 503 when the database cannot be loaded; `api/result-image-ocr.js` keys rate limits on the forwarded client IP (`clientIp` exported); `/api/race-history` reads the canonical `lib/db/schema` table instead of a second local definition.
+- **UI contracts restored.** `index.html` has unique IDs, the bulletin clear button, horse-memory query, analysis-details, model inventory, and historical-evidence containers; `ui.test.js` fails if `script.js` references an ID that the HTML does not define.
 
 ## Current state (v108)
 - Cache: `race-analysis-shell-v108`.
