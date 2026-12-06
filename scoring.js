@@ -32,8 +32,12 @@
   }
 
   const MARKET_SHARE_CAP = 0.3;
-  const BASE_WEIGHTS = { rating: 0.22, form: 0.19, market: 0.17, pedigree: 0.07, dosageDistanceFit: 0.04, groupFit: 0.045, classHistory: 0.07, timeFit: 0.06, rivalFit: 0.025, venueFit: 0.045, weatherFit: 0.025, trackFit: 0.035, jockeyFit: 0.025, jockeyPairFit: 0.03, distanceFit: 0.02, restFit: 0.015, weightFit: 0.015, tackFit: 0.015, speed: 0.035, workoutFit: 0.025, marketMovementFit: 0.01, bestTimeFit: 0 };
-  const BULLETIN_WEIGHTS = { rating: 0.22, form: 0.18, market: 0.16, pedigree: 0.06, dosageDistanceFit: 0.04, groupFit: 0.04, classHistory: 0.04, timeFit: 0.04, rivalFit: 0.035, venueFit: 0.025, weatherFit: 0.015, trackFit: 0.03, jockeyFit: 0.025, jockeyPairFit: 0.025, distanceFit: 0.025, restFit: 0.025, weightFit: 0.025, tackFit: 0.015, speed: 0.015, workoutFit: 0.01, marketMovementFit: 0.005, bestTimeFit: 0 };
+  // Relative points, normalized once so the published weights are real shares of the score.
+  // A second, near-identical "bulletin" weight set used to live here; it was never reached
+  // because every caller passes explicit weights, so tuning it changed nothing in production.
+  const BASE_WEIGHT_POINTS = { rating: 22, form: 19, market: 17, pedigree: 7, dosageDistanceFit: 4, groupFit: 4.5, classHistory: 7, timeFit: 6, rivalFit: 2.5, venueFit: 4.5, weatherFit: 2.5, trackFit: 3.5, jockeyFit: 2.5, jockeyPairFit: 3, distanceFit: 2, restFit: 1.5, weightFit: 1.5, tackFit: 1.5, speed: 3.5, workoutFit: 2.5, marketMovementFit: 1, bestTimeFit: 0 };
+  const BASE_WEIGHT_TOTAL = Object.values(BASE_WEIGHT_POINTS).reduce((sum, value) => sum + value, 0);
+  const BASE_WEIGHTS = Object.fromEntries(Object.entries(BASE_WEIGHT_POINTS).map(([key, value]) => [key, value / BASE_WEIGHT_TOTAL]));
   const FEATURE_LABELS = {
     rating: "HP", form: "Son form", market: "AGF/oran", pedigree: "Pedigri kalitesi", dosageDistanceFit: "Dosaj mesafe uyumu", groupFit: "Grup gücü",
     classHistory: "Sınıf kalitesi", timeFit: "Geçmiş derece", rivalFit: "Rakip geçmişi", venueFit: "Hipodrom",
@@ -514,7 +518,7 @@
       return safeRunner;
     });
     return analyzeRace(bulletinRace, {
-      modelWeights: options.modelWeights || BULLETIN_WEIGHTS,
+      modelWeights: options.modelWeights || BASE_WEIGHTS,
       contextWeights: options.contextWeights || {},
       disableDynamicWeights: true,
       profileScore: () => null,
@@ -523,6 +527,6 @@
       .map((horse) => ({ ...horse, features: { ...horse.features, analystFit: null } }));
   }
 
-  return { BASE_WEIGHTS, BULLETIN_WEIGHTS, FEATURE_LABELS, PROBABILITY_SHRINK, calibrateProbabilities, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace, analyzeBulletinRace };
+  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, FEATURE_LABELS, PROBABILITY_SHRINK, calibrateProbabilities, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace, analyzeBulletinRace };
 
 });

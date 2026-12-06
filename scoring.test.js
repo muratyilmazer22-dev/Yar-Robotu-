@@ -804,7 +804,7 @@ test('probability integration converges as the interval count grows', () => {
 });
 
 test('normalizes the best time within the race and keeps it disabled by default', () => {
-  const { BASE_WEIGHTS, BULLETIN_WEIGHTS, analyzeRace, analyzeBulletinRace } = require('./scoring');
+  const { BASE_WEIGHTS, analyzeRace, analyzeBulletinRace } = require('./scoring');
   const race = {
     no: 7, date: '2026-12-05', city: 'İstanbul', countryCode: 'TR', distance: 1400, surface: 'Sentetik',
     horses: [
@@ -815,7 +815,6 @@ test('normalizes the best time within the race and keeps it disabled by default'
   };
 
   assert.equal(BASE_WEIGHTS.bestTimeFit, 0);
-  assert.equal(BULLETIN_WEIGHTS.bestTimeFit, 0);
 
   const bulletin = analyzeBulletinRace(race);
   const byName = Object.fromEntries(bulletin.map((horse) => [horse.name, horse]));

@@ -231,13 +231,18 @@
       const walkForwardNote = document.createElement('p');
       walkForwardNote.className = 'sub';
       const walkForwardModels = walkForward.byModel || {};
+      const comparedModels = walkForward.byModelComparable || walkForwardModels;
+      const comparisonSample = walkForward.byModelComparable
+        ? `Karşılaştırma ortak örneklemde: ${Number(walkForward.comparableRaces || 0).toLocaleString('tr-TR')} yarış (AGF'si tam olan koşular). Tam örneklem ${Number(walkForward.races || 0).toLocaleString('tr-TR')} yarış; piyasa modelleri AGF eksik koşularda ölçülemez.`
+        : '';
       const formatProbabilityMetrics = (metric) => metric && metric.races
         ? `${metric.races} yarış · ilk seçim %${(metric.topOneHitRate * 100).toFixed(1)} · Brier ${metric.brier.toFixed(3)} · log-loss ${metric.logLoss.toFixed(3)} · kalibrasyon hatası ${metric.calibrationError.toFixed(3)}`
         : 'ölçüm için yeterli veri yok';
+      const walkForwardMetricsText = `Sabit: ${formatProbabilityMetrics(comparedModels.fixed)}. Otomatik: ${formatProbabilityMetrics(comparedModels.learned)}. Normalize AGF piyasası: ${formatProbabilityMetrics(comparedModels.market)}. Otomatik + AGF kalibrasyonu: ${formatProbabilityMetrics(comparedModels.marketBlend)}. Piyasa ağırlıklı (deneme): ${formatProbabilityMetrics(comparedModels.marketHeavy)}. Piyasa + model artığı (deneme): ${formatProbabilityMetrics(comparedModels.marketResidual)}.`;
       walkForwardNote.textContent = walkForward.validated
-        ? `${walkForward.from} – ${walkForward.to} arasında ${walkForward.folds} tarih dilimi ve ${walkForward.races} geleceğe dönük yarış. Düşük Brier, log-loss ve kalibrasyon hatası daha iyidir. Sabit: ${formatProbabilityMetrics(walkForwardModels.fixed)}. Otomatik: ${formatProbabilityMetrics(walkForwardModels.learned)}. Normalize AGF piyasası: ${formatProbabilityMetrics(walkForwardModels.market)}. Otomatik + AGF kalibrasyonu: ${formatProbabilityMetrics(walkForwardModels.marketBlend)}. Piyasa ağırlıklı (deneme): ${formatProbabilityMetrics(walkForwardModels.marketHeavy)}. Piyasa + model artığı (deneme): ${formatProbabilityMetrics(walkForwardModels.marketResidual)}.`
-        : `${walkForward.reason || 'Walk-forward doğrulaması için yeterli veri yok.'} ${walkForward.folds || 0} tarih dilimi, ${walkForward.races || 0} yarış; aşağıdaki ölçümler keşif amaçlıdır, modeli terfi ettirmek için kanıt sayılmaz. Sabit: ${formatProbabilityMetrics(walkForwardModels.fixed)}. Otomatik: ${formatProbabilityMetrics(walkForwardModels.learned)}. Normalize AGF piyasası: ${formatProbabilityMetrics(walkForwardModels.market)}. Otomatik + AGF kalibrasyonu: ${formatProbabilityMetrics(walkForwardModels.marketBlend)}. Piyasa ağırlıklı (deneme): ${formatProbabilityMetrics(walkForwardModels.marketHeavy)}. Piyasa + model artığı (deneme): ${formatProbabilityMetrics(walkForwardModels.marketResidual)}.`;
-      const plRanking = walkForward.plackettLuceRanking || {};
+        ? `${walkForward.from} – ${walkForward.to} arasında ${walkForward.folds} tarih dilimi ve ${walkForward.races} geleceğe dönük yarış. ${comparisonSample} Düşük Brier, log-loss ve kalibrasyon hatası daha iyidir. ${walkForwardMetricsText}`
+        : `${walkForward.reason || 'Walk-forward doğrulaması için yeterli veri yok.'} ${walkForward.folds || 0} tarih dilimi, ${walkForward.races || 0} yarış; aşağıdaki ölçümler keşif amaçlıdır, modeli terfi ettirmek için kanıt sayılmaz. ${comparisonSample} ${walkForwardMetricsText}`;
+      const plRanking = walkForward.plackettLuceRankingComparable || walkForward.plackettLuceRanking || {};
       const formatRankingMetrics = (metric) => metric?.races
         ? `${metric.races} yarış · NDCG@3 ${metric.ndcgAt3.toFixed(3)} · sıralı ilk-3 log-loss ${metric.topThreeSequenceLogLoss?.toFixed(3) ?? '—'}`
         : 'tam sıralama verisi yetersiz';
@@ -245,7 +250,7 @@
       plRankingNote.className = 'sub';
       plRankingNote.textContent = `Plackett–Luce gölge kıyası (mevcut kazanma olasılıklarını at gücü kabul eder; ana tahmini değiştirmez). NDCG@3 yüksek, sıralı ilk-3 log-loss düşük olması daha iyidir. Sabit: ${formatRankingMetrics(plRanking.fixed)}. Otomatik: ${formatRankingMetrics(plRanking.learned)}. Piyasa: ${formatRankingMetrics(plRanking.market)}. Piyasa ağırlıklı (deneme): ${formatRankingMetrics(plRanking.marketHeavy)}. Piyasa + model artığı (deneme): ${formatRankingMetrics(plRanking.marketResidual)}.`;
       const calibrationList = document.createElement('ul');
-      for (const [modelName, metric] of Object.entries(walkForwardModels)) {
+      for (const [modelName, metric] of Object.entries(comparedModels)) {
         const row = document.createElement('li');
         const bins = (metric?.calibration || []).map((bin) => `${Math.round(bin.lower * 100)}–${Math.round(bin.upper * 100)}%: tahmin ${(bin.meanPredicted * 100).toFixed(1)}%, gerçekleşen ${(bin.observedRate * 100).toFixed(1)}% (${bin.count} at)`).join(' · ');
         const modelLabels = { fixed: 'Sabit model', learned: 'Otomatik model', marketBlend: 'Otomatik + AGF', market: 'AGF piyasası', marketHeavy: 'Piyasa ağırlıklı (deneme)', marketResidual: 'Piyasa + model artığı (deneme)' };
@@ -2511,7 +2516,7 @@ async function runAnalysis(onProgress) {
     type: race.type,
     distance: race.distance,
     modelVersion: MODEL_VERSION,
-    horses: results[index].map((horse) => ({ number: horse.number, name: horse.name, couplingGroup: horse.couplingGroup || "", sire: horse.sire || "", dam: horse.dam || "", damSire: horse.damSire || "", jockey: horse.jockey || "", score: horse.score, modelShare: horse.modelShare, theoreticalProbability: horse.theoreticalProbability, features: horse.features, performanceScore: horse.performanceScore, marketScore: horse.marketScore, coverage: horse.coverage, independentCoverage: horse.independentCoverage, signal: horse.signal, paceScenario: horse.paceScenario, dynamicWeightMode: horse.dynamicWeightMode, reasoning: horse.reasoning }))
+    horses: results[index].map((horse) => ({ number: horse.number, name: horse.name, couplingGroup: horse.couplingGroup || "", sire: horse.sire || "", dam: horse.dam || "", damSire: horse.damSire || "", jockey: horse.jockey || "", score: horse.score, modelShare: horse.modelShare, theoreticalProbability: horse.theoreticalProbability, features: horse.features, performanceScore: horse.performanceScore, marketScore: horse.marketScore, marketAgreement: horse.marketAgreement, marketConflict: horse.marketConflict, coverage: horse.coverage, independentCoverage: horse.independentCoverage, signal: horse.signal, paceScenario: horse.paceScenario, dynamicWeightMode: horse.dynamicWeightMode, reasoning: horse.reasoning }))
   }));
   state.predictions = mergePredictionHistory(state.predictions, lastAnalysis);
   state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? {
@@ -2578,10 +2583,21 @@ async function runAnalysis(onProgress) {
 function softmaxScores(horses, weights) {
   return window.RaceScoring.softmaxScores(horses, weights);
 }
+// Validation must score the same probability model the app ships (normal-integral means with
+// per-horse coverage deviation, then uniform shrink). Softmax remains the smooth gradient
+// surrogate inside fitModelWeights, but it is no longer used as the reported metric.
+function probabilitiesForWeights(race, weights) {
+  const horses = race.horses.map((horse) => ({
+    ...horse,
+    coverage: window.RaceScoring.weightedFeatureScore(horse.features, weights, weights, horse.marketAgreement).coverage
+  }));
+  const pace = window.RaceScoring.detectPaceScenario(race, race.horses);
+  return window.RaceScoring.theoreticalWinProbabilities(horses, weights, pace);
+}
 function brierScore(races, weights) {
   if (!races.length) return Infinity;
   return races.reduce((total, race) => {
-    const probabilities = softmaxScores(race.horses, weights);
+    const probabilities = probabilitiesForWeights(race, weights);
     return total + probabilities.reduce((sum, probability, index) => sum + (probability - (race.horses[index].number === race.winner ? 1 : 0)) ** 2, 0);
   }, 0) / races.length;
 }

@@ -3,9 +3,20 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 457 tests at v107).
+- Tests: `npm test` (Node test runner; 466 tests at v108).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v108)
+- Cache: `race-analysis-shell-v108`.
+- v108 removes the class of regressions where the same idea had two implementations and only one was live. Contracts are now pinned by `lib/model-contracts.test.js` (466 tests total).
+- **One weight set.** `BULLETIN_WEIGHTS` is deleted; it was unreachable because every caller passed explicit weights. `BASE_WEIGHTS` is derived from readable `BASE_WEIGHT_POINTS` and normalized to sum 1, so a published weight is the real share of the score. Relative ratios are unchanged, so scores and probabilities are numerically identical.
+- **One probability definition for metrics.** `brierScore`/`fitModelWeights` validation now scores with `theoreticalWinProbabilities` (the live model), not softmax. Softmax remains only the smooth gradient surrogate. Predictions now store `marketAgreement`/`marketConflict` so stored outcomes can be re-ranked exactly, and `rankForWeights` uses `weightedFeatureScore` instead of a plain weighted average.
+- **Difficulty classes are readable on the calibrated scale.** Probabilities are shrunk toward uniform (0.75), so in an 8+ runner field the leader tops out near 0.34 and entropy stays above 0.9; the old thresholds (`entropy >= 0.86`, `leaderShare >= 0.52`) made `easy`, `hard` and `trap` unreachable for big fields and labelled every leg chaos. Difficulty is now `chaos` when three picks cover less than half the win mass (or independent coverage < 25), otherwise `trap` by score shape, `easy` at leader ≥ 0.34 with a 0.08 gap and coverage ≥ 55, else `hard`.
+- **Chaos is a target, not a floor.** The balanced plan no longer forces 3 picks on a chaos leg; the DP bonus still prefers 3. `budgetCoverageLimited` now means a leg fell below the safe floor (2 picks, or 1 on a validated single) and a forced single was needed; `budgetNarrowed` still means "not the whole field". `selectCouponMode` refuses `sixHunter` when its structural floor (3 on chaos legs) does not fit the budget. On the production archive at 150/300/600 TL this yields 96/216/432-column plans with no false "coverage limited" flag; 1200 TL selects the hunter at 729 columns.
+- **The daily cron cannot starve its own last step.** `/api/model-refresh` accepts `?step=all|prepare|sync|repair|refresh`, returns per-step timings and the failure code, and `vercel.json` runs `/api/cron-prepare` (sync+repair) at 19:40 UTC and `/api/cron-refresh` (refresh) at 20:10 UTC via rewrites. Sync diagnostics include `from`, `to`, `fetchedCompleteRaces`, `writtenRaces`, `warningCount`.
+- **Walk-forward comparisons share one sample.** `byModelComparable`, `comparableRaces` and `plackettLuceRankingComparable` restrict every model to races where AGF exists; the UI reports that common sample first and states the full-sample size separately.
+- **Service worker cache version is a deploy step.** The worker is cache-first, so `CACHE_NAME` must be bumped for a release to reach clients; a stale version silently serves the previous `script.js`.
 
 ## Current state (v107)
 - Cache: `race-analysis-shell-v107`.

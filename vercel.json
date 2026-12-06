@@ -14,7 +14,14 @@
     }
   },
   "crons": [
-    { "path": "/api/model-refresh", "schedule": "0 4 * * *" }
+    {
+      "path": "/api/cron-prepare",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron-refresh",
+      "schedule": "40 4 * * *"
+    }
   ],
   "headers": [
     {
@@ -41,6 +48,16 @@
           "value": "camera=(), microphone=(), geolocation=()"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/cron-prepare",
+      "destination": "/api/model-refresh?step=prepare"
+    },
+    {
+      "source": "/api/cron-refresh",
+      "destination": "/api/model-refresh?step=refresh"
     }
   ]
 }

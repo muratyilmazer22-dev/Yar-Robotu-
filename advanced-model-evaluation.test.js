@@ -6,7 +6,7 @@ const { normalizeProbabilities, marketProbabilities, summarizeProbabilities, sum
 
 test('experimental market-heavy weights stay outside the live baseline', () => {
   assert.equal(BASE_WEIGHTS.jockeyVenueFit, undefined);
-  assert.equal(BASE_WEIGHTS.market, 0.17);
+  assert.ok(Math.abs(BASE_WEIGHTS.market - 17 / 118.5) < 1e-12);
   assert.ok(EXPERIMENTAL_MARKET_HEAVY_WEIGHTS.market > BASE_WEIGHTS.market);
   const total = Object.values(EXPERIMENTAL_MARKET_HEAVY_WEIGHTS).reduce((sum, value) => sum + value, 0);
   assert.ok(Math.abs(total - 1) < 1e-9);
