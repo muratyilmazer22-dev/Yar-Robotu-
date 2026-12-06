@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 466 tests at v108).
+- Tests: `npm test` (Node test runner; 468 tests at v108).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -25,7 +25,7 @@
 - `jockeyVenueFit` now uses field-relative performance (`expected mid-field rank - actual place`) instead of raw win/top-3 rate, with the same shrinkage and weight 0. On the production walk-forward it covers 26 races and scores 15.4% top-1 versus the 23.1% fixed baseline; it still does not beat the baseline and stays experimental.
 - Coupon cards now run `findLongshotSingles` after allocation: a budget-limited single whose public market rank is worse than 4 triggers a hard warning that the coupon is not market-safe. The v105 market floor normally prevents this; the warning is a regression guard, not a replacement for the floor.
 - TJK imports normalize `countryCode`/`surface` before `partitionRecordsForUpsert`, so new archive rows stay canonical.
-- 2026-12-06 live maintenance: 39 of the 45 flagged archive rows were repaired in place (323 → 362 analysis-eligible; 6 genuinely duplicate-number races stay quarantined). A TJK backfill then imported 2026-09-06 → 2026-12-05, growing the archive to 1,337 races (1,331 analysis-eligible, 6 review). The model was retrained on 1,318 training races (latest run); the promotion gate still fails, so live weights are unchanged.
+- 2026-12-06 live maintenance: 39 of the 45 flagged archive rows were repaired in place (323 → 362 analysis-eligible; 6 genuinely duplicate-number races stay quarantined). A TJK backfill then imported 2026-09-06 → 2026-12-06, growing the archive to 1,347 races (1,341 analysis-eligible, 6 review). The model was retrained on 1,308 training races (latest run); the promotion gate still fails, so live weights are unchanged.
 
 ## Current state (v106)
 - Cache: `race-analysis-shell-v106`.
