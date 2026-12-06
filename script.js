@@ -1952,7 +1952,7 @@ function buildCoupon(races, budget, unit, mode = "auto") {
     return { race, difficulty: window.CouponOptimizer.classifyRaceDifficulty(ranked), ...window.CouponOptimizer.prioritizeCoverageCandidate(ranked, { foreignContext }) };
   });
   if (openLegs.some(({ ranked }) => !ranked.length)) return { error: "Açık ayaklardan birinde koşabilir at bulunamadı." };
-  if (!Number.isFinite(unit) || unit <= 0) return { error: "Kolon fiyatı sıfırdan büyük olmalıdır." };
+  if (!Number.isFinite(unit) || unit <= 0) return { error: "Kolon birim fiyatı 0'dan büyük olmalı; Kupon ayarları bölümündeki “Kolon birim fiyatı (TL)” alanını doldurun." };
   const picks = openLegs.map(({ race, ranked, candidate, candidateIndex, marketFavorite, marketFavoriteIndex, marketContender, marketContenderIndex, marketContenderIndices, difficulty }) => ({
     no: race.no,
     ranked,
@@ -2012,7 +2012,7 @@ function singleRecommendationsMarkup(coupon) {
   const items = candidates.map(({ pick, leader, score, eligible, rank }) => {
     const label = eligible
       ? rank === 1 ? "💎 Önerilen 1. Tek" : rank <= 3 ? `🎯 Önerilen ${rank}. Tek` : `Önerilen ${rank}. Tek`
-      : rank === 1 ? "💎 En güçlü tek adayı" : `Tek adayı ${rank}`;
+      : rank === 1 ? "💎 En güçlü tek aday" : `Tek aday ${rank}`;
     const number = Number.isSafeInteger(leader.number) && leader.number > 0 ? `#${leader.number}` : "No belirtilmemiş";
     const agfText = formatAgf(leader.agf);
     const agf = agfText === "—" ? "AGF yok" : `AGF ${agfText}`;
@@ -2088,7 +2088,10 @@ function formatCoupon(coupon, poolTitle) {
     : "";
   const marketContenderNotes = coupon.picks
     .filter((pick) => pick.marketContender)
-    .map((pick) => `${pick.no}. koşu #${pick.marketContender.number ?? "?"} ${escapeHtml(pick.marketContender.name || "isimsiz at")} (AGF ${formatAgf(pick.marketContender.agf)}, oran ${formatOdds(pick.marketContender.odds)}, AGF sırası #${pick.marketContender.agfRank || "—"}, oran sırası #${pick.marketContender.oddsRank || "—"}) ikinci/üçüncü piyasa adayı olarak kapsama alındı`);
+    .map((pick) => {
+      const included = pick.count > pick.marketContenderIndex;
+      return `${pick.no}. koşu #${pick.marketContender.number ?? "?"} ${escapeHtml(pick.marketContender.name || "isimsiz at")} (AGF ${formatAgf(pick.marketContender.agf)}, oran ${formatOdds(pick.marketContender.odds)}, AGF sırası #${pick.marketContender.agfRank || "—"}, oran sırası #${pick.marketContender.oddsRank || "—"}) ${included ? "ikinci/üçüncü piyasa adayı olarak kupona alındı" : "bütçe nedeniyle kapsam dışında kaldı"}`;
+    });
   const marketContenderNote = marketContenderNotes.length
     ? `<p class="coupon-intro">Piyasa koruması: ${marketContenderNotes.join(" · ")}. Bu, modelin düşük AGF'li uzun atları tek başına öne çıkarmasını engeller; kazanma garantisi değildir.</p>`
     : "";
@@ -2099,7 +2102,7 @@ function formatCoupon(coupon, poolTitle) {
   const legs = coupon.picks.map((pick, legIndex) => {
     const selectedUnits = pick.ranked.slice(0, pick.count);
     const labels = selectedUnits.map((unit) => `<span class="coupon-horse">${Number.isSafeInteger(unit.number) && unit.number > 0 ? `#${unit.number}` : "No belirtilmemiş"} ${escapeHtml(unit.name)}</span>${unit.isCoupled ? `<small class="coupon-coupling-note">${unit.strongestEkuriSelection ? "Güçlü eküri önceliği · " : ""}Eküri ortağı: ${unit.members.slice(1).map((member) => `${Number.isSafeInteger(member.number) && member.number > 0 ? `#${member.number}` : "No belirtilmemiş"} ${escapeHtml(member.name)}`).join(", ")}. Eküri grubu tek seçimdir; gruptaki tüm atlar kapsanır ve ortak kazanırsa da bu seçim kazanır. Aynı ayakta sonraki bağımsız at ayrı seçim olarak eklenebilir.</small>` : ""}`).join("");
-    return `<li class="coupon-leg"><strong>${legIndex + 1}. Ayak - Koşu ${pick.no} <span class="difficulty-label difficulty-${escapeHtml(pick.difficulty?.key || "unknown")}">${escapeHtml(pick.difficulty?.label || "Belirsiz")}</span></strong><div class="coupon-horses">${labels}</div><small class="coupon-leg-reason">${escapeHtml(window.CouponOptimizer.describeLegSelection(pick))}</small></li>`;
+    return `<li class="coupon-leg"><strong>${legIndex + 1}. Ayak - Koşu ${pick.no} · <span class="difficulty-label difficulty-${escapeHtml(pick.difficulty?.key || "unknown")}">${escapeHtml(pick.difficulty?.label || "Belirsiz")}</span></strong><div class="coupon-horses">${labels}</div><small class="coupon-leg-reason">${escapeHtml(window.CouponOptimizer.describeLegSelection(pick))}</small></li>`;
   }).join("");
   const couponIntro = sixHunter
     ? `6/6 avcısı modu · piyasa favorilerine banko, düşük kapsamlı/kaotik ayaklara geniş seçim. Tahmini 6/6 olasılığı ${Number.isFinite(sixHunterProbability) ? `%${(sixHunterProbability * 100).toFixed(3)}` : "—"}; bu yüksek maliyet/varyans profilidir ve kazanç garantisi değildir. 0 bütçe tam kapsamlı öneri üretir. Eküri grubu kuponda tek seçim sayılır; gerçek bahis veya ödeme yapılmaz.`

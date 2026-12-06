@@ -135,3 +135,35 @@ test('branch pushes are tested, merged to main, and can trigger Vercel productio
   assert.match(workflow, /VERCEL_DEPLOY_HOOK/);
   assert.match(workflow, /curl .*--request POST/);
 });
+
+test('the result-entry help example uses a table format the parser accepts', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const { parseRacesDetailed } = require('./parser');
+  const help = html.match(/id="resultsEntryHelp"[^>]*>([\s\S]*?)<\/p>/);
+  assert.ok(help, 'resultsEntryHelp block is missing');
+  const lines = [...help[1].matchAll(/<code>(.*?)<\/code>/g)]
+    .map((match) => match[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'));
+  assert.ok(lines.length >= 4, 'the example must show a race heading, a header row, and runner rows');
+
+  const parsed = parseRacesDetailed(lines.join('\n'), { resultContext: true });
+  assert.deepEqual(parsed.warnings, []);
+  assert.deepEqual(parsed.races[0].horses.map((horse) => [horse.horseNumber, horse.name, horse.rank]), [
+    [3, 'KIR AT', 1],
+    [5, 'KARA AT', 2]
+  ]);
+});
+
+test('coupon market-protection summary reflects whether the contender was actually selected', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+
+  assert.match(script, /const included = pick\.count > pick\.marketContenderIndex/);
+  assert.match(script, /piyasa adayı olarak kupona alındı/);
+  assert.match(script, /bütçe nedeniyle kapsam dışında kaldı/);
+  assert.doesNotMatch(script, /piyasa adayı olarak kapsama alındı/);
+});
+
+test('an invalid unit price error points the user to the coupon settings field', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+
+  assert.match(script, /Kupon ayarları bölümündeki “Kolon birim fiyatı \(TL\)” alanını doldurun/);
+});
