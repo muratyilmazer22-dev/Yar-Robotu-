@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const historyApi = require('./api/history');
 const { verifyFirebaseIdToken } = require('./lib/history-import-security');
+const { clearArchiveQualitySummaryCache } = require('./lib/archive-quality-summary');
 
 function createResponse() {
   return {
@@ -51,10 +52,15 @@ test('Firebase ID tokens are checked by the configured Firebase project', async 
   assert.deepEqual(requestBody, { idToken: 'sample-token' });
 });
 
-test('GET returns the complete archive summary and quality counts', async () => {
+test('GET returns the complete archive summary and live quality counts', async () => {
+  clearArchiveQualitySummaryCache();
+  const complete = (number) => ({
+    program: { runners: [{ no: number }, { no: number + 1 }] },
+    results: { runners: [{ no: number, finishPosition: 1 }, { no: number + 1, finishPosition: 2 }] }
+  });
   const results = [
-    [{ raceCount: 166, firstDate: '2026-11-13', lastDate: '2026-11-23' }],
-    [{ auditedCount: 166, needsReview: 0 }]
+    [{ raceCount: 2, firstDate: '2026-11-13', lastDate: '2026-11-20' }],
+    [complete(1), complete(3)]
   ];
   let queryIndex = 0;
   const database = {
@@ -78,8 +84,8 @@ test('GET returns the complete archive summary and quality counts', async () => 
   await historyApi.createHistoryHandler({ database })({ method: 'GET', headers: {} }, response);
 
   assert.equal(response.statusCode, 200);
-  assert.equal(response.body.raceCount, 166);
+  assert.equal(response.body.raceCount, 2);
   assert.equal(response.body.firstDate, '2026-11-13');
-  assert.equal(response.body.lastDate, '2026-11-23');
-  assert.deepEqual(response.body.qualitySummary, { auditedCount: 166, needsReview: 0 });
+  assert.equal(response.body.lastDate, '2026-11-20');
+  assert.deepEqual(response.body.qualitySummary, { auditedCount: 2, needsReview: 0, analysisEligible: 2, issueCounts: {} });
 });

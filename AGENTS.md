@@ -3,12 +3,16 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 424 tests at v98, plus v99 venue regression tests).
+- Tests: `npm test` (Node test runner; 440 tests at v103).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
-## Current state (v99)
-- Cache: `race-analysis-shell-v99`.
+## Current state (v103)
+- Cache: `race-analysis-shell-v103`.
+- v103 repairs archive numbering before upsert and in the daily `/api/model-refresh` cron: `lib/archive-repair.js` matches program runners to result runners by cleaned name, fixes shifted/duplicate/unnumbered program numbers, and leaves unresolved records out of the archive. On the 2026-12-06 archive snapshot this resolves 39 of 45 flagged races (323 → 362 analysis-eligible; 6 genuinely merged/corrupt races stay quarantined). `repair-archive.js` is a dry-run-first backfill (`npm run repair:archive`, then `--apply`). Result-only personal rows are explicitly blocked from `raceToTrainingExample`. The detailed analysis table now hides feature columns that are empty for every runner, reducing visual noise without changing scoring.
+- v102 adds an oracle coverage diagnostic to `sixLegPlanEvaluation`: for each complete 6-leg pool it reports the minimum columns needed to cover every winner (`winnerRanks`, `columns`, `cost`) and how many pools fit each budget. This separates ranking/coverage ceilings from allocation misses; it does not change coupon plans or weights. The training report lists the oracle budget feasibility and a per-pool detail section for small-scenario work.
+- v101 makes `/api/history/` compute the quality summary from current `raceHistory` rows instead of the stale audit table, and `/api/model-memory` now exposes `analysisEligibleRaces`, `qualityExcludedRaces`, and `qualitySummary`. The UI shows the archive as `368 kayıtlı · 323 analiz` and the model status as `323 analiz-edilebilir (368 kayıtlı, 45 kalite dışı)`. The helper caches for 60 seconds; the 45 flagged rows stay excluded from training/backtest until the re-import/repair plan is executed.
+- v100 archives saved result bulletins even when no program bulletin matches. `PersonalRaceArchive.buildArchive` now creates a `resultOnly` row from the result text (names, numbers, finish positions, date, city, distance/surface when present), so horses remain trackable in future analyses and Kurgu Studio. A matched program+result row still takes precedence; result-only is a fallback, not a replacement. Result-only rows require at least two unique named runners and a winner; duplicate names or incomplete results are skipped. Kurgu Studio now falls back to the source bulletin's parsed date for the history cutoff when no saved program matches.
 - v99 fixes the multi-venue block: `inferVenueFromRaceCard` now folds the race-card text before looking for the prize marker, so the real TJK `İkramiye:` (Turkish capital İ) is found and the `$`/`£`/`€`/`TL` currency narrows the venue candidates. Before this, `/ikramiye/i` never matched `İkramiye:` and a foreign card among TJK navigation tracks stayed ambiguous. Header labels (`HİPODROM`, `ŞEHİR`, `YARIŞ YERİ`, `ÜLKE`, `PİST KONFİGÜRASYONU`) are also matched through `fold`, so uppercase Turkish labels no longer leave the venue empty. If the venue is still ambiguous, analysis and coupon generation proceed with an empty venue label and a warning instead of stopping; the user is told to select the racecourse and rerun analysis for correct labels.
 - Result form clearing is gated on the local device save (`persistence.localSaved`), not on cloud sync. A signed-in user whose Neon/Firebase sync fails still gets a cleared result form because the bulletin is safely archived on the device; `resultPersistenceNote` reports the pending cloud sync. The result textarea placeholder is a short instruction so a cleared form is visibly empty. A `Formu temizle` button clears the result draft and inputs without deleting archived records; it covers the deliberate keep-for-correction cases (unparsed raw archive, missing date/venue).
 - v98 fixes the result-entry help example (it advertised an inline "1. Koşu — #3 AT ADI — 1." format the parser cannot read); the example is now a table the parser accepts and `ui.test.js` parses it. The coupon "Piyasa koruması" summary now says "kupona alındı" or "kapsam dışında kaldı" per leg instead of always claiming inclusion. An invalid unit price now points at the coupon settings field.
@@ -79,3 +83,10 @@
 ## Next evidence step
 - Wait for 23+ distinct dates / 5 folds, then rerun the same walk-forward and champion–challenger comparison.
 - Build a mode-specific scorecard over a larger archive before changing defaults.
+
+## Complexity and data-health policy (v103)
+- Active scoring features: rating, form, market, pedigree, groupFit, classHistory, timeFit, venueFit, weatherFit, trackFit, jockeyFit, distanceFit, restFit, weightFit, tackFit. `bestTimeFit` stays at weight 0 until walk-forward proves a positive contribution.
+- Context-only / unvalidated: dosageDistanceFit, rivalFit, jockeyPairFit, speed, workoutFit, marketMovementFit. They may appear in context but must not be promoted to active weights without a held-out improvement across at least 5 folds.
+- Every new active feature must improve held-out Brier/log-loss or 5/6–6/6 on the same walk-forward slice; otherwise keep it disabled. Every new diagnostic must replace an existing one or live inside the training report; do not add another top-level panel.
+- Archive imports run through `partitionRecordsForUpsert`: name-based number repair first, unresolved quality failures are skipped. Result-only personal rows are context-only and are explicitly blocked from `raceToTrainingExample`.
+- After a bulk import, run `npm run repair:archive` (dry run) and then `npm run repair:archive -- --apply`. The daily `/api/model-refresh` cron also repairs before training.

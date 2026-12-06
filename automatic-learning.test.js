@@ -25,6 +25,18 @@ test('ambiguous, missing-winner, and unmatched race results are excluded from tr
   assert.equal(raceToTrainingExample({ ...base, results: { runners: [{ no: 1, finishPosition: 1 }, { no: 2, finishPosition: 1 }] } }), null);
 });
 
+test('result-only personal rows never enter model training', () => {
+  const row = {
+    raceDate: '2026-11-22',
+    program: { runners: [{ no: 1, name: 'A' }, { no: 2, name: 'B' }] },
+    results: { runners: [{ no: 1, finishPosition: 1 }, { no: 2, finishPosition: 2 }] }
+  };
+  assert.ok(raceToTrainingExample(row));
+  assert.equal(raceToTrainingExample({ ...row, resultOnly: true }), null);
+  assert.equal(raceToTrainingExample({ ...row, contextOnly: true }), null);
+  assert.equal(raceToTrainingExample({ ...row, personalArchive: true }), null);
+});
+
 test('archive training refuses races with missing or invalid finishing positions', () => {
   const row = {
     raceDate: '2026-11-20',

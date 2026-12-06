@@ -155,7 +155,8 @@ async function refreshArchiveContext() {
       && item.status === 'saved'
       && item.analysisStatus === 'complete'
       && String(item.text || '').replace(/\s+/g, ' ').trim() === normalizedSource);
-    const targetDate = savedProgram?.date || new Date().toISOString().slice(0, 10);
+    const sourceMetadata = window.RaceParser.parseBulletinMetadata?.(source) || {};
+    const targetDate = savedProgram?.date || sourceMetadata.date || new Date().toISOString().slice(0, 10);
     const verifiedRows = window.PersonalRaceArchive.buildArchive(bulletins, window.RaceParser.parseRaces);
     const index = window.RaceContextPerformance.createIndex(verifiedRows);
     const seenNames = new Set();
