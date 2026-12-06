@@ -222,8 +222,8 @@ test('walk-forward bounds the report to the most recent dates so the request sta
   });
 
   assert.equal(report.archiveDates, 40);
-  assert.equal(report.evaluationDates, 32);
-  assert.equal(report.from, '2026-01-27');
+  assert.equal(report.evaluationDates, 24);
+  assert.equal(report.from, '2026-02-07');
 });
 
 test('walk-forward returns an explicit insufficient-history report instead of fitting a model', () => {
