@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreShape, getTrapAwareCounts, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
+const { scoreShape, getTrapAwareCounts, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -546,6 +546,12 @@ test('recommends venue-specific unit prices and falls back to TJK', () => {
   assert.deepEqual(recommendedUnitPrice('İstanbul'), { price: 1.25, label: "TJK 6'lı Ganyan" });
   assert.deepEqual(recommendedUnitPrice('ŞANLIURFA'), { price: 1.25, label: "TJK 6'lı Ganyan" });
   assert.deepEqual(recommendedUnitPrice('Bilinmeyen Hipodrom'), { price: 1.25, label: "TJK 6'lı Ganyan (varsayılan)" });
+  assert.equal(isRecommendedUnitPrice('San Isidro · Arjantin', '1.00'), true);
+  assert.equal(isRecommendedUnitPrice('San Isidro · Arjantin', '1,00'), true);
+  assert.equal(isRecommendedUnitPrice('San Isidro · Arjantin', '1.25'), false);
+  assert.equal(isRecommendedUnitPrice('İstanbul · Türkiye', '1.25'), true);
+  assert.equal(isRecommendedUnitPrice('İstanbul · Türkiye', ''), false);
+  assert.equal(isRecommendedUnitPrice('Bilinmeyen Hipodrom', '1.25'), true);
 });
 
 test('verifies coupon columns, total, budget and protected market entries', () => {

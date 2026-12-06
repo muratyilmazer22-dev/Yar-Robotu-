@@ -3,12 +3,13 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 440 tests at v103).
+- Tests: `npm test` (Node test runner; 440 tests at v104).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
-## Current state (v103)
-- Cache: `race-analysis-shell-v103`.
+## Current state (v104)
+- Cache: `race-analysis-shell-v104`.
+- v104 removes the manual `venueSelect` dropdown ("Otomatik algıla" / "Yarış yeri / hipodrom") from the coupon settings. Venue detection is fully automatic: `syncVenueFromBulletin` reads `parseBulletinMetadata` whenever the bulletin changes, shows the detected city/country in `venueNotice`, and applies the venue-specific unit-price recommendation when the user has not typed a price. `resolveVenue` reads only parsed metadata, so analysis and coupons can no longer be labelled by a stale manual choice. Ambiguous multi-venue bulletins proceed with an empty venue label and a passive warning; the user is no longer told to select a racecourse. Restored drafts keep auto pricing only when the saved unit equals the venue recommendation (`isRecommendedUnitPrice`); custom prices stay fixed. `restoreBulletinDraftInputs` re-runs `syncVenueFromBulletin` so the notice and unit price match the saved bulletin.
 - v103 repairs archive numbering before upsert and in the daily `/api/model-refresh` cron: `lib/archive-repair.js` matches program runners to result runners by cleaned name, fixes shifted/duplicate/unnumbered program numbers, and leaves unresolved records out of the archive. On the 2026-12-06 archive snapshot this resolves 39 of 45 flagged races (323 → 362 analysis-eligible; 6 genuinely merged/corrupt races stay quarantined). `repair-archive.js` is a dry-run-first backfill (`npm run repair:archive`, then `--apply`). Result-only personal rows are explicitly blocked from `raceToTrainingExample`. The detailed analysis table now hides feature columns that are empty for every runner, reducing visual noise without changing scoring.
 - v102 adds an oracle coverage diagnostic to `sixLegPlanEvaluation`: for each complete 6-leg pool it reports the minimum columns needed to cover every winner (`winnerRanks`, `columns`, `cost`) and how many pools fit each budget. This separates ranking/coverage ceilings from allocation misses; it does not change coupon plans or weights. The training report lists the oracle budget feasibility and a per-pool detail section for small-scenario work.
 - v101 makes `/api/history/` compute the quality summary from current `raceHistory` rows instead of the stale audit table, and `/api/model-memory` now exposes `analysisEligibleRaces`, `qualityExcludedRaces`, and `qualitySummary`. The UI shows the archive as `368 kayıtlı · 323 analiz` and the model status as `323 analiz-edilebilir (368 kayıtlı, 45 kalite dışı)`. The helper caches for 60 seconds; the 45 flagged rows stay excluded from training/backtest until the re-import/repair plan is executed.

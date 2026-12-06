@@ -632,8 +632,12 @@ function restoreBulletinDraftInputs() {
     if (savedProgramDraft.budget) $("butceInput").value = savedProgramDraft.budget;
     if (savedProgramDraft.unit) {
       $("birimInput").value = savedProgramDraft.unit;
-      $("birimInput").dataset.auto = "false";
+      const metadata = window.RaceParser?.parseBulletinMetadata?.(savedProgramDraft.text || "") || {};
+      const venueText = [metadata.city, metadata.country].filter(Boolean).join(" · ");
+      const auto = window.CouponOptimizer?.isRecommendedUnitPrice?.(venueText, savedProgramDraft.unit) === true;
+      $("birimInput").dataset.auto = auto ? "true" : "false";
     }
+    syncVenueFromBulletin(savedProgramDraft.text || "");
   }
   renderDraftConflictNotice(savedProgramDraft);
   if (savedResultDraft) {
@@ -2196,12 +2200,10 @@ function formatIncompletePool(races, start, title) {
   const missing = missingNos.length ? ` Eksik koşu numaraları: ${missingNos.join(", ")}.` : "";
   return `<div class="card"><h2>${title} · kupon için 6 koşu gerekli</h2><p class="hint">Bu bir analiz hatası değil: ${availableNos.size}/6 koşu bulundu.${missing} Bulunan koşuların tahminleri aşağıda görüntülenir; yalnızca altılı kupon, altı koşu tamamlanınca hesaplanır.</p></div>`;
 }
-function updateUnitPriceHint({ apply = false } = {}) {
-  const select = $("venueSelect");
+function updateUnitPriceHint({ apply = false, venueText = "" } = {}) {
   const input = $("birimInput");
   const hint = $("birimFiyatOneri");
-  if (!select || !input || !window.CouponOptimizer?.recommendedUnitPrice) return;
-  const venueText = select.selectedOptions?.[0]?.textContent || "";
+  if (!input || !window.CouponOptimizer?.recommendedUnitPrice) return;
   const recommended = window.CouponOptimizer.recommendedUnitPrice(venueText);
   if (hint) hint.textContent = `Önerilen: ${recommended.price.toFixed(2)} TL · ${recommended.label}`;
   if (apply && input.dataset.auto !== "false") {
@@ -2217,44 +2219,22 @@ function setVenueNotice(text, isError = false) {
   notice.classList.toggle("error", Boolean(isError));
   notice.style.color = isError ? "var(--red)" : "";
 }
-function populateVenueOptions(text) {
-  const select = $("venueSelect");
-  if (!select || !window.RaceParser?.parseBulletinVenues) return;
-  const current = select.value;
-  const venues = window.RaceParser.parseBulletinVenues(text);
+function syncVenueFromBulletin(text) {
+  if (!window.RaceParser?.parseBulletinMetadata) return;
   const metadata = window.RaceParser.parseBulletinMetadata(text);
-  const auto = new Option("Otomatik algıla", "");
-  select.replaceChildren(auto);
-  for (const venue of venues) {
-    const option = new Option(`${venue.city} · ${venue.country}`, [venue.city, venue.country, venue.countryCode].map(encodeURIComponent).join("|"));
-    option.dataset.city = venue.city;
-    select.add(option);
-  }
-  const selected = current ? [...select.options].find((option) => option.value === current) : null;
-  if (selected) {
-    select.value = current;
-    setVenueNotice(`Seçili hipodrom: ${selected.textContent}`);
-    updateUnitPriceHint();
-    return;
-  }
-  const detected = [...select.options].find((option) => option.dataset.city === metadata.city);
-  select.value = detected?.value || "";
-  if (detected) {
-    setVenueNotice(`${metadata.city}${metadata.country ? ` · ${metadata.country}` : ""} otomatik seçildi.`);
+  const venues = window.RaceParser.parseBulletinVenues?.(text) || [];
+  const venueText = [metadata.city, metadata.country].filter(Boolean).join(" · ");
+  if (metadata.city) {
+    setVenueNotice(`${venueText} otomatik algılandı.`);
   } else if (venues.length > 1) {
-    setVenueNotice("Bültende birden fazla hipodrom var. Yarış kartının hipodromunu seçin; doğru etiket için önerilir. Seçim yapılmazsa analiz hipodrom etiketi olmadan başlar.", false);
+    setVenueNotice("Bültende birden fazla hipodrom var; yarış kartından otomatik belirlenemedi, analiz hipodrom etiketi olmadan başlar.");
   } else {
     setVenueNotice("");
   }
-  updateUnitPriceHint();
+  updateUnitPriceHint({ apply: true, venueText });
 }
 
-function resolveVenueSelection(metadata) {
-  const selected = $("venueSelect")?.value;
-  if (selected) {
-    const [city, country, countryCode] = selected.split("|").map(decodeURIComponent);
-    return { city, country, countryCode };
-  }
+function resolveVenue(metadata) {
   return { city: metadata.city || "", country: metadata.country || "", countryCode: metadata.countryCode || "" };
 }
 
@@ -2287,11 +2267,11 @@ async function generateCouponSuggestions() {
     return;
   }
   const metadata = window.RaceParser.parseBulletinMetadata(input);
-  const venue = resolveVenueSelection(metadata);
+  const venue = resolveVenue(metadata);
   const venueCandidates = window.RaceParser.parseBulletinVenues?.(input) || [];
   const venueAmbiguous = !venue.city && !parsed.races[0]?.city && venueCandidates.length > 1;
   if (venueAmbiguous) {
-    showMessage(status, "Bültende birden fazla hipodrom var; kupon hipodrom etiketi olmadan oluşturuluyor. Doğru etiket için yarış yerini seçin.", "warning");
+    showMessage(status, "Bültende birden fazla hipodrom var; yarış kartından otomatik belirlenemedi, kupon hipodrom etiketi olmadan oluşturuluyor.", "warning");
   }
   const city = String(venue.city || parsed.races[0]?.city || "").slice(0, 80);
   const date = metadata.date || parsed.races[0]?.date || currentLocalDate();
@@ -2341,7 +2321,7 @@ async function generateCouponSuggestions() {
     const budgetErrors = Object.entries(lastCoupons)
       .filter(([, coupon]) => coupon.error)
       .map(([key, coupon]) => `${getPoolLabel(key)}: ${coupon.error}`);
-    const venueNote = venueAmbiguous ? " Hipodrom etiketi belirlenemedi; kupon etiketsiz kaydedildi. Doğru etiket için yarış yerini seçip analizi yeniden başlatın." : "";
+    const venueNote = venueAmbiguous ? " Hipodrom etiketi belirlenemedi; kupon etiketsiz kaydedildi." : "";
     const couponStatus = savedCount
       ? persisted
         ? `${savedCount} kupon önerisi oluşturulup bu cihazda “oynanmadı” olarak kaydedildi. Harici bahis oynanmadı.`
@@ -2425,14 +2405,11 @@ async function runAnalysis(onProgress) {
   $("kuponAlani").innerHTML = "";
   $("kosuSonucAlani").innerHTML = "";
   if (!input) { showMessage(warning, "Önce analiz etmek istediğiniz bülteni yapıştırın.", "error"); return; }
-  populateVenueOptions(input);
+  syncVenueFromBulletin(input);
   const metadata = window.RaceParser.parseBulletinMetadata(input);
-  const venue = resolveVenueSelection(metadata);
+  const venue = resolveVenue(metadata);
   const venueCandidates = window.RaceParser.parseBulletinVenues?.(input) || [];
   const venueAmbiguous = !venue.city && venueCandidates.length > 1;
-  if (venueAmbiguous) {
-    setVenueNotice("Bültende birden fazla hipodrom var. Yarış kartının hipodromunu seçin; doğru etiket için önerilir. Seçim yapılmazsa analiz hipodrom etiketi olmadan başlar.", false);
-  }
   const couponCity = String(venue.city || "").slice(0, 80);
   const bulletinDate = metadata.date || "";
   const couponDate = bulletinDate || currentLocalDate();
@@ -2544,7 +2521,7 @@ async function runAnalysis(onProgress) {
     : "";
   $("dogrulamaRaporuAlani").innerHTML = `<section class="card" aria-live="polite"><h2>Bülten okuma özeti</h2><p class="sub">${escapeHtml(couponCity || "Hipodrom bültende tanınmadı")} · ${escapeHtml(detectedDate)} · ${parsed.races.length} koşu · ${horseCount} at okundu.</p>${warningMarkup}</section>`;
   const dataHandlingMessage = "Eksik yarış ve at bilgileri uydurulmadı; seyrek veya çelişen sinyallerin etkisi otomatik azaltıldı.";
-  const venueNote = venueAmbiguous ? " Bültende birden fazla hipodrom var; analiz hipodrom etiketi olmadan yapıldı. Doğru etiket için yarış yerini seçip yeniden analiz edin." : "";
+  const venueNote = venueAmbiguous ? " Bültende birden fazla hipodrom var; yarış kartından otomatik belirlenemedi, analiz hipodrom etiketi olmadan yapıldı." : "";
   showMessage(warning, `${statusMessage} ${dataHandlingMessage}${venueNote}`, persistenceFailed ? "error" : "success");
   lastCoupons = {};
   lastAnalyzedBulletin = input;
@@ -4085,18 +4062,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     await saveState();
     showMessage($("bultenUyariAlani"), "Seçtiğiniz bülten sürümü geri yüklendi ve eşzamanlı düzenleme çözüldü.", "success");
   });
-  let venueOptionsTimer;
+  let venueDetectTimer;
+  const scheduleVenueDetection = (delay) => {
+    clearTimeout(venueDetectTimer);
+    venueDetectTimer = window.setTimeout(() => syncVenueFromBulletin($("hamBultenInput")?.value || ""), delay);
+  };
   $("hamBultenInput")?.addEventListener("input", () => {
     const bulletinText = $("hamBultenInput").value;
     saveBulletinDraft("program", { text: bulletinText });
-    clearTimeout(venueOptionsTimer);
-    venueOptionsTimer = window.setTimeout(() => populateVenueOptions($("hamBultenInput")?.value || ""), 300);
+    scheduleVenueDetection(300);
   });
-  $("hamBultenInput")?.addEventListener("paste", () => {
-    clearTimeout(venueOptionsTimer);
-    window.setTimeout(() => populateVenueOptions($("hamBultenInput")?.value || ""), 0);
-  });
-  populateVenueOptions($("hamBultenInput")?.value || "");
+  $("hamBultenInput")?.addEventListener("paste", () => scheduleVenueDetection(0));
+  syncVenueFromBulletin($("hamBultenInput")?.value || "");
   const invalidateAnalyzedCoupon = () => {
     analysisSnapshot = null;
     lastAnalyzedBulletin = "";
@@ -4130,22 +4107,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("birimInput")?.addEventListener("input", () => {
     $("birimInput").dataset.auto = "false";
     saveBulletinDraft("program", { text: $("hamBultenInput").value, unit: $("birimInput").value });
-  });
-  $("venueSelect")?.addEventListener("change", () => {
-    updateUnitPriceHint({ apply: true });
-    invalidateAnalyzedCoupon();
-    const select = $("venueSelect");
-    if (select?.value) {
-      setVenueNotice(`Seçili hipodrom: ${select.selectedOptions?.[0]?.textContent || ""}`);
-    } else {
-      const input = $("hamBultenInput")?.value.trim() || "";
-      const venues = window.RaceParser?.parseBulletinVenues?.(input) || [];
-      setVenueNotice(venues.length > 1 ? "Bültende birden fazla hipodrom var. Yarış kartının hipodromunu seçin; doğru etiket için önerilir. Seçim yapılmazsa analiz hipodrom etiketi olmadan başlar." : "", false);
-    }
-    const status = $("bultenUyariAlani");
-    if (status && $("hamBultenInput")?.value.trim()) {
-      showMessage(status, "Yarış yeri değişti; etiketlerin ve kuponun güncellenmesi için analizi yeniden başlatın.", "success");
-    }
   });
   $("sonucluBultenInput")?.addEventListener("input", () => {
       syncResultVenueFromText();
