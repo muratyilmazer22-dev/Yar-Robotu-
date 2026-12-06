@@ -26,6 +26,14 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /loadAnalysisTable/);
   assert.match(script, /Kupon üretildi; bülten alanı düzenleme için korundu/);
   assert.match(script, /function clearResultForm/);
+  assert.match(script, /if \(persistence\.localSaved\) \{\s*clearResultForm\(\)/);
+  assert.match(script, /const locallySaved = persistence\.localSaved/);
+  assert.match(script, /showMessage\(target, statusMessage, persistence\.localSaved \? "warning" : "error"\)/);
+  assert.doesNotMatch(script, /if \(persistence\.saved\) \{\s*clearResultForm\(\)/);
+  assert.match(html, /id="sonucluBultenInput"[^>]*placeholder="Sonuç tablosunu buraya yapıştırın/);
+  assert.match(html, /id="clearResultFormButton"[^>]*>Formu temizle</);
+  assert.match(script, /clearResultFormButton"\)\?\.addEventListener\("click"/);
+  assert.match(script, /Sonuç formu temizlendi; arşivdeki kayıtlar silinmedi/);
   assert.match(script, /Arşiv servisi geçici olarak kullanılamıyor/);
   assert.match(script, /function horseStrategyMarkup/);
   assert.match(script, /headToHeadAgainstField/);

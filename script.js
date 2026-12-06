@@ -3046,7 +3046,7 @@ async function persistCurrentMemory() {
 }
 function resultPersistenceNote(persistence) {
   if (!persistence.localSaved) return "Tarayıcı hafızasına yazılamadı; yedeği indirip saklayın.";
-  if (persistence.cloudEnabled && !persistence.cloudSaved) return "Cihaz kaydı korundu ancak hesap eşitlemesi tamamlanamadı; bağlantı düzelince yeniden kaydedin.";
+  if (persistence.cloudEnabled && !persistence.cloudSaved) return "Cihaz kaydı korundu; hesap eşitlemesi tamamlanamadı ve bağlantı düzelince bir sonraki kayıtta yeniden denenecek.";
   return persistence.cloudSaved ? "Cihaza ve hesabınıza kaydedildi." : "Bu cihazda kaydedildi; başka cihazlarla eşitlemek için e-posta bağlantısıyla giriş yapın.";
 }
 function clearResultForm() {
@@ -3073,7 +3073,7 @@ async function persistResultAndClearDraft() {
     updateMemory();
     throw error;
   }
-  if (persistence.saved) {
+  if (persistence.localSaved) {
     clearResultForm();
   } else {
     state.bulletins = previousBulletins;
@@ -3085,13 +3085,13 @@ async function saveResultForCorrection(submission, message, matchingStatus = "aw
   const preserved = { ...submission, matchingStatus, matchingNote: message };
   state.bulletins = [...state.bulletins.filter((item) => item.id !== submission.id), preserved];
   const persistence = await persistResultAndClearDraft();
-  if (persistence.saved) rebuildHistoricalIndexes();
-  const statusMessage = persistence.saved
+  if (persistence.localSaved) rebuildHistoricalIndexes();
+  const statusMessage = persistence.localSaved
     ? matchingStatus === "program_matched_no_prediction"
       ? `Sonuç hafızaya kaydedildi ve normal bülten arşiviyle eşleşti. ${message} Sonuç arşivde saklandı; ekran temizlendi. ${resultPersistenceNote(persistence)}`
       : `✅ Sonuç hafızaya kaydedildi. Ancak tahmin karşılaştırması yapılmadı: ${message} Sonuç arşivde saklandı; ekran temizlendi. ${resultPersistenceNote(persistence)}`
     : `❌ Sonuç hafızaya kaydedilemedi: ${message} Metin kaybolmaması için kutuda bırakıldı. ${resultPersistenceNote(persistence)}`;
-  showMessage($("ogrenmeLogAlani"), statusMessage, persistence.saved ? "success" : "error");
+  showMessage($("ogrenmeLogAlani"), statusMessage, persistence.localSaved ? "success" : "error");
   updateMemory();
 }
 async function compareResults() {
@@ -3308,10 +3308,10 @@ async function compareResults() {
     const mismatchNote = `${racesWithWinnerMismatch ? ` Kazananın numarası aynı olsa da at adı ${racesWithWinnerMismatch} koşuda tahminle uyuşmadı; yanlış hipodrom eşleşmesi olabileceğinden öğrenme durduruldu.` : ""}${couponMismatchNote ? ` ${couponMismatchNote}` : ""}`;
     const persistence = await persistResultAndClearDraft();
     const note = resultPersistenceNote(persistence);
-    const statusMessage = persistence.saved
+    const statusMessage = persistence.localSaved
       ? `✅ Sonuç hafızaya kaydedildi; ancak güvenilir tahmin eşleşmesi bulunamadığı için karşılaştırma ve öğrenme yapılmadı. ${racesWithoutWinner} koşuda birincilik tekil/doğrulanabilir değil, ${racesWithoutPrediction} koşu eşleşmedi.${mismatchNote} Sonuç arşivde saklandı; ekran temizlendi. ${note}`
       : `❌ Sonuç arşivlendi ancak kalıcı hafıza kaydı doğrulanamadı. ${racesWithoutWinner} koşuda birincilik tekil/doğrulanabilir değil, ${racesWithoutPrediction} koşu eşleşmedi.${mismatchNote} Metin kaybolmaması için kutuda bırakıldı. ${note}`;
-    showMessage(target, statusMessage, persistence.saved ? "warning" : "error");
+    showMessage(target, statusMessage, persistence.localSaved ? "warning" : "error");
     updateMemory();
     return;
   }
@@ -3322,8 +3322,8 @@ async function compareResults() {
   const newLearningData = merged.added > 0 || merged.corrected > 0;
   if (newLearningData) trainModel();
   const persistence = await persistCurrentMemory();
-  const saved = persistence.saved;
-  if (saved) {
+  const locallySaved = persistence.localSaved;
+  if (locallySaved) {
     const previousBulletins = state.bulletins;
     state.bulletins = state.bulletins.filter((item) => item.id !== "draft-result");
     if (await saveState()) clearResultForm();
@@ -3382,10 +3382,10 @@ async function compareResults() {
     return new Set(leaders).size <= 1;
   }).length;
   const outcomeDetails = `<details class="result-comparison-details"><summary>Koşu ayrıntılarını göster · ${evaluatedRaceCount} koşu</summary><section class="card"><h3>Karşılaştırma raporu</h3><p class="sub">${outcomes.length} tahmin sürümü · ${stableRaceCount}/${evaluatedRaceCount} koşuda model lideri sabit · ilk tercih ${leadersCorrect}/${outcomes.length}.</p><p class="sub">${merged.added} yeni · ${merged.corrected} düzeltilen · ${duplicates} yinelenen · ${racesWithoutWinner + racesWithoutPrediction} atlanan tahmin sonucu. ${escapeHtml(winnerMismatchNote)} ${couponMismatchNote ? `${escapeHtml(couponMismatchNote)} ` : ""}${escapeHtml(learningStatus)}</p>${auditRaces}</section></details>`;
-  const summaryText = saved
+  const summaryText = locallySaved
     ? `✅ Sonuç hafızaya kaydedildi ve ${evaluatedRaceCount} koşu karşılaştırıldı · ilk tercih ${leadersCorrect}/${outcomes.length} tahmin sürümünde isabet etti. ${resultPersistenceNote(persistence)} ${couponMismatchNote ? `${couponMismatchNote} ` : ""}${learningStatus}`
     : `❌ Karşılaştırma tamamlandı ancak kalıcı hafıza kaydı doğrulanamadı. ${resultPersistenceNote(persistence)}`;
-  showMessage(target, summaryText, saved ? "success" : "error");
+  showMessage(target, summaryText, locallySaved ? "success" : "error");
   target.insertAdjacentHTML("beforeend", outcomeDetails);
   renderTrainingReport();
   updateMemory();
@@ -3405,13 +3405,13 @@ async function handleCompareResults() {
     await compareResults();
   } catch (error) {
     console.log("[v0] Result comparison failed:", error);
-    let persistence = { saved: false };
+    let persistence = { localSaved: false };
     try {
       persistence = await persistCurrentMemory();
     } catch (saveError) {
       console.log("[v0] Result memory save failed:", saveError);
     }
-    const message = persistence.saved
+    const message = persistence.localSaved
       ? "Sonuç hafızaya işlendi. Otomatik karşılaştırma tamamlanamadı; girdiyi kontrol edip yeniden deneyin."
       : "Karşılaştırma tamamlanamadı ve hafıza kaydı doğrulanamadı. Girdiyi kontrol edip tekrar deneyin.";
     showMessage(target, message, "error");
@@ -4178,6 +4178,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("readResultsImageButton")?.addEventListener("click", extractResultsFromImage);
   $("learnButton")?.addEventListener("click", handleCompareResults);
+  $("clearResultFormButton")?.addEventListener("click", () => {
+    const hasContent = Boolean($("sonucluBultenInput")?.value.trim() || $("resultsCityInput")?.value.trim() || storedResultImage);
+    clearResultForm();
+    state.bulletins = state.bulletins.filter((item) => item.id !== "draft-result");
+    clearTimeout(bulletinSaveTimer);
+    void saveState({ updateViews: false });
+    showMessage($("ogrenmeLogAlani"), hasContent ? "Sonuç formu temizlendi; arşivdeki kayıtlar silinmedi." : "Sonuç formu zaten boş.", "success");
+  });
   $("exportBackupBtn").addEventListener("click", exportBackup);
   $("refreshArchiveBtn")?.addEventListener("click", () => void requestHistoricalArchiveSync({ force: true }));
   $("importBackupInput").addEventListener("change", (event) => {
