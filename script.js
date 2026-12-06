@@ -235,20 +235,21 @@
         ? `${metric.races} yarış · ilk seçim %${(metric.topOneHitRate * 100).toFixed(1)} · Brier ${metric.brier.toFixed(3)} · log-loss ${metric.logLoss.toFixed(3)} · kalibrasyon hatası ${metric.calibrationError.toFixed(3)}`
         : 'ölçüm için yeterli veri yok';
       walkForwardNote.textContent = walkForward.validated
-        ? `${walkForward.from} – ${walkForward.to} arasında ${walkForward.folds} tarih dilimi ve ${walkForward.races} geleceğe dönük yarış. Düşük Brier, log-loss ve kalibrasyon hatası daha iyidir. Sabit: ${formatProbabilityMetrics(walkForwardModels.fixed)}. Otomatik: ${formatProbabilityMetrics(walkForwardModels.learned)}. Normalize AGF piyasası: ${formatProbabilityMetrics(walkForwardModels.market)}. Otomatik + AGF kalibrasyonu: ${formatProbabilityMetrics(walkForwardModels.marketBlend)}.`
-        : `${walkForward.reason || 'Walk-forward doğrulaması için yeterli veri yok.'} ${walkForward.folds || 0} tarih dilimi, ${walkForward.races || 0} yarış; aşağıdaki ölçümler keşif amaçlıdır, modeli terfi ettirmek için kanıt sayılmaz. Sabit: ${formatProbabilityMetrics(walkForwardModels.fixed)}. Otomatik: ${formatProbabilityMetrics(walkForwardModels.learned)}. Normalize AGF piyasası: ${formatProbabilityMetrics(walkForwardModels.market)}. Otomatik + AGF kalibrasyonu: ${formatProbabilityMetrics(walkForwardModels.marketBlend)}.`;
+        ? `${walkForward.from} – ${walkForward.to} arasında ${walkForward.folds} tarih dilimi ve ${walkForward.races} geleceğe dönük yarış. Düşük Brier, log-loss ve kalibrasyon hatası daha iyidir. Sabit: ${formatProbabilityMetrics(walkForwardModels.fixed)}. Otomatik: ${formatProbabilityMetrics(walkForwardModels.learned)}. Normalize AGF piyasası: ${formatProbabilityMetrics(walkForwardModels.market)}. Otomatik + AGF kalibrasyonu: ${formatProbabilityMetrics(walkForwardModels.marketBlend)}. Piyasa ağırlıklı (deneme): ${formatProbabilityMetrics(walkForwardModels.marketHeavy)}.`
+        : `${walkForward.reason || 'Walk-forward doğrulaması için yeterli veri yok.'} ${walkForward.folds || 0} tarih dilimi, ${walkForward.races || 0} yarış; aşağıdaki ölçümler keşif amaçlıdır, modeli terfi ettirmek için kanıt sayılmaz. Sabit: ${formatProbabilityMetrics(walkForwardModels.fixed)}. Otomatik: ${formatProbabilityMetrics(walkForwardModels.learned)}. Normalize AGF piyasası: ${formatProbabilityMetrics(walkForwardModels.market)}. Otomatik + AGF kalibrasyonu: ${formatProbabilityMetrics(walkForwardModels.marketBlend)}. Piyasa ağırlıklı (deneme): ${formatProbabilityMetrics(walkForwardModels.marketHeavy)}.`;
       const plRanking = walkForward.plackettLuceRanking || {};
       const formatRankingMetrics = (metric) => metric?.races
         ? `${metric.races} yarış · NDCG@3 ${metric.ndcgAt3.toFixed(3)} · sıralı ilk-3 log-loss ${metric.topThreeSequenceLogLoss?.toFixed(3) ?? '—'}`
         : 'tam sıralama verisi yetersiz';
       const plRankingNote = document.createElement('p');
       plRankingNote.className = 'sub';
-      plRankingNote.textContent = `Plackett–Luce gölge kıyası (mevcut kazanma olasılıklarını at gücü kabul eder; ana tahmini değiştirmez). NDCG@3 yüksek, sıralı ilk-3 log-loss düşük olması daha iyidir. Sabit: ${formatRankingMetrics(plRanking.fixed)}. Otomatik: ${formatRankingMetrics(plRanking.learned)}. Piyasa: ${formatRankingMetrics(plRanking.market)}.`;
+      plRankingNote.textContent = `Plackett–Luce gölge kıyası (mevcut kazanma olasılıklarını at gücü kabul eder; ana tahmini değiştirmez). NDCG@3 yüksek, sıralı ilk-3 log-loss düşük olması daha iyidir. Sabit: ${formatRankingMetrics(plRanking.fixed)}. Otomatik: ${formatRankingMetrics(plRanking.learned)}. Piyasa: ${formatRankingMetrics(plRanking.market)}. Piyasa ağırlıklı (deneme): ${formatRankingMetrics(plRanking.marketHeavy)}.`;
       const calibrationList = document.createElement('ul');
       for (const [modelName, metric] of Object.entries(walkForwardModels)) {
         const row = document.createElement('li');
         const bins = (metric?.calibration || []).map((bin) => `${Math.round(bin.lower * 100)}–${Math.round(bin.upper * 100)}%: tahmin ${(bin.meanPredicted * 100).toFixed(1)}%, gerçekleşen ${(bin.observedRate * 100).toFixed(1)}% (${bin.count} at)`).join(' · ');
-        row.textContent = `${modelName === 'fixed' ? 'Sabit model' : modelName === 'learned' ? 'Otomatik model' : modelName === 'marketBlend' ? 'Otomatik + AGF' : 'AGF piyasası'} kalibrasyonu: ${bins || 'yetersiz veri'}`;
+        const modelLabels = { fixed: 'Sabit model', learned: 'Otomatik model', marketBlend: 'Otomatik + AGF', market: 'AGF piyasası', marketHeavy: 'Piyasa ağırlıklı (deneme)' };
+        row.textContent = `${modelLabels[modelName] || modelName} kalibrasyonu: ${bins || 'yetersiz veri'}`;
         calibrationList.append(row);
       }
       const signalTitle = document.createElement('h3');
@@ -257,10 +258,17 @@
       signalNote.className = 'sub';
       signalNote.textContent = 'Her sinyal aynı walk-forward test tarihleri üzerinde, diğer sinyallerden bağımsız ölçülür. Sonuçlar keşif/kalibrasyon raporudur; tek başına model ağırlıklarını değiştirmez.';
       const signalList = document.createElement('ul');
-      const featureLabels = { rating: 'HP', form: 'Son form', market: 'AGF/oran', pedigree: 'Pedigri kalitesi', dosageDistanceFit: 'Dosaj mesafe uyumu', groupFit: 'Grup', classHistory: 'Sınıf kalitesi', timeFit: 'Geçmiş derece', rivalFit: 'Rakip geçmişi', venueFit: 'Hipodrom', weatherFit: 'Hava', trackFit: 'Pist', jockeyFit: 'Jokey/antrenör', jockeyPairFit: 'At-jokey uyumu', distanceFit: 'Geçmiş mesafe', restFit: 'Dinlenme', weightFit: 'Sıklet', tackFit: 'Takı geçmişi', speed: 'Temel hız', workoutFit: 'İdman', marketMovementFit: 'Anlık piyasa hareketi' };
+      const featureLabels = { rating: 'HP', form: 'Son form', market: 'AGF/oran', pedigree: 'Pedigri kalitesi', dosageDistanceFit: 'Dosaj mesafe uyumu', groupFit: 'Grup', classHistory: 'Sınıf kalitesi', timeFit: 'Geçmiş derece', rivalFit: 'Rakip geçmişi', venueFit: 'Hipodrom', weatherFit: 'Hava', trackFit: 'Pist', jockeyFit: 'Jokey/antrenör', jockeyPairFit: 'At-jokey uyumu', jockeyVenueFit: 'Jokey × hipodrom (deneme)', distanceFit: 'Geçmiş mesafe', restFit: 'Dinlenme', weightFit: 'Sıklet', tackFit: 'Takı geçmişi', speed: 'Temel hız', workoutFit: 'İdman', marketMovementFit: 'Anlık piyasa hareketi' };
       for (const [feature, metric] of Object.entries(walkForward.signalEvaluation || {})) {
         const row = document.createElement('li');
-        row.append(document.createTextNode(`${featureLabels[feature] || feature}: ${metric.races ? `${metric.races} yarış · lider %${(metric.topOneHitRate * 100).toFixed(1)} · Brier ${metric.brier.toFixed(3)} · log-loss ${metric.logLoss.toFixed(3)} · kalibrasyon hatası ${metric.calibrationError.toFixed(3)}` : 'ölçüm için veri yok'} · dışlanan ${metric.excludedRaces || 0}${metric.validated ? ' · yeterli walk-forward kanıtı' : ' · keşif / örnek yetersiz'}`));
+        const verdict = metric.validated
+          ? metric.beatsBaseline === false
+            ? ' · yeterli örnek ancak temel modelin altında; ağırlık verilmemeli'
+            : metric.beatsBaseline === true
+              ? ' · yeterli örnek ve temel modelin üzerinde'
+              : ' · yeterli örnek'
+          : ' · keşif / örnek yetersiz';
+        row.append(document.createTextNode(`${featureLabels[feature] || feature}: ${metric.races ? `${metric.races} yarış · lider %${(metric.topOneHitRate * 100).toFixed(1)} · temel model %${(Number(metric.baselineTopOneHitRate) * 100).toFixed(1)} · Brier ${metric.brier.toFixed(3)} · log-loss ${metric.logLoss.toFixed(3)} · kalibrasyon hatası ${metric.calibrationError.toFixed(3)}` : 'ölçüm için veri yok'} · dışlanan ${metric.excludedRaces || 0}${verdict}`));
         if (metric.calibration?.length) {
           const calibrationDetails = document.createElement('details');
           const calibrationSummary = document.createElement('summary');
@@ -1620,6 +1628,7 @@ function scoreRace(race, options = {}) {
       formScore: String(horse.form || "").trim() ? null : archiveFormScore,
       venueFit: context.venueFit, weatherFit: context.weatherFit, trackFit: context.trackFit,
       jockeyFit: context.jockeyFit, jockeyPairFit: pair?.score ?? null,
+      jockeyVenueFit: context.jockeyVenueFit ?? null,
       distanceFit: context.distanceFit, daysSinceLastRace: context.restDays,
       weightFit: context.weightFit, tackFit: context.tackFit, timePace: context.timePace
     };
@@ -1867,6 +1876,7 @@ function analysisTableMarkup(ranked) {
     { key: "rivalFit", label: "Rakip geçmişi", value: (horse) => horse.features.rivalFit === null ? "—" : horse.features.rivalFit.toFixed(1) },
     { key: "jockeyFit", label: "Jokey/antrenör performansı", value: (horse) => horse.features.jockeyFit === null ? "—" : horse.features.jockeyFit.toFixed(1) },
     { key: "jockeyPairFit", label: "At-jokey uyumu", value: (horse) => horse.features.jockeyPairFit === null ? "—" : horse.features.jockeyPairFit.toFixed(1) },
+    { key: "jockeyVenueFit", label: "Jokey × hipodrom (deneme)", value: (horse) => horse.features.jockeyVenueFit === null || horse.features.jockeyVenueFit === undefined ? "—" : horse.features.jockeyVenueFit.toFixed(1) },
     { key: "distanceFit", label: "Geçmiş mesafe", value: (horse) => horse.features.distanceFit === null ? "—" : horse.features.distanceFit.toFixed(1) },
     { key: "weightFit", label: "Kilo", value: (horse) => horse.features.weightFit === null ? "—" : horse.features.weightFit.toFixed(1) },
     { key: "groupFit", label: "Grup gücü", value: (horse) => horse.features.groupFit === null ? "—" : horse.features.groupFit.toFixed(1) },
@@ -2134,6 +2144,7 @@ function formatCoupon(coupon, poolTitle) {
   const marketFirstNote = coupon.marketFirst
     ? `<p class="coupon-auto-mode">Piyasa öncelikli kupon: paylaşılan model doğrulanmadığı için her ayakta AGF/oran sıralaması korunur; model yalnızca piyasa kısa listesi içinde sıralama yapar.</p>`
     : "";
+  const expectationNote = `<p class="coupon-intro">6/6 düşük olasılıklı bir hedeftir; özellikle dar bütçede 5/6 veya 4/6 daha gerçekçi hedeftir. Kupon getirisi garanti değildir.</p>`;
   const sixHunterNote = sixHunter
     ? `<div class="alert">6/6 avcısı modu: piyasa favorileri bilinçli banko, düşük kapsamlı/kaotik ayaklar geniş tutuldu. Tahmini 6/6 olasılığı ${Number.isFinite(sixHunterProbability) ? `%${(sixHunterProbability * 100).toFixed(3)}` : "—"}. Yüksek maliyet/varyans profili; banko tek-atlar doğrulanmış/güvenli tek-at değildir.</div>`
     : "";
@@ -2188,7 +2199,7 @@ function formatCoupon(coupon, poolTitle) {
   const couponIntro = sixHunter
     ? `6/6 avcısı modu · piyasa favorilerine banko, düşük kapsamlı/kaotik ayaklara geniş seçim. Tahmini 6/6 olasılığı ${Number.isFinite(sixHunterProbability) ? `%${(sixHunterProbability * 100).toFixed(3)}` : "—"}; bu yüksek maliyet/varyans profilidir ve kazanç garantisi değildir. 0 bütçe tam kapsamlı öneri üretir. Eküri grubu kuponda tek seçim sayılır; gerçek bahis veya ödeme yapılmaz.`
     : `Bütçe üst sınırı içinde model önerisi · seçim kapsamı girdiğiniz bütçeye göre optimize edilir${coupon.budgetCoverageLimited ? "; bütçe tam kapsamı karşılamadığında kapsam daraltılır ve tek-at seçimleri doğrulanmış/güvenli kabul edilmez" : "; yeterli bütçede doğrulanmamış tek-at seçimi yapılmaz"}. 0 bütçe değeri tam kapsamlı öneri üretir. Eküri grubu kuponda tek seçim sayılır; gerçek bahis veya ödeme yapılmaz.`;
-  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">${couponIntro}</p>${autoModeNote}${marketFirstNote}</header>${warning}${lastPreRaceCheck}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}${sixHunter ? "" : singleRecommendationsMarkup(coupon)}<ol class="coupon-legs">${legs}</ol>${excludedNote}<div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div></article>`;
+  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><p class="coupon-intro">${couponIntro}</p>${autoModeNote}${marketFirstNote}${expectationNote}</header>${warning}${lastPreRaceCheck}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}${sixHunter ? "" : singleRecommendationsMarkup(coupon)}<ol class="coupon-legs">${legs}</ol>${excludedNote}<div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div></article>`;
 }
 const POOL_KEYS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const POOL_ORDINALS = ["Birinci", "İkinci", "Üçüncü", "Dördüncü", "Beşinci", "Altıncı"];
@@ -3955,11 +3966,21 @@ function renderSystemComparison() {
     const resultLabel = winner ? `Kazanan: #${Number(winner.winner)}${winner.winnerName ? ` ${escapeHtml(winner.winnerName)}` : ""}` : "Resmî sonuç bekleniyor";
     const winnerFeedback = winner?.predictionAccuracy;
     const winnerEvidence = Array.isArray(winnerFeedback?.winnerEvidence) ? winnerFeedback.winnerEvidence : [];
+    const winnerHorse = winner && Array.isArray(winner.horses)
+      ? winner.horses.find((horse) => Number(horse.number) === Number(winner.winner))
+      : null;
+    const topHorse = winner && Array.isArray(winner.horses) ? winner.horses[0] : null;
+    const featureExplanation = winnerHorse && topHorse && window.ResultEvidence?.comparePredictionFeatures
+      ? window.ResultEvidence.comparePredictionFeatures(topHorse, winnerHorse)
+      : null;
+    const featureNote = featureExplanation?.summary
+      ? `<small>Neden karşılaştırması: ${escapeHtml(featureExplanation.summary)}</small>`
+      : "";
     const outcomeInsight = winnerFeedback?.winnerProbability !== null && winnerFeedback?.winnerProbability !== undefined
       ? `Tahmin anında sırası #${Number(winnerFeedback.winnerRank) || "—"}, model birincilik olasılığı %${(Number(winnerFeedback.winnerProbability) * 100).toFixed(1)}.${winnerFeedback.surpriseWinner ? ` Sürpriz kazanan; tahmin anında kayıtlı etkenler: ${winnerEvidence.length ? winnerEvidence.map(escapeHtml).join(" · ") : "doğrulanmış açıklayıcı sinyal yok"}. Bunlar gözlenen girdilerdir, tek başına kazanma nedeni kanıtı değildir.` : ""}`
       : "";
     const mainStatus = winner && mainNumbers.length ? `Ana sistem ${mainNumbers.includes(Number(winner.winner)) ? "isabet etti" : "kaçırdı"}` : "Ana sistem sonucu bekliyor";
-    return `<div class="system-comparison-leg"><strong>${raceNo}. Koşu</strong><small>${mainLabel}</small><small>${resultLabel}</small>${outcomeInsight ? `<small>${outcomeInsight}</small>` : ""}<small>${mainStatus}</small></div>`;
+    return `<div class="system-comparison-leg"><strong>${raceNo}. Koşu</strong><small>${mainLabel}</small><small>${resultLabel}</small>${outcomeInsight ? `<small>${outcomeInsight}</small>` : ""}${featureNote}<small>${mainStatus}</small></div>`;
   }).join("");
   const pending = races.filter((prediction) => !comparisonWinner(date, city, Number(prediction.no))).length;
   scoreboard.innerHTML = `<div class="system-comparison-status"><div class="system-comparison-row"><span>Ana sistem</span><strong>${mainHits}/${mainCompared} isabet</strong></div><small>${pending ? `${pending} koşu sonuç bekliyor.` : "Eşleşen tüm koşuların sonucu işlendi."} Kayıtlı sonuçlar geldikçe bu takip otomatik yenilenir.</small></div>`;

@@ -10,6 +10,7 @@ const { getWinnerRank, getWinnerRankBucket, summarizeWinnerRankContexts } = requ
 const { createReturnMetrics, recordReturn, finalizeReturnMetrics } = require('../lib/backtest-economics');
 const { evaluateWalkForward } = require('../lib/advanced-model-evaluation');
 const { assessRaceQuality, partitionBacktestRows, trustedTjkSource } = require('../lib/archive-quality');
+const { normalizeArchiveRows } = require('../lib/archive-normalization');
 const { summarizeSixLegPools } = require('../lib/six-leg-metrics');
 const { selectionUnits } = require('../lib/ekuri');
 const { prioritizeCoverageCandidate, classifyRaceDifficulty, isValidatedSingle, SURPRISE_COVERAGE_UTILITY_BONUS } = require('../lib/coupon-optimizer');
@@ -67,7 +68,8 @@ module.exports = async function handler(req, res) {
     const rows = await database.select().from(raceHistory)
       .where(and(gte(raceHistory.raceDate, from), lte(raceHistory.raceDate, to)))
       .orderBy(raceHistory.raceDate, raceHistory.city, raceHistory.raceNo);
-    const { eligible: analysisRows, excluded: qualityExcludedRows } = partitionBacktestRows(rows);
+    const normalizedRows = normalizeArchiveRows(rows);
+    const { eligible: analysisRows, excluded: qualityExcludedRows } = partitionBacktestRows(normalizedRows);
     const qualityExclusionReasons = {};
     for (const row of qualityExcludedRows) {
       for (const issue of assessRaceQuality(row).issues) qualityExclusionReasons[issue] = (qualityExclusionReasons[issue] || 0) + 1;
@@ -117,7 +119,10 @@ module.exports = async function handler(req, res) {
     let calibrationBrierTotal = 0;
     let calibrationLogLossTotal = 0;
     const returnMetrics = { fixed: createReturnMetrics(), favorite: createReturnMetrics(), automatic: createReturnMetrics() };
-    const derivedFeatureCounts = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((feature) => [feature, { present: 0, total: 0 }]));
+    const derivedFeatureCounts = {
+      ...Object.fromEntries(Object.keys(BASE_WEIGHTS).map((feature) => [feature, { present: 0, total: 0 }])),
+      jockeyVenueFit: { present: 0, total: 0 }
+    };
     const contextIndex = raceContext.createIndex(analysisRows);
     const walkForwardRaces = [];
     const racePlanIndex = new Map();
@@ -332,7 +337,7 @@ module.exports = async function handler(req, res) {
 
     const walkForwardValidation = evaluateWalkForward(walkForwardRaces);
     const sixLegPlanEvaluation = evaluateSixLegPlans(racePlanIndex, { unit: 1.25 });
-    const archiveDates = [...new Set(rows.map((row) => String(row.raceDate || '').slice(0, 10)).filter((date) => validDate(date)))].sort();
+    const archiveDates = [...new Set(normalizedRows.map((row) => String(row.raceDate || '').slice(0, 10)).filter((date) => validDate(date)))].sort();
     const featureCoverage = Object.fromEntries(Object.entries(derivedFeatureCounts).map(([feature, count]) => [feature, {
       ...count,
       rate: count.total ? Number((count.present / count.total * 100).toFixed(1)) : null
@@ -362,8 +367,8 @@ module.exports = async function handler(req, res) {
       from: archiveDates[0] || null,
       to: archiveDates.at(-1) || null,
       distinctDates: archiveDates.length,
-      trustedTjkRaces: rows.filter((row) => trustedTjkSource(row.sourceUrls)).length,
-      unverifiedSourceRaces: rows.filter((row) => !trustedTjkSource(row.sourceUrls)).length,
+      trustedTjkRaces: normalizedRows.filter((row) => trustedTjkSource(row.sourceUrls)).length,
+      unverifiedSourceRaces: normalizedRows.filter((row) => !trustedTjkSource(row.sourceUrls)).length,
       featureCoverage,
       sourceFieldCoverage
     };

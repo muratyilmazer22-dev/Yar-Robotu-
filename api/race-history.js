@@ -3,6 +3,7 @@ const { drizzle } = require("drizzle-orm/node-postgres");
 const { getDatabaseUrl, secureDatabaseConnectionString } = require("../lib/db/connection-string");
 const { and, asc, desc, eq, sql } = require("drizzle-orm");
 const { publiclyVerifiedSourceUrls } = require("../lib/archive-quality");
+const { normalizeArchiveRows } = require("../lib/archive-normalization");
 const { date, jsonb, pgTable, smallint, text } = require("drizzle-orm/pg-core");
 
 const raceHistory = pgTable("race_history", {
@@ -62,7 +63,7 @@ module.exports = async function handler(request, response) {
       .limit(limit)
       .offset(offset);
     response.setHeader("Cache-Control", date ? "public, max-age=300, s-maxage=300" : "public, max-age=600, s-maxage=3600, stale-while-revalidate=86400");
-    const publicRaces = races.map((race) => ({
+    const publicRaces = normalizeArchiveRows(races).map((race) => ({
       ...race,
       sourceUrls: publiclyVerifiedSourceUrls(race.sourceUrls)
     }));

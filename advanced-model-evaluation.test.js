@@ -2,7 +2,15 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { BASE_WEIGHTS } = require('./lib/automatic-learning');
 const { detectPaceScenario, theoreticalWinProbabilities } = require('./scoring');
-const { normalizeProbabilities, marketProbabilities, summarizeProbabilities, summarizePlackettLuceRanking, summarizeWinnerRankContextsByModel, selectMarketBlend, evaluateWalkForward } = require('./lib/advanced-model-evaluation');
+const { normalizeProbabilities, marketProbabilities, summarizeProbabilities, summarizePlackettLuceRanking, summarizeWinnerRankContextsByModel, selectMarketBlend, evaluateWalkForward, EXPERIMENTAL_MARKET_HEAVY_WEIGHTS } = require('./lib/advanced-model-evaluation');
+
+test('experimental market-heavy weights stay outside the live baseline', () => {
+  assert.equal(BASE_WEIGHTS.jockeyVenueFit, undefined);
+  assert.equal(BASE_WEIGHTS.market, 0.17);
+  assert.ok(EXPERIMENTAL_MARKET_HEAVY_WEIGHTS.market > BASE_WEIGHTS.market);
+  const total = Object.values(EXPERIMENTAL_MARKET_HEAVY_WEIGHTS).reduce((sum, value) => sum + value, 0);
+  assert.ok(Math.abs(total - 1) < 1e-9);
+});
 
 test('probability normalization rejects invalid or degenerate inputs', () => {
   assert.deepEqual(normalizeProbabilities([2, 2]), [0.5, 0.5]);
@@ -123,9 +131,14 @@ test('walk-forward folds train only on earlier race dates and mark too few folds
   assert.equal(report.byModel.learned.races, 50);
   assert.equal(report.byModel.market.races, 50);
   assert.equal(report.byModel.marketBlend.races, 50);
+  assert.equal(report.byModel.marketHeavy.races, 50);
   assert.equal(report.signalEvaluation.rating.races, 50);
   assert.equal(report.signalEvaluation.rating.excludedRaces, 0);
   assert.equal(report.signalEvaluation.rating.validated, false);
+  assert.equal(typeof report.signalEvaluation.rating.beatsBaseline, 'boolean');
+  assert.equal(report.signalEvaluation.jockeyVenueFit.races, 0);
+  assert.equal(report.signalEvaluation.jockeyVenueFit.excludedRaces, 50);
+  assert.equal(report.signalEvaluation.jockeyVenueFit.validated, false);
   assert.ok(report.foldDetails.every((fold) => fold.trainingRaces >= 180 && fold.testRaces === 10 && fold.blendCalibrationRaces >= 20));
 });
 

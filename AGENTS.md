@@ -3,9 +3,13 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 446 tests at v105).
+- Tests: `npm test` (Node test runner; 454 tests at v106).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v106)
+- Cache: `race-analysis-shell-v106`.
+- v106 implements the two diagnostic follow-ups. **Real fixes:** (1) `lib/archive-normalization.js` normalizes read-time archive metadata: Turkish courses with missing/`?` `countryCode` become `TR`/`Türkiye`, and `kum`/`sentetik`/`cim` surface casing becomes `Kum`/`Sentetik`/`Çim`; `/api/race-history` and `/api/backtest` use it, so older 2026-11-13→23 rows no longer look foreign or split the surface report. (2) Result tracking now shows a winner-vs-model-top-pick feature comparison (`lib/result-evidence.js` → `comparePredictionFeatures`), naming the signals that favoured the winner and those that favoured the model leader. (3) Coupon cards state that 6/6 is low-probability and 5/6 or 4/6 is the realistic target at a tight budget. **Experiments (not live weights):** `lib/advanced-model-evaluation.js` evaluates an `EXPERIMENTAL_MARKET_HEAVY_WEIGHTS` set (market 37.3%, rating 13.7%, form 9.8%) in walk-forward only; on the current archive it gives top-1 34.2%, Brier 0.816, log-loss 2.039 vs fixed 32.9%/0.840/2.099, still behind pure market 37.0%/0.796/1.900, so it is not promoted. `lib/race-context.js` now computes `jockeyVenueFit` (smoothed jockey win/top-3 rate at the same course+surface) as a weight-0 diagnostic; on 30 eligible walk-forward races it scores 16.7% top-1, below the fixed baseline, so it must stay at weight 0. The detailed table shows it as “Jokey × hipodrom (deneme)”; the walk-forward report labels the market-heavy model and the jockey-venue signal as experiments and marks signals that fail to beat the fixed baseline.
 
 ## Current state (v105)
 - Cache: `race-analysis-shell-v105`.
