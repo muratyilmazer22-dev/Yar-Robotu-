@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const handler = require("./api/result-image-ocr");
-const { clientIp } = handler;
+const { clientIp, validateRecognizedText } = handler;
 
 function createResponse() {
   return {
@@ -59,4 +59,14 @@ test("result image OCR verifies image signatures", async () => {
   await handler({ method: "POST", headers: { "content-type": "application/json" }, body: { image: `data:image/jpeg;base64,${Buffer.from("not an image").toString("base64")}` } }, res);
   assert.equal(res.statusCode, 400);
   assert.match(res.body.error, /Görsel biçimi doğrulanamadı/);
+});
+test("result OCR rejects text without a verifiable finish order", () => {
+  assert.equal(validateRecognizedText("[NO_RACE_RESULTS]", "result"), null);
+  assert.equal(validateRecognizedText("1. Koşu 14:00\nAt No | At İsmi | Sıra\n3 | KIR AT | 1\n5 | KARA AT | 2", "result"), null);
+  assert.equal(validateRecognizedText("KIR AT kazandı", "result"), "no-result-order");
+});
+
+test("notes OCR reports an explicit empty result instead of returning a placeholder", () => {
+  assert.equal(validateRecognizedText("[NO_EXPERT_NOTES]", "notes"), "no-notes");
+  assert.equal(validateRecognizedText("1. Koşu: banko 4", "notes"), null);
 });

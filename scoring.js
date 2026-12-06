@@ -59,6 +59,35 @@
     return { score, rawScore, coverage: coverage * 100, availableWeight, referenceWeight };
   }
 
+  function horseNumber(horse) {
+    const value = Number(horse?.number ?? horse?.no ?? horse?.horseNumber);
+    return Number.isSafeInteger(value) && value > 0 ? value : null;
+  }
+
+  function projectWeights(weights) {
+    const positive = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, BASE_WEIGHTS[key] > 0 ? Math.max(0, Number(weights?.[key]) || 0) : 0]));
+    const total = Object.values(positive).reduce((sum, weight) => sum + weight, 0);
+    if (!(total > 0)) return { ...BASE_WEIGHTS };
+    return Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, positive[key] / total]));
+  }
+
+  function brierScore(races, weights) {
+    if (!races?.length) return Infinity;
+    return races.reduce((total, race) => {
+      const pace = detectPaceScenario(race, race.horses);
+      const probabilities = raceWinProbabilities(race.horses, weights, pace);
+      const winner = horseNumber({ number: race.winner });
+      return total + probabilities.reduce((sum, probability, index) => sum + (probability - (horseNumber(race.horses[index]) === winner ? 1 : 0)) ** 2, 0);
+    }, 0) / races.length;
+  }
+
+  function rankForWeights(horses, weights) {
+    return [...(horses || [])].sort((a, b) => {
+      const score = (horse) => weightedFeatureScore(horse.features, weights, weights, horse.marketAgreement).score;
+      return score(b) - score(a) || (horseNumber(a) ?? Number.MAX_SAFE_INTEGER) - (horseNumber(b) ?? Number.MAX_SAFE_INTEGER);
+    });
+  }
+
   function weightedFeatureScoreGradient(features, weights, marketAgreement = null) {
     const referenceWeight = Object.values(weights || {}).reduce((sum, value) => sum + Math.max(0, Number(value) || 0), 0);
     const marketFactor = Number.isFinite(marketAgreement) ? Math.max(0.15, marketAgreement / 100) : 1;
@@ -541,6 +570,6 @@
       .map((horse) => ({ ...horse, features: { ...horse.features, analystFit: null } }));
   }
 
-  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, FEATURE_LABELS, PROBABILITY_SHRINK, calibrateProbabilities, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, analyzeRace, analyzeBulletinRace };
+  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, FEATURE_LABELS, PROBABILITY_SHRINK, calibrateProbabilities, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, horseNumber, projectWeights, brierScore, rankForWeights, analyzeRace, analyzeBulletinRace };
 
 });

@@ -3,9 +3,17 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 484 tests at v109).
+- Tests: `npm test` (Node test runner; 490 tests at v110).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v110)
+- Cache: `race-analysis-shell-v110`.
+- **No unbounded date loop.** The browser archive importer caps `eachDate` at `MAX_IMPORT_DAYS` (366) while building the list, uses UTC date arithmetic, and rejects an overlong range before any request. A 1900→2100 input can no longer freeze the tab.
+- **Retry loops are explicitly bounded.** `lib/recovery.js` uses `for (let attempt = 0; attempt <= retries; ...)` instead of an open `for (;;)`; the retry limit is visible in the loop header and a final throw prevents a silent fall-through.
+- **OCR cannot return unverifiable result text.** `api/result-image-ocr.js` parses result-mode output with the same `parser.js` the browser uses and returns 422 unless at least one horse has a finish rank; `[NO_RACE_RESULTS]` and `[NO_EXPERT_NOTES]` are handled as explicit empty results. The client keeps its own second validation.
+- **One model helper set.** `projectWeights`, `brierScore`, `rankForWeights`, and `horseNumber` live only in `scoring.js`; the browser calls `window.RaceScoring.*`, and `automatic-learning`/`learning-evaluation` import the same functions. Disabled features stay zero and ties break on numeric horse numbers everywhere.
+- **Architecture guards.** `lib/architecture-guards.test.js` fails if a second model-version literal, `race_history` table definition, or model-helper implementation appears, or if the bounded import/retry/OCR guards are removed.
 
 ## Current state (v109)
 - Cache: `race-analysis-shell-v109`; the worker precaches `lib/model-version.js` so the browser and server cannot load different model versions.
