@@ -53,6 +53,18 @@ async function main() {
     await importOlderWindows({ db, sql, raceHistory, importArchive });
     const after = await repairArchiveDatabase();
     console.log('[archive-maintenance] repairAfterImport', JSON.stringify(after));
+    const { refreshAutomaticModel } = require('../lib/automatic-learning');
+    const model = await refreshAutomaticModel({ database: db });
+    console.log('[archive-maintenance] model', JSON.stringify({
+      runId: model.runId,
+      refreshedAt: model.refreshedAt,
+      updated: model.report?.updated,
+      sampleSize: model.report?.sampleSize,
+      trainingRaces: model.report?.trainingRaces,
+      holdoutRaces: model.report?.holdoutRaces,
+      validationPassed: model.report?.validationPassed,
+      promotionGatePassed: model.report?.promotionGate?.passed
+    }));
   } finally {
     await pool.end().catch(() => {});
   }
