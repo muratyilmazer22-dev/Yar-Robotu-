@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreShape, getTrapAwareCounts, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
+const { scoreShape, getTrapAwareCounts, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, applyCouponMarketFloor, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -225,6 +225,93 @@ test('does not promote a high-AGF favorite without strong independent model evid
   assert.deepEqual(result.ranked.map((horse) => horse.number), [3, 1, 6]);
   assert.equal(result.marketFavorite, null);
   assert.equal(result.marketFavoriteIndex, -1);
+});
+
+test('market floor moves a low-AGF model leader behind the public favourite for coupon safety', () => {
+  const ranked = [
+    { number: 2, name: 'EMİRENES', modelShare: 0.45, score: 80, agf: 4, odds: 18.8, independentCoverage: 60, coverage: 60 },
+    { number: 7, name: 'CEVATHAN', modelShare: 0.25, score: 70, agf: 2, odds: 29.35, independentCoverage: 60, coverage: 60 },
+    { number: 12, name: 'SİYAH KUŞ', modelShare: 0.20, score: 65, agf: 18, odds: 3.8, independentCoverage: 60, coverage: 60 }
+  ];
+  const floored = applyCouponMarketFloor(ranked);
+
+  assert.deepEqual(floored.ranked.map((unit) => unit.number), [12, 2, 7]);
+  assert.equal(floored.marketFavorite.number, 12);
+  assert.equal(floored.marketFloorApplied, true);
+
+  const plan = getFlexibleCouponPlan([{ ranked: floored.ranked, singleEligible: true }], 1, 1);
+  assert.equal(plan.counts[0], 1);
+  assert.equal(floored.ranked[0].number, 12);
+  assert.match(describeLegSelection({ ranked: floored.ranked, count: 1, marketFloorApplied: true, singleEligible: true }), /Piyasa koruması/);
+});
+
+test('market floor preserves the model second pick when the favourite is already first', () => {
+  const ranked = [
+    { number: 1, name: 'Favourite', modelShare: 0.5, agf: 32, odds: 2.2 },
+    { number: 5, name: 'Model second', modelShare: 0.3, agf: 3, odds: 9.8 },
+    { number: 2, name: 'Market second', modelShare: 0.2, agf: 14, odds: 5 }
+  ];
+  const floored = applyCouponMarketFloor(ranked);
+
+  assert.deepEqual(floored.ranked.map((unit) => unit.number), [1, 5, 2]);
+  assert.equal(floored.marketFloorApplied, false);
+  assert.equal(floored.marketFavoriteIndex, 0);
+});
+
+test('market floor leaves legs without AGF or odds untouched', () => {
+  const ranked = [
+    { number: 3, modelShare: 0.6 },
+    { number: 1, modelShare: 0.4 }
+  ];
+  const floored = applyCouponMarketFloor(ranked);
+
+  assert.deepEqual(floored.ranked.map((unit) => unit.number), [3, 1]);
+  assert.equal(floored.marketFavorite, null);
+  assert.equal(floored.marketFloorApplied, false);
+});
+
+test('market floor uses the best AGF member of a coupled unit as the favourite anchor', () => {
+  const ranked = [
+    { number: 3, name: 'Model leader', modelShare: 0.5, agf: 5, odds: 10 },
+    { number: 1, name: 'Ekuri strong', modelShare: 0.3, agf: 20, odds: 4, members: [{ number: 1, name: 'Ekuri strong', agf: 20, odds: 4 }, { number: 2, name: 'Ekuri mate', agf: 15, odds: 6 }] },
+    { number: 4, name: 'Other', modelShare: 0.2, agf: 10, odds: 6 }
+  ];
+  const floored = applyCouponMarketFloor(ranked);
+
+  assert.equal(floored.ranked[0].number, 1);
+  assert.equal(floored.marketFavorite.number, 1);
+  assert.equal(floored.marketFavorite.agf, 20);
+});
+
+test('market-first shortlist keeps the model order inside the public-contender pool', () => {
+  const ranked = [
+    { number: 2, name: 'EMİRENES', modelShare: 0.30, agf: 4, odds: 18.8 },
+    { number: 7, name: 'CEVATHAN', modelShare: 0.20, agf: 2, odds: 29.35 },
+    { number: 12, name: 'SİYAH KUŞ', modelShare: 0.20, agf: 18, odds: 3.8 },
+    { number: 1, name: 'BABA ZAMAN', modelShare: 0.15, agf: 9, odds: 5.0 },
+    { number: 5, name: 'UMUDUNU KAYBETME', modelShare: 0.10, agf: 14, odds: 5.5 },
+    { number: 17, name: 'ELLİYEDİ', modelShare: 0.05, agf: 12.48, odds: 4.6 }
+  ];
+  const floored = applyCouponMarketFloor(ranked, { marketFirst: true });
+
+  assert.deepEqual(floored.ranked.slice(0, 4).map((unit) => unit.number), [12, 1, 5, 17]);
+  assert.equal(floored.marketShortlistApplied, true);
+  assert.equal(floored.marketShortlistSize, 4);
+  assert.equal(floored.ranked[0].number, 12);
+});
+
+test('model-first floor keeps the model order after the favourite', () => {
+  const ranked = [
+    { number: 2, name: 'EMİRENES', modelShare: 0.30, agf: 4, odds: 18.8 },
+    { number: 7, name: 'CEVATHAN', modelShare: 0.20, agf: 2, odds: 29.35 },
+    { number: 12, name: 'SİYAH KUŞ', modelShare: 0.20, agf: 18, odds: 3.8 },
+    { number: 1, name: 'BABA ZAMAN', modelShare: 0.15, agf: 9, odds: 5.0 }
+  ];
+  const floored = applyCouponMarketFloor(ranked, { marketFirst: false });
+
+  assert.deepEqual(floored.ranked.map((unit) => unit.number), [12, 2, 7, 1]);
+  assert.equal(floored.marketShortlistApplied, false);
+  assert.equal(floored.marketFloorApplied, true);
 });
 
 test('keeps an already-leading market favorite and uses the next coupon slot normally', () => {
