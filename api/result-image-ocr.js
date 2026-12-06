@@ -1,3 +1,5 @@
+const parser = require('../parser');
+
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000;
 const RATE_LIMIT_MAX = 5;
@@ -13,6 +15,22 @@ function hasValidImageSignature(buffer, mimeType) {
 function clientIp(headers = {}, socket) {
   const forwarded = String(headers["x-real-ip"] || headers["x-forwarded-for"] || "").split(",")[0].trim();
   return forwarded || socket?.remoteAddress || "unknown";
+}
+
+function validateRecognizedText(text, mode) {
+  if (!text) return "empty";
+  if (mode === "result" && text !== "[NO_RACE_RESULTS]") {
+    let hasResultOrder = false;
+    try {
+      hasResultOrder = parser.parseRaces(text, { resultContext: true })
+        .some((race) => race.horses.some((horse) => Number(horse.rank) > 0));
+    } catch {
+      hasResultOrder = false;
+    }
+    if (!hasResultOrder) return "no-result-order";
+  }
+  if (mode === "notes" && text === "[NO_EXPERT_NOTES]") return "no-notes";
+  return null;
 }
 
 function isRateLimited(ip, now = Date.now()) {
@@ -81,6 +99,13 @@ module.exports = async function handler(req, res) {
     });
     const recognizedText = String(text || "").trim();
     if (!recognizedText) return res.status(422).json({ error: "Görselden metin okunamadı. Daha net bir görüntü seçin." });
+    const validation = validateRecognizedText(recognizedText, mode);
+    if (validation === "no-result-order") {
+      return res.status(422).json({ error: "OCR çıktısında doğrulanabilir at sırası bulunamadı; metin kutusu değiştirilmedi. Sonuç tablosunu kırpıp tekrar deneyin." });
+    }
+    if (validation === "no-notes") {
+      return res.status(422).json({ error: "Görselde okunabilir uzman tahmini bulunamadı. Sonuç tablosuysa Sonuçları doğrula bölümünü kullanın." });
+    }
     return res.status(200).json({ text: recognizedText.slice(0, 50000) });
   } catch (error) {
     console.error("[result-image-ocr] Model request failed", {
@@ -93,3 +118,4 @@ module.exports = async function handler(req, res) {
   }
 };
 module.exports.clientIp = clientIp;
+module.exports.validateRecognizedText = validateRecognizedText;

@@ -79,13 +79,15 @@
     }
   }
 
+  const MAX_IMPORT_DAYS = 366;
   function eachDate(from, to) {
     const dates = [];
-    const cursor = new Date(`${from}T00:00:00`);
-    const end = new Date(`${to}T00:00:00`);
-    while (cursor <= end) {
-      dates.push(toIsoDate(cursor));
-      cursor.setDate(cursor.getDate() + 1);
+    const cursor = new Date(`${from}T00:00:00Z`);
+    const end = new Date(`${to}T00:00:00Z`);
+    if (!Number.isFinite(cursor.getTime()) || !Number.isFinite(end.getTime()) || end < cursor) return dates;
+    while (cursor <= end && dates.length <= MAX_IMPORT_DAYS) {
+      dates.push(cursor.toISOString().slice(0, 10));
+      cursor.setUTCDate(cursor.getUTCDate() + 1);
     }
     return dates;
   }
@@ -93,7 +95,7 @@
   if (importButton && startInput && endInput && stopButton) importButton.addEventListener('click', async () => {
     if (importing) return;
     const dates = eachDate(startInput.value, endInput.value);
-    if (!dates.length || dates.length > 366) {
+    if (!dates.length || dates.length > MAX_IMPORT_DAYS) {
       setStatus('Başlangıç ve bitiş tarihlerini kontrol edin; aralık bir yılı aşamaz.', true);
       return;
     }
@@ -2584,26 +2586,7 @@ async function runAnalysis(onProgress) {
 function softmaxScores(horses, weights) {
   return window.RaceScoring.softmaxScores(horses, weights);
 }
-// Validation must score the same probability model the app ships (normal-integral means with
-// per-horse coverage deviation, then uniform shrink). Softmax remains the smooth gradient
-// surrogate inside fitModelWeights, but it is no longer used as the reported metric.
-function probabilitiesForWeights(race, weights) {
-  const pace = window.RaceScoring.detectPaceScenario(race, race.horses);
-  return window.RaceScoring.raceWinProbabilities(race.horses, weights, pace);
-}
-function brierScore(races, weights) {
-  if (!races.length) return Infinity;
-  return races.reduce((total, race) => {
-    const probabilities = probabilitiesForWeights(race, weights);
-    return total + probabilities.reduce((sum, probability, index) => sum + (probability - (race.horses[index].number === race.winner ? 1 : 0)) ** 2, 0);
-  }, 0) / races.length;
-}
-function projectWeights(weights) {
-  const positive = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, BASE_WEIGHTS[key] > 0 ? Math.max(0, Number(weights[key]) || 0) : 0]));
-  const total = Object.values(positive).reduce((sum, weight) => sum + weight, 0);
-  if (!(total > 0)) return { ...BASE_WEIGHTS };
-  return Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, positive[key] / total]));
-}
+// Validation scores the shipped probability model; softmax remains only the smooth gradient surrogate.
 function fitModelWeights(races, referenceWeights, protectedWeights = referenceWeights) {
   if (races.length < MODEL_MIN_RACES) return null;
   const dates = [...new Set(races.map((race) => String(race.at || "").slice(0, 10)).filter(Boolean))].sort();
@@ -2630,11 +2613,11 @@ function fitModelWeights(races, referenceWeights, protectedWeights = referenceWe
       });
     }
     const rate = 0.08 / training.length;
-    candidate = projectWeights(Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, candidate[key] - rate * (gradient[key] + 0.15 * (candidate[key] - referenceWeights[key]))])));
+    candidate = window.RaceScoring.projectWeights(Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, candidate[key] - rate * (gradient[key] + 0.15 * (candidate[key] - referenceWeights[key]))])));
   }
-  const baselineBrier = brierScore(validation, referenceWeights);
-  const protectedBrier = brierScore(validation, protectedWeights);
-  const learnedBrier = brierScore(validation, candidate);
+  const baselineBrier = window.RaceScoring.brierScore(validation, referenceWeights);
+  const protectedBrier = window.RaceScoring.brierScore(validation, protectedWeights);
+  const learnedBrier = window.RaceScoring.brierScore(validation, candidate);
   const updated = learnedBrier < baselineBrier * 0.98 && learnedBrier < protectedBrier;
   return { sampleSize: races.length, trainingRaces: training.length, validationRaces: validation.length, validationStartDate, baselineBrier, protectedBrier, validationBrier: updated ? learnedBrier : protectedBrier, updated, weights: updated ? candidate : protectedWeights };
 }
