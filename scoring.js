@@ -218,17 +218,15 @@
   }
 
   // Single entry point for the probability model the app ships: same normal-integral means,
-  // coverage-derived deviation and uniform shrink. Coverage is derived here when a caller only
-  // has stored features, so browser and server training score exactly the same distribution.
+  // coverage-derived deviation and uniform shrink. Coverage must be re-derived for the weight
+  // set being scored; a stored value can come from a different weight set and would otherwise
+  // bias every comparison. Stored coverage is only a fallback when features are unavailable.
   function raceWinProbabilities(horses, weights, pace = { bonusHorseNumbers: [] }) {
     const prepared = (Array.isArray(horses) ? horses : []).map((horse) => {
       const stored = Number(horse?.coverage);
-      return {
-        ...horse,
-        coverage: Number.isFinite(stored) && stored > 0
-          ? stored
-          : weightedFeatureScore(horse?.features, weights, weights, horse?.marketAgreement).coverage
-      };
+      const derived = weightedFeatureScore(horse?.features, weights, weights, horse?.marketAgreement).coverage;
+      const coverage = derived > 0 ? Math.round(derived) : Number.isFinite(stored) && stored > 0 ? stored : 0;
+      return { ...horse, coverage };
     });
     return theoreticalWinProbabilities(prepared, weights, pace);
   }

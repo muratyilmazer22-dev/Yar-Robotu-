@@ -488,7 +488,7 @@
 const STORAGE_KEY = "race-analysis-v1";
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
-  const MODEL_VERSION = "analytical-primary-v6-dynamic-weights-reviewed-results";
+  const MODEL_VERSION = window.RaceModelVersion.MODEL_VERSION;
   const PERSONAL_LEARNING_SOURCE = "user-bulletins-reviewed-v2";
   const MODEL_MIN_RACES = 30;
 const TRAINING_WINDOW_RACES = 2000;
@@ -1467,8 +1467,6 @@ function saveBulletinDraft(kind, details = {}) {
     budget: String(details.budget ?? existing.budget ?? $("butceInput")?.value ?? ""),
     unit: String(details.unit ?? existing.unit ?? $("birimInput")?.value ?? ""),
     analystNotes: String(details.analystNotes ?? existing.analystNotes ?? $("analystSignalInput")?.value ?? ""),
-    sourcePublishedAt: String(details.sourcePublishedAt ?? existing.sourcePublishedAt ?? $("analystSourcePublishedAt")?.value ?? ""),
-    publishedBeforeRace: Boolean(details.publishedBeforeRace ?? existing.publishedBeforeRace ?? $("analystPublishedBeforeRace")?.checked ?? false),
     updatedAt: new Date().toISOString(),
     ...(details.image ? { image: imageForMemory(details.image) } : existing.image ? { image: imageForMemory(existing.image) } : {})
   };
@@ -1536,8 +1534,11 @@ function setTab(name, { focus = false, scroll = true } = {}) {
 }
 function normalize(text) { return text.toLocaleUpperCase("en-US").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "I"); }
 function currentLocalDate() {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.filter((part) => part.type !== "literal").map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
 }
 function parseNumber(value) {
   const text = String(value ?? "").trim().replace(/\s/g, "");
@@ -2598,8 +2599,9 @@ function brierScore(races, weights) {
   }, 0) / races.length;
 }
 function projectWeights(weights) {
-  const positive = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, Math.max(0.02, weights[key])]));
+  const positive = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, BASE_WEIGHTS[key] > 0 ? Math.max(0, Number(weights[key]) || 0) : 0]));
   const total = Object.values(positive).reduce((sum, weight) => sum + weight, 0);
+  if (!(total > 0)) return { ...BASE_WEIGHTS };
   return Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, positive[key] / total]));
 }
 function fitModelWeights(races, referenceWeights, protectedWeights = referenceWeights) {

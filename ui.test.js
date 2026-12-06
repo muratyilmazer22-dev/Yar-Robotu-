@@ -14,6 +14,21 @@ test('index.html keeps element IDs unique and retains the coupon result controls
   assert.match(html, /<option value="suggested">/);
 });
 
+test('every static element id referenced by script.js exists in index.html', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
+  const references = new Set([...script.matchAll(/\$\("([^"]+)"\)/g)].map((match) => match[1]));
+
+  assert.deepEqual([...references].filter((id) => !ids.has(id)), []);
+});
+
+test('browser race-day defaults follow the Turkey calendar', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  assert.match(script, /function currentLocalDate\(\) \{[\s\S]*timeZone: "Europe\/Istanbul"/);
+  assert.doesNotMatch(script, /function currentLocalDate\(\) \{\s*const now = new Date\(\);\s*return new Date\(now\.getTime\(\) - now\.getTimezoneOffset\(\)/);
+});
+
 test('analysis UI renders progressively and keeps reasoning details lazy', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
@@ -51,6 +66,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(html, /pedigree-dosage\.js/);
   assert.match(html, /lib\/result-context\.js/);
   const serviceWorker = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
+  assert.match(serviceWorker, /lib\/model-version\.js/);
   assert.match(serviceWorker, /lib\/pedigree-dosage\.js/);
   assert.match(serviceWorker, /lib\/result-context\.js/);
   assert.match(serviceWorker, /lib\/pre-race-check\.js/);

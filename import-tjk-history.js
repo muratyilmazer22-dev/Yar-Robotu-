@@ -7,6 +7,7 @@ const { and, gte, lte, sql } = require('drizzle-orm');
 const { parseTjkCsv, parseCsvLink, parseMeetingConditions } = require('./lib/tjk-csv');
 const { partitionRecordsForUpsert } = require('./lib/archive-enrichment');
 const { normalizeArchiveRows } = require('./lib/archive-normalization');
+const { shiftDate, todayInTurkey } = require('./lib/race-dates');
 
 const ORIGIN = 'https://www.tjk.org';
 const TURKEY_CITY_IDS = new Set(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
@@ -40,18 +41,6 @@ function numeric(value) {
 function dateToTjk(isoDate) {
   const [year, month, day] = isoDate.split('-');
   return `${day}%2F${month}%2F${year}`;
-}
-
-function addDays(isoDate, days) {
-  const date = new Date(`${isoDate}T12:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
-
-function getIstanbulToday(now = new Date()) {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
-  const values = Object.fromEntries(parts.filter((part) => part.type !== 'literal').map(({ type, value }) => [type, value]));
-  return `${values.year}-${values.month}-${values.day}`;
 }
 
 function threeMonthsAgo(isoDate) {
@@ -204,13 +193,13 @@ function parseRacePage(html, raceDate, city, sourceUrl) {
 }
 
 async function importArchive({ now = new Date(), startDate = null, endDate = null, refreshModel = true } = {}) {
-  const to = endDate || getIstanbulToday(now);
+  const to = endDate || todayInTurkey(now);
   const from = startDate || threeMonthsAgo(to);
   if (from > to) throw new Error('Start date must not be after end date.');
 
   const records = [];
   const warnings = [];
-  for (let date = from; date <= to; date = addDays(date, 1)) {
+  for (let date = from; date <= to; date = shiftDate(date, 1)) {
     try {
       const indexUrl = `${ORIGIN}/TR/YarisSever/Info/Page/GunlukYarisSonuclari?QueryParameter_Tarih=${dateToTjk(date)}`;
       const indexHtml = await getPage(indexUrl);

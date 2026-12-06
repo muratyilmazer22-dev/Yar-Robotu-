@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { MODEL_KEY, MODEL_VERSION, BASE_WEIGHTS, TRAINING_WINDOW_DAYS, MINIMUM_PROMOTION_HOLDOUT_RACES, trainingCutoff, dateInTurkey, fitModel, assessHoldoutPromotion, raceToTrainingExample } = require('./lib/automatic-learning');
+const { MODEL_KEY, MODEL_VERSION, BASE_WEIGHTS, TRAINING_WINDOW_DAYS, MINIMUM_PROMOTION_HOLDOUT_RACES, trainingCutoff, dateInTurkey, projectWeights, fitModel, assessHoldoutPromotion, raceToTrainingExample } = require('./lib/automatic-learning');
 const { createIndex } = require('./lib/race-context');
 const classHistory = require('./class-history');
 const pedigreeHistory = require('./lib/pedigree-history');
@@ -13,6 +13,15 @@ test('model storage key is version-specific and cannot read the legacy shared ke
 test('model training window uses the latest 365 days without deleting older archive rows', () => {
   assert.equal(TRAINING_WINDOW_DAYS, 365);
   assert.equal(trainingCutoff(new Date('2026-11-24T00:00:00.000Z')), '2025-11-24');
+});
+
+test('weight projection keeps disabled features at zero and still normalizes', () => {
+  const projected = projectWeights({ ...BASE_WEIGHTS, bestTimeFit: 1, speed: 0 });
+
+  assert.equal(projected.bestTimeFit, 0);
+  assert.equal(projected.speed, 0);
+  assert.ok(projected.rating > 0);
+  assert.ok(Math.abs(Object.values(projected).reduce((sum, value) => sum + value, 0) - 1) < 1e-12);
 });
 
 test('Turkey-local date conversion honors the configured race day timezone', () => {
