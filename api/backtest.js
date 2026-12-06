@@ -9,6 +9,20 @@ const raceRelations = require('../lib/race-relations');
 const { getWinnerRank, getWinnerRankBucket, summarizeWinnerRankContexts } = require('../lib/backtest-metrics');
 const { createReturnMetrics, recordReturn, finalizeReturnMetrics } = require('../lib/backtest-economics');
 const { evaluateWalkForward } = require('../lib/advanced-model-evaluation');
+
+// The walk-forward refits the model for every fold; on the three-month archive that is far more
+// than one request should spend. Reuse the result for a few minutes on the same instance.
+const WALK_FORWARD_TTL_MS = 10 * 60 * 1000;
+const walkForwardCache = new Map();
+function cachedWalkForward(races) {
+  const key = `${races.length}:${races[0]?.date || ''}:${races.at(-1)?.date || ''}`;
+  const hit = walkForwardCache.get(key);
+  if (hit && Date.now() - hit.at < WALK_FORWARD_TTL_MS) return hit.value;
+  const value = evaluateWalkForward(races);
+  if (walkForwardCache.size > 8) walkForwardCache.clear();
+  walkForwardCache.set(key, { at: Date.now(), value });
+  return value;
+}
 const { assessRaceQuality, partitionBacktestRows, trustedTjkSource } = require('../lib/archive-quality');
 const { normalizeArchiveRows } = require('../lib/archive-normalization');
 const { summarizeSixLegPools } = require('../lib/six-leg-metrics');
@@ -335,7 +349,7 @@ module.exports = async function handler(req, res) {
       byRaceType.set(raceType, typeGroup);
     }
 
-    const walkForwardValidation = evaluateWalkForward(walkForwardRaces);
+    const walkForwardValidation = cachedWalkForward(walkForwardRaces);
     const sixLegPlanEvaluation = evaluateSixLegPlans(racePlanIndex, { unit: 1.25 });
     const archiveDates = [...new Set(normalizedRows.map((row) => String(row.raceDate || '').slice(0, 10)).filter((date) => validDate(date)))].sort();
     const featureCoverage = Object.fromEntries(Object.entries(derivedFeatureCounts).map(([feature, count]) => [feature, {

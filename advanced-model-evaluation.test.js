@@ -189,6 +189,7 @@ test('walk-forward caps expensive model refits while sampling chronological test
   }).flat();
   const trainingEndDates = [];
   const report = evaluateWalkForward(races, {
+    evaluationDates: 0,
     fitModel: (training) => {
       trainingEndDates.push(training.reduce((latest, race) => race.date > latest ? race.date : latest, ''));
       return { verified: true, updated: false, weights: BASE_WEIGHTS, holdoutStartDate: training[Math.floor(training.length * 0.8)].date };
@@ -202,6 +203,27 @@ test('walk-forward caps expensive model refits while sampling chronological test
   assert.equal(report.to, '2026-02-12');
   assert.ok(report.foldDetails.every((fold, index, folds) => index === 0 || fold.testDate > folds[index - 1].testDate));
   assert.ok(report.foldDetails.every((fold, index) => trainingEndDates[index] < fold.testDate));
+});
+
+test('walk-forward bounds the report to the most recent dates so the request stays affordable', () => {
+  const races = Array.from({ length: 40 }, (_, dayIndex) => {
+    const date = `2026-${String(Math.floor(dayIndex / 28) + 1).padStart(2, '0')}-${String(dayIndex % 28 + 1).padStart(2, '0')}`;
+    return Array.from({ length: 4 }, () => ({
+      date,
+      winner: 1,
+      horses: [
+        { number: 1, agf: 70, coverage: 100, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 90])) },
+        { number: 2, agf: 30, coverage: 100, features: Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, 20])) }
+      ]
+    }));
+  }).flat();
+  const report = evaluateWalkForward(races, {
+    fitModel: () => ({ verified: true, updated: false, weights: BASE_WEIGHTS, holdoutStartDate: '2026-01-01' })
+  });
+
+  assert.equal(report.archiveDates, 40);
+  assert.equal(report.evaluationDates, 32);
+  assert.equal(report.from, '2026-01-27');
 });
 
 test('walk-forward returns an explicit insufficient-history report instead of fitting a model', () => {
