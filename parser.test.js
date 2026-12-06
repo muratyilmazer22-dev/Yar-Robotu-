@@ -382,6 +382,71 @@ test('reads the official compact N column as the horse number', () => {
   ]);
 });
 
+test('keeps the N program number for foreign meetings when parentheticals cover only active runners', () => {
+  const bulletin = [
+    '05/12/2026 Cumartesi - Yarış Programı',
+    'Toowoomba Avustralya (YD 1)',
+    '3. Koşu 12.38 Handikap , 3 ve Yukarı İngilizler, 1300 Çim',
+    'N\tAt İsmi\tYaş\tOrijin(Baba - Anne)\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tGny\tAGF\tİdm',
+    '1\tCOPPER STAR (AUS)(4)\t4y d g\tNORTH PACIFIC (AUS) - KIBIRA (FR)\t57\tJ\tO\tT\t4\t55\t322325\t21\t\t5,75\t%21(2)\t',
+    '2\tKNOWITALL FRANK (AUS) (Koşmaz)\t6y k g\tTOP ECHELON (AUS) - CHILLI BEACH (AUS)\t57\tJ\tO\tT\t5\t55\t328048\t27\t\t\t%0(12)\t',
+    '3\tRUMBLE TOWN (AUS)(1)\t4y d g\tMICROPHONE (AUS) - RUMBLE DOLL (AUS)\t58,5\tJ\tO\tT\t14\t55\t564662\t21\t\t6,40\t%17(3)\t',
+    '4\tEINSTAG (AUS)(3)\t4y d g\tENCRYPTION (AUS) - SOLO ARTIST (AUS)\t59,5\tJ\tO\tT\t10\t54\t263271\t14\t\t5,15\t%21(1)\t',
+    '5\tMISTER MIGHTY (AUS)(2)\t4y d g\tINVADER (AUS) - MIGHTIER (AUS)\t59,5\tJ\tO\tT\t11\t54\t403406\t21\t\t10,95\t%6(6)\t'
+  ].join('\n');
+
+  const [race] = parseRaces(bulletin);
+
+  assert.deepEqual(race.horses.map((horse) => [horse.horseNumber, horse.name, horse.scratched]), [
+    [1, 'COPPER STAR (AUS)', false],
+    [2, 'KNOWITALL FRANK (AUS)', true],
+    [3, 'RUMBLE TOWN (AUS)', false],
+    [4, 'EINSTAG (AUS)', false],
+    [5, 'MISTER MIGHTY (AUS)', false]
+  ]);
+  assert.equal(new Set(race.horses.map((horse) => horse.horseNumber)).size, 5);
+});
+
+test('keeps N numbers for a foreign race card copied without its venue header', () => {
+  const bulletin = [
+    '3. Koşu 12.38 Handikap , 3 ve Yukarı İngilizler, 1300 Çim',
+    'Ikramiye:',
+    '1.)8.875 $',
+    'N\tAt İsmi\tYaş\tOrijin\tSıklet',
+    '1\tCOPPER STAR (AUS)(4)\t4y d g\tNORTH PACIFIC (AUS) - KIBIRA (FR)\t57',
+    '2\tKNOWITALL FRANK (AUS) (Koşmaz)\t6y k g\tTOP ECHELON (AUS) - CHILLI BEACH (AUS)\t57',
+    '3\tRUMBLE TOWN (AUS)(1)\t4y d g\tMICROPHONE (AUS) - RUMBLE DOLL (AUS)\t58,5'
+  ].join('\n');
+
+  const [race] = parseRaces(bulletin);
+
+  assert.deepEqual(race.horses.map((horse) => horse.horseNumber), [1, 2, 3]);
+});
+
+test('reads a second AGF value printed on the next line without a trailing İdm cell', () => {
+  const [race] = parseRaces([
+    '3. Koşu 12.38 Handikap 1300 Çim',
+    'N\tAt İsmi\tYaş\tOrijin\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tGny\tAGF\tİdm',
+    '1\tCOPPER STAR (AUS)(9)\t4y d g\tNORTH PACIFIC (AUS) - KIBIRA (FR)\t57\tJ\tO\tT\t4\t55\t322325\t21\t\t5,75\t%21(2)',
+    '%24(1)\t'
+  ].join('\n'));
+
+  assert.deepEqual(race.horses[0].agfValues, [21, 24]);
+  assert.equal(race.horses[0].agf, 24);
+  assert.equal(race.horses[0].agfPrevious, 21);
+});
+
+test('ignores the compact race-navigation summary line', () => {
+  const races = parseRaces([
+    '1. Koşu 09.452. Koşu 11.403. Koşu 12.38Tüm Koşular',
+    '1. Koşu 09.45 Maiden 1000 Çim',
+    'N\tAt İsmi\tYaş\tOrijin\tSıklet',
+    '1\tPOWER WITNESS (AUS)(1)\t2y d g\tPOWER (GB) - MORTAL WITNESS (AUS)\t58'
+  ].join('\n'));
+
+  assert.deepEqual(races.map((race) => [race.no, race.horses.length]), [[1, 1]]);
+});
+
 test('keeps the program horse number separate from the starting stall', () => {
   const bulletin = [
     '1. Koşu 13:30 Handikap 17 2100 Kum',
@@ -504,7 +569,7 @@ test('does not mistake parenthesized program numbers for finishing positions', (
   ]);
 });
 
-test('uses parenthesized runner numbers without mistaking best-time data for result placings', () => {
+test('keeps the N program number and the parenthetical as a separate field', () => {
   const bulletin = [
     '4. Koşu 19.00 ŞARTLI 5/DHÖ 2100 Sentetik',
     'N\tAt İsmi\tYaş\tOrijin\tSıklet\tJokey\tSt\tHP\tSon 6 Y.\tKGS\ts20\tEn İyi D.\tGny\tAGF',
@@ -516,14 +581,31 @@ test('uses parenthesized runner numbers without mistaking best-time data for res
   const [race] = parseRaces(bulletin);
   const eflah = race.horses.find((horse) => horse.name === 'EFLAH');
 
-  assert.equal(eflah.horseNumber, 1);
+  assert.equal(eflah.horseNumber, 2);
   assert.equal(eflah.bulletinRowNumber, 2);
+  assert.equal(eflah.parentheticalHorseNumber, 1);
   assert.equal(eflah.programStartNumber, 5);
   assert.equal(eflah.rank, 0);
   assert.equal(race.status, 'scheduled');
   assert.equal(eflah.agf, 37);
   assert.equal(eflah.agfPrevious, 34);
   assert.deepEqual(eflah.agfValues, [34, 37]);
+});
+
+test('keeps the N program number when the parenthetical is a start or finish position', () => {
+  const [race] = parseRaces([
+    '4. Koşu 19.30 Handikap 1400 Sentetik',
+    'N\tAt İsmi\tYaş\tOrijin\tSıklet\tJokey\tSt\tHP\tSon 6 Y.\tKGS\ts20\tEn İyi D.\tGny\tAGF',
+    '1\tCEBELTUNA (4)\t4y a a\tAYABAKAN- CEBELKIZ / ŞÖVALYE\t60\tY.GÖKÇE\t1\t74\t338787\t14\t13\t\t7,85\t%7(4)',
+    '3\tHARESE (12)\t4y k a\tTAYKUT- RENGARENK / KIRIMHAN\t58,5\tR.KETME\t12\t71\t000411\t9\t20\t1.33.90\t3,85\t%19(2)',
+    '12\tGELİLEO (1)\t4y a a\tGELİBOLU- JAZİL / İZBATUR\t51\tA.KAÇMAZ\t4\t49\t066162\t7\t18\t1.32.75\t1,60\t%39(1)'
+  ].join('\n'));
+
+  assert.deepEqual(race.horses.map((horse) => [horse.horseNumber, horse.name, horse.parentheticalHorseNumber]), [
+    [1, 'CEBELTUNA', 4],
+    [3, 'HARESE', 12],
+    [12, 'GELİLEO', 1]
+  ]);
 });
 
 test('recognizes explicit completed and in-progress race labels independently', () => {
@@ -540,7 +622,7 @@ test('recognizes explicit completed and in-progress race labels independently', 
 
   assert.deepEqual(races.map((race) => race.status), ['finished', 'in-progress']);
   assert.deepEqual(races[0].horses.map((horse) => [horse.horseNumber, horse.rank]), [[null, 1], [null, 2]]);
-  assert.deepEqual(races[1].horses.map((horse) => [horse.horseNumber, horse.rank]), [[2, 0], [1, 0]]);
+  assert.deepEqual(races[1].horses.map((horse) => [horse.horseNumber, horse.rank]), [[1, 0], [2, 0]]);
 });
 
 test('parses Turkish and English decimal separators in weight, odds, and AGF columns', () => {

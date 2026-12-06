@@ -32,13 +32,13 @@
   }
 
   const MARKET_SHARE_CAP = 0.3;
-  const BASE_WEIGHTS = { rating: 0.22, form: 0.19, market: 0.17, pedigree: 0.07, dosageDistanceFit: 0.04, groupFit: 0.045, classHistory: 0.07, timeFit: 0.06, rivalFit: 0.025, venueFit: 0.045, weatherFit: 0.025, trackFit: 0.035, jockeyFit: 0.025, jockeyPairFit: 0.03, distanceFit: 0.02, restFit: 0.015, weightFit: 0.015, tackFit: 0.015, speed: 0.035, workoutFit: 0.025, marketMovementFit: 0.01 };
-  const BULLETIN_WEIGHTS = { rating: 0.22, form: 0.18, market: 0.16, pedigree: 0.06, dosageDistanceFit: 0.04, groupFit: 0.04, classHistory: 0.04, timeFit: 0.04, rivalFit: 0.035, venueFit: 0.025, weatherFit: 0.015, trackFit: 0.03, jockeyFit: 0.025, jockeyPairFit: 0.025, distanceFit: 0.025, restFit: 0.025, weightFit: 0.025, tackFit: 0.015, speed: 0.015, workoutFit: 0.01, marketMovementFit: 0.005 };
+  const BASE_WEIGHTS = { rating: 0.22, form: 0.19, market: 0.17, pedigree: 0.07, dosageDistanceFit: 0.04, groupFit: 0.045, classHistory: 0.07, timeFit: 0.06, rivalFit: 0.025, venueFit: 0.045, weatherFit: 0.025, trackFit: 0.035, jockeyFit: 0.025, jockeyPairFit: 0.03, distanceFit: 0.02, restFit: 0.015, weightFit: 0.015, tackFit: 0.015, speed: 0.035, workoutFit: 0.025, marketMovementFit: 0.01, bestTimeFit: 0 };
+  const BULLETIN_WEIGHTS = { rating: 0.22, form: 0.18, market: 0.16, pedigree: 0.06, dosageDistanceFit: 0.04, groupFit: 0.04, classHistory: 0.04, timeFit: 0.04, rivalFit: 0.035, venueFit: 0.025, weatherFit: 0.015, trackFit: 0.03, jockeyFit: 0.025, jockeyPairFit: 0.025, distanceFit: 0.025, restFit: 0.025, weightFit: 0.025, tackFit: 0.015, speed: 0.015, workoutFit: 0.01, marketMovementFit: 0.005, bestTimeFit: 0 };
   const FEATURE_LABELS = {
     rating: "HP", form: "Son form", market: "AGF/oran", pedigree: "Pedigri kalitesi", dosageDistanceFit: "Dosaj mesafe uyumu", groupFit: "Grup gücü",
     classHistory: "Sınıf kalitesi", timeFit: "Geçmiş derece", rivalFit: "Rakip geçmişi", venueFit: "Hipodrom",
     weatherFit: "Hava", trackFit: "Pist", jockeyFit: "Jokey/antrenör", jockeyPairFit: "At-jokey uyumu", distanceFit: "Geçmiş mesafe",
-    restFit: "Dinlenme aralığı", weightFit: "Sıklet", tackFit: "Takı geçmişi", speed: "Temel hız", workoutFit: "İdman", marketMovementFit: "Anlık piyasa hareketi"
+    restFit: "Dinlenme aralığı", weightFit: "Sıklet", tackFit: "Takı geçmişi", speed: "Temel hız", bestTimeFit: "En iyi derece", workoutFit: "İdman", marketMovementFit: "Anlık piyasa hareketi"
   };
 
   function weightedFeatureScore(features, weights, referenceWeights = weights, marketAgreement = null) {
@@ -238,6 +238,19 @@
     return aNumber - bNumber;
   }
 
+  function parseBestTimeSeconds(value) {
+    const text = String(value ?? '').trim();
+    if (!text) return null;
+    const match = text.match(/^(\d{1,2})[.:](\d{1,2})[.:](\d{1,2})$/);
+    if (!match) return null;
+    const minutes = Number(match[1]);
+    const seconds = Number(match[2]);
+    const hundredths = Number(match[3]);
+    if (seconds >= 60 || hundredths >= 100) return null;
+    const total = minutes * 60 + seconds + hundredths / 100;
+    return total > 0 ? total : null;
+  }
+
   function scoreRaceWithWeights(race, weights, profileScoreFn, sireProfileScoreFn) {
     const active = (Array.isArray(race?.horses) ? race.horses : []).filter((horse) => !horse.scratched).map((horse) => ({
       ...horse,
@@ -262,6 +275,9 @@
     const speeds = active.map((horse) => Number(horse.basicSpeed ?? horse.speedRating ?? horse.speed)).filter(Number.isFinite);
     const minimumSpeed = speeds.length ? Math.min(...speeds) : null;
     const maximumSpeed = speeds.length ? Math.max(...speeds) : null;
+    const bestTimeSeconds = active.map((horse) => parseBestTimeSeconds(horse.bestTime)).filter((value) => value !== null);
+    const minimumBestTime = bestTimeSeconds.length ? Math.min(...bestTimeSeconds) : null;
+    const maximumBestTime = bestTimeSeconds.length ? Math.max(...bestTimeSeconds) : null;
     const weightsInKg = active.map((horse) => Number(horse.weight ?? horse.assignedWeight)).filter((value) => Number.isFinite(value) && value > 0).sort((a, b) => a - b);
     const middleWeight = weightsInKg.length ? weightsInKg[Math.floor(weightsInKg.length / 2)] : null;
     const validOdds = active.map((horse) => horse.odds).filter((odds) => odds > 0);
@@ -292,6 +308,12 @@
         speed: Number.isFinite(Number(horse.basicSpeed ?? horse.speedRating ?? horse.speed)) && minimumSpeed !== null
           ? maximumSpeed === minimumSpeed ? 50 : 50 + (Number(horse.basicSpeed ?? horse.speedRating ?? horse.speed) - minimumSpeed) / (maximumSpeed - minimumSpeed) * 50
           : null,
+        bestTimeFit: (() => {
+          const seconds = parseBestTimeSeconds(horse.bestTime);
+          if (seconds === null || minimumBestTime === null || maximumBestTime === null) return null;
+          if (maximumBestTime === minimumBestTime) return 50;
+          return Math.round((100 - (seconds - minimumBestTime) / (maximumBestTime - minimumBestTime) * 100) * 10) / 10;
+        })(),
         form: recent.length
           ? recent.reduce((sum, place) => sum + (10 - place), 0) / recent.length * 10
           : learnedForm,
@@ -333,7 +355,7 @@
       const independentWeight = independentKeys.reduce((sum, key) => sum + Number(weights[key]), 0);
       const performanceScore = independentWeight ? independentKeys.reduce((sum, key) => sum + features[key] * Number(weights[key]), 0) / independentWeight : null;
       const independentCoverage = Math.round(Math.min(1, independentWeight / Math.max(0.01, totalWeight - Number(weights.market || 0))) * 100);
-      const missingSignals = Object.keys(weights).filter((key) => !Number.isFinite(features[key])).map((key) => FEATURE_LABELS[key] || key);
+      const missingSignals = Object.keys(weights).filter((key) => Number(weights[key]) > 0 && !Number.isFinite(features[key])).map((key) => FEATURE_LABELS[key] || key);
       const marketConflict = marketAgreement !== null && marketAgreement < 40;
       const coverage = Math.round(scoreResult.coverage);
       let confidence = coverage >= 70 && independentCoverage >= 60
@@ -367,6 +389,7 @@
       agf: round(features.market),
       hp: round(features.rating),
       form: round(features.form),
+      bestTime: round(features.bestTimeFit),
       originTrack: originValues.length ? round(originValues.reduce((sum, value) => sum + value, 0) / originValues.length) : null,
       total: round(horse.score)
     };
@@ -479,7 +502,7 @@
     const bulletinRace = Object.fromEntries(bulletinFields.filter((key) => source[key] !== undefined).map((key) => [key, source[key]]));
     bulletinRace.horses = (Array.isArray(source.horses) ? source.horses : []).map((horse, index) => {
       const runner = horse && typeof horse === 'object' ? horse : {};
-      const fields = ['number', 'horseNumber', 'no', 'name', 'sire', 'dam', 'damSire', 'origin', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'agfPrevious', 'agfValues', 'odds', 'oddsPrevious', 'weight', 'timePace', 'daysSinceLastRace', 'couplingGroup', 'scratched'];
+      const fields = ['number', 'horseNumber', 'no', 'name', 'sire', 'dam', 'damSire', 'origin', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'agfPrevious', 'agfValues', 'odds', 'oddsPrevious', 'weight', 'timePace', 'daysSinceLastRace', 'bestTime', 'couplingGroup', 'scratched'];
       const safeRunner = Object.fromEntries(fields.filter((key) => runner[key] !== undefined).map((key) => [key, runner[key]]));
       const history = historicalSignals[index] && typeof historicalSignals[index] === 'object' ? historicalSignals[index] : {};
       const signalFields = ['pedigreeFit', 'dosageDistanceFit', 'groupFit', 'classHistoryScore', 'formScore', 'timePace', 'rivalFit', 'venueFit', 'weatherFit', 'trackFit', 'jockeyFit', 'jockeyPairFit', 'distanceFit', 'daysSinceLastRace', 'restFit', 'weightFit', 'tackFit', 'workoutFit'];

@@ -561,6 +561,7 @@
     const unreadableRaceNumbers = new Set();
     const emptyRaceNumbers = [];
     const conditions = parseRaceConditions(text);
+    const metadata = parseBulletinMetadata(text);
     const ekuriNotes = new Map();
     let current = null;
     let headers = null;
@@ -579,6 +580,7 @@
     for (const sourceLine of sourceLines) {
       const line = sourceLine.trim();
       if (!line) continue;
+      if ((line.match(/\d+\.\s*(?:Koşu|Race)/gi) || []).length > 1) continue;
       const raceHeader = line.match(/^(\d+)\.\s*(?:Koşu|Race)(?![a-zçğıöşü])\s*(?:((?:[01]?\d|2[0-3])[.:][0-5]\d)(?!\d)\s*)?(.*)$/i);
       if (raceHeader) {
         if (current) {
@@ -781,8 +783,9 @@
         const origin = column('orijin');
         const pedigree = parseOrigin(origin);
         const weightText = column('siklet');
-        const extraAgf = cells.length > headers.length
-          ? cells.slice(headers.length).filter((cell) => /%/.test(cell)).join(' ')
+        const agfIndex = headers.findIndex((header) => header === 'agf' || header.includes('agf'));
+        const extraAgf = agfIndex >= 0
+          ? cells.slice(agfIndex + 1).filter((cell) => /%/.test(cell)).join(' ')
           : '';
         const agfText = [column('agf'), extraAgf].filter(Boolean).join(' ');
         const agfValues = parseAgfValues(agfText);
@@ -909,21 +912,7 @@
       for (const horse of unlabelledEkuri) {
         horse.couplingGroup = unlabelledEkuri.length === 2 ? 'TEXT_EKURI' : '';
       }
-      const activeHorses = race.horses.filter((horse) => !horse.scratched);
-      const rowNumbersAreSequential = race.horses.every((horse, index) => horse.bulletinRowNumber === index + 1);
-      const printedNumbers = activeHorses.map((horse) => horse.parentheticalHorseNumber);
-      const printedNumbersAreComplete = printedNumbers.length > 0
-        && printedNumbers.every((number) => Number.isSafeInteger(number) && number > 0)
-        && new Set(printedNumbers).size === activeHorses.length
-        && printedNumbers.every((number) => number <= activeHorses.length);
-      if (race.status !== 'finished' && rowNumbersAreSequential && printedNumbersAreComplete) {
-        for (const horse of activeHorses) {
-          horse.horseNumber = horse.parentheticalHorseNumber;
-          horse.no = horse.parentheticalHorseNumber;
-        }
-      }
     }
-    const metadata = parseBulletinMetadata(text);
     for (const race of races) {
       race.date = metadata.date;
       race.city = metadata.city;

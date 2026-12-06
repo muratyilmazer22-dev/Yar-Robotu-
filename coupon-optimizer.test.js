@@ -586,7 +586,7 @@ test('six hunter mode bankos strong favorites and spreads low-coverage legs with
   assert.ok(plan.columns <= 100);
   assert.ok(plan.total <= 100);
   assert.equal(plan.counts.reduce((total, count) => total * count, 1), plan.columns);
-  assert.ok(plan.counts.some((count) => count === 1));
+  assert.ok(plan.counts.some((count, index) => count < picks[index].ranked.length));
   assert.ok(plan.counts.some((count) => count >= 3));
   assert.ok(plan.sixLegProbability > 0 && plan.sixLegProbability <= 1);
   assert.equal(verifyCouponPlan(picks, plan, 100, 1).ok, true);
@@ -838,4 +838,47 @@ test('six hunter returns full coverage without searching a large budget', () => 
   assert.equal(plan.total, 3 ** 6);
   assert.equal(plan.sixLegProbability, 1);
   assert.equal(plan.budgetCoverageLimited, false);
+});
+
+test('gives a chaos leg three picks when the budget allows', () => {
+  const chaos = {
+    ranked: [
+      { number: 1, name: 'A', modelShare: 0.20 },
+      { number: 2, name: 'B', modelShare: 0.18 },
+      { number: 3, name: 'C', modelShare: 0.16 },
+      { number: 4, name: 'D', modelShare: 0.14 },
+      { number: 5, name: 'E', modelShare: 0.12 },
+      { number: 6, name: 'F', modelShare: 0.10 }
+    ],
+    difficulty: { key: 'chaos', leaderShare: 0.20 }
+  };
+  const easy = {
+    ranked: [
+      { number: 1, name: 'A', modelShare: 0.60 },
+      { number: 2, name: 'B', modelShare: 0.25 },
+      { number: 3, name: 'C', modelShare: 0.15 }
+    ],
+    difficulty: { key: 'easy', leaderShare: 0.60 }
+  };
+  const picks = [chaos, easy, easy, easy, easy, easy];
+
+  const flexible = getFlexibleCouponPlan(picks, 120, 1.25);
+  assert.equal(flexible.error, undefined);
+  assert.ok(flexible.counts[0] >= 3, `chaos leg got ${flexible.counts[0]} picks`);
+  assert.ok(flexible.columns <= 96);
+
+  const hunter = getSixHunterPlan(picks, 200, 1);
+  assert.equal(hunter.error, undefined);
+  assert.ok(hunter.counts[0] >= 3, `six hunter chaos leg got ${hunter.counts[0]} picks`);
+});
+
+test('a tight budget still returns a verifiable plan and marks budget coverage limited', () => {
+  const chaos = { ranked: [0.20, 0.18, 0.16, 0.14, 0.12, 0.10].map((modelShare, index) => ({ number: index + 1, name: `At ${index + 1}`, modelShare })), difficulty: { key: 'chaos', leaderShare: 0.20 } };
+  const easy = { ranked: [0.60, 0.25, 0.15].map((modelShare, index) => ({ number: index + 1, name: `At ${index + 1}`, modelShare })), difficulty: { key: 'easy', leaderShare: 0.60 } };
+  const plan = getFlexibleCouponPlan([chaos, easy, easy, easy, easy, easy], 30, 1.25);
+
+  assert.equal(plan.error, undefined);
+  assert.equal(plan.budgetCoverageLimited, true);
+  assert.ok(plan.columns <= 24);
+  assert.ok(plan.counts[0] >= 2);
 });

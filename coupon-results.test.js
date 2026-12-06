@@ -144,3 +144,57 @@ test('reports eligible but incomplete system coupons separately from evaluated c
   assert.equal(report.incompleteCoupons, 1);
   assert.equal(report.sixOfSixRate, null);
 });
+
+test('detects a bulletin/result numbering mismatch from the horse names', () => {
+  const { detectCouponNumberingMismatch } = require('./lib/coupon-results');
+  const coupon = {
+    legs: [
+      { raceNo: 4, horses: [{ number: 3, name: 'DOITLIKEMAXWELL (AUS)' }, { number: 7, name: 'SOMETHING FORJO' }] },
+      { raceNo: 5, horses: [{ number: 3, name: 'NARROW OPENINGS' }] }
+    ]
+  };
+  const races = [
+    { no: 4, horses: [{ number: 3, name: 'KIRKSVILLE' }, { number: 7, name: 'SOMETHING FORJO' }] },
+    { no: 5, horses: [{ number: 3, name: 'NARROW OPENINGS' }] }
+  ];
+
+  const report = detectCouponNumberingMismatch(coupon, races);
+
+  assert.equal(report.checked, 3);
+  assert.deepEqual(report.mismatches, [{ raceNo: 4, number: 3, couponName: 'DOITLIKEMAXWELL (AUS)', resultName: 'KIRKSVILLE' }]);
+});
+
+test('treats country suffixes, punctuation and diacritics as the same runner name', () => {
+  const { detectCouponNumberingMismatch } = require('./lib/coupon-results');
+  const report = detectCouponNumberingMismatch(
+    { legs: [{ raceNo: 1, horses: [{ number: 1, name: 'DON ÇİÇİ (TR)' }] }] },
+    [{ no: 1, horses: [{ number: 1, name: 'DON CICI' }] }]
+  );
+
+  assert.equal(report.checked, 1);
+  assert.deepEqual(report.mismatches, []);
+});
+
+test('skips runners missing from the result field instead of calling them mismatches', () => {
+  const { detectCouponNumberingMismatch } = require('./lib/coupon-results');
+  const report = detectCouponNumberingMismatch(
+    { legs: [{ raceNo: 1, horses: [{ number: 9, name: 'SCRATCHED HORSE' }] }] },
+    [{ no: 1, horses: [{ number: 1, name: 'WINNER' }] }]
+  );
+
+  assert.equal(report.checked, 0);
+  assert.deepEqual(report.mismatches, []);
+});
+
+test('excludes numbering-mismatch coupons from the six-leg scorecard', () => {
+  const { evaluateSixLegCoupons } = require('./lib/coupon-results');
+  const legResults = Array.from({ length: 6 }, (_, index) => ({ raceNo: index + 1, winnerNumber: index + 1 }));
+  const report = evaluateSixLegCoupons([
+    { source: 'Yarış Robotu', poolType: 'first', cost: 80, legs, legResults, numberingMismatch: { mismatches: [{ raceNo: 1, number: 1 }] } },
+    { source: 'Yarış Robotu', poolType: 'first', cost: 80, legs, legResults }
+  ]);
+
+  assert.equal(report.numberingMismatchCoupons, 1);
+  assert.equal(report.eligibleCoupons, 1);
+  assert.equal(report.evaluatedCoupons, 1);
+});

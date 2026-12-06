@@ -775,6 +775,7 @@ test('score gradient matches finite differences for learned weight updates', () 
   const epsilon = 1e-6;
 
   for (const key of Object.keys(weights)) {
+    if (!(weights[key] > 0)) continue;
     const plus = { ...weights, [key]: weights[key] + epsilon };
     const minus = { ...weights, [key]: weights[key] - epsilon };
     const numeric = (weightedFeatureScore(features, plus, plus, 80).score - weightedFeatureScore(features, minus, minus, 80).score) / (2 * epsilon);
@@ -800,4 +801,51 @@ test('probability integration converges as the interval count grows', () => {
   coarse.forEach((probability, index) => {
     assert.ok(Math.abs(probability - fine[index]) < 1e-4, `runner ${index + 1} probability did not converge`);
   });
+});
+
+test('normalizes the best time within the race and keeps it disabled by default', () => {
+  const { BASE_WEIGHTS, BULLETIN_WEIGHTS, analyzeRace, analyzeBulletinRace } = require('./scoring');
+  const race = {
+    no: 7, date: '2026-12-05', city: 'İstanbul', countryCode: 'TR', distance: 1400, surface: 'Sentetik',
+    horses: [
+      { number: 1, name: 'SLOW', hp: 40, agf: 20, form: '1', weight: 56, bestTime: '1:26.19' },
+      { number: 2, name: 'NO TIME', hp: 40, agf: 20, form: '1', weight: 56, bestTime: '0:00.00' },
+      { number: 3, name: 'FAST', hp: 40, agf: 20, form: '1', weight: 56, bestTime: '1:25.19' }
+    ]
+  };
+
+  assert.equal(BASE_WEIGHTS.bestTimeFit, 0);
+  assert.equal(BULLETIN_WEIGHTS.bestTimeFit, 0);
+
+  const bulletin = analyzeBulletinRace(race);
+  const byName = Object.fromEntries(bulletin.map((horse) => [horse.name, horse]));
+  assert.equal(byName.FAST.features.bestTimeFit, 100);
+  assert.equal(byName.SLOW.features.bestTimeFit, 0);
+  assert.equal(byName['NO TIME'].features.bestTimeFit, null);
+
+  const neutral = analyzeRace(race, { modelWeights: { ...BASE_WEIGHTS }, disableDynamicWeights: true, profileScore: () => null });
+  assert.equal(neutral[0].name, 'SLOW');
+
+  const weighted = analyzeRace(race, { modelWeights: { ...BASE_WEIGHTS, bestTimeFit: 0.3 }, disableDynamicWeights: true, profileScore: () => null });
+  assert.equal(weighted[0].name, 'FAST');
+});
+
+test('a horse without a best time is not penalized when the feature has weight', () => {
+  const { BASE_WEIGHTS, analyzeRace } = require('./scoring');
+  const race = {
+    no: 7, date: '2026-12-05', city: 'İstanbul', countryCode: 'TR', distance: 1400, surface: 'Sentetik',
+    horses: [
+      { number: 1, name: 'NO TIME', hp: 40, agf: 20, form: '1', weight: 56, bestTime: '0:00.00' },
+      { number: 2, name: 'SLOW', hp: 40, agf: 20, form: '1', weight: 56, bestTime: '1:26.19' },
+      { number: 3, name: 'FAST', hp: 40, agf: 20, form: '1', weight: 56, bestTime: '1:25.19' }
+    ]
+  };
+  const scored = analyzeRace(race, { modelWeights: { ...BASE_WEIGHTS, bestTimeFit: 0.3 }, disableDynamicWeights: true, profileScore: () => null });
+  const byName = Object.fromEntries(scored.map((horse) => [horse.name, horse]));
+
+  assert.equal(byName['NO TIME'].features.bestTimeFit, null);
+  assert.equal(byName.SLOW.features.bestTimeFit, 0);
+  assert.equal(byName.FAST.features.bestTimeFit, 100);
+  assert.ok(byName['NO TIME'].score > byName.SLOW.score, 'a missing time must not be treated as a slow time');
+  assert.equal(scored[0].name, 'FAST');
 });

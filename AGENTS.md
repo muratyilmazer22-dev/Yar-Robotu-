@@ -3,12 +3,17 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 408 tests at v92).
+- Tests: `npm test` (Node test runner; 421 tests at v96).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
-## Current state (v92)
-- Cache: `race-analysis-shell-v92`.
+## Current state (v96)
+- Cache: `race-analysis-shell-v96`.
+- Bulletin reader: reads race headers, horse rows, eküri notes, pool markers, and metadata; ignores betting-menu lines (GANYAN, İKİLİ, ...), prize lines, footer, and the compact `1. Koşu 09.45 2. Koşu 11.40 ...` navigation summary (that line no longer creates an empty race). A second AGF value printed on the next line is kept even when the row omits the trailing İdm cell.
+- Horse numbers: always use the N column (the program/betting number). The parenthetical after the name is the start number before the race and the finish position on the results page; the newspaper lists horses by N and shows the gate in the St column. The old domestic N→parenthetical swap was removed because it turned GELİLEO (N=12) into #1 and broke coupon/result matching and eküri grouping.
+- `bestTimeFit` is a new scoring feature (the newspaper's “En İyi D.” column): normalized within the race, fastest 100, slowest 0, no time null. It is wired through `analyzeBulletinRace` and `buildScoreBreakdown`, but its weight is 0 in `BASE_WEIGHTS`/`BULLETIN_WEIGHTS` until walk-forward/champion–challenger validates a positive weight. `hasCompleteWeights` now allows zero weights (a disabled feature) as long as at least one weight is positive. `lib/personal-race-archive.js` stores `bestTime`; the TJK import has no best-time column, so `bestTimeFit` coverage comes from newspaper/personal-archive rows. A horse with no time keeps `bestTimeFit: null`; the weighted score excludes the feature and renormalizes, so it is not treated as a slow horse.
+- Chaos legs (`difficulty.key === 'chaos'` or leaderShare ≤ 0.22) get a 3-pick target in the flexible plan and a structural minimum of 3 in the six-hunter plan when the budget allows; a tight budget still falls back and marks `budgetCoverageLimited`.
+- Coupon result sync verifies horse-name identity per race (`detectCouponNumberingMismatch`). A coupon whose stored horse number maps to a different name in the result is flagged, excluded from `evaluateSixLegCoupons`, and its `legResults` are not written. This is a general guard against bulletin/result numbering mismatches; it does not flag the 05.12.2026 Toowoomba coupon (that one was correctly the 2nd Altılı).
 - `api/backtest.js` returns `sixLegPoolProxy` and `sixLegPlanEvaluation`.
 - `lib/six-leg-plan-backtest.js` evaluates balanced vs `sixHunter` plans on archived 1–6 and 3–8 pools.
 - Backtest client timeout is 55s; `api/backtest.js` maxDuration is 60s.
@@ -58,6 +63,15 @@
   - 80–300 TL: 0/16 6/6.
   - 1,286.25 TL: balanced 2/16 6/6; six hunter 0/16 6/6 but 4 5/6, average 3.69 legs.
 - Conclusion: 05.12.2026 first Altılı 6/6 at 80 TL was an outlier, not a repeatable 80 TL result. The six hunter mode improves allocation/average legs at high budget but cannot overcome the model's winner-ranking bottleneck. Do not present it as a guaranteed 6/6 tool.
+
+## 05.12.2026 coupon check (13 coupons, 840 TL staked, 0 TL returned)
+- İstanbul: 4/6 (1st Altılı, lost R2/R3) and 4/6 (2nd Altılı, lost R7/R8). Payouts 728 / 48,416 TL.
+- Fair Grounds 2nd Altılı: 5/6 on both plans, only R7 RAFAROO (19.45) missed. Payout 1,786 TL.
+- Charles Town: 4/6 both, lost R3 (POPPY MAC) and R5 (RECURRING REVENUE). Payout 622 TL.
+- Turfway 1st Altılı: 1/6 on all three plans; 2nd Altılı plans 0/4 before their unknown last two legs. No 6/6 (carryover).
+- Toowoomba: the bulletin puts the 1st 6'lı at race 1 and the 2nd at race 3. The generated coupon covers races 3–8, so it is the **2nd Altılı**, not the 1st. Correct score: 2/6 on both plans (DOITLIKEMAXWELL at race 4, TWO MINDS at race 7); it lost. At 11:32 the 1st pool already contained finished race 1 (09:45), so generating only the 2nd pool was correct. There was no race-number shift; the earlier "shift" reading came from comparing the coupon to the 1st Altılı result block.
+- In the pasted audit text, coupon 1 headers repeat coupon 2's Tutar/Bahis while listing one pick fewer (5 of 13). Score from the listed picks; those header totals are unreliable. The two variants differ only in the leg where the pick was dropped, so the hit counts are still exact.
+- Pattern: 6 of 13 coupons reached 4/6 or better (İstanbul, Fair Grounds, Charles Town) and each lost on one or two legs to a mid/wide outsider. Turfway (1/6) and Toowoomba (2/6) failed broadly. Consistent with the winner-ranking bottleneck, not with an allocation problem.
 
 ## Next evidence step
 - Wait for 23+ distinct dates / 5 folds, then rerun the same walk-forward and champion–challenger comparison.

@@ -1656,7 +1656,7 @@ function reasoningBodyMarkup(horse) {
     : "<p>Pedigri, idman veya sıklet için doğrulanmış sinyal yok; bu alanlarda neden-sonuç iddiası üretilmedi.</p>";
   const bd = horse.breakdown;
   const fmt = (value) => Number.isFinite(Number(value)) && value !== null ? Number(value).toFixed(1) : "—";
-  const breakdownNote = bd ? `<p><strong>Skor dökümü:</strong> AGF ${fmt(bd.agf)} · HP ${fmt(bd.hp)} · Form ${fmt(bd.form)} · Orijin/Pist ${fmt(bd.originTrack)} · Toplam ${fmt(bd.total)}</p>` : "";
+  const breakdownNote = bd ? `<p><strong>Skor dökümü:</strong> AGF ${fmt(bd.agf)} · HP ${fmt(bd.hp)} · Form ${fmt(bd.form)} · Orijin/Pist ${fmt(bd.originTrack)} · En iyi derece ${fmt(bd.bestTime)} · Toplam ${fmt(bd.total)}</p>` : "";
   const paceLabel = reasoning.paceScenario === "high" ? "Yüksek tempo" : reasoning.paceScenario === "low" ? "Düşük tempo" : "Dengeli / stil verisi yok";
   const dynamicLabel = reasoning.dynamicWeightMode === "uzak-vade" ? "orijin-idman-derece önceliği" : reasoning.dynamicWeightMode === "son-dakika" ? "AGF ve piyasa hareketi önceliği" : "standart ağırlıklar";
   return `<p>${escapeHtml(reasoning.summary)}${coupledNote}</p>${breakdownNote}<p><strong>Tempo senaryosu:</strong> ${paceLabel} · ${Number(reasoning.frontRunnerCount) || 0} önde giden at tespit edildi. <strong>Ağırlık modu:</strong> ${dynamicLabel}.</p>${evidence}<p><strong>Olumlu:</strong> ${formatDrivers(reasoning.positiveDrivers)}<br><strong>Karşı sinyal:</strong> ${formatDrivers(reasoning.counterSignals)}</p><p><strong>Sıra dayanıklılığı:</strong> %${stabilityScore} · temel ağırlıklarla sıra ${reasoning.baseRank}; piyasa sinyali çıkarılınca sıra ${reasoning.withoutMarketRank}. Bu değer senaryo sırası uyumunu veri kapsamıyla birlikte sınırlar; tek başına kazanma olasılığı veya kesin oran değildir.</p>${risks}`;
@@ -3224,11 +3224,22 @@ async function compareResults() {
     }
     return;
   }
+  let couponsWithNumberingMismatch = 0;
   for (const coupon of state.coupons) {
     if (coupon.date === resultDate && normalize(coupon.city || "") === resultCity) {
+      const identity = window.CouponResults.detectCouponNumberingMismatch(coupon, comparisonRaces);
+      if (identity.mismatches.length) {
+        coupon.numberingMismatch = { at: new Date().toISOString(), mismatches: identity.mismatches };
+        couponsWithNumberingMismatch += 1;
+        continue;
+      }
+      coupon.numberingMismatch = null;
       window.CouponResults.synchronizeCouponResults(coupon, comparisonRaces);
     }
   }
+  const couponMismatchNote = couponsWithNumberingMismatch
+    ? `${couponsWithNumberingMismatch} kuponun at numarası/isim eşleşmesi sonuçla uyuşmadığı için kupon isabeti ve kupon öğrenmesi güncellenmedi.`
+    : "";
   const timestamp = new Date().toISOString();
   const outcomes = [];
   let racesWithoutWinner = 0;
@@ -3294,7 +3305,7 @@ async function compareResults() {
     }
   }
   if (!outcomes.length) {
-    const mismatchNote = racesWithWinnerMismatch ? ` Kazananın numarası aynı olsa da at adı ${racesWithWinnerMismatch} koşuda tahminle uyuşmadı; yanlış hipodrom eşleşmesi olabileceğinden öğrenme durduruldu.` : "";
+    const mismatchNote = `${racesWithWinnerMismatch ? ` Kazananın numarası aynı olsa da at adı ${racesWithWinnerMismatch} koşuda tahminle uyuşmadı; yanlış hipodrom eşleşmesi olabileceğinden öğrenme durduruldu.` : ""}${couponMismatchNote ? ` ${couponMismatchNote}` : ""}`;
     const persistence = await persistResultAndClearDraft();
     const note = resultPersistenceNote(persistence);
     const statusMessage = persistence.saved
@@ -3370,9 +3381,9 @@ async function compareResults() {
     }).filter(Boolean);
     return new Set(leaders).size <= 1;
   }).length;
-  const outcomeDetails = `<details class="result-comparison-details"><summary>Koşu ayrıntılarını göster · ${evaluatedRaceCount} koşu</summary><section class="card"><h3>Karşılaştırma raporu</h3><p class="sub">${outcomes.length} tahmin sürümü · ${stableRaceCount}/${evaluatedRaceCount} koşuda model lideri sabit · ilk tercih ${leadersCorrect}/${outcomes.length}.</p><p class="sub">${merged.added} yeni · ${merged.corrected} düzeltilen · ${duplicates} yinelenen · ${racesWithoutWinner + racesWithoutPrediction} atlanan tahmin sonucu. ${escapeHtml(winnerMismatchNote)} ${escapeHtml(learningStatus)}</p>${auditRaces}</section></details>`;
+  const outcomeDetails = `<details class="result-comparison-details"><summary>Koşu ayrıntılarını göster · ${evaluatedRaceCount} koşu</summary><section class="card"><h3>Karşılaştırma raporu</h3><p class="sub">${outcomes.length} tahmin sürümü · ${stableRaceCount}/${evaluatedRaceCount} koşuda model lideri sabit · ilk tercih ${leadersCorrect}/${outcomes.length}.</p><p class="sub">${merged.added} yeni · ${merged.corrected} düzeltilen · ${duplicates} yinelenen · ${racesWithoutWinner + racesWithoutPrediction} atlanan tahmin sonucu. ${escapeHtml(winnerMismatchNote)} ${couponMismatchNote ? `${escapeHtml(couponMismatchNote)} ` : ""}${escapeHtml(learningStatus)}</p>${auditRaces}</section></details>`;
   const summaryText = saved
-    ? `✅ Sonuç hafızaya kaydedildi ve ${evaluatedRaceCount} koşu karşılaştırıldı · ilk tercih ${leadersCorrect}/${outcomes.length} tahmin sürümünde isabet etti. ${resultPersistenceNote(persistence)} ${learningStatus}`
+    ? `✅ Sonuç hafızaya kaydedildi ve ${evaluatedRaceCount} koşu karşılaştırıldı · ilk tercih ${leadersCorrect}/${outcomes.length} tahmin sürümünde isabet etti. ${resultPersistenceNote(persistence)} ${couponMismatchNote ? `${couponMismatchNote} ` : ""}${learningStatus}`
     : `❌ Karşılaştırma tamamlandı ancak kalıcı hafıza kaydı doğrulanamadı. ${resultPersistenceNote(persistence)}`;
   showMessage(target, summaryText, saved ? "success" : "error");
   target.insertAdjacentHTML("beforeend", outcomeDetails);
@@ -3522,9 +3533,12 @@ function renderCouponHistory() {
   if (sixLegTarget) {
     const note = document.createElement("p");
     note.className = "sub";
-    note.textContent = sixLegEvaluation.evaluatedCoupons
+    const numberingMismatchNote = sixLegEvaluation.numberingMismatchCoupons
+      ? ` ${sixLegEvaluation.numberingMismatchCoupons} kuponun at numarası/isim eşleşmesi sonuçla uyuşmadığı için oran hesabına katılmadı.`
+      : "";
+    note.textContent = (sixLegEvaluation.evaluatedCoupons
       ? `${sixLegEvaluation.eligibleCoupons} uygun sistem kuponunun ${sixLegEvaluation.evaluatedCoupons} tanesi sonuç bültenleriyle otomatik eşleşti; ${sixLegEvaluation.incompleteCoupons} eksik kayıt oran hesabına katılmadı.${sixLegEvaluation.evaluatedCoupons < 30 ? " Örneklem küçük; oranlar yalnızca ilk gözlemdir, güvenilir performans iddiası için daha fazla tamamlanmış kupon gerekir." : " Sonuçlar yalnızca tamamlanmış geçmiş kayıtlara dayanır; gelecekteki başarıyı garanti etmez."}`
-      : `Henüz değerlendirilebilir sistem altılısı yok. Uygun kupon: ${sixLegEvaluation.eligibleCoupons}; sonuç bülteni eşleştikçe rapor otomatik güncellenir.`;
+      : `Henüz değerlendirilebilir sistem altılısı yok. Uygun kupon: ${sixLegEvaluation.eligibleCoupons}; sonuç bülteni eşleştikçe rapor otomatik güncellenir.`) + numberingMismatchNote;
     const budgetGroups = document.createElement("div");
     budgetGroups.className = "stats";
     for (const group of sixLegEvaluation.byBudget) {
@@ -3566,7 +3580,10 @@ function renderCouponHistory() {
 
     const status = COUPON_STATUS_LABELS[record.status] || "Durum belirtilmedi";
     const payout = Number.isFinite(Number(record.payout)) ? ` · ödeme ${money(Number(record.payout))}` : "";
-    return `<article class="coupon-record"><h3>${pool} · ${date}${venue}</h3><p>${escapeHtml(record.source || "Kupon")} · ${ticket} · ${escapeHtml(status)}${payout}</p>${legs}${legSummary}${legLearningReport}</article>`;
+    const numberingWarning = record.numberingMismatch
+      ? `<p class="coupon-leg-learning">Bülten/sonuç numaralandırması uyuşmuyor: ${(record.numberingMismatch.mismatches || []).slice(0, 3).map((item) => `${item.raceNo}. ayak #${item.number} kupon “${escapeHtml(item.couponName || "?")}”, sonuç “${escapeHtml(item.resultName || "?")}”`).join(" · ")}. Bu kupon isabet ve öğrenme hesabına katılmadı.</p>`
+      : "";
+    return `<article class="coupon-record"><h3>${pool} · ${date}${venue}</h3><p>${escapeHtml(record.source || "Kupon")} · ${ticket} · ${escapeHtml(status)}${payout}</p>${legs}${numberingWarning}${legSummary}${legLearningReport}</article>`;
   }).join("") + (records.length > visibleRecords.length
     ? `<p class="sub">En yeni ${visibleRecords.length} kupon gösteriliyor; toplam ${records.length.toLocaleString("tr-TR")} kayıt var.</p>`
     : "");
