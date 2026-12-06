@@ -2192,7 +2192,7 @@ function populateVenueOptions(text) {
   if (detected) {
     setVenueNotice(`${metadata.city}${metadata.country ? ` · ${metadata.country}` : ""} otomatik seçildi.`);
   } else if (venues.length > 1) {
-    setVenueNotice("Bültende birden fazla hipodrom var. Yarış kartının hipodromunu seçin; aksi halde analiz başlatılmaz.", true);
+    setVenueNotice("Bültende birden fazla hipodrom var. Yarış kartının hipodromunu seçin; doğru etiket için önerilir. Seçim yapılmazsa analiz hipodrom etiketi olmadan başlar.", false);
   } else {
     setVenueNotice("");
   }
@@ -2239,9 +2239,9 @@ async function generateCouponSuggestions() {
   const metadata = window.RaceParser.parseBulletinMetadata(input);
   const venue = resolveVenueSelection(metadata);
   const venueCandidates = window.RaceParser.parseBulletinVenues?.(input) || [];
-  if (!venue.city && !parsed.races[0]?.city && venueCandidates.length > 1) {
-    showMessage(status, "Bültende birden fazla hipodrom var; kupon etiketi için hipodromu seçin.", "error");
-    return;
+  const venueAmbiguous = !venue.city && !parsed.races[0]?.city && venueCandidates.length > 1;
+  if (venueAmbiguous) {
+    showMessage(status, "Bültende birden fazla hipodrom var; kupon hipodrom etiketi olmadan oluşturuluyor. Doğru etiket için yarış yerini seçin.", "warning");
   }
   const city = String(venue.city || parsed.races[0]?.city || "").slice(0, 80);
   const date = metadata.date || parsed.races[0]?.date || currentLocalDate();
@@ -2291,7 +2291,8 @@ async function generateCouponSuggestions() {
     const budgetErrors = Object.entries(lastCoupons)
       .filter(([, coupon]) => coupon.error)
       .map(([key, coupon]) => `${getPoolLabel(key)}: ${coupon.error}`);
-    showMessage(status, savedCount
+    const venueNote = venueAmbiguous ? " Hipodrom etiketi belirlenemedi; kupon etiketsiz kaydedildi. Doğru etiket için yarış yerini seçip analizi yeniden başlatın." : "";
+    const couponStatus = savedCount
       ? persisted
         ? `${savedCount} kupon önerisi oluşturulup bu cihazda “oynanmadı” olarak kaydedildi. Harici bahis oynanmadı.`
         : "Kupon önerisi oluşturuldu ancak kayıt kalıcı hafızaya yazılamadı; yedeği kontrol edin."
@@ -2299,8 +2300,8 @@ async function generateCouponSuggestions() {
         ? `${generatedCount} kupon önerisi ekranda oluşturuldu. Yeni bir bahis kaydı eklenmedi; mevcut kayıtlar korunuyor.`
         : budgetErrors.length
           ? `Kupon oluşturulmadı. ${budgetErrors.join(" ")}`
-          : `Bülten için oynanabilir kupon oluşturulmadı; eksik veya başlamış koşu gerekçeleri kartlarda gösteriliyor.${blockedCount ? ` Engellenen altılı: ${blockedCount}.` : ""}`,
-      savedCount && persisted || generatedCount ? "success" : "error");
+          : `Bülten için oynanabilir kupon oluşturulmadı; eksik veya başlamış koşu gerekçeleri kartlarda gösteriliyor.${blockedCount ? ` Engellenen altılı: ${blockedCount}.` : ""}`;
+    showMessage(status, `${couponStatus}${venueNote}`, savedCount && persisted || generatedCount ? "success" : "error");
   } catch (error) {
     showMessage(status, error?.message || "Kupon önerisi oluşturulamadı.", "error");
   }
@@ -2378,9 +2379,9 @@ async function runAnalysis(onProgress) {
   const metadata = window.RaceParser.parseBulletinMetadata(input);
   const venue = resolveVenueSelection(metadata);
   const venueCandidates = window.RaceParser.parseBulletinVenues?.(input) || [];
-  if (!venue.city && venueCandidates.length > 1) {
-    showMessage(warning, "Bültende birden fazla hipodrom var; yarış kartının hipodromunu seçin. Yanlış hipodrom etiketiyle analiz başlatılmadı.", "error");
-    return;
+  const venueAmbiguous = !venue.city && venueCandidates.length > 1;
+  if (venueAmbiguous) {
+    setVenueNotice("Bültende birden fazla hipodrom var. Yarış kartının hipodromunu seçin; doğru etiket için önerilir. Seçim yapılmazsa analiz hipodrom etiketi olmadan başlar.", false);
   }
   const couponCity = String(venue.city || "").slice(0, 80);
   const bulletinDate = metadata.date || "";
@@ -2493,7 +2494,8 @@ async function runAnalysis(onProgress) {
     : "";
   $("dogrulamaRaporuAlani").innerHTML = `<section class="card" aria-live="polite"><h2>Bülten okuma özeti</h2><p class="sub">${escapeHtml(couponCity || "Hipodrom bültende tanınmadı")} · ${escapeHtml(detectedDate)} · ${parsed.races.length} koşu · ${horseCount} at okundu.</p>${warningMarkup}</section>`;
   const dataHandlingMessage = "Eksik yarış ve at bilgileri uydurulmadı; seyrek veya çelişen sinyallerin etkisi otomatik azaltıldı.";
-  showMessage(warning, `${statusMessage} ${dataHandlingMessage}`, persistenceFailed ? "error" : "success");
+  const venueNote = venueAmbiguous ? " Bültende birden fazla hipodrom var; analiz hipodrom etiketi olmadan yapıldı. Doğru etiket için yarış yerini seçip yeniden analiz edin." : "";
+  showMessage(warning, `${statusMessage} ${dataHandlingMessage}${venueNote}`, persistenceFailed ? "error" : "success");
   lastCoupons = {};
   lastAnalyzedBulletin = input;
   await generateCouponSuggestions();
@@ -4084,7 +4086,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     } else {
       const input = $("hamBultenInput")?.value.trim() || "";
       const venues = window.RaceParser?.parseBulletinVenues?.(input) || [];
-      setVenueNotice(venues.length > 1 ? "Bültende birden fazla hipodrom var. Yarış kartının hipodromunu seçin; aksi halde analiz başlatılmaz." : "", venues.length > 1);
+      setVenueNotice(venues.length > 1 ? "Bültende birden fazla hipodrom var. Yarış kartının hipodromunu seçin; doğru etiket için önerilir. Seçim yapılmazsa analiz hipodrom etiketi olmadan başlar." : "", false);
     }
     const status = $("bultenUyariAlani");
     if (status && $("hamBultenInput")?.value.trim()) {

@@ -3,12 +3,13 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 424 tests at v98).
+- Tests: `npm test` (Node test runner; 424 tests at v98, plus v99 venue regression tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
-## Current state (v98)
-- Cache: `race-analysis-shell-v98`.
+## Current state (v99)
+- Cache: `race-analysis-shell-v99`.
+- v99 fixes the multi-venue block: `inferVenueFromRaceCard` now folds the race-card text before looking for the prize marker, so the real TJK `İkramiye:` (Turkish capital İ) is found and the `$`/`£`/`€`/`TL` currency narrows the venue candidates. Before this, `/ikramiye/i` never matched `İkramiye:` and a foreign card among TJK navigation tracks stayed ambiguous. Header labels (`HİPODROM`, `ŞEHİR`, `YARIŞ YERİ`, `ÜLKE`, `PİST KONFİGÜRASYONU`) are also matched through `fold`, so uppercase Turkish labels no longer leave the venue empty. If the venue is still ambiguous, analysis and coupon generation proceed with an empty venue label and a warning instead of stopping; the user is told to select the racecourse and rerun analysis for correct labels.
 - Result form clearing is gated on the local device save (`persistence.localSaved`), not on cloud sync. A signed-in user whose Neon/Firebase sync fails still gets a cleared result form because the bulletin is safely archived on the device; `resultPersistenceNote` reports the pending cloud sync. The result textarea placeholder is a short instruction so a cleared form is visibly empty. A `Formu temizle` button clears the result draft and inputs without deleting archived records; it covers the deliberate keep-for-correction cases (unparsed raw archive, missing date/venue).
 - v98 fixes the result-entry help example (it advertised an inline "1. Koşu — #3 AT ADI — 1." format the parser cannot read); the example is now a table the parser accepts and `ui.test.js` parses it. The coupon "Piyasa koruması" summary now says "kupona alındı" or "kapsam dışında kaldı" per leg instead of always claiming inclusion. An invalid unit price now points at the coupon settings field.
 - Bulletin reader: reads race headers, horse rows, eküri notes, pool markers, and metadata; ignores betting-menu lines (GANYAN, İKİLİ, ...), prize lines, footer, and the compact `1. Koşu 09.45 2. Koşu 11.40 ...` navigation summary (that line no longer creates an empty race). A second AGF value printed on the next line is kept even when the row omits the trailing İdm cell.

@@ -418,11 +418,14 @@
     if (!venues.length) return null;
     const card = raceCardSection(text);
     if (!card) return null;
-    const prizeSection = card.match(/(?:ikramiye|ödül|odul|prize)[\s\S]{0,400}/i)?.[0] || '';
+    // Fold before matching: TJK writes "İkramiye:" with a Turkish capital İ, which
+    // does not match /ikramiye/i because JavaScript case folding maps İ to i + combining dot.
+    const normalized = fold(card);
+    const prizeSection = normalized.match(/(?:ikramiye|odul|prize)[\s\S]{0,400}/)?.[0] || '';
     const currency = /\$/.test(prizeSection) ? '$'
       : /£/.test(prizeSection) ? '£'
         : /€/.test(prizeSection) ? '€'
-          : /(?:₺|\bTL\b)/i.test(prizeSection) ? 'TL' : '';
+          : /(?:₺|\btl\b)/.test(prizeSection) ? 'TL' : '';
     const currencyCountries = currency === '$' ? ['US', 'CA', 'AU', 'HK', 'SG', 'MY', 'NZ']
       : currency === '£' ? ['GB', 'IE']
         : currency === '€' ? ['FR', 'DE', 'IE', 'BE', 'IT', 'ES']
@@ -431,7 +434,6 @@
       ? venues.filter((venue) => currencyCountries.includes(venue.countryCode))
       : [...venues];
     if (!candidates.length) return null;
-    const normalized = fold(card);
     const surface = /\b(?:tapeta|sentetik|synthetic|all weather|all-weather)\b/.test(normalized) ? 'tapeta'
       : /\b(?:polytrack|psf)\b/.test(normalized) ? 'polytrack'
         : /\b(?:dirt|kum|sand)\b/.test(normalized) ? 'dirt'
@@ -444,15 +446,31 @@
     return candidates.length === 1 ? candidates[0] : null;
   }
 
+  // Header labels are folded before comparison so Turkish capitals (HİPODROM, ŞEHİR,
+  // ÜLKE, YARIŞ YERİ) match their lowercase forms. The value keeps its original casing.
+  const HEADER_LABELS = {
+    venue: new Set(['racecourse', 'hipodrom', 'hipodromu', 'venue', 'track', 'city', 'sehir', 'il', 'yaris yeri']),
+    country: new Set(['country', 'nation', 'ulke']),
+    courseConfig: new Set(['course configuration', 'course config', 'track configuration', 'track config', 'pist konfigurasyonu', 'pist duzeni', 'course konfigurasyonu', 'track konfigurasyonu'])
+  };
+
+  function labeledHeaderValue(line, labels) {
+    const text = String(line || '').replace(/^\s*[>#*|]+\s*/, '');
+    const match = text.match(/^([^:：-]{1,60}?)\s*[:：-]\s*(.+?)\s*$/);
+    if (!match) return '';
+    const label = fold(match[1]).replace(/\s+/g, ' ');
+    return labels.has(label) ? match[2].replace(/[*_`]+$/, '').trim() : '';
+  }
+
   function parseBulletinMetadata(text) {
     const lines = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').split(/\r?\n/);
     const firstRaceIndex = lines.findIndex((line) => /^\s*\d{1,2}\.\s*(?:Koşu|Race)\b/i.test(line));
     const headerLines = lines.slice(0, firstRaceIndex < 0 ? 30 : firstRaceIndex).slice(0, 30);
     const date = headerLines.map(parseDateFromLine).find(Boolean) || null;
-    const explicitCountry = headerLines.map((line) => line.match(/^\s*(?:country|nation|ülke)\s*[:：-]\s*(.+?)\s*$/i)).find(Boolean);
-    let country = explicitCountry ? parseCountry(explicitCountry[1]) : null;
+    const explicitCountry = headerLines.map((line) => labeledHeaderValue(line, HEADER_LABELS.country)).find(Boolean);
+    let country = explicitCountry ? parseCountry(explicitCountry) : null;
 
-    const venueLine = headerLines.map((line) => line.match(/^\s*(?:racecourse|hipodrom(?:u)?|venue|track|city|şehir|il|yarış\s+yeri)\s*[:：-]\s*(.+?)\s*$/i)).find(Boolean)?.[1] || '';
+    const venueLine = headerLines.map((line) => labeledHeaderValue(line, HEADER_LABELS.venue)).find(Boolean) || '';
     const normalizedCourses = RACECOURSES.map((name) => ({ name, normalized: fold(name) }));
     const turkishCourseInLine = (line) => normalizedCourses.find((course) => new RegExp(`(^|[^a-z0-9])${course.normalized}([^a-z0-9]|$)`).test(fold(line))) || null;
     const foreignVenueInLine = (line) => FOREIGN_VENUES.find((course) => course.aliases.some((alias) => {
@@ -494,8 +512,8 @@
         : foreign ? COUNTRIES.find((entry) => entry.code === foreign.countryCode) || null : null;
     }
     if (!country && city) country = venueCountry || headerLines.map(parseCountry).find(Boolean) || null;
-    const explicitCourseConfig = headerLines.map((line) => line.match(/^\s*(?:course|track|pist)\s*(?:configuration|config|konfigürasyonu|düzeni)\s*[:：-]\s*(.+?)\s*$/i)).find(Boolean)?.[1] || '';
-    const countryName = country?.name || (explicitCountry ? explicitCountry[1].trim() : '');
+    const explicitCourseConfig = headerLines.map((line) => labeledHeaderValue(line, HEADER_LABELS.courseConfig)).find(Boolean) || '';
+    const countryName = country?.name || (explicitCountry ? explicitCountry.trim() : '');
     return { date, city, country: countryName, countryCode: country?.code || '', venueConfig: explicitCourseConfig };
   }
 
