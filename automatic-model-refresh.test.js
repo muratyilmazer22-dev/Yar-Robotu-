@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { refreshAutomaticModel, MODEL_VERSION } = require('./lib/automatic-learning');
 const { modelTrainingRuns, raceHistory, robotMemory } = require('./lib/db/schema');
 
-function createDatabase() {
+function createDatabase({ locked = true } = {}) {
   const writes = [];
   const database = {
     insert(table) {
@@ -33,7 +33,7 @@ function createDatabase() {
       return callback({
         execute: async (statement) => {
           assert.ok(statement);
-          return { rows: [] };
+          return { rows: [{ locked }] };
         },
         insert: database.insert,
         select: database.select,
@@ -53,4 +53,15 @@ test('scheduled model refresh completes and retains baseline weights when archiv
   assert.equal(result.model, MODEL_VERSION);
   assert.match(result.report.reason, /ayrı yarış günü/);
   assert.equal(database.writes.some(({ table, value }) => table === modelTrainingRuns && value.metrics?.status === 'completed'), true);
+});
+
+test('a concurrent model refresh is skipped instead of queued behind the advisory lock', async () => {
+  const database = createDatabase({ locked: false });
+  const result = await refreshAutomaticModel({ database, now: new Date('2026-11-29T04:00:00.000Z') });
+
+  assert.equal(result.runId, 17);
+  assert.equal(result.skipped, true);
+  assert.equal(result.report.updated, false);
+  assert.equal(database.writes.some(({ table, value }) => table === modelTrainingRuns && value.metrics?.status === 'skipped'), true);
+  assert.equal(database.writes.some(({ table }) => table === robotMemory), false);
 });
