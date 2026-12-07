@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { analyzeRace, analyzeBulletinRace, sortByMarketRank } = require('./scoring');
+const { analyzeRace, analyzeBulletinRace, sortByMarketRank, leaderConfidence } = require('./scoring');
 
 test('bulletin rankings include every active runner in descending model probability', () => {
   const ranked = analyzeBulletinRace({
@@ -861,4 +861,12 @@ test('market-first display order follows market rank, not the model score', () =
     { number: 1, score: 50, marketRank: null },
     { number: 2, score: 60, marketRank: null }
   ]).map((horse) => horse.number), [2, 1]);
+});
+
+test('leader confidence uses the validated gap and independent coverage thresholds', () => {
+  assert.equal(leaderConfidence([{ score: 70, independentCoverage: 60 }, { score: 57.5, independentCoverage: 60 }]).level, 'medium-high');
+  assert.equal(leaderConfidence([{ score: 70, independentCoverage: 60 }, { score: 55, independentCoverage: 60 }]).level, 'high');
+  assert.equal(leaderConfidence([{ score: 70, independentCoverage: 60 }, { score: 60, independentCoverage: 60 }]).level, 'low');
+  assert.equal(leaderConfidence([{ score: 70, independentCoverage: 40 }, { score: 50, independentCoverage: 40 }]).level, 'low');
+  assert.equal(leaderConfidence([]).level, 'unknown');
 });

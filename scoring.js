@@ -298,6 +298,17 @@
     });
   }
 
+  function leaderConfidence(horses) {
+    const sorted = [...(Array.isArray(horses) ? horses : [])].sort((a, b) => (Number(b?.score) || 0) - (Number(a?.score) || 0));
+    if (!sorted.length) return { level: 'unknown', label: 'Belirsiz', gap: null, coverage: null, leader: null };
+    const leader = sorted[0];
+    const gap = sorted.length > 1 ? (Number(leader.score) || 0) - (Number(sorted[1].score) || 0) : 0;
+    const coverage = Number(leader.independentCoverage) || 0;
+    const level = gap >= 15 && coverage >= 50 ? 'high' : gap >= 12.5 && coverage >= 50 ? 'medium-high' : 'low';
+    const label = level === 'high' ? 'Yüksek güven' : level === 'medium-high' ? 'Orta-yüksek güven' : 'Düşük güven';
+    return { level, label, gap, coverage, leader };
+  }
+
   function parseBestTimeSeconds(value) {
     const text = String(value ?? '').trim();
     if (!text) return null;
@@ -583,6 +594,6 @@
       .map((horse) => ({ ...horse, features: { ...horse.features, analystFit: null } }));
   }
 
-  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, FEATURE_LABELS, PROBABILITY_SHRINK, calibrateProbabilities, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, horseNumber, projectWeights, brierScore, rankForWeights, sortByMarketRank, analyzeRace, analyzeBulletinRace };
+  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, FEATURE_LABELS, PROBABILITY_SHRINK, calibrateProbabilities, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, horseNumber, projectWeights, brierScore, rankForWeights, sortByMarketRank, leaderConfidence, analyzeRace, analyzeBulletinRace };
 
 });
