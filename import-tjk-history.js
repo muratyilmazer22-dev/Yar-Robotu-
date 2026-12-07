@@ -5,7 +5,7 @@ const { raceHistoryAudit } = require('./lib/db/schema');
 const { refreshAutomaticModel } = require('./lib/automatic-learning');
 const { and, gte, lte, sql } = require('drizzle-orm');
 const { parseTjkCsv, parseCsvLink, parseMeetingConditions, parseMargin, normalizeName } = require('./lib/tjk-csv');
-const { partitionRecordsForUpsert } = require('./lib/archive-enrichment');
+const { mergeArchiveRecord, partitionRecordsForUpsert, raceKey } = require('./lib/archive-enrichment');
 const { normalizeArchiveRows } = require('./lib/archive-normalization');
 const { enrichRaces, fetchWorkoutRows } = require('./lib/workout');
 const { shiftDate, todayInTurkey } = require('./lib/race-dates');
@@ -299,7 +299,9 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
   }).from(raceHistory).where(and(gte(raceHistory.raceDate, from), lte(raceHistory.raceDate, to)));
   const normalizedRecords = normalizeArchiveRows(records);
   const { inserts, updates, skipped } = partitionRecordsForUpsert(normalizedRecords, existingRows);
-  const toWrite = [...inserts, ...updates];
+  const existingByKey = new Map(existingRows.map((row) => [raceKey(row), row]));
+  const mergedUpdates = updates.map((record) => mergeArchiveRecord(record, existingByKey.get(raceKey(record))));
+  const toWrite = [...inserts, ...mergedUpdates];
   const written = [];
   for (let offset = 0; offset < toWrite.length; offset += 100) {
     const batch = toWrite.slice(offset, offset + 100);
@@ -325,7 +327,7 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
         warnings.filter((warning) => warning.startsWith(`${record.raceDate} `)),
         'tjk_official_historical_backfill'
       )),
-      ...updates.flatMap((record) => createQualityAuditRows(
+      ...mergedUpdates.flatMap((record) => createQualityAuditRows(
         record.raceDate,
         [record],
         warnings.filter((warning) => warning.startsWith(`${record.raceDate} `)),

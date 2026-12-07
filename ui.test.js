@@ -51,6 +51,9 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /clearResultFormButton"\)\?\.addEventListener\("click"/);
   assert.match(script, /Sonuç formu temizlendi; arşivdeki kayıtlar silinmedi/);
   assert.match(script, /Arşiv servisi geçici olarak kullanılamıyor/);
+  assert.match(script, /window\.RaceArchiveNumbering\?\.suspected/);
+  assert.match(script, /şüpheli at numarası nedeniyle yüklenmedi/);
+  assert.match(html, /lib\/archive-numbering\.js/);
   assert.match(script, /function horseStrategyMarkup/);
   assert.match(script, /headToHeadAgainstField/);
   assert.match(script, /At geçmişi \/ strateji/);

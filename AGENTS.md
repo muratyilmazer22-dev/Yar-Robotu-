@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 534 tests at v124).
+- Tests: `npm test` (Node test runner; 551 tests at v127).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -24,6 +24,44 @@
 - First 6’lı winners: 7, 1, 8, 1, 2, 4. Our model’s winner ranks on those legs: 5, 3, 5, 6, 3, 2. DeDe’s 120-column/150 TL coupon hit **2/6** (legs 1 and 3), not 6/6. Top-6 on every leg would be 6/6 but costs 46,656 columns (58,320 TL); the minimum full coverage is 5×3×5×6×3×2 = 2,700 columns (3,375 TL). At 150 TL, 6/6 is not a fair expectation for either model.
 - Second 6’lı winners: 8, 1, 2, 4, 3, 4. DeDe’s **top-pick line** (🧲) hit 6/6, but that is a single-line pick list, not the 120-column first coupon. Do not compare a top-pick line with a budgeted coupon.
 - Lesson: the winners were deep on several legs; the missing mode is deeper coverage on wide legs and an optional, clearly labelled single-line view. Keep the top 3; 4–6-only remains a losing strategy.
+
+## Top-5 second-stage experiment (2026-12-07, analysis only)
+- Question: the model already places 78.3% of winners in its top 5. If those five are taken as a fixed pool and re-scored with a second-stage signal, does horse selection/coupon construction improve?
+- Tooling: `lib/archive-scoring.js` is the single archive feature builder, now used by `api/backtest.js` and the offline experiment (a guard fails if the backtest re-implements it). The top-five second-stage experiment was run once, failed, and its code was removed in v126; only the conclusion below is kept. No live scoring, weight, coupon default or database change.
+- Archive basis: 1,343 usable races, 2026-09-06→12-06. Rows with `finish_order_numbering_suspected` are re-mapped by the fastest recorded time (the stored order is the finish order), matching the v123 analysis.
+- Winner rank in the model order: #1 29.6%, #2 17.4%, #3 13.6%, #4 10.0%, #5 7.7%, outside 21.7%; cumulative 29.6/47.1/60.6/70.6/78.3%. The market favourite (full field) wins 30.0% and is inside the model top-5 in 99.6% of races, so restricting a coupon to the model top-5 loses almost no market information.
+- Second-stage top-1 within the five: market (AGF) 29.9%, model control 29.6%, market+form 28.7%, consensus 28.1%, precision blend 26.0%, form 22.8%, HP 21.7%. Top-3: market 63.0%, model 60.6%, consensus 61.1%. **No composite second-stage scorer beats the model order; only market support matches/edges it.**
+- Coupons (fixed picks, 126 first / 98 second complete pools): market top-3 gives 7.1/6.1% 6/6 and 57.9/57.1% 4/6+ versus model top-3 4.0/2.0% and 54.8/48.0%. At 300 TL: first model 3.2/21.4/45.2 vs market 2.4/22.2/44.4; second model 3.1/15.3/41.8 vs market 2.0/15.3/50.0. At 1,286.25 TL: first model 7.1/30.2/61.1 vs market 7.1/33.3/61.9; second model 5.1/27.6/57.1 vs market 6.1/31.6/59.2.
+- Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
+- Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
+
+## Current state (v127)
+- Cache: `race-analysis-shell-v127`; tests: 551.
+- **Archive loader refuses suspected horse numbers.** `lib/archive-numbering.js` detects the old pattern (program numbers exactly 1..N and every result repeats its finish position as the horse number). `loadArchivedResults` now skips those races and reports how many were not loaded; `formatArchivedResults` also filters them. This stops the app from presenting finish-order numbers as real program numbers.
+- **Why.** The code fix for the 1,163 suspected rows only changes new imports; the stored rows keep the old numbers until the archive is re-imported. The warning makes that state visible instead of silently loading wrong At No values.
+- **Re-import command.** `npm run import:tjk -- --from=2026-12-06 --to=2026-12-06 --no-refresh` for the first check, then the same command in chunks for 2026-09-06..2026-12-06. `mergeArchiveRecord` keeps weather, track condition, form notes and workout fields from the old row by horse name.
+- **Verification.** After the import, the loader should stop warning for the repaired rows; the archive quality audit should report `finish_order_numbering_suspected` near zero. The in-app backtest then sees the full 126/98-pool sample.
+- No model weight, probability calibration or Altılı default change.
+
+## Current state (v126)
+- Cache: `race-analysis-shell-v126`; tests: 546.
+- **Small kurgu planner added.** `lib/small-kurgu.js` builds 2–6 leg combinations from the safest legs (highest top-2 AGF coverage), with 2–3 picks per leg, exact columns/TL and archive hit rates. It is a separate card in the coupon view; the 6-leg Altılı default is unchanged. The module is loaded in `index.html` and precached by the service worker.
+- **Archive evidence (full 1,343-race scan, 126 first / 98 second pools).** Full-hit / one-miss rates: 2×3 53.2/48.0% full and 94.4/90.8% one-miss at 9 columns; 3×3 34.9/27.6% and 79.4/74.5% at 27; 3×3 + 1 banko (AGF ≥35) 19.8/11.2% and 65.9/66.3% at 9; 4×2 11.1/12.2% and 41.3/36.7% at 16; 4×3 22.2/18.4% and 60.3/56.1% at 81; 5×2 4.8/3.1% and 24.6/21.4% at 32; 6×2 1.6/1.0% and 17.5/10.2% at 64.
+- **Why.** At a small budget the 6-leg 6/6 is a lottery (1–2%). A 3-leg 3-pick or 4-leg 2-pick kurgu has a 10–50× higher full-hit rate per TL. The card recommends 2×3 for “win often”, 3×3 for balanced and 4×2 for four legs, and labels every plan “Altılı değil”.
+- **Banko is opt-in inside the 3-leg option only.** It reduces the strongest AGF ≥35 leg to one horse; columns fall from 27 to 9, absolute hit rate falls, but full-hit per TL rises. No automatic banko is applied to the Altılı.
+- **No model weight, probability calibration or Altılı default change.**
+
+## Current state (v125)
+- Cache: `race-analysis-shell-v125`; tests: 547.
+- **Coupon banko regression fixed.** After v121 moved the coupon to `buildMarketModelUnion`, `coverageCandidateIndex` still pointed at the pre-union `prioritizeCoverageCandidate` order (92.2% of legs wrong) and `isValidatedSingle` stopped seeing the market contender, so 12.4% of legs collapsed to a single longshot. `buildCouponLeg` now returns `candidateIndex` as an alias and `buildMarketModelUnion` flags `marketFavorite`/`marketContender` on its own units; a leg with a contender can no longer be reduced to one horse. `lib/pipeline.test.js` pins both.
+- **Archive backtest now uses the live leg builder.** `api/backtest.js` builds `racePlanIndex` with `buildCouponLeg`/`legsToPicks` instead of `prioritizeCoverageCandidate`, so the plan metrics in the UI and the coupon the app prints share one order. Runtime on 1,343 races: ~3.3s scoring + ~1.2s for all five budgets, well inside the 60s limit. With the union order the archive (full scan, 126 first / 98 second pools) gives 300 TL first 4.8% 6/6, 47.6% 4/6+; second 2.0% / 44.9% (form wildcard 45.9%).
+- **Top-five second stage does not beat the ranking (experiment code removed in v126).** The 1,343-race run found: the winner is in the model top 5 78.3% of the time (#1 29.6, #2 47.1, #3 60.6, #4 70.6, #5 78.3; outside 21.7%). Re-ranking the top 5 by market 29.9% top-1, form 22.8%, HP 21.7%, market+form 28.7%, consensus 28.1% vs model 29.6%. No second-stage variant improves top-1; the remaining lever is coverage and pool choice, not another ranking.
+- **Dead market-floor code removed.** `applyCouponMarketFloor` and the `marketShortlist*` fields were unreachable after the union; they are gone. `ANALYSIS_STAGES` now names the real `union` stage. `describeLegSelection` reports only the union/coverage reasons.
+- **Coupon card copy and pool-quality note.** The market-first line now says the coupon merges market top 2 with model top 2. A coupon with 4+ wide legs (top-3 AGF share < 70%) shows the archive 4/6+ gap (45-49% vs 63-65% at ≤3 wide legs).
+- **Re-import is merge-safe.** `mergeArchiveRecord` fills missing program metadata and per-horse fields (weather, track condition, form notes, workouts) from the existing row by horse name, while keeping the new real numbers. Without this, re-importing the 1,163 suspected rows would drop the weather/track coverage the old rows carry. `lib/archive-enrichment.test.js` pins it.
+- **Core schema migration added.** `db/migrations/20261207_core_tables.sql` creates `race_history`, `robot_memory`, `history_import_rate_limits`, `race_history_audit`, `shadow_race_signals`, `user_race_memory`, `user_unknown_ancestors`, and `model_training_runs` idempotently; only `bulletin_fiction_documents` had a migration before.
+- The API backtest still excludes `finish_order_numbering_suspected` rows (1,163 of 1,349). The 126/98-pool numbers above come from the full-scan experiment with the winner mapped by time; the in-app backtest shows the smaller quality-complete sample until `npm run import:tjk -- --from=2026-09-06 --to=2026-12-06 --no-refresh` re-imports real numbers. Do not include those rows in the backtest without re-import.
+- No model weight, probability calibration, coupon budget or database data change.
 
 ## Current state (v124)
 - Cache: `race-analysis-shell-v124`; tests: 534.
