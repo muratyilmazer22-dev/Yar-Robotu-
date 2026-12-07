@@ -3,9 +3,18 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 551 tests at v127).
+- Tests: `npm test` (Node test runner; 555 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Archive At No repair, 2026-12-07 (live data change)
+- The archive was re-imported through the `Import TJK` GitHub workflow (`workflow_dispatch`, `DATABASE_URL` secret) in chunks: `single-date` 2026-12-06, then `part1` 09-06→10-06, `part2` 10-07→11-06, `part3` 11-07→12-07, all with `--no-refresh`. The workflow is the only place the importer has database credentials; the sandbox has no `DATABASE_URL`.
+- Result on the public archive (`/api/race-history?limit=5000`): 1,349 → 1,625 rows, **suspected finish-order rows 1,163 → 3**, 0 rows with a missing horse number, 276 rows added for races the old import had dropped.
+- The 3 remaining rows (2026-11-30 Bursa R6, 2026-10-24 İzmir R4, 2026-09-30 İstanbul R3) are **verified false positives**: the TJK result page shows real program numbers that happen to equal the finish order (e.g. İzmir R4 `PRINCE OF DELMAR(1)` won at 1.35, `SALGUR(2)` second). `parseRacePage` drops them because `assessRaceQuality` flags the same pattern, so they stay excluded from training/backtest. Cost is 3 of 1,625 races (0.18%); do not loosen the guard without a separate, deliberate change.
+- Preserved fields: the pre-import snapshot is committed as `tmp/archive-before-import.json`; `scripts/restore-archive-metadata.js` merged weather/track/form/workout back into 1,332 rows (`mergeArchiveRecord` fills gaps only and never copies horse identity). Current coverage: weather 443, track condition 920 of 1,625 rows.
+- `import-tjk-history.js` now prints `repairedNumberingRaces`, `numberingBefore` and `numberingAfter` (total/suspected/missingNumbers plus sample keys) through `lib/archive-numbering-report.js`, so every run reports what it repaired and what is still suspected. Tests: `lib/archive-numbering-report.test.js`.
+- Loader warning is live in `script.js` (v127): `loadArchivedResults` refuses suspected races and tells the user how many were skipped.
+- **Deploy blocker:** `main` carries v127 and this report, but the production alias still serves the v122 deployment (`/service-worker.js` → `race-analysis-shell-v122`, `/lib/small-kurgu.js` → 404). The auto-deploy workflow succeeds and the Vercel deploy hook returns 2xx, yet no new production build appears; this needs Vercel-side access (token or dashboard) to diagnose. The data repair does not depend on the deploy.
 
 ## Archive scan 2026-12-07 (analysis only, no shipped change)
 - Source: public `/api/race-history?limit=5000`, 1,349 archived → 1,343 analysis-eligible, 2026-09-06→12-06, all TR. Scored with the same pipeline as `/api/backtest` (AGF-only market, odds null).
