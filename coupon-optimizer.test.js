@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreShape, getTrapAwareCounts, marketCoverage, applyFormWildcard, applySurpriseWildcard, requiredBudgetForPicks, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, applyCouponMarketFloor, findLongshotSingles, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
+const { scoreShape, getTrapAwareCounts, marketCoverage, applyFormWildcard, applySurpriseWildcard, buildMarketModelUnion, requiredBudgetForPicks, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, applyCouponMarketFloor, findLongshotSingles, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -415,6 +415,18 @@ test('surprise wildcard does not exceed the budget', () => {
   assert.deepEqual(tight.counts, [2, 2, 2, 2, 2, 2]);
 });
 
+
+test('market-model union orders market top2 first, then model top2', () => {
+  const union = buildMarketModelUnion([
+    { number: 1, name: 'MODEL1', agf: 20, odds: 5 },
+    { number: 2, name: 'MODEL2', agf: 18, odds: 6 },
+    { number: 3, name: 'MARKET1', agf: 30, odds: 2 },
+    { number: 4, name: 'MARKET2', agf: 25, odds: 3 }
+  ]);
+  assert.deepEqual(union.ranked.map((unit) => unit.number), [3, 4, 1, 2]);
+  assert.equal(union.marketFavorite.number, 3);
+  assert.equal(union.marketContender.number, 4);
+});
 
 test('a wide AGF market is not classified as an easy leg', () => {
   const ranked = [

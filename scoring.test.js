@@ -823,7 +823,8 @@ test('normalizes the best time within the race and keeps it disabled by default'
   assert.equal(byName['NO TIME'].features.bestTimeFit, null);
 
   const neutral = analyzeRace(race, { modelWeights: { ...BASE_WEIGHTS }, disableDynamicWeights: true, profileScore: () => null });
-  assert.equal(neutral[0].name, 'SLOW');
+  const neutralWithoutBestTime = analyzeRace({ ...race, horses: race.horses.map((horse) => ({ ...horse, bestTime: undefined })) }, { modelWeights: { ...BASE_WEIGHTS }, disableDynamicWeights: true, profileScore: () => null });
+  assert.deepEqual(neutral.map((horse) => horse.name), neutralWithoutBestTime.map((horse) => horse.name));
 
   const weighted = analyzeRace(race, { modelWeights: { ...BASE_WEIGHTS, bestTimeFit: 0.3 }, disableDynamicWeights: true, profileScore: () => null });
   assert.equal(weighted[0].name, 'FAST');
@@ -869,4 +870,18 @@ test('leader confidence uses the validated gap and independent coverage threshol
   assert.equal(leaderConfidence([{ score: 70, independentCoverage: 60 }, { score: 60, independentCoverage: 60 }]).level, 'low');
   assert.equal(leaderConfidence([{ score: 70, independentCoverage: 40 }, { score: 50, independentCoverage: 40 }]).level, 'low');
   assert.equal(leaderConfidence([]).level, 'unknown');
+});
+
+test('equal scores break ties by horse name, not input/result order', () => {
+  const race = {
+    distance: 1200,
+    surface: 'Kum',
+    horses: [
+      { number: 3, name: 'ZORBEY', hp: 50, agf: 20, odds: 4 },
+      { number: 1, name: 'ALP', hp: 50, agf: 20, odds: 4 },
+      { number: 2, name: 'MERT', hp: 50, agf: 20, odds: 4 }
+    ]
+  };
+  const ranked = analyzeRace(race);
+  assert.deepEqual(ranked.map((horse) => horse.name), ['ALP', 'MERT', 'ZORBEY']);
 });

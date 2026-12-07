@@ -7,6 +7,12 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v121)
+- Cache: `race-analysis-shell-v121`.
+- **P0 tie-break.** `compareRankedHorses`, `rankForWeights`, `sortByMarketRank`, `rankForScenario` break equal scores by horse name, then number. This closes the result-page-order leak that made 0%-coverage single features look like 89.5% top-1.
+- **P1 market+model union coupon.** `buildMarketModelUnion` orders the coupon as market top2 + model top2 + market rest. `buildCouponLeg` and `/api/backtest` use it; the 2-pick is the market top2 and the 4-pick is the union. The `prioritizeCoverageCandidate` reorder no longer changes the coupon order. On 06.12.2026 İzmir, the 80 TL first Altılı went from 2/6 to **3/6** (leg 2 #3+#6, winner #6) and the second Altılı from 3/6 to **4/6** (leg 7 #4+#1, winner #1); no forced banko (`budgetCoverageLimited: false`).
+- The archive backtest with the union is the validation gate; the 4/6+ and the 6/6 remain the same order of magnitude.
+
 ## Current state (v120)
 - Cache: `race-analysis-shell-v120`.
 - The coupon card reports the surprise-wildcard archive result: at 300 TL 4/6+ ~45% (standard ~44%), 6/6 unchanged; the mode is optional, default form. The 07.12.2026 5/5 was a small-sample outlier; the archive 2-pick average is 2.79/6 and the 80 TL 6/6 is 1.6%.

@@ -84,7 +84,9 @@
   function rankForWeights(horses, weights) {
     return [...(horses || [])].sort((a, b) => {
       const score = (horse) => weightedFeatureScore(horse.features, weights, weights, horse.marketAgreement).score;
-      return score(b) - score(a) || (horseNumber(a) ?? Number.MAX_SAFE_INTEGER) - (horseNumber(b) ?? Number.MAX_SAFE_INTEGER);
+      return score(b) - score(a)
+        || String(a.name || '').localeCompare(String(b.name || ''), 'tr-TR')
+        || (horseNumber(a) ?? Number.MAX_SAFE_INTEGER) - (horseNumber(b) ?? Number.MAX_SAFE_INTEGER);
     });
   }
 
@@ -280,6 +282,8 @@
     if (Math.abs(shareDifference) > 1e-12) return shareDifference;
     const agfDifference = (Number(b.agf) || 0) - (Number(a.agf) || 0);
     if (agfDifference) return agfDifference;
+    const nameOrder = String(a.name || '').localeCompare(String(b.name || ''), 'tr-TR');
+    if (nameOrder) return nameOrder;
     const aNumber = Number.isSafeInteger(a.number) && a.number > 0 ? a.number : Number.MAX_SAFE_INTEGER;
     const bNumber = Number.isSafeInteger(b.number) && b.number > 0 ? b.number : Number.MAX_SAFE_INTEGER;
     return aNumber - bNumber;
@@ -294,6 +298,7 @@
       if (aHas && bHas && aRank !== bRank) return aRank - bRank;
       if (aHas !== bHas) return aHas ? -1 : 1;
       return (Number(b?.score) || 0) - (Number(a?.score) || 0)
+        || String(a?.name || '').localeCompare(String(b?.name || ''), 'tr-TR')
         || (horseNumber(a) ?? Number.MAX_SAFE_INTEGER) - (horseNumber(b) ?? Number.MAX_SAFE_INTEGER);
     });
   }
@@ -486,8 +491,10 @@
     const pace = detectPaceScenario(race, scored);
     const theoretical = theoreticalWinProbabilities(scored, weights, pace);
     const rankForScenario = (scenarioWeights) => new Map([...scored]
-      .sort((a, b) => weightedFeatureScore(b.features, scenarioWeights, scenarioWeights, b.marketAgreement).score
+      .sort((a, b) => (weightedFeatureScore(b.features, scenarioWeights, scenarioWeights, b.marketAgreement).score
         - weightedFeatureScore(a.features, scenarioWeights, scenarioWeights, a.marketAgreement).score)
+        || String(a.name || '').localeCompare(String(b.name || ''), 'tr-TR')
+        || (horseNumber(a) ?? Number.MAX_SAFE_INTEGER) - (horseNumber(b) ?? Number.MAX_SAFE_INTEGER))
       .map((horse, index) => [horse, index + 1]));
     const baselineRanks = rankForScenario(BASE_WEIGHTS);
     const noMarketRanks = rankForScenario({ ...weights, market: 0 });

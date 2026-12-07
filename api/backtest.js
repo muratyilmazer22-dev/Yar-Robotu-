@@ -28,7 +28,7 @@ const { assessRaceQuality, partitionBacktestRows, trustedTjkSource } = require('
 const { normalizeArchiveRows } = require('../lib/archive-normalization');
 const { summarizeSixLegPools } = require('../lib/six-leg-metrics');
 const { selectionUnits } = require('../lib/ekuri');
-const { prioritizeCoverageCandidate, classifyRaceDifficulty, isValidatedSingle, SURPRISE_COVERAGE_UTILITY_BONUS } = require('../lib/coupon-optimizer');
+const { prioritizeCoverageCandidate, buildMarketModelUnion, classifyRaceDifficulty, isValidatedSingle, SURPRISE_COVERAGE_UTILITY_BONUS } = require('../lib/coupon-optimizer');
 const { evaluateSixLegPlans } = require('../lib/six-leg-plan-backtest');
 
 function validDate(value) {
@@ -242,22 +242,23 @@ module.exports = async function handler(req, res) {
       const countryCode = String(row.countryCode || program.countryCode || '').toLocaleUpperCase('tr-TR');
       const foreignContext = Boolean(countryCode && !['TR', 'TÜRKİYE', 'TURKIYE', 'TURKEY'].includes(countryCode));
       const prioritized = prioritizeCoverageCandidate(selectionUnits(scores), { foreignContext });
+      const union = buildMarketModelUnion(selectionUnits(scores), { foreignContext });
       racePlanIndex.set(`${raceDate}|${String(row.city || '')}|${Number(row.raceNo)}`, {
         date: raceDate,
         city: String(row.city || ''),
         no: Number(row.raceNo),
-        ranked: prioritized.ranked,
+        ranked: union.ranked,
         winner: { number: Number(winnerEntry.horse.number), name: winnerEntry.horse.name, couplingGroup: winnerEntry.horse.couplingGroup },
-        difficulty: classifyRaceDifficulty(prioritized.ranked),
-        marketFavorite: prioritized.marketFavorite,
-        marketFavoriteIndex: prioritized.marketFavoriteIndex,
-        marketContender: prioritized.marketContender,
-        marketContenderIndex: prioritized.marketContenderIndex,
-        marketContenderIndices: prioritized.marketContenderIndices,
+        difficulty: classifyRaceDifficulty(union.ranked),
+        marketFavorite: union.marketFavorite || prioritized.marketFavorite,
+        marketFavoriteIndex: union.marketFavoriteIndex >= 0 ? union.marketFavoriteIndex : prioritized.marketFavoriteIndex,
+        marketContender: union.marketContender || prioritized.marketContender,
+        marketContenderIndex: union.marketContenderIndex,
+        marketContenderIndices: union.marketContenderIndices,
         coverageCandidate: prioritized.candidate,
         coverageCandidateIndex: prioritized.candidateIndex,
         coverageBonus: prioritized.candidate ? SURPRISE_COVERAGE_UTILITY_BONUS : 0,
-        singleEligible: isValidatedSingle(prioritized.ranked)
+        singleEligible: isValidatedSingle(union.ranked)
       });
       const selected = scores.slice(0, 3).map((horse) => ({ horse, place: finishById.get(identity(horse)) }));
       const hits = selected.filter((entry) => Number.isFinite(entry.place) && entry.place <= 3).length;
