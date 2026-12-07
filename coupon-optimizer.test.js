@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreShape, getTrapAwareCounts, marketCoverage, applyFormWildcard, requiredBudgetForPicks, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, applyCouponMarketFloor, findLongshotSingles, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
+const { scoreShape, getTrapAwareCounts, marketCoverage, applyFormWildcard, applySurpriseWildcard, requiredBudgetForPicks, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, applyCouponMarketFloor, findLongshotSingles, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -378,6 +378,43 @@ test('form wildcard does not exceed the budget', () => {
   assert.equal(tight.columns, 64);
   assert.equal(tight.wildcardApplied, false);
 });
+
+test('surprise wildcard adds the top surprise candidates when the budget allows', () => {
+  const picks = [{
+    no: 1,
+    ranked: [
+      { number: 1, name: 'FAV', signal: 'Favori riski', score: 60, features: { form: 55 }, modelShare: 0.4 },
+      { number: 2, name: 'SECOND', signal: 'Sinyaller uyumlu', score: 58, features: { form: 58 }, modelShare: 0.3 },
+      { number: 3, name: 'SURP1', signal: 'Sürpriz adayı', score: 57, features: { form: 50 }, modelShare: 0.2 },
+      { number: 4, name: 'SURP2', signal: 'Sürpriz adayı', score: 55, features: { form: 45 }, modelShare: 0.1 }
+    ]
+  }];
+  const plan = { counts: [2], columns: 2, total: 2.5, marketCoverageByLeg: [50], budgetCoverageLimited: false, referenceBudget: 500 };
+  const wildcard = applySurpriseWildcard(picks, plan, 500, 1.25, { count: 2 });
+  assert.equal(wildcard.counts[0], 4);
+  assert.equal(wildcard.columns, 4);
+  assert.equal(wildcard.total, 5);
+  assert.equal(wildcard.surpriseApplied, true);
+  assert.deepEqual(wildcard.surpriseByLeg.map((entry) => entry.number), [3, 4]);
+  assert.equal(picks[0].count, 4);
+});
+
+test('surprise wildcard does not exceed the budget', () => {
+  const picks = [1, 2, 3, 4, 5, 6].map((no) => ({
+    no,
+    ranked: [
+      { number: 1, name: 'FAV', signal: 'Favori riski', score: 60, features: { form: 55 }, modelShare: 0.4 },
+      { number: 2, name: 'SECOND', signal: 'Sinyaller uyumlu', score: 58, features: { form: 58 }, modelShare: 0.3 },
+      { number: 3, name: 'SURP1', signal: 'Sürpriz adayı', score: 57, features: { form: 50 }, modelShare: 0.2 }
+    ]
+  }));
+  const plan = { counts: [2, 2, 2, 2, 2, 2], columns: 64, total: 80, marketCoverageByLeg: [50, 50, 50, 50, 50, 50], budgetCoverageLimited: false, referenceBudget: 80 };
+  const tight = applySurpriseWildcard(picks, plan, 80, 1.25, { count: 2 });
+  assert.equal(tight.columns, 64);
+  assert.equal(tight.surpriseApplied, false);
+  assert.deepEqual(tight.counts, [2, 2, 2, 2, 2, 2]);
+});
+
 
 test('a wide AGF market is not classified as an easy leg', () => {
   const ranked = [

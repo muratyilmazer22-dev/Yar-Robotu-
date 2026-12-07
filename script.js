@@ -2036,7 +2036,8 @@ function buildCoupon(races, budget, unit, mode = "auto") {
   if (!Number.isFinite(unit) || unit <= 0) return { error: "Kolon birim fiyatı 0'dan büyük olmalı; Kupon ayarları bölümündeki “Kolon birim fiyatı (TL)” alanını doldurun." };
   const picks = window.RacePipeline.legsToPicks(openLegs);
   const smallSixMode = document.getElementById("smallSixMode")?.value || "form";
-  const planned = window.RacePipeline.planCoupon(picks, budget, unit, mode, { smallSix: smallSixMode });
+  const surpriseCount = smallSixMode === "form+surprise4" ? 4 : 2;
+  const planned = window.RacePipeline.planCoupon(picks, budget, unit, mode, { smallSix: smallSixMode, surpriseCount });
   if (!planned.ok) return { error: planned.error };
   const { plan, selectedMode, modeReason, modeSelection } = planned;
   const columns = plan.columns;
@@ -2048,7 +2049,7 @@ function buildCoupon(races, budget, unit, mode = "auto") {
     pick.excludedHorses = pick.ranked.slice(pick.count).flatMap((unit) => unit.members || [unit]);
   }
   const longshotSingles = window.CouponOptimizer.findLongshotSingles(picks);
-  return { picks, columns, total: plan.total, budget: plan.referenceBudget, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: plan.mode || selectedMode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, marketFirst, marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), marketShortlistApplied: picks.some((pick) => pick.marketShortlistApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], smallSixMode };
+  return { picks, columns, total: plan.total, budget: plan.referenceBudget, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: plan.mode || selectedMode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, marketFirst, marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), marketShortlistApplied: picks.some((pick) => pick.marketShortlistApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallSixMode };
 }
 function formatAgf(value) {
   const number = Number(value);
@@ -2111,10 +2112,18 @@ function formatCoupon(coupon, poolTitle) {
   const marketCoverageNote = Array.isArray(coupon.marketCoverageByLeg) && coupon.marketCoverageByLeg.some((value) => Number.isFinite(value) && value < 60)
     ? `<p class="coupon-intro">Piyasa (AGF) kapsamı: ${coupon.marketCoverageByLeg.map((value, index) => `${index + 1}. ayak %${Number.isFinite(value) ? value : "—"}`).join(" · ")}. %60 altındaki ayaklarda 2 at piyasanın yarısından azını kapsıyor; bütçe izin veriyorsa 3-4 at seçin.</p>`
     : "";
-  const wildcardNote = coupon.wildcardApplied
-    ? `<p class="coupon-intro">Form wildcard: ${coupon.wildcardByLeg.map((entry) => `${entry.no}. ayak #${entry.number} ${escapeHtml(entry.name || "isimsiz at")} (form ${Number(entry.form).toFixed(1)})`).join(" · ")}. Arşiv: 6/6 ~%3, 4/6+ ~%38-43; maliyet ${coupon.total.toFixed(2)} TL.</p>`
-    : coupon.smallSixMode === "form"
-      ? `<p class="coupon-intro">Form wildcard: bu bütçede ek seçim yapılamadı. 6/6 için ortalama 213 TL gerekir; standart modda 6/6 ~%1.6, 4/6+ ~%31.</p>`
+  const formWildcards = coupon.wildcardByLeg.filter((entry) => entry.type !== "surprise");
+  const surpriseWildcards = coupon.wildcardByLeg.filter((entry) => entry.type === "surprise");
+  const formWildcardText = formWildcards.length
+    ? `Form wildcard: ${formWildcards.map((entry) => `${entry.no}. ayak #${entry.number} ${escapeHtml(entry.name || "isimsiz at")} (form ${Number(entry.form).toFixed(1)})`).join(" · ")}.`
+    : "";
+  const surpriseWildcardText = surpriseWildcards.length
+    ? `Sürpriz adayı: ${surpriseWildcards.map((entry) => `${entry.no}. ayak #${entry.number} ${escapeHtml(entry.name || "isimsiz at")} (puan ${Number(entry.score).toFixed(1)})`).join(" · ")}.`
+    : "";
+  const wildcardNote = (formWildcardText || surpriseWildcardText)
+    ? `<p class="coupon-intro">${[formWildcardText, surpriseWildcardText, formWildcards.length ? "Form wildcard arşivi: 6/6 ~%3, 4/6+ ~%38-43." : "", surpriseWildcards.length ? "Sürpriz adayı modunun arşiv doğrulaması sürüyor." : "", `Maliyet ${coupon.total.toFixed(2)} TL.`].filter(Boolean).join(" ")}</p>`
+    : (coupon.smallSixMode === "form" || coupon.smallSixMode === "form+surprise" || coupon.smallSixMode === "form+surprise4")
+      ? `<p class="coupon-intro">Form/Sürpriz wildcard: bu bütçede ek seçim yapılamadı. 6/6 için ortalama 213 TL (form) veya 960 TL (form + 2 sürpriz) gerekir; standart modda 6/6 ~%1.6, 4/6+ ~%31.</p>`
       : "";
   const widestIndex = Array.isArray(coupon.marketCoverageByLeg) && coupon.marketCoverageByLeg.length
     ? coupon.marketCoverageByLeg.reduce((best, value, index, array) => (Number.isFinite(value) && (best < 0 || value < array[best]) ? index : best), -1)
