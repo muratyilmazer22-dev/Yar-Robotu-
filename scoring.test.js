@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { analyzeRace, analyzeBulletinRace } = require('./scoring');
+const { analyzeRace, analyzeBulletinRace, sortByMarketRank } = require('./scoring');
 
 test('bulletin rankings include every active runner in descending model probability', () => {
   const ranked = analyzeBulletinRace({
@@ -847,4 +847,18 @@ test('a horse without a best time is not penalized when the feature has weight',
   assert.equal(byName.FAST.features.bestTimeFit, 100);
   assert.ok(byName['NO TIME'].score > byName.SLOW.score, 'a missing time must not be treated as a slow time');
   assert.equal(scored[0].name, 'FAST');
+});
+
+test('market-first display order follows market rank, not the model score', () => {
+  const horses = [
+    { number: 10, score: 70.1, marketRank: 3 },
+    { number: 4, score: 64.1, marketRank: 1 },
+    { number: 2, score: 52.9, marketRank: 2 },
+    { number: 7, score: 42.1, marketRank: 4 }
+  ];
+  assert.deepEqual(sortByMarketRank(horses).map((horse) => horse.number), [4, 2, 10, 7]);
+  assert.deepEqual(sortByMarketRank([
+    { number: 1, score: 50, marketRank: null },
+    { number: 2, score: 60, marketRank: null }
+  ]).map((horse) => horse.number), [2, 1]);
 });
