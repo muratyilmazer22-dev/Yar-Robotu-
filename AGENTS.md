@@ -3,9 +3,13 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 512 tests at v116).
+- Tests: `npm test` (Node test runner; 513 tests at v117).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v117)
+- Cache: `race-analysis-shell-v117`.
+- **The analysis table shows a validated model-leader confidence badge.** The archive check on 1,343 races: model top-1 29.6% vs market favourite 29.3% (essentially tied); the recent walk-forward gives market 35.3% vs model 31.8%, and marketBlend 35.3% / marketHeavy 34.1% / marketResidual 34.1%, so a blind market+model blend does not beat the market. The one validated edge is the model leader's score gap: on the last 287 races, a leader with gap ≥12.5 and independent coverage ≥50 wins 39.7% (25/63), gap ≥15 wins 45.9% (17/37), versus 28.2% model and 29.3% market. `leaderConfidence` labels the race high / medium-high / low; the table prints the leader, gap, coverage and the validation rate. On the 07.12.2026 Bursa 1st leg the leader had a 6.0-point gap and 42% coverage, so it is labelled low confidence and the card points to the market favourite and 3-4 pick coverage. The surprise-candidate flag is a coverage signal, not a single pick: the winner was among flagged candidates in 35.6% of 1,171 races.
 
 ## Current state (v116)
 - Cache: `race-analysis-shell-v116`.

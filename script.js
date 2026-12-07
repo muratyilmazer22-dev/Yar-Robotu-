@@ -1881,6 +1881,10 @@ function analysisTableMarkup(ranked) {
   const marketFirstNote = ranked.marketFirst
     ? `<p class="hint">Paylaşılan model doğrulanmadığı için bu tablo <strong>piyasa (AGF/oran) sırasına</strong> göre dizildi. "PUAN" sütunu modelin ikincil görüşüdür; tek başına sıralama kanıtı değildir.</p>`
     : "";
+  const leaderConfidence = window.RaceScoring.leaderConfidence(ranked);
+  const confidenceNote = leaderConfidence.leader
+    ? `<p class="hint">Model lideri #${Number.isSafeInteger(leaderConfidence.leader.number) ? leaderConfidence.leader.number : "—"} ${escapeHtml(leaderConfidence.leader.name || "İsimsiz at")}: lider farkı ${leaderConfidence.gap.toFixed(1)} puan, bağımsız kapsam %${leaderConfidence.coverage} → <strong>${leaderConfidence.label}</strong>. ${leaderConfidence.level === "low" ? "Piyasa favorisi daha güvenli; geniş ayakta 3-4 at kapsamı düşünün." : `Son validasyonda bu eşik ${leaderConfidence.level === "high" ? "37 koşuda %45.9" : "63 koşuda %39.7"} isabet etti; yine de garanti değil.`}</p>`
+    : "";
   const featureColumns = [
     { key: "form", label: "Form", value: (horse) => horse.features.form === null ? "—" : horse.features.form.toFixed(1) },
     { key: "market", label: "Piyasa", value: (horse) => horse.features.market === null ? "—" : horse.features.market.toFixed(1) },
@@ -1910,7 +1914,7 @@ function analysisTableMarkup(ranked) {
     ];
     return `<tr${index === 0 ? ' class="leader-row"' : ""}>${cells.map((cell) => `<td>${cell}</td>`).join("")}</tr>`;
   }).join("");
-  return `${marketFirstNote}<p class="hint">Bülten HP, form, AGF/oran verileri; varsa yalnızca yarış tarihinden önceki doğrulanmış arşivden pist, hava, jokey/antrenör geçmişi, jokey-at uyumu, mesafe, kilo, takı, rakip ve soy hattı sinyalleri birlikte değerlendirilir. Eksik eşleşmeler puanlanmaz; veri yoksa alan bilinmiyor kalır. AGF ve oran uyuşmazsa piyasa etkisi düşürülür. Puan ve göreli sıralama kazanma olasılığı değildir.</p><div class="analysis-table-wrap" role="region" aria-label="Atların detaylı analiz tablosu" tabindex="0"><table class="analysis-table"><thead><tr>${headers.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `${marketFirstNote}${confidenceNote}<p class="hint">Bülten HP, form, AGF/oran verileri; varsa yalnızca yarış tarihinden önceki doğrulanmış arşivden pist, hava, jokey/antrenör geçmişi, jokey-at uyumu, mesafe, kilo, takı, rakip ve soy hattı sinyalleri birlikte değerlendirilir. Eksik eşleşmeler puanlanmaz; veri yoksa alan bilinmiyor kalır. AGF ve oran uyuşmazsa piyasa etkisi düşürülür. Puan ve göreli sıralama kazanma olasılığı değildir.</p><div class="analysis-table-wrap" role="region" aria-label="Atların detaylı analiz tablosu" tabindex="0"><table class="analysis-table"><thead><tr>${headers.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function distanceDosageMarkup(ranked) {
   const horses = [...new Map((Array.isArray(ranked) ? ranked : [])
