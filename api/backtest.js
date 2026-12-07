@@ -2,10 +2,7 @@ const { and, eq, gte, lte } = require('drizzle-orm');
 const { raceHistory, robotMemory } = require('../lib/db/schema');
 const { MODEL_KEY, MODEL_VERSION } = require('../lib/model-version');
 const { analyzeRace, BASE_WEIGHTS, PROBABILITY_SHRINK, raceWinProbabilities } = require('../scoring');
-const classHistory = require('../class-history');
-const raceContext = require('../lib/race-context');
-const pedigreeHistory = require('../lib/pedigree-history');
-const raceRelations = require('../lib/race-relations');
+const { archiveFormScore, createArchiveIndexes, buildScoringRace } = require('../lib/archive-scoring');
 const { getWinnerRank, getWinnerRankBucket, summarizeWinnerRankContexts } = require('../lib/backtest-metrics');
 const { createReturnMetrics, recordReturn, finalizeReturnMetrics } = require('../lib/backtest-economics');
 const { evaluateWalkForward } = require('../lib/advanced-model-evaluation');
@@ -28,7 +25,7 @@ const { assessRaceQuality, partitionBacktestRows, trustedTjkSource } = require('
 const { normalizeArchiveRows } = require('../lib/archive-normalization');
 const { summarizeSixLegPools } = require('../lib/six-leg-metrics');
 const { selectionUnits } = require('../lib/ekuri');
-const { prioritizeCoverageCandidate, buildMarketModelUnion, classifyRaceDifficulty, isValidatedSingle, SURPRISE_COVERAGE_UTILITY_BONUS } = require('../lib/coupon-optimizer');
+const { buildCouponLeg, legsToPicks } = require('../lib/pipeline');
 const { evaluateSixLegPlans } = require('../lib/six-leg-plan-backtest');
 
 function validDate(value) {
@@ -45,17 +42,6 @@ function identity(horse) {
   if (number != null && Number.isFinite(Number(number))) return `number:${Number(number)}`;
   return `name:${normalizeIdentityName(horse?.name)}`;
 }
-
-function archiveFormScore(index, horse, raceDate) {
-  if (String(horse?.form || '').trim()) return null;
-  const prior = raceContext.findHorseStarts(index, horse?.name, raceDate)
-    .filter((start) => start.date < raceDate)
-    .slice(0, 6);
-  if (!prior.length) return null;
-  const average = prior.reduce((sum, start) => sum + Math.max(0, 10 - Math.min(10, Number(start.place) || 10)), 0) / prior.length;
-  return Math.round(average * 10);
-}
-
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -138,13 +124,10 @@ module.exports = async function handler(req, res) {
       ...Object.fromEntries(Object.keys(BASE_WEIGHTS).map((feature) => [feature, { present: 0, total: 0 }])),
       jockeyVenueFit: { present: 0, total: 0 }
     };
-    const contextIndex = raceContext.createIndex(analysisRows);
+    const archiveIndexes = createArchiveIndexes(analysisRows);
     const walkForwardRaces = [];
     const racePlanIndex = new Map();
     const contextualWinnerRanks = [];
-    const classIndex = classHistory.createIndex(analysisRows);
-    const pedigreeIndex = pedigreeHistory.createIndex(analysisRows);
-    const relationIndex = raceRelations.createIndex(analysisRows);
 
     for (const row of analysisRows) {
       const program = row.program || {};
@@ -157,40 +140,7 @@ module.exports = async function handler(req, res) {
       }
 
       const finishById = new Map(finishers.map((horse) => [identity(horse), Number(horse.finishPosition)]).filter(([, place]) => Number.isFinite(place) && place > 0));
-      const raceDate = String(row.raceDate || '').slice(0, 10);
-      const scoringHorses = horses.map((horse) => ({
-        ...horse,
-        odds: null,
-        ...raceContext.scoreForHorse(contextIndex, horse.name, {
-          city: row.city,
-          country: row.country || program.country || '',
-          countryCode: row.countryCode || program.countryCode || '',
-          weather: program.weather,
-          surface: program.surface,
-          trackCondition: program.trackCondition,
-          surfaceChange: program.surfaceChange,
-          distance: program.distance,
-          jockey: horse.jockey,
-          trainer: horse.trainer,
-          weight: horse.weight,
-          tack: horse.tack
-        }, raceDate),
-        formScore: archiveFormScore(contextIndex, horse, raceDate),
-        classHistoryScore: classHistory.scoreForHorse(classIndex, horse.name, program.raceType || program.raceCategory || program.title || '', raceDate),
-        groupFit: classHistory.groupFitForHorse(classIndex, horse.name, raceDate),
-        pedigreeFit: pedigreeHistory.scoreForHorse(pedigreeIndex, horse, { surface: program.surface, distance: program.distance }, raceDate),
-        rivalFit: raceRelations.scoreAgainstField({ horses: horses.filter((runner) => !runner.scratched) }, horse, relationIndex, raceDate)
-      }));
-      const scoringRace = {
-        distance: Number.isFinite(Number(program.distance)) && Number(program.distance) > 0 ? Number(program.distance) : null,
-        surface: program.surface,
-        type: program.raceCategory || program.raceType,
-        city: row.city,
-        country: row.country || program.country || '',
-        countryCode: row.countryCode || program.countryCode || '',
-        venueConfig: row.venueConfig || program.venueConfig || program.courseConfig || program.trackConfiguration || '',
-        horses: scoringHorses
-      };
+      const { scoringRace, raceDate } = buildScoringRace(row, archiveIndexes);
       const scores = analyzeRace(scoringRace);
       for (const horse of scores) {
         for (const feature of Object.keys(derivedFeatureCounts)) {
@@ -241,23 +191,26 @@ module.exports = async function handler(req, res) {
       });
       const countryCode = String(row.countryCode || program.countryCode || '').toLocaleUpperCase('tr-TR');
       const foreignContext = Boolean(countryCode && !['TR', 'TÜRKİYE', 'TURKIYE', 'TURKEY'].includes(countryCode));
-      const prioritized = prioritizeCoverageCandidate(selectionUnits(scores), { foreignContext });
+      // Same leg builder as the live coupon (lib/pipeline), so archive plan metrics cannot drift
+      // from the order the app actually prints.
+      const leg = buildCouponLeg({ no: Number(row.raceNo) }, selectionUnits(scores), { foreignContext });
+      const pick = legsToPicks([leg])[0];
       racePlanIndex.set(`${raceDate}|${String(row.city || '')}|${Number(row.raceNo)}`, {
         date: raceDate,
         city: String(row.city || ''),
         no: Number(row.raceNo),
-        ranked: prioritized.ranked,
+        ranked: pick.ranked,
         winner: { number: Number(winnerEntry.horse.number), name: winnerEntry.horse.name, couplingGroup: winnerEntry.horse.couplingGroup },
-        difficulty: classifyRaceDifficulty(prioritized.ranked),
-        marketFavorite: prioritized.marketFavorite,
-        marketFavoriteIndex: prioritized.marketFavoriteIndex,
-        marketContender: prioritized.marketContender,
-        marketContenderIndex: prioritized.marketContenderIndex,
-        marketContenderIndices: prioritized.marketContenderIndices,
-        coverageCandidate: prioritized.candidate,
-        coverageCandidateIndex: prioritized.candidateIndex,
-        coverageBonus: prioritized.candidate ? SURPRISE_COVERAGE_UTILITY_BONUS : 0,
-        singleEligible: isValidatedSingle(prioritized.ranked)
+        difficulty: pick.difficulty,
+        marketFavorite: pick.marketFavorite,
+        marketFavoriteIndex: pick.marketFavoriteIndex,
+        marketContender: pick.marketContender,
+        marketContenderIndex: pick.marketContenderIndex,
+        marketContenderIndices: pick.marketContenderIndices,
+        coverageCandidate: pick.coverageCandidate,
+        coverageCandidateIndex: pick.coverageCandidateIndex,
+        coverageBonus: pick.coverageBonus,
+        singleEligible: pick.singleEligible
       });
       const selected = scores.slice(0, 3).map((horse) => ({ horse, place: finishById.get(identity(horse)) }));
       const hits = selected.filter((entry) => Number.isFinite(entry.place) && entry.place <= 3).length;
