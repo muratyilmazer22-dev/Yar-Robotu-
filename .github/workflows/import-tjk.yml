@@ -12,7 +12,13 @@ on:
           - part1
           - part2
           - part3
+          - single-date
           - repair-dry-run
+      date:
+        description: "Tek tarih (YYYY-MM-DD); single-date icin"
+        required: false
+        default: "2026-12-06"
+        type: string
 
 jobs:
   run-import:
@@ -27,15 +33,18 @@ jobs:
           node-version: "20"
           cache: "npm"
       - run: npm ci
+      - name: Run single date
+        if: github.event.inputs.step == 'single-date'
+        run: npm run import:tjk -- --from=${{ github.event.inputs.date }} --to=${{ github.event.inputs.date }} --no-refresh
       - name: Run part 1
         if: github.event.inputs.step == 'part1'
-        run: npm run import:tjk -- --from=2026-09-06 --to=2026-10-06
+        run: npm run import:tjk -- --from=2026-09-06 --to=2026-10-06 --no-refresh
       - name: Run part 2
         if: github.event.inputs.step == 'part2'
-        run: npm run import:tjk -- --from=2026-10-07 --to=2026-11-06
+        run: npm run import:tjk -- --from=2026-10-07 --to=2026-11-06 --no-refresh
       - name: Run part 3
         if: github.event.inputs.step == 'part3'
-        run: npm run import:tjk -- --from=2026-11-07 --to=2026-12-07
+        run: npm run import:tjk -- --from=2026-11-07 --to=2026-12-07 --no-refresh
       - name: Run repair dry-run
         if: github.event.inputs.step == 'repair-dry-run'
         run: npm run repair:archive -- --dry-run
