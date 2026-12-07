@@ -22,6 +22,9 @@ test('detects a late scratch and a jockey change against the saved program', () 
   assert.deepEqual(comparePreRaceChanges(current, previous), {
     scratches: ['5. koşu #8 LADY ZETA'],
     jockeyChanges: ['5. koşu #4 MY TWO SOPHIA\'S: A. JOCKEY → C. JOCKEY'],
+    weightChanges: [],
+    tackChanges: [],
+    raceChanges: [],
     removed: [],
     compared: 2
   });

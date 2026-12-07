@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreShape, getTrapAwareCounts, marketCoverage, applyFormWildcard, applySurpriseWildcard, buildMarketModelUnion, requiredBudgetForPicks, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, applyCouponMarketFloor, findLongshotSingles, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
+const { scoreShape, getTrapAwareCounts, marketCoverage, applyFormWildcard, applySurpriseWildcard, buildMarketModelUnion, requiredBudgetForPicks, coverageCost, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, applyCouponMarketFloor, findLongshotSingles, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -343,6 +343,13 @@ test('computes the minimum budget for extra picks on one leg', () => {
   assert.equal(requiredBudgetForPicks(plan, 0, 2, 1.25), null);
   assert.equal(requiredBudgetForPicks(plan, 0, 4, 0), null);
   assert.equal(requiredBudgetForPicks(null, 0, 4, 1.25), null);
+});
+
+test('coverageCost reports the columns needed to raise every leg to a target', () => {
+  const plan = { counts: [2, 5, 3, 2, 1, 2], columns: 120 };
+  assert.deepEqual(coverageCost(plan, 4, 1.25), { target: 4, columns: 5120, total: 6400 });
+  assert.deepEqual(coverageCost(plan, 6, 1.25), { target: 6, columns: 46656, total: 58320 });
+  assert.equal(coverageCost(plan, 0, 1.25), null);
 });
 
 test('form wildcard adds the best signal-compatible form horse when the budget allows', () => {

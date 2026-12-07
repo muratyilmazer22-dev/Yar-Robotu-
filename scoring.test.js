@@ -581,6 +581,17 @@ test('pace scenarios identify leaders and apply the analytical pace adjustment',
   assert.ok(Math.abs(probabilities.reduce((sum, probability) => sum + probability, 0) - 1) < 1e-12);
 });
 
+test('pace bonus stays empty without declared running style', () => {
+  const { detectPaceScenario } = require('./scoring');
+  const pace = detectPaceScenario({}, [
+    { number: 1, features: { rating: 60 } },
+    { number: 2, features: { rating: 60 } }
+  ]);
+
+  assert.equal(pace.scenario, 'balanced');
+  assert.deepEqual(pace.bonusHorseNumbers, []);
+});
+
 test('analytical probabilities are finite, normalized, ranked, and need no simulation output', () => {
   const ranked = analyzeRace({
     horses: [
