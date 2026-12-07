@@ -56,7 +56,9 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /At geçmişi \/ strateji/);
   assert.match(script, /Bülten potansiyeli/);
   assert.match(script, /Eküri grubu tek seçimdir/);
-  assert.match(script, /Soy DNA profili/);
+  assert.match(script, /Soy yatkınlığı profili/);
+  assert.match(script, /consensusRankingMarkup/);
+  assert.match(script, /Değer \/ konsensüs sıralaması/);
   assert.match(script, /Uyum profili/);
   assert.match(script, /function distanceDosageMarkup/);
   assert.match(script, /Mesafe \/ dozaj analizi/);
@@ -65,6 +67,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /Aşırı stayer profili/);
   assert.match(script, /DI\/CD hesaplanamadı/);
   assert.match(html, /pedigree-dosage\.js/);
+  assert.match(html, /lib\/consensus\.js/);
   assert.match(html, /lib\/result-context\.js/);
   const serviceWorker = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
   assert.match(serviceWorker, /lib\/model-version\.js/);

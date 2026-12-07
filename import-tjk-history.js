@@ -4,9 +4,10 @@ const { createQualityAuditRows, assessRaceQuality } = require('./lib/archive-qua
 const { raceHistoryAudit } = require('./lib/db/schema');
 const { refreshAutomaticModel } = require('./lib/automatic-learning');
 const { and, gte, lte, sql } = require('drizzle-orm');
-const { parseTjkCsv, parseCsvLink, parseMeetingConditions } = require('./lib/tjk-csv');
+const { parseTjkCsv, parseCsvLink, parseMeetingConditions, parseMargin, normalizeName } = require('./lib/tjk-csv');
 const { partitionRecordsForUpsert } = require('./lib/archive-enrichment');
 const { normalizeArchiveRows } = require('./lib/archive-normalization');
+const { enrichRaces, fetchWorkoutRows } = require('./lib/workout');
 const { shiftDate, todayInTurkey } = require('./lib/race-dates');
 
 const ORIGIN = 'https://www.tjk.org';
@@ -76,6 +77,9 @@ async function getPage(url, accept = 'text/html', { attempts = REQUEST_ATTEMPTS,
 }
 
 async function parseCityResultPage(html, raceDate, city, sourceUrl, warnings = []) {
+  const htmlRaces = parseRacePage(html, raceDate, city, sourceUrl);
+  if (htmlRaces.length) return htmlRaces;
+  warnings.push(`${raceDate} ${city}: HTML result page contained no complete races; TJK CSV fallback used.`);
   const csvUrl = parseCsvLink(html);
   if (csvUrl) {
     try {
@@ -87,15 +91,16 @@ async function parseCityResultPage(html, raceDate, city, sourceUrl, warnings = [
         sourceUrl: csvUrl,
         csvUrl,
         weather: conditions.weather,
-        trackConditions: conditions.tracks
+        trackConditions: conditions.tracks,
+        horseNumbers: buildHorseNumberMap(htmlRaces)
       });
       if (races.length) return races;
-      warnings.push(`${raceDate} ${city}: TJK CSV contained no complete races; HTML fallback used.`);
+      warnings.push(`${raceDate} ${city}: TJK CSV contained no complete races.`);
     } catch (error) {
-      warnings.push(`${raceDate} ${city}: TJK CSV failed (${error.message}); HTML fallback used.`);
+      warnings.push(`${raceDate} ${city}: TJK CSV failed (${error.message}).`);
     }
   }
-  return parseRacePage(html, raceDate, city, sourceUrl);
+  return [];
 }
 
 function parseCityLinks(indexHtml) {
@@ -109,6 +114,32 @@ function parseCityLinks(indexHtml) {
     links.push({ cityId, city: textFromHtml(labelHtml).replace(/\s*\([^)]*\)\s*$/, ''), url: `${ORIGIN}${decodeEntities(href)}` });
   }
   return links;
+}
+
+function parseAgfCell(value) {
+  const text = String(value || '');
+  const agf = numeric(text);
+  const rank = text.match(/\((\d{1,3})\)/)?.[1];
+  return { agf, agfRank: rank ? Number(rank) : null };
+}
+
+function buildHorseNumberMap(races) {
+  const map = {};
+  for (const race of Array.isArray(races) ? races : []) {
+    const byName = {};
+    const byFinish = {};
+    for (const runner of race.program?.runners || []) {
+      const key = normalizeName(runner.name);
+      if (key && Number.isSafeInteger(Number(runner.horseNumber))) byName[key] = Number(runner.horseNumber);
+    }
+    for (const runner of race.results?.runners || []) {
+      if (Number.isSafeInteger(Number(runner.finishPosition)) && Number.isSafeInteger(Number(runner.horseNumber))) {
+        byFinish[Number(runner.finishPosition)] = Number(runner.horseNumber);
+      }
+    }
+    map[race.raceNo] = { byName, byFinish };
+  }
+  return map;
 }
 
 function parseRacePage(html, raceDate, city, sourceUrl) {
@@ -145,6 +176,7 @@ function parseRacePage(html, raceDate, city, sourceUrl) {
       const origin = row[4] || '';
       const pedigree = origin.split(/\s*[-–—]\s*/);
       const damLine = (pedigree.slice(1).join(' - ') || '').split(/\s*\/\s*/);
+      const agf = parseAgfCell(row[11]);
       const runner = {
         horseNumber,
         no: horseNumber,
@@ -160,16 +192,34 @@ function parseRacePage(html, raceDate, city, sourceUrl) {
         trainer: row[8] || '',
         tack: [...new Set((nameCell.match(/\b(?:KG|K|DB|SKG|SK|GKR)\b/gi) || []).map((code) => code.toUpperCase()))],
         handicapPoints: numeric(row[15]),
-        agf: numeric(row[11]),
+        agf: agf.agf,
+        agfRank: agf.agfRank,
+        startStall: numeric(row[12]),
+        time: row[9] || '',
+        odds: numeric(row[10]),
+        margin: row[13] || '',
+        marginLengths: parseMargin(row[13]),
         form: '',
         scratched: false
       };
       runners.push(runner);
       if (Number.isSafeInteger(finishPosition) && finishPosition > 0) {
-        resultRunners.push({ horseNumber, no: horseNumber, finishPosition, odds: numeric(row[10]) });
+        resultRunners.push({
+          horseNumber,
+          no: horseNumber,
+          name,
+          jockey: row[6] || '',
+          trainer: row[8] || '',
+          finishPosition,
+          odds: numeric(row[10]),
+          time: row[9] || '',
+          marginLengths: parseMargin(row[13])
+        });
       }
     }
     if (runners.length < 2 || !resultRunners.some((runner) => runner.finishPosition === 1)) continue;
+    runners.sort((a, b) => a.horseNumber - b.horseNumber);
+    resultRunners.sort((a, b) => a.finishPosition - b.finishPosition);
 
     const surface = distanceMatch?.[2] || '';
     const record = {
@@ -199,6 +249,7 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
 
   const records = [];
   const warnings = [];
+  let workoutAttached = 0;
   for (let date = from; date <= to; date = shiftDate(date, 1)) {
     try {
       const indexUrl = `${ORIGIN}/TR/YarisSever/Info/Page/GunlukYarisSonuclari?QueryParameter_Tarih=${dateToTjk(date)}`;
@@ -208,7 +259,20 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
         await new Promise((resolve) => setTimeout(resolve, REQUEST_DELAY_MS));
         try {
           const html = await getPage(link.url);
-          records.push(...await parseCityResultPage(html, date, link.city, link.url, warnings));
+          const cityRaces = await parseCityResultPage(html, date, link.city, link.url, warnings);
+          if (cityRaces.length) {
+            try {
+              const workoutRows = await fetchWorkoutRows(date, link.city, { timeoutMs: 9000 });
+              const attached = enrichRaces(cityRaces, workoutRows);
+              workoutAttached += attached;
+              if (workoutRows.length && !attached) {
+                warnings.push(`${date} ${link.city}: TJK idman rows found but no horse names matched.`);
+              }
+            } catch (error) {
+              warnings.push(`${date} ${link.city}: TJK idman unavailable (${error.message}).`);
+            }
+          }
+          records.push(...cityRaces);
         } catch (error) {
           warnings.push(`${date} ${link.city}: ${error.message}`);
         }
@@ -281,6 +345,7 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
     updatedRaces: updates.length,
     existingRacesSkipped: skipped.length,
     writtenRaces: written.length,
+    workoutAttachedRunners: workoutAttached,
     needsReview: records.filter((row) => assessRaceQuality(row).status !== 'complete').length,
     warningCount: warnings.length,
     warningSamples: warnings.slice(0, 10)
@@ -305,7 +370,12 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
 }
 
 if (require.main === module) {
-  importArchive().catch((error) => {
+  const args = process.argv.slice(2);
+  const option = (name) => args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3) || null;
+  const startDate = option('from');
+  const endDate = option('to');
+  const refreshModel = !args.includes('--no-refresh');
+  importArchive({ startDate, endDate, refreshModel }).catch((error) => {
     console.error('[import] TJK backfill failed:', error?.code || error?.message || 'UNKNOWN_ERROR');
     process.exitCode = 1;
   }).finally(async () => {
@@ -313,4 +383,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { decodeEntities, textFromHtml, dateToTjk, threeMonthsAgo, parseCityLinks, parseRacePage, parseCityResultPage, getPage, importArchive };
+module.exports = { decodeEntities, textFromHtml, dateToTjk, threeMonthsAgo, parseCityLinks, parseRacePage, parseCityResultPage, buildHorseNumberMap, getPage, importArchive };

@@ -3,9 +3,44 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 517 tests at v119).
+- Tests: `npm test` (Node test runner; 534 tests at v124).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Archive scan 2026-12-07 (analysis only, no shipped change)
+- Source: public `/api/race-history?limit=5000`, 1,349 archived → 1,343 analysis-eligible, 2026-09-06→12-06, all TR. Scored with the same pipeline as `/api/backtest` (AGF-only market, odds null).
+- Winner rank: model top-1 29.6%, top-3 60.6%, 4–6 24.0%, 7+ 15.4%; market top-1 29.9%, top-3 62.7%, 4–6 23.7%, 7+ 13.7%. Cumulative model 1→8: 29.6/47.0/60.6/70.6/78.3/84.6/88.6/92.5; market: 29.9/49.2/62.7/72.8/80.4/86.3/90.8/94.3. **Do not drop the top 3**: 4–6-only gives 0.0%/1.0% 6/6 and 3.2%/4.1% 4/6+ on 126 first / 98 second pools.
+- Real-pool fixed strategies (first/second): 2-pick market 0.8/1.0% 6/6, 30/34% 4/6+; market top-3 5.6/3.1%, 56/56% at 729 col; market top-3 + best market-supported model 4–6 11.9/14.3%, 73/73.5% at ~4.6k/5.1k col; market top-4 15.9/15.3%, 73/76.5%; model top-6 36.5/36.7% at 44.6k col. The 4th pick is the highest marginal coverage gain; the 6th costs 55k TL for +36% 6/6.
+- Cheap mid-tier: market top-3 + “Sinyaller uyumlu” outside market top-2 (harmony wildcard) = 9.5/6.1% 6/6, 64/67% 4/6+ at 1,244/1,427 TL. Adding only that wildcard to the 2-pick = 3.2/3.1% 6/6, 44/49% 4/6+ at 187/226 TL.
+- Signals: “Veri yetersiz” is 31.1% of winners; when market top-3 it wins 24.4% (242 winners) → never drop a market top-3 horse for missing model data. “Favori riski” wins 25.4% and averages market rank 1.32 → it is the market favourite, the label is misleading. “Sürpriz adayı” flags ~50% of the field and 31% of winners; inside it, market 4–6 wins 7.6% vs market 7+ 2.8% → restrict the wildcard to market 4–6 first. Hard misses (outside both top-3) are 32.5% of races and no feature separates them (all AUC ≤51): cover, do not try to pick.
+- Feature AUC: market 74.2, venue 66.4, form 66.0, tack 65.6, track 65.3, class 64.8, distance 64.8, rival 63.6, weather 63.3, time 63.0, rating 62.5, jockey 62.0; pedigree 53.1, weight 52.1, group 51.3, rest 49.1. Zeroing weak features, market-up, context-up and AUC-weighted sets did not improve holdout top-1/top-3/Brier → weights are not the lever; coverage is.
+- Recommendation: keep the top-3, add an optional 4th pick from model 4–6 chosen by market support, only on wide (10+, especially 13+) or low-gap legs; or use the harmony wildcard as the cheap mid-tier. Validate in the archive backtest before promotion.
+- Time split (<2026-11-09 train / ≥2026-11-09 test): model top-3 62.6→56.5%, 4–6 23.0→26.1%, 7+ 14.5→17.4%; market test top-3 58.0%, 4–6 27.1%, 7+ 15.0%. The top-3 is weaker recently, so the 4th-pick case is stronger, but top-3 still covers over half.
+- Test-period pools: 1st market top-3 + model 4–6 6.4% 6/6 / 59.6% 4/6+, market top-4 8.5% / 59.6%; 2nd 14.7% / 67.6% and 11.8% / 67.6%. 4–6-only stays 0.0% 6/6. The 4th-pick gain holds out of sample, especially on the second Altılı.
+- Selective 4th-pick hit rate per added leg: existing form wildcard 17.2/18.3%, “uyumlu” model 4–6 15.4/18.2%, best market-supported model 4–6 9.7/11.4%, market #3 13.0/11.6%. The existing form wildcard is already the best selective pick; the missing mode is adding a 4th pick on **every** leg.
+- Inside model 4–6, the winner is best identified by market support (AUC 59.6), jockeyFit 57.6, timeFit 57.0, rivalFit 56.8, form 56.4, classHistory 55.9; rating 48.8, pedigree 50.1, groupFit 46.5. Model rank 4–6 is a coverage zone, not a precision signal.
+
+## Bursa 07.12.2026 result check (analysis only)
+- First 6’lı winners: 7, 1, 8, 1, 2, 4. Our model’s winner ranks on those legs: 5, 3, 5, 6, 3, 2. DeDe’s 120-column/150 TL coupon hit **2/6** (legs 1 and 3), not 6/6. Top-6 on every leg would be 6/6 but costs 46,656 columns (58,320 TL); the minimum full coverage is 5×3×5×6×3×2 = 2,700 columns (3,375 TL). At 150 TL, 6/6 is not a fair expectation for either model.
+- Second 6’lı winners: 8, 1, 2, 4, 3, 4. DeDe’s **top-pick line** (🧲) hit 6/6, but that is a single-line pick list, not the 120-column first coupon. Do not compare a top-pick line with a budgeted coupon.
+- Lesson: the winners were deep on several legs; the missing mode is deeper coverage on wide legs and an optional, clearly labelled single-line view. Keep the top 3; 4–6-only remains a losing strategy.
+
+## Current state (v124)
+- Cache: `race-analysis-shell-v124`; tests: 534.
+- **DeDe-inspired diagnostic views.** `lib/consensus.js` computes model-only, market, form and class ranks plus an average consensus rank. `script.js` renders a collapsible "Değer / konsensüs sıralaması" per race and a "Model %" column in the analysis table. This is display-only: scoring, coupon allocation and the market-first default are unchanged. "Sürpriz adayı" = model rank ≤3, market rank ≥4 and AGF ≤10; "Piyasa güçlü, model zayıf" = market rank ≤3 and model rank ≥6.
+- **Pre-race change comparison expanded.** `lib/pre-race-check.js` now also reports weight, tack and race-condition (distance/surface/type) changes, with notices; the existing scratch/jockey/removed behavior is unchanged.
+- **"Soy DNA" wording.** User-facing labels now say "Soy yatkınlığı" instead of "DNA"; the statistical pedigree module and its data are unchanged.
+- **Coverage-cost note.** The coupon card now reports the columns/TL needed to raise every leg to 4, 5 or 6 picks. This makes the Bursa 07.12.2026 lesson explicit: the first 6’lı winners were at model ranks 5,3,5,6,3,2, so full coverage needs 2,700 columns (3,375 TL); a 150 TL coupon cannot 6/6.
+- No model weight, coupon plan, budget or database change.
+
+## Current state (v123)
+- Cache: `race-analysis-shell-v123`; tests: 526.
+- **Archive numbering fixed at the source.** The TJK CSV `At No` column is the finish order, not the program number. `parseCityResultPage` now parses the HTML result table first, builds a `name → real horse number` map, and passes it to `parseTjkCsv` (`options.horseNumbers`). Program runners are stored in real number order; result runners stay in finish order. The HTML parser also fills `startStall`, `agfRank`, `time`, `odds`, `margin`, and `marginLengths`.
+- **Quality guard.** `assessRaceQuality` adds `finish_order_numbering_suspected` when the program numbers are sequential 1..N and every result's `horseNumber` equals its `finishPosition`. Such rows are `needs_review` and excluded from backtest/training. `partitionRecordsForUpsert` treats a clean record as an update when the existing row is suspected; `repairRaceNumbers` refuses to repair a suspected row from its fake result numbers.
+- **Repair command.** After deploying the importer, re-import the archive with `npm run import:tjk -- --from=2026-09-06 --to=2026-12-06 --no-refresh`. The importer now fetches the HTML result page, maps real numbers, and upserts. The old archive stays excluded by the quality guard until this completes.
+- **TJK idman/galop/sprint ingestion.** `lib/workout.js` parses the TJK `IdmanIstatistikleri` table (400/600/800/1000/1200m), scores each horse against the race field with distance and recency weights, and sets `workoutFit`, `speed`, and `workout` on the horse. `api/workouts.js` exposes `GET /api/workouts?date=YYYY-MM-DD&city=İzmir`. The live analysis enriches parsed races before scoring; the archive importer enriches each date/city before upsert. `raceToTrainingExample` now carries `workoutFit`, `speed`, `bestTime`, and `timePace` into training/backtest.
+- **No weight change.** `workoutFit` (2.5) and `speed` (3.5) keep their existing `BASE_WEIGHTS`; the new data must be validated in walk-forward before any promotion. The first live check on 06.12.2026 İzmir produced workout coverage for 4 of the 6 matched runners; the winner TAM PAKET had no workout record.
+- **Corrected winner mapping.** 1,163 of 1,349 archive rows carry finish-order numbers. Re-mapping each winner by race time (1,183 races matched, 166 unmatched) gives model top-1 30.9%, top-3 59.0%, 4–6 24.9%, 7+ 16.1%; market top-1 32.3%, top-3 65.1%, 4–6 22.6%, 7+ 12.3%. Dropping the top 3 would discard 59–65% of winners; the 4th pick adds 10.2/10.4 points, the largest marginal gain. This confirms the existing recommendation: keep the top 3 and add a selective 4th pick, not exclude the top 3.
 
 ## Current state (v122)
 - Cache: `race-analysis-shell-v122`.
