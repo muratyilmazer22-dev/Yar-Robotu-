@@ -285,6 +285,19 @@
     return aNumber - bNumber;
   }
 
+  function sortByMarketRank(horses) {
+    return [...(Array.isArray(horses) ? horses : [])].sort((a, b) => {
+      const aRank = Number(a?.marketRank);
+      const bRank = Number(b?.marketRank);
+      const aHas = Number.isFinite(aRank) && aRank > 0;
+      const bHas = Number.isFinite(bRank) && bRank > 0;
+      if (aHas && bHas && aRank !== bRank) return aRank - bRank;
+      if (aHas !== bHas) return aHas ? -1 : 1;
+      return (Number(b?.score) || 0) - (Number(a?.score) || 0)
+        || (horseNumber(a) ?? Number.MAX_SAFE_INTEGER) - (horseNumber(b) ?? Number.MAX_SAFE_INTEGER);
+    });
+  }
+
   function parseBestTimeSeconds(value) {
     const text = String(value ?? '').trim();
     if (!text) return null;
@@ -570,6 +583,6 @@
       .map((horse) => ({ ...horse, features: { ...horse.features, analystFit: null } }));
   }
 
-  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, FEATURE_LABELS, PROBABILITY_SHRINK, calibrateProbabilities, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, horseNumber, projectWeights, brierScore, rankForWeights, analyzeRace, analyzeBulletinRace };
+  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, FEATURE_LABELS, PROBABILITY_SHRINK, calibrateProbabilities, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, horseNumber, projectWeights, brierScore, rankForWeights, sortByMarketRank, analyzeRace, analyzeBulletinRace };
 
 });

@@ -3,9 +3,13 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 511 tests at v115).
+- Tests: `npm test` (Node test runner; 512 tests at v116).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v116)
+- Cache: `race-analysis-shell-v116`.
+- **The analysis table sorts by market rank while the shared model is unvalidated.** The 07.12.2026 Bursa 1st leg exposed a real scoring bias: the pure model ranked #10 KIZNEŞESİ (HP 93, form 75) first at 70.1 and the market favourite #4 ÇOLAK ARİF (AGF %26) second at 64.1; the model's top pick was only 3rd by AGF. Rating 22% + form 19% outweigh market 17%, and the missing-HP coverage shrinkage pulls #4 toward 50. `sortByMarketRank` orders the display by `marketRank` when `activeModel.source !== 'shared-validated'`; the model score stays as a secondary "PUAN" column and the table states it. The model weights are unchanged; any promotion still requires the walk-forward gate.
 
 ## Current state (v115)
 - Cache: `race-analysis-shell-v115`.
