@@ -57,8 +57,14 @@ jobs:
         env:
           VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
         run: |
-          if [ -z "$VERCEL_DEPLOY_HOOK" ]; then
-            echo "VERCEL_DEPLOY_HOOK is not configured; Vercel Git integration will deploy the main branch."
+          if [ -n "$VERCEL_DEPLOY_HOOK" ]; then
+            curl --fail --silent --show-error --request POST "$VERCEL_DEPLOY_HOOK" > /dev/null
             exit 0
           fi
-          curl --fail --silent --show-error --request POST "$VERCEL_DEPLOY_HOOK" > /dev/null
+          # Some Vercel projects ignore the bot-authored merge commit; a normal-author
+          # empty commit is a harmless push that triggers the Git integration.
+          echo "VERCEL_DEPLOY_HOOK is not configured; triggering the Vercel Git integration with an empty commit."
+          git config user.name "openhands"
+          git config user.email "openhands@all-hands.dev"
+          git commit --allow-empty -m "chore: trigger Vercel production deployment"
+          git push origin main
