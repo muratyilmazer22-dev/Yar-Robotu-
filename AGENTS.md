@@ -3,9 +3,16 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 490 tests at v110).
+- Tests: `npm test` (Node test runner; 496 tests at v111).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Architecture decision: modules, not agents (v111)
+- The scoring/ranking core is a set of deterministic modules with explicit contracts, not autonomous agents. The UI states it in `renderDeterministicModelInventory`, and `legacy-audit.test.js` already forbids `Math.random` in the scoring/coupon/learning modules.
+- The only generative-model call in the repo is the OCR adapter (`api/result-image-ocr.js`, `generateText` → `google/gemini-3-flash`). It is a bounded transcription adapter: it returns text and `parser.js` validates it before anything else uses it. It never ranks horses, sets weights, or plans coupons.
+- `lib/architecture-guards.test.js` now fails if any production file other than the OCR adapter calls a generative model, or if a deterministic module gains an AI SDK dependency. Keep the decision: if an LLM is ever needed, add it as a narrow, validated adapter behind an endpoint, never as an orchestrator of the deterministic pipeline.
+- `lib/pipeline-determinism.test.js` proves the decision empirically: the same bulletin produces byte-identical rankings and coupon plans across repeated runs, re-ranking from stored features is reproducible, the core modules contain no network primitives or `Math.random`, and the full pipeline still produces the identical result with `fetch`/`http`/`https` blocked. A sampled "agent-style" control produced 9–11 different orderings in 30 runs; the modules produced 1.
+- **One end-to-end pipeline.** `lib/pipeline.js` is the single composition point: `buildCouponLeg` (prioritize → market floor → difficulty) → `legsToPicks` → `planCoupon` (mode → plan → verify), plus `runAnalysisPipeline` for parse → score → legs → plan. `script.js` `buildCoupon` delegates to `window.RacePipeline`; `lib/architecture-guards.test.js` fails if the coupon composition reappears in `script.js`. `lib/pipeline.js` loads before `script.js` and is cached by the v111 service worker.
 
 ## Current state (v110)
 - Cache: `race-analysis-shell-v110`.
