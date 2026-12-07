@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreShape, getTrapAwareCounts, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, applyCouponMarketFloor, findLongshotSingles, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
+const { scoreShape, getTrapAwareCounts, marketCoverage, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, applyCouponMarketFloor, findLongshotSingles, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -323,7 +323,64 @@ test('a two-pick market-first leg takes the top two market horses', () => {
   const floored = applyCouponMarketFloor(ranked, { marketFirst: true });
   const plan = getFlexibleCouponPlan([{ ranked: floored.ranked, singleEligible: false }], 2, 1);
   assert.equal(plan.counts[0], 2);
+  assert.ok(Array.isArray(plan.marketCoverageByLeg));
   assert.deepEqual(floored.ranked.slice(0, 2).map((unit) => unit.number), [3, 2]);
+});
+
+test('market coverage shows how much AGF mass a leg actually covers', () => {
+  const ranked = [
+    { agf: 26 }, { agf: 23 }, { agf: 16 }, { agf: 13 }, { agf: 7 }, { agf: 6 },
+    { agf: 4 }, { agf: 2 }, { agf: 1 }, { agf: 1 }, { agf: 1 }, { agf: 0 }
+  ];
+  assert.equal(marketCoverage(ranked, 2), 49);
+  assert.equal(marketCoverage(ranked, 4), 78);
+  assert.equal(marketCoverage([], 2), null);
+});
+
+test('a wide AGF market is not classified as an easy leg', () => {
+  const ranked = [
+    { modelShare: 0.38, agf: 26, independentCoverage: 70, score: 100 },
+    { modelShare: 0.20, agf: 23, independentCoverage: 70, score: 70 },
+    { modelShare: 0.15, agf: 16, independentCoverage: 70, score: 65 },
+    { modelShare: 0.12, agf: 13, independentCoverage: 70, score: 60 },
+    { modelShare: 0.08, agf: 7, independentCoverage: 70, score: 55 },
+    { modelShare: 0.07, agf: 6, independentCoverage: 70, score: 50 },
+    { modelShare: 0, agf: 4, independentCoverage: 70, score: 45 },
+    { modelShare: 0, agf: 2, independentCoverage: 70, score: 40 },
+    { modelShare: 0, agf: 1, independentCoverage: 70, score: 35 },
+    { modelShare: 0, agf: 1, independentCoverage: 70, score: 30 },
+    { modelShare: 0, agf: 1, independentCoverage: 70, score: 25 },
+    { modelShare: 0, agf: 0, independentCoverage: 70, score: 20 }
+  ];
+  const difficulty = classifyRaceDifficulty(ranked);
+  assert.notEqual(difficulty.key, 'easy');
+  assert.ok(difficulty.marketTopThreeShare < 0.7);
+});
+
+test('allocation priority favours the leg with lower AGF coverage', () => {
+  const wide = { ranked: [{ modelShare: 0.30, independentCoverage: 70, agf: 26 }, { modelShare: 0.20, independentCoverage: 70, agf: 23 }, { modelShare: 0.15, agf: 16 }, { modelShare: 0.12, agf: 13 }] };
+  const narrow = { ranked: [{ modelShare: 0.30, independentCoverage: 70, agf: 45 }, { modelShare: 0.20, independentCoverage: 70, agf: 35 }, { modelShare: 0.15, agf: 10 }, { modelShare: 0.12, agf: 5 }] };
+  assert.ok(getAllocationPriority(wide) > getAllocationPriority(narrow));
+});
+
+test('describes the AGF coverage gap on a wide leg', () => {
+  const ranked = [
+    { number: 4, name: 'ÇOLAK ARİF', score: 80, agf: 26, odds: 2.25, independentCoverage: 70 },
+    { number: 2, name: 'DİSU BEY', score: 75, agf: 23, odds: 3.85, independentCoverage: 70 },
+    { number: 10, name: 'KIZNEŞESİ', score: 70, agf: 16, odds: 5.60, independentCoverage: 70 },
+    { number: 7, name: 'ROSSİMAN', score: 65, agf: 13, odds: 5.40, independentCoverage: 70 },
+    { number: 1, name: 'SERTESEN', score: 60, agf: 7, odds: 7.65, independentCoverage: 70 },
+    { number: 8, name: 'İCLAL HANIM', score: 55, agf: 6, odds: 12.50, independentCoverage: 70 },
+    { number: 3, name: 'CABALLO', score: 50, agf: 4, odds: 15.45, independentCoverage: 70 },
+    { number: 11, name: 'OĞUZKANI', score: 45, agf: 2, odds: 38.30, independentCoverage: 70 },
+    { number: 9, name: 'FIRTINA BİÇEN', score: 40, agf: 1, odds: 56.05, independentCoverage: 70 },
+    { number: 6, name: 'MERCAN KONAK', score: 35, agf: 1, odds: 59.20, independentCoverage: 70 },
+    { number: 12, name: 'UZUN SUDE', score: 30, agf: 1, odds: 65.00, independentCoverage: 70 },
+    { number: 5, name: 'GÖLGESER', score: 25, agf: 0, odds: 68.20, independentCoverage: 70 }
+  ];
+  const text = describeLegSelection({ ranked, count: 2, singleEligible: false, marketFloorApplied: true });
+  assert.match(text, /AGF kapsamı: seçilen 2 at piyasa kütlesinin %49/);
+  assert.match(text, /4 at %78/);
 });
 
 test('model-first floor keeps the model order after the favourite', () => {

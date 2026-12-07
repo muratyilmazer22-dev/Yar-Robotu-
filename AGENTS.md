@@ -3,9 +3,16 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 506 tests at v113).
+- Tests: `npm test` (Node test runner; 510 tests at v114).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v114)
+- Cache: `race-analysis-shell-v114`.
+- **The coupon card reports AGF coverage per leg.** `marketCoverage(ranked, count)` normalizes the available AGF and returns the share covered by the first `count` horses. On the 07.12.2026 Bursa 1st leg, the app's 2 picks (#4 ÇOLAK ARİF %26, #2 DİSU BEY %23) covered %49 of the AGF mass; the winner #7 ROSSİMAN (%13) was 4th. Four picks would have covered %78 and included the winner. The card now says "AGF kapsamı: seçilen 2 at ... %49; 4 at %78" and recommends 3-4 picks on wide legs.
+- **Wide AGF markets cannot be "easy".** `classifyRaceDifficulty` computes `marketTopThreeShare`; if the top three AGF horses cover <70% of the market, the leg is not classified `easy` (it falls to `hard`). This prevents a 2-pick "safe" label on a 12-runner maiden where the top three cover only 65%.
+- **Allocation priority includes market coverage.** `getAllocationPriority` multiplies by `1 + (100 - topTwoAgfCoverage)/100`, so the planner spends extra picks on the leg whose top two AGF cover the least.
+- **Plans carry `marketCoverageByLeg`.** `getFlexibleCouponPlan` and `getSixHunterPlan` return it; the coupon card shows a per-leg AGF coverage line when any leg is below 60%.
 
 ## Current state (v113)
 - Cache: `race-analysis-shell-v113`.
