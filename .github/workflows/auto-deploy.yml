@@ -4,6 +4,7 @@ on:
   push:
     branches-ignore:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -68,3 +69,24 @@ jobs:
           git config user.email "openhands@all-hands.dev"
           git commit --allow-empty -m "chore: trigger Vercel production deployment"
           git push origin main
+
+      # A deploy hook that answers 200 only means Vercel accepted the request. On 2026-12-07 the
+      # production alias stayed on an old build for hours while every step above reported success,
+      # so the workflow now checks the deployed file itself and fails loudly when it is stale.
+      - name: Verify production serves this commit
+        run: |
+          set -euo pipefail
+          expected=$(sha256sum service-worker.js | cut -d' ' -f1)
+          version=$(grep -o 'race-analysis-shell-v[0-9]*' service-worker.js | head -1)
+          for attempt in $(seq 1 24); do
+            sleep 15
+            live=$(curl -fsS --max-time 20 "https://yaris-robotu.vercel.app/service-worker.js?cb=$(date +%s%N)" | sha256sum | cut -d' ' -f1 || true)
+            if [ "$live" = "$expected" ]; then
+              echo "Production serves $version."
+              exit 0
+            fi
+            liveVersion=$(curl -fsS --max-time 20 "https://yaris-robotu.vercel.app/service-worker.js?cb=$(date +%s%N)" | grep -o 'race-analysis-shell-v[0-9]*' | head -1 || true)
+            echo "Attempt $attempt: production still serves ${liveVersion:-an unknown version}, expected $version."
+          done
+          echo "::error::Production did not serve $version after 6 minutes. The Vercel deployment is stuck: check the project's Git integration, the deploy hook and the build logs."
+          exit 1

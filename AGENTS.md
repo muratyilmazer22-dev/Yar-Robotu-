@@ -15,6 +15,16 @@
 - `import-tjk-history.js` now prints `repairedNumberingRaces`, `numberingBefore` and `numberingAfter` (total/suspected/missingNumbers plus sample keys) through `lib/archive-numbering-report.js`, so every run reports what it repaired and what is still suspected. Tests: `lib/archive-numbering-report.test.js`.
 - Loader warning is live in `script.js` (v127): `loadArchivedResults` refuses suspected races and tells the user how many were skipped.
 - **Deploy blocker:** `main` carries v127 and this report, but the production alias still serves the v122 deployment (`/service-worker.js` → `race-analysis-shell-v122`, `/lib/small-kurgu.js` → 404). The auto-deploy workflow succeeds and the Vercel deploy hook returns 2xx, yet no new production build appears; this needs Vercel-side access (token or dashboard) to diagnose. The data repair does not depend on the deploy.
+- `auto-deploy.yml` now verifies the deployed `service-worker.js` hash against the pushed commit and fails after 6 minutes with an explicit "Vercel deployment is stuck" error. A 200 from the deploy hook only means the request was accepted; it says nothing about the build.
+
+## Verification 2026-12-07 (real archive, main vs deployed v122)
+- Local `api/backtest` run on the 1,625-row archive with the live rows: 31.6s cold, 3 rows excluded (`finish_order_numbering_suspected`), 1,622 eligible, 191 first / 158 second pools.
+- The scoring core has not drifted: main and the deployed v122 build agree on top-1 31.4% vs market favourite 31.6%, top-3 61.7%, Brier 0.8357, log-loss 2.071.
+- The **coupon metrics do differ**, because the deployed backtest still uses `prioritizeCoverageCandidate` while the app and main use the market+model union. First Altılı 300 TL: deployed 2.6% 6/6 / 51.5% 4/6+, main 5.8% / 55.5%; 1,286.25 TL: 9.3% / 62.4% vs 12.0% / 74.3%. Second Altılı 300 TL: 2.5% / 48.4% vs 4.4% / 55.1%; 1,286.25 TL: 5.6% / 65.2% vs 12.0% / 74.1%. So the backtest shown in production understates the coupon it prints.
+- Production `/api/backtest` cold start is 59.7s and one of three calls returned `FUNCTION_INVOCATION_TIMEOUT` (60s limit); main produces the same payload in 31.6s. The stale deploy is a real availability risk, not only a version lag.
+- Production `/api/history` reports `needsReview: 0` because v122's `assessRaceQuality` has no numbering check; main reports 3.
+- Real-day coupon checks (union order, 1.25 TL/column, cost = columns × unit verified): 2026-12-06 İzmir 4/6 first and 4/6 second at 300 TL (216 columns / 270 TL), Adana 2/6 and 3/6 (240/300 TL and 192/240 TL); 2026-12-07 Bursa 3/6 and 3/6 (240/300 TL), Şanlıurfa 2/6 and 4/6 (216/270 TL). The misses are winners outside the picked ranks (Bursa R1 winner #7 ROSSİMAN at model rank 5, Adana R4 winner #6 ŞARK AYAZI at rank 13), not numbering or pricing errors.
+- Model vs market stays a tie (top-1 31.4% vs 31.6%; ROI −28.9% vs −31.1%). Report it as a coverage tool, never as a market-beating predictor.
 
 ## Archive scan 2026-12-07 (analysis only, no shipped change)
 - Source: public `/api/race-history?limit=5000`, 1,349 archived → 1,343 analysis-eligible, 2026-09-06→12-06, all TR. Scored with the same pipeline as `/api/backtest` (AGF-only market, odds null).
