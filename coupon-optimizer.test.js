@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreShape, getTrapAwareCounts, marketCoverage, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, applyCouponMarketFloor, findLongshotSingles, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
+const { scoreShape, getTrapAwareCounts, marketCoverage, requiredBudgetForPicks, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, applyCouponMarketFloor, findLongshotSingles, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -335,6 +335,14 @@ test('market coverage shows how much AGF mass a leg actually covers', () => {
   assert.equal(marketCoverage(ranked, 2), 49);
   assert.equal(marketCoverage(ranked, 4), 78);
   assert.equal(marketCoverage([], 2), null);
+});
+
+test('computes the minimum budget for extra picks on one leg', () => {
+  const plan = { counts: [2, 2, 2, 2, 2, 2], columns: 64 };
+  assert.deepEqual(requiredBudgetForPicks(plan, 0, 4, 1.25), { columns: 128, total: 160 });
+  assert.equal(requiredBudgetForPicks(plan, 0, 2, 1.25), null);
+  assert.equal(requiredBudgetForPicks(plan, 0, 4, 0), null);
+  assert.equal(requiredBudgetForPicks(null, 0, 4, 1.25), null);
 });
 
 test('a wide AGF market is not classified as an easy leg', () => {
