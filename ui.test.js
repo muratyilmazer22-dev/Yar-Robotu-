@@ -32,6 +32,7 @@ test('browser race-day defaults follow the Turkey calendar', () => {
 test('analysis UI renders progressively and keeps reasoning details lazy', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const pipelineSource = fs.readFileSync(require('node:path').join(__dirname, 'lib', 'pipeline.js'), 'utf8');
 
   assert.match(script, /async function renderAnalysis/);
   assert.match(script, /insertAdjacentHTML\("beforeend", buildRaceMarkup/);
@@ -78,10 +79,11 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(html, /id="couponModeNote"/);
   assert.match(html, /Kupon modu: sistem tarafından otomatik seçilir/);
   assert.match(html, /6\/6 avcısı/);
-  assert.match(script, /getSixHunterPlan/);
-  assert.match(script, /6\/6 avcısı planı uygulanamadı; dengeli plana geçildi/);
+  assert.match(script, /window\.RacePipeline\.planCoupon/);
+  assert.match(pipelineSource, /getSixHunterPlan/);
+  assert.match(pipelineSource, /6\/6 avcısı planı uygulanamadı; dengeli plana geçildi/);
   assert.match(script, /bütçe tam kapsamı karşılamadığında kapsam daraltılır/);
-  assert.match(script, /selectCouponMode/);
+  assert.match(pipelineSource, /selectCouponMode/);
   assert.match(script, /modeReason/);
   assert.match(script, /sixLegPlanEvaluation/);
   assert.match(script, /escapeHtml\(horse\.last6 \|\| "—"\)/);

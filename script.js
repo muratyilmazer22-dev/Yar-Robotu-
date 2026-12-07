@@ -2022,68 +2022,14 @@ function buildCoupon(races, budget, unit, mode = "auto") {
     const ranked = window.RaceEkuri.selectionUnits(scoreRace(race, { snapshot: analysisSnapshot }));
     const countryCode = String(race.countryCode || race.country || "").toLocaleUpperCase("tr-TR");
     const foreignContext = Boolean(countryCode && !["TR", "TÜRKİYE", "TURKIYE", "TURKEY"].includes(countryCode));
-    const prioritized = window.CouponOptimizer.prioritizeCoverageCandidate(ranked, { foreignContext });
-    const floored = window.CouponOptimizer.applyCouponMarketFloor(prioritized.ranked, { marketFirst });
-    const contenderIndex = floored.ranked.findIndex((unit) => unit.marketContender);
-    return {
-      race,
-      difficulty: window.CouponOptimizer.classifyRaceDifficulty(prioritized.ranked),
-      ...prioritized,
-      ranked: floored.ranked,
-      marketFavorite: floored.marketFavorite || prioritized.marketFavorite,
-      marketFavoriteIndex: floored.marketFavorite ? floored.marketFavoriteIndex : prioritized.marketFavoriteIndex,
-      marketContender: floored.marketContender || prioritized.marketContender,
-      marketContenderIndex: contenderIndex >= 0 ? contenderIndex : -1,
-      marketContenderIndices: floored.ranked.map((unit, index) => unit.marketContenderEligible ? index : -1).filter((index) => index >= 0),
-      coverageCandidate: prioritized.candidate,
-      coverageCandidateIndex: floored.coverageCandidateIndex >= 0 ? floored.coverageCandidateIndex : prioritized.candidateIndex,
-      marketFloorApplied: Boolean(floored.marketFloorApplied),
-      marketShortlistApplied: Boolean(floored.marketShortlistApplied),
-      marketShortlistSize: Number(floored.marketShortlistSize) || 0,
-      marketFirst
-    };
+    return window.RacePipeline.buildCouponLeg(race, ranked, { foreignContext, marketFirst });
   });
   if (openLegs.some(({ ranked }) => !ranked.length)) return { error: "Açık ayaklardan birinde koşabilir at bulunamadı." };
   if (!Number.isFinite(unit) || unit <= 0) return { error: "Kolon birim fiyatı 0'dan büyük olmalı; Kupon ayarları bölümündeki “Kolon birim fiyatı (TL)” alanını doldurun." };
-  const picks = openLegs.map(({ race, ranked, candidate, candidateIndex, marketFavorite, marketFavoriteIndex, marketContender, marketContenderIndex, marketContenderIndices, difficulty, marketFloorApplied, marketShortlistApplied, marketShortlistSize, marketFirst: legMarketFirst }) => ({
-    no: race.no,
-    ranked,
-    difficulty,
-    marketFavorite,
-    marketFavoriteIndex,
-    marketContender,
-    marketContenderIndex,
-    marketContenderIndices,
-    coverageCandidate: candidate,
-    coverageCandidateIndex: candidateIndex,
-    coverageBonus: candidate ? window.CouponOptimizer.SURPRISE_COVERAGE_UTILITY_BONUS : 0,
-    marketFloorApplied,
-    marketShortlistApplied,
-    marketShortlistSize,
-    marketFirst: legMarketFirst,
-    count: 1,
-    singleEligible: window.CouponOptimizer.isValidatedSingle(ranked)
-  }));
-  const modeSelection = mode === "auto"
-    ? window.CouponOptimizer.selectCouponMode(picks, budget, unit)
-    : { mode, reason: "" };
-  let selectedMode = modeSelection.mode;
-  let modeReason = modeSelection.reason;
-  let plan = selectedMode === "sixHunter"
-    ? window.CouponOptimizer.getSixHunterPlan(picks, budget, unit)
-    : window.CouponOptimizer.getFlexibleCouponPlan(picks, budget, unit);
-  if (plan.error && selectedMode === "sixHunter") {
-    const fallback = window.CouponOptimizer.getFlexibleCouponPlan(picks, budget, unit);
-    if (!fallback.error) {
-      plan = fallback;
-      selectedMode = "balanced";
-      modeReason = `${modeSelection.reason} 6/6 avcısı planı uygulanamadı; dengeli plana geçildi.`.trim();
-    }
-  }
-  if (plan.error) return { error: plan.error };
-  picks.forEach((pick, index) => { pick.count = plan.counts[index]; });
-  const verification = window.CouponOptimizer.verifyCouponPlan(picks, plan, budget, unit);
-  if (!verification.ok) return { error: `Kupon doğrulanamadı: ${verification.error}` };
+  const picks = window.RacePipeline.legsToPicks(openLegs);
+  const planned = window.RacePipeline.planCoupon(picks, budget, unit, mode);
+  if (!planned.ok) return { error: planned.error };
+  const { plan, selectedMode, modeReason, modeSelection } = planned;
   const columns = plan.columns;
   const maxColumns = plan.maxColumns;
   const budgetExceeded = plan.budgetExceeded;
