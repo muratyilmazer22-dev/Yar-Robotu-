@@ -1,5 +1,9 @@
 const { getPage, parseCityLinks, parseRacePage, dateToTjk } = require('../import-tjk-history');
 const { assessRaceQuality } = require('../lib/archive-quality');
+const { partitionRecordsForUpsert, raceKey } = require('../lib/archive-enrichment');
+const { db, pool } = require('../lib/db');
+const { raceHistory } = require('../lib/db/schema');
+const { and, gte, lte } = require('drizzle-orm');
 
 const ORIGIN = 'https://www.tjk.org';
 
@@ -25,9 +29,23 @@ const ORIGIN = 'https://www.tjk.org';
   }
   const races = parseRacePage(html, date, link.city, link.url);
   for (const race of races.slice(0, 2)) {
-    console.log('PARSED', race.raceNo, assessRaceQuality(race).issues, JSON.stringify(race.program.runners.slice(0, 4).map((runner) => ({ no: runner.no, name: runner.name }))));
-    console.log('RESULT', JSON.stringify(race.results.runners.slice(0, 4).map((runner) => ({ no: runner.no, place: runner.finishPosition, name: runner.name }))));
+    console.log('PARSED', race.raceNo, assessRaceQuality(race).issues, JSON.stringify(race.program.runners.map((runner) => ({ no: runner.no, name: runner.name }))));
+    console.log('RESULT', JSON.stringify(race.results.runners.map((runner) => ({ no: runner.no, place: runner.finishPosition, name: runner.name }))));
   }
+  const existingRows = await db.select({
+    raceDate: raceHistory.raceDate,
+    city: raceHistory.city,
+    raceNo: raceHistory.raceNo,
+    program: raceHistory.program,
+    results: raceHistory.results
+  }).from(raceHistory).where(and(gte(raceHistory.raceDate, date), lte(raceHistory.raceDate, date)));
+  const partition = partitionRecordsForUpsert(races, existingRows);
+  console.log('PARTITION', { inserts: partition.inserts.length, updates: partition.updates.length, skipped: partition.skipped.length });
+  for (const record of partition.skipped.slice(0, 3)) {
+    const old = existingRows.find((row) => raceKey(row) === raceKey(record));
+    console.log('SKIP', raceKey(record), 'new', assessRaceQuality(record).issues, 'old', old ? assessRaceQuality(old).issues : null);
+  }
+  await pool.end();
 })().catch((error) => {
   console.error(error);
   process.exitCode = 1;
