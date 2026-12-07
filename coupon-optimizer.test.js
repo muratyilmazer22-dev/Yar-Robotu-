@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreShape, getTrapAwareCounts, marketCoverage, requiredBudgetForPicks, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, applyCouponMarketFloor, findLongshotSingles, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
+const { scoreShape, getTrapAwareCounts, marketCoverage, applyFormWildcard, requiredBudgetForPicks, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, applyCouponMarketFloor, findLongshotSingles, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -343,6 +343,40 @@ test('computes the minimum budget for extra picks on one leg', () => {
   assert.equal(requiredBudgetForPicks(plan, 0, 2, 1.25), null);
   assert.equal(requiredBudgetForPicks(plan, 0, 4, 0), null);
   assert.equal(requiredBudgetForPicks(null, 0, 4, 1.25), null);
+});
+
+test('form wildcard adds the best signal-compatible form horse when the budget allows', () => {
+  const picks = [1, 2, 3, 4, 5, 6].map((no) => ({
+    no,
+    ranked: [
+      { number: 1, name: 'FAV', signal: 'Favori riski', features: { form: 55, bestTimeFit: 10 }, modelShare: 0.4 },
+      { number: 2, name: 'SECOND', signal: 'Sinyaller uyumlu', features: { form: 58, bestTimeFit: 20 }, modelShare: 0.3 },
+      { number: 7, name: 'ROSSIMAN', signal: 'Sinyaller uyumlu', features: { form: 42, bestTimeFit: 99 }, modelShare: 0.2 }
+    ]
+  }));
+  const plan = { counts: [2, 2, 2, 2, 2, 2], columns: 64, total: 80, marketCoverageByLeg: [49, 50, 50, 50, 50, 50], budgetCoverageLimited: false, referenceBudget: 130 };
+  const wildcard = applyFormWildcard(picks, plan, 130, 1.25, true);
+  assert.equal(wildcard.counts[0], 3);
+  assert.equal(wildcard.columns, 96);
+  assert.equal(wildcard.total, 120);
+  assert.equal(wildcard.wildcardApplied, true);
+  assert.equal(wildcard.wildcardByLeg[0].number, 7);
+  assert.equal(picks[0].count, 3);
+});
+
+test('form wildcard does not exceed the budget', () => {
+  const picks = [1, 2, 3, 4, 5, 6].map((no) => ({
+    no,
+    ranked: [
+      { number: 1, name: 'FAV', signal: 'Favori riski', features: { form: 55, bestTimeFit: 10 }, modelShare: 0.4 },
+      { number: 2, name: 'SECOND', signal: 'Sinyaller uyumlu', features: { form: 58, bestTimeFit: 20 }, modelShare: 0.3 },
+      { number: 7, name: 'ROSSIMAN', signal: 'Sinyaller uyumlu', features: { form: 42, bestTimeFit: 99 }, modelShare: 0.2 }
+    ]
+  }));
+  const plan = { counts: [2, 2, 2, 2, 2, 2], columns: 64, total: 80, marketCoverageByLeg: [49, 50, 50, 50, 50, 50], budgetCoverageLimited: false, referenceBudget: 80 };
+  const tight = applyFormWildcard(picks, plan, 80, 1.25, true);
+  assert.equal(tight.columns, 64);
+  assert.equal(tight.wildcardApplied, false);
 });
 
 test('a wide AGF market is not classified as an easy leg', () => {
