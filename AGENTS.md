@@ -7,9 +7,14 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v120)
+- Cache: `race-analysis-shell-v120`.
+- The coupon card reports the surprise-wildcard archive result: at 300 TL 4/6+ ~45% (standard ~44%), 6/6 unchanged; the mode is optional, default form. The 07.12.2026 5/5 was a small-sample outlier; the archive 2-pick average is 2.79/6 and the 80 TL 6/6 is 1.6%.
+
 ## Current state (v119)
 - Cache: `race-analysis-shell-v119`.
 - **Surprise wildcard.** The 07.12.2026 Bursa first Altılı test: the 2-pick system hit **1/5** (only leg 3), the model 2 hit **0/5**, the form wildcard **2/5**. The winners were at market ranks **4,4,2,5,3**; the 2-pick only covers rank 2. The model flagged 3 of the 4 missed winners as "Sürpriz adayı". `applySurpriseWildcard` adds the top N "Sürpriz adayı" horses per leg after the form wildcard, with the budget guard; `planCoupon` accepts `smallSix: 'form+surprise'`/`'surprise'` and `surpriseCount`; the UI offers "Form + Sürpriz adayı (2)/(4)". On the 5-race sample top 2 → 4/5 and top 4 → 5/5; the archive backtest (`balancedSurprise2`/`balancedSurprise4`) is the promotion gate. The 2-pick 6/6 remains a lottery (1.6% at 80 TL); the 4-leg 2-pick is the efficient small bet.
+- **Archive backtest (126 first / 98 second pools).** At 300 TL the surprise2 improves 4/6+ from 43.7 to 45.2 (first) and 41.8 to 42.9 (second); 6/6 and 5+ are unchanged (3.2/17.5 first, 2.0/9.2 second). At 1,286.25 TL the first is unchanged (7.1/29.4/58.7), the second 4/6+ 54.1→55.1. The surprise wildcard is an optional small 4/6+ gain, not a 6/6 fix; the default stays form. The 07.12.2026 5/5 was a small-sample outlier; the archive 2-pick average is 2.79/6 and the 80 TL 6/6 is 1.6%.
 
 ## Current state (v118)
 - Cache: `race-analysis-shell-v118`.
