@@ -2121,7 +2121,7 @@ function formatCoupon(coupon, poolTitle) {
     ? `Sürpriz adayı: ${surpriseWildcards.map((entry) => `${entry.no}. ayak #${entry.number} ${escapeHtml(entry.name || "isimsiz at")} (puan ${Number(entry.score).toFixed(1)})`).join(" · ")}.`
     : "";
   const wildcardNote = (formWildcardText || surpriseWildcardText)
-    ? `<p class="coupon-intro">${[formWildcardText, surpriseWildcardText, formWildcards.length ? "Form wildcard arşivi: 6/6 ~%3, 4/6+ ~%38-43." : "", surpriseWildcards.length ? "Sürpriz adayı modunun arşiv doğrulaması sürüyor." : "", `Maliyet ${coupon.total.toFixed(2)} TL.`].filter(Boolean).join(" ")}</p>`
+    ? `<p class="coupon-intro">${[formWildcardText, surpriseWildcardText, formWildcards.length ? "Form wildcard arşivi: 6/6 ~%3, 4/6+ ~%38-43." : "", surpriseWildcards.length ? "Sürpriz adayı arşivi: 300 TL'de 4/6+ ~%45 (standart ~%44); 6/6 değişmedi." : "", `Maliyet ${coupon.total.toFixed(2)} TL.`].filter(Boolean).join(" ")}</p>`
     : (coupon.smallSixMode === "form" || coupon.smallSixMode === "form+surprise" || coupon.smallSixMode === "form+surprise4")
       ? `<p class="coupon-intro">Form/Sürpriz wildcard: bu bütçede ek seçim yapılamadı. 6/6 için ortalama 213 TL (form) veya 960 TL (form + 2 sürpriz) gerekir; standart modda 6/6 ~%1.6, 4/6+ ~%31.</p>`
       : "";
