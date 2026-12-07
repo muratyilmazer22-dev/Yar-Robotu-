@@ -14,6 +14,7 @@ on:
           - part3
           - single-date
           - debug-html
+          - restore-metadata
           - repair-dry-run
       date:
         description: "Tek tarih (YYYY-MM-DD); single-date icin"
@@ -34,6 +35,9 @@ jobs:
           node-version: "20"
           cache: "npm"
       - run: npm ci
+      - name: Restore archive metadata
+        if: github.event.inputs.step == 'restore-metadata'
+        run: node scripts/restore-archive-metadata.js tmp/archive-before-import.json
       - name: Debug HTML
         if: github.event.inputs.step == 'debug-html'
         run: node scripts/debug-tjk-html.js 2026-12-06 Adana
