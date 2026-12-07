@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createModelMemoryHandler } = require('./api/model-memory');
+const { createModelMemoryHandler } = require('./lib/serverless/model-memory');
 const { robotMemory, raceHistory, modelTrainingRuns } = require('./lib/db/schema');
 const { MODEL_VERSION } = require('./lib/model-version');
 const { clearArchiveQualitySummaryCache } = require('./lib/archive-quality-summary');

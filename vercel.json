@@ -1,6 +1,6 @@
 {
   "functions": {
-    "api/history.js": {
+    "api/gateway.js": {
       "maxDuration": 120
     },
     "api/model-refresh.js": {
@@ -51,6 +51,34 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/api/race-history",
+      "destination": "/api/gateway?route=race-history"
+    },
+    {
+      "source": "/api/history",
+      "destination": "/api/gateway?route=history"
+    },
+    {
+      "source": "/api/history/",
+      "destination": "/api/gateway?route=history"
+    },
+    {
+      "source": "/api/model-memory",
+      "destination": "/api/gateway?route=model-memory"
+    },
+    {
+      "source": "/api/firebase-config",
+      "destination": "/api/gateway?route=firebase-config"
+    },
+    {
+      "source": "/api/workouts",
+      "destination": "/api/gateway?route=workouts"
+    },
+    {
+      "source": "/api/shadow-signals",
+      "destination": "/api/gateway?route=shadow-signals"
+    },
     {
       "source": "/api/cron-prepare",
       "destination": "/api/model-refresh?step=prepare"

@@ -53,7 +53,7 @@ test('race history reports an unavailable archive instead of throwing on an inva
   delete process.env.SUPABASE_POSTGRES_URL;
   delete process.env.SUPABASE_POSTGRES_URL_NON_POOLING;
   try {
-    const handler = require('./api/race-history');
+    const handler = require('./lib/serverless/race-history');
     const response = responseRecorder();
     await handler({ method: 'GET', query: {} }, response);
     assert.equal(response.statusCode, 503);
@@ -70,7 +70,7 @@ test('firebase config route loads as CommonJS and returns the public web configu
   const saved = process.env.apiKey;
   process.env.apiKey = 'test-public-api-key';
   try {
-    const handler = require('./api/firebase-config');
+    const handler = require('./lib/serverless/firebase-config');
     assert.equal(typeof handler, 'function');
     const response = responseRecorder();
     handler({ method: 'GET' }, response);
