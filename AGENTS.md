@@ -3,16 +3,25 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 496 tests at v111).
+- Tests: `npm test` (Node test runner; 503 tests at v112).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
 ## Architecture decision: modules, not agents (v111)
+- Cache: `race-analysis-shell-v111`.
 - The scoring/ranking core is a set of deterministic modules with explicit contracts, not autonomous agents. The UI states it in `renderDeterministicModelInventory`, and `legacy-audit.test.js` already forbids `Math.random` in the scoring/coupon/learning modules.
 - The only generative-model call in the repo is the OCR adapter (`api/result-image-ocr.js`, `generateText` → `google/gemini-3-flash`). It is a bounded transcription adapter: it returns text and `parser.js` validates it before anything else uses it. It never ranks horses, sets weights, or plans coupons.
 - `lib/architecture-guards.test.js` now fails if any production file other than the OCR adapter calls a generative model, or if a deterministic module gains an AI SDK dependency. Keep the decision: if an LLM is ever needed, add it as a narrow, validated adapter behind an endpoint, never as an orchestrator of the deterministic pipeline.
 - `lib/pipeline-determinism.test.js` proves the decision empirically: the same bulletin produces byte-identical rankings and coupon plans across repeated runs, re-ranking from stored features is reproducible, the core modules contain no network primitives or `Math.random`, and the full pipeline still produces the identical result with `fetch`/`http`/`https` blocked. A sampled "agent-style" control produced 9–11 different orderings in 30 runs; the modules produced 1.
 - **One end-to-end pipeline.** `lib/pipeline.js` is the single composition point: `buildCouponLeg` (prioritize → market floor → difficulty) → `legsToPicks` → `planCoupon` (mode → plan → verify), plus `runAnalysisPipeline` for parse → score → legs → plan. `script.js` `buildCoupon` delegates to `window.RacePipeline`; `lib/architecture-guards.test.js` fails if the coupon composition reappears in `script.js`. `lib/pipeline.js` loads before `script.js` and is cached by the v111 service worker.
+
+## Release lessons (v112)
+- **Never remove an advertised feature.** Kurgu Studio was deleted in `33a4946` while the manifest, schema, and copy still linked `/kurgu/`, so the page returned 404 until `dc20b0b` restored it. `lib/release-guards.test.js` fails if any `index.html` asset is missing or uncached.
+- **Deploys never write to the database.** A temporary `vercel-build` step ran archive repair, TJK backfill, and model training on every deploy; it stalled builds and left an advisory lock. `lib/release-guards.test.js` fails if `vercel-build`, `postinstall`, `predeploy`, or a Vercel `buildCommand` returns.
+- **Keep automation, guard the data.** The TJK pipeline was removed in `7338f6e` and re-added in `f913095`/`38c3664`. The lesson is to guard training instead of deleting automation: `raceToTrainingExample` rejects `resultOnly`/`contextOnly`/`personalArchive` rows, and `lib/release-guards.test.js` pins that.
+- **Unvalidated features stay at weight 0.** `bestTimeFit`, `marketResidual`, and `jockeyVenueFit` ship as diagnostics only; `lib/release-guards.test.js` fails if an experimental feature is promoted without 5-fold walk-forward evidence. They stay wired because archives and the UI already store/display them; deleting them would be a larger, riskier change than pinning them.
+- **Report model and market separately.** The model has never beaten the market (best model Brier ~0.852–0.856 on its sample; market ~0.796). Keep `byModelComparable`/`comparableRaces` and the separate market row in the walk-forward report; never present the model as a market-beating predictor.
+- **Release checklist:** full `npm test`, cache version bumped only when a client asset changes, `lib/release-guards.test.js` green, then push a non-main branch so `auto-deploy.yml` tests, merges, and triggers Vercel.
 
 ## Current state (v110)
 - Cache: `race-analysis-shell-v110`.
