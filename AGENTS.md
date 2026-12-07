@@ -3,9 +3,15 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 503 tests at v112).
+- Tests: `npm test` (Node test runner; 506 tests at v113).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v113)
+- Cache: `race-analysis-shell-v113`.
+- **Coupon picks follow the market order inside the public shortlist.** `applyCouponMarketFloor` used to keep the model order inside the 4–6 horse AGF/odds shortlist, so a 2-pick leg could take the model's #1 plus a weaker market horse instead of the top two AGF choices. It now orders the shortlist by AGF/odds rank; the model only orders horses outside the shortlist. This targets the "newspaper coupon beats us" failure: the newspaper uses the market order.
+- **A single requires a strong market favourite.** `isValidatedSingle` rejects a leg with no AGF/odds (market-blind) and requires AGF ≥ 35 or implied probability ≥ 40% (odds ≤ 2.50) before a leg may be reduced to one pick. The model's score gap alone can no longer create a single. This targets first-leg losses caused by a model-only "banko".
+- **The detailed table no longer shows the weight-0 jockey×venue experiment.** `jockeyVenueFit` stays in the walk-forward report as “Jokey × hipodrom (deneme)”; the analysis table shows only scoring features.
 
 ## Architecture decision: modules, not agents (v111)
 - Cache: `race-analysis-shell-v111`.

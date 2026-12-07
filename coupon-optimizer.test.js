@@ -296,7 +296,7 @@ test('market floor uses the best AGF member of a coupled unit as the favourite a
   assert.equal(floored.marketFavorite.agf, 20);
 });
 
-test('market-first shortlist keeps the model order inside the public-contender pool', () => {
+test('market-first shortlist follows market order inside the public-contender pool', () => {
   const ranked = [
     { number: 2, name: 'EMİRENES', modelShare: 0.30, agf: 4, odds: 18.8 },
     { number: 7, name: 'CEVATHAN', modelShare: 0.20, agf: 2, odds: 29.35 },
@@ -307,10 +307,23 @@ test('market-first shortlist keeps the model order inside the public-contender p
   ];
   const floored = applyCouponMarketFloor(ranked, { marketFirst: true });
 
-  assert.deepEqual(floored.ranked.slice(0, 4).map((unit) => unit.number), [12, 1, 5, 17]);
+  assert.deepEqual(floored.ranked.slice(0, 4).map((unit) => unit.number), [12, 5, 17, 1]);
   assert.equal(floored.marketShortlistApplied, true);
   assert.equal(floored.marketShortlistSize, 4);
   assert.equal(floored.ranked[0].number, 12);
+});
+
+test('a two-pick market-first leg takes the top two market horses', () => {
+  const ranked = [
+    { number: 1, name: 'MODEL-TOP', modelShare: 0.30, agf: 20, odds: 5.0, score: 90, independentCoverage: 70 },
+    { number: 2, name: 'MARKET-2ND', modelShare: 0.20, agf: 35, odds: 3.0, score: 80, independentCoverage: 70 },
+    { number: 3, name: 'MARKET-FAV', modelShare: 0.20, agf: 40, odds: 2.5, score: 70, independentCoverage: 70 },
+    { number: 4, name: 'MARKET-4TH', modelShare: 0.10, agf: 10, odds: 8.0, score: 60, independentCoverage: 70 }
+  ];
+  const floored = applyCouponMarketFloor(ranked, { marketFirst: true });
+  const plan = getFlexibleCouponPlan([{ ranked: floored.ranked, singleEligible: false }], 2, 1);
+  assert.equal(plan.counts[0], 2);
+  assert.deepEqual(floored.ranked.slice(0, 2).map((unit) => unit.number), [3, 2]);
 });
 
 test('model-first floor keeps the model order after the favourite', () => {
@@ -526,9 +539,23 @@ test('low-confidence leaders are never approved as single selections', () => {
 
 test('a well-supported, sufficiently separated leader can qualify as a single', () => {
   assert.equal(isValidatedSingle([
-    { score: 82, independentCoverage: 80, confidence: 'Yüksek' },
+    { score: 82, independentCoverage: 80, confidence: 'Yüksek', agf: 40, odds: 2.2 },
     { score: 60, independentCoverage: 70, confidence: 'Orta' }
   ]), true);
+});
+
+test('does not single a leg without market data', () => {
+  assert.equal(isValidatedSingle([
+    { score: 82, independentCoverage: 80, confidence: 'Yüksek' },
+    { score: 60, independentCoverage: 70, confidence: 'Orta' }
+  ]), false);
+});
+
+test('does not single a weak market favourite', () => {
+  assert.equal(isValidatedSingle([
+    { score: 82, independentCoverage: 80, confidence: 'Yüksek', agf: 25, odds: 4.0 },
+    { score: 60, independentCoverage: 70, confidence: 'Orta', odds: 6.5 }
+  ]), false);
 });
 
 test('does not single when a market favorite sits behind the model leader', () => {

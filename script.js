@@ -1884,7 +1884,6 @@ function analysisTableMarkup(ranked) {
     { key: "rivalFit", label: "Rakip geçmişi", value: (horse) => horse.features.rivalFit === null ? "—" : horse.features.rivalFit.toFixed(1) },
     { key: "jockeyFit", label: "Jokey/antrenör performansı", value: (horse) => horse.features.jockeyFit === null ? "—" : horse.features.jockeyFit.toFixed(1) },
     { key: "jockeyPairFit", label: "At-jokey uyumu", value: (horse) => horse.features.jockeyPairFit === null ? "—" : horse.features.jockeyPairFit.toFixed(1) },
-    { key: "jockeyVenueFit", label: "Jokey × hipodrom (deneme)", value: (horse) => horse.features.jockeyVenueFit === null || horse.features.jockeyVenueFit === undefined ? "—" : horse.features.jockeyVenueFit.toFixed(1) },
     { key: "distanceFit", label: "Geçmiş mesafe", value: (horse) => horse.features.distanceFit === null ? "—" : horse.features.distanceFit.toFixed(1) },
     { key: "weightFit", label: "Kilo", value: (horse) => horse.features.weightFit === null ? "—" : horse.features.weightFit.toFixed(1) },
     { key: "groupFit", label: "Grup gücü", value: (horse) => horse.features.groupFit === null ? "—" : horse.features.groupFit.toFixed(1) },
