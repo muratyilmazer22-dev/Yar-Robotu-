@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 546 tests at v126).
+- Tests: `npm test` (Node test runner; 551 tests at v127).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -34,6 +34,14 @@
 - Coupons (fixed picks, 126 first / 98 second complete pools): market top-3 gives 7.1/6.1% 6/6 and 57.9/57.1% 4/6+ versus model top-3 4.0/2.0% and 54.8/48.0%. At 300 TL: first model 3.2/21.4/45.2 vs market 2.4/22.2/44.4; second model 3.1/15.3/41.8 vs market 2.0/15.3/50.0. At 1,286.25 TL: first model 7.1/30.2/61.1 vs market 7.1/33.3/61.9; second model 5.1/27.6/57.1 vs market 6.1/31.6/59.2.
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
+
+## Current state (v127)
+- Cache: `race-analysis-shell-v127`; tests: 551.
+- **Archive loader refuses suspected horse numbers.** `lib/archive-numbering.js` detects the old pattern (program numbers exactly 1..N and every result repeats its finish position as the horse number). `loadArchivedResults` now skips those races and reports how many were not loaded; `formatArchivedResults` also filters them. This stops the app from presenting finish-order numbers as real program numbers.
+- **Why.** The code fix for the 1,163 suspected rows only changes new imports; the stored rows keep the old numbers until the archive is re-imported. The warning makes that state visible instead of silently loading wrong At No values.
+- **Re-import command.** `npm run import:tjk -- --from=2026-12-06 --to=2026-12-06 --no-refresh` for the first check, then the same command in chunks for 2026-09-06..2026-12-06. `mergeArchiveRecord` keeps weather, track condition, form notes and workout fields from the old row by horse name.
+- **Verification.** After the import, the loader should stop warning for the repaired rows; the archive quality audit should report `finish_order_numbering_suspected` near zero. The in-app backtest then sees the full 126/98-pool sample.
+- No model weight, probability calibration or Altılı default change.
 
 ## Current state (v126)
 - Cache: `race-analysis-shell-v126`; tests: 546.

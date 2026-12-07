@@ -1325,6 +1325,7 @@ function renderResultsContextOptions(selectedDate = $("resultsDateInput")?.value
 }
 function formatArchivedResults(races) {
   return races.map((race) => {
+    if (window.RaceArchiveNumbering?.suspected(race)) return "";
     const rows = (Array.isArray(race.results?.runners) ? race.results.runners : []).map((runner) => {
       const number = Number(runner.horseNumber ?? runner.no);
       const place = Number(runner.finishPosition);
@@ -1355,15 +1356,22 @@ async function loadArchivedResults() {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Kayıtlı arşiv okunamadı.");
     const races = Array.isArray(data) ? data : [];
-    const resultText = formatArchivedResults(races);
+    const suspectedRaces = races.filter((race) => window.RaceArchiveNumbering?.suspected(race));
+    const usableRaces = races.filter((race) => !window.RaceArchiveNumbering?.suspected(race));
+    const resultText = formatArchivedResults(usableRaces);
     if (!resultText) {
-      status.textContent = `${city} · ${new Date(`${date}T00:00:00`).toLocaleDateString("tr-TR")} için kayıtlı arşiv sonucu bulunamadı. Sonuç tablosunu kendiniz yapıştırabilir veya fotoğrafını yükleyebilirsiniz.`;
+      status.textContent = suspectedRaces.length
+        ? `${suspectedRaces.length} koşu şüpheli at numarası nedeniyle yüklenmedi; arşivi yeniden içe aktarın.`
+        : `${city} · ${new Date(`${date}T00:00:00`).toLocaleDateString("tr-TR")} için kayıtlı arşiv sonucu bulunamadı. Sonuç tablosunu kendiniz yapıştırabilir veya fotoğrafını yükleyebilirsiniz.`;
       return;
     }
     $("sonucluBultenInput").value = resultText;
     saveBulletinDraft("result", { text: resultText, date, city });
-    const raceCount = races.filter((race) => Array.isArray(race.results?.runners) && race.results.runners.length > 0).length;
-    status.textContent = `${raceCount} koşu sonucu mevcut arşivden yüklendi; tahminlerle karşılaştırmak için hafızaya alın.`;
+    const raceCount = usableRaces.filter((race) => Array.isArray(race.results?.runners) && race.results.runners.length > 0).length;
+    const suspectedNote = suspectedRaces.length
+      ? ` ${suspectedRaces.length} koşu şüpheli at numarası nedeniyle yüklenmedi; arşivi yeniden içe aktarın.`
+      : "";
+    status.textContent = `${raceCount} koşu sonucu mevcut arşivden yüklendi; tahminlerle karşılaştırmak için hafızaya alın.${suspectedNote}`;
   } catch (error) {
     status.textContent = error instanceof Error ? error.message : "Kayıtlı arşiv okunamadı.";
   } finally {
