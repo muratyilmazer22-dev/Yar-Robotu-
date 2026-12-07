@@ -58,7 +58,11 @@ jobs:
           VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
         run: |
           if [ -n "$VERCEL_DEPLOY_HOOK" ]; then
-            curl --fail --silent --show-error --request POST "$VERCEL_DEPLOY_HOOK" > /dev/null
+            curl --fail --silent --show-error --request POST "$VERCEL_DEPLOY_HOOK" -D /tmp/vercel-hook-headers -o /tmp/vercel-hook-body
+            echo "Vercel hook response headers:"
+            cat /tmp/vercel-hook-headers
+            echo "Vercel hook response body:"
+            cat /tmp/vercel-hook-body
             exit 0
           fi
           # Some Vercel projects ignore the bot-authored merge commit; a normal-author
