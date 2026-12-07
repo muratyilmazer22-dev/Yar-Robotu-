@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 544 tests at v125).
+- Tests: `npm test` (Node test runner; 547 tests at v125).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -36,12 +36,13 @@
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
 ## Current state (v125)
-- Cache: `race-analysis-shell-v125`; tests: 544.
+- Cache: `race-analysis-shell-v125`; tests: 547.
 - **Coupon banko regression fixed.** After v121 moved the coupon to `buildMarketModelUnion`, `coverageCandidateIndex` still pointed at the pre-union `prioritizeCoverageCandidate` order (92.2% of legs wrong) and `isValidatedSingle` stopped seeing the market contender, so 12.4% of legs collapsed to a single longshot. `buildCouponLeg` now returns `candidateIndex` as an alias and `buildMarketModelUnion` flags `marketFavorite`/`marketContender` on its own units; a leg with a contender can no longer be reduced to one horse. `lib/pipeline.test.js` pins both.
 - **Archive backtest now uses the live leg builder.** `api/backtest.js` builds `racePlanIndex` with `buildCouponLeg`/`legsToPicks` instead of `prioritizeCoverageCandidate`, so the plan metrics in the UI and the coupon the app prints share one order. Runtime on 1,343 races: ~3.3s scoring + ~1.2s for all five budgets, well inside the 60s limit. With the union order the archive (full scan, 126 first / 98 second pools) gives 300 TL first 4.8% 6/6, 47.6% 4/6+; second 2.0% / 44.9% (form wildcard 45.9%).
 - **Top-five second stage does not beat the ranking.** `scripts/top-five-experiment.js` (1,343 races): the winner is in the model top 5 78.3% of the time (#1 29.6, #2 47.1, #3 60.6, #4 70.6, #5 78.3; outside 21.7%). Re-ranking the top 5 by market 29.9% top-1, form 22.8%, HP 21.7%, market+form 28.7%, consensus 28.1% vs model 29.6%. No second-stage variant improves top-1; the remaining lever is coverage and pool choice, not another ranking.
 - **Dead market-floor code removed.** `applyCouponMarketFloor` and the `marketShortlist*` fields were unreachable after the union; they are gone. `ANALYSIS_STAGES` now names the real `union` stage. `describeLegSelection` reports only the union/coverage reasons.
 - **Coupon card copy and pool-quality note.** The market-first line now says the coupon merges market top 2 with model top 2. A coupon with 4+ wide legs (top-3 AGF share < 70%) shows the archive 4/6+ gap (45-49% vs 63-65% at ≤3 wide legs).
+- **Re-import is merge-safe.** `mergeArchiveRecord` fills missing program metadata and per-horse fields (weather, track condition, form notes, workouts) from the existing row by horse name, while keeping the new real numbers. Without this, re-importing the 1,163 suspected rows would drop the weather/track coverage the old rows carry. `lib/archive-enrichment.test.js` pins it.
 - **Core schema migration added.** `db/migrations/20261207_core_tables.sql` creates `race_history`, `robot_memory`, `history_import_rate_limits`, `race_history_audit`, `shadow_race_signals`, `user_race_memory`, `user_unknown_ancestors`, and `model_training_runs` idempotently; only `bulletin_fiction_documents` had a migration before.
 - The API backtest still excludes `finish_order_numbering_suspected` rows (1,163 of 1,349). The 126/98-pool numbers above come from the full-scan experiment with the winner mapped by time; the in-app backtest shows the smaller quality-complete sample until `npm run import:tjk -- --from=2026-09-06 --to=2026-12-06 --no-refresh` re-imports real numbers. Do not include those rows in the backtest without re-import.
 - No model weight, probability calibration, coupon budget or database data change.
