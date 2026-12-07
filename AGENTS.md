@@ -3,9 +3,14 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 513 tests at v117).
+- Tests: `npm test` (Node test runner; 515 tests at v118).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v118)
+- Cache: `race-analysis-shell-v118`.
+- **Small 6/6 mode: form wildcard.** The archive comparison showed a blind market+model blend does not beat the market; the one cheap improvement for a 6-leg coupon is adding the best "Sinyaller uyumlu" form horse as a 3rd pick. `applyFormWildcard` adds that horse on the widest legs while the budget allows; the coupon card shows the added horses and the archive rates (6/6 ~3.2%, 4/6+ ~38%, average cost 213 TL). The mode is a selector (`smallSixMode`, default `form`); `standard` keeps the previous behaviour. On the 07.12.2026 Bursa leg the wildcard would have added #7 ROSSİMAN (form 41.7) to the 2-pick leg when the budget allowed 3 picks.
+- The archive test: at 80 TL the 6/6 is 1.6%/1.0%, 4/6+ 31%/28%; form+1 3.2%/3.1%, 4/6+ 38%/43% at 213/226 TL. A 4-leg 2-pick coupon is the most efficient small bet (4/4 8.7%/8.5% at 20 TL), but it is not a 6/6 Altılı.
 
 ## Current state (v117)
 - Cache: `race-analysis-shell-v117`.
