@@ -6,6 +6,7 @@ const { refreshAutomaticModel } = require('./lib/automatic-learning');
 const { and, gte, lte, sql } = require('drizzle-orm');
 const { parseTjkCsv, parseCsvLink, parseMeetingConditions, parseMargin, normalizeName } = require('./lib/tjk-csv');
 const { mergeArchiveRecord, partitionRecordsForUpsert, raceKey } = require('./lib/archive-enrichment');
+const { summarizeNumbering, countNumberingRepairs } = require('./lib/archive-numbering-report');
 const { normalizeArchiveRows } = require('./lib/archive-normalization');
 const { enrichRaces, fetchWorkoutRows } = require('./lib/workout');
 const { shiftDate, todayInTurkey } = require('./lib/race-dates');
@@ -299,6 +300,8 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
   }).from(raceHistory).where(and(gte(raceHistory.raceDate, from), lte(raceHistory.raceDate, to)));
   const normalizedRecords = normalizeArchiveRows(records);
   const { inserts, updates, skipped } = partitionRecordsForUpsert(normalizedRecords, existingRows);
+  const numberingBefore = summarizeNumbering(existingRows);
+  const repairedNumberingRaces = countNumberingRepairs(updates, existingRows);
   const existingByKey = new Map(existingRows.map((row) => [raceKey(row), row]));
   const mergedUpdates = updates.map((record) => mergeArchiveRecord(record, existingByKey.get(raceKey(record))));
   const toWrite = [...inserts, ...mergedUpdates];
@@ -339,6 +342,16 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
     }
   }
 
+  const numberingAfter = toWrite.length
+    ? summarizeNumbering(await db.select({
+      raceDate: raceHistory.raceDate,
+      city: raceHistory.city,
+      raceNo: raceHistory.raceNo,
+      program: raceHistory.program,
+      results: raceHistory.results
+    }).from(raceHistory).where(and(gte(raceHistory.raceDate, from), lte(raceHistory.raceDate, to))))
+    : numberingBefore;
+
   const summary = {
     from,
     to,
@@ -347,6 +360,9 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
     updatedRaces: updates.length,
     existingRacesSkipped: skipped.length,
     writtenRaces: written.length,
+    repairedNumberingRaces,
+    numberingBefore,
+    numberingAfter,
     workoutAttachedRunners: workoutAttached,
     needsReview: records.filter((row) => assessRaceQuality(row).status !== 'complete').length,
     warningCount: warnings.length,
