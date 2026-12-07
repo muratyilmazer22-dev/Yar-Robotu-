@@ -7,6 +7,12 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v122)
+- Cache: `race-analysis-shell-v122`.
+- The market+model union stays in the **coupon builder** (`buildCouponLeg`) and on the 06.12.2026 İzmir check produced **3/6** on the first Altılı (80 TL, leg 2 #3+#6, winner #6) and **4/6** on the second (80 TL, leg 7 #4+#1, winner #1), with no forced banko.
+- The **archive `/api/backtest`** keeps the previous `prioritizeCoverageCandidate` order because the union made the 60s serverless function time out. The union's archive 4/6+ validation must run in a bounded/local job before it is promoted to the backtest.
+- P0 tie-break (horse name, then number) remains live.
+
 ## Current state (v121)
 - Cache: `race-analysis-shell-v121`.
 - **P0 tie-break.** `compareRankedHorses`, `rankForWeights`, `sortByMarketRank`, `rankForScenario` break equal scores by horse name, then number. This closes the result-page-order leak that made 0%-coverage single features look like 89.5% top-1.

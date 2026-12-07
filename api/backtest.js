@@ -242,23 +242,22 @@ module.exports = async function handler(req, res) {
       const countryCode = String(row.countryCode || program.countryCode || '').toLocaleUpperCase('tr-TR');
       const foreignContext = Boolean(countryCode && !['TR', 'TÜRKİYE', 'TURKIYE', 'TURKEY'].includes(countryCode));
       const prioritized = prioritizeCoverageCandidate(selectionUnits(scores), { foreignContext });
-      const union = buildMarketModelUnion(selectionUnits(scores), { foreignContext });
       racePlanIndex.set(`${raceDate}|${String(row.city || '')}|${Number(row.raceNo)}`, {
         date: raceDate,
         city: String(row.city || ''),
         no: Number(row.raceNo),
-        ranked: union.ranked,
+        ranked: prioritized.ranked,
         winner: { number: Number(winnerEntry.horse.number), name: winnerEntry.horse.name, couplingGroup: winnerEntry.horse.couplingGroup },
-        difficulty: classifyRaceDifficulty(union.ranked),
-        marketFavorite: union.marketFavorite || prioritized.marketFavorite,
-        marketFavoriteIndex: union.marketFavoriteIndex >= 0 ? union.marketFavoriteIndex : prioritized.marketFavoriteIndex,
-        marketContender: union.marketContender || prioritized.marketContender,
-        marketContenderIndex: union.marketContenderIndex,
-        marketContenderIndices: union.marketContenderIndices,
+        difficulty: classifyRaceDifficulty(prioritized.ranked),
+        marketFavorite: prioritized.marketFavorite,
+        marketFavoriteIndex: prioritized.marketFavoriteIndex,
+        marketContender: prioritized.marketContender,
+        marketContenderIndex: prioritized.marketContenderIndex,
+        marketContenderIndices: prioritized.marketContenderIndices,
         coverageCandidate: prioritized.candidate,
         coverageCandidateIndex: prioritized.candidateIndex,
         coverageBonus: prioritized.candidate ? SURPRISE_COVERAGE_UTILITY_BONUS : 0,
-        singleEligible: isValidatedSingle(union.ranked)
+        singleEligible: isValidatedSingle(prioritized.ranked)
       });
       const selected = scores.slice(0, 3).map((horse) => ({ horse, place: finishById.get(identity(horse)) }));
       const hits = selected.filter((entry) => Number.isFinite(entry.place) && entry.place <= 3).length;
