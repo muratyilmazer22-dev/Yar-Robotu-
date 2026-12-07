@@ -3,9 +3,18 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 555 tests).
+- Tests: `npm test` (Node test runner; 563 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Serverless function budget, 2026-12-07 (deploy fix)
+- Vercel Hobby allows **12 Serverless Functions per deployment**. `6bdd1ed3` (v122) still had exactly 12 files in `api/` and deployed; `ee28f009` (v124) added `api/workouts.js` as the 13th, and every build after that failed with `No more than 12 Serverless Functions can be added to a Deployment on the Hobby plan.` That is the missing cause of the "deploy blocker" below: the build never produced a deployment, so the alias stayed on v122. `maxDuration: 300` on `api/model-refresh.js` was already accepted by the same plan, so it is not a blocker.
+- Current deployment: 8 functions — `api/backtest.js`, `api/fiction-documents.js`, `api/gateway.js`, `api/model-refresh.js`, `api/result-image-ocr.js`, `api/result-image.js`, `api/user-ancestors.js`, `api/user-memory.js`.
+- `api/gateway.js` is the single entry for the light read-only routes. Their handlers moved unchanged to `lib/serverless/` (`race-history`, `history`, `model-memory`, `firebase-config`, `workouts`, `shadow-signals`) and `lib/serverless/gateway.js` dispatches on `?route=`. `vercel.json` rewrites the original URLs (`/api/race-history`, `/api/history`, `/api/model-memory`, `/api/firebase-config`, `/api/workouts`, `/api/shadow-signals`) onto it; rewrites preserve the original query string, so `limit`/`offset`/`date`/`city` reach the handler unchanged. `api/gateway.js` carries the old `api/history.js` `maxDuration: 120`.
+- Adding a route now means adding a `lib/serverless/` handler plus a rewrite, not a new file in `api/`. Keep the count below 12 so the next route does not break the deploy.
+- Guards in `lib/release-guards.test.js`: the function count stays ≤ 12, every `vercel.json` `functions` key and rewrite points at a real function, no `api/<route>.js` survives next to a gateway route, and every literal `/api/...` call in `script.js`, `kurgu/app.js` and `firebase-memory-loader.js` resolves to a function or a rewrite. `lib/serverless/gateway.test.js` dispatches every route through the gateway (404 on unknown paths, forwarded query string, per-route status codes).
+- `/api/shadow-signals` has no client caller (shadow comparisons travel inside `/api/user-memory`); it is kept in the gateway so cached clients do not 404, and can be removed in a separate change.
+- No client asset changed, so the service worker cache stays `race-analysis-shell-v127`.
 
 ## Archive At No repair, 2026-12-07 (live data change)
 - The archive was re-imported through the `Import TJK` GitHub workflow (`workflow_dispatch`, `DATABASE_URL` secret) in chunks: `single-date` 2026-12-06, then `part1` 09-06→10-06, `part2` 10-07→11-06, `part3` 11-07→12-07, all with `--no-refresh`. The workflow is the only place the importer has database credentials; the sandbox has no `DATABASE_URL`.
@@ -14,7 +23,7 @@
 - Preserved fields: the pre-import snapshot is committed as `tmp/archive-before-import.json`; `scripts/restore-archive-metadata.js` merged weather/track/form/workout back into 1,332 rows (`mergeArchiveRecord` fills gaps only and never copies horse identity). Current coverage: weather 443, track condition 920 of 1,625 rows.
 - `import-tjk-history.js` now prints `repairedNumberingRaces`, `numberingBefore` and `numberingAfter` (total/suspected/missingNumbers plus sample keys) through `lib/archive-numbering-report.js`, so every run reports what it repaired and what is still suspected. Tests: `lib/archive-numbering-report.test.js`.
 - Loader warning is live in `script.js` (v127): `loadArchivedResults` refuses suspected races and tells the user how many were skipped.
-- **Deploy blocker:** `main` carries v127 and this report, but the production alias still serves the v122 deployment (`/service-worker.js` → `race-analysis-shell-v122`, `/lib/small-kurgu.js` → 404). The auto-deploy workflow succeeds and the Vercel deploy hook returns 2xx, yet no new production build appears; this needs Vercel-side access (token or dashboard) to diagnose. The data repair does not depend on the deploy.
+- **Deploy blocker (cause found 2026-12-07):** `main` carries v127 and this report, but the production alias still serves the v122 deployment (`/service-worker.js` → `race-analysis-shell-v122`, `/lib/small-kurgu.js` → 404). The cause is the Hobby Serverless Function limit: the build fails with `No more than 12 Serverless Functions can be added to a Deployment on the Hobby plan.` See the function-budget section above; the count is now 8. The data repair never depended on the deploy.
 - `auto-deploy.yml` now verifies the deployed `service-worker.js` hash against the pushed commit and fails after 6 minutes with an explicit "Vercel deployment is stuck" error. A 200 from the deploy hook only means the request was accepted; it says nothing about the build.
 
 ## Verification 2026-12-07 (real archive, main vs deployed v122)

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const historyApi = require('./api/history');
+const historyApi = require('./lib/serverless/history');
 const { verifyFirebaseIdToken } = require('./lib/history-import-security');
 const { clearArchiveQualitySummaryCache } = require('./lib/archive-quality-summary');
 
