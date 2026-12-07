@@ -3,9 +3,13 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 515 tests at v118).
+- Tests: `npm test` (Node test runner; 517 tests at v119).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v119)
+- Cache: `race-analysis-shell-v119`.
+- **Surprise wildcard.** The 07.12.2026 Bursa first Altılı test: the 2-pick system hit **1/5** (only leg 3), the model 2 hit **0/5**, the form wildcard **2/5**. The winners were at market ranks **4,4,2,5,3**; the 2-pick only covers rank 2. The model flagged 3 of the 4 missed winners as "Sürpriz adayı". `applySurpriseWildcard` adds the top N "Sürpriz adayı" horses per leg after the form wildcard, with the budget guard; `planCoupon` accepts `smallSix: 'form+surprise'`/`'surprise'` and `surpriseCount`; the UI offers "Form + Sürpriz adayı (2)/(4)". On the 5-race sample top 2 → 4/5 and top 4 → 5/5; the archive backtest (`balancedSurprise2`/`balancedSurprise4`) is the promotion gate. The 2-pick 6/6 remains a lottery (1.6% at 80 TL); the 4-leg 2-pick is the efficient small bet.
 
 ## Current state (v118)
 - Cache: `race-analysis-shell-v118`.
