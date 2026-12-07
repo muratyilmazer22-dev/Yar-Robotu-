@@ -94,7 +94,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /sixLegPlanEvaluation/);
   assert.match(script, /escapeHtml\(horse\.last6 \|\| "—"\)/);
   assert.doesNotMatch(script, /\$\{horse\.last6 \|\| "—"\}/);
-  assert.match(script, /createRecoveryFetch\(\{ timeoutMs: 55000 \}\)\(`\/api\/backtest/);
+  assert.match(script, /createRecoveryFetch\(\{ timeoutMs: 125000, maxRetries: 0 \}\)\(`\/api\/backtest/);
   assert.match(script, /6\/6 avcısı · bütçeli geçmiş test/);
   assert.doesNotMatch(html, /id="venueSelect"/);
   assert.doesNotMatch(html, /Otomatik algıla/);

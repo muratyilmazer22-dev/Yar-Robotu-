@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 563 tests).
+- Tests: `npm test` (Node test runner; 564 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -62,6 +62,12 @@
 - Coupons (fixed picks, 126 first / 98 second complete pools): market top-3 gives 7.1/6.1% 6/6 and 57.9/57.1% 4/6+ versus model top-3 4.0/2.0% and 54.8/48.0%. At 300 TL: first model 3.2/21.4/45.2 vs market 2.4/22.2/44.4; second model 3.1/15.3/41.8 vs market 2.0/15.3/50.0. At 1,286.25 TL: first model 7.1/30.2/61.1 vs market 7.1/33.3/61.9; second model 5.1/27.6/57.1 vs market 6.1/31.6/59.2.
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
+
+## Current state (v128)
+- Cache: `race-analysis-shell-v128`; tests: 564.
+- **Backtest is usable again.** `/api/backtest` on the 1,625-row archive takes 58.6–59.7 s on Vercel, but the function was capped at `maxDuration: 60` and the client aborted at 55 s, so the in-app "Geçmiş testi" could not finish. `api/backtest.js` now allows 120 s and the client waits 125 s with `maxRetries: 0` (a minute-long job must not be retried three times). `lib/release-guards.test.js` fails if the client timeout stops exceeding the function cap.
+- Measured on production 2026-12-07 after the deploy: 200 in 58.6 s cold and 59.7 s warm, 1,622 eligible / 3 excluded, model top-1 31.4% vs market 31.6%, Brier 0.8356, log-loss 2.0709, first Altılı 300 TL 5.8% 6/6 / 55.5% 4/6+, second 4.4% / 55.1% (191 / 158 pools). They match the offline run on the same archive, so the deploy did not change scoring.
+- Still slow: the walk-forward refits `fitModel` per fold (~26 s of the 30 s local runtime). If it ever exceeds the cap, move it to the cron and store the report instead of raising the timeout again.
 
 ## Current state (v127)
 - Cache: `race-analysis-shell-v127`; tests: 551.
