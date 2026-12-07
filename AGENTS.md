@@ -3,9 +3,13 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 510 tests at v114).
+- Tests: `npm test` (Node test runner; 511 tests at v115).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v115)
+- Cache: `race-analysis-shell-v115`.
+- **The coupon card states the minimum budget for extra coverage on the widest leg.** `requiredBudgetForPicks(plan, legIndex, targetCount, unit)` scales the current column count to the target pick count. On the 07.12.2026 Bursa coupon (64 columns / 80 TL, first leg 2 picks), the card now says “En geniş ayakta (1. ayak) 4 at için en az 160.00 TL (128 kolon) gerekir; mevcut plan 64 kolon.” This turns the AGF coverage warning into an actionable budget figure.
 
 ## Current state (v114)
 - Cache: `race-analysis-shell-v114`.
