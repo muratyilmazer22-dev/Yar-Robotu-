@@ -66,7 +66,8 @@
 ## Current state (v144)
 - Cache: `race-analysis-shell-v144`; tests: 588.
 - **The v143 result save threw before it could compare.** The venue note read `resolvedCity` one line above its `const` declaration, so every save ended with `ReferenceError: Cannot access 'resolvedCity' before initialization`, the catch block reported "Sonuç hafızaya işlendi. Otomatik karşılaştırma tamamlanamadı", and nothing was matched or archived. Found by driving the real production page over the DevTools protocol (paste → save), not by reading the code. The note is now declared after the city, and `ui.test.js` fails if it moves above it again.
-- **Result paste end to end on production:** a two-race TJK results page pasted into the box now saves, archives and compares. `node --check` cannot catch this class of error, so any change inside `compareResults` must be exercised through the page before release.
+- **Result paste end to end on production (v144).** Two cases driven through the live page over the DevTools protocol: a two-race paste with no date/venue line saves and archives "2 koşu, 5 at" with the missing-venue note; the real 08.12.2026 Adana results page (9 tables, 108 runners) pasted under an "Adana 08.12.2026 Salı" header fills the date and city automatically and archives "9 koşu, 108 at" with no venue note. The form clears and the record stays on the device.
+- `node --check` cannot catch a temporal-dead-zone error, so any change inside `compareResults` must be exercised through the page (paste → save) before release; the unit tests only pin the parser, the archive and the declaration order.
 - No scoring weight, coupon allocation, API or database change.
 
 ## Current state (v143)
