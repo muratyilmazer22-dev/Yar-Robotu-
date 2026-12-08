@@ -63,6 +63,11 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v129)
+- Cache: `race-analysis-shell-v129`; tests: 565.
+- **Markdown table separator rows no longer raise a false unreadable-row warning.** The program parser skipped separator rows with `/^[-\s:]+$/`, which fails on the empty first/last cell that `| --- | ... |` produces, so the row fell through to runner parsing and added "en az bir at satırı okunamadı" once per race even though every horse parsed. The pattern is now `/^[-\s:]*$/`, allowing empty cells. `parser.test.js` pins a program bulletin with a separator row: zero warnings and every horse parsed.
+- No scoring, weight, coupon, API or database change; real TJK tab-delimited bulletins contain no separator line, so their parser output is unchanged.
+
 ## Current state (v128)
 - Cache: `race-analysis-shell-v128`; tests: 564.
 - **Backtest is usable again.** `/api/backtest` on the 1,625-row archive takes 58.6–59.7 s on Vercel, but the function was capped at `maxDuration: 60` and the client aborted at 55 s, so the in-app "Geçmiş testi" could not finish. `api/backtest.js` now allows 120 s and the client waits 125 s with `maxRetries: 0` (a minute-long job must not be retried three times). `lib/release-guards.test.js` fails if the client timeout stops exceeding the function cap.

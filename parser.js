@@ -748,7 +748,7 @@
         headers = normalizedHeaders;
         continue;
       }
-      if (cells.every((cell) => /^[-\s:]+$/.test(cell))) continue;
+      if (cells.every((cell) => /^[-\s:]*$/.test(cell))) continue;
 
       let rowName = '';
       let horseNumber = null;
