@@ -791,16 +791,60 @@ window.addEventListener("error", () => recordRecoveryDiagnostic("runtime-error")
 window.addEventListener("unhandledrejection", () => recordRecoveryDiagnostic("unhandled-rejection"));
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const MEMORY_WRITE_SLOW_NOTICE_MS = 8000;
-const MEMORY_WRITE_GIVE_UP_MS = 45000;
+// A slow IndexedDB write is not a failure. Only a transaction that is still open after this
+// watchdog is aborted and reported; the old 45 s deadline rejected legitimate large memories.
+const MEMORY_WRITE_GIVE_UP_MS = 180000;
+const MEMORY_WRITE_COALESCE_MS = 120;
 let lastLocalWriteToken = null;
-let localWriteChain = Promise.resolve();
-// Writes are serialized: overlapping transactions on the same object store made IndexedDB
-// queue behind each other, and a paste that fired several saves looked like a hang.
+let localWriteTimer = null;
+let localWriteDirty = false;
+let localWriteInFlight = null;
+let localWriteFlushRequested = false;
+let localWriteWaiters = [];
+function compactStateForStorage(nextState) {
+  return window.RaceMemoryCompact?.compactStateForStorage
+    ? window.RaceMemoryCompact.compactStateForStorage(nextState)
+    : nextState;
+}
+// One user action can request several saves (archive record, draft removal, outcome, final
+// state). Coalescing keeps one full-memory write in flight and folds the rest into a single
+// follow-up write with the newest state instead of writing the whole memory four times.
 function persistStateLocally(options = {}) {
-  const run = () => writeLocalState(options);
-  const next = localWriteChain.then(run, run);
-  localWriteChain = next.then(() => true, () => false);
-  return next;
+  return new Promise((resolve) => {
+    localWriteWaiters.push({ resolve, refreshViews: options.refreshViews === true });
+    localWriteDirty = true;
+    if (!localWriteInFlight && !localWriteTimer) {
+      localWriteTimer = window.setTimeout(runLocalWrite, MEMORY_WRITE_COALESCE_MS);
+    }
+  });
+}
+function runLocalWrite() {
+  localWriteTimer = null;
+  if (localWriteInFlight || !localWriteDirty) return;
+  localWriteDirty = false;
+  const waiters = localWriteWaiters;
+  localWriteWaiters = [];
+  const refreshViews = waiters.some((waiter) => waiter.refreshViews);
+  localWriteInFlight = writeLocalState({ refreshViews }).catch(() => false);
+  localWriteInFlight.then((saved) => {
+    localWriteInFlight = null;
+    waiters.forEach((waiter) => waiter.resolve(saved));
+    if (!localWriteDirty || localWriteTimer) return;
+    if (localWriteFlushRequested) {
+      localWriteFlushRequested = false;
+      runLocalWrite();
+    } else {
+      localWriteTimer = window.setTimeout(runLocalWrite, MEMORY_WRITE_COALESCE_MS);
+    }
+  });
+}
+function flushLocalWrite() {
+  localWriteFlushRequested = true;
+  if (localWriteTimer) {
+    window.clearTimeout(localWriteTimer);
+    localWriteTimer = null;
+  }
+  runLocalWrite();
 }
 function writeLocalState({ refreshViews = true } = {}) {
   if (stateDb) {
@@ -808,6 +852,7 @@ function writeLocalState({ refreshViews = true } = {}) {
       let settled = false;
       let mergedState = null;
       let wroteOwnRevisionOnly = true;
+      let transactionRef = null;
       const token = `w-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
       const revisionAtWrite = localStateRevision;
       let slowNoticeId = null;
@@ -832,24 +877,23 @@ function writeLocalState({ refreshViews = true } = {}) {
         }
         resolve(saved);
       };
-      // A slow IndexedDB write is not a failure. The old 5 s deadline reported a timeout
-      // and threw the record away while the transaction was still completing.
       slowNoticeId = window.setTimeout(() => {
-        if (!settled) showMessage($("ogrenmeLogAlani"), "Tarayıcı hafızası yavaş yazıyor; kayıt sürüyor, sayfayı kapatmayın.", "warning");
+        if (!settled) showMessage($("ogrenmeLogAlani"), "Tarayıcı hafızası yavaş yazıyor; kayıt sürüyor ve korunuyor, sayfayı kapatmayın.", "warning");
       }, MEMORY_WRITE_SLOW_NOTICE_MS);
       giveUpId = window.setTimeout(() => {
         if (settled) return;
-        showMessage($("ogrenmeLogAlani"), "Tarayıcı hafızası yanıt vermiyor. Kayıt bu sekmede korunuyor; sayfayı yenilemeden yedeği indirin.", "error");
+        try { transactionRef?.abort(); } catch { /* The abort handler reports the failure. */ }
         finish(false);
       }, MEMORY_WRITE_GIVE_UP_MS);
       try {
         const transaction = stateDb.transaction("app", "readwrite");
+        transactionRef = transaction;
         const store = transaction.objectStore("app");
         const currentRequest = store.get("current");
         currentRequest.onsuccess = () => {
           // IndexedDB clones the value on put, so the extra JSON round trip only blocked the
           // main thread for large memories (pasted result texts and stored images).
-          const outgoingState = normalizeState(state);
+          const outgoingState = normalizeState(compactStateForStorage(state));
           const storedRecord = currentRequest.result;
           const storedState = storedRecord?.value;
           wroteOwnRevisionOnly = !storedState || storedRecord?.token === lastLocalWriteToken;
@@ -862,7 +906,7 @@ function writeLocalState({ refreshViews = true } = {}) {
           finish(true);
         };
         transaction.onabort = transaction.onerror = () => {
-          showMessage($("ogrenmeLogAlani"), "Tarayıcı hafızasına yazılamadı. Yedeği indirip saklayın.", "error");
+          showMessage($("ogrenmeLogAlani"), "Tarayıcı hafızasına yazılamadı; kayıt bu sekmede korunuyor. Yedeği indirip saklayın.", "error");
           finish(false);
         };
       } catch {
@@ -875,7 +919,7 @@ function writeLocalState({ refreshViews = true } = {}) {
     try {
       const persistedState = loadLegacyState();
       state = mergeAccountMemory(state, persistedState);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(compactStateForStorage(state)));
       lastPersistedRevision = localStateRevision;
       memoryBroadcastChannel?.postMessage({ type: "memory-updated", source: memoryTabId });
       return true;
@@ -898,6 +942,12 @@ function setFirebaseStatus(message, isError = false) {
 function mergeMemoryRecords(remoteRecords, localRecords, keyOf) {
   return window.RaceMemoryMerge.mergeMemoryRecords(remoteRecords, localRecords, keyOf);
 }
+// The draft is already in memory, but a tab closed inside the 120 ms coalescing window must
+// still try to persist it.
+window.addEventListener("pagehide", () => flushLocalWrite());
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") flushLocalWrite();
+});
 function mergePredictionHistory(existing, incoming) {
   return window.RaceLearningEvaluation.mergePredictions(existing, incoming);
 }
@@ -1289,7 +1339,12 @@ function renderResultsContextOptions(selectedDate = $("resultsDateInput")?.value
     if (bulletin.kind !== "program" || bulletin.status !== "saved" || bulletin.analysisStatus !== "complete" || !bulletin.date || !bulletin.city) continue;
     const key = resultsContextKey(bulletin.date, bulletin.city);
     const context = contexts.get(key) || { date: bulletin.date, city: bulletin.city, races: new Set(), latestAt: "", hasPrediction: false, hasProgram: false };
-    for (const race of window.RaceParser.parseRaces(bulletin.text)) context.races.add(Number(race.no));
+    // This select is rebuilt after every result save; reparsing each saved program bulletin
+    // here froze the result screen once a month of bulletins existed.
+    const cachedRaces = window.PersonalRaceArchive?.parseBulletinCached
+      ? window.PersonalRaceArchive.parseBulletinCached(bulletin, (text) => window.RaceParser.parseRaces(text))
+      : window.RaceParser.parseRaces(bulletin.text);
+    for (const race of cachedRaces) context.races.add(Number(race.no));
     context.hasProgram = true;
     if (String(bulletin.savedAt || "") > context.latestAt) context.latestAt = String(bulletin.savedAt || "");
     contexts.set(key, context);
@@ -3222,6 +3277,13 @@ function inferResultPredictionContext(races) {
     ? window.ResultContext.inferPredictionContext(state.predictions, races, { normalize, resultsContextKey })
     : null;
 }
+let resultVenueSyncTimer = null;
+// Reading the venue runs the bulletin metadata parser over the whole pasted text (~45 ms for
+// a 300 KB result page). That is fine once per paste, not once per keystroke.
+function scheduleResultVenueSync() {
+  clearTimeout(resultVenueSyncTimer);
+  resultVenueSyncTimer = window.setTimeout(syncResultVenueFromText, 200);
+}
 function syncResultVenueFromText() {
   const text = $("sonucluBultenInput")?.value.trim() || "";
   if (!text) return;
@@ -3442,7 +3504,9 @@ async function compareResults() {
   let couponsWithNumberingMismatch = 0;
   for (const coupon of state.coupons) {
     if (coupon.date === resultDate && normalize(coupon.city || "") === resultCity) {
-      const identity = window.CouponResults.detectCouponNumberingMismatch(coupon, comparisonRaces);
+      const identity = window.CouponResults.detectCouponNumberingMismatch(coupon, comparisonRaces, {
+        namesMatch: (left, right) => window.PersonalRaceArchive.namesCompatible(left, right, { minLength: 2 })
+      });
       if (identity.mismatches.length) {
         coupon.numberingMismatch = { at: new Date().toISOString(), mismatches: identity.mismatches };
         couponsWithNumberingMismatch += 1;
@@ -3468,7 +3532,12 @@ async function compareResults() {
     if (!racePredictions.length) { racesWithoutPrediction += 1; continue; }
     for (const prediction of racePredictions) {
       const winningPredictionHorse = prediction.horses.find((horse) => Number(horse.number) === Number(winner.number));
-      const winnerNameMismatch = Boolean(winningPredictionHorse && winner.name && normalize(winningPredictionHorse.name) !== normalize(winner.name));
+      // The program shortens a name ("KADERİ") while the result page prints it in full
+      // ("KADERİ GÜZEL"). The number already identifies the winner; a prefix/suffix variant is
+      // the same horse, and rejecting it dropped ~2% of winners from learning.
+      const winnerNameMismatch = Boolean(winningPredictionHorse && winner.name
+        && normalize(winningPredictionHorse.name) !== normalize(winner.name)
+        && !window.PersonalRaceArchive.namesCompatible(winningPredictionHorse.name, winner.name, { minLength: 2 }));
       if (winnerNameMismatch) {
         racesWithoutPrediction += 1;
         racesWithWinnerMismatch += 1;
@@ -3511,7 +3580,9 @@ async function compareResults() {
         singleGap,
         singleCandidate,
         singleHit: singleCandidate && Boolean(rankedUnits[0] && window.RaceEkuri.sameSelection(rankedUnits[0], effectiveWinner)),
-        horses: prediction.horses,
+        // Training needs number, score, market and features; the reasoning text was 63% of the
+        // record and is not read from a stored outcome.
+        horses: window.RaceMemoryCompact.compactOutcomeHorses(prediction.horses),
         surface: prediction.surface,
         type: prediction.type,
         distance: prediction.distance,
@@ -3521,11 +3592,14 @@ async function compareResults() {
   }
   if (!outcomes.length) {
     const mismatchNote = `${racesWithWinnerMismatch ? ` Kazananın numarası aynı olsa da at adı ${racesWithWinnerMismatch} koşuda tahminle uyuşmadı; bu koşular isabet istatistiğine katılmadı.` : ""}${couponMismatchNote ? ` ${couponMismatchNote}` : ""}`;
+    const archiveMatchNote = programContext?.rows?.length
+      ? ` ${programContext.matchedRaceCount}/${parsed.races.length} koşu normal bültenle tarih, hipodrom, koşu numarası ve at no+isim üzerinden doğrulandı.`
+      : "";
     const persistence = await persistResultAndClearDraft();
     if (persistence.localSaved) rebuildHistoricalIndexes();
     const note = resultPersistenceNote(persistence);
     const statusMessage = persistence.localSaved
-      ? `✅ Sonuç kişisel arşive kaydedildi; at, jokey ve hipodrom geçmişi sonraki analizlerde kullanılacak. Tahminlerle güvenilir eşleşme kurulamadığı için isabet istatistiği ve model ağırlıkları güncellenmedi. ${racesWithoutWinner} koşuda birincilik tekil/doğrulanabilir değil, ${racesWithoutPrediction} koşu eşleşmedi.${mismatchNote} Sonuç arşivde saklandı; ekran temizlendi. ${note}`
+      ? `✅ Sonuç kişisel arşive kaydedildi; at, jokey ve hipodrom geçmişi sonraki analizlerde kullanılacak. Tahminlerle güvenilir eşleşme kurulamadığı için isabet istatistiği ve model ağırlıkları güncellenmedi.${archiveMatchNote} ${racesWithoutWinner} koşuda birincilik tekil/doğrulanabilir değil, ${racesWithoutPrediction} koşu eşleşmedi.${mismatchNote} Sonuç arşivde saklandı; ekran temizlendi. ${note}`
       : `❌ Sonuç arşivlendi ancak kalıcı hafıza kaydı doğrulanamadı. ${racesWithoutWinner} koşuda birincilik tekil/doğrulanabilir değil, ${racesWithoutPrediction} koşu eşleşmedi.${mismatchNote} Metin kaybolmaması için kutuda bırakıldı. ${note}`;
     showMessage(target, statusMessage, persistence.localSaved ? "warning" : "error");
     updateMemory();
@@ -3598,8 +3672,11 @@ async function compareResults() {
     return new Set(leaders).size <= 1;
   }).length;
   const outcomeDetails = `<details class="result-comparison-details"><summary>Koşu ayrıntılarını göster · ${evaluatedRaceCount} koşu</summary><section class="card"><h3>Karşılaştırma raporu</h3><p class="sub">${outcomes.length} tahmin sürümü · ${stableRaceCount}/${evaluatedRaceCount} koşuda model lideri sabit · ilk tercih ${leadersCorrect}/${outcomes.length}.</p><p class="sub">${merged.added} yeni · ${merged.corrected} düzeltilen · ${duplicates} yinelenen · ${racesWithoutWinner + racesWithoutPrediction} atlanan tahmin sonucu. ${escapeHtml(winnerMismatchNote)} ${couponMismatchNote ? `${escapeHtml(couponMismatchNote)} ` : ""}${escapeHtml(learningStatus)}</p>${auditRaces}</section></details>`;
+  const unmatchedRaceNote = evaluatedRaceCount < parsed.races.length
+    ? ` ${evaluatedRaceCount}/${parsed.races.length} koşu kayıtlı tahminle eşleşti; kalan ${parsed.races.length - evaluatedRaceCount} koşu kişisel arşive ve at/jokey geçmişine eklendi.`
+    : "";
   const summaryText = locallySaved
-    ? `✅ Sonuç hafızaya kaydedildi ve ${evaluatedRaceCount} koşu karşılaştırıldı · ilk tercih ${leadersCorrect}/${outcomes.length} tahmin sürümünde isabet etti. ${resultPersistenceNote(persistence)} ${couponMismatchNote ? `${couponMismatchNote} ` : ""}${learningStatus}`
+    ? `✅ Sonuç hafızaya kaydedildi ve ${evaluatedRaceCount} koşu karşılaştırıldı · ilk tercih ${leadersCorrect}/${outcomes.length} tahmin sürümünde isabet etti.${unmatchedRaceNote} ${resultPersistenceNote(persistence)} ${couponMismatchNote ? `${couponMismatchNote} ` : ""}${learningStatus}`
     : `❌ Karşılaştırma tamamlandı ancak kalıcı hafıza kaydı doğrulanamadı. ${resultPersistenceNote(persistence)}`;
   showMessage(target, summaryText, locallySaved ? "success" : "error");
   target.insertAdjacentHTML("beforeend", outcomeDetails);
@@ -4299,7 +4376,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveBulletinDraft("program", { text: $("hamBultenInput").value, unit: $("birimInput").value });
   });
   $("sonucluBultenInput")?.addEventListener("input", () => {
-      syncResultVenueFromText();
+      scheduleResultVenueSync();
       saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
   });
   $("resultsDateInput")?.addEventListener("change", () => {

@@ -1,13 +1,50 @@
-const CACHE_NAME = "race-analysis-shell-v145";
-const APP_FILES = ["./", "./index.html", "./script.js", "./firebase-memory-loader.js", "./aygir_veritabani.json", "./parser.js", "./lib/model-version.js", "./scoring.js", "./class-history.js", "./lib/sire-profiles.js", "./lib/pedigree-history.js", "./lib/pedigree-dosage.js", "./lib/pre-race-check.js", "./lib/result-context.js", "./lib/personal-race-archive.js", "./lib/race-context.js", "./lib/race-relations.js", "./lib/coupon-optimizer.js", "./lib/ekuri.js", "./lib/workout.js", "./lib/pipeline.js", "./lib/small-kurgu.js", "./lib/archive-numbering.js", "./lib/consensus.js", "./lib/bulletin-quality.js", "./lib/coupon-results.js", "./lib/result-verification.js", "./lib/memory-merge.js", "./lib/coupon-learning.js", "./lib/learning-evaluation.js", "./lib/model-selection.js", "./lib/recovery.js", "./lib/result-evidence.js", "./kurgu/", "./kurgu/index.html", "./kurgu/app.js", "./kurgu/styles.css", "./manifest.webmanifest", "./horse-icon-192.png", "./horse-icon-512.png"];
+const CACHE_NAME = "race-analysis-shell-v146";
+const APP_FILES = ["./", "./index.html", "./script.js", "./firebase-memory-loader.js", "./aygir_veritabani.json", "./parser.js", "./lib/model-version.js", "./scoring.js", "./class-history.js", "./lib/sire-profiles.js", "./lib/pedigree-history.js", "./lib/pedigree-dosage.js", "./lib/pre-race-check.js", "./lib/result-context.js", "./lib/personal-race-archive.js", "./lib/race-context.js", "./lib/race-relations.js", "./lib/coupon-optimizer.js", "./lib/ekuri.js", "./lib/workout.js", "./lib/pipeline.js", "./lib/small-kurgu.js", "./lib/archive-numbering.js", "./lib/consensus.js", "./lib/bulletin-quality.js", "./lib/coupon-results.js", "./lib/result-verification.js", "./lib/memory-merge.js", "./lib/memory-compact.js", "./lib/coupon-learning.js", "./lib/learning-evaluation.js", "./lib/model-selection.js", "./lib/recovery.js", "./lib/result-evidence.js", "./kurgu/", "./kurgu/index.html", "./kurgu/app.js", "./kurgu/styles.css", "./manifest.webmanifest", "./horse-icon-192.png", "./horse-icon-512.png"];
 const APP_PATHS = new Set(APP_FILES.map((file) => new URL(file, self.registration.scope).pathname));
 
+async function cacheOne(cache, file) {
+  const response = await fetch(file, { cache: "reload" });
+  if (!response.ok) throw new Error(`${file} returned ${response.status}`);
+  await cache.put(file, response);
+}
+
+// install used an all-or-nothing cache.addAll, which rejects as a whole when a file fails. One flaky
+// request then left the previous worker active forever, so a fixed build never reached the
+// client. Cache every file on its own, retry once, and always take over: a missing file is
+// fetched from the network at runtime anyway.
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const failed = [];
+    for (const file of APP_FILES) {
+      try {
+        await cacheOne(cache, file);
+      } catch {
+        failed.push(file);
+      }
+    }
+    for (const file of [...failed]) {
+      try {
+        await cacheOne(cache, file);
+        failed.splice(failed.indexOf(file), 1);
+      } catch { /* Fetched from the network at runtime. */ }
+    }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("race-analysis-shell-") && key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil((async () => {
+    // Keep the previous cache only while the new one is incomplete, so an offline start still
+    // has every asset. A complete cache makes the older generations safe to delete.
+    const current = await caches.open(CACHE_NAME);
+    const complete = (await current.keys()).length >= APP_FILES.length;
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter((key) => key.startsWith("race-analysis-shell-") && key !== CACHE_NAME && complete)
+      .map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("fetch", (event) => {
@@ -16,6 +53,28 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || requestUrl.origin !== self.location.origin || requestUrl.pathname.startsWith("/api/") || !APP_PATHS.has(requestUrl.pathname)) return;
 
   const cachePromise = caches.open(CACHE_NAME);
+  // Navigation is network-first: a new deployment must be visible on the next load even when
+  // the worker has not been replaced yet. Assets stay cache-first and fall back across caches.
+  if (request.mode === "navigate") {
+    const network = fetch(request).then(async (response) => {
+      if (response.ok) {
+        const cache = await cachePromise;
+        await cache.put(request, response.clone());
+      }
+      return response;
+    });
+    event.waitUntil(network.catch(() => {}));
+    event.respondWith((async () => {
+      try {
+        return await network;
+      } catch {
+        const cache = await cachePromise;
+        return (await cache.match(request)) || (await caches.match("./index.html")) || Response.error();
+      }
+    })());
+    return;
+  }
+
   const network = fetch(request).then(async (response) => {
     if (response.ok) {
       const cache = await cachePromise;
@@ -28,10 +87,12 @@ self.addEventListener("fetch", (event) => {
     const cache = await cachePromise;
     const cached = await cache.match(request);
     if (cached) return cached;
+    const fallback = await caches.match(request);
+    if (fallback) return fallback;
     try {
       return await network;
     } catch {
-      return request.mode === "navigate" ? await cache.match("./index.html") || Response.error() : Response.error();
+      return Response.error();
     }
   })());
 });

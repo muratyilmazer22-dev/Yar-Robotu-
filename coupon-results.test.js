@@ -198,3 +198,16 @@ test('excludes numbering-mismatch coupons from the six-leg scorecard', () => {
   assert.equal(report.eligibleCoupons, 1);
   assert.equal(report.evaluatedCoupons, 1);
 });
+
+test('a shortened program name is not read as a numbering mismatch when the caller allows name variants', () => {
+  const { detectCouponNumberingMismatch } = require('./lib/coupon-results');
+  const coupon = { legs: [{ raceNo: 1, horses: [{ number: 6, name: 'ŞARK AYAZI' }, { number: 12, name: 'KADERİ' }] }] };
+  const races = [{ no: 1, horses: [{ number: 6, name: 'ŞARK AYAZI' }, { number: 12, name: 'KADERİ GÜZEL' }] }];
+
+  assert.equal(detectCouponNumberingMismatch(coupon, races).mismatches.length, 1, 'exact names stay the default');
+  const tolerant = detectCouponNumberingMismatch(coupon, races, {
+    namesMatch: (left, right) => String(left || '').normalize('NFKD').startsWith(String(right || '').normalize('NFKD'))
+  });
+  assert.equal(tolerant.checked, 2);
+  assert.deepEqual(tolerant.mismatches, []);
+});
