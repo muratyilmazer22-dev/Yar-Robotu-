@@ -2892,8 +2892,17 @@ function trainModel() {
 function outcomeKey(item) {
   return window.RaceLearningEvaluation.identity(item);
 }
-const archiveRowIdentity = (row) => window.RaceMemoryCompact.archiveRowIdentity(row);
 const archiveOutcomeKey = (row, raceNo) => window.RaceMemoryCompact.archiveOutcomeKey(row, raceNo);
+async function loadForeignArchiveSummary() {
+  try {
+    const response = await window.RaceRobotRecovery.createRecoveryFetch()("/api/race-history?scope=foreign&summary=1", { headers: { Accept: "application/json" } });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data || typeof data !== "object" || Array.isArray(data)) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
 function archiveRowToOutcome(row) {
   const program = row.program || {};
   const results = row.results || {};
@@ -3094,16 +3103,21 @@ async function syncHistoricalArchive() {
   if (status) status.textContent = "Mevcut geçmiş arşiv kontrol ediliyor…";
   try {
     await refreshRemoteMemory();
+    // Only domestic rows are loaded as outcomes: they are the sample the model learns from and
+    // the venue/horse history the analysis reads. Foreign meetings are millions of runners
+    // behind them but play no part in scoring, so they are reported as a summary and read
+    // row-by-row when a date or racecourse needs them (loadArchivedResults).
     const archive = [];
     const pageSize = 5000;
     for (let offset = 0; ; offset += pageSize) {
-      const response = await window.RaceRobotRecovery.createRecoveryFetch()(`/api/race-history?scope=all&limit=${pageSize}&offset=${offset}`, { headers: { Accept: "application/json" } });
+      const response = await window.RaceRobotRecovery.createRecoveryFetch()(`/api/race-history?scope=domestic&limit=${pageSize}&offset=${offset}`, { headers: { Accept: "application/json" } });
       const page = await response.json();
       if (!response.ok) throw new Error(page.error || "Arşiv hizmetine ulaşılamadı.");
       if (!Array.isArray(page)) throw new Error("Arşiv yanıt biçimi beklenmiyor.");
       archive.push(...page);
       if (page.length < pageSize) break;
     }
+    const foreignSummary = await loadForeignArchiveSummary();
     syncedRaceHistoryRows = archive;
     rebuildHistoricalIndexes();
     archiveCacheLoaded = true;
@@ -3122,23 +3136,27 @@ async function syncHistoricalArchive() {
     state.archiveRaceCount = converted.length;
     state.archiveLatestDate = archive.map((row) => String(row.race_date || "").slice(0, 10)).sort().at(-1) || "";
     state.archiveSyncedAt = new Date().toISOString();
-    const foreignRows = archive.filter((row) => archiveRowIdentity(row).foreign);
-    const domesticCount = archive.length - foreignRows.length;
+    const domesticCount = archive.length;
     state.archiveDomesticCount = domesticCount;
-    state.archiveForeignCount = foreignRows.length;
-    state.archiveForeignCountries = [...new Set(foreignRows.map((row) => archiveRowIdentity(row).country || archiveRowIdentity(row).code || "Bilinmiyor"))].sort();
+    state.archiveForeignCount = Number(foreignSummary?.total || 0);
+    state.archiveForeignCountries = (foreignSummary?.countries || [])
+      .map((row) => row.name || row.code || "Bilinmiyor")
+      .filter(Boolean)
+      .sort();
+    state.archiveForeignVenues = (foreignSummary?.venues || []).map((row) => row.city).slice(0, 12);
+    state.archiveForeignFirstDate = foreignSummary?.firstDate || "";
     const archiveChanged = freshCount > 0;
     const persistence = archiveChanged ? await persistCurrentMemory() : null;
     renderTrainingReport();
     updateMemory();
     if (status) {
       const scopeLine = converted.length
-        ? ` (${domesticCount.toLocaleString("tr-TR")} yerli · ${foreignRows.length.toLocaleString("tr-TR")} yabancı)`
+        ? ` (${domesticCount.toLocaleString("tr-TR")} yerli · ${state.archiveForeignCount.toLocaleString("tr-TR")} yabancı)`
         : "";
       const foreignNote = !converted.length
         ? ""
-        : foreignRows.length
-          ? ` Yabancı pistler: ${state.archiveForeignCountries.slice(0, 6).join(", ")}${state.archiveForeignCountries.length > 6 ? "…" : ""}.`
+        : state.archiveForeignCount
+          ? ` Yabancı arşiv ${state.archiveForeignCount.toLocaleString("tr-TR")} koşu (${state.archiveForeignCountries.slice(0, 6).join(", ")}${state.archiveForeignCountries.length > 6 ? "…" : ""}); yabancı satırlar yalnızca o gün/hipodrom istendiğinde okunur, model eğitimine girmez.`
           : " Neon arşivinde yabancı pist kaydı yok; yalnızca TJK hipodromları alındı.";
       status.textContent = `Neon arşivinden ${converted.length.toLocaleString("tr-TR")} sonuçlu koşu alındı${scopeLine}; ${freshCount.toLocaleString("tr-TR")} yeni koşu eklendi; ${correctedCount.toLocaleString("tr-TR")} eski sonuç düzeltildi. Son arşiv tarihi: ${state.archiveLatestDate || "bilinmiyor"}.${foreignNote} ${state.trainingReport?.updated ? "Ayrılmış doğrulamada iyileşme görüldü; öğrenilmiş ağırlıklar etkin." : `Ağırlıklar ${MODEL_MIN_RACES} yarış ve ayrılmış doğrulama şartıyla güncellenir.`} ${persistence ? resultPersistenceNote(persistence) : "Kayıtlı sonuçlar zaten güncel; kişisel hafızada değişiklik yapılmadı."}`;
     }
