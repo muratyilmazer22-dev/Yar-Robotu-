@@ -17,7 +17,15 @@ test('user memory rejects invalid or oversized payloads and excludes shared arch
   assert.equal(cleanMemory([]), null);
   assert.equal(cleanMemory({ predictions: 'not-an-array' }), null);
   assert.equal(cleanMemory({ memoryNotes: [{ text: 'x'.repeat(3_500_001) }] }), null);
-  assert.deepEqual(cleanMemory({ predictions: [], outcomes: [{ sourceKey: 'tjk:2026-01-01' }, { sourceKey: 'personal:1' }], injectedOwnerId: 'other' }), {
+  assert.deepEqual(cleanMemory({
+    predictions: [],
+    outcomes: [
+      { sourceKey: 'tjk:2026-01-01:Adana:1' },
+      { sourceKey: 'arc:GB:2026-12-01:Ascot:2' },
+      { sourceKey: 'personal:1' }
+    ],
+    injectedOwnerId: 'other'
+  }), {
     predictions: [], outcomes: [{ sourceKey: 'personal:1' }]
   });
 });

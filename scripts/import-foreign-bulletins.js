@@ -4,17 +4,20 @@
 // real program numbers and finish order, and upserts them next to the domestic rows.
 //
 // Usage:
-//   node scripts/import-foreign-bulletins.js                 (dry run)
+//   node scripts/import-foreign-bulletins.js                 (dry run, stored bulletins then bridge)
 //   node scripts/import-foreign-bulletins.js --apply
 //   node scripts/import-foreign-bulletins.js --from=2026-11-01 --to=2026-11-30 --apply
 //   node scripts/import-foreign-bulletins.js --venue="MAHONING VALLEY ABD"
+//   node scripts/import-foreign-bulletins.js --source=bridge   (AI Studio read-only bridge)
 const { db, pool } = require('../lib/db');
 const { raceHistory } = require('../lib/db/schema');
 const { and, inArray, sql } = require('drizzle-orm');
 const { bulletinToArchiveRaces } = require('../lib/foreign-bulletins');
-const { archiveScopeOf, normalizeArchiveRows } = require('../lib/archive-normalization');
+const { archiveScopeOf, normalizeArchiveRows, TURKISH_COURSE_NAMES } = require('../lib/archive-normalization');
 const { assessRaceQuality } = require('../lib/archive-quality');
 const { mergeArchiveRecord, partitionRecordsForUpsert, raceKey } = require('../lib/archive-enrichment');
+const bridge = require('../lib/bridge-client');
+const { bridgeBulletinColumns } = require('../lib/bridge-archive');
 
 function readOption(name, fallback = '') {
   const prefix = `--${name}=`;
@@ -27,8 +30,13 @@ const FROM = readOption('from');
 const TO = readOption('to');
 const VENUE = readOption('venue');
 const LIMIT = Number.parseInt(readOption('limit', '0'), 10) || 0;
+const SOURCE = (readOption('source', 'auto') || 'auto').toLowerCase();
+if (!['auto', 'neon', 'bridge'].includes(SOURCE)) {
+  console.error('--source must be auto, neon or bridge.');
+  process.exit(1);
+}
 
-async function loadBulletins() {
+async function loadNeonBulletins() {
   const clauses = ['is_domestic is false'];
   const params = [];
   if (/^\d{4}-\d{2}-\d{2}$/.test(FROM)) { params.push(FROM); clauses.push(`race_date >= $${params.length}`); }
@@ -42,6 +50,42 @@ async function loadBulletins() {
     order by race_date asc, id asc${limit}
   `, params);
   return rows;
+}
+
+// The AI Studio bridge is read-only and pages its bulletins. The rows are mapped to the same
+// columns the stored table returns so the rest of the script is source-agnostic.
+async function loadBridgeBulletins() {
+  const cap = LIMIT > 0 ? LIMIT : Math.min(2000, Number.parseInt(process.env.OPENHANDS_BRIDGE_MAX_BULLETINS, 10) || 1000);
+  const pageSize = Math.min(100, cap);
+  const rows = [];
+  for (let offset = 0; rows.length < cap; offset += pageSize) {
+    const page = await bridge.listBulletins({
+      isDomestic: false,
+      from: FROM || undefined,
+      to: TO || undefined,
+      limit: pageSize,
+      offset
+    });
+    for (const bulletin of page.bulletins) {
+      if (VENUE && bulletin.hipodrom !== VENUE) continue;
+      rows.push(bridgeBulletinColumns(bulletin));
+      if (rows.length >= cap) break;
+    }
+    if (page.bulletins.length < pageSize) break;
+  }
+  return rows;
+}
+
+async function loadBulletins() {
+  if (SOURCE === 'bridge') return { source: 'bridge', rows: await loadBridgeBulletins() };
+  if (SOURCE === 'neon') return { source: 'neon', rows: await loadNeonBulletins() };
+  try {
+    const rows = await loadNeonBulletins();
+    if (rows.length) return { source: 'neon', rows };
+  } catch {
+    // A missing or unreachable bulletin table falls through to the bridge.
+  }
+  return { source: 'bridge', rows: await loadBridgeBulletins() };
 }
 
 async function loadExistingRows(records) {
@@ -80,9 +124,10 @@ async function writeRecords(toWrite) {
 }
 
 (async () => {
-  const bulletins = await loadBulletins();
+  const { source: bulletinSource, rows: bulletins } = await loadBulletins();
   const report = {
     mode: APPLY ? 'apply' : 'dry-run',
+    source: bulletinSource,
     range: { from: FROM || null, to: TO || null, venue: VENUE || null },
     bulletinsRead: bulletins.length,
     bulletinsParsed: 0,
@@ -138,10 +183,15 @@ async function writeRecords(toWrite) {
   }
 
   const { rows: totals } = await pool.query(`
-    select count(*) filter (where upper(coalesce(program->>'countryCode', '')) = 'TR')::int as domestic,
+    select count(*) filter (
+             where upper(coalesce(program->>'countryCode', '')) = 'TR'
+                or lower(coalesce(program->>'country', '')) in ('türkiye', 'turkiye', 'turkey', 'tr')
+                or (coalesce(program->>'country', '') = '' and city = any($1::text[]))
+           )::int as domestic,
            count(*)::int as total
     from public.race_history
-  `);
+  `, [TURKISH_COURSE_NAMES]);
+  report.domesticRacesInArchive = totals[0].domestic;
   report.foreignRacesInArchive = totals[0].total - totals[0].domestic;
 
   console.log(JSON.stringify(report, null, 2));

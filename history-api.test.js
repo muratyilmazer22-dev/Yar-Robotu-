@@ -59,7 +59,7 @@ test('GET returns the complete archive summary and live quality counts', async (
     results: { runners: [{ no: number, finishPosition: 1 }, { no: number + 1, finishPosition: 2 }] }
   });
   const results = [
-    [{ raceCount: 2, firstDate: '2026-11-13', lastDate: '2026-11-20' }],
+    [{ raceCount: 3, firstDate: '2026-11-13', lastDate: '2026-11-20', domesticCount: 2, foreignCount: 1 }],
     [complete(1), complete(3)]
   ];
   let queryIndex = 0;
@@ -84,8 +84,9 @@ test('GET returns the complete archive summary and live quality counts', async (
   await historyApi.createHistoryHandler({ database })({ method: 'GET', headers: {} }, response);
 
   assert.equal(response.statusCode, 200);
-  assert.equal(response.body.raceCount, 2);
+  assert.equal(response.body.raceCount, 3);
   assert.equal(response.body.firstDate, '2026-11-13');
   assert.equal(response.body.lastDate, '2026-11-20');
+  assert.deepEqual(response.body.scopeCounts, { domestic: 2, foreign: 1 });
   assert.deepEqual(response.body.qualitySummary, { auditedCount: 2, needsReview: 0, analysisEligible: 2, issueCounts: {} });
 });

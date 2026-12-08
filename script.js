@@ -6,6 +6,7 @@
   const backtestButton = document.getElementById('backtestButton');
   const backtestStartInput = document.getElementById('backtestFrom');
   const backtestEndInput = document.getElementById('backtestTo');
+  const backtestScopeInput = document.getElementById('backtestScope');
   const status = document.getElementById('historyStatus');
   const progress = document.getElementById('historyProgress');
   const summary = document.getElementById('historySummary');
@@ -65,13 +66,19 @@
       const needsReview = Number(data.qualitySummary?.needsReview || 0);
       const raceCount = Number(data.raceCount || 0);
       const analysisEligible = Number(data.qualitySummary?.analysisEligible ?? raceCount);
+      const domesticCount = Number(data.scopeCounts?.domestic ?? raceCount);
+      const foreignCount = Number(data.scopeCounts?.foreign ?? 0);
       summary.replaceChildren(
         renderMetric('Neon kayıtlı koşu', `${raceCount.toLocaleString('tr-TR')} kayıtlı · ${analysisEligible.toLocaleString('tr-TR')} analiz`),
+        renderMetric('Yerli / yabancı', `${domesticCount.toLocaleString('tr-TR')} yerli · ${foreignCount.toLocaleString('tr-TR')} yabancı`),
         renderMetric('İlk kayıt', data.firstDate || '—'),
         renderMetric('Son kayıt', data.lastDate || '—'),
         renderMetric('Arşiv kalite kayıtları', auditedCount ? `${needsReview} inceleme / ${auditedCount} denetim` : 'Henüz denetim yok')
       );
-      setStatus(raceCount && data.lastDate ? `Mevcut arşivdeki son kayıt: ${data.lastDate}. ${analysisEligible} koşu analiz/geri test için uygun; ${needsReview} koşu kalite incelemesi bekliyor.` : 'Neon geçmiş arşivi şu anda boş.');
+      const foreignNote = foreignCount
+        ? ` ${foreignCount.toLocaleString('tr-TR')} yabancı pist koşusu arşivde; yabancı satırlar yalnızca istendiğinde okunur ve model eğitimine girmez.`
+        : ' Neon arşivinde yabancı pist kaydı yok; yabancı kayıtlar AI Studio köprüsünden okunur.';
+      setStatus(raceCount && data.lastDate ? `Mevcut arşivdeki son kayıt: ${data.lastDate}. ${analysisEligible} koşu analiz/geri test için uygun; ${needsReview} koşu kalite incelemesi bekliyor.${foreignNote}` : 'Neon geçmiş arşivi şu anda boş.');
       return true;
     } catch (error) {
       setStatus(error.message || 'Neon arşivi yüklenemedi.', true);
@@ -169,13 +176,14 @@
     backtestButton.disabled = true;
     backtestSummary.textContent = 'Geriye dönük test hesaplanıyor…';
     try {
-      const query = new URLSearchParams({ from: backtestStartInput.value, to: backtestEndInput.value });
+      const query = new URLSearchParams({ from: backtestStartInput.value, to: backtestEndInput.value, scope: backtestScopeInput?.value || 'domestic', limit: '2000' });
       const response = await window.RaceRobotRecovery.createRecoveryFetch({ timeoutMs: 125000, maxRetries: 0 })(`/api/backtest?${query}`, { headers: { Accept: 'application/json' } });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Test çalıştırılamadı.');
       const metrics = document.createElement('div');
       metrics.className = 'stats';
       metrics.append(
+        renderMetric('Kapsam', `${data.scope === 'foreign' ? 'Yabancı' : data.scope === 'all' ? 'Tümü' : 'Yerli'}${data.sampled ? ` · en yeni ${Number(data.sampleLimit || data.storedRaces || 0).toLocaleString('tr-TR')} örneklem` : ''}`),
         renderMetric('Değerlendirilen koşu', Number(data.evaluatedRaces || 0).toLocaleString('tr-TR')),
         renderMetric('Puanlı ilk 3 ile gerçek ilk 3 çakışması', data.topThreeHitRaceRate == null ? '—' : `${data.topThreeHitRaceRate}%`),
         renderMetric('Puanlı ilk 3 içindeki gerçek ilk 3 at ortalaması', data.averageTopThreeHits == null ? '—' : String(data.averageTopThreeHits)),
@@ -2472,33 +2480,22 @@ function poolAvailabilityMarkup(poolPlan, races) {
   return `<article class="card coupon-detail"><h3>Algılanan altılı havuzları</h3><ul>${rows}</ul></article>`;
 }
 
-async function generateCouponSuggestions() {
-  const target = $("kuponAlani");
-  const status = $("couponCreateStatus");
-  if (!target || !status) return;
+function couponContext() {
   const typedInput = $("hamBultenInput")?.value.trim() || "";
   const input = typedInput || lastAnalyzedBulletin;
   if (!input || input !== lastAnalyzedBulletin || !lastAnalysis.length) {
-    showMessage(status, "Önce güncel bülteni analiz edin; değiştirilen bülten için eski tahminlerden kupon üretilmez.", "error");
-    return;
+    return { error: "Önce güncel bülteni analiz edin; değiştirilen bülten için eski tahminlerden kupon üretilmez." };
   }
-  const budgetValue = $("butceInput")?.value.trim() ?? "";
-  const budget = budgetValue ? parseNumber(budgetValue) : null;
-  const unit = parseNumber($("birimInput")?.value);
   const parsed = lastParsedRaces.length
     ? { races: lastParsedRaces, warnings: [], blockingWarnings: [] }
     : parseRaces(input);
   if (parsed.blockingWarnings.length) {
-    showMessage(status, `Bülten tam okunmadığı için altılı oluşturulmadı. ${parsed.blockingWarnings.join(" ")}`, "error");
-    return;
+    return { error: `Bülten tam okunmadığı için altılı oluşturulmadı. ${parsed.blockingWarnings.join(" ")}` };
   }
   const metadata = window.RaceParser.parseBulletinMetadata(input);
   const venue = resolveVenue(metadata);
   const venueCandidates = window.RaceParser.parseBulletinVenues?.(input) || [];
   const venueAmbiguous = !venue.city && !parsed.races[0]?.city && venueCandidates.length > 1;
-  if (venueAmbiguous) {
-    showMessage(status, "Bültende birden fazla hipodrom var; yarış kartından otomatik belirlenemedi, kupon hipodrom etiketi olmadan oluşturuluyor.", "warning");
-  }
   const city = String(venue.city || parsed.races[0]?.city || "").slice(0, 80);
   const date = metadata.date || parsed.races[0]?.date || currentLocalDate();
   parsed.races.forEach((race) => {
@@ -2511,10 +2508,27 @@ async function generateCouponSuggestions() {
   const poolPlan = typeof window.CouponOptimizer.getPoolPlan === "function"
     ? window.CouponOptimizer.getPoolPlan(sortedRaces, input)
     : window.CouponOptimizer.getPoolStarts(sortedRaces, input).map((start, index) => ({ start, ordinal: index + 1 }));
-  const poolStarts = poolPlan.map((pool) => pool.start);
-  if (!poolStarts.length) {
-    showMessage(status, "Bültenden altılı başlangıç koşusu belirlenemedi.", "error");
+  if (!poolPlan.length) {
+    return { error: "Bültenden altılı başlangıç koşusu belirlenemedi." };
+  }
+  return { input, parsed, metadata, venue, city, date, sortedRaces, poolPlan, venueAmbiguous };
+}
+
+async function generateCouponSuggestions() {
+  const target = $("kuponAlani");
+  const status = $("couponCreateStatus");
+  if (!target || !status) return;
+  const context = couponContext();
+  if (context.error) {
+    showMessage(status, context.error, "error");
     return;
+  }
+  const { venueAmbiguous, city, sortedRaces, poolPlan } = context;
+  const budgetValue = $("butceInput")?.value.trim() ?? "";
+  const budget = budgetValue ? parseBudgetAmount(budgetValue) : null;
+  const unit = parseNumber($("birimInput")?.value);
+  if (venueAmbiguous) {
+    showMessage(status, "Bültende birden fazla hipodrom var; yarış kartından otomatik belirlenemedi, kupon hipodrom etiketi olmadan oluşturuluyor.", "warning");
   }
   if (!budgetValue || budget === null || budget < 0) {
     target.hidden = false;
@@ -2572,6 +2586,98 @@ async function generateCouponSuggestions() {
   } catch (error) {
     showMessage(status, error?.message || "Kupon önerisi oluşturulamadı.", "error");
   }
+}
+let budgetLadderCache = { key: "", html: "" };
+function parseBudgetAmount(value) {
+  const text = String(value ?? "").trim().replace(/\s/g, "");
+  if (!text) return null;
+  return parseNumber(text.includes(",") ? text : text.replace(/\.(?=\d{3}(\D|$))/g, ""));
+}
+function parseBudgetList(value) {
+  const parts = String(value || "").split(/[,\s;]+/).map((part) => part.trim()).filter(Boolean);
+  const budgets = [];
+  for (const part of parts) {
+    const number = parseBudgetAmount(part);
+    if (number === null || number < 0) continue;
+    if (!budgets.includes(number)) budgets.push(number);
+    if (budgets.length >= 8) break;
+  }
+  return budgets;
+}
+function couponPickLine(coupon) {
+  return (coupon.picks || []).map((pick) => {
+    const units = (pick.ranked || []).slice(0, Math.max(1, Number(pick.count) || 1));
+    const labels = units.map((unit) => {
+      const numbers = [...new Set([unit.number, ...(Array.isArray(unit.members) ? unit.members.map((member) => member.number) : [])]
+        .map((number) => Number(number))
+        .filter((number) => Number.isSafeInteger(number) && number > 0))];
+      return numbers.length ? numbers.map((number) => `#${number}`).join("+") : "?";
+    });
+    return `${pick.no}: ${labels.join(" ")}`;
+  }).join(" · ");
+}
+function budgetLadderPoolMarkup(coupon, label, budget) {
+  if (!coupon || coupon.error) {
+    return `<div class="budget-kurgu-pool"><div class="budget-kurgu-head"><strong>${escapeHtml(label)}</strong></div><p class="muted">${escapeHtml(coupon?.error || "Kurgu oluşturulamadı.")}</p></div>`;
+  }
+  if (coupon.incompleteStarted || coupon.completedOnly) {
+    return `<div class="budget-kurgu-pool"><div class="budget-kurgu-head"><strong>${escapeHtml(label)}</strong></div><p class="muted">Başlamış veya tamamlanmış ayak var; oynanabilir kupon yok.</p></div>`;
+  }
+  const mode = coupon.mode === "sixHunter" ? "6/6 avcısı" : "Dengeli";
+  const probability = Number(coupon.sixLegProbability);
+  const notes = [mode];
+  if (Number.isFinite(probability) && probability > 0) notes.push(`tahmini 6/6 %${(probability * 100).toFixed(2)}`);
+  if (coupon.budgetCoverageLimited) notes.push("bütçe nedeniyle daraltıldı");
+  if (coupon.budgetExceeded) notes.push("bütçe üstü");
+  return `<div class="budget-kurgu-pool"><div class="budget-kurgu-head"><strong>${escapeHtml(label)}</strong><span>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</span></div><p class="budget-kurgu-picks">${escapeHtml(couponPickLine(coupon))}</p><p class="hint">${escapeHtml(notes.join(" · "))}</p><button class="btn secondary budget-use" type="button" data-budget="${budget}">Bu bütçeyi kullan</button></div>`;
+}
+async function generateBudgetLadder() {
+  const target = $("budgetLadderArea");
+  const status = $("budgetLadderStatus");
+  if (!target || !status) return;
+  const context = couponContext();
+  if (context.error) {
+    showMessage(status, context.error, "error");
+    target.innerHTML = "";
+    return;
+  }
+  const budgets = parseBudgetList($("budgetLadderInput")?.value);
+  if (!budgets.length) {
+    showMessage(status, "En az bir bütçe girin (0 = sınırsız).", "error");
+    return;
+  }
+  const unit = parseNumber($("birimInput")?.value);
+  if (!Number.isFinite(unit) || unit <= 0) {
+    showMessage(status, "Kolon birim fiyatı 0'dan büyük olmalı.", "error");
+    return;
+  }
+  const key = JSON.stringify({ budgets, unit, mode: $("smallSixMode")?.value || "form", races: context.sortedRaces.length, city: context.city });
+  if (budgetLadderCache.key === key && budgetLadderCache.html) {
+    target.innerHTML = budgetLadderCache.html;
+    showMessage(status, "Bütçe kurguları hazır.", "success");
+    return;
+  }
+  showMessage(status, "Bütçe kurguları hesaplanıyor…", "warning");
+  await new Promise((resolve) => window.setTimeout(resolve, 0));
+  const cards = budgets.map((budget) => {
+    const pools = context.poolPlan.map(({ start, ordinal }) => {
+      const legs = context.sortedRaces.filter((race) => race.no >= start && race.no < start + 6);
+      const complete = Array.from({ length: 6 }, (_, offset) => legs.some((race) => race.no === start + offset)).every(Boolean);
+      const label = `${POOL_ORDINALS[ordinal - 1] || `Altılı ${ordinal}`} altılı`;
+      if (!complete) return budgetLadderPoolMarkup({ error: "Altılı için 6 koşu tamamlanmadı." }, label, budget);
+      return budgetLadderPoolMarkup(buildCoupon(legs, budget, unit), label, budget);
+    }).join("");
+    return `<article class="budget-kurgu-card" data-budget-card="${budget}"><header><strong>${budget === 0 ? "Sınırsız" : `${budget.toFixed(2)} TL`}</strong><small>Birinci / İkinci Altılı</small></header><div class="budget-kurgu-pools">${pools}</div></article>`;
+  }).join("");
+  target.innerHTML = cards;
+  budgetLadderCache = { key, html: cards };
+  showMessage(status, `${budgets.length} bütçe için kurgu hazır. Bir bütçeyi seçtiğinizde tam kupon aşağıda açılır.`, "success");
+}
+function ensureBudgetLadder() {
+  const target = $("budgetLadderArea");
+  if (!target || target.innerHTML.trim()) return;
+  if (lastAnalysis.length) void generateBudgetLadder();
+  else showMessage($("budgetLadderStatus"), "Önce Bülten sekmesinde analizi başlatın.", "warning");
 }
 async function analyze() {
   const button = $("analyzeButton");
@@ -2641,6 +2747,9 @@ async function runAnalysis(onProgress) {
   $("dogrulamaRaporuAlani").innerHTML = "";
   $("kuponAlani").innerHTML = "";
   $("kosuSonucAlani").innerHTML = "";
+  budgetLadderCache = { key: "", html: "" };
+  if ($("budgetLadderArea")) $("budgetLadderArea").innerHTML = "";
+  if ($("budgetLadderStatus")) $("budgetLadderStatus").textContent = "";
   if (!input) { showMessage(warning, "Önce analiz etmek istediğiniz bülteni yapıştırın.", "error"); return; }
   syncVenueFromBulletin(input);
   const metadata = window.RaceParser.parseBulletinMetadata(input);
@@ -3059,13 +3168,19 @@ function loadArchiveSummary() {
       const needsReview = Number(data.qualitySummary?.needsReview || 0);
       const raceCount = Number(data.raceCount || 0);
       const analysisEligible = Number(data.qualitySummary?.analysisEligible ?? raceCount);
+      const domesticCount = Number(data.scopeCounts?.domestic ?? raceCount);
+      const foreignCount = Number(data.scopeCounts?.foreign ?? 0);
       target.replaceChildren(
         renderArchiveMetric("Arşiv kayıtlı koşu", `${raceCount.toLocaleString("tr-TR")} kayıtlı · ${analysisEligible.toLocaleString("tr-TR")} analiz`),
+        renderArchiveMetric("Yerli / yabancı", `${domesticCount.toLocaleString("tr-TR")} yerli · ${foreignCount.toLocaleString("tr-TR")} yabancı`),
         renderArchiveMetric("İlk kayıt", data.firstDate || "—"),
         renderArchiveMetric("Son kayıt", data.lastDate || "—"),
         renderArchiveMetric("Kalite incelemesi", auditedCount ? `${needsReview} inceleme / ${auditedCount} denetim` : "Henüz denetim yok")
       );
-      if (status) status.textContent = `Arşiv özeti güncel: ${analysisEligible} analiz-edilebilir, ${needsReview} inceleme bekleyen koşu. Geçmiş koşular analiz sırasında veya elle eşitleme isteğinde yüklenir.`;
+      const foreignNote = foreignCount
+        ? ` ${foreignCount.toLocaleString("tr-TR")} yabancı pist koşusu arşivde; yabancı satırlar yalnızca o gün/hipodrom istendiğinde okunur ve model eğitimine girmez.`
+        : " Neon arşivinde yabancı pist kaydı yok; yabancı kayıtlar AI Studio köprüsünden okunur.";
+      if (status) status.textContent = `Arşiv özeti güncel: ${analysisEligible} analiz-edilebilir, ${needsReview} inceleme bekleyen koşu.${foreignNote} Geçmiş koşular analiz sırasında veya elle eşitleme isteğinde yüklenir.`;
       archiveSummaryLoaded = true;
       return true;
     } catch {
@@ -3150,14 +3265,24 @@ async function syncHistoricalArchive() {
     renderTrainingReport();
     updateMemory();
     if (status) {
-      const scopeLine = converted.length
-        ? ` (${domesticCount.toLocaleString("tr-TR")} yerli · ${state.archiveForeignCount.toLocaleString("tr-TR")} yabancı)`
-        : "";
-      const foreignNote = !converted.length
+      const foreignKnown = foreignSummary !== null;
+      const foreignLabel = foreignKnown ? `${state.archiveForeignCount.toLocaleString("tr-TR")} yabancı` : "yabancı bilinmiyor";
+      const scopeLine = ` (${domesticCount.toLocaleString("tr-TR")} yerli · ${foreignLabel})`;
+      const bridge = foreignSummary?.sources?.bridge;
+      const bridgeRaces = Number(foreignSummary?.bridgeTotal || 0);
+      const neonForeign = Number(foreignSummary?.sources?.neon?.foreign || 0);
+      const bridgeNote = !foreignSummary?.sources
         ? ""
+        : !bridge || bridge.ok === false
+          ? ` AI Studio köprüsüne ulaşılamadı (${bridge?.error || "bilinmiyor"}); yabancı kayıtlar yalnızca Neon'dan okundu.`
+          : bridgeRaces
+            ? ` AI Studio köprüsü ${bridgeRaces.toLocaleString("tr-TR")} yabancı koşu döndürdü${bridge.truncated ? " (sayfalama sınırında, tümü okunmadı)" : ""}.`
+            : " AI Studio köprüsünde de yabancı koşu bulunamadı.";
+      const foreignNote = !foreignKnown
+        ? " Yabancı arşiv özeti alınamadı; yabancı kayıt olup olmadığı doğrulanamadı."
         : state.archiveForeignCount
-          ? ` Yabancı arşiv ${state.archiveForeignCount.toLocaleString("tr-TR")} koşu (${state.archiveForeignCountries.slice(0, 6).join(", ")}${state.archiveForeignCountries.length > 6 ? "…" : ""}); yabancı satırlar yalnızca o gün/hipodrom istendiğinde okunur, model eğitimine girmez.`
-          : " Neon arşivinde yabancı pist kaydı yok; yalnızca TJK hipodromları alındı.";
+          ? ` Yabancı arşiv ${state.archiveForeignCount.toLocaleString("tr-TR")} koşu (${state.archiveForeignCountries.slice(0, 6).join(", ")}${state.archiveForeignCountries.length > 6 ? "…" : ""}); yabancı satırlar yalnızca o gün/hipodrom istendiğinde okunur, model eğitimine girmez.${neonForeign ? "" : bridgeNote}`
+          : ` Neon arşivinde yabancı pist kaydı yok.${bridgeNote}`;
       status.textContent = `Neon arşivinden ${converted.length.toLocaleString("tr-TR")} sonuçlu koşu alındı${scopeLine}; ${freshCount.toLocaleString("tr-TR")} yeni koşu eklendi; ${correctedCount.toLocaleString("tr-TR")} eski sonuç düzeltildi. Son arşiv tarihi: ${state.archiveLatestDate || "bilinmiyor"}.${foreignNote} ${state.trainingReport?.updated ? "Ayrılmış doğrulamada iyileşme görüldü; öğrenilmiş ağırlıklar etkin." : `Ağırlıklar ${MODEL_MIN_RACES} yarış ve ayrılmış doğrulama şartıyla güncellenir.`} ${persistence ? resultPersistenceNote(persistence) : "Kayıtlı sonuçlar zaten güncel; kişisel hafızada değişiklik yapılmadı."}`;
     }
     return true;
@@ -4429,6 +4554,25 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("analyzeButton")?.addEventListener("click", analyze);
   $("recalculateCouponButton")?.addEventListener("click", () => void generateCouponSuggestions());
+  $("budgetLadderButton")?.addEventListener("click", () => void generateBudgetLadder());
+  $("budgetLadderInput")?.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    void generateBudgetLadder();
+  });
+  $("budgetLadderArea")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-budget]");
+    if (!button) return;
+    const budget = button.dataset.budget;
+    if ($("butceInput")) {
+      $("butceInput").value = budget;
+      saveBulletinDraft("program", { text: $("hamBultenInput").value, budget, unit: $("birimInput").value });
+    }
+    void generateCouponSuggestions();
+    $("couponBuilderTitle")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("smallSixMode")?.addEventListener("change", () => { budgetLadderCache = { key: "", html: "" }; });
+  $("birimInput")?.addEventListener("input", () => { budgetLadderCache = { key: "", html: "" }; });
   $("clearButton")?.addEventListener("click", () => { $("hamBultenInput").value = ""; saveBulletinDraft("program", { text: "" }); $("bultenUyariAlani").innerHTML = ""; });
   $("chooseAnalystImageButton")?.addEventListener("click", () => $("analystImageInput")?.click());
   $("analystImageInput")?.addEventListener("change", (event) => {
@@ -4518,6 +4662,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const panelName = tab.getAttribute("aria-controls")?.replace(/^panel-/, "");
     if (panelName) setTab(panelName);
     if (panelName === "ogrenme") void loadArchiveSummary();
+    if (panelName === "kurgu") ensureBudgetLadder();
   });
   sectionNav?.addEventListener("keydown", (event) => {
     const currentTab = event.target.closest('[role="tab"]');

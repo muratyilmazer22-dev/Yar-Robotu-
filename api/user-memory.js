@@ -1,6 +1,7 @@
 const { and, eq } = require('drizzle-orm');
 const { userRaceMemory } = require('../lib/db/schema');
 const { verifyFirebaseIdToken: defaultVerifyToken } = require('../lib/history-import-security');
+const { isArchiveOutcome } = require('../lib/memory-compact');
 
 const MAX_MEMORY_BYTES = 3_500_000;
 const MEMORY_FIELDS = new Set([
@@ -23,7 +24,7 @@ function cleanMemory(input) {
   const memory = Object.fromEntries(Object.entries(input).filter(([key]) => MEMORY_FIELDS.has(key)));
   if (ARRAY_FIELDS.some((key) => memory[key] !== undefined && !Array.isArray(memory[key]))) return null;
   if (Array.isArray(memory.outcomes)) {
-    memory.outcomes = memory.outcomes.filter((item) => !String(item?.sourceKey || '').startsWith('tjk:'));
+    memory.outcomes = memory.outcomes.filter((item) => !isArchiveOutcome(item));
   }
   return memory;
 }
