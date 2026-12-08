@@ -42,7 +42,9 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /loadAnalysisTable/);
   assert.match(script, /Kupon üretildi; bülten alanı düzenleme için korundu/);
   assert.match(script, /function clearResultForm/);
-  assert.match(script, /if \(persistence\.localSaved\) \{\s*clearResultForm\(\)/);
+  assert.match(script, /if \(persistence\.localSaved\) clearResultForm\(\);\s*else scheduleMemoryRetry\(\);/);
+  assert.doesNotMatch(script, /state\.bulletins = previousBulletins/);
+  assert.match(script, /function scheduleMemoryRetry/);
   assert.match(script, /const locallySaved = persistence\.localSaved/);
   assert.match(script, /showMessage\(target, statusMessage, persistence\.localSaved \? "warning" : "error"\)/);
   assert.doesNotMatch(script, /if \(persistence\.saved\) \{\s*clearResultForm\(\)/);
