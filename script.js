@@ -2302,7 +2302,17 @@ function formatIncompletePool(races, start, title) {
   const availableNos = new Set(races.map((race) => race.no));
   const missingNos = Array.from({ length: 6 }, (_, index) => start + index).filter((no) => !availableNos.has(no));
   const missing = missingNos.length ? ` Eksik koşu numaraları: ${missingNos.join(", ")}.` : "";
-  return `<div class="card"><h2>${title} · kupon için 6 koşu gerekli</h2><p class="hint">Bu bir analiz hatası değil: ${availableNos.size}/6 koşu bulundu.${missing} Bulunan koşuların tahminleri aşağıda görüntülenir; yalnızca altılı kupon, altı koşu tamamlanınca hesaplanır.</p></div>`;
+  const preview = races.map((race) => {
+    let candidates = [];
+    try {
+      candidates = window.RaceEkuri.selectionUnits(scoreRace(race, { snapshot: analysisSnapshot })).slice(0, 3);
+    } catch {
+      candidates = [];
+    }
+    const labels = candidates.map((unit) => `#${Number.isSafeInteger(unit.number) && unit.number > 0 ? unit.number : "?"} ${escapeHtml(unit.name || "İsimsiz at")}`).join(" · ");
+    return `<li class="coupon-leg"><strong>${race.no}. Koşu</strong><div class="coupon-horses"><span class="coupon-horse">${labels || "yeterli aday yok"}</span></div></li>`;
+  }).join("");
+  return `<div class="card"><h2>${title} · kupon için 6 koşu gerekli</h2><p class="hint">Bu bir analiz hatası değil: ${availableNos.size}/6 koşu bulundu.${missing} Aşağıda bulunan koşuların ilk üç model adayı gösterilir; bu oynanabilir bir altılı kupon değildir. Altılı kupon, altı koşu tamamlanınca hesaplanır.</p><ol class="coupon-legs">${preview}</ol></div>`;
 }
 function updateUnitPriceHint({ apply = false, venueText = "" } = {}) {
   const input = $("birimInput");
@@ -2343,7 +2353,8 @@ function resolveVenue(metadata) {
 }
 
 function poolAvailabilityMarkup(poolPlan, races) {
-  const rows = poolPlan.map(({ start, ordinal }) => {
+  const raceNos = new Set(races.map((race) => race.no));
+  const rows = poolPlan.map(({ start, ordinal, adjustedFrom }) => {
     const legs = Array.from({ length: 6 }, (_, offset) => races.find((race) => race.no === start + offset)).filter(Boolean);
     const finished = legs.filter((race) => race.finished).length;
     const inProgress = legs.filter((race) => !race.finished && race.inProgress).length;
@@ -2354,7 +2365,13 @@ function poolAvailabilityMarkup(poolPlan, races) {
     if (inProgress) parts.push(`${inProgress} başladı`);
     if (finished) parts.push(`${finished} tamamlandı`);
     if (missing) parts.push(`${missing} koşu eksik`);
-    return `<li><strong>${POOL_ORDINALS[ordinal - 1] || `Altılı ${ordinal}`} altılı · ${start}–${start + 5}. koşular</strong>: ${parts.join(", ") || "koşu bulunamadı"}</li>`;
+    const adjustment = Number.isSafeInteger(adjustedFrom)
+      ? (() => {
+        const absent = Array.from({ length: 6 }, (_, offset) => adjustedFrom + offset).filter((no) => !raceNos.has(no));
+        return `<small class="pool-adjustment"> · Resmi işaret ${adjustedFrom}. koşudan başlıyordu; ${absent.length ? `${absent.join(", ")}. koşu bültende yok` : "o havuz eksikti"}, bu yüzden ikinci altılı son altı koşudan (${start}–${start + 5}) oluşturuldu. İkinci altılı gerçekten ${adjustedFrom}–${adjustedFrom + 5} ise eksik koşuyu ekleyip yeniden analiz edin.</small>`;
+      })()
+      : "";
+    return `<li><strong>${POOL_ORDINALS[ordinal - 1] || `Altılı ${ordinal}`} altılı · ${start}–${start + 5}. koşular</strong>: ${parts.join(", ") || "koşu bulunamadı"}${adjustment}</li>`;
   }).join("");
   return `<article class="card coupon-detail"><h3>Algılanan altılı havuzları</h3><ul>${rows}</ul></article>`;
 }

@@ -63,6 +63,13 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v134)
+- Cache: `race-analysis-shell-v134`; tests: 575.
+- **The second altılı coupon is always produced when the bulletin has six buildable races.** A bulletin whose official second marker points at a later start than the parsed card can reach (for example a `4–9` second altılı on a bulletin that only contains races 1–8) used to render "kupon için 6 koşu gerekli" and produce no coupon. `getPoolPlan` now keeps a later pool only when all six of its races exist; otherwise it moves that pool to the last complete six-race window (the TJK last-six rule) and records `adjustedFrom`. The first pool is never moved. A `4–9` marker on an 8-race bulletin becomes `3–8`; on a 9-race bulletin it stays `4–9`. If no complete six-race window exists (a gap in the middle), the pool stays incomplete and no coupon is invented.
+- **The adjustment is never silent.** The "Algılanan altılı havuzları" card prints the official start, the missing race number(s) and the adjusted range, and tells the user to add the missing race if the pool really is `X–X+5`. The incomplete-pool card now actually renders the found legs' top three model candidates instead of promising predictions it did not show.
+- Tests: `coupon-optimizer.test.js` pins the 8-race fallback (`adjustedFrom: 4`, both windows six legs), the 9-race unchanged `4–9`, a `5–10` marker shifting to `4–9` on a 9-race card, and the mid-gap case that must not invent races.
+- No scoring, weight, coupon allocation, API or database change.
+
 ## Current state (v133)
 - Cache: `race-analysis-shell-v133`; tests: 570.
 - **The coupon screen always names the pools it detected.** The budget check used to return before the pool plan was computed, so with an empty budget the section showed only "bütçe girin" and no pool cards; a user pasting a card whose second altılı starts at race 4 saw nothing about it. `generateCouponSuggestions` now parses first, renders "Algılanan altılı havuzları" with per-pool open/started/finished/missing counts, and only then asks for a budget. The status line names the detected pools (for example "Birinci altılı (1–6), İkinci altılı (4–9) algılandı").
