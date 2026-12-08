@@ -1277,6 +1277,25 @@ test('reads header-less pipe-delimited result rows with finish order, odds and A
   assert.equal(race.horses[2].scratched, true);
 });
 
+test('skips a markdown table separator row in a program bulletin without a false unreadable-row warning', () => {
+  const bulletin = [
+    'TJK Günlük Yarış Programı',
+    'İstanbul 29.11.2026 Pazar',
+    '1. Koşu 14:00 Handikap 1500 Kum',
+    '| At No | At İsmi | Sıklet | HP | Son 6 Y. | Gny | AGF |',
+    '| --- | --- | --- | --- | --- | --- | --- |',
+    '| 1 | KIR AT KG | 56 | 61 | 4135 | 2.10 | %13 |',
+    '| 2 | GÜL AT KG | 57 | 62 | 1261 | 2.20 | %16 |'
+  ].join('\n');
+  const parsed = parseRacesDetailed(bulletin);
+  assert.equal(parsed.warnings.length, 0);
+  assert.equal(parsed.races.length, 1);
+  assert.deepEqual(parsed.races[0].horses.map((horse) => [horse.horseNumber, horse.name]), [
+    [1, 'KIR AT'],
+    [2, 'GÜL AT']
+  ]);
+});
+
 test('reports a pipe-delimited runner row it cannot read instead of dropping it silently', () => {
   const bulletin = [
     '1. Koşu 14:00 Maiden 1400 Kum',
