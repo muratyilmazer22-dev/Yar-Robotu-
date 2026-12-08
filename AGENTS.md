@@ -63,6 +63,12 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v132)
+- Cache: `race-analysis-shell-v132`; tests: 570.
+- **Pools carry their real ordinal.** The coupon card title and the saved `poolType` were derived from array position, so a bulletin containing only the 7–12 races produced one card labelled "Birinci altılı · 7–12" and no "İkinci altılı". `getPoolPlan` now returns `{ start, ordinal }`: official markers keep document order, a lone pool starting after race 1 is the second altılı, and the first altılı always starts at race 1. `script.js` titles, `poolType` keys and the new "Algılanan altılı havuzları" line use that ordinal.
+- **Partial bulletins still produce a coupon.** If markers name races that were not parsed (for example a 7–12 paste with the official 1 and 7 markers), the plan keeps the parsed pool as the second altılı instead of returning no start. A marker with no numeric start and no race header still returns no pool rather than guessing.
+- No scoring, weight, coupon allocation, API or database change.
+
 ## Current state (v131)
 - Cache: `race-analysis-shell-v131`; tests: 568.
 - **A single official marker no longer suppresses the other pool.** `getPoolStarts` returned only the marked start, so a bulletin that named just one `6'lı Ganyan … koşudan başlar` produced one coupon. It now keeps the marked pool and adds the complementary standard pool (marked start is the first race → add the last-six start; otherwise add the first race), capped at two pools. Both markers still win, and an unresolvable marker still returns no pool instead of guessing.
