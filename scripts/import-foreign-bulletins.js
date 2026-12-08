@@ -101,6 +101,9 @@ async function writeRecords(toWrite) {
     const parsed = bulletinToArchiveRaces(bulletin);
     if (parsed.error) {
       report.unresolved[parsed.error] = (report.unresolved[parsed.error] || 0) + 1;
+      const venue = String(bulletin.hipodrom || "?");
+      report.unresolvedVenues = report.unresolvedVenues || {};
+      report.unresolvedVenues[venue] = (report.unresolvedVenues[venue] || 0) + 1;
       continue;
     }
     report.bulletinsParsed += 1;
