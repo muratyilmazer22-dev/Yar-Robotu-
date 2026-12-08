@@ -217,3 +217,11 @@ test('the result-save venue note is declared after the city it reads', () => {
   assert.ok(resolvedCityIndex > 0 && venueNoteIndex > 0);
   assert.ok(resolvedCityIndex < venueNoteIndex, 'venueNote reads resolvedCity, so it must be declared after it');
 });
+
+test('the budget ladder stays visible while an analysis is in flight', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+
+  assert.match(script, /if \(analysisInProgress\) \{\s*showMessage\(status, "Analiz sürüyor; bittiğinde kurgular hazırlanacak\./);
+  assert.match(script, /Analiz sürüyor; bittiğinde Kurgu sekmesinde hazırlanacak\./);
+  assert.match(script, /Analiz henüz tamamlanmadı; kupon için birkaç saniye sonra tekrar deneyin\./);
+});
