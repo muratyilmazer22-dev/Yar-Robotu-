@@ -63,6 +63,12 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v156)
+- Cache: `race-analysis-shell-v156`; tests: 665.
+- **The robot coupon is independent of the user's budget.** Kurgu now separates “Senin bütçen” (the user's own budget/coupon) from “Yarış Robotu nihai önerisi” (the robot's own amount). The robot recommends 2 picks per leg plus a 3rd pick on the widest / lowest-coverage leg: 96 columns = 120 TL at 1.25 TL, 96 TL at 1.00 TL. The 4th pick is offered as “Geniş kapsam” (128 columns). Opening the robot coupon (`data-robot-budget`) renders the full coupon at the robot amount **without writing `butceInput`**; `generateCouponSuggestions({ budget, source: "robot" })` uses the override and the banner says “Yarış Robotu kuponu · 120.00 TL”. “Kendi bütçemle aç” (`data-user-budget`) rebuilds the user coupon at their own budget. The budget-plan row “Bu bütçeyi kullan” still sets the user's budget.
+- Verified on a 390×844 headless run: user 80 TL → own coupon 64 columns / 80 TL; robot 120 TL → 96 columns; opening the robot coupon kept `butceInput` at 80 and showed 96 columns / 120 TL; switching back showed 64 columns / 80 TL. Foreign 1.00 TL: user 64 TL → 64 columns, robot 96 TL → 96 columns.
+- `saveGeneratedCoupon` may replace an untouched `suggested` record for the same run/pool (never a played one), so the saved coupon matches the last opened budget. No scoring weight, probability calibration, coupon allocation, archive row or database change.
+
 ## Current state (v155)
 - Cache: `race-analysis-shell-v155`; tests: 665.
 - The full-coupon total moved into the card header and wraps as "64 kolon · 64.00 TL" on one line with the budget note below on a 390 px viewport (`.coupon-total{flex-wrap:wrap}`, `strong{white-space:nowrap}`).

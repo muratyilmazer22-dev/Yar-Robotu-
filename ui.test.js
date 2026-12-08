@@ -250,8 +250,12 @@ test('the simplified UI keeps the budget on Bülten and one robot coupon on Kurg
   assert.match(script, /function robotRecommendationMarkup/);
   assert.match(script, /function renderRobotCoupon/);
   assert.match(script, /en az 2 at/);
-  assert.match(script, /4\. at en yüksek kapsam artışını verir/);
-  assert.match(script, /data-budget="\$\{budget\}">Bu kurguyu kullan/);
+  assert.match(script, /3\. at, 4\. attan daha yüksek kapsam artışı verir/);
+  assert.match(script, /data-robot-budget="\$\{budget\}">Robot kuponunu aç/);
+  assert.match(script, /data-user-budget="1">Kendi bütçemle aç/);
+  assert.match(script, /data-budget="\$\{budget\}">Bu bütçeyi kullan/);
+  assert.match(script, /function generateCouponSuggestions\(options = \{\}\)/);
+  assert.match(script, /source === "robot"/);
   assert.match(script, /budget-plan-row/);
   assert.match(script, /budget-plan-badge/);
   // A 1.00 TL foreign column must fit the requested 64 columns into 64 TL.
