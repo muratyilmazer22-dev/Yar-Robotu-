@@ -801,6 +801,7 @@ let localWriteDirty = false;
 let localWriteInFlight = null;
 let localWriteFlushRequested = false;
 let localWriteWaiters = [];
+const isTjkOutcome = (item) => String(item?.sourceKey || "").startsWith("tjk:");
 function compactStateForStorage(nextState) {
   return window.RaceMemoryCompact?.compactStateForStorage
     ? window.RaceMemoryCompact.compactStateForStorage(nextState)
@@ -868,9 +869,14 @@ function writeLocalState({ refreshViews = true } = {}) {
         if (saved && mergedState) {
           // Assigning the merged state is enough to know whether another tab contributed:
           // the merge only ran when the stored copy was not our own last write.
-          state = revisionAtWrite === localStateRevision
+          const storedOutcomes = Array.isArray(mergedState.outcomes) ? mergedState.outcomes : [];
+          const ephemeralOutcomes = Array.isArray(state.outcomes) ? state.outcomes.filter(isTjkOutcome) : [];
+          const resolved = revisionAtWrite === localStateRevision
             ? mergedState
             : mergeAccountMemory(state, mergedState);
+          // The stored memory never contains the official archive projection; keep this
+          // session's copy so the comparison panels do not lose it after a save.
+          state = { ...resolved, outcomes: [...storedOutcomes.filter((item) => !isTjkOutcome(item)), ...ephemeralOutcomes] };
           lastPersistedRevision = revisionAtWrite;
           if (refreshViews && !wroteOwnRevisionOnly) refreshMemoryViews();
           memoryBroadcastChannel?.postMessage({ type: "memory-updated", source: memoryTabId });
@@ -898,6 +904,9 @@ function writeLocalState({ refreshViews = true } = {}) {
           const storedState = storedRecord?.value;
           wroteOwnRevisionOnly = !storedState || storedRecord?.token === lastLocalWriteToken;
           mergedState = wroteOwnRevisionOnly ? outgoingState : mergeAccountMemory(outgoingState, normalizeState(storedState));
+          // A copy written before v147 still holds the archive projection; the merge would put
+          // it back, so the stored value is filtered again after merging.
+          mergedState = { ...mergedState, outcomes: (Array.isArray(mergedState.outcomes) ? mergedState.outcomes : []).filter((item) => !isTjkOutcome(item)) };
           store.put({ id: "current", value: mergedState, token });
         };
         currentRequest.onerror = () => transaction.abort();
@@ -1287,7 +1296,7 @@ async function prepareMemoryImagesForDatabase(memory, user) {
       bulletins.push(bulletin);
     }
   }
-  return { ...memory, bulletins };
+  return window.RaceMemoryCompact.cloudMemory({ ...memory, bulletins });
 }
 async function loadResultImageData(image) {
   if (image?.dataUrl) return image.dataUrl;
@@ -3097,43 +3106,21 @@ async function syncHistoricalArchive() {
     rebuildHistoricalIndexes();
     archiveCacheLoaded = true;
     const converted = archive.map(archiveRowToOutcome).filter(Boolean);
+    // Official archive outcomes are a projection of the archive, not user history: they are
+    // replaced wholesale on every sync so a changed archive can never leave a stale row.
+    const previousTjkKeys = new Set(state.outcomes.filter(isTjkOutcome).map(outcomeKey));
     let freshCount = 0;
-    let correctedCount = 0;
-    let refreshedClassHistoryCount = 0;
-    const mergedOutcomes = [...state.outcomes];
-    const outcomeIndexes = new Map();
-    mergedOutcomes.forEach((outcome, index) => {
-      const key = outcomeKey(outcome);
-      if (!outcomeIndexes.has(key)) outcomeIndexes.set(key, index);
-    });
+    const mergedOutcomes = state.outcomes.filter((item) => !isTjkOutcome(item));
     for (const item of converted) {
-      const key = outcomeKey(item);
-      const existingIndex = outcomeIndexes.get(key);
-      if (existingIndex === undefined) {
-        outcomeIndexes.set(key, mergedOutcomes.length);
-        mergedOutcomes.push(item);
-        freshCount += 1;
-        continue;
-      }
-      const existing = mergedOutcomes[existingIndex];
-      const existingHorses = new Map((existing?.horses || []).map((horse) => [Number(horse.number), horse]));
-      const learnedSignalsChanged = existing?.sourceKey?.startsWith("tjk:") && item.horses.some((horse) => {
-        const previousFeatures = existingHorses.get(Number(horse.number))?.features || {};
-        return ["classHistory", "groupFit", "pedigree"].some((key) => Number.isFinite(horse.features?.[key]) && previousFeatures[key] !== horse.features[key]);
-      });
-      if (learnedSignalsChanged) {
-        mergedOutcomes[existingIndex] = item;
-        refreshedClassHistoryCount += 1;
-      } else if (!window.RaceLearningEvaluation.isPersonalBulletinOutcome(existing) && Number(existing.winner) !== Number(item.winner)) {
-        mergedOutcomes[existingIndex] = item;
-        correctedCount += 1;
-      }
+      if (!previousTjkKeys.has(outcomeKey(item))) freshCount += 1;
+      mergedOutcomes.push(item);
     }
+    const correctedCount = 0;
     state.outcomes = mergedOutcomes;
     state.archiveRaceCount = converted.length;
     state.archiveLatestDate = archive.map((row) => String(row.race_date || "").slice(0, 10)).sort().at(-1) || "";
     state.archiveSyncedAt = new Date().toISOString();
-    const archiveChanged = freshCount > 0 || correctedCount > 0 || refreshedClassHistoryCount > 0;
+    const archiveChanged = freshCount > 0;
     const persistence = archiveChanged ? await persistCurrentMemory() : null;
     renderTrainingReport();
     updateMemory();
@@ -4096,7 +4083,10 @@ function updateMemory() {
   for (const item of state.outcomes) {
     if (item.top3Hit) top3 += 1;
     if (item.top1Hit) top1 += 1;
-    if (Array.isArray(item.horses) && item.horses.length > 1) trainable += 1;
+    // Only a personal, reviewed prediction can change the weights; archive rows never do.
+    if (window.RaceLearningEvaluation.isPersonalBulletinOutcome(item) && item.reviewedByUser === true
+      && Array.isArray(item.horses) && item.horses.length > 1
+      && item.horses.some((horse) => Number(horse.number) === Number(item.winner))) trainable += 1;
     if (item.singleCandidate) {
       singleResults += 1;
       if (item.singleHit) singleHits += 1;
@@ -4138,7 +4128,8 @@ function comparisonMainPicks(date, city, raceNo) {
 function comparisonWinner(date, city, raceNo) {
   return state.outcomes
     .filter((item) => Number(item.raceNo) === raceNo && normalize(item.city || "") === normalize(city) && String(item.at || "").slice(0, 10) === date && Number.isSafeInteger(Number(item.winner)))
-    .sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")))[0] || null;
+    .sort((a, b) => Number(!window.RaceLearningEvaluation.isPersonalBulletinOutcome(a)) - Number(!window.RaceLearningEvaluation.isPersonalBulletinOutcome(b))
+      || String(b.at || "").localeCompare(String(a.at || "")))[0] || null;
 }
 function latestComparisonContext() {
   const predictions = [...state.predictions, ...lastAnalysis]
@@ -4293,6 +4284,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
   void initializeFirebaseMemory();
+  // A stored memory that still carries the official archive projection (the pre-v147 layout)
+  // is rewritten once, so the local copy shrinks and the cloud payload fits its 3.5 MB limit.
+  if (state.outcomes.some(isTjkOutcome)) {
+    window.setTimeout(() => { if (state.outcomes.some(isTjkOutcome)) void persistCurrentMemory(); }, 5000);
+  }
   $("goToBulletinButton")?.addEventListener("click", () => setTab("bulten"));
   const todayLocal = currentLocalDate();
   $("resultsDateInput").value = todayLocal;
