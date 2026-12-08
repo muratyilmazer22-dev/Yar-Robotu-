@@ -2635,6 +2635,10 @@ async function generateBudgetLadder() {
   const target = $("budgetLadderArea");
   const status = $("budgetLadderStatus");
   if (!target || !status) return;
+  if (analysisInProgress) {
+    showMessage(status, "Analiz sürüyor; bittiğinde kurgular hazırlanacak.", "warning");
+    return;
+  }
   const context = couponContext();
   if (context.error) {
     showMessage(status, context.error, "error");
@@ -2676,6 +2680,10 @@ async function generateBudgetLadder() {
 function ensureBudgetLadder() {
   const target = $("budgetLadderArea");
   if (!target || target.innerHTML.trim()) return;
+  if (analysisInProgress) {
+    showMessage($("budgetLadderStatus"), "Analiz sürüyor; bittiğinde Kurgu sekmesinde hazırlanacak.", "warning");
+    return;
+  }
   if (lastAnalysis.length) void generateBudgetLadder();
   else showMessage($("budgetLadderStatus"), "Önce Bülten sekmesinde analizi başlatın.", "warning");
 }
@@ -4565,6 +4573,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("budgetLadderArea")?.addEventListener("click", (event) => {
     const button = event.target.closest("[data-budget]");
     if (!button) return;
+    if (!lastAnalyzedBulletin || !lastAnalysis.length) {
+      showMessage($("couponCreateStatus"), "Analiz henüz tamamlanmadı; kupon için birkaç saniye sonra tekrar deneyin.", "warning");
+      return;
+    }
     const budget = button.dataset.budget;
     if ($("butceInput")) {
       $("butceInput").value = budget;
