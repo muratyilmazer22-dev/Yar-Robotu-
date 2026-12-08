@@ -489,56 +489,6 @@
     return labels.has(label) ? match[2].replace(/[*_`]+$/, '').trim() : '';
   }
 
-  // Racecourses outside the TJK list (or any other track) still print "Şehir 11.12.2026"
-  // in the header. The city words are taken from that line so a pasted result does not
-  // need a manually typed venue.
-  const CITY_STOPWORDS = new Set([
-    'sonuc', 'sonuclar', 'sonuclari', 'sonucu', 'program', 'programi', 'bulten', 'bulteni',
-    'tarih', 'tarihi', 'gun', 'gunu', 'yaris', 'yarislar', 'yarislari', 'kosu', 'kosular',
-    'at', 'atlar', 'tjk', 'tjy', 'ganyan', 'altili', 'canli', 'hipodrom', 'hipodromu',
-    'pist', 'hava', 'derece', 'sira', 'liste', 'detay', 'sayfa', 'beygir', 'idman',
-    'galop', 'start', 'sezon', 'hafta', 'etkinlik', 'guncelleme', 'guncellendi', 'yayin',
-    'yayini', 'arsiv', 'arsivi', 'ozet', 'ozeti', 'kupon', 'kuponlar', 'tahmin', 'tahminler'
-  ]);
-  const WEEKDAY_NAMES = new Set([
-    'pazartesi', 'sali', 'carsamba', 'persembe', 'cuma', 'cumartesi', 'pazar',
-    'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'
-  ]);
-  const TURKISH_MONTH_WORDS = ['ocak', 'şubat', 'mart', 'nisan', 'mayıs', 'haziran', 'temmuz', 'ağustos', 'eylül', 'ekim', 'kasım', 'aralık'];
-  const ENGLISH_MONTH_WORDS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december', 'jan', 'feb', 'mar', 'apr', 'jun', 'jul', 'aug', 'sep', 'sept', 'oct', 'nov', 'dec'];
-
-  function titleCaseWord(word) {
-    if (word !== word.toLocaleUpperCase('tr-TR') || word.length < 3) return word;
-    return word.toLocaleLowerCase('tr-TR').replace(/(^|[\s-])(\p{L})/gu, (match, separator, letter) => separator + letter.toLocaleUpperCase('tr-TR'));
-  }
-
-  function cityWordsFromText(value) {
-    const cityWords = [];
-    for (const word of String(value || '').trim().split(/\s+/)) {
-      const bare = word.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
-      if (!bare) continue;
-      const folded = fold(bare);
-      if (WEEKDAY_NAMES.has(folded) || TURKISH_MONTHS.has(folded) || ENGLISH_MONTHS.has(folded)) continue;
-      if (CITY_STOPWORDS.has(folded) || bare.length < 2 || bare.length > 24 || parseCountry(bare)) return '';
-      cityWords.push(titleCaseWord(bare));
-    }
-    return cityWords.length && cityWords.length <= 3 ? cityWords.join(' ') : '';
-  }
-
-  function cityFromHeaderLine(value) {
-    const text = String(value || '').replace(/[*_`>#]/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!text || text.length > 60 || !parseDateFromLine(text)) return '';
-    const lowered = text.toLocaleLowerCase('tr-TR');
-    const monthPattern = [...TURKISH_MONTH_WORDS, ...ENGLISH_MONTH_WORDS].join('|');
-    const datePattern = `(?:\\d{1,2}[./-]\\d{1,2}[./-]\\d{2,4}|\\d{1,2}\\s+(?:${monthPattern})\\s+\\d{4}|(?:${monthPattern})\\s+\\d{1,2},?\\s+\\d{4})`;
-    const words = text.split(/\s+/);
-    const beforeDate = lowered.match(new RegExp(`^(.{2,40}?)\\s+${datePattern}(?:\\b|$)`));
-    if (beforeDate) return cityWordsFromText(words.slice(0, beforeDate[1].trim().split(/\s+/).length).join(' '));
-    const afterDate = lowered.match(new RegExp(`^${datePattern}[\\s,·|-]+(.{2,40})$`));
-    if (afterDate) return cityWordsFromText(words.slice(words.length - afterDate[1].trim().split(/\s+/).length).join(' '));
-    return '';
-  }
-
   function parseBulletinMetadata(text) {
     const lines = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').split(/\r?\n/);
     const firstRaceIndex = lines.findIndex((line) => /^\s*\d{1,2}\.\s*(?:Koşu|Race)\b/i.test(line));
@@ -588,7 +538,6 @@
         ? COUNTRIES.find((entry) => entry.code === 'TR') || null
         : foreign ? COUNTRIES.find((entry) => entry.code === foreign.countryCode) || null : null;
     }
-    if (!city && venues.length === 0) city = headerLines.map(cityFromHeaderLine).find(Boolean) || '';
     if (!country && city) country = venueCountry || headerLines.map(parseCountry).find(Boolean) || null;
     const explicitCourseConfig = headerLines.map((line) => labeledHeaderValue(line, HEADER_LABELS.courseConfig)).find(Boolean) || '';
     const countryName = country?.name || (explicitCountry ? explicitCountry.trim() : '');
