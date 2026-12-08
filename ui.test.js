@@ -88,13 +88,12 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(html, /Kupon modu otomatik seçilir/);
   assert.match(html, /id="tab-kurgu"/);
   assert.match(html, /id="panel-kurgu"/);
-  assert.match(html, /id="budgetLadderArea"/);
-  assert.match(html, /id="budgetLadderButton"/);
   assert.match(html, /id="backtestScope"/);
   const kurguPanel = html.match(/<section class="panel" id="panel-kurgu"[\s\S]*?<\/section>/)?.[0] || '';
-  assert.match(kurguPanel, /id="kuponAlani"/);
-  assert.match(kurguPanel, /id="butceInput"/);
-  assert.match(kurguPanel, /id="budgetLadderInput"/);
+  assert.match(kurguPanel, /id="kurguCoupons"/);
+  assert.doesNotMatch(kurguPanel, /id="butceInput"/);
+  assert.doesNotMatch(kurguPanel, /id="budgetLadderInput"/);
+  assert.match(html, /id="kuponAlani"/);
   assert.match(html, /6\/6 avcısı/);
   assert.match(script, /window\.RacePipeline\.planCoupon/);
   assert.match(pipelineSource, /getSixHunterPlan/);
@@ -218,46 +217,41 @@ test('the result-save venue note is declared after the city it reads', () => {
   assert.ok(resolvedCityIndex < venueNoteIndex, 'venueNote reads resolvedCity, so it must be declared after it');
 });
 
-test('the budget ladder stays visible while an analysis is in flight', () => {
+test('the Kurgu tab waits for the analysis before rendering coupons', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
 
-  assert.match(script, /if \(analysisInProgress\) \{\s*showMessage\(status, "Analiz sürüyor; bittiğinde kurgular hazırlanacak\./);
-  assert.match(script, /Analiz sürüyor; bittiğinde Kurgu sekmesinde hazırlanacak\./);
-  assert.match(script, /Analiz henüz tamamlanmadı; kupon için birkaç saniye sonra tekrar deneyin\./);
+  assert.match(script, /function renderKurguCoupons\(\) \{\s*const target = \$\("kurguCoupons"\);\s*if \(!target\) return;\s*if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) \{/);
+  assert.match(script, /async function openFullCoupon\(poolKey, source\) \{[\s\S]*?if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) \{/);
+  assert.match(script, /const refreshKurgu = \(\) => \{\s*if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) return;/);
 });
 
-test('the simplified UI keeps the budget on Bülten and one robot coupon on Kurgu', () => {
+test('the simplified UI keeps budget and unit on Bülten and two coupons per Altılı on Kurgu', () => {
   const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
 
-  // Budget is restored on the Bülten tab and mirrored with the Kurgu budget field.
   const bultenPanel = html.match(/<section class="panel active" id="panel-bulten"[\s\S]*?<\/section>/)?.[0] || '';
-  assert.match(bultenPanel, /id="bulletinBudgetInput"/);
-  assert.match(script, /function syncBudgetMirror/);
-  assert.match(script, /\["butceInput", "bulletinBudgetInput"\]/);
+  assert.match(bultenPanel, /id="butceInput"/);
+  assert.match(bultenPanel, /id="birimInput"/);
+  assert.doesNotMatch(bultenPanel, /bulletinBudgetInput/);
 
-  // The Analiz tab is scoring only: the horse-memory query is gone.
+  const kurguPanel = html.slice(html.indexOf('id="panel-kurgu"'), html.indexOf('id="panel-ogrenme"'));
+  assert.doesNotMatch(kurguPanel, /id="butceInput"|id="birimInput"|bulletinBudgetInput/);
+  assert.match(kurguPanel, /id="kurguCoupons"/);
+  assert.match(html, /id="couponModeNote"/);
+
   const analizPanel = html.slice(html.indexOf('id="panel-analiz"'), html.indexOf('id="panel-kurgu"'));
   assert.doesNotMatch(analizPanel, /horseMemoryQueryForm|Safkan hafıza sorgusu/);
   assert.doesNotMatch(script, /renderHorseMemoryQuery|horseMemoryQueryForm/);
   assert.match(analizPanel, /id="kosuSonucAlani"/);
 
-  // Kurgu names a single final robot coupon and keeps the compact budget plan.
-  assert.match(html, /id="robotCouponCard"/);
-  assert.match(html, /id="robotCouponArea"/);
-  assert.match(html, /Yarış Robotu nihai önerisi/);
-  assert.match(script, /function coverageRecommendation/);
-  assert.match(script, /function robotRecommendationMarkup/);
-  assert.match(script, /function renderRobotCoupon/);
-  assert.match(script, /en az 2 at/);
-  assert.match(script, /3\. at, 4\. attan daha yüksek kapsam artışı verir/);
-  assert.match(script, /data-robot-budget="\$\{budget\}">Robot kuponunu aç/);
-  assert.match(script, /data-user-budget="1">Kendi bütçemle aç/);
-  assert.match(script, /data-budget="\$\{budget\}">Bu bütçeyi kullan/);
-  assert.match(script, /function generateCouponSuggestions\(options = \{\}\)/);
-  assert.match(script, /source === "robot"/);
-  assert.match(script, /budget-plan-row/);
-  assert.match(script, /budget-plan-badge/);
+  assert.match(script, /function kurguRecommendation/);
+  assert.match(script, /function renderKurguCoupons/);
+  assert.match(script, /async function openFullCoupon/);
+  assert.match(script, /Benim bütçem/);
+  assert.match(script, /Yarış Robotu önerisi/);
+  assert.match(script, /data-coupon-pool="\$\{poolKey\}" data-coupon-source="\$\{source\}"/);
+  assert.match(script, /Tam kuponu aç/);
+  assert.doesNotMatch(script, /data-robot-budget|data-user-budget|budget-plan-row|budgetLadder|robotCouponArea/);
   // A 1.00 TL foreign column must fit the requested 64 columns into 64 TL.
   assert.match(script, /foreign/);
 });

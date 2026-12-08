@@ -647,24 +647,12 @@ function renderDraftConflictNotice(draft) {
   });
   target.append(notice);
 }
-function syncBudgetMirror(sourceId) {
-  const source = $(sourceId);
-  if (!source) return;
-  const value = source.value;
-  for (const id of ["butceInput", "bulletinBudgetInput"]) {
-    const input = $(id);
-    if (input && input !== source && input.value !== value) input.value = value;
-  }
-}
 function restoreBulletinDraftInputs() {
   const savedProgramDraft = state.bulletins.find((item) => item.id === "draft-program");
   const savedResultDraft = state.bulletins.find((item) => item.id === "draft-result");
   if (savedProgramDraft) {
     $("hamBultenInput").value = savedProgramDraft.text || "";
-    if (savedProgramDraft.budget) {
-      $("butceInput").value = savedProgramDraft.budget;
-      syncBudgetMirror("butceInput");
-    }
+    if (savedProgramDraft.budget) $("butceInput").value = savedProgramDraft.budget;
     if (savedProgramDraft.unit) {
       $("birimInput").value = savedProgramDraft.unit;
       const metadata = window.RaceParser?.parseBulletinMetadata?.(savedProgramDraft.text || "") || {};
@@ -2492,250 +2480,13 @@ function couponContext() {
   return { input, parsed, metadata, venue, city, date, sortedRaces, poolPlan, venueAmbiguous };
 }
 
-async function generateCouponSuggestions(options = {}) {
-  const target = $("kuponAlani");
-  const status = $("couponCreateStatus");
-  if (!target || !status) return;
-  renderRobotCoupon();
-  const context = couponContext();
-  if (context.error) {
-    showMessage(status, context.error, "error");
-    return;
-  }
-  const { venueAmbiguous, city, sortedRaces, poolPlan } = context;
-  const robotSource = options.source === "robot";
-  const overrideBudget = options.budget;
-  const budgetValue = overrideBudget !== undefined && overrideBudget !== null
-    ? String(overrideBudget)
-    : $("butceInput")?.value.trim() ?? "";
-  const budget = budgetValue ? parseBudgetAmount(budgetValue) : null;
-  const unit = parseNumber($("birimInput")?.value);
-  if (venueAmbiguous) {
-    showMessage(status, "Bültende birden fazla hipodrom var; yarış kartından otomatik belirlenemedi, kupon hipodrom etiketi olmadan oluşturuluyor.", "warning");
-  }
-  if (!budgetValue || budget === null || budget < 0) {
-    target.hidden = false;
-    target.innerHTML = `${poolAvailabilityMarkup(poolPlan, sortedRaces)}<article class="card coupon-detail"><h3>Bütçe gerekli</h3><p class="coupon-intro">${!budgetValue ? "Kupon oluşturmak için altılı başına bütçe sınırınızı girin. Sınırsız bütçe için 0 yazın." : "Bütçe sıfır veya daha büyük bir tutar olmalıdır."}</p></article>`;
-    const labels = poolPlan.map(({ start, ordinal }) => `${POOL_ORDINALS[ordinal - 1] || `Altılı ${ordinal}`} altılı (${start}–${start + 5})`).join(", ");
-    showMessage(status, `${labels} algılandı. Kupon için bütçe girin (0 = sınırsız).`, "warning");
-    return;
-  }
-  target.hidden = false;
-  showMessage(status, "Analiz tamamlandı; kupon önerileri otomatik hesaplanıyor…", "success");
-  try {
-    lastCoupons = {};
-    const previousCoupons = state.coupons;
-    let savedCount = 0;
-    const cards = poolPlan.map(({ start, ordinal }) => {
-      const legs = sortedRaces.filter((race) => race.no >= start && race.no < start + 6);
-      const complete = Array.from({ length: 6 }, (_, offset) => legs.some((race) => race.no === start + offset)).every(Boolean);
-      const title = `${POOL_ORDINALS[ordinal - 1] || `Altılı ${ordinal}`} altılı · ${city ? `${city} · ` : ""}${start}–${start + 5}. koşular`;
-      if (!complete) return formatIncompletePool(legs, start, title);
-      const poolKey = getPoolKey(ordinal - 1);
-      const coupon = buildCoupon(legs, budget, unit);
-      lastCoupons[poolKey] = coupon;
-      if (!coupon.error && !coupon.completedOnly && !coupon.incompleteStarted && saveGeneratedCoupon(poolKey, lastAnalysis[0]?.runId, { replace: true })) savedCount += 1;
-      return formatCoupon(coupon, title);
-    });
-    const generatedPools = poolPlan.map(({ start, ordinal }) => {
-      const poolKey = getPoolKey(ordinal - 1);
-      const coupon = lastCoupons[poolKey];
-      return coupon && !coupon.error && !coupon.completedOnly && !coupon.incompleteStarted
-        ? { start, poolKey, label: getPoolLabel(poolKey), coupon }
-        : null;
-    }).filter(Boolean);
-    const poolOverview = poolAvailabilityMarkup(poolPlan, sortedRaces);
-    const chainMarkup = poolChainMarkup(generatedPools);
-    const sourceBanner = `<div class="coupon-source ${robotSource ? "robot" : "user"}"><strong>${robotSource ? "Yarış Robotu kuponu" : "Kendi bütçen"}</strong><span>${budget.toFixed(2)} TL · ${robotSource ? "robotun kendi önerisi" : "senin bütçen"}</span></div>`;
-    target.innerHTML = sourceBanner + poolOverview + (chainMarkup ? `<details class="coupon-notes"><summary>Ortak ayak (zincir) analizi</summary>${chainMarkup}</details>` : "") + cards.join("");
-    target.hidden = false;
-    const persisted = savedCount ? await saveState() : true;
-    if (savedCount && !persisted) state.coupons = previousCoupons;
-    if (savedCount) renderCouponHistory();
-    const generatedCount = Object.values(lastCoupons).filter((coupon) => !coupon.error && !coupon.completedOnly && !coupon.incompleteStarted).length;
-    const blockedCount = cards.length - generatedCount;
-    const budgetErrors = Object.entries(lastCoupons)
-      .filter(([, coupon]) => coupon.error)
-      .map(([key, coupon]) => `${getPoolLabel(key)}: ${coupon.error}`);
-    const venueNote = venueAmbiguous ? " Hipodrom etiketi belirlenemedi; kupon etiketsiz kaydedildi." : "";
-    const couponStatus = savedCount
-      ? persisted
-        ? `${savedCount} kupon önerisi oluşturulup bu cihazda “oynanmadı” olarak kaydedildi. Harici bahis oynanmadı.`
-        : "Kupon önerisi oluşturuldu ancak kayıt kalıcı hafızaya yazılamadı; yedeği kontrol edin."
-      : generatedCount
-        ? `${generatedCount} kupon önerisi ekranda oluşturuldu. Yeni bir bahis kaydı eklenmedi; mevcut kayıtlar korunuyor.`
-        : budgetErrors.length
-          ? `Kupon oluşturulmadı. ${budgetErrors.join(" ")}`
-          : `Bülten için oynanabilir kupon oluşturulmadı; eksik veya başlamış koşu gerekçeleri kartlarda gösteriliyor.${blockedCount ? ` Engellenen altılı: ${blockedCount}.` : ""}`;
-    showMessage(status, `${robotSource ? `Yarış Robotu kuponu ${budget.toFixed(2)} TL için açıldı. ` : ""}${couponStatus}${venueNote}`, savedCount && persisted || generatedCount ? "success" : "error");
-  } catch (error) {
-    showMessage(status, error?.message || "Kupon önerisi oluşturulamadı.", "error");
-  }
-}
-let budgetLadderCache = { key: "", html: "" };
 function parseBudgetAmount(value) {
   const text = String(value ?? "").trim().replace(/\s/g, "");
   if (!text) return null;
   return parseNumber(text.includes(",") ? text : text.replace(/\.(?=\d{3}(\D|$))/g, ""));
 }
-function parseBudgetList(value) {
-  const parts = String(value || "").split(/[,\s;]+/).map((part) => part.trim()).filter(Boolean);
-  const budgets = [];
-  for (const part of parts) {
-    const number = parseBudgetAmount(part);
-    if (number === null || number < 0) continue;
-    if (!budgets.includes(number)) budgets.push(number);
-    if (budgets.length >= 8) break;
-  }
-  return budgets;
-}
 function roundBudget(value) {
   return Math.round(value * 100) / 100;
-}
-function mergeBudgetList(list, extras = []) {
-  const merged = [...list, ...extras].filter((value) => Number.isFinite(value) && value >= 0);
-  const unique = [...new Set(merged.map(roundBudget))].sort((a, b) => a - b);
-  return unique.slice(0, 10);
-}
-// The robot's single final coupon: at least two horses on every leg, then the 4th horse on the
-// leg whose top two market picks cover the least. The archive scan showed the 4th pick is the
-// largest marginal coverage gain, so the recommended budget is exactly that one step up.
-function coverageRecommendation(context, unit) {
-  if (!context || context.error || !Array.isArray(context.poolPlan) || !context.poolPlan.length) return null;
-  const pools = context.poolPlan.map(({ start, ordinal }) => {
-    const legs = context.sortedRaces.filter((race) => race.no >= start && race.no < start + 6);
-    const complete = Array.from({ length: 6 }, (_, offset) => legs.some((race) => race.no === start + offset)).every(Boolean);
-    if (!complete) return { start, ordinal, complete: false };
-    const openLegs = couponLegsForRaces(legs);
-    if (openLegs.some(({ ranked }) => !ranked.length)) return { start, ordinal, complete: false };
-    const picks = window.RacePipeline.legsToPicks(openLegs);
-    const lengths = picks.map((pick) => Math.max(1, pick.ranked.length));
-    const safeCounts = lengths.map((length) => Math.min(length, 2));
-    const robotCounts = [...safeCounts];
-    const wideCounts = [...safeCounts];
-    let widest = -1;
-    picks.forEach((pick, index) => {
-      if (lengths[index] < 3) return;
-      if (widest < 0) { widest = index; return; }
-      const current = window.CouponOptimizer.marketCoverage(picks[widest].ranked, Math.min(2, lengths[widest]));
-      const value = window.CouponOptimizer.marketCoverage(pick.ranked, Math.min(2, lengths[index]));
-      const currentKnown = Number.isFinite(current);
-      const valueKnown = Number.isFinite(value);
-      if (valueKnown && (!currentKnown || value < current)) widest = index;
-      else if (!valueKnown && !currentKnown && lengths[index] > lengths[widest]) widest = index;
-    });
-    if (widest >= 0) {
-      robotCounts[widest] = Math.min(lengths[widest], 3);
-      wideCounts[widest] = Math.min(lengths[widest], 4);
-    }
-    const product = (counts) => counts.reduce((total, count) => total * count, 1);
-    return {
-      start, ordinal, complete: true, legs, lengths, widestLeg: widest + 1,
-      safeColumns: product(safeCounts),
-      robotColumns: product(robotCounts),
-      wideColumns: product(wideCounts)
-    };
-  });
-  const completePools = pools.filter((pool) => pool.complete);
-  if (!completePools.length) return null;
-  const maxOf = (key) => Math.max(...completePools.map((pool) => pool[key]));
-  const safeColumns = maxOf("safeColumns");
-  const robotColumns = maxOf("robotColumns");
-  const wideColumns = maxOf("wideColumns");
-  return {
-    pools,
-    safeColumns,
-    robotColumns,
-    wideColumns,
-    safeBudget: roundBudget(safeColumns * unit),
-    robotBudget: roundBudget(robotColumns * unit),
-    wideBudget: roundBudget(wideColumns * unit),
-    robotStep: robotColumns > safeColumns,
-    wideStep: wideColumns > robotColumns,
-    unit
-  };
-}
-function robotPoolTitle(ordinal) {
-  return `${POOL_ORDINALS[ordinal - 1] || `Altılı ${ordinal}`} altılı`;
-}
-function robotRecommendationMarkup(recommendation, userBudget) {
-  if (!recommendation) return `<p class="muted">Analiz tamamlanınca robot kurgusu burada görünür.</p>`;
-  const budget = recommendation.robotStep ? recommendation.robotBudget : recommendation.safeBudget;
-  const pools = recommendation.pools.map((pool) => {
-    if (!pool.complete) {
-      return `<article class="robot-pool"><h3>${escapeHtml(robotPoolTitle(pool.ordinal))}</h3><p class="robot-pool-meta">Bu altılı için 6 koşu tamamlanmadı.</p></article>`;
-    }
-    const coupon = buildCoupon(pool.legs, budget, recommendation.unit);
-    if (coupon.error || coupon.incompleteStarted || coupon.completedOnly) {
-      return `<article class="robot-pool"><h3>${escapeHtml(robotPoolTitle(pool.ordinal))}</h3><p class="robot-pool-meta">${escapeHtml(coupon.error || "Başlamış veya tamamlanmış ayak var; oynanabilir kupon yok.")}</p></article>`;
-    }
-    const probability = Number(coupon.sixLegProbability);
-    const meta = [
-      `${coupon.columns} kolon`,
-      `${coupon.total.toFixed(2)} TL`,
-      Number.isFinite(probability) && probability > 0 ? `tahmini 6/6 %${(probability * 100).toFixed(2)}` : ""
-    ].filter(Boolean).join(" · ");
-    return `<article class="robot-pool"><h3>${escapeHtml(robotPoolTitle(pool.ordinal))}</h3><p class="robot-pool-meta">${escapeHtml(meta)}</p><p class="robot-picks">${escapeHtml(couponPickLine(coupon))}</p></article>`;
-  }).join("");
-  const alternatives = [];
-  const userValue = parseBudgetAmount(userBudget);
-  const hasUser = userValue !== null && userValue >= 0;
-  const userDiffers = hasUser && Math.abs(userValue - budget) > 0.005;
-  if (userDiffers) {
-    const userPool = recommendation.pools.find((pool) => pool.complete);
-    let userColumns = null;
-    if (userPool) {
-      const userCoupon = buildCoupon(userPool.legs, userValue, recommendation.unit);
-      if (!userCoupon.error && !userCoupon.incompleteStarted && !userCoupon.completedOnly) userColumns = userCoupon.columns;
-    }
-    alternatives.push(`<span>Senin bütçen <strong>${userValue.toFixed(2)} TL</strong>${userColumns ? ` → ${userColumns} kolon` : ""}.</span><button class="btn secondary" type="button" data-user-budget="1">Kendi bütçemle aç</button>`);
-  }
-  const equalsUser = (value) => hasUser && Math.abs(value - userValue) <= 0.005;
-  if (recommendation.robotStep && !equalsUser(recommendation.safeBudget)) {
-    alternatives.push(`<span>Ekonomik taban <strong>${recommendation.safeBudget.toFixed(2)} TL</strong> → ${recommendation.safeColumns} kolon.</span><button class="btn secondary" type="button" data-robot-budget="${recommendation.safeBudget}">${recommendation.safeBudget.toFixed(2)} TL robot kuponu</button>`);
-  }
-  if (recommendation.wideStep && !equalsUser(recommendation.wideBudget)) {
-    alternatives.push(`<span>Geniş kapsam <strong>${recommendation.wideBudget.toFixed(2)} TL</strong> → ${recommendation.wideColumns} kolon.</span><button class="btn secondary" type="button" data-robot-budget="${recommendation.wideBudget}">${recommendation.wideBudget.toFixed(2)} TL robot kuponu</button>`);
-  }
-  alternatives.unshift(`<button class="btn" type="button" data-robot-budget="${budget}">Robot kuponunu aç (${budget.toFixed(2)} TL)</button>`);
-  return `<div class="robot-recommendation"><div class="robot-pools">${pools}</div><div class="robot-alternatives">${alternatives.join("")}</div></div>`;
-}
-function renderRobotCoupon() {
-  const area = $("robotCouponArea");
-  const title = $("robotCouponTitle");
-  const reason = $("robotCouponReason");
-  if (!area) return;
-  const context = couponContext();
-  if (context.error) {
-    if (title) title.textContent = "Kurgu için analiz gerekli";
-    if (reason) reason.textContent = context.error;
-    area.innerHTML = "";
-    return;
-  }
-  const unit = parseNumber($("birimInput")?.value);
-  if (!Number.isFinite(unit) || unit <= 0) {
-    if (title) title.textContent = "Birim fiyat gerekli";
-    if (reason) reason.textContent = "Kolon birim fiyatı 0'dan büyük olmalı.";
-    area.innerHTML = "";
-    return;
-  }
-  const recommendation = coverageRecommendation(context, unit);
-  if (!recommendation) {
-    if (title) title.textContent = "Kurgu için 6 koşu gerekli";
-    if (reason) reason.textContent = "Altılı havuzlarından biri için altı açık koşu bulunamadı; kupon üretilmedi.";
-    area.innerHTML = "";
-    return;
-  }
-  const budget = recommendation.robotStep ? recommendation.robotBudget : recommendation.safeBudget;
-  const columns = recommendation.robotStep ? recommendation.robotColumns : recommendation.safeColumns;
-  const widestPool = recommendation.pools.find((pool) => pool.complete && pool.widestLeg > 0);
-  if (title) title.textContent = `${budget.toFixed(2)} TL · ${columns} kolon`;
-  if (reason) {
-    reason.textContent = recommendation.robotStep
-      ? `Her ayakta en az 2 at; ${widestPool ? `${widestPool.widestLeg}. ayakta` : "en geniş ayakta"} 3. ata çıkarıldı. 3. at, 4. attan daha yüksek kapsam artışı verir ve aynı kolon maliyetindedir.`
-      : "Her ayakta en az 2 at; bu bültende 3. ata çıkacak uygun ayak yok.";
-  }
-  area.innerHTML = robotRecommendationMarkup(recommendation, $("butceInput")?.value);
 }
 function couponPickLine(coupon) {
   return (coupon.picks || []).map((pick) => {
@@ -2749,91 +2500,135 @@ function couponPickLine(coupon) {
     return `${pick.no}: ${labels.join(" ")}`;
   }).join(" · ");
 }
-function budgetPlanPoolText(coupon, label) {
-  if (!coupon || coupon.error) return `<span><strong>${escapeHtml(label)}</strong> kurgu yok</span>`;
-  if (coupon.incompleteStarted || coupon.completedOnly) return `<span><strong>${escapeHtml(label)}</strong> oynanabilir kupon yok</span>`;
-  const parts = [`${coupon.columns} kolon`, `${coupon.total.toFixed(2)} TL`];
-  if (coupon.budgetCoverageLimited) parts.push("daraltıldı");
-  return `<span><strong>${escapeHtml(label)}</strong> ${parts.join(" · ")}</span>`;
+let lastOpenedCoupon = null;
+function kurguRecommendation(context, unit) {
+  if (!context || context.error || !Array.isArray(context.poolPlan) || !context.poolPlan.length) return null;
+  const pools = context.poolPlan.map(({ start, ordinal }) => {
+    const poolKey = getPoolKey(ordinal - 1);
+    const legs = context.sortedRaces.filter((race) => race.no >= start && race.no < start + 6);
+    const complete = Array.from({ length: 6 }, (_, offset) => legs.some((race) => race.no === start + offset)).every(Boolean);
+    if (!complete) return { start, ordinal, poolKey, complete: false };
+    const openLegs = couponLegsForRaces(legs);
+    if (openLegs.some(({ ranked }) => !ranked.length)) return { start, ordinal, poolKey, complete: false };
+    const picks = window.RacePipeline.legsToPicks(openLegs);
+    const lengths = picks.map((pick) => Math.max(1, pick.ranked.length));
+    const safeCounts = lengths.map((length) => Math.min(length, 2));
+    const robotCounts = [...safeCounts];
+    let widest = -1;
+    picks.forEach((pick, index) => {
+      if (lengths[index] < 3) return;
+      if (widest < 0) { widest = index; return; }
+      const current = window.CouponOptimizer.marketCoverage(picks[widest].ranked, Math.min(2, lengths[widest]));
+      const value = window.CouponOptimizer.marketCoverage(pick.ranked, Math.min(2, lengths[index]));
+      const currentKnown = Number.isFinite(current);
+      const valueKnown = Number.isFinite(value);
+      if (valueKnown && (!currentKnown || value < current)) widest = index;
+      else if (!valueKnown && !currentKnown && lengths[index] > lengths[widest]) widest = index;
+    });
+    if (widest >= 0) robotCounts[widest] = Math.min(lengths[widest], 3);
+    const product = (counts) => counts.reduce((total, count) => total * count, 1);
+    const safeColumns = product(safeCounts);
+    const robotColumns = product(robotCounts);
+    return {
+      start, ordinal, poolKey, complete: true, legs,
+      safeColumns, robotColumns, robotStep: robotColumns > safeColumns, widestLeg: widest + 1,
+      safeBudget: roundBudget(safeColumns * unit),
+      robotBudget: roundBudget(robotColumns * unit)
+    };
+  });
+  if (!pools.some((pool) => pool.complete)) return null;
+  return { pools, unit };
 }
-async function generateBudgetLadder() {
-  const target = $("budgetLadderArea");
-  const status = $("budgetLadderStatus");
-  if (!target || !status) return;
-  if (analysisInProgress) {
-    showMessage(status, "Analiz sürüyor; bittiğinde kurgular hazırlanacak.", "warning");
+function couponChoiceMarkup(coupon, label, source, poolKey, emptyMessage) {
+  if (!coupon) {
+    return `<article class="coupon-choice ${source}"><h4>${escapeHtml(label)}</h4><p class="muted">${escapeHtml(emptyMessage || "Kupon hesaplanmadı.")}</p></article>`;
+  }
+  if (coupon.error || coupon.completedOnly || coupon.incompleteStarted) {
+    return `<article class="coupon-choice ${source}"><h4>${escapeHtml(label)}</h4><p class="muted">${escapeHtml(coupon.error || "Başlamış veya tamamlanmış ayak var; kupon üretilmedi.")}</p></article>`;
+  }
+  const probability = Number(coupon.sixLegProbability);
+  const meta = [
+    `${coupon.columns} kolon`,
+    `${coupon.total.toFixed(2)} TL`,
+    Number.isFinite(probability) && probability > 0 ? `tahmini 6/6 %${(probability * 100).toFixed(2)}` : ""
+  ].filter(Boolean).join(" · ");
+  return `<article class="coupon-choice ${source}"><h4>${escapeHtml(label)}</h4><p class="coupon-choice-meta">${escapeHtml(meta)}</p><p class="coupon-choice-picks">${escapeHtml(couponPickLine(coupon))}</p><button class="btn ${source === "robot" ? "" : "secondary"}" type="button" data-coupon-pool="${poolKey}" data-coupon-source="${source}">Tam kuponu aç</button></article>`;
+}
+function renderKurguCoupons() {
+  const target = $("kurguCoupons");
+  if (!target) return;
+  if (!lastAnalyzedBulletin || !lastAnalysis.length) {
+    target.innerHTML = `<p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p>`;
     return;
   }
   const context = couponContext();
   if (context.error) {
-    showMessage(status, context.error, "error");
-    target.innerHTML = "";
+    target.innerHTML = `<div class="alert">${escapeHtml(context.error)}</div>`;
     return;
   }
   const unit = parseNumber($("birimInput")?.value);
   if (!Number.isFinite(unit) || unit <= 0) {
-    showMessage(status, "Kolon birim fiyatı 0'dan büyük olmalı.", "error");
+    target.innerHTML = `<div class="alert">Bülten sekmesinde kolon birim fiyatını 0'dan büyük girin.</div>`;
     return;
   }
-  const recommendation = coverageRecommendation(context, unit);
-  const robotBudgets = recommendation ? [recommendation.safeBudget, recommendation.robotBudget, recommendation.wideBudget] : [];
-  const budgets = mergeBudgetList(parseBudgetList($("budgetLadderInput")?.value), robotBudgets);
-  if (!budgets.length) {
-    showMessage(status, "En az bir bütçe girin (0 = sınırsız).", "error");
+  const recommendation = kurguRecommendation(context, unit);
+  if (!recommendation) {
+    target.innerHTML = `<div class="alert">Altılı havuzu için altı açık koşu bulunamadı; kupon üretilmedi.</div>`;
     return;
   }
-  const recommendedBudget = recommendation ? (recommendation.robotStep ? recommendation.robotBudget : recommendation.safeBudget) : null;
-  const key = JSON.stringify({ budgets, unit, mode: $("smallSixMode")?.value || "form", races: context.sortedRaces.length, city: context.city, recommendedBudget });
-  if (budgetLadderCache.key === key && budgetLadderCache.html) {
-    target.innerHTML = budgetLadderCache.html;
-    showMessage(status, "Bütçe planı hazır.", "success");
-    return;
-  }
-  showMessage(status, "Bütçe planı hesaplanıyor…", "warning");
-  await new Promise((resolve) => window.setTimeout(resolve, 0));
-  const entries = budgets.map((budget) => {
-    const pools = context.poolPlan.map(({ start, ordinal }) => {
-      const legs = context.sortedRaces.filter((race) => race.no >= start && race.no < start + 6);
-      const complete = Array.from({ length: 6 }, (_, offset) => legs.some((race) => race.no === start + offset)).every(Boolean);
-      const label = `${POOL_ORDINALS[ordinal - 1] || `Altılı ${ordinal}`} altılı`;
-      if (!complete) return { text: `<span><strong>${escapeHtml(label)}</strong> 6 koşu eksik</span>`, signature: "eksik" };
-      const coupon = buildCoupon(legs, budget, unit);
-      const signature = coupon && !coupon.error && !coupon.incompleteStarted && !coupon.completedOnly ? `${coupon.columns}x${coupon.total.toFixed(2)}` : "yok";
-      return { text: budgetPlanPoolText(coupon, label), signature };
-    });
-    return { budget, pools, signature: pools.map((pool) => pool.signature).join("|") };
-  });
-  // Two budgets that buy the same coupon are one option; keep the recommended budget, else the cheapest.
-  const unique = new Map();
-  for (const entry of entries) {
-    const existing = unique.get(entry.signature);
-    if (!existing) { unique.set(entry.signature, entry); continue; }
-    const entryRecommended = recommendedBudget !== null && Math.abs(entry.budget - recommendedBudget) < 0.005;
-    const existingRecommended = recommendedBudget !== null && Math.abs(existing.budget - recommendedBudget) < 0.005;
-    if (entryRecommended && !existingRecommended) unique.set(entry.signature, entry);
-    else if (!entryRecommended && !existingRecommended && entry.budget < existing.budget) unique.set(entry.signature, entry);
-  }
-  const rows = [...unique.values()].sort((a, b) => a.budget - b.budget).map(({ budget, pools }) => {
-    const recommended = recommendedBudget !== null && Math.abs(budget - recommendedBudget) < 0.005;
-    return `<div class="budget-plan-row${recommended ? " recommended" : ""}" data-budget-card="${budget}"><div class="budget-plan-amount">${budget === 0 ? "Sınırsız" : `${budget.toFixed(2)} TL`}${recommended ? '<span class="budget-plan-badge">★ Öneri</span>' : ""}</div><div class="budget-plan-pools">${pools.map((pool) => pool.text).join("")}</div><button class="btn secondary budget-use" type="button" data-budget="${budget}">Bu bütçeyi kullan</button></div>`;
+  const userBudget = parseBudgetAmount($("butceInput")?.value);
+  const hasUserBudget = userBudget !== null && userBudget >= 0;
+  lastCoupons = {};
+  const venueNote = context.venueAmbiguous
+    ? `<p class="hint">Bültende birden fazla hipodrom var; kupon hipodrom etiketi olmadan oluşturuluyor.</p>`
+    : "";
+  target.innerHTML = venueNote + recommendation.pools.map((pool) => {
+    const title = `${POOL_ORDINALS[pool.ordinal - 1] || `Altılı ${pool.ordinal}`} altılı · ${pool.start}–${pool.start + 5}. koşular`;
+    if (!pool.complete) {
+      return `<section class="kurgu-pool"><h3>${escapeHtml(title)}</h3><p class="muted">Bu altılı için altı açık koşu tamamlanmadı; kupon üretilmedi.</p></section>`;
+    }
+    const userCoupon = hasUserBudget ? buildCoupon(pool.legs, userBudget, unit) : null;
+    const robotCoupon = buildCoupon(pool.legs, pool.robotBudget, unit);
+    lastCoupons[pool.poolKey] = userCoupon || robotCoupon;
+    return `<section class="kurgu-pool"><h3>${escapeHtml(title)}</h3><div class="coupon-choices">
+      ${couponChoiceMarkup(userCoupon, hasUserBudget ? `Benim bütçem · ${userBudget.toFixed(2)} TL` : "Benim bütçem", "user", pool.poolKey, "Bülten sekmesinde kupon bütçesi girin.")}
+      ${couponChoiceMarkup(robotCoupon, `Yarış Robotu önerisi · ${pool.robotBudget.toFixed(2)} TL`, "robot", pool.poolKey, "")}
+    </div></section>`;
   }).join("");
-  target.innerHTML = rows;
-  budgetLadderCache = { key, html: rows };
-  showMessage(status, `${budgets.length} bütçe için plan hazır. Bir satırı seçtiğinizde tam kupon aşağıda açılır.`, "success");
 }
-function ensureBudgetLadder() {
-  const target = $("budgetLadderArea");
-  if (!target) return;
-  if (analysisInProgress) {
-    showMessage($("budgetLadderStatus"), "Analiz sürüyor; bittiğinde Kurgu sekmesinde hazırlanacak.", "warning");
+async function openFullCoupon(poolKey, source) {
+  const target = $("kuponAlani");
+  const status = $("couponCreateStatus");
+  if (!target || !status) return;
+  if (!lastAnalyzedBulletin || !lastAnalysis.length) {
+    showMessage(status, "Kupon için önce Bülten sekmesinde analizi başlatın.", "warning");
     return;
   }
-  renderRobotCoupon();
-  if (!lastAnalysis.length) {
-    showMessage($("budgetLadderStatus"), "Önce Bülten sekmesinde analizi başlatın.", "warning");
-    return;
+  const context = couponContext();
+  if (context.error) { showMessage(status, context.error, "error"); return; }
+  const unit = parseNumber($("birimInput")?.value);
+  if (!Number.isFinite(unit) || unit <= 0) { showMessage(status, "Bülten sekmesinde kolon birim fiyatını 0'dan büyük girin.", "error"); return; }
+  const recommendation = kurguRecommendation(context, unit);
+  const pool = recommendation?.pools.find((item) => item.poolKey === poolKey);
+  if (!pool || !pool.complete) { showMessage(status, "Bu altılı için altı açık koşu bulunamadı.", "warning"); return; }
+  const budget = source === "robot" ? pool.robotBudget : parseBudgetAmount($("butceInput")?.value);
+  if (budget === null || budget < 0) { showMessage(status, "Bülten sekmesinde kupon bütçesi girin.", "warning"); return; }
+  const coupon = buildCoupon(pool.legs, budget, unit);
+  lastCoupons[poolKey] = coupon;
+  lastOpenedCoupon = { poolKey, source };
+  const previousCoupons = state.coupons;
+  const saved = !coupon.error && !coupon.completedOnly && !coupon.incompleteStarted && saveGeneratedCoupon(poolKey, lastAnalysis[0]?.runId, { replace: true });
+  const title = `${POOL_ORDINALS[pool.ordinal - 1] || `Altılı ${pool.ordinal}`} altılı · ${context.city ? `${context.city} · ` : ""}${pool.start}–${pool.start + 5}. koşular`;
+  const banner = `<div class="coupon-source ${source}"><strong>${source === "robot" ? "Yarış Robotu kuponu" : "Kendi bütçen"}</strong><span>${budget.toFixed(2)} TL · ${source === "robot" ? "robotun kendi önerisi" : "senin bütçen"}</span></div>`;
+  target.hidden = false;
+  target.innerHTML = banner + formatCoupon(coupon, title);
+  if (saved) {
+    const persisted = await saveState();
+    if (!persisted) state.coupons = previousCoupons;
+    renderCouponHistory();
   }
-  if (!target.innerHTML.trim()) void generateBudgetLadder();
+  showMessage(status, `${source === "robot" ? "Yarış Robotu kuponu" : "Kendi bütçeniz"} ${budget.toFixed(2)} TL için açıldı.`, "success");
+  $("couponBuilderTitle")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 async function analyze() {
   const button = $("analyzeButton");
@@ -2903,9 +2698,8 @@ async function runAnalysis(onProgress) {
   $("dogrulamaRaporuAlani").innerHTML = "";
   $("kuponAlani").innerHTML = "";
   $("kosuSonucAlani").innerHTML = "";
-  budgetLadderCache = { key: "", html: "" };
-  if ($("budgetLadderArea")) $("budgetLadderArea").innerHTML = "";
-  if ($("budgetLadderStatus")) $("budgetLadderStatus").textContent = "";
+  lastOpenedCoupon = null;
+  if ($("kurguCoupons")) $("kurguCoupons").innerHTML = `<p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p>`;
   if (!input) { showMessage(warning, "Önce analiz etmek istediğiniz bülteni yapıştırın.", "error"); return; }
   syncVenueFromBulletin(input);
   const metadata = window.RaceParser.parseBulletinMetadata(input);
@@ -3027,9 +2821,9 @@ async function runAnalysis(onProgress) {
   const venueNote = venueAmbiguous ? " Bültende birden fazla hipodrom var; yarış kartından otomatik belirlenemedi, analiz hipodrom etiketi olmadan yapıldı." : "";
   showMessage(warning, `${statusMessage} ${dataHandlingMessage}${venueNote}`, persistenceFailed ? "error" : "success");
   lastCoupons = {};
-  budgetLadderCache = { key: "", html: "" };
+  lastOpenedCoupon = null;
   lastAnalyzedBulletin = input;
-  await generateCouponSuggestions();
+  renderKurguCoupons();
   const couponReady = Object.values(lastCoupons).some((coupon) => !coupon.error && !coupon.completedOnly && !coupon.incompleteStarted);
   if (locallySaved && couponReady) {
     showMessage(warning, `${statusMessage} ${dataHandlingMessage} Kupon üretildi; bülten alanı düzenleme için korundu.`, "success");
@@ -4645,10 +4439,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const resolvedDraft = { ...selectedVersion, id: "draft-program", kind: "program", status: "draft", updatedAt: new Date(resolvedAt).toISOString(), conflictsResolvedAt: resolvedAt, conflictVersions: [] };
     state.bulletins = [...state.bulletins.filter((item) => item.id !== "draft-program"), resolvedDraft];
     $("hamBultenInput").value = resolvedDraft.text || "";
-    if (resolvedDraft.budget) {
-      $("butceInput").value = resolvedDraft.budget;
-      syncBudgetMirror("butceInput");
-    }
+    if (resolvedDraft.budget) $("butceInput").value = resolvedDraft.budget;
     if (resolvedDraft.unit) {
       $("birimInput").value = resolvedDraft.unit;
       $("birimInput").dataset.auto = "false";
@@ -4679,8 +4470,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     analysisTableCache.clear();
     $("kosuSonucAlani")?.replaceChildren();
     $("kuponAlani")?.replaceChildren();
-    $("robotCouponArea")?.replaceChildren();
-    budgetLadderCache = { key: "", html: "" };
+    $("kurguCoupons")?.replaceChildren();
+    lastOpenedCoupon = null;
     $("dogrulamaRaporuAlani")?.replaceChildren();
     const bulletinStatus = $("bultenUyariAlani");
     const hasDraftText = Boolean($("hamBultenInput")?.value.trim());
@@ -4693,22 +4484,30 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   };
   $("hamBultenInput")?.addEventListener("input", invalidateAnalyzedCoupon);
-  let budgetRecalcTimer;
-  for (const budgetInputId of ["butceInput", "bulletinBudgetInput"]) {
-    $(budgetInputId)?.addEventListener("input", () => {
-      syncBudgetMirror(budgetInputId);
-      const value = $(budgetInputId)?.value || "";
-      saveBulletinDraft("program", { text: $("hamBultenInput").value, budget: value });
-      clearTimeout(budgetRecalcTimer);
-      budgetRecalcTimer = setTimeout(() => {
-        if (value.trim() && lastAnalyzedBulletin && lastAnalysis.length) void generateCouponSuggestions();
-      }, 500);
-    });
-  }
+  let couponRecalcTimer;
+  const refreshKurgu = () => {
+    if (!lastAnalyzedBulletin || !lastAnalysis.length) return;
+    renderKurguCoupons();
+    if (lastOpenedCoupon) void openFullCoupon(lastOpenedCoupon.poolKey, lastOpenedCoupon.source);
+  };
+  $("butceInput")?.addEventListener("input", () => {
+    saveBulletinDraft("program", { text: $("hamBultenInput").value, budget: $("butceInput").value });
+    clearTimeout(couponRecalcTimer);
+    couponRecalcTimer = setTimeout(refreshKurgu, 400);
+  });
   $("birimInput")?.addEventListener("input", () => {
     $("birimInput").dataset.auto = "false";
     saveBulletinDraft("program", { text: $("hamBultenInput").value, unit: $("birimInput").value });
+    clearTimeout(couponRecalcTimer);
+    couponRecalcTimer = setTimeout(refreshKurgu, 400);
   });
+  $("smallSixMode")?.addEventListener("change", refreshKurgu);
+  $("kurguCoupons")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-coupon-pool][data-coupon-source]");
+    if (!button) return;
+    void openFullCoupon(button.dataset.couponPool, button.dataset.couponSource);
+  });
+  $("recalculateCouponButton")?.addEventListener("click", refreshKurgu);
   $("sonucluBultenInput")?.addEventListener("input", () => {
       scheduleResultVenueSync();
       saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
@@ -4722,58 +4521,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("manualCouponForm")?.addEventListener("submit", addManualCoupon);
   $("analyzeButton")?.addEventListener("click", analyze);
-  $("recalculateCouponButton")?.addEventListener("click", () => void generateCouponSuggestions());
-  $("budgetLadderButton")?.addEventListener("click", () => void generateBudgetLadder());
-  $("budgetLadderInput")?.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter") return;
-    event.preventDefault();
-    void generateBudgetLadder();
-  });
-  const applyBudgetChoice = (rawBudget) => {
-    if (!lastAnalyzedBulletin || !lastAnalysis.length) {
-      showMessage($("couponCreateStatus"), "Analiz henüz tamamlanmadı; kupon için birkaç saniye sonra tekrar deneyin.", "warning");
-      return;
-    }
-    const budget = String(rawBudget ?? "").trim();
-    if ($("butceInput")) {
-      $("butceInput").value = budget;
-      syncBudgetMirror("butceInput");
-    }
-    saveBulletinDraft("program", { text: $("hamBultenInput").value, budget, unit: $("birimInput").value });
-    void generateCouponSuggestions();
-    $("couponBuilderTitle")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-  for (const areaId of ["budgetLadderArea", "robotCouponArea"]) {
-    $(areaId)?.addEventListener("click", (event) => {
-      const robotButton = event.target.closest("[data-robot-budget]");
-      if (robotButton) {
-        const budget = Number(robotButton.dataset.robotBudget);
-        if (!Number.isFinite(budget) || budget < 0) return;
-        if (!lastAnalyzedBulletin || !lastAnalysis.length) {
-          showMessage($("couponCreateStatus"), "Yarış Robotu kuponu için önce bülteni analiz edin.", "warning");
-          return;
-        }
-        void generateCouponSuggestions({ budget, source: "robot" });
-        $("couponBuilderTitle")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        return;
-      }
-      const userButton = event.target.closest("[data-user-budget]");
-      if (userButton) {
-        if (!lastAnalyzedBulletin || !lastAnalysis.length) {
-          showMessage($("couponCreateStatus"), "Kendi bütçenizle kupon için önce bülteni analiz edin.", "warning");
-          return;
-        }
-        void generateCouponSuggestions();
-        $("couponBuilderTitle")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        return;
-      }
-      const button = event.target.closest("[data-budget]");
-      if (!button) return;
-      applyBudgetChoice(button.dataset.budget);
-    });
-  }
-  $("smallSixMode")?.addEventListener("change", () => { budgetLadderCache = { key: "", html: "" }; });
-  $("birimInput")?.addEventListener("input", () => { budgetLadderCache = { key: "", html: "" }; });
   $("clearButton")?.addEventListener("click", () => { $("hamBultenInput").value = ""; saveBulletinDraft("program", { text: "" }); $("bultenUyariAlani").innerHTML = ""; });
   $("chooseAnalystImageButton")?.addEventListener("click", () => $("analystImageInput")?.click());
   $("analystImageInput")?.addEventListener("change", (event) => {
@@ -4863,7 +4610,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const panelName = tab.getAttribute("aria-controls")?.replace(/^panel-/, "");
     if (panelName) setTab(panelName);
     if (panelName === "ogrenme") void loadArchiveSummary();
-    if (panelName === "kurgu") ensureBudgetLadder();
+    if (panelName === "kurgu") renderKurguCoupons();
   });
   sectionNav?.addEventListener("keydown", (event) => {
     const currentTab = event.target.closest('[role="tab"]');
