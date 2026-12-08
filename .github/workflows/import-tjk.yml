@@ -17,6 +17,7 @@ on:
           - restore-metadata
           - repair-dry-run
           - audit-countries
+          - inspect-bulletins
       date:
         description: "Tek tarih (YYYY-MM-DD); single-date icin"
         required: false
@@ -60,4 +61,7 @@ jobs:
       - name: Audit archive countries (read-only)
         if: github.event.inputs.step == 'audit-countries'
         run: node scripts/audit-archive-countries.js
+      - name: Inspect shared bulletin tables (read-only)
+        if: github.event.inputs.step == 'inspect-bulletins'
+        run: node scripts/inspect-bulletin-memory.js
         
