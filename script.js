@@ -3256,7 +3256,9 @@ async function saveResultForCorrection(submission, message, matchingStatus = "aw
   const statusMessage = persistence.localSaved
     ? matchingStatus === "program_matched_no_prediction"
       ? `Sonuç hafızaya kaydedildi ve normal bülten arşiviyle eşleşti. ${message} Sonuç arşivde saklandı; ekran temizlendi. ${resultPersistenceNote(persistence)}`
-      : `✅ Sonuç hafızaya kaydedildi. Ancak tahmin karşılaştırması yapılmadı: ${message} Sonuç arşivde saklandı; ekran temizlendi. ${resultPersistenceNote(persistence)}`
+      : matchingStatus === "context_archive_only"
+        ? `✅ Sonuç hafızaya ve kişisel arşive kaydedildi. ${message} Sonuç arşivde saklandı; ekran temizlendi. ${resultPersistenceNote(persistence)}`
+        : `✅ Sonuç hafızaya kaydedildi. Ancak tahmin karşılaştırması yapılmadı: ${message} Sonuç arşivde saklandı; ekran temizlendi. ${resultPersistenceNote(persistence)}`
     : `❌ Sonuç hafızaya kaydedilemedi: ${message} Metin kaybolmaması için kutuda bırakıldı. ${resultPersistenceNote(persistence)}`;
   showMessage($("ogrenmeLogAlani"), statusMessage, persistence.localSaved ? "success" : "error");
   updateMemory();
@@ -3306,28 +3308,34 @@ async function compareResults() {
   const inferredContext = inferResultPredictionContext(parsed.races);
   const selectedContext = $("resultsContextInput")?.selectedOptions[0];
   const manuallySelected = Boolean(selectedContext?.dataset.date && $("resultsContextInput").closest("details")?.open);
-  // The bulletin is the source of truth. A prefilled or inferred venue is only used
-  // when the result text itself names one, a horse-name match confirms it, or the user
+  const parseSavedRaces = (text) => window.RaceParser.parseRaces(text);
+  const requestedDate = manuallySelected ? selectedContext.dataset.date : resultVenue.date || inferredContext?.date || $("resultsDateInput").value || archivedSubmission.date || "";
+  const requestedCity = manuallySelected ? selectedContext.dataset.city : resultVenue.city || inferredContext?.city || $("resultsCityInput").value.trim() || archivedSubmission.city || "";
+  // A result table often carries no date/venue line. The horse names are still enough to
+  // find the saved program bulletin; that match supplies the date and venue, so the result
+  // is recorded and can be learned even when no prediction was made for that race.
+  let programContext = resultForeign && !requestedCity
+    ? null
+    : window.PersonalRaceArchive.findProgramContext(parsed.races, state.bulletins, parseSavedRaces, {
+      date: requestedDate,
+      city: requestedCity,
+      resultBulletin: archivedSubmission
+    });
+  if (!programContext && !manuallySelected && !resultVenue.city && !resultForeign) {
+    programContext = window.PersonalRaceArchive.findProgramContext(parsed.races, state.bulletins, parseSavedRaces, { resultBulletin: archivedSubmission });
+  }
+  const programVenue = Boolean(programContext?.date && programContext?.city);
+  // The bulletin is the source of truth. A prefilled or inferred venue is only used when
+  // the result text itself names one, a horse-name match confirms it, or the user
   // chose/touched the venue explicitly.
-  const venueTrusted = manuallySelected || Boolean(resultVenue.city) || Boolean(inferredContext?.city) || resultsVenueTouched;
+  const venueTrusted = manuallySelected || Boolean(resultVenue.city) || Boolean(inferredContext?.city) || resultsVenueTouched || programVenue;
   if (!venueTrusted) {
     archivedSubmission = { ...archivedSubmission, date: "", city: "" };
     state.bulletins = state.bulletins.map((item) => item.id === archivedSubmission.id ? archivedSubmission : item);
     await saveState();
-    showMessage(target, "Sonuç bülteninde tarih veya hipodrom okunamadı. Yanlış eşleşmemek için tarih ve hipodromu elle seçip tekrar deneyin. Sonuç ham metin olarak arşivlendi; öğrenmeye katılmadı.", "error");
+    showMessage(target, "Sonuç bülteninde tarih veya hipodrom okunamadı ve atlar kayıtlı bir bültenle eşleşmedi. Yanlış eşleşmemek için tarih ve hipodromu elle seçip tekrar deneyin. Metin ham olarak arşivlendi; tarih/hipodrom eklenmeden geçmiş hesaplarında kullanılmaz.", "error");
     updateMemory();
     return;
-  }
-  const requestedDate = manuallySelected ? selectedContext.dataset.date : resultVenue.date || inferredContext?.date || $("resultsDateInput").value || archivedSubmission.date || "";
-  const requestedCity = manuallySelected ? selectedContext.dataset.city : resultVenue.city || inferredContext?.city || $("resultsCityInput").value.trim() || archivedSubmission.city || "";
-  const parseSavedRaces = (text) => window.RaceParser.parseRaces(text);
-  let programContext = window.PersonalRaceArchive.findProgramContext(parsed.races, state.bulletins, parseSavedRaces, {
-    date: requestedDate,
-    city: requestedCity,
-    resultBulletin: archivedSubmission
-  });
-  if (!programContext && !manuallySelected && !resultVenue.city && !resultForeign) {
-    programContext = window.PersonalRaceArchive.findProgramContext(parsed.races, state.bulletins, parseSavedRaces, { resultBulletin: archivedSubmission });
   }
   const programRowsByRace = new Map((programContext?.rows || []).map((row) => [Number(row.race_no), row]));
   const raceCounts = new Map();
@@ -3383,11 +3391,14 @@ async function compareResults() {
   await saveState();
   const matchingPredictions = state.predictions.filter((item) => item.date === resultDate && normalize(item.city || "") === resultCity);
   if (!matchingPredictions.length) {
+    const archivedRaceCount = comparisonRaces.length;
+    const archivedHorseCount = comparisonRaces.reduce((sum, race) => sum + race.horses.length, 0);
     if (programContext?.rows.length) {
-      const matchedMessage = `${programContext.matchedRaceCount}/${parsed.races.length} koşu normal bültenle tarih, hipodrom, koşu numarası ve at no+isim üzerinden doğrulandı. Bu koşuların at, jokey, hipodrom, mesafe, pist ve yarış sonuçları sonraki kurgularda kullanılacak; kayıtlı tahmin olmadığı için tahmin isabeti veya model ağırlığı güncellenmedi.`;
+      const matchedMessage = `${programContext.matchedRaceCount}/${parsed.races.length} koşu normal bültenle tarih, hipodrom, koşu numarası ve at no+isim üzerinden doğrulandı. ${archivedRaceCount} koşu ve ${archivedHorseCount} at kişisel arşive eklendi; at, jokey, hipodrom, mesafe, pist ve yarış sonuçları sonraki kurgularda kullanılacak. Kayıtlı tahmin olmadığı için tahmin isabeti veya model ağırlığı güncellenmedi.`;
       await saveResultForCorrection(archivedSubmission, matchedMessage, "program_matched_no_prediction");
     } else {
-      await saveResultForCorrection(archivedSubmission, "Sonuç arşivlendi ancak kayıtlı tahmin ya da atları doğrulanabilen normal bülten bulunamadı. Sonuç korunuyor; yanlış bültenle otomatik eşleşme yapılmadı ve tahmin öğrenmesi güncellenmedi.", "awaiting_prediction_match");
+      const contextMessage = `Sonuç kişisel arşive eklendi: ${archivedRaceCount} koşu, ${archivedHorseCount} at. Bu atların, jokeylerin, hipodromun ve pistin geçmişi sonraki analizlerde kullanılacak. Kayıtlı tahmin olmadığı için isabet istatistiği ve model ağırlıkları değişmedi.`;
+      await saveResultForCorrection(archivedSubmission, contextMessage, "context_archive_only");
     }
     return;
   }
@@ -3472,11 +3483,12 @@ async function compareResults() {
     }
   }
   if (!outcomes.length) {
-    const mismatchNote = `${racesWithWinnerMismatch ? ` Kazananın numarası aynı olsa da at adı ${racesWithWinnerMismatch} koşuda tahminle uyuşmadı; yanlış hipodrom eşleşmesi olabileceğinden öğrenme durduruldu.` : ""}${couponMismatchNote ? ` ${couponMismatchNote}` : ""}`;
+    const mismatchNote = `${racesWithWinnerMismatch ? ` Kazananın numarası aynı olsa da at adı ${racesWithWinnerMismatch} koşuda tahminle uyuşmadı; bu koşular isabet istatistiğine katılmadı.` : ""}${couponMismatchNote ? ` ${couponMismatchNote}` : ""}`;
     const persistence = await persistResultAndClearDraft();
+    if (persistence.localSaved) rebuildHistoricalIndexes();
     const note = resultPersistenceNote(persistence);
     const statusMessage = persistence.localSaved
-      ? `✅ Sonuç hafızaya kaydedildi; ancak güvenilir tahmin eşleşmesi bulunamadığı için karşılaştırma ve öğrenme yapılmadı. ${racesWithoutWinner} koşuda birincilik tekil/doğrulanabilir değil, ${racesWithoutPrediction} koşu eşleşmedi.${mismatchNote} Sonuç arşivde saklandı; ekran temizlendi. ${note}`
+      ? `✅ Sonuç kişisel arşive kaydedildi; at, jokey ve hipodrom geçmişi sonraki analizlerde kullanılacak. Tahminlerle güvenilir eşleşme kurulamadığı için isabet istatistiği ve model ağırlıkları güncellenmedi. ${racesWithoutWinner} koşuda birincilik tekil/doğrulanabilir değil, ${racesWithoutPrediction} koşu eşleşmedi.${mismatchNote} Sonuç arşivde saklandı; ekran temizlendi. ${note}`
       : `❌ Sonuç arşivlendi ancak kalıcı hafıza kaydı doğrulanamadı. ${racesWithoutWinner} koşuda birincilik tekil/doğrulanabilir değil, ${racesWithoutPrediction} koşu eşleşmedi.${mismatchNote} Metin kaybolmaması için kutuda bırakıldı. ${note}`;
     showMessage(target, statusMessage, persistence.localSaved ? "warning" : "error");
     updateMemory();
@@ -3491,6 +3503,7 @@ async function compareResults() {
   const persistence = await persistCurrentMemory();
   const locallySaved = persistence.localSaved;
   if (locallySaved) {
+    rebuildHistoricalIndexes();
     const previousBulletins = state.bulletins;
     state.bulletins = state.bulletins.filter((item) => item.id !== "draft-result");
     if (await saveState()) clearResultForm();
