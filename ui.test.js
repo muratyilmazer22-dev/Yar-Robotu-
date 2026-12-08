@@ -225,3 +225,35 @@ test('the budget ladder stays visible while an analysis is in flight', () => {
   assert.match(script, /Analiz sürüyor; bittiğinde Kurgu sekmesinde hazırlanacak\./);
   assert.match(script, /Analiz henüz tamamlanmadı; kupon için birkaç saniye sonra tekrar deneyin\./);
 });
+
+test('the simplified UI keeps the budget on Bülten and one robot coupon on Kurgu', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+
+  // Budget is restored on the Bülten tab and mirrored with the Kurgu budget field.
+  const bultenPanel = html.match(/<section class="panel active" id="panel-bulten"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.match(bultenPanel, /id="bulletinBudgetInput"/);
+  assert.match(script, /function syncBudgetMirror/);
+  assert.match(script, /\["butceInput", "bulletinBudgetInput"\]/);
+
+  // The Analiz tab is scoring only: the horse-memory query is gone.
+  const analizPanel = html.slice(html.indexOf('id="panel-analiz"'), html.indexOf('id="panel-kurgu"'));
+  assert.doesNotMatch(analizPanel, /horseMemoryQueryForm|Safkan hafıza sorgusu/);
+  assert.doesNotMatch(script, /renderHorseMemoryQuery|horseMemoryQueryForm/);
+  assert.match(analizPanel, /id="kosuSonucAlani"/);
+
+  // Kurgu names a single final robot coupon and keeps the compact budget plan.
+  assert.match(html, /id="robotCouponCard"/);
+  assert.match(html, /id="robotCouponArea"/);
+  assert.match(html, /Yarış Robotu nihai önerisi/);
+  assert.match(script, /function coverageRecommendation/);
+  assert.match(script, /function robotRecommendationMarkup/);
+  assert.match(script, /function renderRobotCoupon/);
+  assert.match(script, /en az 2 at/);
+  assert.match(script, /4\. at en yüksek kapsam artışını verir/);
+  assert.match(script, /data-budget="\$\{budget\}">Bu kurguyu kullan/);
+  assert.match(script, /budget-plan-row/);
+  assert.match(script, /budget-plan-badge/);
+  // A 1.00 TL foreign column must fit the requested 64 columns into 64 TL.
+  assert.match(script, /foreign/);
+});
