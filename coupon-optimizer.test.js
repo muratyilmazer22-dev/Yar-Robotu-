@@ -59,10 +59,10 @@ test('a coupled unit covers all members and the next budget slot adds the next i
   assert.equal(grouped.length, 3);
 });
 
-test('does not guess the second altılı start when the bulletin has no official marker', () => {
+test('offers the last six races as the second altılı when the bulletin has no official marker', () => {
   const races = Array.from({ length: 7 }, (_, index) => ({ no: index + 1 }));
 
-  assert.deepEqual(getPoolStarts(races), [1]);
+  assert.deepEqual(getPoolStarts(races), [1, 2]);
 });
 
 test('an official 6’lı Ganyan marker overrides the generic first pool and starts from its marked race', () => {
@@ -110,10 +110,16 @@ test('uses an explicit start number when the marker sits before the first race h
   assert.deepEqual(getPoolStarts(races, bulletin), [3]);
 });
 
-test('does not infer a second altılı start from race count on longer cards', () => {
+test('infers the last-six second altılı start on longer cards without markers', () => {
   const races = Array.from({ length: 8 }, (_, index) => ({ no: index + 1 }));
 
-  assert.deepEqual(getPoolStarts(races), [1]);
+  assert.deepEqual(getPoolStarts(races), [1, 3]);
+});
+
+test('uses the standard 1–6 and 7–12 pools on a twelve-race card without markers', () => {
+  const races = Array.from({ length: 12 }, (_, index) => ({ no: index + 1 }));
+
+  assert.deepEqual(getPoolStarts(races), [1, 7]);
 });
 
 test('a second altılı is not offered until six races are available from its start', () => {

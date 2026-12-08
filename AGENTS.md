@@ -63,6 +63,11 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v130)
+- Cache: `race-analysis-shell-v130`; tests: 566.
+- **Both Altılı pools are generated when the bulletin has no official marker.** `getPoolStarts` returned only `[firstRace]` in that case, so pasting a full card produced a Birinci Altılı coupon and never an İkinci Altılı one. Without a marker it now returns the first six races and the **last six races** (the TJK second-pool rule): 12 races → `[1, 7]`, 8 → `[1, 3]`, 7 → `[1, 2]`, 6 or fewer → one pool. Official `6'lı Ganyan … koşudan başlar` / `Altılı … koşudan başlar` markers still override the default, and a marker without a resolvable start still returns no pool instead of guessing.
+- `coupon-optimizer.test.js` and `parser.test.js` pin the 7/8/12-race defaults and the marker behaviour. No scoring, weight, coupon allocation, API or database change.
+
 ## Current state (v129)
 - Cache: `race-analysis-shell-v129`; tests: 565.
 - **Markdown table separator rows no longer raise a false unreadable-row warning.** The program parser skipped separator rows with `/^[-\s:]+$/`, which fails on the empty first/last cell that `| --- | ... |` produces, so the row fell through to runner parsing and added "en az bir at satırı okunamadı" once per race even though every horse parsed. The pattern is now `/^[-\s:]*$/`, allowing empty cells. `parser.test.js` pins a program bulletin with a separator row: zero warnings and every horse parsed.
