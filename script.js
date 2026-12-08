@@ -2342,6 +2342,23 @@ function resolveVenue(metadata) {
   return { city: metadata.city || "", country: metadata.country || "", countryCode: metadata.countryCode || "" };
 }
 
+function poolAvailabilityMarkup(poolPlan, races) {
+  const rows = poolPlan.map(({ start, ordinal }) => {
+    const legs = Array.from({ length: 6 }, (_, offset) => races.find((race) => race.no === start + offset)).filter(Boolean);
+    const finished = legs.filter((race) => race.finished).length;
+    const inProgress = legs.filter((race) => !race.finished && race.inProgress).length;
+    const open = legs.length - finished - inProgress;
+    const missing = 6 - legs.length;
+    const parts = [];
+    if (open) parts.push(`${open} açık`);
+    if (inProgress) parts.push(`${inProgress} başladı`);
+    if (finished) parts.push(`${finished} tamamlandı`);
+    if (missing) parts.push(`${missing} koşu eksik`);
+    return `<li><strong>${POOL_ORDINALS[ordinal - 1] || `Altılı ${ordinal}`} altılı · ${start}–${start + 5}. koşular</strong>: ${parts.join(", ") || "koşu bulunamadı"}</li>`;
+  }).join("");
+  return `<article class="card coupon-detail"><h3>Algılanan altılı havuzları</h3><ul>${rows}</ul></article>`;
+}
+
 async function generateCouponSuggestions() {
   const target = $("kuponAlani");
   const status = $("couponCreateStatus");
@@ -2353,15 +2370,7 @@ async function generateCouponSuggestions() {
     return;
   }
   const budgetValue = $("butceInput")?.value.trim() ?? "";
-  if (!budgetValue) {
-    showMessage(status, "Kupon oluşturmak için altılı başına bütçe sınırınızı girin. Sınırsız bütçe için 0 yazın.", "error");
-    return;
-  }
-  const budget = parseNumber(budgetValue);
-  if (budget === null || budget < 0) {
-    showMessage(status, "Bütçe sıfır veya daha büyük bir tutar olmalıdır.", "error");
-    return;
-  }
+  const budget = budgetValue ? parseNumber(budgetValue) : null;
   const unit = parseNumber($("birimInput")?.value);
   const parsed = lastParsedRaces.length
     ? { races: lastParsedRaces, warnings: [], blockingWarnings: [] }
@@ -2394,6 +2403,13 @@ async function generateCouponSuggestions() {
     showMessage(status, "Bültenden altılı başlangıç koşusu belirlenemedi.", "error");
     return;
   }
+  if (!budgetValue || budget === null || budget < 0) {
+    target.hidden = false;
+    target.innerHTML = `${poolAvailabilityMarkup(poolPlan, sortedRaces)}<article class="card coupon-detail"><h3>Bütçe gerekli</h3><p class="coupon-intro">${!budgetValue ? "Kupon oluşturmak için altılı başına bütçe sınırınızı girin. Sınırsız bütçe için 0 yazın." : "Bütçe sıfır veya daha büyük bir tutar olmalıdır."}</p></article>`;
+    const labels = poolPlan.map(({ start, ordinal }) => `${POOL_ORDINALS[ordinal - 1] || `Altılı ${ordinal}`} altılı (${start}–${start + 5})`).join(", ");
+    showMessage(status, `${labels} algılandı. Kupon için bütçe girin (0 = sınırsız).`, "warning");
+    return;
+  }
   target.hidden = false;
   showMessage(status, "Analiz tamamlandı; kupon önerileri otomatik hesaplanıyor…", "success");
   try {
@@ -2418,7 +2434,7 @@ async function generateCouponSuggestions() {
         ? { start, poolKey, label: getPoolLabel(poolKey), coupon }
         : null;
     }).filter(Boolean);
-    const poolOverview = `<p class="hint">Algılanan altılı havuzları: ${poolPlan.map(({ start, ordinal }) => `${POOL_ORDINALS[ordinal - 1] || `Altılı ${ordinal}`} ${start}–${start + 5}`).join(" · ")}.</p>`;
+    const poolOverview = poolAvailabilityMarkup(poolPlan, sortedRaces);
     target.innerHTML = poolOverview + poolChainMarkup(generatedPools) + cards.join("");
     target.hidden = false;
     const persisted = savedCount ? await saveState() : true;
