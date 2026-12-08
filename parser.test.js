@@ -770,7 +770,7 @@ test('normalizes punctuation and Turkish aliases in horse-number headers', () =>
   assert.deepEqual(race.horses.map((horse) => horse.horseNumber), [1, 2]);
 });
 
-test('creates only the first six-leg pool when a full bulletin has no official second-pool marker', () => {
+test('creates the first and the last-six second pool when a full bulletin has no official second-pool marker', () => {
   const bulletin = Array.from({ length: 7 }, (_, index) => [
     `${index + 1}. Koşu 14:00 Maiden 1400 Kum`,
     'N°\tAt İsmi\tAGF',
@@ -780,8 +780,8 @@ test('creates only the first six-leg pool when a full bulletin has no official s
   const races = parseRaces(bulletin);
   const starts = getPoolStarts(races, bulletin);
 
-  assert.deepEqual(starts, [1]);
-  assert.deepEqual(starts.map((start) => auditCouponPool(races.filter((race) => race.no >= start && race.no < start + 6)).ok), [true]);
+  assert.deepEqual(starts, [1, 2]);
+  assert.deepEqual(starts.map((start) => auditCouponPool(races.filter((race) => race.no >= start && race.no < start + 6)).ok), [true, true]);
 });
 
 test('separates completed first-pool results from a marked open second pool without treating EFLAH (1) as a result', () => {
