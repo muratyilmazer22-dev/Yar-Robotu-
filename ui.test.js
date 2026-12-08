@@ -198,3 +198,11 @@ test('an invalid unit price error points the user to the coupon settings field',
 
   assert.match(script, /Kupon ayarları bölümündeki “Kolon birim fiyatı \(TL\)” alanını doldurun/);
 });
+
+test('the result-save venue note is declared after the city it reads', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  const venueNoteIndex = script.indexOf('const venueNote = resolvedCity');
+  const resolvedCityIndex = script.indexOf('const resolvedCity = manuallySelected');
+  assert.ok(resolvedCityIndex > 0 && venueNoteIndex > 0);
+  assert.ok(resolvedCityIndex < venueNoteIndex, 'venueNote reads resolvedCity, so it must be declared after it');
+});
