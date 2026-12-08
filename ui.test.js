@@ -81,7 +81,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(serviceWorker, /lib\/pre-race-check\.js/);
   assert.match(serviceWorker, /kurgu\/app\.js/);
   assert.match(serviceWorker, /race-analysis-shell-v\d+/);
-  assert.match(html, /id="recalculateCouponButton"/);
+  assert.doesNotMatch(html, /id="recalculateCouponButton"/);
   assert.doesNotMatch(html, /id="couponModeInput"/);
   assert.doesNotMatch(html, /Dengeli · 4\/6 istikrar/);
   assert.match(html, /id="couponModeNote"/);
@@ -128,9 +128,6 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(html, /id="birimFiyatOneri"/);
   assert.doesNotMatch(script, /sonucluBultenInput"\)\?\.addEventListener\("paste"/);
   assert.doesNotMatch(script, /Altılı başlangıçları çakışıyor/);
-  assert.match(script, /Zincir bağlantı · ortak ayak uyarısı/);
-  assert.match(script, /getPoolOverlaps/);
-  assert.match(script, /analyzeSharedLegs/);
   assert.match(script, /captureAnalysisSnapshot/);
   assert.match(script, /runSnapshot/);
   assert.match(script, /runToken !== analysisRenderToken/);
@@ -223,6 +220,11 @@ test('the Kurgu tab waits for the analysis before rendering coupons', () => {
   assert.match(script, /function renderKurguCoupons\(\) \{\s*const target = \$\("kurguCoupons"\);\s*if \(!target\) return;\s*if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) \{/);
   assert.match(script, /async function openFullCoupon\(poolKey, source\) \{[\s\S]*?if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) \{/);
   assert.match(script, /const refreshKurgu = \(\) => \{\s*if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) return;/);
+  assert.match(script, /const tryAutoAnalyze = \(\) => \{/);
+  assert.match(script, /addEventListener\("paste", \(\) => \{[\s\S]*?setTimeout\(tryAutoAnalyze, 600\)/);
+  assert.match(script, /void analyze\(\{ auto: true \}\)/);
+  assert.match(script, /setTab\(options\.auto && couponReady \? "kurgu" : "analiz"\)/);
+  assert.match(script, /clearButton[\s\S]*?invalidateAnalyzedCoupon\(\)/);
 });
 
 test('the simplified UI keeps budget and unit on Bülten and two coupons per Altılı on Kurgu', () => {

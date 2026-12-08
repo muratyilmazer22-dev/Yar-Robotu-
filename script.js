@@ -1549,9 +1549,11 @@ function restoreStoredAnalysis() {
   lastAnalyzedBulletin = String(source.text || "").trim();
   lastParsedRaces = parsed.races;
   lastCoupons = {};
+  lastOpenedCoupon = null;
   lastAnalysis = predictionsForRun;
   $("analysisEmptyState")?.remove();
   renderAnalysis(parsed.races);
+  renderKurguCoupons();
 }
 function compactResultsTools() {
   const panel = $("panel-ogrenme");
@@ -2349,40 +2351,6 @@ function getPoolLabel(poolKey) {
   const numberedPool = /^pool(\d+)$/.exec(poolKey);
   return numberedPool ? `Altılı ${numberedPool[1]}` : "Altılı";
 }
-function formatHorseNumbers(numbers) {
-  return numbers.length ? numbers.map((number) => `#${number}`).join(", ") : "seçim yok";
-}
-function poolChainMarkup(pools) {
-  if (!Array.isArray(pools) || pools.length < 2 || !window.CouponOptimizer?.getPoolOverlaps) return "";
-  const byStart = new Map(pools.map((pool) => [pool.start, pool]));
-  const sections = window.CouponOptimizer.getPoolOverlaps(pools.map((pool) => pool.start)).map(({ firstStart, secondStart, sharedNos }) => {
-    const first = byStart.get(firstStart);
-    const second = byStart.get(secondStart);
-    if (!first || !second) return "";
-    const legs = window.CouponOptimizer.analyzeSharedLegs(first.coupon, second.coupon, sharedNos);
-    const identicalCount = legs.filter((leg) => leg.identical).length;
-    const impossibleTogether = legs.filter((leg) => !leg.commonNumbers.length);
-    const rows = legs.map((leg) => `<li><strong>${leg.raceNo}. koşu</strong> · ${escapeHtml(first.label)}: ${formatHorseNumbers(leg.firstNumbers)} · ${escapeHtml(second.label)}: ${formatHorseNumbers(leg.secondNumbers)} · ortak: ${formatHorseNumbers(leg.commonNumbers)}</li>`).join("");
-    const combined = (Number(first.coupon.total) || 0) + (Number(second.coupon.total) || 0);
-    return `<section class="coupon-chain-pair"><h4>${escapeHtml(first.label)} ↔ ${escapeHtml(second.label)}</h4><p>${sharedNos.length} ortak ayak: ${sharedNos.map((no) => `${no}. koşu`).join(", ")}. Ortak ayaklar iki kuponun da zorunlu ayağıdır. Bir ortak ayakta iki kuponun seçimlerinde kazanan at yoksa iki kupon da kaybeder; seçimler farklıysa biri tutup diğeri kaybedebilir.</p><ul>${rows}</ul><p>Ortak ayaklarda aynı seçim: ${identicalCount}/${legs.length}. ${impossibleTogether.length ? `Ortak seçim bulunmayan ayaklar (${impossibleTogether.map((leg) => `${leg.raceNo}. koşu`).join(", ")}) yüzünden bu iki kupon aynı anda kazanamaz.` : "İki kupon ancak ortak ayaklardaki ortak atlar tutarsa birlikte kazanabilir."}</p><p>İki kuponun toplam bedeli: ${combined.toFixed(2)} TL. Ortak bir ayağa at eklemek maliyeti iki kuponda birden artırır.</p></section>`;
-  }).filter(Boolean).join("");
-  if (!sections) return "";
-  return `<article class="card coupon-chain" role="note"><h3>Zincir bağlantı · ortak ayak uyarısı</h3>${sections}<p class="hint">Bu uyarı yalnızca ortak ayakların fark edilmesini sağlar; kazanç garantisi değildir ve gerçek bahis yapılmaz.</p></article>`;
-}
-function formatIncompletePool(races, start, title) {
-  const availableNos = new Set(races.map((race) => race.no));
-  const missingNos = Array.from({ length: 6 }, (_, index) => start + index).filter((no) => !availableNos.has(no));
-  const missing = missingNos.length ? ` Eksik koşu numaraları: ${missingNos.join(", ")}.` : "";
-  // Read the picks from the analysis already in memory; never re-score inside a render path,
-  // which is what could briefly block the UI on a slow device.
-  const analysisByNo = new Map((Array.isArray(lastAnalysis) ? lastAnalysis : []).map((entry) => [Number(entry.no), entry.horses]));
-  const preview = races.map((race) => {
-    const horses = analysisByNo.get(Number(race.no)) || [];
-    const labels = horses.slice(0, 3).map((horse) => `#${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "?"} ${escapeHtml(horse.name || "İsimsiz at")}`).join(" · ");
-    return `<li class="coupon-leg"><strong>${race.no}. Koşu</strong><div class="coupon-horses"><span class="coupon-horse">${labels || "yeterli aday yok"}</span></div></li>`;
-  }).join("");
-  return `<div class="card"><h2>${title} · kupon için 6 koşu gerekli</h2><p class="hint">Bu bir analiz hatası değil: ${availableNos.size}/6 koşu bulundu.${missing} Aşağıda bulunan koşuların ilk üç model adayı gösterilir; bu oynanabilir bir altılı kupon değildir. Altılı kupon, altı koşu tamamlanınca hesaplanır.</p><ol class="coupon-legs">${preview}</ol></div>`;
-}
 function updateUnitPriceHint({ apply = false, venueText = "", foreign = false } = {}) {
   const input = $("birimInput");
   const hint = $("birimFiyatOneri");
@@ -2420,30 +2388,6 @@ function syncVenueFromBulletin(text) {
 
 function resolveVenue(metadata) {
   return { city: metadata.city || "", country: metadata.country || "", countryCode: metadata.countryCode || "" };
-}
-
-function poolAvailabilityMarkup(poolPlan, races) {
-  const raceNos = new Set(races.map((race) => race.no));
-  const rows = poolPlan.map(({ start, ordinal, adjustedFrom }) => {
-    const legs = Array.from({ length: 6 }, (_, offset) => races.find((race) => race.no === start + offset)).filter(Boolean);
-    const finished = legs.filter((race) => race.finished).length;
-    const inProgress = legs.filter((race) => !race.finished && race.inProgress).length;
-    const open = legs.length - finished - inProgress;
-    const missing = 6 - legs.length;
-    const parts = [];
-    if (open) parts.push(`${open} açık`);
-    if (inProgress) parts.push(`${inProgress} başladı`);
-    if (finished) parts.push(`${finished} tamamlandı`);
-    if (missing) parts.push(`${missing} koşu eksik`);
-    const adjustment = Number.isSafeInteger(adjustedFrom)
-      ? (() => {
-        const absent = Array.from({ length: 6 }, (_, offset) => adjustedFrom + offset).filter((no) => !raceNos.has(no));
-        return `<small class="pool-adjustment"> · Resmi işaret ${adjustedFrom}. koşudan başlıyordu; ${absent.length ? `${absent.join(", ")}. koşu bültende yok` : "o havuz eksikti"}, bu yüzden ikinci altılı son altı koşudan (${start}–${start + 5}) oluşturuldu. İkinci altılı gerçekten ${adjustedFrom}–${adjustedFrom + 5} ise eksik koşuyu ekleyip yeniden analiz edin.</small>`;
-      })()
-      : "";
-    return `<li><strong>${POOL_ORDINALS[ordinal - 1] || `Altılı ${ordinal}`} altılı · ${start}–${start + 5}. koşular</strong>: ${parts.join(", ") || "koşu bulunamadı"}${adjustment}</li>`;
-  }).join("");
-  return `<article class="card coupon-detail"><h3>Algılanan altılı havuzları</h3><ul>${rows}</ul></article>`;
 }
 
 function couponContext() {
@@ -2600,6 +2544,7 @@ async function openFullCoupon(poolKey, source) {
   const target = $("kuponAlani");
   const status = $("couponCreateStatus");
   if (!target || !status) return;
+  if ($("couponBuilderCard")) $("couponBuilderCard").hidden = false;
   if (!lastAnalyzedBulletin || !lastAnalysis.length) {
     showMessage(status, "Kupon için önce Bülten sekmesinde analizi başlatın.", "warning");
     return;
@@ -2616,7 +2561,7 @@ async function openFullCoupon(poolKey, source) {
   const coupon = buildCoupon(pool.legs, budget, unit);
   lastCoupons[poolKey] = coupon;
   lastOpenedCoupon = { poolKey, source };
-  const previousCoupons = state.coupons;
+  const previousCoupons = state.coupons.map((record) => ({ ...record }));
   const saved = !coupon.error && !coupon.completedOnly && !coupon.incompleteStarted && saveGeneratedCoupon(poolKey, lastAnalysis[0]?.runId, { replace: true });
   const title = `${POOL_ORDINALS[pool.ordinal - 1] || `Altılı ${pool.ordinal}`} altılı · ${context.city ? `${context.city} · ` : ""}${pool.start}–${pool.start + 5}. koşular`;
   const banner = `<div class="coupon-source ${source}"><strong>${source === "robot" ? "Yarış Robotu kuponu" : "Kendi bütçen"}</strong><span>${budget.toFixed(2)} TL · ${source === "robot" ? "robotun kendi önerisi" : "senin bütçen"}</span></div>`;
@@ -2630,7 +2575,7 @@ async function openFullCoupon(poolKey, source) {
   showMessage(status, `${source === "robot" ? "Yarış Robotu kuponu" : "Kendi bütçeniz"} ${budget.toFixed(2)} TL için açıldı.`, "success");
   $("couponBuilderTitle")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
-async function analyze() {
+async function analyze(options = {}) {
   const button = $("analyzeButton");
   if (!button || button.disabled) return;
   button.disabled = true;
@@ -2650,7 +2595,7 @@ async function analyze() {
     }
     await runAnalysis((completed, total) => {
       button.textContent = `Koşular analiz ediliyor… ${completed}/${total}`;
-    });
+    }, { auto: Boolean(options.auto) });
   } catch (error) {
     showMessage($("bultenUyariAlani"), error?.message || "Analiz tamamlanamadı. Girdi ve bağlantıyı kontrol edip tekrar deneyin.", "error");
   } finally {
@@ -2684,7 +2629,7 @@ function preRaceCheckMarkup(races, text, previousProgram) {
   if (!notices.length) return "";
   return `<section class="alert pre-race-check" role="status"><strong>Yarış öncesi son kontrol</strong><ul>${notices.map((notice) => `<li>${escapeHtml(notice)}</li>`).join("")}</ul></section>`;
 }
-async function runAnalysis(onProgress) {
+async function runAnalysis(onProgress, options = {}) {
   const runToken = analysisRenderToken;
   const input = $("hamBultenInput").value.trim();
   analysisSnapshot = null;
@@ -2697,6 +2642,7 @@ async function runAnalysis(onProgress) {
   warning.innerHTML = "";
   $("dogrulamaRaporuAlani").innerHTML = "";
   $("kuponAlani").innerHTML = "";
+  if ($("couponBuilderCard")) $("couponBuilderCard").hidden = true;
   $("kosuSonucAlani").innerHTML = "";
   lastOpenedCoupon = null;
   if ($("kurguCoupons")) $("kurguCoupons").innerHTML = `<p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p>`;
@@ -2828,7 +2774,7 @@ async function runAnalysis(onProgress) {
   if (locallySaved && couponReady) {
     showMessage(warning, `${statusMessage} ${dataHandlingMessage} Kupon üretildi; bülten alanı düzenleme için korundu.`, "success");
   }
-  setTab("analiz");
+  setTab(options.auto && couponReady ? "kurgu" : "analiz");
 }
 
 function softmaxScores(horses, weights) {
@@ -4458,7 +4404,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveBulletinDraft("program", { text: bulletinText });
     scheduleVenueDetection(300);
   });
-  $("hamBultenInput")?.addEventListener("paste", () => scheduleVenueDetection(0));
+  let autoAnalyzeTimer;
+  const tryAutoAnalyze = () => {
+    const text = $("hamBultenInput")?.value.trim() || "";
+    if (!text) return;
+    if (analysisInProgress) {
+      autoAnalyzeTimer = window.setTimeout(tryAutoAnalyze, 800);
+      return;
+    }
+    if (text === lastAnalyzedBulletin) return;
+    void analyze({ auto: true });
+  };
+  $("hamBultenInput")?.addEventListener("paste", () => {
+    scheduleVenueDetection(0);
+    clearTimeout(autoAnalyzeTimer);
+    autoAnalyzeTimer = window.setTimeout(tryAutoAnalyze, 600);
+  });
   syncVenueFromBulletin($("hamBultenInput")?.value || "");
   const invalidateAnalyzedCoupon = () => {
     analysisSnapshot = null;
@@ -4470,7 +4431,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     analysisTableCache.clear();
     $("kosuSonucAlani")?.replaceChildren();
     $("kuponAlani")?.replaceChildren();
-    $("kurguCoupons")?.replaceChildren();
+    if ($("couponBuilderCard")) $("couponBuilderCard").hidden = true;
+    renderKurguCoupons();
     lastOpenedCoupon = null;
     $("dogrulamaRaporuAlani")?.replaceChildren();
     const bulletinStatus = $("bultenUyariAlani");
@@ -4507,7 +4469,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!button) return;
     void openFullCoupon(button.dataset.couponPool, button.dataset.couponSource);
   });
-  $("recalculateCouponButton")?.addEventListener("click", refreshKurgu);
   $("sonucluBultenInput")?.addEventListener("input", () => {
       scheduleResultVenueSync();
       saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
@@ -4520,8 +4481,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
   });
   $("manualCouponForm")?.addEventListener("submit", addManualCoupon);
-  $("analyzeButton")?.addEventListener("click", analyze);
-  $("clearButton")?.addEventListener("click", () => { $("hamBultenInput").value = ""; saveBulletinDraft("program", { text: "" }); $("bultenUyariAlani").innerHTML = ""; });
+  $("analyzeButton")?.addEventListener("click", () => void analyze());
+  $("clearButton")?.addEventListener("click", () => {
+    $("hamBultenInput").value = "";
+    saveBulletinDraft("program", { text: "" });
+    $("bultenUyariAlani").innerHTML = "";
+    $("couponCreateStatus")?.replaceChildren();
+    invalidateAnalyzedCoupon();
+  });
   $("chooseAnalystImageButton")?.addEventListener("click", () => $("analystImageInput")?.click());
   $("analystImageInput")?.addEventListener("change", (event) => {
     const file = event.target.files?.[0];
