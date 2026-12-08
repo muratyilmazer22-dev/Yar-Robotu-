@@ -63,6 +63,16 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v158)
+- Cache: `race-analysis-shell-v158`; tests: 665.
+- **Paste is the primary action.** The Bülten textarea now listens for `paste`: 600 ms after a paste it runs the normal analysis automatically, waits out any analysis already in flight, and switches to the **Kurgu** tab when both Altılı coupons are ready. The manual “Analizi başlat” button still exists as a fallback and still opens **Analiz**. A 390×844 headless run pasted an 8-race card and reached the Kurgu tab with four coupon cards in ~1.4 s.
+- **Kurgu is only the two coupons.** The redundant “Kuponları yeniden hesapla” button was removed; budget, unit and the small-six selector already recalculate after a 400 ms debounce. The “Açılan tam kupon” card is `hidden` until a “Tam kuponu aç” button is pressed, so the tab shows only the coupon pairs and the collapsed advanced setting. “Bülteni temizle” now clears the old analysis, coupons and full-coupon card, and an edited bulletin replaces the coupon area with a short “analizi başlatın” hint instead of leaving it blank.
+- **Restored analysis rebuilds the coupons.** `restoreStoredAnalysis` now calls `renderKurguCoupons` and resets the opened coupon, so a reload does not leave the Kurgu tab empty.
+- **A failed coupon save can no longer leave a mutated record.** `openFullCoupon` snapshots the coupon list with shallow copies, so restoring after a failed `saveState` really restores the previous record.
+- Removed the dead overlap-warning UI (`poolChainMarkup`, `poolAvailabilityMarkup`, `formatIncompletePool`, `formatHorseNumbers`) and its `.coupon-chain` CSS. The overlap helpers stay in `lib/coupon-optimizer.js` with their tests, but the UI no longer renders the warning.
+- Layout: the three Bülten hints are tightened (`margin:4px 0 0`) and the mobile shell bottom padding is 64 px so the fixed `Sürüm` badge does not cover the last status line.
+- Verified: domestic 1.25 TL / 80 TL → user 64 columns / 80 TL and robot 96 / 120 TL; foreign 1.00 TL / 64 TL → 64 / 64 TL and 96 / 96 TL, with the unit auto-detected from the pasted venue; all four tabs open with no page errors. No scoring weight, probability calibration, coupon allocation, archive row or database change.
+
 ## Current state (v157)
 - Cache: `race-analysis-shell-v157`; tests: 665.
 - **Budget and unit price live on Bülten.** The Kurgu tab no longer owns any budget or unit input. `butceInput` and `birimInput` sit under the bulletin textarea with the venue/unit hints (`birimFiyatOneri`, `venueNotice`) and feed both coupons. The venue detector still sets the unit price (1.00 TL foreign, 1.25 TL TJK) unless the user typed one.
