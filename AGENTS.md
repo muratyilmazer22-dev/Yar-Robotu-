@@ -63,6 +63,11 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v135)
+- Cache: `race-analysis-shell-v135`; tests: 575.
+- **Coupon rendering no longer scores.** `formatIncompletePool` used to call `scoreRace` while building the coupon card. It now reads the picks from `lastAnalysis` (already scored during analysis), so the coupon render path does zero scoring and cannot briefly block the UI on a slow device. No scoring, weight, coupon allocation, API or database change.
+- **End-to-end verification of the v134 pool fix (2026-12-08).** Parser reads 8/9/12/14-race bulletins with 0 warnings; the user's case (8 races, official markers at 1 and 4) now yields pools `1–6` and `3–8` (`adjustedFrom: 4`) and both coupons build at 216 columns / 270 TL; a 9-race bulletin keeps `4–9`. Timing: parse 14 races ≈ 40 ms, score all ≈ 51 ms, both coupons ≈ 10 ms. Production served v134 and was confirmed live before this bump.
+
 ## Current state (v134)
 - Cache: `race-analysis-shell-v134`; tests: 575.
 - **The second altılı coupon is always produced when the bulletin has six buildable races.** A bulletin whose official second marker points at a later start than the parsed card can reach (for example a `4–9` second altılı on a bulletin that only contains races 1–8) used to render "kupon için 6 koşu gerekli" and produce no coupon. `getPoolPlan` now keeps a later pool only when all six of its races exist; otherwise it moves that pool to the last complete six-race window (the TJK last-six rule) and records `adjustedFrom`. The first pool is never moved. A `4–9` marker on an 8-race bulletin becomes `3–8`; on a 9-race bulletin it stays `4–9`. If no complete six-race window exists (a gap in the middle), the pool stays incomplete and no coupon is invented.

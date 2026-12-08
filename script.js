@@ -2302,14 +2302,12 @@ function formatIncompletePool(races, start, title) {
   const availableNos = new Set(races.map((race) => race.no));
   const missingNos = Array.from({ length: 6 }, (_, index) => start + index).filter((no) => !availableNos.has(no));
   const missing = missingNos.length ? ` Eksik koşu numaraları: ${missingNos.join(", ")}.` : "";
+  // Read the picks from the analysis already in memory; never re-score inside a render path,
+  // which is what could briefly block the UI on a slow device.
+  const analysisByNo = new Map((Array.isArray(lastAnalysis) ? lastAnalysis : []).map((entry) => [Number(entry.no), entry.horses]));
   const preview = races.map((race) => {
-    let candidates = [];
-    try {
-      candidates = window.RaceEkuri.selectionUnits(scoreRace(race, { snapshot: analysisSnapshot })).slice(0, 3);
-    } catch {
-      candidates = [];
-    }
-    const labels = candidates.map((unit) => `#${Number.isSafeInteger(unit.number) && unit.number > 0 ? unit.number : "?"} ${escapeHtml(unit.name || "İsimsiz at")}`).join(" · ");
+    const horses = analysisByNo.get(Number(race.no)) || [];
+    const labels = horses.slice(0, 3).map((horse) => `#${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "?"} ${escapeHtml(horse.name || "İsimsiz at")}`).join(" · ");
     return `<li class="coupon-leg"><strong>${race.no}. Koşu</strong><div class="coupon-horses"><span class="coupon-horse">${labels || "yeterli aday yok"}</span></div></li>`;
   }).join("");
   return `<div class="card"><h2>${title} · kupon için 6 koşu gerekli</h2><p class="hint">Bu bir analiz hatası değil: ${availableNos.size}/6 koşu bulundu.${missing} Aşağıda bulunan koşuların ilk üç model adayı gösterilir; bu oynanabilir bir altılı kupon değildir. Altılı kupon, altı koşu tamamlanınca hesaplanır.</p><ol class="coupon-legs">${preview}</ol></div>`;
