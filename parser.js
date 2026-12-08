@@ -185,6 +185,33 @@
       .trim();
   }
 
+  // Some result sources print the pedigree inside the horse-name cell
+  // ("AT ADI KG SK (5) BABA - ANNE") and have no separate origin column. Split it so the
+  // stored name stays identical to the program bulletin; otherwise the result can never
+  // be matched with the saved prediction.
+  const NAME_CELL_TACK = new Set([...TACK_CODES, 'D']);
+  function splitNameCellOrigin(value) {
+    const text = stripMarkup(value).trim();
+    const match = text.match(/^(.*?)\s+([^\s()]+)\s*[-–—]\s*([^\s].*)$/);
+    if (!match) return null;
+    const [, beforeDash, lastWord, damPart] = match;
+    if (!beforeDash.trim() || !/[a-zçğıöşü]/i.test(damPart)) return null;
+    const tokens = beforeDash.split(/\s+/);
+    const cleanOrigin = (parts) => parts.join(' ').replace(/\(\d{1,2}\)/g, ' ').replace(/\s+/g, ' ').trim();
+    let tackIndex = -1;
+    for (let index = tokens.length - 1; index >= 0; index -= 1) {
+      if (NAME_CELL_TACK.has(tokens[index].toLocaleUpperCase('tr-TR'))) { tackIndex = index; break; }
+    }
+    if (tackIndex >= 0 && tackIndex < tokens.length - 1) {
+      const nameTokens = tokens.slice(0, tackIndex + 1);
+      while (nameTokens.length > 1 && NAME_CELL_TACK.has(nameTokens.at(-1).toLocaleUpperCase('tr-TR'))) nameTokens.pop();
+      const origin = cleanOrigin([...tokens.slice(tackIndex + 1), lastWord, '-', damPart]);
+      if (nameTokens.length && /[a-zçğıöşü]/i.test(origin)) return { name: nameTokens.join(' '), origin };
+    }
+    if (!/[a-zçğıöşü]/i.test(lastWord) || tokens.length < 2) return null;
+    return { name: tokens.slice(0, -1).join(' '), origin: cleanOrigin([lastWord, '-', damPart]) };
+  }
+
   function parseMargin(value) {
     const text = String(value || '').trim();
     const fraction = text.match(/^(\d+)?\s*(\d+)\s*\/\s*(\d+)/);
@@ -831,7 +858,10 @@
         assumedRank = rankIndex >= 0 ? parseNumber(cells[rankIndex]) : current.status === 'finished' && horseMatch ? Number(horseMatch[1]) : null;
         const marginIndex = headers.findIndex((header) => /boy fark|fark|margin|beaten distance/.test(header));
         const margin = marginIndex >= 0 ? String(cells[marginIndex] || '').trim() : '';
-        const origin = column('orijin');
+        const originCell = column('orijin');
+        const nameCellText = combinedNumberMatch ? combinedNumberMatch[2] : hashNumberMatch ? hashNumberMatch[2] : rowName;
+        const combinedNameOrigin = originCell ? null : splitNameCellOrigin(nameCellText);
+        const origin = originCell || combinedNameOrigin?.origin || '';
         const pedigree = parseOrigin(origin);
         const weightText = column('siklet');
         const agfIndex = headers.findIndex((header) => header === 'agf' || header.includes('agf'));
@@ -856,7 +886,7 @@
         const couplingGroup = column('ekuri') || column('ekuri grubu') || column('ekuri no');
         const weight = parseNumber(weightText);
         const tackText = column('takı') || column('taki') || column('aksesuar') || column('equipment');
-        const rawName = cleanRunnerName(combinedNumberMatch ? combinedNumberMatch[2] : hashNumberMatch ? hashNumberMatch[2] : rowName);
+        const rawName = cleanRunnerName(combinedNameOrigin?.name || nameCellText);
         const parsedHorse = splitNameAndTack(rawName);
         const name = parsedHorse.name;
         if (!isUsableHorseName(name)) {

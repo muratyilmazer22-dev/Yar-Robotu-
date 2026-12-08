@@ -1057,6 +1057,46 @@ test('result entry mode treats a parenthesized finish position as a completed ra
   assert.deepEqual(race.horses.map((horse) => [horse.name, horse.rank]), [['EFLAH', 1], ['KIR AT', 2]]);
 });
 
+test('keeps result names clean when a site prints tack and pedigree inside the name cell', () => {
+  const text = [
+    'Elazığ 14.10.2026 Çarşamba',
+    '6. Koşu 20:30',
+    'Sıra\tAt İsmi\tYaş\tKilo\tJokey\tDerece\tGny\tAGF',
+    '1\tRODİNYA D SK (5) ODİNHAN - ÇEŞMİAHU\t5y\t58\tM.GÖL\t2.32.81\t3,10\t19',
+    '2\tGAYECAN SKG SK (7) TÜMÖZ BEY - BUDAPEŞTELİ\t6y\t57\tB.OKANDE\t2.33.97\t4,90\t15',
+    '3\tSAVT G K (2) DESPOT - GÖRKEMLİ\t4y\t56\tA.KURŞUN\t2.34.77\t5,50\t12'
+  ].join('\n');
+  const parsed = parseRacesDetailed(text, { resultContext: true });
+  const [race] = parsed.races;
+
+  assert.deepEqual(parsed.warnings, []);
+  assert.deepEqual(race.horses.map((horse) => [horse.horseNumber, horse.name, horse.rank]), [
+    [5, 'RODİNYA', 1],
+    [7, 'GAYECAN', 2],
+    [2, 'SAVT', 3]
+  ]);
+  assert.deepEqual(race.horses.map((horse) => [horse.sire, horse.dam]), [
+    ['ODİNHAN', 'ÇEŞMİAHU'],
+    ['TÜMÖZ BEY', 'BUDAPEŞTELİ'],
+    ['DESPOT', 'GÖRKEMLİ']
+  ]);
+});
+
+test('keeps a name that contains a hyphen when the pedigree sits in its own column', () => {
+  const [race] = parseRaces([
+    '1. Koşu 14:00',
+    'At No\tAt İsmi\tSıra\tOrijin(Baba - Anne)\tDerece',
+    '1\tKIR-AT (5)\t2\tBODRUM KALESİ - GAGAUZ / KAIZBERT (RU)\t1.23.45',
+    '2\tAK AT (1)\t1\tKUTUP - ÖKSÜZ HANIM / EĞRİCE\t1.23.90'
+  ].join('\n'), { resultContext: true });
+
+  assert.deepEqual(race.horses.map((horse) => [horse.horseNumber, horse.name, horse.rank]), [
+    [1, 'KIR-AT', 2],
+    [2, 'AK AT', 1]
+  ]);
+  assert.equal(race.horses[0].sire, 'BODRUM KALESİ');
+});
+
 test('recognizes announced completed and still-running race states without using program numbers as results', () => {
   const races = parseRaces([
     '1. Koşu 14:00 Sonuçlandı',
