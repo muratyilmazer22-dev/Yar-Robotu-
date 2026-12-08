@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreShape, getTrapAwareCounts, marketCoverage, applyFormWildcard, applySurpriseWildcard, buildMarketModelUnion, requiredBudgetForPicks, coverageCost, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, findLongshotSingles, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
+const { scoreShape, getTrapAwareCounts, marketCoverage, applyFormWildcard, applySurpriseWildcard, buildMarketModelUnion, requiredBudgetForPicks, coverageCost, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, findLongshotSingles, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolPlan, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -108,6 +108,23 @@ test('uses an explicit start number and adds the standard first pool', () => {
   const bulletin = `6'lı Ganyan 3. koşudan başlar\n1. Koşu 14:00`;
 
   assert.deepEqual(getPoolStarts(races, bulletin), [1, 3]);
+});
+
+test('labels a lone later pool as the second altılı', () => {
+  const secondHalf = Array.from({ length: 6 }, (_, index) => ({ no: index + 7 }));
+
+  assert.deepEqual(getPoolPlan(secondHalf, ''), [{ start: 7, ordinal: 2 }]);
+  assert.deepEqual(getPoolPlan(secondHalf, '1. Koşu 14:00\n6’lı Ganyan 1. koşudan başlar\n7. Koşu 17:00\n6’lı Ganyan 7. koşudan başlar'), [{ start: 7, ordinal: 2 }]);
+});
+
+test('keeps real ordinals on full cards', () => {
+  const twelve = Array.from({ length: 12 }, (_, index) => ({ no: index + 1 }));
+  const fourteen = Array.from({ length: 14 }, (_, index) => ({ no: index + 1 }));
+  const eight = Array.from({ length: 8 }, (_, index) => ({ no: index + 1 }));
+
+  assert.deepEqual(getPoolPlan(twelve, '1. Koşu 14:00\n6’lı Ganyan Bu koşudan başlar'), [{ start: 1, ordinal: 1 }, { start: 7, ordinal: 2 }]);
+  assert.deepEqual(getPoolPlan(fourteen, '3. Koşu 14:00\n6’lı Ganyan Bu koşudan başlar\n9. Koşu 16:00\n6’lı Ganyan Bu koşudan başlar'), [{ start: 3, ordinal: 1 }, { start: 9, ordinal: 2 }]);
+  assert.deepEqual(getPoolPlan(eight, '3. Koşu 14:00\n6’lı Ganyan Bu koşudan başlar'), [{ start: 1, ordinal: 1 }, { start: 3, ordinal: 2 }]);
 });
 
 test('offers the complementary standard pool when only one official marker exists', () => {

@@ -2386,7 +2386,10 @@ async function generateCouponSuggestions() {
     if (venue.countryCode) race.countryCode = venue.countryCode;
   });
   const sortedRaces = [...parsed.races].sort((a, b) => a.no - b.no);
-  const poolStarts = window.CouponOptimizer.getPoolStarts(sortedRaces, input);
+  const poolPlan = typeof window.CouponOptimizer.getPoolPlan === "function"
+    ? window.CouponOptimizer.getPoolPlan(sortedRaces, input)
+    : window.CouponOptimizer.getPoolStarts(sortedRaces, input).map((start, index) => ({ start, ordinal: index + 1 }));
+  const poolStarts = poolPlan.map((pool) => pool.start);
   if (!poolStarts.length) {
     showMessage(status, "Bültenden altılı başlangıç koşusu belirlenemedi.", "error");
     return;
@@ -2397,25 +2400,26 @@ async function generateCouponSuggestions() {
     lastCoupons = {};
     const previousCoupons = state.coupons;
     let savedCount = 0;
-    const cards = poolStarts.map((start, index) => {
+    const cards = poolPlan.map(({ start, ordinal }) => {
       const legs = sortedRaces.filter((race) => race.no >= start && race.no < start + 6);
       const complete = Array.from({ length: 6 }, (_, offset) => legs.some((race) => race.no === start + offset)).every(Boolean);
-      const title = `${POOL_ORDINALS[index] || `Altılı ${index + 1}`} altılı · ${city ? `${city} · ` : ""}${start}–${start + 5}. koşular`;
+      const title = `${POOL_ORDINALS[ordinal - 1] || `Altılı ${ordinal}`} altılı · ${city ? `${city} · ` : ""}${start}–${start + 5}. koşular`;
       if (!complete) return formatIncompletePool(legs, start, title);
-      const poolKey = getPoolKey(index);
+      const poolKey = getPoolKey(ordinal - 1);
       const coupon = buildCoupon(legs, budget, unit);
       lastCoupons[poolKey] = coupon;
       if (!coupon.error && !coupon.completedOnly && !coupon.incompleteStarted && saveGeneratedCoupon(poolKey, lastAnalysis[0]?.runId)) savedCount += 1;
       return formatCoupon(coupon, title);
     });
-    const generatedPools = poolStarts.map((start, index) => {
-      const poolKey = getPoolKey(index);
+    const generatedPools = poolPlan.map(({ start, ordinal }) => {
+      const poolKey = getPoolKey(ordinal - 1);
       const coupon = lastCoupons[poolKey];
       return coupon && !coupon.error && !coupon.completedOnly && !coupon.incompleteStarted
         ? { start, poolKey, label: getPoolLabel(poolKey), coupon }
         : null;
     }).filter(Boolean);
-    target.innerHTML = poolChainMarkup(generatedPools) + cards.join("");
+    const poolOverview = `<p class="hint">Algılanan altılı havuzları: ${poolPlan.map(({ start, ordinal }) => `${POOL_ORDINALS[ordinal - 1] || `Altılı ${ordinal}`} ${start}–${start + 5}`).join(" · ")}.</p>`;
+    target.innerHTML = poolOverview + poolChainMarkup(generatedPools) + cards.join("");
     target.hidden = false;
     const persisted = savedCount ? await saveState() : true;
     if (savedCount && !persisted) state.coupons = previousCoupons;
