@@ -18,6 +18,7 @@ on:
           - repair-dry-run
           - audit-countries
           - inspect-bulletins
+          - foreign-fixtures
       date:
         description: "Tek tarih (YYYY-MM-DD); single-date icin"
         required: false
@@ -63,5 +64,8 @@ jobs:
         run: node scripts/audit-archive-countries.js
       - name: Inspect shared bulletin tables (read-only)
         if: github.event.inputs.step == 'inspect-bulletins'
-        run: node scripts/inspect-bulletin-memory.js
+        run: node scripts/inspect-bulletin-memory.js ${{ github.event.inputs.date }}
+      - name: Fetch foreign bulletin fixtures (read-only)
+        if: github.event.inputs.step == 'foreign-fixtures'
+        run: node scripts/inspect-bulletin-memory.js fixture
         
