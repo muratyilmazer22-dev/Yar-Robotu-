@@ -176,6 +176,23 @@
     return { name: words.join(' ').trim(), tack: [...new Set(tack)] };
   }
 
+  // TJK result tables append the tack legend to the horse-name cell
+  // ("SECRET STORM(3) KG Kapalı gözlük ... ifade eder."). Keep only the name so the
+  // result can be matched with the program bulletin and stored under a clean name.
+  const TACK_NOTE_PATTERN = /\bifade\s+eder\b|\bkapali\s+gozluk\b|\bdilinin\s+baglanacagini\b|\bring\s+mahalinden\b|\bkulaklik\s+takilacagini\b/;
+
+  function stripTackNotes(value) {
+    const text = String(value || '')
+      .replace(/\s+/g, ' ')
+      .replace(/\bt\s*\d[\d.,]*\s*TL\b/gi, ' ')
+      .replace(/\b\d[\d.,]*\s*TL\b/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const match = TACK_NOTE_PATTERN.exec(fold(text));
+    if (!match) return text;
+    return text.slice(0, match.index).replace(/[\s,;/+-]+$/, '').trim();
+  }
+
   function cleanRunnerName(value) {
     return stripMarkup(value)
       .replace(/^\s*#?\s*\d{1,2}\s*[-–.)]\s*/, ' ')
@@ -611,6 +628,21 @@
     const ekuriNotes = new Map();
     let current = null;
     let headers = null;
+    let headerlessTables = false;
+    const createRace = (no, overrides = {}) => ({
+      no,
+      time: '',
+      status: 'scheduled',
+      title: 'Koşu',
+      raceType: '',
+      distance: null,
+      surface: '',
+      weather: conditions.weather,
+      trackCondition: conditions.trackCondition,
+      surfaceChange: conditions.surfaceChange,
+      horses: [],
+      ...overrides
+    });
 
     const normalizedText = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').replace(/(?<!\d)(?=\d{1,2}\.\s*(?:Koşu|Race)(?![a-zçğıöşü]))/gi, '\n');
     const sourceLines = [];
@@ -655,7 +687,15 @@
         headers = null;
         continue;
       }
-      if (!current) continue;
+      if (!current) {
+        // A results page copied without its "N. Koşu" headings starts with the horse
+        // table itself; the first table opens race 1 instead of being dropped.
+        const leadingCells = splitCells(line);
+        const leadingHeaders = leadingCells ? leadingCells.map(normalizeHeader) : [];
+        if (!leadingHeaders.some(isHorseNameHeader)) continue;
+        current = createRace(1, { inferredHeader: true });
+        headerlessTables = true;
+      }
       const ekuriNumbers = [...line.matchAll(/\((\d{1,2})\)/g)].map((match) => Number(match[1]));
       if (/\bek[üu]ri/i.test(line) && ekuriNumbers.length >= 2 && !/^\s*\d{1,2}\t/.test(sourceLine)) {
         const uniqueNumbers = [...new Set(ekuriNumbers)].filter((number) => number >= 1);
@@ -776,24 +816,15 @@
       if (nameIndex >= 0) {
         // A horse table that begins without its "N. Koşu" header (for example the last race of
         // a bulletin copied from a race-detail page) must not merge into the previous race.
-        if (current && current.horses.length > 0 && normalizedHeaders.some(isHorseNumberHeader)) {
+        // A repeated horse-table header starts a new race: program bulletins repeat it with a
+        // number column, and a result table always has exactly one rank-1 horse behind it.
+        const startsNewTable = current && current.horses.length > 0
+          && (normalizedHeaders.some(isHorseNumberHeader) || current.horses.some((horse) => Number(horse.rank) === 1));
+        if (startsNewTable) {
           races.push(current);
           const inferredNo = current.no + 1;
           inferredRaceNumbers.push(inferredNo);
-          current = {
-            no: inferredNo,
-            time: '',
-            status: 'scheduled',
-            title: 'Koşu',
-            raceType: '',
-            distance: null,
-            surface: '',
-            weather: conditions.weather,
-            trackCondition: conditions.trackCondition,
-            surfaceChange: conditions.surfaceChange,
-            horses: [],
-            inferredHeader: true
-          };
+          current = createRace(inferredNo, { inferredHeader: true });
         }
         headers = normalizedHeaders;
         // A rank column plus a result-time column is a result table, even when the race
@@ -860,7 +891,7 @@
         const marginIndex = headers.findIndex((header) => /boy fark|fark|margin|beaten distance/.test(header));
         const margin = marginIndex >= 0 ? String(cells[marginIndex] || '').trim() : '';
         const originCell = column('orijin');
-        const nameCellText = combinedNumberMatch ? combinedNumberMatch[2] : hashNumberMatch ? hashNumberMatch[2] : rowName;
+        const nameCellText = stripTackNotes(combinedNumberMatch ? combinedNumberMatch[2] : hashNumberMatch ? hashNumberMatch[2] : rowName);
         const combinedNameOrigin = originCell ? null : splitNameCellOrigin(nameCellText);
         const origin = originCell || combinedNameOrigin?.origin || '';
         const pedigree = parseOrigin(origin);
@@ -942,7 +973,7 @@
       horseNumber = current.status === 'finished' ? null : horseMatch ? Number(horseMatch[1]) : legacyNo;
       if (current.status === 'finished' && horseMatch && !Number.isFinite(assumedRank)) assumedRank = Number(horseMatch[1]);
       if (current.status !== 'finished') assumedRank = null;
-      const rawName = cleanRunnerName(rowName);
+      const rawName = cleanRunnerName(stripTackNotes(rowName));
       const parsedHorse = splitNameAndTack(rawName);
       const name = parsedHorse.name;
       if (!isUsableHorseName(name)) continue;
@@ -1014,9 +1045,12 @@
         .map((number) => `${number}. koşu başlığı bulundu ancak okunabilir at satırı bulunamadı.`),
       ...[...unreadableRaceNumbers].map((number) => `${number}. koşuda en az bir at satırı okunamadı; eksik atla analiz/kupon üretmeyin.`)
     ];
-    const notes = inferredRaceNumbers
-      .filter((number) => parsedNumbers.has(number))
-      .map((number) => `${number}. koşunun başlığı bulunamadı; koşu numarası önceki koşudan sırayla tahmin edildi. Bülteni kontrol edin.`);
+    const notes = [
+      ...inferredRaceNumbers
+        .filter((number) => parsedNumbers.has(number))
+        .map((number) => `${number}. koşunun başlığı bulunamadı; koşu numarası önceki koşudan sırayla tahmin edildi. Bülteni kontrol edin.`),
+      ...(headerlessTables ? ['Koşu başlıkları okunamadı; at tabloları sırayla koşu numarasıyla okundu. Numaraları doğrulamak için koşu başlıklarını da yapıştırın.'] : [])
+    ];
     return { races: parsedRaces, warnings: [...new Set(warnings)], notes: [...new Set(notes)] };
   }
 

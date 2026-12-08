@@ -3329,13 +3329,13 @@ async function compareResults() {
   // the result text itself names one, a horse-name match confirms it, or the user
   // chose/touched the venue explicitly.
   const venueTrusted = manuallySelected || Boolean(resultVenue.city) || Boolean(inferredContext?.city) || resultsVenueTouched || programVenue;
+  // A results page usually carries no venue line at all. The venue is never invented, but a
+  // missing venue must not block the record: the result is still kept for horse and jockey
+  // history, and only the venue-specific statistics are skipped.
   if (!venueTrusted) {
-    archivedSubmission = { ...archivedSubmission, date: "", city: "" };
+    archivedSubmission = { ...archivedSubmission, city: "" };
     state.bulletins = state.bulletins.map((item) => item.id === archivedSubmission.id ? archivedSubmission : item);
     await saveState();
-    showMessage(target, "Sonuç bülteninde tanınan bir hipodrom ve tarih satırı bulunamadı; atlar da kayıtlı bir bültenle eşleşmedi. Sonuç tablosuyla birlikte üstteki “İzmir 11.12.2026 Cuma” gibi tarih/hipodrom satırını da yapıştırın; alanlar otomatik dolar. Metin ham olarak arşivlendi; tarih/hipodrom olmadan geçmiş hesaplarında kullanılmaz.", "error");
-    updateMemory();
-    return;
   }
   const programRowsByRace = new Map((programContext?.rows || []).map((row) => [Number(row.race_no), row]));
   const raceCounts = new Map();
@@ -3364,7 +3364,8 @@ async function compareResults() {
     return validNumbers && validPlaces && winners.length === 1 ? [race] : [];
   });
   const resultDate = manuallySelected ? selectedContext.dataset.date : resultVenue.date || programContext?.date || inferredContext?.date || requestedDate;
-  const resolvedCity = manuallySelected ? selectedContext.dataset.city : resultVenue.city || programContext?.city || inferredContext?.city || requestedCity;
+  const venueNote = resolvedCity ? "" : " Hipodrom bültenden okunamadı; kayıt at ve jokey geçmişi için tutuldu, hipodrom/pist istatistiklerine katılmadı.";
+  const resolvedCity = manuallySelected ? selectedContext.dataset.city : venueTrusted ? (resultVenue.city || programContext?.city || inferredContext?.city || requestedCity) : "";
   const resultCity = normalize(resolvedCity);
   if (!resultDate) {
     const resultsHelp = state.predictions.length
@@ -3397,7 +3398,7 @@ async function compareResults() {
       const matchedMessage = `${programContext.matchedRaceCount}/${parsed.races.length} koşu normal bültenle tarih, hipodrom, koşu numarası ve at no+isim üzerinden doğrulandı. ${archivedRaceCount} koşu ve ${archivedHorseCount} at kişisel arşive eklendi; at, jokey, hipodrom, mesafe, pist ve yarış sonuçları sonraki kurgularda kullanılacak. Kayıtlı tahmin olmadığı için tahmin isabeti veya model ağırlığı güncellenmedi.`;
       await saveResultForCorrection(archivedSubmission, matchedMessage, "program_matched_no_prediction");
     } else {
-      const contextMessage = `Sonuç kişisel arşive eklendi: ${archivedRaceCount} koşu, ${archivedHorseCount} at. Bu atların, jokeylerin, hipodromun ve pistin geçmişi sonraki analizlerde kullanılacak. Kayıtlı tahmin olmadığı için isabet istatistiği ve model ağırlıkları değişmedi.`;
+      const contextMessage = `Sonuç kişisel arşive eklendi: ${archivedRaceCount} koşu, ${archivedHorseCount} at. Bu atların, jokeylerin, hipodromun ve pistin geçmişi sonraki analizlerde kullanılacak. Kayıtlı tahmin olmadığı için isabet istatistiği ve model ağırlıkları değişmedi.${venueNote}`;
       await saveResultForCorrection(archivedSubmission, contextMessage, "context_archive_only");
     }
     return;

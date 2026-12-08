@@ -1474,3 +1474,59 @@ test('a pasted result from a known racecourse resolves its date and venue withou
   assert.equal(races.length, 1);
   assert.equal(races[0].horses.length, 2);
 });
+
+test('a TJK result table copied without race headings still parses race 1', () => {
+  const T = '\t';
+  const header = ['Forma', 'S', 'At İsmi', 'Yaş', 'Orijin(Baba - Anne)', 'Sıklet', 'Jokey', 'Derece', 'Gny', 'AGF', 'St', 'HP'].join(T);
+  const bulletin = [
+    header,
+    ['', '1', 'SECRET STORM(3) KG Kapalı gözlük takılacağını ifade eder. DB Dilinin bağlanacağını ifade eder.', '3y d e', 'AGRESIVO (USA) - IM A DREAMER / WEST BY WEST (USA)', '58,5', 'M.S.ÇELİK', '2.24.15', '4,45', '%21(2)', '1', '63'].join(T),
+    ['', '2', 'BERMEDEE(7) K Kulaklık takılacağını ifade eder.', '3y d e', 'AUTHORIZED (IRE) - ÇARÇIRA / ROYAL ABJAR (USA)', '55', 'MÜS.ÇELİK', '2.24.58', '5,00', '%15(3)', '5', '56'].join(T)
+  ].join('\n');
+  const parsed = parseRacesDetailed(bulletin, { resultContext: true });
+  assert.equal(parsed.races.length, 1);
+  assert.equal(parsed.races[0].no, 1);
+  assert.equal(parsed.races[0].status, 'finished');
+  assert.deepEqual(parsed.races[0].horses.map((horse) => [horse.horseNumber, horse.name, horse.rank]), [
+    [3, 'SECRET STORM', 1],
+    [7, 'BERMEDEE', 2]
+  ]);
+  assert.match(parsed.notes.join(' '), /Koşu başlıkları okunamadı/);
+  assert.deepEqual(parsed.warnings, []);
+});
+
+test('consecutive result tables without headings become separate races', () => {
+  const T = '\t';
+  const header = ['Forma', 'S', 'At İsmi', 'Yaş', 'Orijin(Baba - Anne)', 'Sıklet', 'Jokey', 'Derece', 'Gny', 'AGF', 'St', 'HP'].join(T);
+  const bulletin = [
+    header,
+    ['', '1', 'BİRİNCİ AT(4)', '3y d e', 'SIRE A - DAM / DAMSIRE', '56', 'JOKEY A', '1.40.12', '2,20', '%35(1)', '4', '68'].join(T),
+    ['', '2', 'İKİNCİ AT(9)', '3y d e', 'SIRE B - DAM / DAMSIRE', '56', 'JOKEY B', '1.40.55', '4,10', '%22(2)', '9', '61'].join(T),
+    header,
+    ['', '1', 'ÜÇÜNCÜ AT(2) t 500.000,00 TL', '4y a e', 'SIRE C - DAM / DAMSIRE', '58', 'JOKEY C', '1.52.33', '3,05', '%28(1)', '2', '70'].join(T),
+    ['', '2', 'DÖRDÜNCÜ AT(11) DB Dilinin bağlanacağını ifade eder.', '5y a e', 'SIRE D - DAM / DAMSIRE', '56', 'JOKEY D', '1.52.90', '4,60', '%19(2)', '11', '66'].join(T)
+  ].join('\n');
+  const parsed = parseRacesDetailed(bulletin, { resultContext: true });
+  assert.equal(parsed.races.length, 2);
+  assert.deepEqual(parsed.races.map((race) => race.no), [1, 2]);
+  assert.deepEqual(parsed.races.map((race) => race.horses.filter((horse) => horse.rank === 1).map((horse) => horse.name)), [
+    ['BİRİNCİ AT'],
+    ['ÜÇÜNCÜ AT']
+  ]);
+  assert.deepEqual(parsed.warnings, []);
+});
+
+test('a result row keeps the horse name without tack legend or prize text', () => {
+  const T = '\t';
+  const header = ['Forma', 'S', 'At İsmi', 'Yaş', 'Orijin(Baba - Anne)', 'Sıklet', 'Jokey', 'Derece', 'Gny', 'AGF', 'St', 'HP'].join(T);
+  const bulletin = [
+    '1. Koşu 14:00 Handikap 1400 Kum',
+    header,
+    ['', '1', 'OKANDA(1) t 1.000.000,00 TL DB Dilinin bağlanacağını ifade eder. SK Ring mahalinden starta kadar kulaklık ile geleceğini ifade eder.', '3y d e', 'MARCAVELLY (USA) - OKANDE / DIVINE LIGHT* (JPN)', '59', 'İ.KATI', '1.24.55', '56,05', '%0(14)', '13', '6'].join(T)
+  ].join('\n');
+  const parsed = parseRacesDetailed(bulletin, { resultContext: true });
+  assert.equal(parsed.races.length, 1);
+  assert.equal(parsed.races[0].horses[0].name, 'OKANDA');
+  assert.equal(parsed.races[0].horses[0].horseNumber, 1);
+  assert.equal(parsed.races[0].horses[0].rank, 1);
+});
