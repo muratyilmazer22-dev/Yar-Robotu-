@@ -3274,7 +3274,9 @@ async function syncHistoricalArchive() {
       const bridgeNote = !foreignSummary?.sources
         ? ""
         : !bridge || bridge.ok === false
-          ? ` AI Studio köprüsüne ulaşılamadı (${bridge?.error || "bilinmiyor"}); yabancı kayıtlar yalnızca Neon'dan okundu.`
+          ? bridge?.configured === false
+            ? " AI Studio köprüsü yapılandırılmadı; yabancı kayıtlar Neon'dan okunuyor."
+            : ` AI Studio köprüsüne ulaşılamadı (${bridge?.error || "bilinmiyor"}); yabancı kayıtlar yalnızca Neon'dan okundu.`
           : bridgeRaces
             ? ` AI Studio köprüsü ${bridgeRaces.toLocaleString("tr-TR")} yabancı koşu döndürdü${bridge.truncated ? " (sayfalama sınırında, tümü okunmadı)" : ""}.`
             : " AI Studio köprüsünde de yabancı koşu bulunamadı.";
