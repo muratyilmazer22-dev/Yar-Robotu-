@@ -155,6 +155,69 @@ test('a second altılı is not offered until six races are available from its st
   assert.deepEqual(getPoolStarts(races), [1]);
 });
 
+test('a marked second altılı that runs past the last parsed race falls back to the last six races', () => {
+  // 8-race bulletin, but the card's official second marker points at race 4 (a 4–9 pool).
+  // Race 9 is not in the bulletin, so the 4–9 pool cannot be built; the second coupon must
+  // still be produced from the last six races (3–8).
+  const races = Array.from({ length: 8 }, (_, index) => ({ no: index + 1 }));
+  const bulletin = `1. Koşu 14:00\n1. 6'LI GANYAN Bu koşudan başlar\n4. Koşu 16:00\n2. 6'LI GANYAN Bu koşudan başlar`;
+
+  const plan = getPoolPlan(races, bulletin);
+
+  assert.deepEqual(plan, [
+    { start: 1, ordinal: 1 },
+    { start: 3, ordinal: 2, adjustedFrom: 4 }
+  ]);
+  // Both pools are complete six-leg pools, so the coupon can be generated.
+  assert.deepEqual(plan.map(({ start }) => races.filter((race) => race.no >= start && race.no < start + 6).length), [6, 6]);
+});
+
+test('keeps the official 4–9 second altılı when all nine races are present', () => {
+  const races = Array.from({ length: 9 }, (_, index) => ({ no: index + 1 }));
+  const bulletin = `1. Koşu 14:00\n1. 6'LI GANYAN Bu koşudan başlar\n4. Koşu 16:00\n2. 6'LI GANYAN Bu koşudan başlar`;
+
+  assert.deepEqual(getPoolPlan(races, bulletin), [
+    { start: 1, ordinal: 1 },
+    { start: 4, ordinal: 2 }
+  ]);
+});
+
+test('does not shift a complete marked pool, even when a later race is missing from a different pool', () => {
+  const races = Array.from({ length: 9 }, (_, index) => ({ no: index + 1 }));
+  const bulletin = `1. Koşu 14:00\n1. 6'LI GANYAN Bu koşudan başlar\n5. Koşu 16:00\n2. 6'LI GANYAN Bu koşudan başlar`;
+
+  // The marker says 5 (a 5–10 pool) but only races 1–9 exist, so the second pool shifts to 4–9.
+  assert.deepEqual(getPoolPlan(races, bulletin), [
+    { start: 1, ordinal: 1 },
+    { start: 4, ordinal: 2, adjustedFrom: 5 }
+  ]);
+});
+
+test('a gap inside the bulletin leaves the pools incomplete instead of inventing races', () => {
+  // Race 4 is missing, so no six-race window can be completed; the planner must not guess a
+  // start that pretends the gap does not exist.
+  const races = [1, 2, 3, 5, 6, 7, 8].map((no) => ({ no }));
+  const bulletin = `1. Koşu 14:00\n1. 6'LI GANYAN Bu koşudan başlar\n4. Koşu 16:00\n2. 6'LI GANYAN Bu koşudan başlar`;
+
+  const plan = getPoolPlan(races, bulletin);
+
+  assert.ok(plan.every(({ start }) => races.filter((race) => race.no >= start && race.no < start + 6).length < 6));
+});
+
+test('always completes the second pool when the bulletin starts at race 1 and has a complete last-six window', () => {
+  for (let size = 7; size <= 14; size += 1) {
+    const races = Array.from({ length: size }, (_, index) => ({ no: index + 1 }));
+    for (let secondMarker = 2; secondMarker <= size; secondMarker += 1) {
+      const bulletin = `1. Koşu 14:00\n1. 6'LI GANYAN Bu koşudan başlar\n${secondMarker}. Koşu 16:00\n2. 6'LI GANYAN Bu koşudan başlar`;
+      const plan = getPoolPlan(races, bulletin);
+      const second = plan.find((pool) => pool.ordinal === 2);
+      assert.ok(second, `size=${size} marker=${secondMarker}: second pool missing`);
+      const legs = races.filter((race) => race.no >= second.start && race.no < second.start + 6).length;
+      assert.equal(legs, 6, `size=${size} marker=${secondMarker}: second pool has ${legs} legs`);
+    }
+  }
+});
+
 test('analysis-only pool shows top three candidates only for open legs, never for live or finished races', () => {
   const races = [
     { no: 3 },
