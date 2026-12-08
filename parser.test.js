@@ -1277,6 +1277,43 @@ test('reads header-less pipe-delimited result rows with finish order, odds and A
   assert.equal(race.horses[2].scratched, true);
 });
 
+test('treats parenthetical numbers as finish positions when a Derece column holds race times', () => {
+  const bulletin = Array.from({ length: 12 }, (_, index) => {
+    const raceNo = index + 1;
+    if (raceNo <= 6) {
+      return [
+        `${raceNo}. Koşu 14:00 Handikap 1400 Kum`,
+        'At No\tAt İsmi\tDerece',
+        `1\tKIR AT ${raceNo} (3)\t1.23.45`,
+        `2\tAK AT ${raceNo} (1)\t1.24.10`,
+        `3\tGÜL AT ${raceNo} (2)\t1.24.60`
+      ].join('\n');
+    }
+    return [
+      `${raceNo}. Koşu 14:00 Handikap 1400 Kum`,
+      'At No\tAt İsmi\tAGF',
+      `1\tKIR AT ${raceNo}\t%24`,
+      `2\tAK AT ${raceNo}\t%10`
+    ].join('\n');
+  }).join('\n');
+  const races = parseRaces(bulletin).map((race) => ({
+    ...race,
+    finished: race.status === 'finished',
+    inProgress: race.status === 'in-progress'
+  }));
+  const starts = getPoolStarts(races, bulletin);
+  const pools = starts.map((start) => races.filter((race) => race.no >= start && race.no < start + 6));
+  const finishedRaces = races.filter((race) => race.status === 'finished');
+  const openRaces = races.filter((race) => race.status === 'scheduled');
+
+  assert.deepEqual(finishedRaces.map((race) => race.no), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(openRaces.map((race) => race.no), [7, 8, 9, 10, 11, 12]);
+  assert.deepEqual(finishedRaces[0].horses.map((horse) => [horse.horseNumber, horse.rank]), [[1, 3], [2, 1], [3, 2]]);
+  assert.deepEqual(starts, [1, 7]);
+  assert.equal(auditCouponPool(pools[0]).code, 'finished-race');
+  assert.equal(auditCouponPool(pools[1]).ok, true);
+});
+
 test('skips a markdown table separator row in a program bulletin without a false unreadable-row warning', () => {
   const bulletin = [
     'TJK Günlük Yarış Programı',

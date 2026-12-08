@@ -746,6 +746,11 @@
       const nameIndex = normalizedHeaders.findIndex(isHorseNameHeader);
       if (nameIndex >= 0) {
         headers = normalizedHeaders;
+        // A rank column plus a result-time column is a result table, even when the race
+        // heading does not say "sonuçlandı"; such a leg must never enter a coupon.
+        const hasResultRankHeader = normalizedHeaders.some((header) => header.includes('sira') || header === 's' || header.includes('sonuc') || header.includes('result') || header.includes('rank') || header.includes('placing') || header.includes('position'));
+        const hasResultTimeHeader = normalizedHeaders.some((header) => ['derece', 'time', 'zaman', 'finish time'].includes(header));
+        if (hasResultRankHeader && hasResultTimeHeader && current.status === 'scheduled') current.status = 'finished';
         continue;
       }
       if (cells.every((cell) => /^[-\s:]*$/.test(cell))) continue;
@@ -773,6 +778,12 @@
         const shortRankIndex = headers.indexOf('s');
         const hasResultTimeColumn = headers.some((header) => ['derece', 'time', 'zaman', 'finish time'].includes(header));
         const hasExplicitRankColumn = explicitRankIndex >= 0 || (hasResultTimeColumn && shortRankIndex >= 0);
+        // A "Derece" cell that holds a real race time is a result row; in such tables the
+        // parenthetical next to the name is the finish position, not the gate number.
+        if (current.status === 'scheduled' && hasResultTimeColumn && !hasExplicitRankColumn) {
+          const timeIndex = headers.findIndex((header) => ['derece', 'time', 'zaman', 'finish time'].includes(header));
+          if (/\b\d{1,2}[.:]\d{2}[.:]\d{2}\b/.test(String(cells[timeIndex] || '').trim())) current.status = 'finished';
+        }
         const compactIndexIsRowOrdinal = current.status === 'finished' && numberIndex >= 0 && headers[numberIndex] === 'n' && !hasExplicitRankColumn;
         // TJK result tables put the program number in the horse-name parentheses and the finish
         // position in a separate "S" column; only treat parentheses as places when no such column exists.
