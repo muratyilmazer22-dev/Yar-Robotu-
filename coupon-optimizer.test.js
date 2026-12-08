@@ -836,6 +836,28 @@ test('recommends venue-specific unit prices and falls back to TJK', () => {
   assert.equal(isRecommendedUnitPrice('Bilinmeyen Hipodrom', '1.25'), true);
 });
 
+test('a foreign meeting uses a 1.00 TL column so 64 TL buys 64 columns', () => {
+  assert.deepEqual(recommendedUnitPrice('Gulfstream Park · ABD', { foreign: true }), { price: 1.00, label: "Yabancı 6'lı Ganyan" });
+  assert.deepEqual(recommendedUnitPrice('Deauville · Fransa', { foreign: true }), { price: 1.00, label: "Yabancı 6'lı Ganyan" });
+  assert.deepEqual(recommendedUnitPrice('Bilinmeyen Hipodrom', { foreign: true }), { price: 1.00, label: "Yabancı 6'lı Ganyan" });
+  // A named foreign pool keeps its own price even when the venue is foreign.
+  assert.deepEqual(recommendedUnitPrice('Finger Lakes · ABD', { foreign: true }), { price: 1.75, label: "Finger Lakes 4'lü Ganyan" });
+  assert.equal(isRecommendedUnitPrice('Gulfstream Park · ABD', '1.00', { foreign: true }), true);
+  assert.equal(isRecommendedUnitPrice('Gulfstream Park · ABD', '1.25', { foreign: true }), false);
+  const picks = [1, 2, 3, 4, 5, 6].map((no) => ({
+    no,
+    ranked: Array.from({ length: 5 }, (_, index) => ({ number: index + 1, name: `H${index}`, score: 100 - index * 5, modelShare: 0.3 - index * 0.03, agf: 30 - index * 3 })),
+    difficulty: { key: 'hard', leaderShare: 0.25 },
+    singleEligible: false
+  }));
+  const plan = getFlexibleCouponPlan(picks, 64, 1.00);
+  assert.equal(plan.maxColumns, 64);
+  assert.equal(plan.columns, 64);
+  assert.equal(plan.total, 64);
+  // The same budget at the TJK 1.25 TL price cannot fit 64 columns.
+  assert.equal(getFlexibleCouponPlan(picks, 64, 1.25).columns < 64, true);
+});
+
 test('verifies coupon columns, total, budget and protected market entries', () => {
   const picks = [1, 1, 4, 1, 2, 4].map((count) => ({
     singleEligible: false,

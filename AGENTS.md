@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 663 tests).
+- Tests: `npm test` (Node test runner; 665 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -62,6 +62,17 @@
 - Coupons (fixed picks, 126 first / 98 second complete pools): market top-3 gives 7.1/6.1% 6/6 and 57.9/57.1% 4/6+ versus model top-3 4.0/2.0% and 54.8/48.0%. At 300 TL: first model 3.2/21.4/45.2 vs market 2.4/22.2/44.4; second model 3.1/15.3/41.8 vs market 2.0/15.3/50.0. At 1,286.25 TL: first model 7.1/30.2/61.1 vs market 7.1/33.3/61.9; second model 5.1/27.6/57.1 vs market 6.1/31.6/59.2.
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
+
+## Current state (v154)
+- Cache: `race-analysis-shell-v154`; tests: 665.
+- **Bülten has the budget again.** `bulletinBudgetInput` sits under the bulletin textarea and is mirrored two-way with the Kurgu `butceInput` (`syncBudgetMirror`). Typing a budget on either tab saves the draft and, once the bulletin is analysed, rebuilds the coupon after 500 ms. The stray closing `</div>` in the Bülten card is gone.
+- **Analiz is scoring only.** The "Safkan hafıza sorgusu" card, its `?safkan` command parser (`renderHorseMemoryQuery`) and both listeners were removed. The tab keeps the race tables, the deterministic model inventory and the bulletin-read summary.
+- **Kurgu names one final coupon.** `coverageRecommendation` derives the robot's single recommendation from the existing planner: at least two horses on every leg (the safe floor), then the 4th horse on the leg whose top-two AGF covers the least. That is the archive's largest marginal coverage gain. The recommended budget is therefore `2^6 × unit` at the floor and `2^5 × 4 × unit` at the upgrade: **80 TL → 160 TL on a TJK card (1.25 TL/column)**, exactly the "80 TL isterim, robot 160 TL önerir" flow. `renderRobotCoupon` shows both Altılı pools at the recommended budget with per-leg horse numbers, plus "Senin bütçen 80 TL → 64 kolon" and an "Ekonomik taban" button. "Bu kurguyu kullan" writes the budget into both inputs and renders the full coupon.
+- **The budget ladder is a compact plan.** The five large cards × two pools became one row per budget: amount, `1. Altılı` / `2. Altılı` columns and TL, and a `Kullan` button. The robot's safe and recommended budgets are merged into the list and the recommended row carries a ⭐ badge. Per-leg picks stay in the robot card and the full coupon instead of being repeated five times. The budget list, unit price and small 6/6 mode moved into a collapsed "Gelişmiş ayarlar" block.
+- **Foreign unit price is 1.00 TL.** `recommendedUnitPrice(venueText, { foreign: true })` returns `{ price: 1.00, label: "Yabancı 6'lı Ganyan" }`; named pools (Finger Lakes 1.75, San Isidro 1.00) still win. `syncVenueFromBulletin` and the draft restore pass `foreign` from `metadata.countryCode`. Before this, a foreign card inherited TJK's 1.25 TL, so a 64 TL budget bought only 51 columns and the planner fell back to 32 columns. Verified in headless Chromium: Gulfstream Park at 1.00 TL, 64 TL → **64 columns / 64 TL**; TJK at 1.25 TL, 80 TL → 64 columns.
+- **Less noise in the full coupon.** The rationale, market coverage, wildcard, coverage-cost, favourite/contender, excluded-pick and single/small-kurgu blocks now live in a collapsed "Kupon gerekçesi, kapsam ve ek öneriler" `<details>`; only the leg list, the total and hard warnings stay visible. The chain warning is collapsed the same way.
+- **Verified headless (390×844).** Foreign 8-race bulletin: 8 races scored, no horse-memory card, auto unit 1.00 TL, robot 128 TL / 128 columns, ladder ⭐ on 128, user 64 TL → 64 columns. Domestic 8-race bulletin: unit 1.25 TL, robot 160 TL / 128 columns, user 80 TL → 64 columns, primary button set both inputs to 160 and rendered two 128-column coupons. No page errors.
+- No scoring weight, probability calibration, coupon allocation, archive row, API or database change.
 
 ## Current state (v153)
 - Cache: `race-analysis-shell-v153`; tests: 663.
