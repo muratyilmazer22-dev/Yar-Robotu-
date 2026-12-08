@@ -1450,23 +1450,18 @@ test('free-text status lines still set the race status', () => {
   assert.equal(parseRacesDetailed(bulletin.replace('Canlı yayın', 'Koşu sonuçlandı')).races[0].status, 'finished');
 });
 
-test('infers a venue outside the TJK list from the header date line', () => {
-  assert.deepEqual(
-    { date: parseBulletinMetadata('Konya 11.12.2026 Cuma').date, city: parseBulletinMetadata('Konya 11.12.2026 Cuma').city },
-    { date: '2026-12-11', city: 'Konya' }
-  );
-  assert.equal(parseBulletinMetadata('Konya 11 Aralık 2026 Cuma').city, 'Konya');
-  assert.equal(parseBulletinMetadata('11.12.2026 Cuma Konya').city, 'Konya');
-  assert.equal(parseBulletinMetadata('KONYA 11 ARALIK 2026 CUMA').city, 'Konya');
-  assert.equal(parseBulletinMetadata('Ankara 11.12.2026 Cuma').city, 'Ankara');
+test('does not invent a venue from a header word that is not a racecourse', () => {
+  const metadata = parseBulletinMetadata('Konya 11.12.2026 Cuma');
+  assert.equal(metadata.date, '2026-12-11');
+  assert.equal(metadata.city, '');
   assert.equal(parseBulletinMetadata('Sonuçlar 11.12.2026').city, '');
-  assert.equal(parseBulletinMetadata('Yarış Programı 11.12.2026').city, '');
+  assert.equal(parseBulletinMetadata('Ankara 11.12.2026 Cuma').city, 'Ankara');
 });
 
-test('a pasted result from an unknown racecourse resolves its date and venue without manual input', () => {
+test('a pasted result from a known racecourse resolves its date and venue without manual input', () => {
   const T = '\t';
   const bulletin = [
-    'Konya 11.12.2026 Cuma',
+    'İzmir 11.12.2026 Cuma',
     '1. Koşu 14:00 Handikap 1400 Kum',
     ['Sıra', 'At No', 'At İsmi', 'Derece'].join(T),
     ['1', '1', 'TEST ATI', '1.30.00'].join(T),
@@ -1474,7 +1469,7 @@ test('a pasted result from an unknown racecourse resolves its date and venue wit
   ].join('\n');
   const metadata = parseBulletinMetadata(bulletin);
   assert.equal(metadata.date, '2026-12-11');
-  assert.equal(metadata.city, 'Konya');
+  assert.equal(metadata.city, 'İzmir');
   const races = parseRaces(bulletin, { resultContext: true });
   assert.equal(races.length, 1);
   assert.equal(races[0].horses.length, 2);
