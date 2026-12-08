@@ -65,14 +65,14 @@ test('offers the last six races as the second altılı when the bulletin has no 
   assert.deepEqual(getPoolStarts(races), [1, 2]);
 });
 
-test('an official 6’lı Ganyan marker overrides the generic first pool and starts from its marked race', () => {
+test('an official 6’lı Ganyan marker keeps its marked race and adds the standard first pool', () => {
   const races = Array.from({ length: 7 }, (_, index) => ({ no: index + 1 }));
   const bulletin = `1. Koşu 14:00 Şartlı 3 1400 Kum
 7’li Ganyan Bu koşudan başlar
 2. Koşu 14:30 Şartlı 1 1300 Kum
     6'LI GANYAN Bu koşudan başlar`;
 
-  assert.deepEqual(getPoolStarts(races, bulletin), [2]);
+  assert.deepEqual(getPoolStarts(races, bulletin), [1, 2]);
 });
 
 test('creates first and second six-leg pools only from both official bulletin markers', () => {
@@ -103,11 +103,21 @@ test('does not guess a start for an ambiguous preamble marker without a race hea
   assert.deepEqual(getPoolStarts(races, bulletin), []);
 });
 
-test('uses an explicit start number when the marker sits before the first race header', () => {
+test('uses an explicit start number and adds the standard first pool', () => {
   const races = Array.from({ length: 8 }, (_, index) => ({ no: index + 1 }));
   const bulletin = `6'lı Ganyan 3. koşudan başlar\n1. Koşu 14:00`;
 
-  assert.deepEqual(getPoolStarts(races, bulletin), [3]);
+  assert.deepEqual(getPoolStarts(races, bulletin), [1, 3]);
+});
+
+test('offers the complementary standard pool when only one official marker exists', () => {
+  const twelve = Array.from({ length: 12 }, (_, index) => ({ no: index + 1 }));
+  const eight = Array.from({ length: 8 }, (_, index) => ({ no: index + 1 }));
+  const fourteen = Array.from({ length: 14 }, (_, index) => ({ no: index + 1 }));
+
+  assert.deepEqual(getPoolStarts(twelve, '1. Koşu 14:00\n6’lı Ganyan Bu koşudan başlar'), [1, 7]);
+  assert.deepEqual(getPoolStarts(eight, '1. Koşu 14:00\n6’lı Ganyan Bu koşudan başlar'), [1, 3]);
+  assert.deepEqual(getPoolStarts(fourteen, '9. Koşu 18:00\n6’lı Ganyan Bu koşudan başlar'), [1, 9]);
 });
 
 test('infers the last-six second altılı start on longer cards without markers', () => {

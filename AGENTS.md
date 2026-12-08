@@ -63,6 +63,13 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v131)
+- Cache: `race-analysis-shell-v131`; tests: 568.
+- **A single official marker no longer suppresses the other pool.** `getPoolStarts` returned only the marked start, so a bulletin that named just one `6'lı Ganyan … koşudan başlar` produced one coupon. It now keeps the marked pool and adds the complementary standard pool (marked start is the first race → add the last-six start; otherwise add the first race), capped at two pools. Both markers still win, and an unresolvable marker still returns no pool instead of guessing.
+- **Result tables are detected without a "sonuçlandı" heading.** A header row with a rank column (`Sıra`/`S`/`Sonuç`/`Rank`) and a result-time column (`Derece`/`Time`/`Zaman`), or a `Derece` cell holding a real race time when there is no rank column, marks the race `finished`. In that shape the parenthetical next to the name is the finish position, so it becomes the rank instead of a horse number. Such legs are excluded from coupons; the open pool still produces a coupon.
+- `parser.test.js` pins a 12-race card whose first six races carry `Derece` times and parenthetical finish positions: statuses 1–6 finished / 7–12 scheduled, ranks from parentheses, pools `[1, 7]`, first pool `finished-race`, second pool buildable.
+- No scoring, weight, coupon allocation, API or database change.
+
 ## Current state (v130)
 - Cache: `race-analysis-shell-v130`; tests: 566.
 - **Both Altılı pools are generated when the bulletin has no official marker.** `getPoolStarts` returned only `[firstRace]` in that case, so pasting a full card produced a Birinci Altılı coupon and never an İkinci Altılı one. Without a marker it now returns the first six races and the **last six races** (the TJK second-pool rule): 12 races → `[1, 7]`, 8 → `[1, 3]`, 7 → `[1, 2]`, 6 or fewer → one pool. Official `6'lı Ganyan … koşudan başlar` / `Altılı … koşudan başlar` markers still override the default, and a marker without a resolvable start still returns no pool instead of guessing.
