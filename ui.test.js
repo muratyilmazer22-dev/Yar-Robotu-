@@ -85,7 +85,16 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.doesNotMatch(html, /id="couponModeInput"/);
   assert.doesNotMatch(html, /Dengeli · 4\/6 istikrar/);
   assert.match(html, /id="couponModeNote"/);
-  assert.match(html, /Kupon modu: sistem tarafından otomatik seçilir/);
+  assert.match(html, /Kupon modu otomatik seçilir/);
+  assert.match(html, /id="tab-kurgu"/);
+  assert.match(html, /id="panel-kurgu"/);
+  assert.match(html, /id="budgetLadderArea"/);
+  assert.match(html, /id="budgetLadderButton"/);
+  assert.match(html, /id="backtestScope"/);
+  const kurguPanel = html.match(/<section class="panel" id="panel-kurgu"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.match(kurguPanel, /id="kuponAlani"/);
+  assert.match(kurguPanel, /id="butceInput"/);
+  assert.match(kurguPanel, /id="budgetLadderInput"/);
   assert.match(html, /6\/6 avcısı/);
   assert.match(script, /window\.RacePipeline\.planCoupon/);
   assert.match(pipelineSource, /getSixHunterPlan/);

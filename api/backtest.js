@@ -1,4 +1,4 @@
-const { and, eq, gte, lte } = require('drizzle-orm');
+const { and, desc, eq, gte, lte, not } = require('drizzle-orm');
 const { raceHistory, robotMemory } = require('../lib/db/schema');
 const { MODEL_KEY, MODEL_VERSION } = require('../lib/model-version');
 const { analyzeRace, BASE_WEIGHTS, PROBABILITY_SHRINK, raceWinProbabilities } = require('../scoring');
@@ -7,6 +7,7 @@ const { getWinnerRank, getWinnerRankBucket, summarizeWinnerRankContexts } = requ
 const { createReturnMetrics, recordReturn, finalizeReturnMetrics } = require('../lib/backtest-economics');
 const { evaluateWalkForward } = require('../lib/advanced-model-evaluation');
 const { todayInTurkey } = require('../lib/race-dates');
+const { domesticCondition } = require('../lib/serverless/race-history');
 
 // The walk-forward refits the model for every fold; on the three-month archive that is far more
 // than one request should spend. Reuse the result for a few minutes on the same instance.
@@ -27,6 +28,14 @@ const { summarizeSixLegPools } = require('../lib/six-leg-metrics');
 const { selectionUnits } = require('../lib/ekuri');
 const { buildCouponLeg, legsToPicks } = require('../lib/pipeline');
 const { evaluateSixLegPlans } = require('../lib/six-leg-plan-backtest');
+
+const BACKTEST_SCOPES = new Set(['domestic', 'foreign', 'all']);
+function parseBacktestQuery(query = {}, today = todayInTurkey()) {
+  const requested = String(query.scope || '').toLowerCase();
+  const scope = BACKTEST_SCOPES.has(requested) ? requested : 'domestic';
+  const limit = Math.min(5000, Math.max(1, Number.parseInt(query.limit, 10) || 2000));
+  return { from: query.from || '1900-01-01', to: query.to || today, scope, limit };
+}
 
 function validDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const parsed = new Date(`${value}T00:00:00Z`); return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
@@ -52,8 +61,7 @@ module.exports = async function handler(req, res) {
   }
 
   const today = todayInTurkey();
-  const from = req.query.from || '1900-01-01';
-  const to = req.query.to || today;
+  const { from, to, scope, limit } = parseBacktestQuery(req.query || {}, today);
   if (!validDate(from) || !validDate(to) || from > to || to > today) {
     return res.status(400).json({ error: 'Use a valid archived date range that does not extend into the future.' });
   }
@@ -66,9 +74,16 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const rows = await database.select().from(raceHistory)
-      .where(and(gte(raceHistory.raceDate, from), lte(raceHistory.raceDate, to)))
-      .orderBy(raceHistory.raceDate, raceHistory.city, raceHistory.raceNo);
+    const scopeCondition = scope === 'domestic' ? domesticCondition : scope === 'foreign' ? not(domesticCondition) : null;
+    const conditions = [gte(raceHistory.raceDate, from), lte(raceHistory.raceDate, to)];
+    if (scopeCondition) conditions.push(scopeCondition);
+    // The archive now holds more than 10k foreign rows. Score the newest bounded sample so the
+    // 120s function can still answer; `sampled` tells the client the sample was capped.
+    const sampledDescending = await database.select().from(raceHistory)
+      .where(and(...conditions))
+      .orderBy(desc(raceHistory.raceDate), desc(raceHistory.city), desc(raceHistory.raceNo))
+      .limit(limit);
+    const rows = sampledDescending.reverse();
     const normalizedRows = normalizeArchiveRows(rows);
     const { eligible: analysisRows, excluded: qualityExcludedRows } = partitionBacktestRows(normalizedRows);
     const qualityExclusionReasons = {};
@@ -346,6 +361,9 @@ module.exports = async function handler(req, res) {
       model: 'deterministic-baseline-v1',
       from,
       to,
+      scope,
+      sampleLimit: limit,
+      sampled: rows.length >= limit,
       storedRaces: rows.length,
       qualityExcludedRaces: qualityExcludedRows.length,
       qualityExclusionReasons,
@@ -446,6 +464,7 @@ module.exports = async function handler(req, res) {
   }
 };
 
+module.exports.parseBacktestQuery = parseBacktestQuery;
 module.exports.identity = identity;
 module.exports.normalizeIdentityName = normalizeIdentityName;
 module.exports.archiveFormScore = archiveFormScore;

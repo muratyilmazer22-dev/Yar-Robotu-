@@ -74,6 +74,20 @@ test('user bulletin outcomes take precedence over official archive duplicates', 
   assert.equal(personalFirst.corrected, false);
 });
 
+test('a foreign archive projection is not personal history and dedupes against the personal race', () => {
+  const { identity } = require('./lib/learning-evaluation');
+  const personal = outcome('2026-12-01', 2);
+  const foreignArchive = { ...outcome('2026-12-01', 1), sourceKey: 'arc:GB:2026-12-01:İstanbul:1' };
+
+  assert.equal(isPersonalBulletinOutcome(foreignArchive), false);
+  assert.equal(identity(foreignArchive), '2026-12-01:İstanbul:1');
+  assert.equal(evaluateForwardComparison([foreignArchive], { rating: 1 }).validated, false);
+  const merged = mergeOutcome([foreignArchive], personal);
+  assert.equal(merged.outcomes.length, 1, 'the foreign projection and the personal race share one identity');
+  assert.equal(merged.outcomes[0].winner, 2, 'the personal result wins');
+  assert.equal(merged.added, true);
+});
+
 test('does not claim a forward comparison without five distinct dates', () => {
   const report = evaluateForwardComparison([outcome('2026-01-01'), outcome('2026-01-02')], { rating: 1 });
 
