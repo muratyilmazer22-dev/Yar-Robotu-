@@ -63,6 +63,13 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v159)
+- Cache: `race-analysis-shell-v159`; tests: 665.
+- **Tab order is Bülten → Kurgu → Analiz → Sonuç.** The nav buttons and the panel DOM order were swapped together, so keyboard arrow navigation, `aria-controls`, the active panel and the visual order all agree. The mobile grid keeps the two priority tabs (Bülten, Kurgu) first.
+- **Every completed analysis lands on Kurgu when coupons exist.** `runAnalysis` now ends with `setTab(couponReady ? "kurgu" : "analiz")`, so the manual “Analizi başlat” button no longer sends the user to Analiz; the auto-paste path behaves the same. Analiz is used only when no coupon could be built (for example, a blocking parse warning or fewer than six races), so the user still sees why.
+- Verified on a 390×844 headless run: nav reads `Bülten, Kurgu, Analiz, Sonuç`; panels are `panel-bulten, panel-kurgu, panel-analiz, panel-ogrenme`; manual analyze and paste both land on `panel-kurgu` with the Kurgu tab selected and four coupon cards; all four tabs open with no page errors.
+- No scoring weight, probability calibration, coupon allocation, archive row or database change.
+
 ## Current state (v158)
 - Cache: `race-analysis-shell-v158`; tests: 665.
 - **Paste is the primary action.** The Bülten textarea now listens for `paste`: 600 ms after a paste it runs the normal analysis automatically, waits out any analysis already in flight, and switches to the **Kurgu** tab when both Altılı coupons are ready. The manual “Analizi başlat” button still exists as a fallback and still opens **Analiz**. A 390×844 headless run pasted an 8-race card and reached the Kurgu tab with four coupon cards in ~1.4 s.

@@ -222,26 +222,31 @@ test('the Kurgu tab waits for the analysis before rendering coupons', () => {
   assert.match(script, /const refreshKurgu = \(\) => \{\s*if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) return;/);
   assert.match(script, /const tryAutoAnalyze = \(\) => \{/);
   assert.match(script, /addEventListener\("paste", \(\) => \{[\s\S]*?setTimeout\(tryAutoAnalyze, 600\)/);
-  assert.match(script, /void analyze\(\{ auto: true \}\)/);
-  assert.match(script, /setTab\(options\.auto && couponReady \? "kurgu" : "analiz"\)/);
+  assert.match(script, /tryAutoAnalyze[\s\S]*?void analyze\(\)/);
+  assert.match(script, /setTab\(couponReady \? "kurgu" : "analiz"\)/);
   assert.match(script, /clearButton[\s\S]*?invalidateAnalyzedCoupon\(\)/);
 });
 
 test('the simplified UI keeps budget and unit on Bülten and two coupons per Altılı on Kurgu', () => {
   const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  const nav = html.match(/<nav class="section-nav"[\s\S]*?<\/nav>/)?.[0] || "";
+  assert.ok(nav.indexOf('id="tab-bulten"') < nav.indexOf('id="tab-kurgu"'));
+  assert.ok(nav.indexOf('id="tab-kurgu"') < nav.indexOf('id="tab-analiz"'));
+  assert.ok(nav.indexOf('id="tab-analiz"') < nav.indexOf('id="tab-ogrenme"'));
+  assert.ok(html.indexOf('id="panel-kurgu"') < html.indexOf('id="panel-analiz"'));
 
   const bultenPanel = html.match(/<section class="panel active" id="panel-bulten"[\s\S]*?<\/section>/)?.[0] || '';
   assert.match(bultenPanel, /id="butceInput"/);
   assert.match(bultenPanel, /id="birimInput"/);
   assert.doesNotMatch(bultenPanel, /bulletinBudgetInput/);
 
-  const kurguPanel = html.slice(html.indexOf('id="panel-kurgu"'), html.indexOf('id="panel-ogrenme"'));
+  const kurguPanel = html.slice(html.indexOf('id="panel-kurgu"'), html.indexOf('id="panel-analiz"'));
   assert.doesNotMatch(kurguPanel, /id="butceInput"|id="birimInput"|bulletinBudgetInput/);
   assert.match(kurguPanel, /id="kurguCoupons"/);
   assert.match(html, /id="couponModeNote"/);
 
-  const analizPanel = html.slice(html.indexOf('id="panel-analiz"'), html.indexOf('id="panel-kurgu"'));
+  const analizPanel = html.slice(html.indexOf('id="panel-analiz"'), html.indexOf('id="panel-ogrenme"'));
   assert.doesNotMatch(analizPanel, /horseMemoryQueryForm|Safkan hafıza sorgusu/);
   assert.doesNotMatch(script, /renderHorseMemoryQuery|horseMemoryQueryForm/);
   assert.match(analizPanel, /id="kosuSonucAlani"/);

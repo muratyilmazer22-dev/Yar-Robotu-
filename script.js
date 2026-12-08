@@ -2575,7 +2575,7 @@ async function openFullCoupon(poolKey, source) {
   showMessage(status, `${source === "robot" ? "Yarış Robotu kuponu" : "Kendi bütçeniz"} ${budget.toFixed(2)} TL için açıldı.`, "success");
   $("couponBuilderTitle")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
-async function analyze(options = {}) {
+async function analyze() {
   const button = $("analyzeButton");
   if (!button || button.disabled) return;
   button.disabled = true;
@@ -2595,7 +2595,7 @@ async function analyze(options = {}) {
     }
     await runAnalysis((completed, total) => {
       button.textContent = `Koşular analiz ediliyor… ${completed}/${total}`;
-    }, { auto: Boolean(options.auto) });
+    });
   } catch (error) {
     showMessage($("bultenUyariAlani"), error?.message || "Analiz tamamlanamadı. Girdi ve bağlantıyı kontrol edip tekrar deneyin.", "error");
   } finally {
@@ -2629,7 +2629,7 @@ function preRaceCheckMarkup(races, text, previousProgram) {
   if (!notices.length) return "";
   return `<section class="alert pre-race-check" role="status"><strong>Yarış öncesi son kontrol</strong><ul>${notices.map((notice) => `<li>${escapeHtml(notice)}</li>`).join("")}</ul></section>`;
 }
-async function runAnalysis(onProgress, options = {}) {
+async function runAnalysis(onProgress) {
   const runToken = analysisRenderToken;
   const input = $("hamBultenInput").value.trim();
   analysisSnapshot = null;
@@ -2774,7 +2774,7 @@ async function runAnalysis(onProgress, options = {}) {
   if (locallySaved && couponReady) {
     showMessage(warning, `${statusMessage} ${dataHandlingMessage} Kupon üretildi; bülten alanı düzenleme için korundu.`, "success");
   }
-  setTab(options.auto && couponReady ? "kurgu" : "analiz");
+  setTab(couponReady ? "kurgu" : "analiz");
 }
 
 function softmaxScores(horses, weights) {
@@ -4413,7 +4413,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
     if (text === lastAnalyzedBulletin) return;
-    void analyze({ auto: true });
+    void analyze();
   };
   $("hamBultenInput")?.addEventListener("paste", () => {
     scheduleVenueDetection(0);
