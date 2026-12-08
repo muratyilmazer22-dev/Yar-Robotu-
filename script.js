@@ -2501,8 +2501,12 @@ function couponChoiceMarkup(coupon, label, source, poolKey, emptyMessage) {
 function renderKurguCoupons() {
   const target = $("kurguCoupons");
   if (!target) return;
-  if (!lastAnalyzedBulletin || !lastAnalysis.length) {
+  if (!lastAnalyzedBulletin) {
     target.innerHTML = `<p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p>`;
+    return;
+  }
+  if (!lastAnalysis.length) {
+    target.innerHTML = `<p class="muted">Bültendeki koşuların tamamı koşulmuş ya da açık koşu bulunamadı; kupon üretilmedi. Sonuçları Sonuç sekmesinden ekleyebilirsiniz.</p>`;
     return;
   }
   const context = couponContext();
@@ -2774,7 +2778,8 @@ async function runAnalysis(onProgress) {
   if (locallySaved && couponReady) {
     showMessage(warning, `${statusMessage} ${dataHandlingMessage} Kupon üretildi; bülten alanı düzenleme için korundu.`, "success");
   }
-  setTab(couponReady ? "kurgu" : "analiz");
+  // Kurgu is the landing tab: the coupon is the product, and the score table is a manual check.
+  setTab("kurgu");
 }
 
 function softmaxScores(horses, weights) {
