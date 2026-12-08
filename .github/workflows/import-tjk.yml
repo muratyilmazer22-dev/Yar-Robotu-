@@ -19,10 +19,17 @@ on:
           - audit-countries
           - inspect-bulletins
           - foreign-fixtures
+          - foreign-import-dry
+          - foreign-import-apply
       date:
-        description: "Tek tarih (YYYY-MM-DD); single-date icin"
+        description: "Baslangic tarihi (YYYY-MM-DD); single-date ve foreign-import icin"
         required: false
         default: "2026-12-06"
+        type: string
+      date_to:
+        description: "Bitis tarihi (YYYY-MM-DD); foreign-import icin bos birakilabilir"
+        required: false
+        default: ""
         type: string
 
 jobs:
@@ -68,4 +75,10 @@ jobs:
       - name: Fetch foreign bulletin fixtures (read-only)
         if: github.event.inputs.step == 'foreign-fixtures'
         run: node scripts/inspect-bulletin-memory.js fixture
+      - name: Foreign archive dry run
+        if: github.event.inputs.step == 'foreign-import-dry'
+        run: node scripts/import-foreign-bulletins.js --from=${{ github.event.inputs.date }} --to=${{ github.event.inputs.date_to }}
+      - name: Foreign archive apply
+        if: github.event.inputs.step == 'foreign-import-apply'
+        run: node scripts/import-foreign-bulletins.js --from=${{ github.event.inputs.date }} --to=${{ github.event.inputs.date_to }} --apply
         
