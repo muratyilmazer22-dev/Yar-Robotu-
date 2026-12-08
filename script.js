@@ -3364,8 +3364,8 @@ async function compareResults() {
     return validNumbers && validPlaces && winners.length === 1 ? [race] : [];
   });
   const resultDate = manuallySelected ? selectedContext.dataset.date : resultVenue.date || programContext?.date || inferredContext?.date || requestedDate;
-  const venueNote = resolvedCity ? "" : " Hipodrom bültenden okunamadı; kayıt at ve jokey geçmişi için tutuldu, hipodrom/pist istatistiklerine katılmadı.";
   const resolvedCity = manuallySelected ? selectedContext.dataset.city : venueTrusted ? (resultVenue.city || programContext?.city || inferredContext?.city || requestedCity) : "";
+  const venueNote = resolvedCity ? "" : " Hipodrom bültenden okunamadı; kayıt at ve jokey geçmişi için tutuldu, hipodrom/pist istatistiklerine katılmadı.";
   const resultCity = normalize(resolvedCity);
   if (!resultDate) {
     const resultsHelp = state.predictions.length

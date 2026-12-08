@@ -63,6 +63,12 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v144)
+- Cache: `race-analysis-shell-v144`; tests: 588.
+- **The v143 result save threw before it could compare.** The venue note read `resolvedCity` one line above its `const` declaration, so every save ended with `ReferenceError: Cannot access 'resolvedCity' before initialization`, the catch block reported "Sonuç hafızaya işlendi. Otomatik karşılaştırma tamamlanamadı", and nothing was matched or archived. Found by driving the real production page over the DevTools protocol (paste → save), not by reading the code. The note is now declared after the city, and `ui.test.js` fails if it moves above it again.
+- **Result paste end to end on production:** a two-race TJK results page pasted into the box now saves, archives and compares. `node --check` cannot catch this class of error, so any change inside `compareResults` must be exercised through the page before release.
+- No scoring weight, coupon allocation, API or database change.
+
 ## Current state (v143)
 - Cache: `race-analysis-shell-v143`; tests: 587.
 - **A real TJK results page can be pasted and saved.** Three parser defects blocked the "Sonuç öğrenme" box; all three are fixed in `parser.js`.
