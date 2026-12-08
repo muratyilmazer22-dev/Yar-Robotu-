@@ -578,6 +578,7 @@
     const races = [];
     const unreadableRaceNumbers = new Set();
     const emptyRaceNumbers = [];
+    const inferredRaceNumbers = [];
     const conditions = parseRaceConditions(text);
     const metadata = parseBulletinMetadata(text);
     const ekuriNotes = new Map();
@@ -745,12 +746,33 @@
       const normalizedHeaders = cells.map(normalizeHeader);
       const nameIndex = normalizedHeaders.findIndex(isHorseNameHeader);
       if (nameIndex >= 0) {
+        // A horse table that begins without its "N. Koşu" header (for example the last race of
+        // a bulletin copied from a race-detail page) must not merge into the previous race.
+        if (current && current.horses.length > 0 && normalizedHeaders.some(isHorseNumberHeader)) {
+          races.push(current);
+          const inferredNo = current.no + 1;
+          inferredRaceNumbers.push(inferredNo);
+          current = {
+            no: inferredNo,
+            time: '',
+            status: 'scheduled',
+            title: 'Koşu',
+            raceType: '',
+            distance: null,
+            surface: '',
+            weather: conditions.weather,
+            trackCondition: conditions.trackCondition,
+            surfaceChange: conditions.surfaceChange,
+            horses: [],
+            inferredHeader: true
+          };
+        }
         headers = normalizedHeaders;
         // A rank column plus a result-time column is a result table, even when the race
         // heading does not say "sonuçlandı"; such a leg must never enter a coupon.
         const hasResultRankHeader = normalizedHeaders.some((header) => header.includes('sira') || header === 's' || header.includes('sonuc') || header.includes('result') || header.includes('rank') || header.includes('placing') || header.includes('position'));
         const hasResultTimeHeader = normalizedHeaders.some((header) => ['derece', 'time', 'zaman', 'finish time'].includes(header));
-        if (hasResultRankHeader && hasResultTimeHeader && current.status === 'scheduled') current.status = 'finished';
+        if (current && hasResultRankHeader && hasResultTimeHeader && current.status === 'scheduled') current.status = 'finished';
         continue;
       }
       if (cells.every((cell) => /^[-\s:]*$/.test(cell))) continue;
@@ -961,7 +983,10 @@
         .map((number) => `${number}. koşu başlığı bulundu ancak okunabilir at satırı bulunamadı.`),
       ...[...unreadableRaceNumbers].map((number) => `${number}. koşuda en az bir at satırı okunamadı; eksik atla analiz/kupon üretmeyin.`)
     ];
-    return { races: parsedRaces, warnings: [...new Set(warnings)] };
+    const notes = inferredRaceNumbers
+      .filter((number) => parsedNumbers.has(number))
+      .map((number) => `${number}. koşunun başlığı bulunamadı; koşu numarası önceki koşudan sırayla tahmin edildi. Bülteni kontrol edin.`);
+    return { races: parsedRaces, warnings: [...new Set(warnings)], notes: [...new Set(notes)] };
   }
 
   function parseRaces(text, options = {}) {

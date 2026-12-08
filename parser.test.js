@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { parseRaces, parseRacesDetailed, parseRaceConditions, parseBulletinMetadata, parseBulletinVenues } = require('./parser');
 const { auditCouponPool } = require('./lib/bulletin-quality');
-const { getPoolStarts } = require('./lib/coupon-optimizer');
+const { getPoolStarts, getPoolPlan } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 test('extracts weather and surface-change notes from the bulletin text', () => {
@@ -1340,4 +1340,29 @@ test('reports a pipe-delimited runner row it cannot read instead of dropping it 
   ].join('\n');
   const parsed = parseRacesDetailed(bulletin, { resultContext: true });
   assert.ok(parsed.warnings.some((warning) => warning.includes('1. koşuda en az bir at satırı okunamadı')));
+});
+
+test('a race table without its "N. Koşu" header starts the next race instead of merging into the previous one', () => {
+  const T = '\t';
+  const simple = (no) => [
+    `${no}. Koşu 1${no}:00 Handikap 1200 Kum`,
+    `At No${T}At İsmi${T}AGF${T}Oran`,
+    `1${T}AT${no}A${T}%25${T}2.10`,
+    `2${T}AT${no}B${T}%20${T}3.00`,
+    `3${T}AT${no}C${T}%12${T}6.00`
+  ].join('\n');
+  const header = ['N','At İsmi','Yaş','Orijin(Baba - Anne)','Sıklet','Jokey','Sahip','Antrenör','St','HP','Son 6 Y.','KGS','s20','En İyi D.','Gny','AGF','İdm'].join(T);
+  const lastRows = [
+    ['1','OKANDA','3y d e','x','59','j','s','t','13','6','009','49','17','1.23.46','101.30','%0(14)'].join(T),
+    ['2','SECRET LAV','5y d k','x','58','j','s','t','15','75','578007','7','12','1.15.09','21.55','%6(5)'].join(T)
+  ].join('\n');
+  const bulletin = [1, 2, 3, 4, 5, 6].map(simple).join('\n') + `\n${header}\n${lastRows}\nGANYAN\nİKİLİ\n`;
+  const parsed = parseRacesDetailed(bulletin);
+  assert.deepEqual(parsed.races.map((race) => race.no), [1, 2, 3, 4, 5, 6, 7]);
+  assert.equal(parsed.races[5].horses.length, 3);
+  assert.equal(parsed.races[6].horses.length, 2);
+  assert.deepEqual(parsed.warnings, []);
+  assert.ok(parsed.notes.some((note) => note.includes('7. koşunun başlığı bulunamadı')));
+  const plan = getPoolPlan(parsed.races, bulletin);
+  assert.deepEqual(plan.map((pool) => pool.start), [1, 2]);
 });
