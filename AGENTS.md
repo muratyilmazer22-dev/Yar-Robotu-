@@ -63,6 +63,10 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v155)
+- Cache: `race-analysis-shell-v155`; tests: 665.
+- The full-coupon total moved into the card header and wraps as "64 kolon · 64.00 TL" on one line with the budget note below on a 390 px viewport (`.coupon-total{flex-wrap:wrap}`, `strong{white-space:nowrap}`).
+
 ## Current state (v154)
 - Cache: `race-analysis-shell-v154`; tests: 665.
 - **Bülten has the budget again.** `bulletinBudgetInput` sits under the bulletin textarea and is mirrored two-way with the Kurgu `butceInput` (`syncBudgetMirror`). Typing a budget on either tab saves the draft and, once the bulletin is analysed, rebuilds the coupon after 500 ms. The stray closing `</div>` in the Bülten card is gone.
