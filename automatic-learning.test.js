@@ -237,3 +237,16 @@ test('holdout ranking breaks exact score ties by horse number', () => {
   assert.equal(report.holdoutEvaluation.fixed.hitRate, 1);
   assert.equal(report.holdoutEvaluation.learned.hitRate, 1);
 });
+
+test('foreign racecards stay readable but never enter weight training', () => {
+  const { trainingRows } = require('./lib/automatic-learning');
+  const rows = [
+    { city: 'İzmir', program: { countryCode: 'TR', country: 'Türkiye' } },
+    { city: 'Bursa', program: {} },
+    { city: 'Ascot', program: { countryCode: 'GB', country: 'United Kingdom' } },
+    { city: 'Charles Town', program: { countryCode: 'US', country: 'United States' } }
+  ];
+  assert.deepEqual(trainingRows(rows).map((row) => row.city), ['İzmir', 'Bursa']);
+  assert.equal(trainingRows([]).length, 0);
+  assert.equal(trainingRows(undefined).length, 0);
+});

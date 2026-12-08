@@ -801,7 +801,7 @@ let localWriteDirty = false;
 let localWriteInFlight = null;
 let localWriteFlushRequested = false;
 let localWriteWaiters = [];
-const isTjkOutcome = (item) => String(item?.sourceKey || "").startsWith("tjk:");
+const isArchiveOutcome = (item) => /^(tjk|arc):/.test(String(item?.sourceKey || ""));
 function compactStateForStorage(nextState) {
   return window.RaceMemoryCompact?.compactStateForStorage
     ? window.RaceMemoryCompact.compactStateForStorage(nextState)
@@ -870,13 +870,13 @@ function writeLocalState({ refreshViews = true } = {}) {
           // Assigning the merged state is enough to know whether another tab contributed:
           // the merge only ran when the stored copy was not our own last write.
           const storedOutcomes = Array.isArray(mergedState.outcomes) ? mergedState.outcomes : [];
-          const ephemeralOutcomes = Array.isArray(state.outcomes) ? state.outcomes.filter(isTjkOutcome) : [];
+          const ephemeralOutcomes = Array.isArray(state.outcomes) ? state.outcomes.filter(isArchiveOutcome) : [];
           const resolved = revisionAtWrite === localStateRevision
             ? mergedState
             : mergeAccountMemory(state, mergedState);
           // The stored memory never contains the official archive projection; keep this
           // session's copy so the comparison panels do not lose it after a save.
-          state = { ...resolved, outcomes: [...storedOutcomes.filter((item) => !isTjkOutcome(item)), ...ephemeralOutcomes] };
+          state = { ...resolved, outcomes: [...storedOutcomes.filter((item) => !isArchiveOutcome(item)), ...ephemeralOutcomes] };
           lastPersistedRevision = revisionAtWrite;
           if (refreshViews && !wroteOwnRevisionOnly) refreshMemoryViews();
           memoryBroadcastChannel?.postMessage({ type: "memory-updated", source: memoryTabId });
@@ -906,7 +906,7 @@ function writeLocalState({ refreshViews = true } = {}) {
           mergedState = wroteOwnRevisionOnly ? outgoingState : mergeAccountMemory(outgoingState, normalizeState(storedState));
           // A copy written before v147 still holds the archive projection; the merge would put
           // it back, so the stored value is filtered again after merging.
-          mergedState = { ...mergedState, outcomes: (Array.isArray(mergedState.outcomes) ? mergedState.outcomes : []).filter((item) => !isTjkOutcome(item)) };
+          mergedState = { ...mergedState, outcomes: (Array.isArray(mergedState.outcomes) ? mergedState.outcomes : []).filter((item) => !isArchiveOutcome(item)) };
           store.put({ id: "current", value: mergedState, token });
         };
         currentRequest.onerror = () => transaction.abort();
@@ -2892,6 +2892,8 @@ function trainModel() {
 function outcomeKey(item) {
   return window.RaceLearningEvaluation.identity(item);
 }
+const archiveRowIdentity = (row) => window.RaceMemoryCompact.archiveRowIdentity(row);
+const archiveOutcomeKey = (row, raceNo) => window.RaceMemoryCompact.archiveOutcomeKey(row, raceNo);
 function archiveRowToOutcome(row) {
   const program = row.program || {};
   const results = row.results || {};
@@ -2955,7 +2957,7 @@ function archiveRowToOutcome(row) {
   return {
     raceNo: race.no,
     city: String(row.city || ""),
-    sourceKey: `tjk:${String(row.race_date || "").slice(0, 10)}:${String(row.city || "")}:${race.no}`,
+    sourceKey: archiveOutcomeKey(row, race.no),
     winner,
     winnerName: winningHorse.name,
     top3Hit: scored.slice(0, 3).some((horse) => horse.number === winner),
@@ -3095,7 +3097,7 @@ async function syncHistoricalArchive() {
     const archive = [];
     const pageSize = 5000;
     for (let offset = 0; ; offset += pageSize) {
-      const response = await window.RaceRobotRecovery.createRecoveryFetch()(`/api/race-history?limit=${pageSize}&offset=${offset}`, { headers: { Accept: "application/json" } });
+      const response = await window.RaceRobotRecovery.createRecoveryFetch()(`/api/race-history?scope=all&limit=${pageSize}&offset=${offset}`, { headers: { Accept: "application/json" } });
       const page = await response.json();
       if (!response.ok) throw new Error(page.error || "Arşiv hizmetine ulaşılamadı.");
       if (!Array.isArray(page)) throw new Error("Arşiv yanıt biçimi beklenmiyor.");
@@ -3108,9 +3110,9 @@ async function syncHistoricalArchive() {
     const converted = archive.map(archiveRowToOutcome).filter(Boolean);
     // Official archive outcomes are a projection of the archive, not user history: they are
     // replaced wholesale on every sync so a changed archive can never leave a stale row.
-    const previousTjkKeys = new Set(state.outcomes.filter(isTjkOutcome).map(outcomeKey));
+    const previousTjkKeys = new Set(state.outcomes.filter(isArchiveOutcome).map(outcomeKey));
     let freshCount = 0;
-    const mergedOutcomes = state.outcomes.filter((item) => !isTjkOutcome(item));
+    const mergedOutcomes = state.outcomes.filter((item) => !isArchiveOutcome(item));
     for (const item of converted) {
       if (!previousTjkKeys.has(outcomeKey(item))) freshCount += 1;
       mergedOutcomes.push(item);
@@ -3120,11 +3122,26 @@ async function syncHistoricalArchive() {
     state.archiveRaceCount = converted.length;
     state.archiveLatestDate = archive.map((row) => String(row.race_date || "").slice(0, 10)).sort().at(-1) || "";
     state.archiveSyncedAt = new Date().toISOString();
+    const foreignRows = archive.filter((row) => archiveRowIdentity(row).foreign);
+    const domesticCount = archive.length - foreignRows.length;
+    state.archiveDomesticCount = domesticCount;
+    state.archiveForeignCount = foreignRows.length;
+    state.archiveForeignCountries = [...new Set(foreignRows.map((row) => archiveRowIdentity(row).country || archiveRowIdentity(row).code || "Bilinmiyor"))].sort();
     const archiveChanged = freshCount > 0;
     const persistence = archiveChanged ? await persistCurrentMemory() : null;
     renderTrainingReport();
     updateMemory();
-    if (status) status.textContent = `Neon arşivinden ${converted.length.toLocaleString("tr-TR")} sonuçlu koşu alındı; ${freshCount.toLocaleString("tr-TR")} yeni koşu eklendi; ${correctedCount.toLocaleString("tr-TR")} eski sonuç düzeltildi. Son arşiv tarihi: ${state.archiveLatestDate || "bilinmiyor"}. ${state.trainingReport?.updated ? "Ayrılmış doğrulamada iyileşme görüldü; öğrenilmiş ağırlıklar etkin." : `Ağırlıklar ${MODEL_MIN_RACES} yarış ve ayrılmış doğrulama şartıyla güncellenir.`} ${persistence ? resultPersistenceNote(persistence) : "Kayıtlı sonuçlar zaten güncel; kişisel hafızada değişiklik yapılmadı."}`;
+    if (status) {
+      const scopeLine = converted.length
+        ? ` (${domesticCount.toLocaleString("tr-TR")} yerli · ${foreignRows.length.toLocaleString("tr-TR")} yabancı)`
+        : "";
+      const foreignNote = !converted.length
+        ? ""
+        : foreignRows.length
+          ? ` Yabancı pistler: ${state.archiveForeignCountries.slice(0, 6).join(", ")}${state.archiveForeignCountries.length > 6 ? "…" : ""}.`
+          : " Neon arşivinde yabancı pist kaydı yok; yalnızca TJK hipodromları alındı.";
+      status.textContent = `Neon arşivinden ${converted.length.toLocaleString("tr-TR")} sonuçlu koşu alındı${scopeLine}; ${freshCount.toLocaleString("tr-TR")} yeni koşu eklendi; ${correctedCount.toLocaleString("tr-TR")} eski sonuç düzeltildi. Son arşiv tarihi: ${state.archiveLatestDate || "bilinmiyor"}.${foreignNote} ${state.trainingReport?.updated ? "Ayrılmış doğrulamada iyileşme görüldü; öğrenilmiş ağırlıklar etkin." : `Ağırlıklar ${MODEL_MIN_RACES} yarış ve ayrılmış doğrulama şartıyla güncellenir.`} ${persistence ? resultPersistenceNote(persistence) : "Kayıtlı sonuçlar zaten güncel; kişisel hafızada değişiklik yapılmadı."}`;
+    }
     return true;
   } catch {
     if (status) status.textContent = "Neon yarış arşivine şu an ulaşılamadı. Bu cihazdaki kayıtlar korunuyor; bağlantı kurulduğunda arşiv yeniden kontrol edilir.";
@@ -4286,8 +4303,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   void initializeFirebaseMemory();
   // A stored memory that still carries the official archive projection (the pre-v147 layout)
   // is rewritten once, so the local copy shrinks and the cloud payload fits its 3.5 MB limit.
-  if (state.outcomes.some(isTjkOutcome)) {
-    window.setTimeout(() => { if (state.outcomes.some(isTjkOutcome)) void persistCurrentMemory(); }, 5000);
+  if (state.outcomes.some(isArchiveOutcome)) {
+    window.setTimeout(() => { if (state.outcomes.some(isArchiveOutcome)) void persistCurrentMemory(); }, 5000);
   }
   $("goToBulletinButton")?.addEventListener("click", () => setTab("bulten"));
   const todayLocal = currentLocalDate();

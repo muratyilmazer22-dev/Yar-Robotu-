@@ -16,6 +16,7 @@ on:
           - debug-html
           - restore-metadata
           - repair-dry-run
+          - audit-countries
       date:
         description: "Tek tarih (YYYY-MM-DD); single-date icin"
         required: false
@@ -56,4 +57,7 @@ jobs:
       - name: Run repair dry-run
         if: github.event.inputs.step == 'repair-dry-run'
         run: npm run repair:archive -- --dry-run
+      - name: Audit archive countries (read-only)
+        if: github.event.inputs.step == 'audit-countries'
+        run: node scripts/audit-archive-countries.js
         

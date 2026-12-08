@@ -1058,5 +1058,5 @@
     return parseRacesDetailed(text, options).races;
   }
 
-  return { parseRaces, parseRacesDetailed, parseRaceConditions, parseBulletinMetadata, parseBulletinVenues, parseTack, parseMargin, parseOdds, parseRaceDistanceSurface };
+  return { parseRaces, parseRacesDetailed, parseRaceConditions, parseBulletinMetadata, parseBulletinVenues, parseTack, parseMargin, parseOdds, parseRaceDistanceSurface, COUNTRIES, FOREIGN_VENUES };
 });
