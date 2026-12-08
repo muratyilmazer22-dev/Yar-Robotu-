@@ -63,6 +63,13 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v133)
+- Cache: `race-analysis-shell-v133`; tests: 570.
+- **The coupon screen always names the pools it detected.** The budget check used to return before the pool plan was computed, so with an empty budget the section showed only "bütçe girin" and no pool cards; a user pasting a card whose second altılı starts at race 4 saw nothing about it. `generateCouponSuggestions` now parses first, renders "Algılanan altılı havuzları" with per-pool open/started/finished/missing counts, and only then asks for a budget. The status line names the detected pools (for example "Birinci altılı (1–6), İkinci altılı (4–9) algılandı").
+- **Visible build version.** `index.html` footer shows `Sürüm v133`; `lib/release-guards.test.js` fails if it does not match `CACHE_NAME`. This lets support confirm whether a client is running the current build.
+- Real TJK card verified: `1. 6'LI GANYAN Bu koşudan başlar` after race 1 and `2. 6'LI GANYAN Bu koşudan başlar` after race 4 produce pools `[1, 4]` (1–6 and 4–9); both build at 0/300/150/20 TL. A paste that starts mid-race-1 (no race 1 header) produces `[2, 4]` and still builds the second pool.
+- No scoring, weight, coupon allocation, API or database change.
+
 ## Current state (v132)
 - Cache: `race-analysis-shell-v132`; tests: 570.
 - **Pools carry their real ordinal.** The coupon card title and the saved `poolType` were derived from array position, so a bulletin containing only the 7–12 races produced one card labelled "Birinci altılı · 7–12" and no "İkinci altılı". `getPoolPlan` now returns `{ start, ordinal }`: official markers keep document order, a lone pool starting after race 1 is the second altılı, and the first altılı always starts at race 1. `script.js` titles, `poolType` keys and the new "Algılanan altılı havuzları" line use that ordinal.
