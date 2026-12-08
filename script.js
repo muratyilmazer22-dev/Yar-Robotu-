@@ -1580,8 +1580,10 @@ function parseRaces(text, options = {}) {
     };
   });
   const structuralWarnings = detailed.warnings || [];
+  const parserNotes = detailed.notes || [];
   const warnings = [...new Set([
     ...structuralWarnings,
+    ...parserNotes,
     ...(races.length ? window.BulletinQuality.auditRaces(races) : ["Koşu ve at satırı bulunamadı. Bülteni sekme ayrımları korunacak şekilde yeniden kopyalayın."])
   ])];
   return { races, warnings, blockingWarnings: structuralWarnings };

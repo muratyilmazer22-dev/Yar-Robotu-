@@ -63,6 +63,12 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v137)
+- Cache: `race-analysis-shell-v137`; tests: 576.
+- **A race table without its "N. Koşu" header no longer merges into the previous race.** The user's last race was pasted from a race-detail page that starts at the prize table, so its `7. Koşu` heading was absent. The parser kept its 15 horses inside race 6, the bulletin then had only six numbered races, and the coupon became a single `1–6` with the last leg buried. When a horse-table header (`At İsmi` + a number column) appears after a race already has runners, the parser now closes that race and opens the next one with `no = previous + 1` (`inferredHeader: true`). The inferred number is reported as a **non-blocking** note ("… koşunun başlığı bulunamadı; koşu numarası … tahmin edildi"), never as a blocking warning, so the coupon still builds.
+- Verified: a 7-race bulletin whose last table has no heading now parses `1:…, 7:15` and the pool plan is `[1, 2]` → coupons `1–6` and `2–7`; an 8-race variant gives `[1, 3]` → `1–6` and `3–8`. With the heading present, the race parses identically and no note is emitted. `parser.test.js` pins the missing-heading split.
+- No scoring, weight, coupon allocation, API or database change.
+
 ## Current state (v136)
 - Cache: `race-analysis-shell-v136`; tests: 575.
 - **The build version is always visible in the bottom-right corner.** The version used to sit at the end of the footer disclaimer as a bare `v135`; it is now a fixed `Sürüm v136` badge (`#buildVersion.build-badge`, `position:fixed; bottom:10px; right:10px; pointer-events:none`) so every release can be confirmed at a glance without scrolling. `lib/release-guards.test.js` fails if the badge text does not match `CACHE_NAME` or if the `.build-badge` rule stops being `position:fixed`. Every release must bump `CACHE_NAME`, the badge text and the AGENTS.md `- Cache:` line together.
