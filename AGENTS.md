@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 661 tests).
+- Tests: `npm test` (Node test runner; 662 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -64,13 +64,13 @@
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
 ## Current state (v152)
-- Cache: `race-analysis-shell-v152`; tests: 661.
+- Cache: `race-analysis-shell-v152`; tests: 662.
 - **Mobile layout: coupon work moved out of the long analysis panel.** Tabs are now `Bülten | Analiz | Kurgu | Sonuç` (four equal columns; `Sonuç / öğrenme` shortened to `Sonuç`). The budget/unit/small-six controls and the full coupon cards live in `panel-kurgu`; `panel-analiz` keeps the scoring table. The bulletin card points to the Kurgu tab. No scoring weight, calibration, coupon allocation or archive row changed.
 - **Budget ladder.** `panel-kurgu` renders “Bütçe basamakları · Yarış Robotu kurgusu”: a budget list (default 100/200/300/600/1200 TL) is planned for both the first and second Altılı with the existing `buildCoupon`, showing columns, TL, mode, estimated 6/6 and per-leg horse numbers. “Bu bütçeyi kullan” writes the budget and renders the full coupon below. Plans are computed on demand and cached per budgets/unit/mode/race count/city; a new analysis clears the cache. The ladder does not save extra coupon records.
 - **`/api/backtest` is bounded and scope-aware.** The live archive is now 12,300 rows (10,675 foreign), so the old unbounded scan could not fit 120s. `scope=domestic|foreign|all` (default `domestic`) filters on the same `domesticCondition` as `/api/race-history`; `limit` defaults to 2,000 (max 5,000), selects the newest rows and reverses them to chronological order. The response carries `scope`, `sampleLimit` and `sampled`; the UI adds a `Kapsam` selector and shows the sample. Domestic rows are unchanged (1,625 < 2,000, all scored). The scope SQL was run against a real PostgreSQL 17 cluster (3 domestic / 2 foreign / 5 all) and the handler returned 200 for all three scopes.
 - **Live domestic vs foreign scoring comparison (analysis only).** 1,500 races per scope, evenly sampled from the common 2026-09-06→2026-12-07 window (1,625 domestic / 3,307 foreign rows), same `lib/archive-scoring` + `analyzeRace` pipeline as the backtest. Model top-1/top-3: domestic **31.0% / 61.3%**, foreign **25.1% / 57.9%**. Market (AGF) top-1/top-3: domestic **31.3% / 64.8%**, foreign **22.5% / 48.7%**. Model Brier/log-loss: domestic 0.8383 / 2.0805, foreign 0.8418 / 1.9812. Market Brier/log-loss on the AGF-complete subset: domestic 0.7959 / 1.8815 (1,481 races), foreign 0.7929 / 1.7964 (1,092). On that subset the foreign model is 30.1% / 65.8% vs market 22.5% / 48.7%; domestic 31.1% / 61.4% vs 31.3% / 64.8%. Domestic is easier and has higher absolute hit rates; the model's edge over the market is larger on foreign, especially when AGF exists. Foreign AGF coverage is 72.8%, domestic 98.7%; the market remains better calibrated in both. Treat this as a coverage signal, not a guarantee; ±~2.5 points at 95% for a 1,500-race top-1 rate. Rerun with `npm run compare:scopes` (`--sample=`, `--from=`, `--to=`, `--json`).
 - **The bridge summary distinguishes “not configured” from “unreachable”.** `sources.bridge.configured` is true only when `OPENHANDS_BRIDGE_URL` or `OPENHANDS_BRIDGE_TOKEN` is set; with neither, the client says “AI Studio köprüsü yapılandırılmadı; yabancı kayıtlar Neon'dan okunuyor.” instead of reporting an outage. The built-in URL is still used when a token is configured, and `OPENHANDS_BRIDGE_DISABLED=1` remains the operator off switch.
-- **Regression check.** Full suite 661 pass; `node --check` on changed JS; headless UI harness on a 390×844 viewport parsed an 8-race bulletin, generated both Altılı coupons and the 5-budget ladder, and the Kurgu tab stayed active. The live archive stayed at 12,300 rows; no domestic row, scoring weight, probability calibration or coupon allocation changed.
+- **Regression check.** Full suite 662 pass; `node --check` on changed JS; headless UI harness on a 390×844 viewport parsed an 8-race bulletin, generated both Altılı coupons and the 5-budget ladder, and the Kurgu tab stayed active. The live archive stayed at 12,300 rows; no domestic row, scoring weight, probability calibration or coupon allocation changed.
 
 ## Current state (v151)
 - Cache: `race-analysis-shell-v151`; tests: 660.
