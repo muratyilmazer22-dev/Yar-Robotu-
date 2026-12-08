@@ -1406,3 +1406,76 @@ test('a race table without its "N. Koşu" header starts the next race instead of
   const plan = getPoolPlan(parsed.races, bulletin);
   assert.deepEqual(plan.map((pool) => pool.start), [1, 2]);
 });
+
+test('a horse name that starts with "CANLI" no longer turns its race into in-progress', () => {
+  const T = '\t';
+  const bulletin = [
+    'Konya 11.12.2026 Cuma',
+    '1. Koşu 14:00 Handikap 1400 Kum',
+    ['Sıra', 'At No', 'At İsmi', 'Jokey', 'Kilo', 'Derece', 'Gny'].join(T),
+    ['1', '1', 'CANLI TEST ATI', 'S.DEMİR', '55', '1.30.00', '2,10'].join(T),
+    ['2', '2', 'DENEME AT', 'A.KURŞUN', '56', '1.30.50', '3,40'].join(T),
+    ['3', '3', 'ÜÇÜNCÜ AT', 'M.YILDIZ', '57', '1.31.00', '5,00'].join(T)
+  ].join('\n');
+
+  const result = parseRacesDetailed(bulletin, { resultContext: true });
+  assert.equal(result.races.length, 1);
+  assert.equal(result.races[0].status, 'finished');
+  assert.deepEqual(result.races[0].horses.map((horse) => [horse.horseNumber, horse.name, horse.rank]), [
+    [1, 'CANLI TEST ATI', 1],
+    [2, 'DENEME AT', 2],
+    [3, 'ÜÇÜNCÜ AT', 3]
+  ]);
+
+  const programBulletin = [
+    'Konya 11.12.2026 Cuma',
+    '1. Koşu 14:00 Handikap 1400 Kum',
+    ['At No', 'At İsmi', 'AGF'].join(T),
+    ['1', 'CANLI TEST ATI', '%25'].join(T),
+    ['2', 'DENEME AT', '%20'].join(T)
+  ].join('\n');
+  const program = parseRacesDetailed(programBulletin);
+  assert.equal(program.races[0].status, 'scheduled');
+  assert.deepEqual(program.races[0].horses.map((horse) => horse.name), ['CANLI TEST ATI', 'DENEME AT']);
+});
+
+test('free-text status lines still set the race status', () => {
+  const bulletin = [
+    '1. Koşu 14:00 Maiden 1400 Kum',
+    'At No\tAt İsmi',
+    '1\tKIR AT',
+    'Canlı yayın'
+  ].join('\n');
+  assert.equal(parseRacesDetailed(bulletin).races[0].status, 'in-progress');
+  assert.equal(parseRacesDetailed(bulletin.replace('Canlı yayın', 'Koşu sonuçlandı')).races[0].status, 'finished');
+});
+
+test('infers a venue outside the TJK list from the header date line', () => {
+  assert.deepEqual(
+    { date: parseBulletinMetadata('Konya 11.12.2026 Cuma').date, city: parseBulletinMetadata('Konya 11.12.2026 Cuma').city },
+    { date: '2026-12-11', city: 'Konya' }
+  );
+  assert.equal(parseBulletinMetadata('Konya 11 Aralık 2026 Cuma').city, 'Konya');
+  assert.equal(parseBulletinMetadata('11.12.2026 Cuma Konya').city, 'Konya');
+  assert.equal(parseBulletinMetadata('KONYA 11 ARALIK 2026 CUMA').city, 'Konya');
+  assert.equal(parseBulletinMetadata('Ankara 11.12.2026 Cuma').city, 'Ankara');
+  assert.equal(parseBulletinMetadata('Sonuçlar 11.12.2026').city, '');
+  assert.equal(parseBulletinMetadata('Yarış Programı 11.12.2026').city, '');
+});
+
+test('a pasted result from an unknown racecourse resolves its date and venue without manual input', () => {
+  const T = '\t';
+  const bulletin = [
+    'Konya 11.12.2026 Cuma',
+    '1. Koşu 14:00 Handikap 1400 Kum',
+    ['Sıra', 'At No', 'At İsmi', 'Derece'].join(T),
+    ['1', '1', 'TEST ATI', '1.30.00'].join(T),
+    ['2', '2', 'DENEME AT', '1.30.50'].join(T)
+  ].join('\n');
+  const metadata = parseBulletinMetadata(bulletin);
+  assert.equal(metadata.date, '2026-12-11');
+  assert.equal(metadata.city, 'Konya');
+  const races = parseRaces(bulletin, { resultContext: true });
+  assert.equal(races.length, 1);
+  assert.equal(races[0].horses.length, 2);
+});

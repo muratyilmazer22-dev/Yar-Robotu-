@@ -3333,7 +3333,7 @@ async function compareResults() {
     archivedSubmission = { ...archivedSubmission, date: "", city: "" };
     state.bulletins = state.bulletins.map((item) => item.id === archivedSubmission.id ? archivedSubmission : item);
     await saveState();
-    showMessage(target, "Sonuç bülteninde tarih veya hipodrom okunamadı ve atlar kayıtlı bir bültenle eşleşmedi. Yanlış eşleşmemek için tarih ve hipodromu elle seçip tekrar deneyin. Metin ham olarak arşivlendi; tarih/hipodrom eklenmeden geçmiş hesaplarında kullanılmaz.", "error");
+    showMessage(target, "Sonuç bülteninde tarih/hipodrom satırı bulunamadı ve atlar kayıtlı bir bültenle eşleşmedi. Sonuç tablosuyla birlikte üstteki “Hipodrom 11.12.2026” satırını da yapıştırın; tarih ve hipodrom otomatik okunur. Metin ham olarak arşivlendi; tarih/hipodrom olmadan geçmiş hesaplarında kullanılmaz.", "error");
     updateMemory();
     return;
   }
