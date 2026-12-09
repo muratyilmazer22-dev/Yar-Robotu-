@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 688 tests).
+- Tests: `npm test` (Node test runner; 691 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -62,6 +62,14 @@
 - Coupons (fixed picks, 126 first / 98 second complete pools): market top-3 gives 7.1/6.1% 6/6 and 57.9/57.1% 4/6+ versus model top-3 4.0/2.0% and 54.8/48.0%. At 300 TL: first model 3.2/21.4/45.2 vs market 2.4/22.2/44.4; second model 3.1/15.3/41.8 vs market 2.0/15.3/50.0. At 1,286.25 TL: first model 7.1/30.2/61.1 vs market 7.1/33.3/61.9; second model 5.1/27.6/57.1 vs market 6.1/31.6/59.2.
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
+
+## Current state (v174)
+- Cache: `race-analysis-shell-v174`; tests: 691.
+- **The coupon core is frozen.** `lib/frozen-manifest.json` holds the sha256 of `scoring.js`, `parser.js`, `lib/coupon-optimizer.js`, `lib/pipeline.js`, `lib/ekuri.js` and `lib/small-kurgu.js`; `lib/freeze.test.js` fails if any of them changes without the manifest being updated in the same commit. A scoring, allocation, calibration or parsing change is therefore always a visible, deliberate act and can never slip in as a side effect. Updating the manifest requires explicit user approval.
+- **The coupon card shows what a hit would pay.** `payoutRange` (best/worst AGF product of the coupon's own picks) is computed in `legCoverage` and only when the market is complete (AGF mass >= 50 on every leg). `couponPayoutLabel` prints `tutarsa tahmini ikramiye X–Y TL` using `unit x (1 - takeout) / product`. The weakest pick of each leg is the realistic case: on the 09.12.2026 Istanbul card the range's high end reproduces the published 16,576 TL within 1%. Display only.
+- **The model inventory no longer over-claims.** `featureCoverageOf(races)` counts which of the 22 weighted criteria actually carry data in the current bulletin; the summary now reads `22 ağırlıklı analiz ölçütü · bu bültende N/22 ölçüt dolu` and each empty criterion is marked `· bu bültende boş`. Measured on the 1,343-race archive: six criteria never carry data (dosageDistanceFit, jockeyPairFit, speed, workoutFit, marketMovementFit, bestTimeFit = 11.8% of the weight) and seven more appear on fewer than half the runners.
+- **Feature audit (analysis only, no weight change).** Coverage, single-feature power and ablation on 1,343 races: AGF alone gives 29.4% top-1 / 62.0% top-3, HP 18.4/44.8, jockey 18.0/44.2, class 17.5/43.4, form 18.9/43.3; pedigree 35.0, weightFit 33.7, groupFit 32.5, restFit 30.6 top-3 (≈ random). Dropping the six never-present criteria leaves top-1/top-3/Brier unchanged (29.8/61.1/0.0744 -> 29.8/61.1/0.0740) and **the 300 TL coupon is identical (126 pools, 6/6 4.8%, 4/6+ 47.6%)**; dropping twelve changes nothing material either. The two mechanisms are harmless: disabling the market-agreement dampening changes nothing (29.8/61.1), and disabling the missing-data penalty makes top-3 slightly worse (61.1 -> 60.5), while winners carry slightly *more* data than the field (64.7% vs 62.9%). Conclusion: the weights are not the lever and no criterion is inverted; only the claim needed fixing.
+- **No payout/pool input was added.** Carryover detection would need the fresh stake separately from the published `Dagitilacak Tutar`; inferring the ticket count from a pool that already contains a carryover overstates the crowd and reports the opposite of the truth, so it was not shipped.
 
 ## Current state (v173)
 - Cache: `race-analysis-shell-v173`; tests: 688.
