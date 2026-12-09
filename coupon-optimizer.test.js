@@ -1263,6 +1263,26 @@ test('a coupon with AGF on only some legs keeps the model scale instead of mixin
   assert.ok(Math.abs(plan.sixLegProbability - modelProduct) < 1e-9);
 });
 
+test('an unpriced runner keeps the market estimate but never invents market mass', () => {
+  const picks = agfPicks();
+  delete picks[3].ranked[3].agf;
+  const plan = getFlexibleCouponPlan(picks, 300, 1.25);
+  const marketProduct = plan.marketCoverageByLeg.reduce((product, value) => product * value / 100, 1);
+
+  assert.ok(plan.marketCoverageByLeg.every((value) => Number.isFinite(value) && value > 0));
+  assert.ok(Math.abs(plan.sixLegProbability - marketProduct * 0.75) < 1e-9);
+});
+
+test('a leg with almost no AGF drops the whole coupon to the model estimate', () => {
+  const picks = agfPicks();
+  picks[1].ranked = picks[1].ranked.map((unit, index) => (index < 2 ? { ...unit, agf: 20 } : { ...unit, agf: null }));
+  const plan = getFlexibleCouponPlan(picks, 300, 1.25);
+  const modelProduct = plan.coverageByLeg.reduce((product, value) => product * value, 1);
+
+  assert.ok(Math.abs(plan.sixLegProbability - modelProduct) < 1e-9);
+  assert.ok(plan.sixLegProbability < 0.01);
+});
+
 
 const FROZEN_CARD = `09/12/2026 Carsamba
 Istanbul
@@ -1355,7 +1375,9 @@ test('the displayed 6/6 probability keeps its calibrated market formula', () => 
   const source = fs.readFileSync(path.join(__dirname, 'lib', 'coupon-optimizer.js'), 'utf8');
 
   assert.match(source, /const MARKET_CALIBRATION = 0\.75;/);
-  assert.match(source, /const marketUsable = marketCoverageByLeg\.every/);
+  assert.match(source, /const MINIMUM_AGF_MASS = 50;/);
+  assert.match(source, /const marketMass = picks\.map/);
+  assert.match(source, /const marketUsable = marketMass\.every/);
   assert.match(source, /const calibration = marketUsable \? MARKET_CALIBRATION : 1;/);
   assert.doesNotMatch(source, /coverageByLeg\.reduce\(\(product, coverage\) => product \* coverage, 1\)/);
 });

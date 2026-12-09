@@ -294,8 +294,10 @@ test('a zero or negative user budget asks for a budget instead of building an un
 });
 
 
-test('the coupon card labels its 6/6 estimate as market-based', () => {
+test('the coupon card names the source of its 6/6 estimate', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  assert.match(script, /piyasa bazlı tahmini 6\/6/);
+  assert.match(script, /function couponProbabilityLabel\(coupon, value\)/);
+  assert.match(script, /marketBased \? "piyasa bazlı" : "model kapsamına göre"/);
+  assert.match(script, /coverages\.every\(\(entry\) => Number\.isFinite\(entry\) && entry > 0\)/);
   assert.doesNotMatch(script, /`tahmini 6\/6 %\$\{\(probability \* 100\)\.toFixed\(2\)\}`/);
 });
