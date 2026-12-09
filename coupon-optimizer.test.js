@@ -1226,7 +1226,7 @@ test('the displayed 6/6 probability uses the market coverage, not the shrunk mod
   const modelProduct = plan.coverageByLeg.reduce((product, value) => product * value, 1);
 
   assert.ok(marketProduct > modelProduct * 100, 'the fixture must separate the two definitions');
-  assert.ok(Math.abs(plan.sixLegProbability - marketProduct) < 1e-9);
+  assert.ok(Math.abs(plan.sixLegProbability - marketProduct * 0.75) < 1e-9, 'market product is shrunk by the 0.75 calibration');
   assert.ok(plan.sixLegProbability <= 1);
 });
 
@@ -1239,7 +1239,7 @@ test('without AGF the 6/6 probability falls back to the model shares', () => {
   const modelProduct = plan.coverageByLeg.reduce((product, value) => product * value, 1);
 
   assert.deepEqual(plan.marketCoverageByLeg, [null, null, null, null, null, null]);
-  assert.ok(Math.abs(plan.sixLegProbability - modelProduct) < 1e-9);
+  assert.ok(Math.abs(plan.sixLegProbability - modelProduct) < 1e-9, 'the model fallback keeps its raw product');
 });
 
 test('the market-based probability leaves the column allocation untouched', () => {
@@ -1248,7 +1248,7 @@ test('the market-based probability leaves the column allocation untouched', () =
 
   assert.deepEqual(plan.counts, [4, 3, 3, 3, 2, 1]);
   assert.equal(plan.columns, 216);
-  assert.ok(Math.abs(plan.sixLegProbability - 0.20412) < 1e-4);
+  assert.ok(Math.abs(plan.sixLegProbability - 0.20412 * 0.75) < 1e-4);
   assert.ok(modelProduct < plan.sixLegProbability / 100);
 });
 
@@ -1261,4 +1261,101 @@ test('a coupon with AGF on only some legs keeps the model scale instead of mixin
 
   assert.deepEqual(plan.marketCoverageByLeg.slice(2, 3), [null]);
   assert.ok(Math.abs(plan.sixLegProbability - modelProduct) < 1e-9);
+});
+
+
+const FROZEN_CARD = `09/12/2026 Carsamba
+Istanbul
+1. Koşu 14.30
+N|At İsmi|Sıklet|Jokey|HP|Gny|AGF
+1|DRAGON FURIOUS|58|A.CEYLAN|35|2,50|%27(1)
+2|AKALA|57|G.OZCELIK|24|2,85|%21(2)
+4|BRILLIANTMAN|57|M.CELIK||6,25|%10(4)
+5|GRAND COMMANDER|54|B.GOKCE|14|5,65|%4(3)
+8|SKY JACK|54|Y.GOKCE||6,25|%1(4)
+11|QUEEN RHAPSODY|55|A.KACMAZ||5,65|%12(3)
+1. 6'LI GANYAN Bu koşudan başlar
+2. Koşu 15.00
+N|At İsmi|Sıklet|Jokey|HP|Gny|AGF
+1|ORBITAL FLAME|57|V.ABIS|48|1,15|%79(1)
+2|RECHARGE MY HEART|57|O.YILDIRIM|43|6,25|%8(3)
+3|THE AVENGER|57|H.KARATAS|45|3,85|%11(2)
+4|TERRAFERMA|55|A.SOZEN|42|11,70|%2(4)
+5|WESTERN RUNNER|53|B.AKCAY||17,20|%1(5)
+3. Koşu 15.30
+N|At İsmi|Sıklet|Jokey|HP|Gny|AGF
+1|BAY MENTOR|60|A.KURSUN|35|3,80|%18(3)
+2|AMENTES|57|H.CIZIK||6,50|%12(5)
+3|AMO ALLER AMOS|57|M.CELIK||32,85|%2(7)
+5|GOLDEN MONARCH|57|V.ABIS||3,50|%18(2)
+7|RISING WARRIOR|57|A.SOZEN||3,30|%25(1)
+10|MELLY YAHMAHN|55|E.AKTUG||4,70|%16(4)
+2. 6'LI GANYAN Bu koşudan başlar
+4. Koşu 16.00
+N|At İsmi|Sıklet|Jokey|HP|Gny|AGF
+1|STASERA|60|E.AKPINAR|75|6,65|%12(4)
+2|VAYNAKH|60,5|H.KARATAS|74|3,05|%22(1)
+3|CALEDONIE|59,5|A.SOZEN|68|14,70|%6(6)
+6|CLARISSA|52|M.CELIK|52|5,00|%14(2)
+9|SARILAR KIZI|52|S.AKBULAT|45|3,90|%14(3)
+12|PEANUT|52|E.AKTUG|31|6,60|%8(5)
+5. Koşu 16.30
+N|At İsmi|Sıklet|Jokey|HP|Gny|AGF
+1|ERSANSAH|61|M.BILGIN|96|3,50|%18(3)
+3|SERT KALELI|58|V.ABIS|94|3,35|%26(1)
+4|BAKA BABA|58,5|H.KARATAS|91|3,05|%20(2)
+6|BALDER|55,5|A.KACMAZ|89|9,25|%9(5)
+8|BALKI TAY|56,5|H.CIZIK|87|9,85|%7(6)
+6. Koşu 17.00
+N|At İsmi|Sıklet|Jokey|HP|Gny|AGF
+1|KOCAVEZIR|60|K.GOKCE|92|4,85|%15(3)
+4|VALTROX|57|B.GOKCE|63|7,10|%11(4)
+6|KOCA SEYID|57|A.YILDIZ|101|2,25|%16(2)
+7|MEANING OF TIME|56|H.KARATAS|87|2,55|%50(1)
+`;
+
+test('the shipped coupon for a fixed card is frozen (regression lock)', () => {
+  const { parseRacesDetailed } = require('./parser');
+  const scoring = require('./scoring');
+  const pipeline = require('./lib/pipeline');
+  const races = parseRacesDetailed(FROZEN_CARD).races;
+  const legs = races.slice(0, 6).map((race) => pipeline.buildCouponLeg(
+    race,
+    selectionUnits(scoring.sortByMarketRank(scoring.analyzeBulletinRace(race, [], {}))),
+    { marketFirst: true }
+  ));
+  const cases = [
+    { budget: 120, unit: 1.25, counts: [2, 2, 2, 3, 2, 2], columns: 96, total: 120, probability: 0.054385,
+      picks: [[1, 2], [1, 3], [7, 1], [2, 6, 1], [3, 4], [6, 7]] },
+    { budget: 300, unit: 1.25, counts: [2, 2, 3, 3, 3, 2], columns: 216, total: 270, probability: 0.108811,
+      picks: [[1, 2], [1, 3], [7, 1, 5], [2, 6, 1], [3, 4, 1], [6, 7]] },
+    { budget: 600, unit: 1, counts: [2, 2, 4, 4, 3, 3], columns: 576, total: 576, probability: 0.209622,
+      picks: [[1, 2], [1, 3], [7, 1, 5, 10], [2, 6, 1, 9], [3, 4, 1], [6, 7, 1]] }
+  ];
+
+  assert.equal(legs.length, 6);
+  for (const expected of cases) {
+    const planned = pipeline.planCoupon(legs, expected.budget, expected.unit, 'auto', { smallSix: 'form' });
+    const label = `${expected.budget} TL @ ${expected.unit}`;
+    assert.equal(planned.ok, true, label);
+    assert.deepEqual(planned.plan.counts, expected.counts, `counts ${label}`);
+    assert.equal(planned.plan.columns, expected.columns, `columns ${label}`);
+    assert.equal(planned.plan.total, expected.total, `total ${label}`);
+    const picks = planned.plan.counts.map((count, index) => legs[index].ranked.slice(0, count)
+      .flatMap((unit) => (unit.members?.length ? unit.members : [unit]))
+      .map((horse) => horse.number));
+    assert.deepEqual(picks, expected.picks, `picks ${label}`);
+    assert.ok(Math.abs(planned.plan.sixLegProbability - expected.probability) < 1e-6, `probability ${label}`);
+  }
+});
+
+test('the displayed 6/6 probability keeps its calibrated market formula', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const source = fs.readFileSync(path.join(__dirname, 'lib', 'coupon-optimizer.js'), 'utf8');
+
+  assert.match(source, /const MARKET_CALIBRATION = 0\.75;/);
+  assert.match(source, /const marketUsable = marketCoverageByLeg\.every/);
+  assert.match(source, /const calibration = marketUsable \? MARKET_CALIBRATION : 1;/);
+  assert.doesNotMatch(source, /coverageByLeg\.reduce\(\(product, coverage\) => product \* coverage, 1\)/);
 });
