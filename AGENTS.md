@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 665 tests).
+- Tests: `npm test` (Node test runner; 680 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -62,6 +62,14 @@
 - Coupons (fixed picks, 126 first / 98 second complete pools): market top-3 gives 7.1/6.1% 6/6 and 57.9/57.1% 4/6+ versus model top-3 4.0/2.0% and 54.8/48.0%. At 300 TL: first model 3.2/21.4/45.2 vs market 2.4/22.2/44.4; second model 3.1/15.3/41.8 vs market 2.0/15.3/50.0. At 1,286.25 TL: first model 7.1/30.2/61.1 vs market 7.1/33.3/61.9; second model 5.1/27.6/57.1 vs market 6.1/31.6/59.2.
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
+
+## Current state (v169)
+- Cache: `race-analysis-shell-v169`; tests: 680.
+- **The coupon card no longer understates its own 6/6 chance by ~5x.** The displayed `tahmini 6/6` was the product of the picked horses' `modelShare`, but those shares are shrunk toward uniform, so on the 1,343-race archive / 224 real pools / 5 budgets (1,120 coupons) the printed number was **0.16–0.22× of the observed 6/6 rate**: at 300 TL it said 0.60% while the coupons actually came in 2.68% of the time. `lib/coupon-optimizer.js` now derives the displayed probability from the de-vigged market (AGF) coverage of the same picks (`legCoverage`), which lands at **1.22–1.87×** of the observed rate (1.47× pooled). The label says `piyasa bazlı tahmini 6/6` so the source is explicit.
+- **Only the displayed number moved.** Column allocation still uses `modelShare` (the DP, `getAllocationPriority`, difficulty classes and the form/surprise wildcards are untouched), so every coupon keeps the same picks, counts, columns and TL. Verified on the archive: 6/6 counts at 80/120/300/600/1286.25 TL are 3/4/6/10/21 before and after, and 4/6+ is identical (32.1/37.1/47.8/54.5/58.0%). `coupon-optimizer.test.js` pins the market-based probability, the model-share fallback when a leg has no AGF, and the golden allocation `[4,3,3,3,2,1]` / 216 columns.
+- The balanced plan now carries `coverageByLeg` and `sixLegProbability` itself (before, only the wildcard and 6/6-hunter paths returned them, so a balanced plan read as `null`).
+- **Measured and deliberately not shipped: market-based allocation.** Replacing `modelShare` with AGF probabilities inside the DP (`getAllocationPriority`/`cumulativeShares`) was never worse in 20/20 pool×budget comparisons and lifted the pooled 6/6 count 44 → 52 and 4/6+ 514 → 529 on 1,120 coupons, but no comparison cleared McNemar (p 0.25–1.00) and at 80–120 TL only 0–7 of 224 plans change at all, so it is a policy change without a proven gain. Re-run the harness on a larger archive before promoting it; the allocation is a one-line swap of the coverage source.
+- **Measured: the model's winner ranking, not the allocation, is the binding constraint.** The archive oracle needs a median of 284 (first) / 298 (second) columns to cover every winner, i.e. 300 TL (240 columns) sits below the median cost of a 6/6 even with hindsight; 4/6+ is 47.8% because the model's top-3 covers ~61% of winners. No allocation rule can move that ceiling.
 
 ## Current state (v168)
 - Cache: `race-analysis-shell-v168`; tests: 677.

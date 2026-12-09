@@ -1205,3 +1205,49 @@ test('a tight budget still returns a verifiable plan and marks budget coverage l
   assert.ok(plan.columns <= 24);
   assert.ok(plan.counts[0] >= 2);
 });
+
+function agfPicks() {
+  return [1, 2, 3, 4, 5, 6].map((no) => ({
+    no,
+    singleEligible: true,
+    ranked: [
+      { number: 1, name: `A${no}`, modelShare: 0.1, agf: 40, score: 80 },
+      { number: 2, name: `B${no}`, modelShare: 0.1, agf: 30, score: 75 },
+      { number: 3, name: `C${no}`, modelShare: 0.1, agf: 20, score: 70 },
+      { number: 4, name: `D${no}`, modelShare: 0.1, agf: 10, score: 65 }
+    ]
+  }));
+}
+
+test('the displayed 6/6 probability uses the market coverage, not the shrunk model shares', () => {
+  const picks = agfPicks();
+  const plan = getFlexibleCouponPlan(picks, 300, 1.25);
+  const marketProduct = plan.marketCoverageByLeg.reduce((product, value) => product * value / 100, 1);
+  const modelProduct = plan.coverageByLeg.reduce((product, value) => product * value, 1);
+
+  assert.ok(marketProduct > modelProduct * 100, 'the fixture must separate the two definitions');
+  assert.ok(Math.abs(plan.sixLegProbability - marketProduct) < 1e-9);
+  assert.ok(plan.sixLegProbability <= 1);
+});
+
+test('without AGF the 6/6 probability falls back to the model shares', () => {
+  const picks = agfPicks().map((pick) => ({
+    ...pick,
+    ranked: pick.ranked.map(({ agf, ...unit }) => unit)
+  }));
+  const plan = getFlexibleCouponPlan(picks, 300, 1.25);
+  const modelProduct = plan.coverageByLeg.reduce((product, value) => product * value, 1);
+
+  assert.deepEqual(plan.marketCoverageByLeg, [null, null, null, null, null, null]);
+  assert.ok(Math.abs(plan.sixLegProbability - modelProduct) < 1e-9);
+});
+
+test('the market-based probability leaves the column allocation untouched', () => {
+  const plan = getFlexibleCouponPlan(agfPicks(), 300, 1.25);
+  const modelProduct = plan.coverageByLeg.reduce((product, value) => product * value, 1);
+
+  assert.deepEqual(plan.counts, [4, 3, 3, 3, 2, 1]);
+  assert.equal(plan.columns, 216);
+  assert.ok(Math.abs(plan.sixLegProbability - 0.20412) < 1e-4);
+  assert.ok(modelProduct < plan.sixLegProbability / 100);
+});
