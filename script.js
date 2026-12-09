@@ -2110,7 +2110,7 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
       try {
         target.insertAdjacentHTML("beforeend", buildRaceMarkup(race, repeatedJockeyCount));
       } catch (error) {
-        console.error("[v0] Race render failed:", race?.no, error);
+        console.error("Race render failed:", race?.no, error);
         target.insertAdjacentHTML("beforeend", `<article class="race"><p class="alert error">${escapeHtml(String(race?.no || "—"))}. koşu görüntülenemedi; diğer koşular etkilenmedi.</p></article>`);
       }
       await yieldToBrowser();
