@@ -63,6 +63,11 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v163)
+- Cache: `race-analysis-shell-v163`; tests: 666.
+- **An unavailable Neon API no longer leaves “Öğrenme durumu yükleniyor…” on screen forever.** `refreshRemoteMemory` already replaced `cloudMemoryArea` with “Neon kalıcı hafızasına şu an ulaşılamıyor”; it now sets `modelLearningStatus` to “Ortak model öğrenme durumu şu an alınamıyor; bu cihazdaki kayıtlar korunuyor.” in the same catch. Verified against the live Neon quota outage: the page still parses, scores, lands on Kurgu with four coupon cards, and both archive and learning statuses explain the outage instead of hanging.
+- Root cause of the outage is external: Neon returns `53000` “Your account or project has exceeded the quota. Upgrade your plan to increase limits.” The app has no code path that can bypass it; archive/model-memory endpoints return 503 until the Neon quota is raised or resets.
+
 ## Current state (v162)
 - Cache: `race-analysis-shell-v162`; tests: 666.
 - Removed the last `[v0]` debug prefix from the per-race render error log. The `console.error` stays because it only fires when one race card fails to build and the other races must keep rendering; the message now reads `Race render failed:`. No behavior change.
