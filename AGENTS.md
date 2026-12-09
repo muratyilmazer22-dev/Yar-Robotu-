@@ -63,6 +63,14 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v161)
+- Cache: `race-analysis-shell-v161`; tests: 666.
+- **Legacy cleanup, no behavior change.** Removed the permanently `hidden` “Otomatik sonuç takibi” card, its `renderSystemComparison`/`comparison*` helpers and their CSS: no code ever removed the `hidden` attribute, so the block could never render and no test referenced it. Removed the unused `#backupMessage` live region, two `[v0]` debug `console.log` calls in the result-save catch path, and the stale `pnpm-lock.yaml`. `package-lock.json` is the only lockfile now and every workflow uses `npm ci`, so CI and Vercel resolve the same dependency versions.
+- **Kept deliberately:** `tmp/archive-before-import.json` (the `import-tjk` workflow `restore-metadata` step reads it), `scripts/debug-tjk-html.js` and `scripts/inspect-bulletin-memory.js` (workflow steps), the `shadow-signals` gateway route for cached clients, and the weight-0 experimental features (`marketResidual`, `jockeyVenueFit`, `bestTimeFit`).
+- **Audit result:** every `lib/` module is reachable from a production entry point (HTML scripts, `api/`, `scripts/`, CLIs); the API surface is 8 functions (Hobby limit 12); every `vercel.json` function and rewrite resolves. The only unreferenced JS file is `service-worker.js`, which `script.js` registers.
+- Verified: full `npm test` green; a 390×844 headless run parses an 8-race bulletin, lands on Kurgu with four coupon cards, opens all four tabs with no page errors, and restores the coupons after reload.
+- No scoring weight, probability calibration, coupon allocation, archive row, API or database change.
+
 ## Current state (v160)
 - Cache: `race-analysis-shell-v160`; tests: 666.
 - **A completed analysis always lands on Kurgu.** `runAnalysis` now ends with `setTab("kurgu")`; the previous `setTab(couponReady ? "kurgu" : "analiz")` sent the user to Analiz whenever no coupon could be built. The manual “Analizi başlat” button and the auto-paste path both open the coupon tab now; the score table is a manual check the user opens when they want it. A blocking parse failure still stops on Analiz because there is no analysis to show.
