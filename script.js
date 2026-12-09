@@ -2503,7 +2503,8 @@ function couponChoiceMarkup(coupon, label, source, poolKey, emptyMessage) {
   const meta = [
     `${coupon.columns} kolon`,
     `${coupon.total.toFixed(2)} TL`,
-    couponProbabilityLabel(coupon, probability)
+    couponProbabilityLabel(coupon, probability),
+    couponReturnLabel(coupon)
   ].filter(Boolean).join(" · ");
   return `<article class="coupon-choice ${source}"><h4>${escapeHtml(label)}</h4><p class="coupon-choice-meta">${escapeHtml(meta)}</p><p class="coupon-choice-picks">${escapeHtml(couponPickLine(coupon))}</p><button class="btn ${source === "robot" ? "" : "secondary"}" type="button" data-coupon-pool="${poolKey}" data-coupon-source="${source}">Tam kuponu aç</button></article>`;
 }
@@ -2512,6 +2513,14 @@ function couponProbabilityLabel(coupon, value) {
   const coverages = Array.isArray(coupon?.marketCoverageByLeg) ? coupon.marketCoverageByLeg : [];
   const marketBased = coverages.length > 0 && coverages.every((entry) => Number.isFinite(entry) && entry > 0);
   return `${marketBased ? "piyasa bazlı" : "model kapsamına göre"} tahmini 6/6 %${(value * 100).toFixed(2)}`;
+}
+function couponReturnLabel(coupon) {
+  const takeout = Number(window.CouponOptimizer?.STAKE_TAKEOUT);
+  if (!Number.isFinite(takeout) || takeout <= 0 || takeout >= 1) return "";
+  const cost = Number(coupon?.total);
+  if (!Number.isFinite(cost) || cost <= 0) return "";
+  const expected = cost * (1 - takeout);
+  return `uzun vadeli beklenen getiri ~${expected.toFixed(2)} TL (maliyetin %${((1 - takeout) * 100).toFixed(1)}'i)`;
 }
 function renderKurguCoupons() {
   const target = $("kurguCoupons");
