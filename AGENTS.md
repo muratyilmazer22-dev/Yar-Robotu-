@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 680 tests).
+- Tests: `npm test` (Node test runner; 682 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -62,6 +62,12 @@
 - Coupons (fixed picks, 126 first / 98 second complete pools): market top-3 gives 7.1/6.1% 6/6 and 57.9/57.1% 4/6+ versus model top-3 4.0/2.0% and 54.8/48.0%. At 300 TL: first model 3.2/21.4/45.2 vs market 2.4/22.2/44.4; second model 3.1/15.3/41.8 vs market 2.0/15.3/50.0. At 1,286.25 TL: first model 7.1/30.2/61.1 vs market 7.1/33.3/61.9; second model 5.1/27.6/57.1 vs market 6.1/31.6/59.2.
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
+
+## Current state (v170)
+- Cache: `race-analysis-shell-v170`; tests: 682.
+- **The market-based 6/6 estimate is used only when every leg has AGF.** Mixing one market-scale leg with one model-scale leg multiplies two different scales and collapsed a 240-column coupon to `%0.12` while a 96-column one read `%7.36` on the live page. `legCoverage` now checks all six legs: with AGF everywhere it reports the market product, otherwise the whole coupon falls back to the model shares (the old behaviour), so the printed number is monotone in the column count.
+- Archive after the guard: 6/6 counts unchanged (3/4/6/10/21 at 80/120/300/600/1286.25 TL), printed 1.92/2.60/4.75/7.20/10.83% against observed 1.34/1.79/2.68/4.46/9.38% (1.16–1.77x, 1.39x pooled).
+- Live check on production (v170): the coupon cards read `piyasa bazlı tahmini 6/6`; a 6-leg bulletin with AGF on every leg reports the market product, and a bulletin with AGF on only some legs reports the model product.
 
 ## Current state (v169)
 - Cache: `race-analysis-shell-v169`; tests: 680.

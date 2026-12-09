@@ -1251,3 +1251,14 @@ test('the market-based probability leaves the column allocation untouched', () =
   assert.ok(Math.abs(plan.sixLegProbability - 0.20412) < 1e-4);
   assert.ok(modelProduct < plan.sixLegProbability / 100);
 });
+
+test('a coupon with AGF on only some legs keeps the model scale instead of mixing both', () => {
+  const picks = agfPicks();
+  picks[2].ranked = picks[2].ranked.map(({ agf, ...unit }) => unit);
+  picks[4].ranked = picks[4].ranked.map(({ agf, ...unit }) => unit);
+  const plan = getFlexibleCouponPlan(picks, 300, 1.25);
+  const modelProduct = plan.coverageByLeg.reduce((product, value) => product * value, 1);
+
+  assert.deepEqual(plan.marketCoverageByLeg.slice(2, 3), [null]);
+  assert.ok(Math.abs(plan.sixLegProbability - modelProduct) < 1e-9);
+});
