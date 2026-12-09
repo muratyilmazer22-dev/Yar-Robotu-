@@ -3039,6 +3039,8 @@ async function refreshRemoteMemory() {
     return memory;
   } catch {
     target.textContent = "Neon kalıcı hafızasına şu an ulaşılamıyor; bu cihazdaki kayıtlar korunuyor.";
+    const modelLearningStatus = $("modelLearningStatus");
+    if (modelLearningStatus) modelLearningStatus.textContent = "Ortak model öğrenme durumu şu an alınamıyor; bu cihazdaki kayıtlar korunuyor.";
     return null;
   }
 }
