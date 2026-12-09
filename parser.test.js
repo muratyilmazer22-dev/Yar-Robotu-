@@ -255,6 +255,26 @@ test('applies a separate ekuri note to the listed runners', () => {
   assert.equal(units[0].isCoupled, true);
 });
 
+test('keeps two bracketed ekuri pairs as separate selection units', () => {
+  const [race] = parseRaces([
+    '1. Koşu 14:30 Maiden 1400 Kum',
+    'N\tAt İsmi\tAGF',
+    '4\tBRILLIANTMAN\t%10(4)',
+    '5\tGRAND COMMANDER\t%4(3)',
+    '8\tSKY JACK\t%1(4)',
+    '11\tQUEEN RHAPSODY\t%12(3)',
+    '[(4)BRILLIANTMAN,(8)SKY JACK],[(5)GRAND COMMANDER,(11)QUEEN RHAPSODY] eküridir.'
+  ].join('\n'));
+
+  const group = (no) => race.horses.find((horse) => Number(horse.horseNumber) === no).couplingGroup;
+  assert.equal(group(4), group(8));
+  assert.equal(group(5), group(11));
+  assert.notEqual(group(4), group(5));
+  const units = selectionUnits(race.horses.map((horse) => ({ ...horse, number: horse.horseNumber, score: 1, modelShare: 0.25 })));
+  assert.equal(units.length, 2, 'each bracketed pair is its own betting entry');
+  assert.ok(units.every((unit) => unit.isCoupled && unit.members.length === 2));
+});
+
 test('lists Turkish and foreign venues so the correct race card can be selected', () => {
   const bulletin = [
     '05/12/2026 Cumartesi - Yarış Programı',

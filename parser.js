@@ -708,12 +708,18 @@
       }
       const ekuriNumbers = [...line.matchAll(/\((\d{1,2})\)/g)].map((match) => Number(match[1]));
       if (/\bek[üu]ri/i.test(line) && ekuriNumbers.length >= 2 && !/^\s*\d{1,2}\t/.test(sourceLine)) {
-        const uniqueNumbers = [...new Set(ekuriNumbers)].filter((number) => number >= 1);
-        if (uniqueNumbers.length >= 2) {
-          const notes = ekuriNotes.get(current.no) || [];
-          notes.push(uniqueNumbers);
-          ekuriNotes.set(current.no, notes);
+        // TJK prints one bracket per coupled entry: "[(4)A,(8)B],[(5)C,(11)D] eküridir."
+        // Treating the whole line as one group would let a single pick cover four horses.
+        const bracketedGroups = [...line.matchAll(/\[([^\]]+)\]/g)]
+          .map((match) => [...match[1].matchAll(/\((\d{1,2})\)/g)].map((number) => Number(number[1])))
+          .filter((numbers) => numbers.length >= 2);
+        const groups = bracketedGroups.length >= 2 ? bracketedGroups : [ekuriNumbers];
+        const notes = ekuriNotes.get(current.no) || [];
+        for (const numbers of groups) {
+          const uniqueNumbers = [...new Set(numbers)].filter((number) => number >= 1);
+          if (uniqueNumbers.length >= 2) notes.push(uniqueNumbers);
         }
+        if (notes.length) ekuriNotes.set(current.no, notes);
         continue;
       }
       const cells = splitCells(sourceLine);
