@@ -97,6 +97,32 @@ test('does not label a multi-venue domestic card as the first listed Turkish tra
   });
 });
 
+test('does not label a Turkish card with foreign navigation venues as a foreign track from a Sentetik surface', () => {
+  // Reproduces the 09.12.2026 Karma card: the header lists Turkish tracks plus Turfway Park,
+  // the races run on Kum/Sentetik and the prize is written with the compact "t" (TL) suffix.
+  // Sentetik (Tapeta) is shared by Turkish tracks, so the surface hint must not promote Turfway.
+  const bulletin = [
+    '09/12/2026 Çarşamba - Yarış Programı',
+    'İstanbul (7. Y.G.)',
+    'Şanlıurfa (6. Y.G.)',
+    'Karma',
+    'Turfway Park ABD (YD 9)',
+    'Mountaineer ABD (YD 10)',
+    '1. Koşu 14.30 Maiden , 2 Yaşlı İngilizler, 57 kg, 1400 Kum',
+    'Ikramiye:',
+    '1.)545.000 t2.)218.000 t3.)109.000 t4.)54.500 t5.)27.250 t',
+    '2. Koşu 15.00 ŞARTLI 4 , 2 Yaşlı İngilizler, 57 kg, 1500 Sentetik',
+    'Ikramiye:',
+    '1.)490.000 t2.)196.000 t3.)98.000 t4.)49.000 t',
+    'At No\tAt İsmi\tAGF',
+    '1\tKIR AT\t%24'
+  ].join('\n');
+
+  assert.deepEqual(parseBulletinMetadata(bulletin), {
+    date: '2026-12-09', city: '', country: '', countryCode: '', venueConfig: ''
+  });
+});
+
 test('infers Turfway Park from a Tapeta race card with dollar prizes among TJK navigation venues', () => {
   const bulletin = [
     '05/12/2026 Cumartesi - Yarış Programı',

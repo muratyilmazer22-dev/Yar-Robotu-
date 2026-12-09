@@ -127,6 +127,19 @@ test('keeps real ordinals on full cards', () => {
   assert.deepEqual(getPoolPlan(eight, '3. Koşu 14:00\n6’lı Ganyan Bu koşudan başlar'), [{ start: 1, ordinal: 1 }, { start: 3, ordinal: 2 }]);
 });
 
+test('an 8-race card with markers at race 1 and race 3 keeps the second altılı at race 3', () => {
+  // The 09.12.2026 Karma card: "1. 6'LI GANYAN" under race 1 and "2. 6'LI GANYAN" under race 3.
+  // The second pool must start at race 3 (3–8), never be shifted back to race 2.
+  const eight = Array.from({ length: 8 }, (_, index) => ({ no: index + 1 }));
+  const bulletin = [
+    '1. Koşu 14:30', "1. 6'LI GANYAN Bu koşudan başlar", '1. ÇİFTE Bu koşudan başlar',
+    '2. Koşu 15:00', "7'Lİ GANYAN Bu koşudan başlar",
+    '3. Koşu 15:30', "2. 6'LI GANYAN Bu koşudan başlar", '3. ÇİFTE Bu koşudan başlar',
+    '4. Koşu 16:00', '5. Koşu 16:30', '6. Koşu 17:00', '7. Koşu 17:30', '8. Koşu 18:00'
+  ].join('\n');
+  assert.deepEqual(getPoolPlan(eight, bulletin), [{ start: 1, ordinal: 1 }, { start: 3, ordinal: 2 }]);
+});
+
 test('offers the complementary standard pool when only one official marker exists', () => {
   const twelve = Array.from({ length: 12 }, (_, index) => ({ no: index + 1 }));
   const eight = Array.from({ length: 8 }, (_, index) => ({ no: index + 1 }));
