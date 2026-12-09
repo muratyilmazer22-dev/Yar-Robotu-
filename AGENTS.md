@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 682 tests).
+- Tests: `npm test` (Node test runner; 684 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -62,6 +62,14 @@
 - Coupons (fixed picks, 126 first / 98 second complete pools): market top-3 gives 7.1/6.1% 6/6 and 57.9/57.1% 4/6+ versus model top-3 4.0/2.0% and 54.8/48.0%. At 300 TL: first model 3.2/21.4/45.2 vs market 2.4/22.2/44.4; second model 3.1/15.3/41.8 vs market 2.0/15.3/50.0. At 1,286.25 TL: first model 7.1/30.2/61.1 vs market 7.1/33.3/61.9; second model 5.1/27.6/57.1 vs market 6.1/31.6/59.2.
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
+
+## Current state (v171)
+- Cache: `race-analysis-shell-v171`; tests: 684.
+- **The displayed 6/6 chance is calibrated, and the coupon is frozen.** The market product from v170 still read **1.39x** of the observed rate (1.22-1.87x per budget). The cause is documented in the literature, not a bug: AGF is a pick-six **preference share**, not a calibrated win probability, and longshot coverage reads optimistic (favourite-longshot bias). `legCoverage` now multiplies the market product by **0.75**, the same shrink the per-race probabilities already use (`uniform_shrink`). On 1,120 archive coupons the ratio moves 1.39x -> **1.04x** (per budget 1.43/1.46/1.77/1.61/1.16 -> 1.07/1.10/1.33/1.21/0.87), and it holds on a date split (train <2026-11-09 1.31x -> 0.98x, test >=2026-11-09 1.55x -> 1.16x). The 0.75 is a pre-existing constant, not a value fitted to this sample (1/1.39 would be 0.72); the model fallback path is **not** shrunk because it carries no calibration claim.
+- **Nothing about selection moved.** Counts, columns, TL and picks are byte-identical to v170 (archive 6/6 counts 3/4/6/10/21 at 80/120/300/600/1286.25 TL). Only the printed number changed.
+- **The coupon is now locked by tests.** `coupon-optimizer.test.js` holds `FROZEN_CARD`, a fixed six-race bulletin, and pins the exact counts, columns, total, per-leg horse numbers and probability at 120 TL / 1.25, 300 TL / 1.25 and 600 TL / 1.00. A second guard fails if `MARKET_CALIBRATION = 0.75`, the all-legs-AGF rule, or the removal of the raw model-product formula changes. Any future coupon change must update these deliberately, with an archive backtest.
+- **Research behind the decision (2026-12-09):** pick-six cost is the product of picks per leg and coverage is bought per leg (equinedge.com pick-6 glossary, heelsdownmag pick-6 calculator); multi-leg probabilities are products of leg probabilities under conditional independence, with AGF described as a market proxy rather than a calibrated probability in Turkish racing (Cagdas Gul, "Can a model beat the betting market? A pre-registered test in Turkish horse racing"); normalized market probabilities systematically overstate longshots and understate favourites (Shing 2005 favourite-longshot bias; NBER w15923; Shin 1993 normalization). Those two facts explain the measured 1.3-1.6x overstatement and support a shrink toward uniform rather than a raw product.
+- **Do not touch without a backtest:** the market-vs-model coverage source, the 0.75 calibration, the union order, and the `2 picks per leg + 3rd on the widest` robot shape. The oracle cost on the archive is a median of 284 (first) / 298 (second) columns, so a 300 TL (240 column) coupon sits below the median cost of a 6/6 even with hindsight.
 
 ## Current state (v170)
 - Cache: `race-analysis-shell-v170`; tests: 682.
