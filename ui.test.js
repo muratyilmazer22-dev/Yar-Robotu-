@@ -293,3 +293,9 @@ test('a zero or negative user budget asks for a budget instead of building an un
   assert.doesNotMatch(script, /budget === null \|\| budget < 0/);
 });
 
+
+test('the coupon card labels its 6/6 estimate as market-based', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  assert.match(script, /piyasa bazlı tahmini 6\/6/);
+  assert.doesNotMatch(script, /`tahmini 6\/6 %\$\{\(probability \* 100\)\.toFixed\(2\)\}`/);
+});
