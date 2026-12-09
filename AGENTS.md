@@ -67,7 +67,8 @@
 - Cache: `race-analysis-shell-v170`; tests: 682.
 - **The market-based 6/6 estimate is used only when every leg has AGF.** Mixing one market-scale leg with one model-scale leg multiplies two different scales and collapsed a 240-column coupon to `%0.12` while a 96-column one read `%7.36` on the live page. `legCoverage` now checks all six legs: with AGF everywhere it reports the market product, otherwise the whole coupon falls back to the model shares (the old behaviour), so the printed number is monotone in the column count.
 - Archive after the guard: 6/6 counts unchanged (3/4/6/10/21 at 80/120/300/600/1286.25 TL), printed 1.92/2.60/4.75/7.20/10.83% against observed 1.34/1.79/2.68/4.46/9.38% (1.16–1.77x, 1.39x pooled).
-- Live check on production (v170): the coupon cards read `piyasa bazlı tahmini 6/6`; a 6-leg bulletin with AGF on every leg reports the market product, and a bulletin with AGF on only some legs reports the model product.
+- Live check: the card renders `piyasa bazlı tahmini 6/6 %7.36` on production (v169 run, robot coupon). The market product and the model fallback were then verified with the production modules on the archive and on a 6-race fixture, because the browser harness URL-decodes `%NN` sequences in typed text and silently strips `%27`-style AGF values; type `% 27` (with a space) when a live AGF test is needed.
+- **Istanbul 09.12.2026 first Altılı, checked with the real winners** (1,1,7,3,8 in races 1-5): the 120 TL coupon hit 3/5, and so did 300, 450, 600 and 900 TL. Races 4 and 5 were won by `#3 CALEDONIE` (model #3, AGF #6) and `#8 BALKI TAY` (model #5, AGF #6); the union order keeps both at the 5th slot, so even a 4-pick leg 4 (`[2,6,1,9]`) and 900 TL never included them. This is the wide-leg failure the archive predicts, not an allocation bug: the model's top-3 covers ~61% of winners.
 
 ## Current state (v169)
 - Cache: `race-analysis-shell-v169`; tests: 680.
