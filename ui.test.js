@@ -294,6 +294,16 @@ test('a zero or negative user budget asks for a budget instead of building an un
 });
 
 
+test('the coupon card shows the payout range and the model inventory states its coverage', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  assert.match(script, /function couponPayoutLabel\(coupon\)/);
+  assert.match(script, /coupon\?\.payoutRange/);
+  assert.match(script, /tutarsa tahmini ikramiye/);
+  assert.match(script, /couponPayoutLabel\(coupon\)/);
+  assert.match(script, /bu bültende \$\{filled\.size\}\/\$\{features\.length\} ölçüt dolu/);
+  assert.match(script, /function featureCoverageOf\(races\)/);
+});
+
 test('the coupon card states the long-run expected return of its cost', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   assert.match(script, /function couponReturnLabel\(coupon\)/);

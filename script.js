@@ -737,6 +737,7 @@ function sharedModelReportText() {
   return `Ortak model: ${model.model || "model adı yok"} · ${status} · ${Number(model.trainedRaceCount || 0).toLocaleString("tr-TR")} eğitim verili koşu · ${Number(report.trainingRaces || 0)} eğitim / ${Number(report.validationRaces || 0)} doğrulama · ${scores} · ${Object.keys(model.contextWeights || {}).length} bağlam modeli · son model güncellemesi ${model.refreshedAt || "bilinmiyor"} · son zamanlanmış iş ${modelRefreshRunText()}.`;
 }
 let lastAnalysis = [];
+let lastFeatureCoverage = null;
 let lastCoupons = {};
 let lastAnalyzedBulletin = "";
 let lastParsedRaces = [];
@@ -1624,10 +1625,15 @@ function renderDeterministicModelInventory() {
   const weights = window.RaceScoring.BASE_WEIGHTS;
   const labels = window.RaceScoring.FEATURE_LABELS || {};
   const features = Object.keys(weights);
-  summary.textContent = `1 deterministik sıralama motoru · ${features.length} ağırlıklı analiz ölçütü · 1 günlük arşiv öğrenme görevi · 1 altılı bütçe optimizasyonu. Ayrı veya üretken yapay zekâ ajanı kullanılmaz.`;
+  const filled = lastFeatureCoverage instanceof Set ? lastFeatureCoverage : null;
+  const coverageNote = filled
+    ? ` · bu bültende ${filled.size}/${features.length} ölçüt dolu`
+    : "";
+  summary.textContent = `1 deterministik sıralama motoru · ${features.length} ağırlıklı analiz ölçütü${coverageNote} · 1 günlük arşiv öğrenme görevi · 1 altılı bütçe optimizasyonu. Ayrı veya üretken yapay zekâ ajanı kullanılmaz.`;
   list.replaceChildren(...features.map((feature) => {
     const item = document.createElement("li");
-    item.textContent = labels[feature] || feature;
+    const empty = filled && !filled.has(feature);
+    item.textContent = `${labels[feature] || feature}${empty ? " · bu bültende boş" : ""}`;
     return item;
   }));
 }
@@ -2094,8 +2100,22 @@ function buildRaceMarkup(race, repeatedJockeyCount) {
 function yieldToBrowser() {
   return new Promise((resolve) => window.setTimeout(resolve, 0));
 }
+function featureCoverageOf(races) {
+  const filled = new Set();
+  const weights = window.RaceScoring?.BASE_WEIGHTS;
+  if (!weights) return null;
+  const keys = Object.keys(weights);
+  for (const race of Array.isArray(races) ? races : []) {
+    for (const horse of race?.horses || []) {
+      for (const key of keys) if (Number.isFinite(horse?.features?.[key])) filled.add(key);
+    }
+  }
+  return filled;
+}
 async function renderAnalysis(races, targetId = "kosuSonucAlani") {
   const target = $(targetId);
+  lastFeatureCoverage = featureCoverageOf(races);
+  renderDeterministicModelInventory();
   const repeatedJockeyCount = window.RaceRelations.repeatedJockeysAcrossLegs(races);
   const renderToken = ++analysisRenderToken;
   analysisReasoningCache.clear();
@@ -2504,6 +2524,7 @@ function couponChoiceMarkup(coupon, label, source, poolKey, emptyMessage) {
     `${coupon.columns} kolon`,
     `${coupon.total.toFixed(2)} TL`,
     couponProbabilityLabel(coupon, probability),
+    couponPayoutLabel(coupon),
     couponReturnLabel(coupon)
   ].filter(Boolean).join(" · ");
   return `<article class="coupon-choice ${source}"><h4>${escapeHtml(label)}</h4><p class="coupon-choice-meta">${escapeHtml(meta)}</p><p class="coupon-choice-picks">${escapeHtml(couponPickLine(coupon))}</p><button class="btn ${source === "robot" ? "" : "secondary"}" type="button" data-coupon-pool="${poolKey}" data-coupon-source="${source}">Tam kuponu aç</button></article>`;
@@ -2513,6 +2534,23 @@ function couponProbabilityLabel(coupon, value) {
   const coverages = Array.isArray(coupon?.marketCoverageByLeg) ? coupon.marketCoverageByLeg : [];
   const marketBased = coverages.length > 0 && coverages.every((entry) => Number.isFinite(entry) && entry > 0);
   return `${marketBased ? "piyasa bazlı" : "model kapsamına göre"} tahmini 6/6 %${(value * 100).toFixed(2)}`;
+}
+function formatTryAmount(value) {
+  if (!Number.isFinite(value) || value <= 0) return "";
+  if (value >= 1e6) return `${(value / 1e6).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} mn TL`;
+  return `${Math.round(value).toLocaleString("tr-TR")} TL`;
+}
+function couponPayoutLabel(coupon) {
+  const range = coupon?.payoutRange;
+  const takeout = Number(window.CouponOptimizer?.STAKE_TAKEOUT);
+  const columns = Number(coupon?.columns);
+  const total = Number(coupon?.total);
+  if (!range || !(takeout > 0 && takeout < 1) || !(columns > 0) || !(total > 0)) return "";
+  const unit = total / columns;
+  const low = unit * (1 - takeout) / Number(range.best);
+  const high = unit * (1 - takeout) / Number(range.worst);
+  if (!(low > 0) || !(high > 0) || high < low) return "";
+  return `tutarsa tahmini ikramiye ${formatTryAmount(low)}–${formatTryAmount(high)}`;
 }
 function couponReturnLabel(coupon) {
   const takeout = Number(window.CouponOptimizer?.STAKE_TAKEOUT);

@@ -1393,3 +1393,26 @@ test('the calibrated takeout reproduces a published pick-6 payout', () => {
   assert.ok(Math.abs(predicted - 16576) / 16576 < 0.01, `predicted ${predicted.toFixed(0)} TL`);
   assert.ok(1 - STAKE_TAKEOUT > 0 && 1 - STAKE_TAKEOUT < 1);
 });
+
+test('the payout range reproduces the published 09.12.2026 Istanbul payout', () => {
+  const { getFlexibleCouponPlan, STAKE_TAKEOUT } = require('./lib/coupon-optimizer');
+  // Winning AGF percentages of the six legs; a 60% filler keeps each leg's AGF mass usable.
+  const winners = [27, 79, 25, 6, 7, 16];
+  const picks = winners.map((agf, leg) => ({
+    no: leg + 1,
+    singleEligible: false,
+    ranked: [
+      { number: 1, name: `W${leg}`, modelShare: 0.3, agf, score: 80 },
+      { number: 2, name: `F${leg}`, modelShare: 0.2, agf: 60, score: 60 }
+    ]
+  }));
+
+  const plan = getFlexibleCouponPlan(picks, 7.5, 1.25);
+  assert.ok(plan.payoutRange, 'a complete market must carry a payout range');
+  // The weakest pick of each leg is the horse that actually won, so its product is the published case.
+  const high = 1.25 * (1 - STAKE_TAKEOUT) / plan.payoutRange.worst;
+  const low = 1.25 * (1 - STAKE_TAKEOUT) / plan.payoutRange.best;
+
+  assert.ok(Math.abs(high - 16576) / 16576 < 0.01, `high ${high.toFixed(0)} TL`);
+  assert.ok(low > 0 && low < high);
+});
