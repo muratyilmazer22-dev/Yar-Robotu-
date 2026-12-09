@@ -2524,7 +2524,9 @@ function renderKurguCoupons() {
     return;
   }
   const userBudget = parseBudgetAmount($("butceInput")?.value);
-  const hasUserBudget = userBudget !== null && userBudget >= 0;
+  // A zero or negative amount is not a budget: the planner reads 0 as "no limit" and would
+  // build a full-coverage coupon labelled "0.00 TL". Treat it like an empty field instead.
+  const hasUserBudget = userBudget !== null && userBudget > 0;
   lastCoupons = {};
   const venueNote = context.venueAmbiguous
     ? `<p class="hint">Bültende birden fazla hipodrom var; kupon hipodrom etiketi olmadan oluşturuluyor.</p>`
@@ -2560,7 +2562,7 @@ async function openFullCoupon(poolKey, source) {
   const pool = recommendation?.pools.find((item) => item.poolKey === poolKey);
   if (!pool || !pool.complete) { showMessage(status, "Bu altılı için altı açık koşu bulunamadı.", "warning"); return; }
   const budget = source === "robot" ? pool.robotBudget : parseBudgetAmount($("butceInput")?.value);
-  if (budget === null || budget < 0) { showMessage(status, "Bülten sekmesinde kupon bütçesi girin.", "warning"); return; }
+  if (budget === null || budget <= 0) { showMessage(status, "Bülten sekmesinde kupon bütçesi girin.", "warning"); return; }
   const coupon = buildCoupon(pool.legs, budget, unit);
   lastCoupons[poolKey] = coupon;
   lastOpenedCoupon = { poolKey, source };
