@@ -6,7 +6,7 @@ Bülten tabanlı at yarışı analizi, olasılık kalibrasyonu ve kupon optimiza
 
 - Node.js 22+
 - Vercel hesabı
-- PostgreSQL (Supabase) ve Firebase projesi
+- PostgreSQL (Neon veya Supabase) ve Firebase projesi
 
 ## Yerel çalıştırma
 
@@ -29,11 +29,18 @@ npm start
 
 ## Veritabanı
 
-Kurgu Studio bulut kayıtları için migration'ı bir kez çalıştırın:
+Migration'ları bir kez, sırayla çalıştırın:
 
 ```text
+db/migrations/20261207_core_tables.sql
 db/migrations/20261204_bulletin_fiction_documents.sql
 ```
+
+`20261207_core_tables.sql` yarış arşivi, model hafızası, kullanıcı hafızası ve eğitim kayıtlarını; `20261204_bulletin_fiction_documents.sql` Kurgu Studio belgelerini oluşturur. İkisi de tekrar çalıştırılabilir.
+
+## API yüzeyi
+
+Vercel Hobby planı dağıtım başına en fazla 12 Serverless Function kabul eder. `api/` altında 8 fonksiyon vardır. Hafif salt-okunur yollar (`/api/race-history`, `/api/history`, `/api/model-memory`, `/api/firebase-config`, `/api/workouts`, `/api/shadow-signals`) `api/gateway.js` üzerinden `vercel.json` rewrite'larıyla servis edilir. Yeni bir yol eklerken `api/` içine yeni dosya koymayın; `lib/serverless/` altına handler ekleyip gateway'e ve rewrite'a bağlayın.
 
 ## TJK arşivi
 
@@ -47,12 +54,12 @@ DATABASE_URL=... npm run import:tjk
 
 ## Canlıya alma
 
-1. Değişiklikleri branch'e push edin.
-2. Vercel'de projeyi içe aktarın ve yukarıdaki ortam değişkenlerini ekleyin.
-3. Migration'ı çalıştırın.
-4. Deploy edin.
+1. `npm test` ile tüm testleri çalıştırın.
+2. Değişiklikleri `main` dışındaki bir branch'e push edin. `.github/workflows/auto-deploy.yml` testleri çalıştırır, commit'i `main`e merge eder ve Vercel production dağıtımını tetikler; ardından yayındaki `service-worker.js` sürümünü doğrular.
+3. Vercel'de projeyi içe aktarın ve yukarıdaki ortam değişkenlerini ekleyin.
+4. Migration'ları çalıştırın.
 
-Service worker önbelleği sürümü `service-worker.js` içinde yükseltilir; yeni dosyalar eklendiğinde sürümü artırın.
+İstemci dosyaları (`script.js`, `index.html`, `lib/*` vb.) değiştiğinde `service-worker.js` içindeki `CACHE_NAME` ile `index.html` içindeki `Sürüm v…` rozetini birlikte yükseltin; `lib/release-guards.test.js` ikisinin eşleşmesini ve `AGENTS.md`deki sürüm satırını doğrular.
 
 ## Kurgu Studio
 

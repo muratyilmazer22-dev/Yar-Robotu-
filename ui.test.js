@@ -217,14 +217,29 @@ test('the result-save venue note is declared after the city it reads', () => {
 test('the Kurgu tab waits for the analysis before rendering coupons', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
 
-  assert.match(script, /function renderKurguCoupons\(\) \{\s*const target = \$\("kurguCoupons"\);\s*if \(!target\) return;\s*if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) \{/);
+  assert.match(script, /function renderKurguCoupons\(\) \{\s*const target = \$\("kurguCoupons"\);\s*if \(!target\) return;\s*if \(!lastAnalyzedBulletin\) \{/);
+  assert.match(script, /if \(!lastAnalysis\.length\) \{\s*target\.innerHTML = `<p class="muted">Bültendeki koşuların tamamı koşulmuş ya da açık koşu bulunamadı/);
   assert.match(script, /async function openFullCoupon\(poolKey, source\) \{[\s\S]*?if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) \{/);
   assert.match(script, /const refreshKurgu = \(\) => \{\s*if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) return;/);
   assert.match(script, /const tryAutoAnalyze = \(\) => \{/);
   assert.match(script, /addEventListener\("paste", \(\) => \{[\s\S]*?setTimeout\(tryAutoAnalyze, 600\)/);
   assert.match(script, /tryAutoAnalyze[\s\S]*?void analyze\(\)/);
-  assert.match(script, /setTab\(couponReady \? "kurgu" : "analiz"\)/);
+  // A completed analysis always lands on Kurgu; the score table is a manual check.
+  assert.match(script, /setTab\("kurgu"\);\s*\}\s*\n\nfunction softmaxScores/);
+  assert.doesNotMatch(script, /setTab\(couponReady \?/);
   assert.match(script, /clearButton[\s\S]*?invalidateAnalyzedCoupon\(\)/);
+});
+
+test('the tab order is Bülten, Kurgu, Analiz, Sonuç in the nav and the panel DOM', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const nav = html.match(/<nav class="section-nav"[\s\S]*?<\/nav>/)?.[0] || "";
+  const tabIds = [...nav.matchAll(/id="tab-([a-z]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(tabIds, ['bulten', 'kurgu', 'analiz', 'ogrenme']);
+  const panelIds = [...html.matchAll(/id="panel-([a-z]+)" role="tabpanel"/g)].map((match) => match[1]);
+  assert.deepEqual(panelIds, ['bulten', 'kurgu', 'analiz', 'ogrenme']);
+  // Each tab must control the panel at the same position.
+  const controls = [...nav.matchAll(/aria-controls="panel-([a-z]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(controls, ['bulten', 'kurgu', 'analiz', 'ogrenme']);
 });
 
 test('the simplified UI keeps budget and unit on Bülten and two coupons per Altılı on Kurgu', () => {

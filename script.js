@@ -684,7 +684,6 @@ function applyLateStartupRestore(restoredState, revisionAtFallback) {
   updateMemory();
   renderTrainingReport();
   renderCouponHistory();
-  renderSystemComparison();
   if (localChangesExist) {
     void persistStateLocally().then((saved) => {
       if (!saved) showMessage($("ogrenmeLogAlani"), "Gecikmeli hafıza birleştirildi ancak kalıcı kayıt doğrulanamadı; yedeği indirin.", "error");
@@ -2501,8 +2500,12 @@ function couponChoiceMarkup(coupon, label, source, poolKey, emptyMessage) {
 function renderKurguCoupons() {
   const target = $("kurguCoupons");
   if (!target) return;
-  if (!lastAnalyzedBulletin || !lastAnalysis.length) {
+  if (!lastAnalyzedBulletin) {
     target.innerHTML = `<p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p>`;
+    return;
+  }
+  if (!lastAnalysis.length) {
+    target.innerHTML = `<p class="muted">Bültendeki koşuların tamamı koşulmuş ya da açık koşu bulunamadı; kupon üretilmedi. Sonuçları Sonuç sekmesinden ekleyebilirsiniz.</p>`;
     return;
   }
   const context = couponContext();
@@ -2774,7 +2777,8 @@ async function runAnalysis(onProgress) {
   if (locallySaved && couponReady) {
     showMessage(warning, `${statusMessage} ${dataHandlingMessage} Kupon üretildi; bülten alanı düzenleme için korundu.`, "success");
   }
-  setTab(couponReady ? "kurgu" : "analiz");
+  // Kurgu is the landing tab: the coupon is the product, and the score table is a manual check.
+  setTab("kurgu");
 }
 
 function softmaxScores(horses, weights) {
@@ -3742,13 +3746,12 @@ async function handleCompareResults() {
   showMessage(target, "Sonuç hafızaya alınıyor ve kayıtlı tahminlerle karşılaştırılıyor…");
   try {
     await compareResults();
-  } catch (error) {
-    console.log("[v0] Result comparison failed:", error);
+  } catch {
     let persistence = { localSaved: false };
     try {
       persistence = await persistCurrentMemory();
-    } catch (saveError) {
-      console.log("[v0] Result memory save failed:", saveError);
+    } catch {
+      // The fallback save is best-effort; the user message below reports the real state.
     }
     const message = persistence.localSaved
       ? "Sonuç hafızaya işlendi. Otomatik karşılaştırma tamamlanamadı; girdiyi kontrol edip yeniden deneyin."
@@ -4174,95 +4177,6 @@ function updateMemory() {
   $("historyArea").innerHTML = n ? `<table class="table"><thead><tr><th>Hipodrom / koşu</th><th>Kazanan</th><th>İlk üç</th><th>Lider</th><th>Tarih</th></tr></thead><tbody>${state.outcomes.slice(-30).reverse().map((item) => `<tr><td>${escapeHtml(item.city || "Manuel")} · ${item.raceNo}</td><td>#${item.winner} ${escapeHtml(item.winnerName)}</td><td>${item.top3Hit ? "Evet" : "Hayır"}</td><td>${item.top1Hit ? "Evet" : "Hayır"}</td><td>${new Date(item.at).toLocaleDateString("tr-TR")}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Karşılaştırma geçmişi henüz yok.</p>`;
   renderMemoryNotes();
   renderCouponHistory();
-  renderSystemComparison();
-}
-
-function comparisonPrediction(date, city, raceNo) {
-  const predictions = [...state.predictions, ...lastAnalysis].filter((item) => item.date === date && Number(item.no) === raceNo);
-  const exact = predictions.filter((item) => normalize(item.city || "") === normalize(city));
-  const candidates = exact.length ? exact : predictions.filter((item) => !normalize(item.city || ""));
-  return candidates.sort((a, b) => String(b.predictionCreatedAt || "").localeCompare(String(a.predictionCreatedAt || "")))[0] || null;
-}
-function comparisonMainPicks(date, city, raceNo) {
-  const coupons = state.coupons
-    .filter((item) => item.date === date && item.poolType === "first" && Array.isArray(item.legs))
-    .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-  const coupon = coupons.find((item) => normalize(item.city || "") === normalize(city)) || coupons.find((item) => !normalize(item.city || ""));
-  const couponLeg = coupon?.legs.find((leg) => Number(leg.raceNo) === raceNo);
-  if (couponLeg?.horses?.length) return { horses: couponLeg.horses, source: coupon.city ? "kaydedilmiş ilk altılı kuponu" : "kupon · hipodrom kaydı yok" };
-  const prediction = comparisonPrediction(date, city, raceNo);
-  if (!prediction?.horses?.length) return { horses: [], source: "ana tahmin henüz yok" };
-  return { horses: prediction.horses.slice(0, 3), source: prediction.city ? "model sıralaması · ilk üç" : "model sıralaması · hipodrom kaydı yok" };
-}
-function comparisonWinner(date, city, raceNo) {
-  return state.outcomes
-    .filter((item) => Number(item.raceNo) === raceNo && normalize(item.city || "") === normalize(city) && String(item.at || "").slice(0, 10) === date && Number.isSafeInteger(Number(item.winner)))
-    .sort((a, b) => Number(!window.RaceLearningEvaluation.isPersonalBulletinOutcome(a)) - Number(!window.RaceLearningEvaluation.isPersonalBulletinOutcome(b))
-      || String(b.at || "").localeCompare(String(a.at || "")))[0] || null;
-}
-function latestComparisonContext() {
-  const predictions = [...state.predictions, ...lastAnalysis]
-    .filter((item) => /^\d{4}-\d{2}-\d{2}$/.test(String(item.date || "")) && Array.isArray(item.horses) && item.horses.length)
-    .sort((a, b) => `${b.date}${b.predictionCreatedAt || ""}`.localeCompare(`${a.date}${a.predictionCreatedAt || ""}`));
-  const latest = predictions[0];
-  if (!latest) return null;
-  const matching = predictions.filter((item) => item.date === latest.date
-    && normalize(item.city || "") === normalize(latest.city || "")
-    && (!latest.runId || item.runId === latest.runId));
-  const latestByRace = new Map();
-  matching.forEach((item) => {
-    const raceNo = Number(item.no);
-    if (Number.isSafeInteger(raceNo) && raceNo > 0 && !latestByRace.has(raceNo)) latestByRace.set(raceNo, item);
-  });
-  return { date: latest.date, city: latest.city || "", races: [...latestByRace.values()].sort((a, b) => Number(a.no) - Number(b.no)) };
-}
-function renderSystemComparison() {
-  const legsTarget = $("systemCompareLegs");
-  const scoreboard = $("systemCompareScoreboard");
-  if (!legsTarget || !scoreboard) return;
-  const context = latestComparisonContext();
-  const title = $("systemComparisonTitle");
-  if (!context) {
-    if (title) title.textContent = "Otomatik sonuç takibi";
-    legsTarget.innerHTML = '<p class="sub">Kayıtlı analiz bulunamadı. Bir analiz üretildiğinde seçimler burada otomatik izlenir.</p>';
-    scoreboard.replaceChildren();
-    return;
-  }
-  const { date, city, races } = context;
-  if (title) title.textContent = `${city || "Hipodrom"} · ${new Date(`${date}T00:00:00`).toLocaleDateString("tr-TR")} otomatik takip`;
-  let mainHits = 0;
-  let mainCompared = 0;
-  legsTarget.innerHTML = races.map((prediction) => {
-    const raceNo = Number(prediction.no);
-    const main = comparisonMainPicks(date, city, raceNo);
-    const mainNumbers = main.horses.map((horse) => Number(horse.number)).filter((number) => Number.isSafeInteger(number) && number > 0);
-    const winner = comparisonWinner(date, city, raceNo);
-    if (winner && mainNumbers.length) {
-      mainCompared += 1;
-      if (mainNumbers.includes(Number(winner.winner))) mainHits += 1;
-    }
-    const mainLabel = mainNumbers.length ? `Ana sistem: #${mainNumbers.join(", #")} · ${main.source}` : `Ana sistem: ${main.source}`;
-    const resultLabel = winner ? `Kazanan: #${Number(winner.winner)}${winner.winnerName ? ` ${escapeHtml(winner.winnerName)}` : ""}` : "Resmî sonuç bekleniyor";
-    const winnerFeedback = winner?.predictionAccuracy;
-    const winnerEvidence = Array.isArray(winnerFeedback?.winnerEvidence) ? winnerFeedback.winnerEvidence : [];
-    const winnerHorse = winner && Array.isArray(winner.horses)
-      ? winner.horses.find((horse) => Number(horse.number) === Number(winner.winner))
-      : null;
-    const topHorse = winner && Array.isArray(winner.horses) ? winner.horses[0] : null;
-    const featureExplanation = winnerHorse && topHorse && window.ResultEvidence?.comparePredictionFeatures
-      ? window.ResultEvidence.comparePredictionFeatures(topHorse, winnerHorse)
-      : null;
-    const featureNote = featureExplanation?.summary
-      ? `<small>Neden karşılaştırması: ${escapeHtml(featureExplanation.summary)}</small>`
-      : "";
-    const outcomeInsight = winnerFeedback?.winnerProbability !== null && winnerFeedback?.winnerProbability !== undefined
-      ? `Tahmin anında sırası #${Number(winnerFeedback.winnerRank) || "—"}, model birincilik olasılığı %${(Number(winnerFeedback.winnerProbability) * 100).toFixed(1)}.${winnerFeedback.surpriseWinner ? ` Sürpriz kazanan; tahmin anında kayıtlı etkenler: ${winnerEvidence.length ? winnerEvidence.map(escapeHtml).join(" · ") : "doğrulanmış açıklayıcı sinyal yok"}. Bunlar gözlenen girdilerdir, tek başına kazanma nedeni kanıtı değildir.` : ""}`
-      : "";
-    const mainStatus = winner && mainNumbers.length ? `Ana sistem ${mainNumbers.includes(Number(winner.winner)) ? "isabet etti" : "kaçırdı"}` : "Ana sistem sonucu bekliyor";
-    return `<div class="system-comparison-leg"><strong>${raceNo}. Koşu</strong><small>${mainLabel}</small><small>${resultLabel}</small>${outcomeInsight ? `<small>${outcomeInsight}</small>` : ""}${featureNote}<small>${mainStatus}</small></div>`;
-  }).join("");
-  const pending = races.filter((prediction) => !comparisonWinner(date, city, Number(prediction.no))).length;
-  scoreboard.innerHTML = `<div class="system-comparison-status"><div class="system-comparison-row"><span>Ana sistem</span><strong>${mainHits}/${mainCompared} isabet</strong></div><small>${pending ? `${pending} koşu sonuç bekliyor.` : "Eşleşen tüm koşuların sonucu işlendi."} Kayıtlı sonuçlar geldikçe bu takip otomatik yenilenir.</small></div>`;
 }
 
 function resetHistory() {
@@ -4281,7 +4195,6 @@ function resetHistory() {
   saveState();
   $("ogrenmeLogAlani").innerHTML = "";
   showMessage($("ogrenmeLogAlani"), "Öğrenme geçmişi varsayılanlara döndürüldü.", "success");
-  renderSystemComparison();
 }
 document.addEventListener("DOMContentLoaded", async () => {
   const installButton = $("installAppBtn");
