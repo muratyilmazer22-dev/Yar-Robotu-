@@ -2444,7 +2444,7 @@ function couponPickLine(coupon) {
   }).join(" · ");
 }
 let lastOpenedCoupon = null;
-function kurguRecommendation(context, unit) {
+function kurguRecommendation(context, unit, userBudget = 0) {
   if (!context || context.error || !Array.isArray(context.poolPlan) || !context.poolPlan.length) return null;
   const pools = context.poolPlan.map(({ start, ordinal }) => {
     const poolKey = getPoolKey(ordinal - 1);
@@ -2472,11 +2472,21 @@ function kurguRecommendation(context, unit) {
     const product = (counts) => counts.reduce((total, count) => total * count, 1);
     const safeColumns = product(safeCounts);
     const robotColumns = product(robotCounts);
+    // The robot recommendation must never exceed the budget the user typed. When its natural
+    // plan (2 picks per leg plus a 3rd on the widest leg) costs more, cap it to the budget so the
+    // planner returns the best plan that still fits. Without this a typed 80 TL budget showed a
+    // 96-column / 120 TL "Yarış Robotu önerisi" next to the within-budget 64-column coupon.
+    const naturalRobotBudget = roundBudget(robotColumns * unit);
+    const robotBudget = Number(userBudget) > 0
+      ? Math.min(naturalRobotBudget, roundBudget(userBudget))
+      : naturalRobotBudget;
     return {
       start, ordinal, poolKey, complete: true, legs,
       safeColumns, robotColumns, robotStep: robotColumns > safeColumns, widestLeg: widest + 1,
       safeBudget: roundBudget(safeColumns * unit),
-      robotBudget: roundBudget(robotColumns * unit)
+      robotBudget,
+      naturalRobotBudget,
+      robotCapped: robotBudget < naturalRobotBudget
     };
   });
   if (!pools.some((pool) => pool.complete)) return null;
@@ -2518,15 +2528,15 @@ function renderKurguCoupons() {
     target.innerHTML = `<div class="alert">Bülten sekmesinde kolon birim fiyatını 0'dan büyük girin.</div>`;
     return;
   }
-  const recommendation = kurguRecommendation(context, unit);
-  if (!recommendation) {
-    target.innerHTML = `<div class="alert">Altılı havuzu için altı açık koşu bulunamadı; kupon üretilmedi.</div>`;
-    return;
-  }
   const userBudget = parseBudgetAmount($("butceInput")?.value);
   // A zero or negative amount is not a budget: the planner reads 0 as "no limit" and would
   // build a full-coverage coupon labelled "0.00 TL". Treat it like an empty field instead.
   const hasUserBudget = userBudget !== null && userBudget > 0;
+  const recommendation = kurguRecommendation(context, unit, hasUserBudget ? userBudget : 0);
+  if (!recommendation) {
+    target.innerHTML = `<div class="alert">Altılı havuzu için altı açık koşu bulunamadı; kupon üretilmedi.</div>`;
+    return;
+  }
   lastCoupons = {};
   const venueNote = context.venueAmbiguous
     ? `<p class="hint">Bültende birden fazla hipodrom var; kupon hipodrom etiketi olmadan oluşturuluyor.</p>`
@@ -2538,10 +2548,13 @@ function renderKurguCoupons() {
     }
     const userCoupon = hasUserBudget ? buildCoupon(pool.legs, userBudget, unit) : null;
     const robotCoupon = buildCoupon(pool.legs, pool.robotBudget, unit);
+    const robotLabel = pool.robotCapped && robotCoupon && !robotCoupon.error && !robotCoupon.completedOnly && !robotCoupon.incompleteStarted
+      ? `Yarış Robotu önerisi · ${robotCoupon.total.toFixed(2)} TL · bütçenize göre`
+      : `Yarış Robotu önerisi · ${pool.robotBudget.toFixed(2)} TL`;
     lastCoupons[pool.poolKey] = userCoupon || robotCoupon;
     return `<section class="kurgu-pool"><h3>${escapeHtml(title)}</h3><div class="coupon-choices">
       ${couponChoiceMarkup(userCoupon, hasUserBudget ? `Benim bütçem · ${userBudget.toFixed(2)} TL` : "Benim bütçem", "user", pool.poolKey, "Bülten sekmesinde kupon bütçesi girin.")}
-      ${couponChoiceMarkup(robotCoupon, `Yarış Robotu önerisi · ${pool.robotBudget.toFixed(2)} TL`, "robot", pool.poolKey, "")}
+      ${couponChoiceMarkup(robotCoupon, robotLabel, "robot", pool.poolKey, "")}
     </div></section>`;
   }).join("");
 }
@@ -2558,7 +2571,8 @@ async function openFullCoupon(poolKey, source) {
   if (context.error) { showMessage(status, context.error, "error"); return; }
   const unit = parseNumber($("birimInput")?.value);
   if (!Number.isFinite(unit) || unit <= 0) { showMessage(status, "Bülten sekmesinde kolon birim fiyatını 0'dan büyük girin.", "error"); return; }
-  const recommendation = kurguRecommendation(context, unit);
+  const userBudgetValue = parseBudgetAmount($("butceInput")?.value);
+  const recommendation = kurguRecommendation(context, unit, userBudgetValue !== null && userBudgetValue > 0 ? userBudgetValue : 0);
   const pool = recommendation?.pools.find((item) => item.poolKey === poolKey);
   if (!pool || !pool.complete) { showMessage(status, "Bu altılı için altı açık koşu bulunamadı.", "warning"); return; }
   const budget = source === "robot" ? pool.robotBudget : parseBudgetAmount($("butceInput")?.value);
@@ -2569,7 +2583,7 @@ async function openFullCoupon(poolKey, source) {
   const previousCoupons = state.coupons.map((record) => ({ ...record }));
   const saved = !coupon.error && !coupon.completedOnly && !coupon.incompleteStarted && saveGeneratedCoupon(poolKey, lastAnalysis[0]?.runId, { replace: true });
   const title = `${POOL_ORDINALS[pool.ordinal - 1] || `Altılı ${pool.ordinal}`} altılı · ${context.city ? `${context.city} · ` : ""}${pool.start}–${pool.start + 5}. koşular`;
-  const banner = `<div class="coupon-source ${source}"><strong>${source === "robot" ? "Yarış Robotu kuponu" : "Kendi bütçen"}</strong><span>${budget.toFixed(2)} TL · ${source === "robot" ? "robotun kendi önerisi" : "senin bütçen"}</span></div>`;
+  const banner = `<div class="coupon-source ${source}"><strong>${source === "robot" ? "Yarış Robotu kuponu" : "Kendi bütçen"}</strong><span>${budget.toFixed(2)} TL · ${source === "robot" ? (pool.robotCapped ? "bütçenize göre" : "robotun kendi önerisi") : "senin bütçen"}</span></div>`;
   target.hidden = false;
   target.innerHTML = banner + formatCoupon(coupon, title);
   if (saved) {

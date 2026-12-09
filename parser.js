@@ -466,10 +466,14 @@
     // does not match /ikramiye/i because JavaScript case folding maps İ to i + combining dot.
     const normalized = fold(card);
     const prizeSection = normalized.match(/(?:ikramiye|odul|prize)[\s\S]{0,400}/)?.[0] || '';
+    // TJK prints the prize amount with a compact "t" (Türk Lirası) suffix, e.g.
+    // "1.)545.000 t2.)218.000 t". Without this a domestic card has no detected
+    // currency, so a foreign navigation track can be picked by mistake below.
     const currency = /\$/.test(prizeSection) ? '$'
       : /£/.test(prizeSection) ? '£'
         : /€/.test(prizeSection) ? '€'
-          : /(?:₺|\btl\b)/.test(prizeSection) ? 'TL' : '';
+          : /(?:₺|\btl\b)/.test(prizeSection) ? 'TL'
+            : /\d[\d.,]*\s*t(?=\s*\d)/.test(prizeSection) ? 'TL' : '';
     const currencyCountries = currency === '$' ? ['US', 'CA', 'AU', 'HK', 'SG', 'MY', 'NZ']
       : currency === '£' ? ['GB', 'IE']
         : currency === '€' ? ['FR', 'DE', 'IE', 'BE', 'IT', 'ES']
@@ -482,7 +486,13 @@
       : /\b(?:polytrack|psf)\b/.test(normalized) ? 'polytrack'
         : /\b(?:dirt|kum|sand)\b/.test(normalized) ? 'dirt'
           : /\b(?:turf|cim|grass)\b/.test(normalized) ? 'turf' : '';
-    if (surface) {
+    // A surface hint may only break ties inside a trustworthy candidate set. Turkish tracks
+    // also run on Sentetik (Tapeta), so on a mixed Turkish/foreign navigation list without a
+    // detected currency the hint would promote a foreign track (e.g. Turfway Park) onto a
+    // domestic card. Only use it when the currency narrowed the list, or when every candidate
+    // is already foreign.
+    const hasTurkishCandidate = candidates.some((venue) => venue.countryCode === 'TR');
+    if (surface && (currencyCountries || !hasTurkishCandidate)) {
       const matched = candidates.filter((venue) => (VENUE_SURFACE_HINTS.get(venue.city) || []).includes(surface));
       if (matched.length === 1) return matched[0];
       if (matched.length > 1) candidates = matched;

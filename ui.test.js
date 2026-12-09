@@ -276,6 +276,11 @@ test('the simplified UI keeps budget and unit on Bülten and two coupons per Alt
   assert.doesNotMatch(script, /data-robot-budget|data-user-budget|budget-plan-row|budgetLadder|robotCouponArea/);
   // A 1.00 TL foreign column must fit the requested 64 columns into 64 TL.
   assert.match(script, /foreign/);
+  // The robot recommendation must never exceed the budget the user typed: when its natural plan
+  // costs more, it is capped to the user budget so the planner returns a within-budget coupon.
+  assert.match(script, /const robotBudget = Number\(userBudget\) > 0[\s\S]*Math\.min\(naturalRobotBudget, roundBudget\(userBudget\)\)/);
+  assert.match(script, /robotCapped: robotBudget < naturalRobotBudget/);
+  assert.match(script, /kurguRecommendation\(context, unit, hasUserBudget \? userBudget : 0\)/);
 });
 
 test('a zero or negative user budget asks for a budget instead of building an unlimited coupon', () => {
