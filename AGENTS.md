@@ -63,6 +63,10 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v162)
+- Cache: `race-analysis-shell-v162`; tests: 666.
+- Removed the last `[v0]` debug prefix from the per-race render error log. The `console.error` stays because it only fires when one race card fails to build and the other races must keep rendering; the message now reads `Race render failed:`. No behavior change.
+
 ## Current state (v161)
 - Cache: `race-analysis-shell-v161`; tests: 666.
 - **Legacy cleanup, no behavior change.** Removed the permanently `hidden` “Otomatik sonuç takibi” card, its `renderSystemComparison`/`comparison*` helpers and their CSS: no code ever removed the `hidden` attribute, so the block could never render and no test referenced it. Removed the unused `#backupMessage` live region, two `[v0]` debug `console.log` calls in the result-save catch path, and the stale `pnpm-lock.yaml`. `package-lock.json` is the only lockfile now and every workflow uses `npm ci`, so CI and Vercel resolve the same dependency versions.
