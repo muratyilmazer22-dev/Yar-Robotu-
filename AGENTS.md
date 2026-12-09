@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 686 tests).
+- Tests: `npm test` (Node test runner; 688 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -62,6 +62,14 @@
 - Coupons (fixed picks, 126 first / 98 second complete pools): market top-3 gives 7.1/6.1% 6/6 and 57.9/57.1% 4/6+ versus model top-3 4.0/2.0% and 54.8/48.0%. At 300 TL: first model 3.2/21.4/45.2 vs market 2.4/22.2/44.4; second model 3.1/15.3/41.8 vs market 2.0/15.3/50.0. At 1,286.25 TL: first model 7.1/30.2/61.1 vs market 7.1/33.3/61.9; second model 5.1/27.6/57.1 vs market 6.1/31.6/59.2.
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
+
+## Current state (v173)
+- Cache: `race-analysis-shell-v173`; tests: 688.
+- **The payout model is validated against real TJK money.** The user supplied three published pools (2026-12-08/09). Using the winners' AGF product and the 09.12.2026 Istanbul 1st Altili figures (AGF 27/79/25/6/7/16 -> product 3.5834e-5, published payout **16,576 TL**, distributed amount 15,399,948 TL) the takeout solves to **52.48%**; `1.25 x (1 - 0.525) / 3.5834e-5 = 16,569 TL`, i.e. the model reproduces the published payout to **0.04%**. The same constant gives plausible AGF products for 08.12.2026 Adana 1st (6.84e-6, payout 86,783) and 2nd (6.26e-5, payout 9,488). So `STAKE_TAKEOUT = 0.525` is measured, not assumed.
+- **What this proves:** payout per winning column = `unit x (1 - takeout) / product(winners' AGF)`, and the expected return of any coupon is `(1 - takeout) x cost` = **47.5%**, independent of the picks. That is why the payout input does not change the coupon: at 300 TL every structure returns ~142.50 TL long-run. The only +EV case is a carryover pool (`pool x product / (unit x (1 - takeout)) < 1` expected winning tickets), which needs the published `Dagitilacak Tutar`.
+- **The coupon card now states it**: `couponReturnLabel` prints `uzun vadeli beklenen getiri ~X TL (maliyetin %47.5'i)` next to the columns, price and 6/6 estimate. Display only; no plan, column, pick or saved record changes.
+- **No payout input was added** because it cannot change the coupon; a pool input is only useful for the carryover test above and is left for a separate change.
+- Guards: `coupon-optimizer.test.js` pins `STAKE_TAKEOUT = 0.525` and the published-payout reproduction within 1%; `ui.test.js` pins the card label and the `STAKE_TAKEOUT` lookup.
 
 ## Current state (v172)
 - Cache: `race-analysis-shell-v172`; tests: 686.

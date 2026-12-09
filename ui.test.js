@@ -294,6 +294,14 @@ test('a zero or negative user budget asks for a budget instead of building an un
 });
 
 
+test('the coupon card states the long-run expected return of its cost', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  assert.match(script, /function couponReturnLabel\(coupon\)/);
+  assert.match(script, /window\.CouponOptimizer\?\.STAKE_TAKEOUT/);
+  assert.match(script, /uzun vadeli beklenen getiri/);
+  assert.match(script, /couponReturnLabel\(coupon\)/);
+});
+
 test('the coupon card names the source of its 6/6 estimate', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   assert.match(script, /function couponProbabilityLabel\(coupon, value\)/);

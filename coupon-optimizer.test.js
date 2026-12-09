@@ -1381,3 +1381,15 @@ test('the displayed 6/6 probability keeps its calibrated market formula', () => 
   assert.match(source, /const calibration = marketUsable \? MARKET_CALIBRATION : 1;/);
   assert.doesNotMatch(source, /coverageByLeg\.reduce\(\(product, coverage\) => product \* coverage, 1\)/);
 });
+
+test('the calibrated takeout reproduces a published pick-6 payout', () => {
+  const { STAKE_TAKEOUT } = require('./lib/coupon-optimizer');
+  assert.equal(STAKE_TAKEOUT, 0.525);
+
+  // 09.12.2026 Istanbul 1st Altili: winners' AGF 27/79/25/6/7/16, published payout 16,576 TL.
+  const product = [27, 79, 25, 6, 7, 16].reduce((value, agf) => value * agf / 100, 1);
+  const predicted = (1.25 * (1 - STAKE_TAKEOUT)) / product;
+
+  assert.ok(Math.abs(predicted - 16576) / 16576 < 0.01, `predicted ${predicted.toFixed(0)} TL`);
+  assert.ok(1 - STAKE_TAKEOUT > 0 && 1 - STAKE_TAKEOUT < 1);
+});
