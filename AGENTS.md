@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 684 tests).
+- Tests: `npm test` (Node test runner; 686 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -62,6 +62,14 @@
 - Coupons (fixed picks, 126 first / 98 second complete pools): market top-3 gives 7.1/6.1% 6/6 and 57.9/57.1% 4/6+ versus model top-3 4.0/2.0% and 54.8/48.0%. At 300 TL: first model 3.2/21.4/45.2 vs market 2.4/22.2/44.4; second model 3.1/15.3/41.8 vs market 2.0/15.3/50.0. At 1,286.25 TL: first model 7.1/30.2/61.1 vs market 7.1/33.3/61.9; second model 5.1/27.6/57.1 vs market 6.1/31.6/59.2.
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
+
+## Current state (v172)
+- Cache: `race-analysis-shell-v172`; tests: 686.
+- **The market estimate needs real AGF mass, and the label names its source.** A live render on a bulletin with sparse AGF showed the market path normalising over a near-empty pool (coverage can read 100% when only two runners are priced). `legCoverage` now uses the market only when **every leg carries at least `MINIMUM_AGF_MASS = 50`** of AGF (AGF is a coupon-pool share, so a complete leg sums to ~100; the archive distribution is bimodal, 0 or ~100, and the 30/50 thresholds give identical results, so the cut is not a fitted knob). 92.4% of the 1,120 archive coupons keep the market number (1.19x on that subset, **1.05x pooled**), the rest fall back to the model product.
+- **The card states which source it used.** `couponProbabilityLabel` prints `piyasa bazlı tahmini 6/6` when every leg has market coverage and `model kapsamına göre tahmini 6/6` when the coupon fell back, so the number is never labelled with a source it did not use. Guarded in `ui.test.js`.
+- Selection is still untouched: archive 6/6 counts 3/4/6/10/21 at 80/120/300/600/1286.25 TL and 4/6+ 32.1/37.1/47.8/54.5/58.0%, identical to v170 and v171. The frozen-card test and the formula guard from v171 cover the new rule.
+- **Domestic and foreign sources checked (2026-12-09):** Turkish prize/coupon sites (`altilineverir.com.tr`, `handikaper.com`, `bankotahminler.com`, Bilyoner AGF table) all price a coupon as the product of the per-leg picks and treat AGF as a pool share that lowers the payout when the winners are popular; the user's own ticket (`96 bahis · 120 TL`) confirms the 1.25 TL unit. Foreign tools (`DRF TicketMaker` A/B/C multi-ticket, TwinSpires singles, wheeling guides) confirm that cost is the product of picks and that coverage is bought per leg. None of them changes the selection: for an all-or-nothing 6/6 the rectangular coupon maximises the product of leg coverages, which is what the DP already solves.
+- **Known limitation to state, not fix:** the payout of a 6/6 depends on how many other tickets also hit it (AGF-driven), so a favourite-heavy coupon pays less. We have no pool/payout data in the archive, so the app cannot show expected value; it shows coverage only.
 
 ## Current state (v171)
 - Cache: `race-analysis-shell-v171`; tests: 684.
