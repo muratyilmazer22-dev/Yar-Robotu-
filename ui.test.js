@@ -277,3 +277,14 @@ test('the simplified UI keeps budget and unit on Bülten and two coupons per Alt
   // A 1.00 TL foreign column must fit the requested 64 columns into 64 TL.
   assert.match(script, /foreign/);
 });
+
+test('a zero or negative user budget asks for a budget instead of building an unlimited coupon', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  // The planner reads budget 0 as "no limit" and would print a full-coverage coupon labelled
+  // "0.00 TL"; the UI must require a positive amount and fall back to the "enter a budget" hint.
+  assert.match(script, /const hasUserBudget = userBudget !== null && userBudget > 0;/);
+  assert.match(script, /if \(budget === null \|\| budget <= 0\) \{ showMessage\(status, "Bülten sekmesinde kupon bütçesi girin\."/);
+  assert.doesNotMatch(script, /hasUserBudget = userBudget !== null && userBudget >= 0/);
+  assert.doesNotMatch(script, /budget === null \|\| budget < 0/);
+});
+
