@@ -319,3 +319,14 @@ test('the coupon card names the source of its 6/6 estimate', () => {
   assert.match(script, /coverages\.every\(\(entry\) => Number\.isFinite\(entry\) && entry > 0\)/);
   assert.doesNotMatch(script, /`tahmini 6\/6 %\$\{\(probability \* 100\)\.toFixed\(2\)\}`/);
 });
+
+test('Kurgu renders the tested decision card without touching the coupon core', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  assert.match(html, /lib\/decision-card\.js/);
+  assert.match(script, /function decisionCardMarkup/);
+  assert.match(script, /window\.RaceDecisionCard\.buildDecision/);
+  assert.match(script, /OYNA · 2\+5/);
+  assert.match(script, /"GEÇ"/);
+  assert.match(script, /decisionCardMarkup\(pool, unit\)/);
+});

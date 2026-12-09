@@ -2501,7 +2501,7 @@ function kurguRecommendation(context, unit, userBudget = 0) {
       ? Math.min(naturalRobotBudget, roundBudget(userBudget))
       : naturalRobotBudget;
     return {
-      start, ordinal, poolKey, complete: true, legs,
+      start, ordinal, poolKey, complete: true, legs, openLegs,
       safeColumns, robotColumns, robotStep: robotColumns > safeColumns, widestLeg: widest + 1,
       safeBudget: roundBudget(safeColumns * unit),
       robotBudget,
@@ -2560,6 +2560,34 @@ function couponReturnLabel(coupon) {
   const expected = cost * (1 - takeout);
   return `uzun vadeli beklenen getiri ~${expected.toFixed(2)} TL (maliyetin %${((1 - takeout) * 100).toFixed(1)}'i)`;
 }
+function decisionUnitAgf(unit) {
+  const members = Array.isArray(unit?.members) && unit.members.length ? unit.members : [unit];
+  const values = members.map((member) => Number(member?.agf)).filter((value) => Number.isFinite(value) && value > 0);
+  return values.length ? Math.max(...values) : 0;
+}
+function decisionCardMarkup(pool, unit) {
+  if (!window.RaceDecisionCard?.buildDecision || !Array.isArray(pool?.openLegs)) return "";
+  const legs = pool.legs.map((race, index) => {
+    const ranked = Array.isArray(pool.openLegs[index]?.ranked)
+      ? pool.openLegs[index].ranked.slice().sort((a, b) => decisionUnitAgf(b) - decisionUnitAgf(a))
+      : [];
+    return {
+      no: race.no,
+      raceType: race.raceCategory || race.raceType || race.title || "",
+      ranked
+    };
+  });
+  const decision = window.RaceDecisionCard.buildDecision(legs, { unit });
+  const small = decision.small;
+  const play = small.verdict === "play";
+  const lines = play
+    ? small.legs.map((leg) => `#${leg.no} · ${leg.picks} at`).join(" · ")
+    : small.reason;
+  const meta = play
+    ? `${small.columns} kolon · ${small.cost.toFixed(2)} TL${small.capped ? " · kapsama kısıtlı" : ""}`
+    : "Bu havuz için iki güvenli ayak oluşmadı.";
+  return `<div class="decision-card ${play ? "play" : "skip"}"><p class="decision-eyebrow">Karar kartı</p><strong class="decision-verdict">${play ? "OYNA · 2+5" : "GEÇ"}</strong><p class="decision-legs">${escapeHtml(lines)}</p><p class="decision-meta">${escapeHtml(meta)}</p></div>`;
+}
 function renderKurguCoupons() {
   const target = $("kurguCoupons");
   if (!target) return;
@@ -2605,7 +2633,7 @@ function renderKurguCoupons() {
       ? `Yarış Robotu önerisi · ${robotCoupon.total.toFixed(2)} TL · bütçenize göre`
       : `Yarış Robotu önerisi · ${pool.robotBudget.toFixed(2)} TL`;
     lastCoupons[pool.poolKey] = userCoupon || robotCoupon;
-    return `<section class="kurgu-pool"><h3>${escapeHtml(title)}</h3><div class="coupon-choices">
+    return `<section class="kurgu-pool">${decisionCardMarkup(pool, unit)}<h3>${escapeHtml(title)}</h3><div class="coupon-choices">
       ${couponChoiceMarkup(userCoupon, hasUserBudget ? `Benim bütçem · ${userBudget.toFixed(2)} TL` : "Benim bütçem", "user", pool.poolKey, "Bülten sekmesinde kupon bütçesi girin.")}
       ${couponChoiceMarkup(robotCoupon, robotLabel, "robot", pool.poolKey, "")}
     </div></section>`;
