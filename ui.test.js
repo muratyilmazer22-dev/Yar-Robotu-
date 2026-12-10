@@ -358,3 +358,16 @@ test('the calibration and Harville modules load before the app script and are pr
   assert.match(worker, /\.\/lib\/probability-calibration\.js/);
   assert.match(worker, /\.\/lib\/harville\.js/);
 });
+
+test('the parsed bulletin is shown as a verification table before the coupon is trusted', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+
+  assert.match(html, /id="bultenOnizleme"/, 'önizleme alanı HTML içinde olmalı');
+  assert.match(script, /function renderBulletinPreview\(/, 'önizleme üreticisi bulunmalı');
+  assert.match(script, /renderBulletinPreview\(parsed\);/, 'analiz başlarken önizleme çağrılmalı');
+  for (const header of ['At No', 'At Adı', 'Sıklet', 'HP', 'Son 6', 'AGF']) {
+    assert.ok(script.includes(`<th>${header}</th>`), `${header} sütunu önizlemede olmalı`);
+  }
+  assert.match(script, /Okunan bülten · görsel kontrol/, 'önizleme başlığı kullanıcıya ne yaptığını söylemeli');
+});
