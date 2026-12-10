@@ -1992,15 +1992,20 @@ function analysisTableMarkup(ranked) {
     { key: "timeFit", label: "Derece uyumu", value: (horse) => horse.features.timeFit === null ? "—" : horse.features.timeFit.toFixed(1) }
   ];
   const visibleFeatures = featureColumns.filter((column) => ranked.some((horse) => horse.features && horse.features[column.key] !== null && horse.features[column.key] !== undefined));
-  const headers = ["Sıra", "At no", "At adı", "Genel", "Model %", ...visibleFeatures.map((column) => column.label), "HP", "AGF", "Oran", "Son 6"];
+  const headers = ["Sıra", "At no", "At adı", "Genel", "Model %", "İkili %", ...visibleFeatures.map((column) => column.label), "HP", "AGF", "Oran", "Son 6"];
+  const rawProbabilities = ranked.map((horse) => Number(horse.theoreticalProbability));
+  const calibratedProbabilities = window.RaceProbabilityCalibration?.calibrate?.(rawProbabilities) || rawProbabilities;
+  const secondPlaceProbabilities = window.RaceHarville?.secondPlace?.(calibratedProbabilities) || [];
   const rows = ranked.map((horse, index) => {
-    const modelProbability = Number(horse.theoreticalProbability);
+    const modelProbability = Number(calibratedProbabilities[index]);
+    const secondProbability = Number(secondPlaceProbabilities[index]);
     const cells = [
       index + 1,
       Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—",
       escapeHtml(horse.name),
       horse.score.toFixed(1),
       Number.isFinite(modelProbability) ? `%${(modelProbability * 100).toFixed(1)}` : "—",
+      Number.isFinite(secondProbability) ? `%${(secondProbability * 100).toFixed(1)}` : "—",
       ...visibleFeatures.map((column) => column.value(horse)),
       horse.hp === null ? "—" : horse.hp,
       horse.agf === null ? "—" : `%${horse.agf}`,
@@ -2009,7 +2014,7 @@ function analysisTableMarkup(ranked) {
     ];
     return `<tr${index === 0 ? ' class="leader-row"' : ""}>${cells.map((cell) => `<td>${cell}</td>`).join("")}</tr>`;
   }).join("");
-  return `${marketFirstNote}${confidenceNote}<p class="hint">Bülten HP, form, AGF/oran verileri; varsa yalnızca yarış tarihinden önceki doğrulanmış arşivden pist, hava, jokey/antrenör geçmişi, jokey-at uyumu, mesafe, kilo, takı, rakip ve soy hattı sinyalleri birlikte değerlendirilir. Eksik eşleşmeler puanlanmaz; veri yoksa alan bilinmiyor kalır. AGF ve oran uyuşmazsa piyasa etkisi düşürülür. Model %, kalibre edilmiş model tahminidir; puan ve göreli sıralama kazanma olasılığı değildir.</p><div class="analysis-table-wrap" role="region" aria-label="Atların detaylı analiz tablosu" tabindex="0"><table class="analysis-table"><thead><tr>${headers.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `${marketFirstNote}${confidenceNote}<p class="hint">Bülten HP, form, AGF/oran verileri; varsa yalnızca yarış tarihinden önceki doğrulanmış arşivden pist, hava, jokey/antrenör geçmişi, jokey-at uyumu, mesafe, kilo, takı, rakip ve soy hattı sinyalleri birlikte değerlendirilir. Eksik eşleşmeler puanlanmaz; veri yoksa alan bilinmiyor kalır. AGF ve oran uyuşmazsa piyasa etkisi düşürülür. Model %, γ=1,3 ile keskinleştirilmiş kalibre olasılıktır (arşivde kalibrasyon hatası 2,13 → 1,18 puan); İkili % ise Harville formülüyle ikinci olma olasılığıdır (arşivde 18,6 tahmin / 18,6 gerçek). İkisi de yalnızca gösterimdir; puanı, sıralamayı ve kuponu değiştirmez.</p><div class="analysis-table-wrap" role="region" aria-label="Atların detaylı analiz tablosu" tabindex="0"><table class="analysis-table"><thead><tr>${headers.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function distanceDosageMarkup(ranked) {
   const horses = [...new Map((Array.isArray(ranked) ? ranked : [])

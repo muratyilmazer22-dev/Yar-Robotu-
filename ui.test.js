@@ -338,3 +338,23 @@ test('the coupon card states what full coverage would cost', () => {
   assert.match(script, /window\.CouponOptimizer\?\.coverageCost\?\.\(coupon, target, total \/ columns\)/);
   assert.match(script, /couponCoverageGapLabel\(coupon\)/);
 });
+
+test('the analysis table shows the calibrated probability and the Harville second-place column', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  assert.match(script, /"Model %", "İkili %"/, 'tablo başlığında İkili % olmalı');
+  assert.match(script, /window\.RaceProbabilityCalibration\?\.calibrate\?\.\(rawProbabilities\)/);
+  assert.match(script, /window\.RaceHarville\?\.secondPlace\?\.\(calibratedProbabilities\)/);
+  assert.match(script, /γ=1,3 ile keskinleştirilmiş kalibre olasılık/, 'kart γ=1,3 kaynağını yazmalı');
+});
+
+test('the calibration and Harville modules load before the app script and are precached', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const worker = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
+  const calAt = html.indexOf('/lib/probability-calibration.js');
+  const harvilleAt = html.indexOf('/lib/harville.js');
+  const scriptAt = html.indexOf('src="/script.js"');
+  assert.ok(calAt > 0 && harvilleAt > 0, 'iki modül de index.html içinde olmalı');
+  assert.ok(calAt < scriptAt && harvilleAt < scriptAt, 'modüller script.js ten önce yüklenmeli');
+  assert.match(worker, /\.\/lib\/probability-calibration\.js/);
+  assert.match(worker, /\.\/lib\/harville\.js/);
+});
