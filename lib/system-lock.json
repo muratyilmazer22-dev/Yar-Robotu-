@@ -11,7 +11,7 @@
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
     "class-history.js": "b8ed4be39373a5316809af1f2b90ea6871c931cd5523472b8fede139486a75e2",
     "firebase-memory-loader.js": "75a38fd89781380ac527f5206e883a437789d86f2f682f8c1edf29eab515fc66",
-    "index.html": "076fd181fadd5cae4d5f0929c90b0ee9812d04d46036ddf6c5d39977d993c001",
+    "index.html": "fa6b80eb5141560e65bbb726659a9400bd84c374911c9fd19df74fe88840dd82",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "lib/advanced-model-evaluation.js": "99dbca5f30a01f6440aafba1bf7916577082e4829b7c180fcf41df438881baa2",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
@@ -28,7 +28,7 @@
     "lib/backtest-metrics.js": "1c1dbba842f21a1875aa91fc1f4116ef11d631c2e2e4e1c68687c0362c55dc90",
     "lib/bridge-archive.js": "5a717e73755c1c396743125d2667191d970fa97ad9fd95b9d8d577f5e269f530",
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
-    "lib/bulletin-quality.js": "3551dab54b58a523dbafddac165d0c670175d004425e7c45ed8f67c3ab6567c6",
+    "lib/bulletin-quality.js": "e5ae6bcc954334cf751b4676d4dce673bcd0fe44c7e193fb1490eeaa6acb386c",
     "lib/consensus.js": "39a97990f514e18c8a599cc114f6ff055b9246992daf1fc56e52bcfaf1ca16fe",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "0639fc904854e47d173dc8838de8af0a12d365aa11df44b0dd3936db11f10a4f",
@@ -82,7 +82,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "ede0684d0895f0459dce25a844fbf36c6ad7fc5da373a4e9966b8485abba3512",
+    "service-worker.js": "eca78a536033581cb89c4e6d0f6508deb71e8885b7c0e5d03ef121cc075eea64",
     "vercel.json": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f"
   },
   "approvals": [
@@ -295,6 +295,27 @@
       "approvedBy": "kullanıcı onayı (2026-12-10)",
       "date": "2026-12-10",
       "reason": "v189: bulten onizleme tablosu + 3 yontem testi kaydi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "fa6b80eb5141560e65bbb726659a9400bd84c374911c9fd19df74fe88840dd82",
+      "approvedBy": "kullanıcı: 'sistemi kilitle, bozulmasın' (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v190: satir birlesmesi/kopyalanmasi icin numara boslugu ve mukerrer numara uyarisi"
+    },
+    {
+      "file": "lib/bulletin-quality.js",
+      "sha256": "e5ae6bcc954334cf751b4676d4dce673bcd0fe44c7e193fb1490eeaa6acb386c",
+      "approvedBy": "kullanıcı: 'sistemi kilitle, bozulmasın' (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v190: satir birlesmesi/kopyalanmasi icin numara boslugu ve mukerrer numara uyarisi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "eca78a536033581cb89c4e6d0f6508deb71e8885b7c0e5d03ef121cc075eea64",
+      "approvedBy": "kullanıcı: 'sistemi kilitle, bozulmasın' (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v190: satir birlesmesi/kopyalanmasi icin numara boslugu ve mukerrer numara uyarisi"
     }
   ]
 }

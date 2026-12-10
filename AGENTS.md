@@ -63,6 +63,14 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v190)
+- Cache: `race-analysis-shell-v190`; tests: 771.
+- **Satır birleşmesi artık uyarı üretiyor.** v189'da "kalan sessiz bozulma" olarak not edilen durum kapatıldı. Gerçek numaralarla ölçüm: bir at satırı birleştiğinde at **#3 kayboluyor** (1,2,4,5) ve **0 uyarı** çıkıyordu. `lib/bulletin-quality.js` `auditRaces` artık iki kontrol yapıyor:
+  1. **Numara boşluğu:** at numaraları 1..en büyük arasında boşluksa → `… at numarası boşluğu var (#3 yok); bir satır birleşmiş veya kaybolmuş olabilir. Okunan bülten tablosunu kontrol edin.` (uyarı, bloklamaz — bültende çıkarılan at numarasıyla listelendiği için boşluk gerçekten çıkarılmış at da olabilir).
+  2. **Mükerrer numara:** kopyalanan satır → `… tekrarlanan at numarası saptandı (#3); bir at satırı kopyalanmış olabilir. Bu ayak kupon denetiminden geçmeyecek.` (hangi numaranın tekrarlandığı artık yazılıyor).
+  - Yanlış pozitif kontrolü: 1..8 kesintisiz (çıkarılmış at listede) → numara uyarısı **yok**. `lib/bulletin-quality.test.js` üç hâli de pinliyor (11 test).
+- **Sistem kilidi genişletildi.** `lib/system-lock.json` üretim yüzeyinin tamamını (83 dosya) hash'liyor ve her değişiklik `scripts/lock-system.js --approve` ile onay kaydı istiyor; `lib/system-lock.test.js` onaysız değişiklikte kırmızı oluyor. Kupon çekirdeği ayrıca `lib/frozen-manifest.json` ile ayrı kilitli (`lib/freeze.test.js`).
+- **Canlıya alma:** değişiklikler `main`'e alındığında `auto-deploy.yml` testleri çalıştırıp Vercel'i tetikliyor; `CACHE_NAME` v190'a yükseltildi, yoksa eski istemci v189 `script.js`'ini servis etmeye devam ederdi.
 ## Current state (v189)
 - Cache: `race-analysis-shell-v189`; tests: 770.
 - **Okunan bülten artık görsel kontrolden geçiyor.** `#bultenOnizleme` alanı, analiz başlarken ilk 3 koşunun atlarını **At No · At Adı · Sıklet · HP · Son 6 · AGF** sütunlarıyla tabloya döküyor (`renderBulletinPreview`). Boş hücre "–" gösterilir; altında "N koşu · M at" özeti var. Amaç v188'de bulunan sınıf hatayı (sütunların yanlış yere oturması) kullanıcıya **kupon oynamadan önce** görmesini sağlamak. Puanlama/kupon değişmedi; `ui.test.js` sütun başlıklarını ve çağrı noktasını pinliyor.
