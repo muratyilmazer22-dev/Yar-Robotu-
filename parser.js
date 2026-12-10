@@ -638,6 +638,7 @@
     const ekuriNotes = new Map();
     let current = null;
     let headers = null;
+    let carriedHeaders = null;
     let headerlessTables = false;
     const createRace = (no, overrides = {}) => ({
       no,
@@ -694,6 +695,9 @@
           surfaceChange: conditions.surfaceChange,
           horses: []
         };
+        // Bulletins that print the horse-table header once (before the first race) must keep it
+        // for the following races; a repeated header replaces it anyway.
+        carriedHeaders = headers;
         headers = null;
         continue;
       }
@@ -827,6 +831,7 @@
           continue;
         }
       }
+      if (!headers && carriedHeaders && cells.length === carriedHeaders.length) headers = carriedHeaders;
       const normalizedHeaders = cells.map(normalizeHeader);
       const nameIndex = normalizedHeaders.findIndex(isHorseNameHeader);
       if (nameIndex >= 0) {
@@ -1061,7 +1066,14 @@
         .map((number) => `${number}. koşu başlığı bulundu ancak okunabilir at satırı bulunamadı.`),
       ...[...unreadableRaceNumbers].map((number) => `${number}. koşuda en az bir at satırı okunamadı; eksik atla analiz/kupon üretmeyin.`)
     ];
+    const unmappedColumns = parsedRaces
+      .filter((race) => race.horses.length >= 3
+        && race.horses.every((horse) => horse.handicapPoints == null && horse.odds == null && !horse.bestTime))
+      .map((race) => race.no);
     const notes = [
+      ...(unmappedColumns.length
+        ? [`${unmappedColumns.join(', ')}. koşuda tablo sütunları (HP/oran/derece) okunamadı; analiz yalnızca AGF ve sıkletle yapılır. Bülteni tablo başlığıyla birlikte yapıştırın.`]
+        : []),
       ...inferredRaceNumbers
         .filter((number) => parsedNumbers.has(number))
         .map((number) => `${number}. koşunun başlığı bulunamadı; koşu numarası önceki koşudan sırayla tahmin edildi. Bülteni kontrol edin.`),
