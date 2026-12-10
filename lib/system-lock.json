@@ -11,7 +11,7 @@
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
     "class-history.js": "b8ed4be39373a5316809af1f2b90ea6871c931cd5523472b8fede139486a75e2",
     "firebase-memory-loader.js": "75a38fd89781380ac527f5206e883a437789d86f2f682f8c1edf29eab515fc66",
-    "index.html": "2411929b17322031b48e4080e58060a85ea0f27c62a78bfa481691c4895666ce",
+    "index.html": "dddee0096f6eeb1d27a9fa0517b07dd70776747d9802904306bfe9565372e322",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "lib/advanced-model-evaluation.js": "99dbca5f30a01f6440aafba1bf7916577082e4829b7c180fcf41df438881baa2",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
@@ -57,7 +57,7 @@
     "lib/result-context.js": "b8c752eaa2fccc5219cde7685183825982a3ea6c4a9d9841c2892c6d658eaf2d",
     "lib/result-evidence.js": "834c0b737eae73c566afaf95596aec94e7cffec35221a08e2d5c8164da95933e",
     "lib/result-verification.js": "19f4586a7949c87cf4f0bce70f525fefe08892898b0f0db5b078449912684f78",
-    "lib/second-opinion.js": "3abb53522c7332938dea394c7691a2b701f898d7bbb89a831519b064785fe6e7",
+    "lib/second-opinion.js": "5580d5349b8f4b2ba9614eb7142700ae0d18d432d4acd8e8a42cf603ef9bb03f",
     "lib/shadow-signal-learning.js": "281c6a970715c80eff6a218e173e7fa9b4ad3e8b9ced6e31e898635eea51559d",
     "lib/sire-profiles.js": "1ce4fd9c6dacb44908364043d3ba8fb4b602e210f3416d3530f065f57049e5b8",
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
@@ -71,7 +71,7 @@
     "package.json": "48cd0d06127ae839e36f22ed9bea11c4fd339e7a7438fa34f4cc9f9807c56548",
     "parser.js": "ea55a92bd6350b05db515a9ca3f1ad2c40ddca9d2a7e15248cd6cdbbdd086e71",
     "scoring.js": "8066782fd23acfb9bbaf877c83765bc7ea169d7235dcd16dc97d111ae5e03372",
-    "script.js": "f8d0f302418129542274de1dc1111ed2e8aa1bb731c57c2635a46ab80b1baf9b",
+    "script.js": "903e32a4f4ca9751fdaa309f4907492d78884458ee7c7bf25617b87eed194bd1",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -79,7 +79,7 @@
     "scripts/inspect-bulletin-memory.js": "5dafeae2acbe8db0c237fc29c3f4f1e957d0a68df3d28dd1a3bce380ee312f01",
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "fe170619a43e1e0d5ddb31da7e7e9544952000705f8bff55974aac7281d707ff",
+    "service-worker.js": "b61a193cd40e209cc776edcd78ae18e9996c9c04c5da40ae2c1afb2f934e2fdf",
     "vercel.json": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f"
   },
   "approvals": [
@@ -131,6 +131,34 @@
       "approvedBy": "kullanıcı onayı (2026-12-10)",
       "date": "2026-12-10",
       "reason": "v183: satilik (TL) isareti at adina yapisiyordu, parser duzeltildi; cekirdek manifest bilincli guncellendi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "dddee0096f6eeb1d27a9fa0517b07dd70776747d9802904306bfe9565372e322",
+      "approvedBy": "kullanıcı onayı (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v184: piyasa gormuyor / mesafe galibi deger bayragi (goruntu amacli, puanlama degismedi)"
+    },
+    {
+      "file": "lib/second-opinion.js",
+      "sha256": "5580d5349b8f4b2ba9614eb7142700ae0d18d432d4acd8e8a42cf603ef9bb03f",
+      "approvedBy": "kullanıcı onayı (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v184: piyasa gormuyor / mesafe galibi deger bayragi (goruntu amacli, puanlama degismedi)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "903e32a4f4ca9751fdaa309f4907492d78884458ee7c7bf25617b87eed194bd1",
+      "approvedBy": "kullanıcı onayı (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v184: piyasa gormuyor / mesafe galibi deger bayragi (goruntu amacli, puanlama degismedi)"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "b61a193cd40e209cc776edcd78ae18e9996c9c04c5da40ae2c1afb2f934e2fdf",
+      "approvedBy": "kullanıcı onayı (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v184: piyasa gormuyor / mesafe galibi deger bayragi (goruntu amacli, puanlama degismedi)"
     }
   ]
 }
