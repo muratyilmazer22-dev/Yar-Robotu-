@@ -75,6 +75,15 @@
 
 
 
+
+## 5 gizli anomali sinyali testi, 2026-12-10 (analiz, kod değişmedi)
+- **Yöntem:** sinyaller yalnızca **geçmiş** veriden hesaplandı (sonuçlar kapalı), sonra kazananla karşılaştırıldı. At geçmişi isim bazında tarih sırasıyla kuruldu (saha ortalama HP'si, kilo, pist, bitiriş). Kazanma katı = gerçekleşen / 1/at sayısı.
+- **1) Sınıf düşüşü (son 3 yarışın saha ort. HP'si bugünden 15+ yüksek):** 432 at · **%8,8** vs beklenen %8,1 = **1,09x**. Ters yön (sınıf yükselişi) 5.568 at · 0,97x — yön tutarlı ama etki çok zayıf. Modele eğim olarak eklenince top-1 %29,41 → %29,64 (+0,23), top-3 %60,54 → %60,24 (−0,30) = **gürültü**.
+- **2) Gizli ivme (son 400m / toplam derece):** **ölçülemedi** — arşivde 400m ara derecesi yok, geçmiş yarış derecesi de yok (`recentTime` 0). Yalnızca yarışın kendi derecesi var, o da sızıntı (v187'de kanıtlandı).
+- **3) Ahır içi tavşan (aynı antrenör/eküri + kaçak at):** **ölçülemedi** — `runningStyle`/`isFrontRunner`/`isSprinter` arşivde boş. Proxy olarak "aynı antrenörün 2+ atı" test edildi: 3.204 at · %8,0 vs %8,6 = **0,94x (negatif)**; tek atı olan ahır 9.714 at · 1,03x. Yani "büyük ahır desteği" veride **avantaj değil**.
+- **4) Pedigri pist geçişi (kum→çim / çim→kum + orijin):** orijin matrisi atların yalnızca **%11,9'unu** kapsıyor ve "tüm geçmiş tek pistte" koşuluyla birleşince **orijinli taraf 3–8 at** kalıyor = ölçülemez. Taban etki ise **ters yönde ve güçlü**: pist değiştiren 232 at · %2,6 vs beklenen %9,4 = **0,28x**; gevşek tanımla 1.048 at · %7,0 vs %9,0 = 0,78x. Yani "pist değişimi patlaması" değil, **pist değiştiren at kaybediyor**. Bu ceza modele eklendiğinde top-1 %29,41 → %30,08 (+0,67, SE ≈1,24) · top-3 %60,54 → %60,46 = **gürültü**.
+- **5) Sahte favori (AGF ≥35 + 2/3 risk):** kural yalnızca **4 atta** ateşledi (2/3 koşulu çok seyrek). Risk faktörleri ayrı ayrı, AGF ≥35 favorilerde (508 at, %41,9 kazanma): **mesafe sapması ≥300m** 67 at · %38,8 vs uyumlu 269 at · %39,8 = **fark yok**; **şiklet artışı ≥3,5kg** 21 at · %38,1 vs artışsız 108 at · %43,5 (örnek küçük, gürültü). İlginç tek şey: **şiklet azalışı ≥1kg** olan favoriler 21 at · **%52,4** (beklenenin 4,12 katı) — örnek çok küçük.
+- **Sonuç:** beş sinyalin hiçbiri yayınlanacak büyüklükte değil. İkisi ölçülemedi (400m, koşu stili), biri ters yönde (ahır desteği), biri ters ve güçlü ama modele katkısı gürültü (pist değişimi), ikisi gürültü (sınıf düşüşü, sahte favori). Kod değişmedi.
 ## Canlı plan davranış doğrulaması, 2026-12-10 (ölçüm, kod değişmedi)
 - **Soru:** "fark varsa tek, yoksa çok at, bütçe darsa kırp ve kalanı kullan" gerçekten oluyor mu?
 - **Bütçe kullanımı ölçüldü (224 havuz, birim 1,25 TL).** 40/60/80/120/200/250/300/400 TL'de doluluk %98,9–100. **100 ve 150 TL'de %80** (20/30 TL boş) — ama bu bir kusur değil: tek ayak kullanmadan ulaşılabilir kolon sayıları 6 ayakta çarpım olduğu için 64 ve 96'dır; 80 ve 120 kolon ancak bir ayak tek yapılarak elde edilir. 435 aday dağılımın tümü tarandı, 100 TL'de en iyi **64**, 150 TL'de en iyi **96** çıktı — yani plan matematiksel olarak ulaşılabilir en yüksek kolonda.
