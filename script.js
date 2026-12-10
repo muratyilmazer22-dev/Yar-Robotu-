@@ -2724,7 +2724,10 @@ function couponPayoutLabel(coupon) {
   const low = unit * (1 - takeout) / Number(range.best);
   const high = unit * (1 - takeout) / Number(range.worst);
   if (!(low > 0) || !(high > 0) || high < low) return "";
-  return `tutarsa tahmini ikramiye ${formatTryAmount(low)}–${formatTryAmount(high)}`;
+  const payout = `tutarsa tahmini ikramiye ${formatTryAmount(low)}–${formatTryAmount(high)}`;
+  // `low` is the payout when the most popular pick wins every leg. If even that is below the
+  // coupon's own cost, a 6/6 loses money and the range alone reads like a profit.
+  return low < total ? `${payout} · en iyi durumda bile maliyetin altında` : payout;
 }
 function couponReturnLabel(coupon) {
   const takeout = Number(window.CouponOptimizer?.STAKE_TAKEOUT);
