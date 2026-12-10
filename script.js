@@ -2529,6 +2529,51 @@ function couponChoiceMarkup(coupon, label, source, poolKey, emptyMessage) {
   ].filter(Boolean).join(" · ");
   return `<article class="coupon-choice ${source}"><h4>${escapeHtml(label)}</h4><p class="coupon-choice-meta">${escapeHtml(meta)}</p><p class="coupon-choice-picks">${escapeHtml(couponPickLine(coupon))}</p><button class="btn ${source === "robot" ? "" : "secondary"}" type="button" data-coupon-pool="${poolKey}" data-coupon-source="${source}">Tam kuponu aç</button></article>`;
 }
+let poolValueInputs = {};
+let lastPoolCoupons = {};
+function poolValueMarkup(poolKey) {
+  const saved = poolValueInputs[poolKey] || {};
+  return `<details class="pool-value"><summary>Havuz ve devir · uzun vadeli beklenti (isteğe bağlı)</summary><p class="hint">TJK sonuç sayfasındaki <strong>Dağıtılacak Tutar</strong>ı girin. Havuzda önceki haftalardan devreden tutar varsa ayrı yazın. Devir yoksa beklenen getiri maliyetin %47.5'idir; devir varsa aynı kupon pozitife dönebilir.</p><div class="controls pool-value-controls"><label class="control"><small>Dağıtılacak tutar (TL)</small><input type="text" inputmode="decimal" autocomplete="off" data-pool-amount="${poolKey}" value="${saved.amount ? escapeHtml(saved.amount) : ""}"></label><label class="control"><small>Devreden tutar (TL)</small><input type="text" inputmode="decimal" autocomplete="off" data-pool-carry="${poolKey}" value="${saved.carry ? escapeHtml(saved.carry) : ""}"></label></div><div class="pool-value-result" role="status" aria-live="polite" data-pool-value-result="${poolKey}"></div></details>`;
+}
+function poolValueCouponLine(coupon, label, unit, amount, carryover) {
+  if (!coupon || coupon.error || coupon.completedOnly || coupon.incompleteStarted) return "";
+  const shares = window.RacePoolValue?.legSharesFromCoupon(coupon);
+  if (!shares) return `<p class="hint">${escapeHtml(label)}: AGF tam olmadığı için havuz değeri hesaplanamıyor.</p>`;
+  const value = window.RacePoolValue.computePoolValue({ legShares: shares, unit, pool: amount, carryover });
+  if (!value.ok) {
+    const reason = value.code === "too-many-columns"
+      ? "kupon çok büyük (250.000 kolon üstü); havuz değeri hesaplanmadı"
+      : value.code === "no-unit" ? "kolon birim fiyatı geçersiz" : "havuz değeri hesaplanamadı";
+    return `<p class="hint">${escapeHtml(label)}: ${escapeHtml(reason)}.</p>`;
+  }
+  const evText = `${value.expectedValue >= 0 ? "+" : "−"}${Math.abs(value.expectedValue).toFixed(2)} TL`;
+  const verdict = value.expectedValue > 0
+    ? `<strong class="pool-value-positive">Pozitif beklenti${value.thin ? " · havuz seyrek/devirli" : ""}:</strong> bu havuzda oynamak uzun vadede kâr getirir.`
+    : `<strong>Yapısal olarak negatif:</strong> devir yoksa uzun vadede maliyetin %${(100 * (1 - window.RacePoolValue.STAKE_TAKEOUT)).toFixed(1)}'i döner.`;
+  const cardProbability = Number(coupon.sixLegProbability);
+  const shownProbability = Number.isFinite(cardProbability) && cardProbability > 0 ? cardProbability : value.calibratedCoverage;
+  return `<p class="pool-value-line"><strong>${escapeHtml(label)}</strong> · ${value.columns} kolon · ${value.cost.toFixed(2)} TL<br>tahmini 6/6 %${(shownProbability * 100).toFixed(2)} · havuzda beklenen kazanan kolon ~${value.expectedWinners.toFixed(0)} · en olası kombinasyonda kolona ~${formatTryAmount(value.payoutPerWinner)}<br>tahmini getiri ${value.expectedReturn.toFixed(2)} TL (maliyetin %${(value.ratio * 100).toFixed(1)}'i) · uzun vadeli fark ${evText}<br>${verdict}</p>`;
+}
+function renderPoolValueResult(poolKey) {
+  const resultEl = document.querySelector(`[data-pool-value-result="${poolKey}"]`);
+  if (!resultEl) return;
+  const amountInput = document.querySelector(`[data-pool-amount="${poolKey}"]`);
+  const carryInput = document.querySelector(`[data-pool-carry="${poolKey}"]`);
+  poolValueInputs[poolKey] = { amount: amountInput?.value || "", carry: carryInput?.value || "" };
+  const amount = parseNumber(amountInput?.value);
+  const carryover = parseNumber(carryInput?.value) || 0;
+  if (!Number.isFinite(amount) || amount <= 0) {
+    resultEl.innerHTML = `<p class="hint">Dağıtılacak tutarı girince bu kuponun uzun vadeli beklentisi hesaplanır.</p>`;
+    return;
+  }
+  const unit = parseNumber($("birimInput")?.value);
+  const coupons = lastPoolCoupons[poolKey] || {};
+  const lines = [["robot", "Yarış Robotu kuponu"], ["user", "Benim bütçem"]]
+    .filter(([source]) => coupons[source])
+    .map(([source, label]) => poolValueCouponLine(coupons[source], label, unit, amount, carryover))
+    .filter(Boolean);
+  resultEl.innerHTML = lines.length ? lines.join("") : `<p class="hint">Kupon hesaplanmadı.</p>`;
+}
 function couponProbabilityLabel(coupon, value) {
   if (!Number.isFinite(value) || value <= 0) return "";
   const coverages = Array.isArray(coupon?.marketCoverageByLeg) ? coupon.marketCoverageByLeg : [];
@@ -2619,6 +2664,7 @@ function renderKurguCoupons() {
     return;
   }
   lastCoupons = {};
+  lastPoolCoupons = {};
   const venueNote = context.venueAmbiguous
     ? `<p class="hint">Bültende birden fazla hipodrom var; kupon hipodrom etiketi olmadan oluşturuluyor.</p>`
     : "";
@@ -2633,11 +2679,13 @@ function renderKurguCoupons() {
       ? `Yarış Robotu önerisi · ${robotCoupon.total.toFixed(2)} TL · bütçenize göre`
       : `Yarış Robotu önerisi · ${pool.robotBudget.toFixed(2)} TL`;
     lastCoupons[pool.poolKey] = userCoupon || robotCoupon;
+    lastPoolCoupons[pool.poolKey] = { user: userCoupon, robot: robotCoupon };
     return `<section class="kurgu-pool">${decisionCardMarkup(pool, unit)}<h3>${escapeHtml(title)}</h3><div class="coupon-choices">
       ${couponChoiceMarkup(userCoupon, hasUserBudget ? `Benim bütçem · ${userBudget.toFixed(2)} TL` : "Benim bütçem", "user", pool.poolKey, "Bülten sekmesinde kupon bütçesi girin.")}
       ${couponChoiceMarkup(robotCoupon, robotLabel, "robot", pool.poolKey, "")}
-    </div></section>`;
+    </div>${poolValueMarkup(pool.poolKey)}</section>`;
   }).join("");
+  recommendation.pools.forEach((pool) => { if (pool.complete) renderPoolValueResult(pool.poolKey); });
 }
 async function openFullCoupon(poolKey, source) {
   const target = $("kuponAlani");
@@ -4480,6 +4528,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const button = event.target.closest("[data-coupon-pool][data-coupon-source]");
     if (!button) return;
     void openFullCoupon(button.dataset.couponPool, button.dataset.couponSource);
+  });
+  $("kurguCoupons")?.addEventListener("input", (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) return;
+    const poolKey = input.getAttribute("data-pool-amount") || input.getAttribute("data-pool-carry");
+    if (poolKey) renderPoolValueResult(poolKey);
   });
   $("sonucluBultenInput")?.addEventListener("input", () => {
       scheduleResultVenueSync();
