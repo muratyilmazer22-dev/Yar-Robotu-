@@ -213,6 +213,22 @@ Dört yöntem arşivde ölçüldü (1.343 koşu / 216 havuz). **Hiçbiri yayına
 - **3) 3 senaryolu tempo (55/25/20, `timePace` ile ±0,5 tilt): nötr.** `timePace` 6.224/14.680 atta dolu (%42). Temel top-1 **%29,4** / top-3 **%60,5**; bileşik top-1 **%29,8** / top-3 **%59,4**. Top-1 +0,4, top-3 −1,1 → net sıfır. "Senaryo bağımsız ilk-3" 1.725 at %25,7 (taban ilk-3 ≈%20,2/at) ama kapsadığı kazanan **443**, taban ilk-3'ün **813**'ü — kupon için kapsam kaybı. **Eklenmedi.**
 - **4) Düşük sinyal günü (H_norm > 0,88): dejenere.** Bizim modelde entropi dağılımı: **%72,4 koşu H>0,95**, %94,8 H>0,90, **%95,7 H>0,88**. Yani eşik neredeyse her gün ateşlenir (216 havuzun **215'i** "düşük sinyal"), ayrım gücü yok. Drawdown/stop-loss kuralları tahmin değil kasa yönetimidir; ölçülecek bir isabet iddiası taşımıyor, ama bu eşikle "pas geç" uyarısı her gün çıkardı. **Eklenmedi.**
 - **Sonuç:** dördü de ya anlamsız (2, 3), ya dejenere (4), ya da gerçek ama takeout'un çok altında (1). Kupon seçimini değiştirmediler.
+## Büzüştürme / pist varyansı / Kelly testi (2026-12-10, analiz only)
+Üç yöntem ölçüldü (1.343 koşu / 216 havuz). **Hiçbiri yayına alınmadı.**
+
+- **1) Koşu tipine göre λ: MEVCUTTAN KÖTÜ.** `PROBABILITY_SHRINK = 0,75` bir **faktör** (λ=0,75'e denk), alan büyüklüğüne göre `f=min(0,75, 0,75·(n−2)/6)`. Kural olarak verilen λ'lar (maiden/2yaş 0,35, handikap 0,15, veri eksik +0,10) uygulandığında 1.343 koşuda **Brier 0,8752 / log-loss 2,1531** vs mevcut **0,8448 / 2,1136** — her iki ölçütte daha kötü. Sebep: maiden/2yaş koşularına 0,35 vermek zaten ağır olan büzüştürmeyi daha da ağırlaştırıyor. **Eklenmedi.**
+  - **Yan bulgu (ölçüldü, uygulanmadı):** düz λ taramasında en iyi nokta **λ≈0,55** (Brier 0,8368 / log-loss 2,0761) ve mevcut efektif λ=0,75'ten biraz iyi. Ama kupona çevrilince **6/6 %2,8 → %2,3**, 4/6+ aynı (%46,8), ortalama ayak 3,34 → 3,33, kolon 240 → 239. Brier iyileşmesi kupona geçmiyor; 216 havuzda 6 vs 5 havuz farkı zaten gürültü. **Frozen çekirdekte kalibrasyon değişikliği onay ister ve kanıt yetmiyor; 0,75 kalıyor.**
+- **2) Günlük pist varyansı (TV_gün): SİNYAL YOK.** İki par tanımı denendi. (a) `recordTime` (E.İ.D.) par alınınca TV sistematik pozitif çıktı (690/713 "ağır") — rekor, sınıf par'ı değil. (b) Arşivden (zemin+mesafe) medyan kazanan süresi par alınınca TV dağılımı −17,7 … +16,0 sn (medyan +0,55) ve 857 koşu 3 gruba ayrıldı:
+
+  | gün | koşu | hafif at kazanma | geriden gelen kazanma |
+  |---|---|---|---|
+  | hızlı (<−0,3) | 345 | %5,6 | %8,2 |
+  | normal | 68 | %4,8 | %9,0 |
+  | ağır (>+0,4) | 444 | %5,2 | %8,6 |
+
+  Üç grup arasında fark yok (hepsi SH içinde). "Hızlı pist ön tempoyu destekler / ağır pist kapanışçıyı öne çıkarır" kuralı bu arşivde **ölçülemiyor**. TV'nin ±17 sn yayılması da par tanımının sınıfı (maiden/handikap) ayırmadığını gösteriyor. **Eklenmedi.**
+- **3) Kesirli Kelly: SİSTEM "OYNAMA" DİYOR.** `O_etkin=(1−0,525)/P_AGF`, kural `P·O>1`. Ölçülen I_Skor dilimlerinde **P·O = 0,405 / 0,468 / 0,443 / 0,525 / 0,599** — hiçbiri 1'i geçmiyor, en iyisi 0,599. `f*=λ(P·O−1)/(O−1)` bu yüzden **her atta ≤0** (0,2 Kelly ile −0,0041 … −0,1245). Favorilerde O_etkin 0,96x olduğu için P·O 0,405'te kalıyor; uzun oranlılarda çarpan 20,65x'e çıkıyor ama kazanma %2,9 olduğu için yine 0,599. **Kelly'nin doğru cevabı: bu havuzlarda hiç oynamamak.** Eklenmedi (eklenecek pozitif pay yok).
+- **Ortak sonuç:** üçü de ya daha kötü (1), ya ölçülemez (2), ya da "oynama" diyor (3). Kupon, sıralama ve kalibrasyon değişmedi.
 ## Current state (v187)
 - Cache: `race-analysis-shell-v187`; tests: 768.
 - **İki ölçülmüş düzeltme yayında, ikisi de yalnızca gösterim.**
