@@ -304,6 +304,15 @@ test('the coupon card shows the payout range and the model inventory states its 
   assert.match(script, /function featureCoverageOf\(races\)/);
 });
 
+test('the model inventory reads the scored features, not the raw parsed horses', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  const body = script.match(/function featureCoverageOf\(races\) \{([\s\S]*?)\n\}/)?.[1] || '';
+  // Parsed horses carry no `features`; reading them reported "0/22 ölçüt dolu" while the
+  // bulletin preview showed HP, form and AGF.
+  assert.match(body, /scoreRace\(race, \{ snapshot: analysisSnapshot \}\)/);
+  assert.match(body, /scored\.length \? scored :/);
+});
+
 test('the coupon payout line says when even the best case pays less than the cost', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   // `low` is the most popular pick winning every leg; below the coupon's own cost a 6/6 loses money.
