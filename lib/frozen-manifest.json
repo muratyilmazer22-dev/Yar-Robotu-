@@ -1,5 +1,5 @@
 {
-  "note": "Cekirdek puanlama/kupon dosyalarinin parmak izi. Degistirmek icin bu dosyayi da guncellemek gerekir; bu degisiklik kullanici onayi olmadan yapilmaz. | 2026-12-10: parser.js satilik isareti at adina yapismasin diye guncellendi (kullanici onayli, testli).",
+  "note": "Cekirdek puanlama/kupon dosyalarinin parmak izi. Degistirmek icin bu dosyayi da guncellemek gerekir; bu degisiklik kullanici onayi olmadan yapilmaz. | 2026-12-10: parser.js satilik isareti at adina yapismasin diye guncellendi. Ayni gun probability-calibration.js (gamma=1,3) ve harville.js (ikincilik olasiligi) eklendi; ikisi de yalnizca gosterim, siralama ve kupon degismiyor.",
   "createdAt": "2026-12-09",
   "files": {
     "scoring.js": "7a56a178b7117af8c5f3dae54cadd963adb72b77e721413a5ae7e0b5fbfa5a71",
@@ -7,6 +7,8 @@
     "lib/coupon-optimizer.js": "0639fc904854e47d173dc8838de8af0a12d365aa11df44b0dd3936db11f10a4f",
     "lib/pipeline.js": "38b2260039dfc2a137399363b0f58a615103198627a915655cf1af00b05a2e2b",
     "lib/ekuri.js": "47b0aee92a090f73f91df1fbab1c865b47fd5d3def4b98cccd272c16c55ed2a5",
-    "lib/small-kurgu.js": "ebf67b61ff22b2b2b6fea858f9824175ce5207461659ab3f13d608fbea2af649"
+    "lib/small-kurgu.js": "ebf67b61ff22b2b2b6fea858f9824175ce5207461659ab3f13d608fbea2af649",
+    "lib/probability-calibration.js": "37de888e4b249df0c8f1a046940359ea45c1406b2bacf1aa4dbe98abcf7096e4",
+    "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a"
   }
 }
