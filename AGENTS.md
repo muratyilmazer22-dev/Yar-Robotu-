@@ -63,6 +63,16 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v195)
+- Cache: `race-analysis-shell-v195`; tests: 779.
+- **"Okunan bülten · görsel kontrol" tablosuna `s20` sütunu eklendi.** v194'te okuyucu `s20` alanını doldurmaya başladı ama hiçbir yerde gösterilmiyordu; artık önizleme tablosu **At No · At Adı · Sıklet · HP · s20 · Son 6 · AGF** sütunlarını basıyor, boş hücre "–". Amaç v188'deki sınıf hatayı (sütunların yanlış yere oturması) kullanıcının kupon oynamadan önce görmesi; `s20` de artık bu kontrolün parçası. Puanlama, kupon, ağırlık ve sıralama değişmedi. `ui.test.js` sütun listesini pinliyor.
+- **Deploy zinciri düzeltildi (asıl iş).** v193 ve v194'te `auto-deploy` işi "Verify production serves this commit" adımında kırmızı oldu ve alias ancak elle `gh workflow run auto-deploy.yml --ref main` ile taşındı. Üç değişiklik:
+  1. **Merge commit'i artık `openhands` kimliğiyle yazılıyor** (`github-actions[bot]` değil). Vercel Git entegrasyonu bu projede bot-yazarlı commit'i yok sayıyor; böylece merge'in kendisi deploy tetikleyebiliyor.
+  2. **Deploy hook'un HTTP durumu ve gövdesi loglanıyor**, 3 deneme (15 sn arayla). Önce `curl --fail ... > /dev/null` ile hem durum hem gövde gizleniyordu, bu yüzden 200 mi 429 mu olduğu görünmüyordu. Hook kabul etmezse normal-yazarlı boş commit'e düşüyor.
+  3. **Doğrulama penceresi 6 → 15 dakika** (60 × 15 sn), hook **4./12./24./40. denemelerde** tekrar POST ediliyor (art arda POST rate-limit yiyor; tek POST ise Vercel yeni `main` ref'ini görmeden gidip önceki commit'i deploy edebiliyor — v194'ün kök nedeni). İş zaman aşımı 15 → 30 dakika.
+- **Kanıt:** v195 push'u hiçbir elle müdahale olmadan `Test suite` → `Auto deploy to main` → **success** oldu ve canlı `race-analysis-shell-v195` / `Sürüm v195` doğrulandı. Canlı sayfada önizleme tablosu `s20` sütunuyla geldi (ERSELEFE 18, İHTİMAL 20).
+- **Not:** doğrulama adımı yalnızca istemci varlığını (service worker hash'i) kontrol eder. Yalnızca API tarafını değiştiren bir sürümde "production serves" mesajı fonksiyonun yayında olduğunu kanıtlamaz; endpoint ayrıca curl ile doğrulanmalı (v191 notu).
+
 ## Current state (v194)
 - Cache: `race-analysis-shell-v194`; tests: 779.
 - **Bülten okuyucu gerçek TJK satırıyla kıyaslandı: bizimki daha iyi, değiştirilmedi.** Kullanıcının `parseRealTJKData` fonksiyonu 16 sütunlu gerçek formatta çalıştırıldı (11/12/2026 Bursa biçimi, `2.16.31`, `58,5`, `%27(1)`, `11DS`, `SKG`, `t`). Sonuç: **AGF her atta 0** (`parseFloat("%27(1)")` → NaN), isimde `t` ve `SKG` kalıyor, HP boşsa 0 (en kötü) oluyor, mesafe yoksa 1400 uyduruluyor, yüzey "KUM"a zorlanıyor. Bizim parser aynı satırda AGF 27, kilo 59.5, HP 53, `2.16.31 → 136,31 sn` veriyor.

@@ -1678,8 +1678,8 @@ function renderBulletinPreview(parsed) {
   const shown = races.slice(0, 3);
   const cell = (value) => (value === null || value === undefined || value === "" ? "–" : escapeHtml(String(value)));
   const tables = shown.map((race) => {
-    const rows = race.horses.map((horse) => `<tr><td>${cell(horse.horseNumber ?? horse.bulletinRowNumber ?? horse.no)}</td><td>${cell(horse.name)}</td><td>${cell(horse.weight)}</td><td>${cell(horse.handicapPoints)}</td><td>${cell(horse.form)}</td><td>${cell(horse.agf)}</td></tr>`).join("");
-    return `<p class="race-title">${cell(race.no)}. koşu · ${race.horses.length} at</p><div class="table-scroll"><table><thead><tr><th>At No</th><th>At Adı</th><th>Sıklet</th><th>HP</th><th>Son 6</th><th>AGF</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    const rows = race.horses.map((horse) => `<tr><td>${cell(horse.horseNumber ?? horse.bulletinRowNumber ?? horse.no)}</td><td>${cell(horse.name)}</td><td>${cell(horse.weight)}</td><td>${cell(horse.handicapPoints)}</td><td>${cell(horse.s20)}</td><td>${cell(horse.form)}</td><td>${cell(horse.agf)}</td></tr>`).join("");
+    return `<p class="race-title">${cell(race.no)}. koşu · ${race.horses.length} at</p><div class="table-scroll"><table><thead><tr><th>At No</th><th>At Adı</th><th>Sıklet</th><th>HP</th><th>s20</th><th>Son 6</th><th>AGF</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join("");
   const more = races.length > shown.length ? `<p class="sub">İlk ${shown.length} koşu gösteriliyor; toplam ${races.length} koşu.</p>` : "";
   area.innerHTML = `<section class="card bulletin-preview" aria-labelledby="bulletinPreviewTitle"><h3 id="bulletinPreviewTitle">Okunan bülten · görsel kontrol</h3><p class="sub">${races.length} koşu · ${total} at. Sütunların doğru yere oturduğunu kontrol edin; boş hücreler bültende olmayan alanlardır.</p>${tables}${more}</section>`;

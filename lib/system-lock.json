@@ -11,7 +11,7 @@
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
     "class-history.js": "b8ed4be39373a5316809af1f2b90ea6871c931cd5523472b8fede139486a75e2",
     "firebase-memory-loader.js": "75a38fd89781380ac527f5206e883a437789d86f2f682f8c1edf29eab515fc66",
-    "index.html": "63ad250c6abfa0d6cc17acb1eed8e274b69ccac8478045b504c3ffe7e4458943",
+    "index.html": "06965deff2f1b2267149c4c96916b6a49aacfcf68e47063442acc1ba040abf26",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "lib/advanced-model-evaluation.js": "99dbca5f30a01f6440aafba1bf7916577082e4829b7c180fcf41df438881baa2",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
@@ -73,7 +73,7 @@
     "package.json": "3efeb8def5b0ea9a7969b5e23b68cadff44b2379f0ba983b3b10558cfe64cea9",
     "parser.js": "d758b417d80d514b3e0d382497672b041a35820094f09bcc30dfbe9308026a12",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
-    "script.js": "e0f530bdbf226d5c925f009219f0b5088e369641e3a86e1442167d5fdf8ad148",
+    "script.js": "a06b1b32500031b1697f4a8757aa894c6d7ab612cb7657b3545f5321634ab5a0",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -82,7 +82,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "1e7dba9aaaf3c166835f446bddff5593cca628070905d36832c756c95c5aeedd",
+    "service-worker.js": "7c3e4860757c88655bf31b8dbd39ee90c471f8b87871c36960ce3712c01abdd3",
     "vercel.json": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f"
   },
   "approvals": [
@@ -407,6 +407,27 @@
       "approvedBy": "kullanici (acik talep: eksikse ekle, sistemi bozmadan)",
       "date": "2026-12-10",
       "reason": "v194: parser.js baslikla eslenen yolda s20 (Son 20) ve sahip sutunlarini okur; bu iki alan daha once sessizce dusuyordu. Puanlama, kupon ve agirlik degismedi. Sürüm v194."
+    },
+    {
+      "file": "index.html",
+      "sha256": "06965deff2f1b2267149c4c96916b6a49aacfcf68e47063442acc1ba040abf26",
+      "approvedBy": "kullanici (acik talep: coz duzelt bitir)",
+      "date": "2026-12-10",
+      "reason": "v195: onizleme tablosuna s20 sutunu eklendi (v194'te okunan alan gorunur oldu); surum ve cache v195. Puanlama, kupon ve agirlik degismedi."
+    },
+    {
+      "file": "script.js",
+      "sha256": "a06b1b32500031b1697f4a8757aa894c6d7ab612cb7657b3545f5321634ab5a0",
+      "approvedBy": "kullanici (acik talep: coz duzelt bitir)",
+      "date": "2026-12-10",
+      "reason": "v195: onizleme tablosuna s20 sutunu eklendi (v194'te okunan alan gorunur oldu); surum ve cache v195. Puanlama, kupon ve agirlik degismedi."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "7c3e4860757c88655bf31b8dbd39ee90c471f8b87871c36960ce3712c01abdd3",
+      "approvedBy": "kullanici (acik talep: coz duzelt bitir)",
+      "date": "2026-12-10",
+      "reason": "v195: onizleme tablosuna s20 sutunu eklendi (v194'te okunan alan gorunur oldu); surum ve cache v195. Puanlama, kupon ve agirlik degismedi."
     }
   ]
 }
