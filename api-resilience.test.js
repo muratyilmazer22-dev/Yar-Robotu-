@@ -20,6 +20,22 @@ test('backtest identity handles archive no/number fields and normalizes fallback
   assert.equal(identity({ name: '  Vıctory—Gallop  ' }), 'name:VICTORY GALLOP');
 });
 
+test('backtest classifies a wrapped connection failure as unavailable and never echoes the SQL', () => {
+  const { classifyBacktestError } = require('./api/backtest');
+  const wrapped = Object.assign(new Error('Failed query: select "race_date" from "race_history"'), {
+    cause: Object.assign(new Error('Connection terminated due to connection timeout'), { code: 'ETIMEDOUT' })
+  });
+  const unavailable = classifyBacktestError(wrapped);
+  assert.equal(unavailable.status, 503);
+  assert.equal(unavailable.body.code, 'neon_unavailable');
+  assert.doesNotMatch(JSON.stringify(unavailable.body), /select|race_history|Failed query/i);
+  const generic = classifyBacktestError(new Error('Failed query: select "race_date" from "race_history"'));
+  assert.equal(generic.status, 500);
+  assert.equal(generic.body.error, 'Backtest failed.');
+  assert.doesNotMatch(JSON.stringify(generic.body), /select|race_history/i);
+  assert.equal(classifyBacktestError(Object.assign(new Error('quota exceeded'), { code: '53000' })).status, 503);
+});
+
 test('backtest reports an unavailable archive instead of crashing when the database is not configured', async () => {
   const saved = {
     DATABASE_URL: process.env.DATABASE_URL,

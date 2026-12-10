@@ -1,7 +1,7 @@
 {
   "lockedAt": "2026-12-10",
   "files": {
-    "api/backtest.js": "4fc37c39d3cab9539b972df7584f5e38056855fb93233692af1dbfec69b87b33",
+    "api/backtest.js": "9564e87d855efa6d89583667102c4dbad39e4a866e112d6da87e570ceef92237",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
     "api/model-refresh.js": "d34eb5d8795d1b0bb417def1e1fbd50fd93daa95e7043c26abdd9d4472f5c4f7",
@@ -337,6 +337,13 @@
       "approvedBy": "kullanıcı: 'eklemeye değerse ekle, canlıya al, kilitle ve dondur' (2026-12-10)",
       "date": "2026-12-10",
       "reason": "v191: kupon kartinda en iyi durum ikramiyesi maliyetin altindaysa uyari (gosterim; siralama/kupon degismedi)"
+    },
+    {
+      "file": "api/backtest.js",
+      "sha256": "9564e87d855efa6d89583667102c4dbad39e4a866e112d6da87e570ceef92237",
+      "approvedBy": "kullanıcı: 'arşiv servisini kontrol et, çalışıyor mu doğrula' (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v191a: /api/backtest baglanti hatasini 503 olarak siniflandirir ve SQL'i istemciye sizdirmaz (arsiv servisi dogrulamasi)"
     }
   ]
 }
