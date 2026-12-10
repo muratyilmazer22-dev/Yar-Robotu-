@@ -455,16 +455,28 @@ module.exports = async function handler(req, res) {
       method: 'Ana rapor sabit temel ağırlıklarla form, piyasa, HP, pedigri, grup seviyesi/bitiriş, sınıf geçmişi, ülke/hipodrom, hava, pist ve derece sinyallerini değerlendirir. Ayrı otomatik-model karşılaştırması yalnızca modelin eğitiminde kullanılmamış, kabul edilmiş ileri tarih doğrulama aralığını kullanır. Walk-forward bölümündeki Plackett–Luce sıralama ölçümleri, mevcut kazanma olasılıklarını at gücü kabul ederek koşullu ilk-üç sıralama olasılığı üretir; ayrı eğitilmiş model değildir ve ana tahmini değiştirmez. Tüm arşiv indeksleri hedef tarihten önceki yarışlarla sınırlandırılır. 30’dan az eşik adayı sonuçları yön gösterici sayılmamalıdır. Sonuçlar kazanma garantisi değildir.'
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unexpected server error.';
-    const unavailableCodes = new Set(['ECONNREFUSED', 'ECONNRESET', 'ENOTFOUND', 'ETIMEDOUT', '57P01', '57P02', '57P03']);
-    if (unavailableCodes.has(error?.code) || /connection url is not configured|must use the postgres|temporarily unavailable/i.test(message)) {
-      return res.status(503).json({ error: 'The archive database is temporarily unavailable.' });
+    const classified = classifyBacktestError(error);
+    if (classified.status === 503) {
+      console.error('backtest archive error', classified.code, String(error?.cause?.message || error?.message || error).slice(0, 300));
     }
-    return res.status(500).json({ error: message });
+    return res.status(classified.status).json(classified.body);
   }
 };
 
+// Drizzle wraps the driver error, so the connection code sits on `cause`; the wrapper message
+// carries the SQL, which must never reach the client.
+function classifyBacktestError(error) {
+  const unavailableCodes = new Set(['ECONNREFUSED', 'ECONNRESET', 'ENOTFOUND', 'ETIMEDOUT', 'EAI_AGAIN', '57P01', '57P02', '57P03', '53000', '53100', '53200', '53300']);
+  const code = String(error?.code || error?.cause?.code || '');
+  const message = String(error?.cause?.message || error?.message || '');
+  if (unavailableCodes.has(code) || /connection url is not configured|must use the postgres|temporarily unavailable|quota|too many connections/i.test(message)) {
+    return { status: 503, code: 'neon_unavailable', body: { error: 'The archive database is temporarily unavailable.', code: 'neon_unavailable' } };
+  }
+  return { status: 500, code: code || 'unknown', body: { error: 'Backtest failed.' } };
+}
+
 module.exports.parseBacktestQuery = parseBacktestQuery;
+module.exports.classifyBacktestError = classifyBacktestError;
 module.exports.identity = identity;
 module.exports.normalizeIdentityName = normalizeIdentityName;
 module.exports.archiveFormScore = archiveFormScore;
