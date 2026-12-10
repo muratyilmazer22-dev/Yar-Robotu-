@@ -32,6 +32,11 @@
   }
 
   const MARKET_SHARE_CAP = 0.3;
+  // On the 1,251 fully priced archive races the single-race odds rank the favourite better than
+  // AGF (33.25% vs 30.30%, McNemar +72/-35 p<0.001), so the market feature is odds-heavy. AGF
+  // keeps a share because it also carries the coupon-pool preference the odds do not.
+  const MARKET_AGF_WEIGHT = 0.35;
+  const MARKET_ODDS_WEIGHT = 0.65;
   // Relative points, normalized once so the published weights are real shares of the score.
   // A second, near-identical "bulletin" weight set used to live here; it was never reached
   // because every caller passes explicit weights, so tuning it changed nothing in production.
@@ -400,7 +405,7 @@
       const pedigreeSource = horse.pedigreeAnalysis?.matched ? horse.pedigreeAnalysis.source : learnedPedigree !== null ? "Arşiv soy hattı" : sireDatabasePedigree !== null ? "Aygır veri tabanı" : profilePedigree !== null ? "Genel soy profili" : "Veri yok";
       const agfScore = horse.agf > 0 ? horse.agf / maxAgf * 100 : null;
       const oddsScore = horse.odds > 0 && Number.isFinite(favoriteOdds) ? favoriteOdds / horse.odds * 100 : null;
-      const market = agfScore !== null && oddsScore !== null ? agfScore * 0.65 + oddsScore * 0.35 : agfScore ?? oddsScore;
+      const market = agfScore !== null && oddsScore !== null ? agfScore * MARKET_AGF_WEIGHT + oddsScore * MARKET_ODDS_WEIGHT : agfScore ?? oddsScore;
       const marketAgreement = agfScore !== null && oddsScore !== null ? Math.max(0, 100 - Math.abs(agfScore - oddsScore)) : null;
       const features = {
         rating: horse.hp ? horse.hp / maxHp * 100 : null,
@@ -624,6 +629,6 @@
       .map((horse) => ({ ...horse, features: { ...horse.features, analystFit: null } }));
   }
 
-  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, FEATURE_LABELS, PROBABILITY_SHRINK, MIN_STYLE_COVERAGE, MIN_STYLE_CONFIDENCE, calibrateProbabilities, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, horseNumber, projectWeights, brierScore, rankForWeights, sortByMarketRank, leaderConfidence, analyzeRace, analyzeBulletinRace };
+  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, FEATURE_LABELS, PROBABILITY_SHRINK, MIN_STYLE_COVERAGE, MIN_STYLE_CONFIDENCE, MARKET_AGF_WEIGHT, MARKET_ODDS_WEIGHT, calibrateProbabilities, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, horseNumber, projectWeights, brierScore, rankForWeights, sortByMarketRank, leaderConfidence, analyzeRace, analyzeBulletinRace };
 
 });

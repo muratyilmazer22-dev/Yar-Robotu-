@@ -896,3 +896,26 @@ test('equal scores break ties by horse name, not input/result order', () => {
   const ranked = analyzeRace(race);
   assert.deepEqual(ranked.map((horse) => horse.name), ['ALP', 'MERT', 'ZORBEY']);
 });
+
+test('the market feature weights single-race odds above AGF', () => {
+  const { MARKET_AGF_WEIGHT, MARKET_ODDS_WEIGHT } = require('./scoring');
+  assert.equal(MARKET_AGF_WEIGHT, 0.35);
+  assert.equal(MARKET_ODDS_WEIGHT, 0.65);
+  assert.equal(MARKET_AGF_WEIGHT + MARKET_ODDS_WEIGHT, 1);
+});
+
+test('an odds favourite outranks an AGF favourite on the market feature', () => {
+  const race = {
+    distance: 1400,
+    surface: 'Kum',
+    horses: [
+      { number: 1, name: 'AGF LİDERİ', hp: 60, agf: 40, odds: 9 },
+      { number: 2, name: 'ORAN LİDERİ', hp: 60, agf: 10, odds: 1.8 }
+    ]
+  };
+  const ranked = analyzeRace(race);
+  const agfLeader = ranked.find((horse) => horse.number === 1);
+  const oddsLeader = ranked.find((horse) => horse.number === 2);
+  assert.ok(oddsLeader.marketScore > agfLeader.marketScore, 'odds leader must carry the higher market score');
+  assert.equal(oddsLeader.marketRank, 1);
+});

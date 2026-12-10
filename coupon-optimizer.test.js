@@ -1345,8 +1345,8 @@ test('the shipped coupon for a fixed card is frozen (regression lock)', () => {
     { marketFirst: true }
   ));
   const cases = [
-    { budget: 120, unit: 1.25, counts: [2, 2, 2, 3, 2, 2], columns: 96, total: 120, probability: 0.054385,
-      picks: [[1, 2], [1, 3], [7, 1], [2, 6, 1], [3, 4], [6, 7]] },
+    { budget: 120, unit: 1.25, counts: [2, 2, 2, 2, 3, 2], columns: 96, total: 120, probability: 0.054356,
+      picks: [[1, 2], [1, 3], [7, 1], [2, 6], [3, 4, 1], [6, 7]] },
     { budget: 300, unit: 1.25, counts: [2, 2, 3, 3, 3, 2], columns: 216, total: 270, probability: 0.108811,
       picks: [[1, 2], [1, 3], [7, 1, 5], [2, 6, 1], [3, 4, 1], [6, 7]] },
     { budget: 600, unit: 1, counts: [2, 2, 4, 4, 3, 3], columns: 576, total: 576, probability: 0.209622,
