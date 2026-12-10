@@ -1618,3 +1618,16 @@ test('warns instead of staying silent when the table columns cannot be mapped', 
   assert.match(note, /HP\/oran\/derece/);
   assert.equal(parsed.warnings.length, 0, 'the note must not block the coupon');
 });
+
+test('satılık (₺) işareti metne "t" olarak düşünce at adına yapışmaz', () => {
+  const bulletin = [
+    'İzmir 10.12.2026 Çarşamba',
+    '6. Koşu 17:20 Handikap 1600 Kum',
+    'At İsmi\tAGF',
+    'AKSOYLUCAN t KG DB SK GKR\t%2',
+    'KUZEYHAN ₺ KG\t%11',
+    'DERVİŞ HAN KG\t%20'
+  ].join('\n');
+  const races = parseRaces(bulletin);
+  assert.deepEqual(races[0].horses.map((horse) => horse.name), ['AKSOYLUCAN', 'KUZEYHAN', 'DERVİŞ HAN']);
+});
