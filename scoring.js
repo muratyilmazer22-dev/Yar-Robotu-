@@ -173,21 +173,44 @@
     return { weights: adjusted, mode };
   }
 
+  // A tempo bonus may only fire when the running styles are real data, not a guess.
+  const MIN_STYLE_COVERAGE = 0.6;
+  const MIN_STYLE_CONFIDENCE = 0.6;
+  const STYLE_PATTERNS = [
+    ['front', /^(önde|lider|kaçak|front|pace|lead|leader|early speed)$/i],
+    ['presser', /^(takip|takipçi|ön grup|on grup|stalker|presser|press)$/i],
+    ['closer', /^(sprinter|sprint|bekleyen|bekleme|closer|geriden)$/i]
+  ];
+
   function detectPaceScenario(race, horses) {
-    const front = (horse) => {
-      if (horse.isFrontRunner === true || horse.frontRunner === true || horse.runningStyle === 'leader') return true;
-      return /^(önde|lider|kaçak|front|pace|lead|early speed)$/i.test(String(horse.runningStyle || horse.style || horse.runningType || '').trim());
+    const field = Array.isArray(horses) ? horses : [];
+    const styleOf = (horse) => {
+      if (horse.isFrontRunner === true || horse.frontRunner === true) return 'front';
+      if (horse.isSprinter === true) return 'closer';
+      const raw = String(horse.runningStyle || horse.style || horse.runningType || '').trim();
+      const match = STYLE_PATTERNS.find(([, pattern]) => pattern.test(raw));
+      return match ? match[0] : null;
     };
-    const sprinter = (horse) => horse.isSprinter === true || horse.runningStyle === 'sprinter'
-      || /^(sprinter|sprint|bekleyen|closer|stalker)$/i.test(String(horse.runningStyle || horse.style || horse.runningType || '').trim());
-    const knownStyles = horses.some((horse) => horse.isFrontRunner !== undefined || horse.frontRunner !== undefined || horse.isSprinter !== undefined || horse.runningStyle || horse.style || horse.runningType);
-    const frontCount = horses.filter(front).length;
+    const confidenceOf = (horse) => {
+      const value = Number(horse.styleConfidence);
+      return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 1;
+    };
+    const styled = field
+      .map((horse) => ({ horse, style: styleOf(horse) }))
+      .filter((entry) => entry.style && confidenceOf(entry.horse) >= MIN_STYLE_CONFIDENCE);
+    const coverage = field.length ? styled.length / field.length : 0;
+    const frontCount = styled.filter((entry) => entry.style === 'front').length;
     const requested = String(race?.paceScenario || '').toLocaleLowerCase('tr-TR');
-    const scenario = /denge|balanced/.test(requested) || !knownStyles ? 'balanced' : frontCount >= 2 ? 'high' : 'low';
+    const scenario = /denge|balanced/.test(requested) || coverage < MIN_STYLE_COVERAGE
+      ? 'balanced'
+      : frontCount >= 2 ? 'high' : 'low';
     return {
       scenario,
       frontCount,
-      bonusHorseNumbers: horses.filter((horse) => scenario === 'high' ? sprinter(horse) : scenario === 'low' ? front(horse) : false).map((horse) => horse.number)
+      coverage,
+      bonusHorseNumbers: styled
+        .filter((entry) => (scenario === 'high' ? entry.style === 'closer' : scenario === 'low' ? entry.style === 'front' : false))
+        .map((entry) => entry.horse.number)
     };
   }
 
@@ -601,6 +624,6 @@
       .map((horse) => ({ ...horse, features: { ...horse.features, analystFit: null } }));
   }
 
-  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, FEATURE_LABELS, PROBABILITY_SHRINK, calibrateProbabilities, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, horseNumber, projectWeights, brierScore, rankForWeights, sortByMarketRank, leaderConfidence, analyzeRace, analyzeBulletinRace };
+  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, FEATURE_LABELS, PROBABILITY_SHRINK, MIN_STYLE_COVERAGE, MIN_STYLE_CONFIDENCE, calibrateProbabilities, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, horseNumber, projectWeights, brierScore, rankForWeights, sortByMarketRank, leaderConfidence, analyzeRace, analyzeBulletinRace };
 
 });

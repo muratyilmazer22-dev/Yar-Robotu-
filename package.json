@@ -6,7 +6,8 @@
     "repair:archive": "node --env-file-if-exists=.env.development.local repair-archive.js",
     "import:foreign": "node scripts/import-foreign-bulletins.js",
     "compare:scopes": "node scripts/compare-archive-scopes.js",
-    "lock:verify": "node scripts/lock-system.js"
+    "lock:verify": "node scripts/lock-system.js",
+    "pace:gate": "node scripts/pace-ablation.js"
   },
   "engines": {
     "node": ">=22"

@@ -64,7 +64,7 @@
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
 ## Current state (v184)
-- Cache: `race-analysis-shell-v184`; tests: 752.
+- Cache: `race-analysis-shell-v185`; tests: 752.
 - **"Piyasa görmüyor · mesafe galibi" bayrağı.** Analiz ekranındaki her koşuda, **AGF ≤ 8** olup bu mesafede (±300 m, aynı pist) **en az bir kez kazanmış** atlar tek satırda gösteriliyor (`lib/second-opinion.js` `distanceWinners` + `script.js` `valueFlagMarkup`). 10.12.2026 İzmir 4. koşuda bayrak **#14 BERRUNAZ (AGF %2, 1 galibiyet / 7 start)** dahil 3 atı işaretledi ve kazanan onlardan biriydi. Görüntü amaçlıdır; puanlama, kupon ve varsayılan sıralama değişmedi.
 - **Ölçüm (1.342 koşu, 14.270 at).** Tüm atlar %9,45 kazanıyor; AGF ≤ 8 atlar %3,95. AGF ≤ 8 **ve** mesafe galibi olanlar **%7,26 (1,84x, n=303)** — yani ucuz atlar arasında gerçek bir ayrım, ama saha ortalamasının **altında**. Bu yüzden bayrak "kupon kuralı" değil, geniş ayakta tercih sırasıdır.
 - **Kupon kuralı olarak denenip reddedildi.** (1) 2 seçim kazananı kaçırdığında en iyi mesafe galibini 3. seçim yapmak kazananı **%1,6** yakalıyor; 3. piyasa atı **%3,4** — market hâlâ daha iyi. (2) Model sırası 3-10 arasında mesafe galibi ayrımı AUC **0,508** (yok). (3) Eğitim/test diliminde de üstünlük yok (34/62 kaçırılan koşu, çok küçük örnek). **Backtest olmadan kupon kuralına terfi ettirilmemeli.**
@@ -139,6 +139,14 @@
 - **It is display plus gating, not a new recommendation.** Verdict, picks, columns, cost and every coupon plan are unchanged; only a mandatory line is added and the card gets the `negative` style while the expectation is below cost. `decision-card.test.js` pins the structural line (5.94 TL / −6.56 TL on a 12.50 TL coupon), the positive carryover case, the break-even case and the null cases.
 - **The card follows the pool input.** `refreshDecisionEconomics(poolKey)` rewrites only the economics line when `Dağıtılacak Tutar`/`Devreden tutar` changes, so typing a pool does not re-render the coupon area (which would steal focus). The pool listener is registered for both `input` and `change`.
 - Measured on the real 18.04.2026 Ankara card (9 races, pools 1-6 and 4-9, 300 TL): the 1st Altılı plan is [2,2,5,3,2,2] and hits 1/2 known legs, the 2nd is [5,2,2,2,2,3] and hits 3/5 - both would have lost. The three verified newspaper tickets (Şanlıurfa, Ankara 5'li, Santa Anita) were beaten on prior probability (1.9x / 1.8x / 1.3x) and won anyway; that is a 3-sample result, not an edge.
+
+## Current state (v185)
+- Cache: `race-analysis-shell-v185`; tests: 759.
+- **Tempo kapısı: stil verisi olmadan senaryo tetiklenemez.** `detectPaceScenario` artık iki eşik istiyor: **saha kapsamı ≥ `MIN_STYLE_COVERAGE` (0,6)** ve **at başına `styleConfidence` ≥ `MIN_STYLE_CONFIDENCE` (0,6)**. Önceden tek atın stili bilinse bile senaryo hesaplanıyordu; artık kapsam dolmadan `balanced` döner ve `bonusHorseNumbers` boş kalır. Üç stil tanındı: **front** (önde/lider/kaçak/front/leader), **presser** (takip/ön grup/stalker — nötr, bonus almaz), **closer** (sprinter/closer/bekleyen/geriden). "stalker" artık sprinter değil presser: takipçi at kapanışçı sayılmıyor.
+- **Davranış değişmedi, kanıtlandı.** Hiçbir üretim yolu `runningStyle` yazmıyor (`grep` ile doğrulandı), bu yüzden 1.349 arşiv koşusunun **%100'ü `balanced`, 0 bonus** — ölçüldü. Değişiklik yalnızca gelecekteki bir hatayı kapatıyor.
+- **Kabul kapısı çalıştırılabilir hale geldi:** `npm run pace:gate -- --styles=<dosya.json>` veya `--proxy=workout`. Ölçtüğü dört şart: top-3 kazancı ≥ +2 puan, McNemar p < 0,05, kazanç son %30 dilimde korunuyor, hücre ≥ 30 koşu. Dördü geçmezse script `exit 1` verir.
+- **Vekil ile ölçüm (idman hızı → stil, 138 koşu, %43,2 kapsam): KAPI KALIYOR.** Taban %23,2/%52,9 → tempo %23,2/%53,6, kazanç **+0,7 puan**, McNemar **p=1,000**, son %30 dilimde **+0,0**. İdman hızı koşu stili yerine geçmiyor; kapı bunu doğru şekilde reddetti.
+- **Gercek veri gelince yapılacak:** Accurace/TJK lisansı (bkz. Accurace bulgusu) → 200 m pozisyondan `runningStyle` + `styleConfidence` üret → `npm run pace:gate -- --styles=...`. Kapı geçmeden ağırlık yok.
 
 ## Current state (v174)
 - Cache: `race-analysis-shell-v175`; tests: 702.
