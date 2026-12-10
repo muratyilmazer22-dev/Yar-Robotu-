@@ -74,6 +74,14 @@
 
 
 
+
+## Canlı plan davranış doğrulaması, 2026-12-10 (ölçüm, kod değişmedi)
+- **Soru:** "fark varsa tek, yoksa çok at, bütçe darsa kırp ve kalanı kullan" gerçekten oluyor mu?
+- **Bütçe kullanımı ölçüldü (224 havuz, birim 1,25 TL).** 40/60/80/120/200/250/300/400 TL'de doluluk %98,9–100. **100 ve 150 TL'de %80** (20/30 TL boş) — ama bu bir kusur değil: tek ayak kullanmadan ulaşılabilir kolon sayıları 6 ayakta çarpım olduğu için 64 ve 96'dır; 80 ve 120 kolon ancak bir ayak tek yapılarak elde edilir. 435 aday dağılımın tümü tarandı, 100 TL'de en iyi **64**, 150 TL'de en iyi **96** çıktı — yani plan matematiksel olarak ulaşılabilir en yüksek kolonda.
+- **Tek ayakla bütçeyi doldurmak kazandırmıyor.** 100 TL: mevcut 64 kolon (2-2-2-2-2-2) → 4/6+ **%32,1** / 6/6 %1,3 / ortalama 2,92 isabet. Tek ayaklı doldurma 80 kolon (1-2-2-2-2-5) → %32,6 / %2,2 / 2,98. Fark 224 havuzda **2 havuz** (gürültü). 300 TL'de 435 adayın en iyisi (2-3-2-2-5-2) 4/6+ %47,3 / 6/6 %3,6 vs mevcut %47,8 / %2,7 — ortalama isabet 3,38 vs 3,37, yani başabaş.
+- **Dağılım zayıf ayağa gidiyor.** 300 TL'de tipik dağılım `2-3-2-5-2-2`, 120 TL'de `2-3-2-2-2-2`; 80 TL'de her ayak 2 (bütçe buna yetiyor). 40 TL'de `2-2-1-2-2-2` — tek ayak **bütçe zorunluluğundan** en zayıf ayağa düşüyor.
+- **BULUNAN GERÇEK EKSİK — güvene dayalı tek ayak hiç çalışmıyor.** `isValidatedSingle` 1.349 ayağın **0'ında** true. Sebep: `isValidatedSingle` "ranked içinde `marketContender` varsa reddet" diyor ve `buildCouponLeg` **ayakların %100'ünde** `marketContender` işaretliyor → kural yapısal olarak **ulaşılamaz**. Yani "model fark görürse tek ata indir" davranışı **yok**; tek ayak yalnızca bütçe 80 TL'nin altına düşünce `budgetCoverageLimited` ile zorunlu olarak çıkıyor. Bu **güvenli** taraf (tek ayak 6/6'yı ~%36–40'ta sınırlar, 2 at ~%55–60) ve veri bunu destekliyor, bu yüzden **davranış değiştirilmedi**; kuralın ölü olduğu kayda geçti.
+- **Karar:** canlıya yeni sürüm çıkarılmadı — ölçülen hiçbir fark yayınlanacak büyüklükte değil (en iyi aday 224 havuzda 2 havuz). v190 canlıda kalıyor; `lib/system-lock.json` (83 dosya) ve `lib/frozen-manifest.json` kilitleri yeşil.
 ## Kullanıcının parser + puanlama motoru testi, 2026-12-10 (analiz, yayına değişiklik yok)
 - **Parser gerçek TJK satırında 0/5 okuyor.** `horseRegex` yaş kolonunu (`2y d d`) ve takı kolonunu tanımıyor; ad sınıfı `[A-ZÇĞİÖŞÜ0-9\s.'-]` küçük harf içermiyor. Format matrisi: yaş+takı olan gerçek satır **HATA** · yaşsız/takısız satır OKUNUR · küçük harfli ad **HATA** · `%22` ve `22,5` OKUNUR. Yani yalnızca TJK'nin üretmediği sadeleştirilmiş bir satırda çalışıyor.
 - **Koşu ayrımı yok.** `parseTJKBulletin` düz bir at dizisi döndürüyor; iki koşu tek metin olarak verilince at numaraları `1,2,1,2` oluyor, koşular birbirine karışıyor. `runFullPrediction` ise **koşu başına ayrı metin** bekliyor (`rawLegsTextArray`), oysa uygulamanın metin alanı tek bülten alıyor.
