@@ -3,7 +3,7 @@
   "createdAt": "2026-12-09",
   "files": {
     "scoring.js": "8066782fd23acfb9bbaf877c83765bc7ea169d7235dcd16dc97d111ae5e03372",
-    "parser.js": "2ca1ed7c9664aeb2018ce0124eb5debf4a810609c2b866c45fe079da6b3d69ac",
+    "parser.js": "e30854e6e9200f6f06e5b5e67a7eb5e0407d27c316862b0a6edfc9109560b87a",
     "lib/coupon-optimizer.js": "0639fc904854e47d173dc8838de8af0a12d365aa11df44b0dd3936db11f10a4f",
     "lib/pipeline.js": "38b2260039dfc2a137399363b0f58a615103198627a915655cf1af00b05a2e2b",
     "lib/ekuri.js": "47b0aee92a090f73f91df1fbab1c865b47fd5d3def4b98cccd272c16c55ed2a5",

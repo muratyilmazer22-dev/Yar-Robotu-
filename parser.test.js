@@ -1576,3 +1576,45 @@ test('a result row keeps the horse name without tack legend or prize text', () =
   assert.equal(parsed.races[0].horses[0].horseNumber, 1);
   assert.equal(parsed.races[0].horses[0].rank, 1);
 });
+
+test('keeps the horse-table header for races that print it only once', () => {
+  const header = 'N\tAt İsmi\tYaş\tSıklet\tJokey\tHP\tSon 6 Y.\tEn İyi D.\tGny\tAGF';
+  const bulletin = [
+    '10/12/2026 Perşembe', 'İzmir', header,
+    '1. Koşu 14.30 Maiden, 2 Yaşlı İngilizler, 1200 Kum',
+    '1\tKUNTA DB SK\t2y d d\t59\tM.M.BİLGİN\t33\t55324\t1.15.65\t1.50\t%64(1)',
+    '2\tLİVİA KG SK\t2y d d\t58\tR.KETME AP\t31\t245838\t1.16.74\t12.70\t%5(5)',
+    '3\tROSE OF THE EAST\t2y d d\t57\tN.AVCİ\t28\t5\t1.17.00\t6.40\t%10(3)',
+    '2. Koşu 15.00 ŞARTLI 5, 3 ve Yukarı İngilizler, 2000 Kum',
+    '1\tTHUNDER JEST KG K\t7y d k\t56\tB.ÇETİN AP\t88\t445633\t2.11.21\t1.90\t%21(3)',
+    '2\tDUCENS MULIER DB SK\t5y a k\t58\tN.AVCİ\t79\t397447\t2.10.41\t4.65\t%32(1)',
+    '3\tROXELENA SKG SK\t4y d k\t53\tB.BÜLBÜL AP\t55\t342429\t2.14.64\t6.25\t%23(2)'
+  ].join('\n');
+  const parsed = parseRacesDetailed(bulletin);
+  assert.equal(parsed.races.length, 2);
+  for (const race of parsed.races) {
+    assert.equal(race.horses.length, 3);
+    assert.ok(race.horses.every((horse) => horse.handicapPoints != null), `race ${race.no} HP`);
+    assert.ok(race.horses.every((horse) => horse.odds != null), `race ${race.no} odds`);
+    assert.ok(race.horses.every((horse) => horse.bestTime), `race ${race.no} best time`);
+  }
+  assert.equal(parsed.races[1].horses[0].handicapPoints, 88);
+  assert.equal(parsed.races[1].horses[0].odds, 1.9);
+  assert.deepEqual(parsed.notes.filter((note) => note.includes('tablo sütunları')), []);
+});
+
+test('warns instead of staying silent when the table columns cannot be mapped', () => {
+  const bulletin = [
+    '10/12/2026 Perşembe', 'İzmir',
+    '1. Koşu 14.30 Maiden, 2 Yaşlı İngilizler, 1200 Kum',
+    '1\tKUNTA DB SK\t2y d d\t59\tM.M.BİLGİN\t33\t55324\t1.15.65\t1.50\t%64(1)',
+    '2\tLİVİA KG SK\t2y d d\t58\tR.KETME AP\t31\t245838\t1.16.74\t12.70\t%5(5)',
+    '3\tROSE OF THE EAST\t2y d d\t57\tN.AVCİ\t28\t5\t1.17.00\t6.40\t%10(3)'
+  ].join('\n');
+  const parsed = parseRacesDetailed(bulletin);
+  assert.equal(parsed.races[0].horses.length, 3);
+  const note = parsed.notes.find((item) => item.includes('tablo sütunları'));
+  assert.ok(note, 'a note must name the unreadable columns');
+  assert.match(note, /HP\/oran\/derece/);
+  assert.equal(parsed.warnings.length, 0, 'the note must not block the coupon');
+});
