@@ -1,8 +1,8 @@
 {
-  "note": "Cekirdek puanlama/kupon dosyalarinin parmak izi. Degistirmek icin bu dosyayi da guncellemek gerekir; bu degisiklik kullanici onayi olmadan yapilmaz. | 2026-12-10: parser.js satilik isareti at adina yapismasin diye guncellendi. Ayni gun probability-calibration.js (gamma=1,3) ve harville.js (ikincilik olasiligi) eklendi; ikisi de yalnizca gosterim, siralama ve kupon degismiyor.",
+  "note": "Cekirdek puanlama/kupon dosyalarinin parmak izi. Degistirmek icin bu dosyayi da guncellemek gerekir; bu degisiklik kullanici onayi olmadan yapilmaz. | 2026-12-10: parser.js satilik isareti at adina yapismasin diye guncellendi. Ayni gun probability-calibration.js (gamma=1,3) ve harville.js (ikincilik olasiligi) eklendi; ikisi de yalnizca gosterim, siralama ve kupon degismiyor. | 2026-12-10 (v193): scoring.js market harmani oran agirlikli yapildi (AGF 0,35 / oran 0,65). 1.251 tam fiyatli arsiv kosusunda tekli ganyan favoriyi AGF'den daha iyi siraliyor (33,25% vs 30,30%, McNemar p<0,001); kupon ve 6/6 degismedi.",
   "createdAt": "2026-12-09",
   "files": {
-    "scoring.js": "7a56a178b7117af8c5f3dae54cadd963adb72b77e721413a5ae7e0b5fbfa5a71",
+    "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
     "parser.js": "77bfa5c04f42e19b11b8c0320cdf9d94adf06e806655a25e22ba21b313922d69",
     "lib/coupon-optimizer.js": "0639fc904854e47d173dc8838de8af0a12d365aa11df44b0dd3936db11f10a4f",
     "lib/pipeline.js": "38b2260039dfc2a137399363b0f58a615103198627a915655cf1af00b05a2e2b",
