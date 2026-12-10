@@ -76,6 +76,15 @@
 
 
 
+
+## Son-6 formu yakınlık ağırlığı + pist uyarısı testi, 2026-12-10 (analiz, kod değişmedi)
+- **Form verisi arşivde yok ama sonuçlardan türetilebildi.** Her atın geçmiş bitiriş sıraları tarih sırasıyla toplandı (kapsam **%68,4**), "son 6" buradan kuruldu. Sızıntı yok: yalnızca `start.date < raceDate`.
+- **Önemli düzeltme: model formu zaten kullanıyor.** `lib/archive-scoring.js` `archiveFormScore` ve `scoring.js` (`form: recent.reduce(...)/recent.length*10`) **düz ortalama** alıyor; yani "modelde form yok" varsayımı yanlıştı, form var ama **yakınlık ağırlığı yok**.
+- **Tek başına form güçlü bir sinyal:** kazanan vs rakipler AUC **0,649** (düz) → **0,651** (yakınlık). Yani yakınlık ağırlığı sinyali **+0,002** iyileştiriyor, pratikte yok.
+- **Model sıralamasında küçük ama tutarlı kazanç (1.343 koşu):** düz %29,41 / %60,54 · yakınlık (0,30-0,25-0,18-0,12-0,10-0,05) **%29,64 / %60,69** · son-3 eşit **%29,56 / %61,13**. Tarih bölmesi (eğitim 902 / test 441): son-3 eşit **dört hücrenin dördünde de pozitif** (eğitim +0,11/+0,44 · test +0,23/+0,91); yakınlık güçlü testte +0,68 top-1 ama top-3 −0,23.
+- **Kupon etkisi yok — karar burada verildi.** 216 havuz: 120 TL'de üç varyant **birebir aynı** (4/6+ %36,1 · 6/6 %1,9). 300 TL'de düz **%46,8 / %2,8**, yakınlık %47,2 / **%2,3**, son-3 eşit %46,3 / **%1,9**. Yani sıralama düzeyindeki +0,15/+0,59 puan kupona geçmiyor, **6/6 düşüyor**. Yakınlık ağırlığı **eklenmedi**.
+- **Pist uyarısı zaten görünüyor.** Analiz tablosunda **"Pist"** kolonu var (`script.js` `featureLabels.trackFit = 'Pist'`, tablo satırı `["Pist", horse.features?.trackFit]`); pistte geçmişi olmayan at bu kolonda boş kalıyor. Ayrı bir "bu at bu pistte hiç koşmamış" uyarısı eklemek **var olan kolonu tekrarlamak** olurdu; depo politikası ("her yeni tanılama ya var olanı değiştirir ya eğitim raporunda yaşar, yeni üst panel açılmaz") gereği eklenmedi. Sinyalin kendisi ölçülmüştü: pist değiştiren at 0,28x (232 at) / 0,78x (1.048 at), modele katkısı +0,67 top-1 (SE ≈1,24) = gürültü.
+- **Sonuç:** iki fikir de yayına girmedi. Kod değişmedi; v190 canlıda, 773/773 test yeşil, iki kilit (system-lock 83 dosya, frozen-manifest 6 dosya) yerinde.
 ## 5 gizli anomali sinyali testi, 2026-12-10 (analiz, kod değişmedi)
 - **Yöntem:** sinyaller yalnızca **geçmiş** veriden hesaplandı (sonuçlar kapalı), sonra kazananla karşılaştırıldı. At geçmişi isim bazında tarih sırasıyla kuruldu (saha ortalama HP'si, kilo, pist, bitiriş). Kazanma katı = gerçekleşen / 1/at sayısı.
 - **1) Sınıf düşüşü (son 3 yarışın saha ort. HP'si bugünden 15+ yüksek):** 432 at · **%8,8** vs beklenen %8,1 = **1,09x**. Ters yön (sınıf yükselişi) 5.568 at · 0,97x — yön tutarlı ama etki çok zayıf. Modele eğim olarak eklenince top-1 %29,41 → %29,64 (+0,23), top-3 %60,54 → %60,24 (−0,30) = **gürültü**.
