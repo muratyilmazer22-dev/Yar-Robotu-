@@ -11,7 +11,7 @@
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
     "class-history.js": "b8ed4be39373a5316809af1f2b90ea6871c931cd5523472b8fede139486a75e2",
     "firebase-memory-loader.js": "75a38fd89781380ac527f5206e883a437789d86f2f682f8c1edf29eab515fc66",
-    "index.html": "36caefa57bf5ee2bc740b3c9ad3036a7383c7437c992478d77d48fa21a75739c",
+    "index.html": "89b4079ec91798873ea2d3cfd131df2f4d1000efe4d5bcc212b218450d6195a1",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "lib/advanced-model-evaluation.js": "99dbca5f30a01f6440aafba1bf7916577082e4829b7c180fcf41df438881baa2",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
@@ -71,7 +71,7 @@
     "package.json": "3efeb8def5b0ea9a7969b5e23b68cadff44b2379f0ba983b3b10558cfe64cea9",
     "parser.js": "ea55a92bd6350b05db515a9ca3f1ad2c40ddca9d2a7e15248cd6cdbbdd086e71",
     "scoring.js": "7a56a178b7117af8c5f3dae54cadd963adb72b77e721413a5ae7e0b5fbfa5a71",
-    "script.js": "903e32a4f4ca9751fdaa309f4907492d78884458ee7c7bf25617b87eed194bd1",
+    "script.js": "c7d4cc591690aee1e752b36ebbe853e00acad8c433a9a476eb8c7deb599c9e8b",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -80,7 +80,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "544e6cc48bc5ca00a1c12645e05d05ac4ab30da1ce951e013b8b6804cbb6f7f9",
+    "service-worker.js": "fd14ae988639e14814ca5147236a5dc31c731d6ad1e550b41b6c7e7924528e68",
     "vercel.json": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f"
   },
   "approvals": [
@@ -195,6 +195,27 @@
       "approvedBy": "kullanıcı onayı: 'doğru olan ne varsa yapalım' (2026-12-10)",
       "date": "2026-12-10",
       "reason": "v185: tempo kapisi - stil kapsami >=0.6 ve guven >=0.6 olmadan senaryo tetiklenemez; 3 stil (front/presser/closer); arsivde %100 balanced, 0 bonus (davranis degismedi)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "89b4079ec91798873ea2d3cfd131df2f4d1000efe4d5bcc212b218450d6195a1",
+      "approvedBy": "kullanıcı: 'Başla' (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v186: kupon kartinda tam kapsam bedeli (her ayakta 5 at icin kolon/TL) - kullanici onayi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "c7d4cc591690aee1e752b36ebbe853e00acad8c433a9a476eb8c7deb599c9e8b",
+      "approvedBy": "kullanıcı: 'Başla' (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v186: kupon kartinda tam kapsam bedeli (her ayakta 5 at icin kolon/TL) - kullanici onayi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "fd14ae988639e14814ca5147236a5dc31c731d6ad1e550b41b6c7e7924528e68",
+      "approvedBy": "kullanıcı: 'Başla' (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v186: kupon kartinda tam kapsam bedeli (her ayakta 5 at icin kolon/TL) - kullanici onayi"
     }
   ]
 }

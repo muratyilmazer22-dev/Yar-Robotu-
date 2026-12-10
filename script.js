@@ -2635,7 +2635,7 @@ function couponChoiceMarkup(coupon, label, source, poolKey, emptyMessage) {
     couponPayoutLabel(coupon),
     couponReturnLabel(coupon)
   ].filter(Boolean).join(" · ");
-  return `<article class="coupon-choice ${source}"><h4>${escapeHtml(label)}</h4><p class="coupon-choice-meta">${escapeHtml(meta)}</p><p class="coupon-choice-picks">${escapeHtml(couponPickLine(coupon))}</p><button class="btn ${source === "robot" ? "" : "secondary"}" type="button" data-coupon-pool="${poolKey}" data-coupon-source="${source}">Tam kuponu aç</button></article>`;
+  return `<article class="coupon-choice ${source}"><h4>${escapeHtml(label)}</h4><p class="coupon-choice-meta">${escapeHtml(meta)}</p><p class="coupon-choice-picks">${escapeHtml(couponPickLine(coupon))}</p>${couponCoverageGapLabel(coupon) ? `<p class="coupon-choice-gap">${escapeHtml(couponCoverageGapLabel(coupon))}</p>` : ""}<button class="btn ${source === "robot" ? "" : "secondary"}" type="button" data-coupon-pool="${poolKey}" data-coupon-source="${source}">Tam kuponu aç</button></article>`;
 }
 let poolValueInputs = {};
 let lastPoolCoupons = {};
@@ -2713,6 +2713,17 @@ function couponReturnLabel(coupon) {
   if (!Number.isFinite(cost) || cost <= 0) return "";
   const expected = cost * (1 - takeout);
   return `uzun vadeli beklenen getiri ~${expected.toFixed(2)} TL (maliyetin %${((1 - takeout) * 100).toFixed(1)}'i)`;
+}
+function couponCoverageGapLabel(coupon) {
+  const counts = Array.isArray(coupon?.counts) ? coupon.counts.map((value) => Number(value) || 0) : [];
+  const columns = Number(coupon?.columns);
+  const total = Number(coupon?.total);
+  if (counts.length !== 6 || !(columns > 0) || !(total > 0)) return "";
+  const target = 5;
+  if (counts.every((count) => count >= target)) return "";
+  const cost = window.CouponOptimizer?.coverageCost?.(coupon, target, total / columns);
+  if (!cost || !(cost.columns > columns)) return "";
+  return `Tam kapsam (her ayakta ${target} at): ${cost.columns.toLocaleString("tr-TR")} kolon · ${Math.round(cost.total).toLocaleString("tr-TR")} TL — bu bütçe ${columns} kolon.`;
 }
 function decisionUnitAgf(unit) {
   const members = Array.isArray(unit?.members) && unit.members.length ? unit.members : [unit];
