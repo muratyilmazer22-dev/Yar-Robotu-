@@ -74,6 +74,8 @@ jobs:
       # production alias stayed on an old build for hours while every step above reported success,
       # so the workflow now checks the deployed file itself and fails loudly when it is stale.
       - name: Verify production serves this commit
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
         run: |
           set -euo pipefail
           expected=$(sha256sum service-worker.js | cut -d' ' -f1)
@@ -87,6 +89,14 @@ jobs:
             fi
             liveVersion=$(curl -fsS --max-time 20 "https://yaris-robotu.vercel.app/service-worker.js?cb=$(date +%s%N)" | grep -o 'race-analysis-shell-v[0-9]*' | head -1 || true)
             echo "Attempt $attempt: production still serves ${liveVersion:-an unknown version}, expected $version."
+            # A hook POST can land before Vercel sees the new main ref; the build then re-deploys
+            # the previous commit and the alias never moves (2026-12-10). Re-post mid-wait.
+            if [ "$attempt" = "8" ] || [ "$attempt" = "16" ]; then
+              if [ -n "${VERCEL_DEPLOY_HOOK:-}" ]; then
+                echo "Re-triggering the Vercel deploy hook after attempt $attempt."
+                curl --fail --silent --show-error --request POST "$VERCEL_DEPLOY_HOOK" > /dev/null || true
+              fi
+            fi
           done
           echo "::error::Production did not serve $version after 6 minutes. The Vercel deployment is stuck: check the project's Git integration, the deploy hook and the build logs."
           exit 1
