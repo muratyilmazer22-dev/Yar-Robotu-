@@ -11,7 +11,7 @@
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
     "class-history.js": "b8ed4be39373a5316809af1f2b90ea6871c931cd5523472b8fede139486a75e2",
     "firebase-memory-loader.js": "75a38fd89781380ac527f5206e883a437789d86f2f682f8c1edf29eab515fc66",
-    "index.html": "fd82acc397bddd31bd39c257ea8da0c4e0fe42aed3b56ddeea42a4ae2e77d43c",
+    "index.html": "37b9e9c1ddcdf45c97568ebc1303cb62db8a59984e16614ecbc8f05bfb5d56d1",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "lib/advanced-model-evaluation.js": "99dbca5f30a01f6440aafba1bf7916577082e4829b7c180fcf41df438881baa2",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
@@ -57,6 +57,7 @@
     "lib/result-context.js": "b8c752eaa2fccc5219cde7685183825982a3ea6c4a9d9841c2892c6d658eaf2d",
     "lib/result-evidence.js": "834c0b737eae73c566afaf95596aec94e7cffec35221a08e2d5c8164da95933e",
     "lib/result-verification.js": "19f4586a7949c87cf4f0bce70f525fefe08892898b0f0db5b078449912684f78",
+    "lib/second-opinion.js": "3abb53522c7332938dea394c7691a2b701f898d7bbb89a831519b064785fe6e7",
     "lib/shadow-signal-learning.js": "281c6a970715c80eff6a218e173e7fa9b4ad3e8b9ced6e31e898635eea51559d",
     "lib/sire-profiles.js": "1ce4fd9c6dacb44908364043d3ba8fb4b602e210f3416d3530f065f57049e5b8",
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
@@ -70,7 +71,7 @@
     "package.json": "48cd0d06127ae839e36f22ed9bea11c4fd339e7a7438fa34f4cc9f9807c56548",
     "parser.js": "e30854e6e9200f6f06e5b5e67a7eb5e0407d27c316862b0a6edfc9109560b87a",
     "scoring.js": "8066782fd23acfb9bbaf877c83765bc7ea169d7235dcd16dc97d111ae5e03372",
-    "script.js": "61fd8c5e9d1ab2aa671149239d139c2b7d5a20a5dee3b105e7d7c6b803ac47ec",
+    "script.js": "f8d0f302418129542274de1dc1111ed2e8aa1bb731c57c2635a46ab80b1baf9b",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -78,8 +79,37 @@
     "scripts/inspect-bulletin-memory.js": "5dafeae2acbe8db0c237fc29c3f4f1e957d0a68df3d28dd1a3bce380ee312f01",
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "4f2b8ae2f5ed3fcff8c57c126b16327bb91d121a1423de5b134c54c8e78b10f0",
+    "service-worker.js": "e4a9e956b080c1d3d865b7942a36c18552c82d876e7635cb47edf9f66c173706",
     "vercel.json": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f"
   },
-  "approvals": []
+  "approvals": [
+    {
+      "file": "index.html",
+      "sha256": "37b9e9c1ddcdf45c97568ebc1303cb62db8a59984e16614ecbc8f05bfb5d56d1",
+      "approvedBy": "kullanıcı onayı (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v182: piyasadan bağımsız mesafe/derece ikinci görüşü (lib/second-opinion.js) eklendi; puanlama/kupon/ağırlık değişmedi"
+    },
+    {
+      "file": "lib/second-opinion.js",
+      "sha256": "3abb53522c7332938dea394c7691a2b701f898d7bbb89a831519b064785fe6e7",
+      "approvedBy": "kullanıcı onayı (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v182: piyasadan bağımsız mesafe/derece ikinci görüşü (lib/second-opinion.js) eklendi; puanlama/kupon/ağırlık değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "f8d0f302418129542274de1dc1111ed2e8aa1bb731c57c2635a46ab80b1baf9b",
+      "approvedBy": "kullanıcı onayı (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v182: piyasadan bağımsız mesafe/derece ikinci görüşü (lib/second-opinion.js) eklendi; puanlama/kupon/ağırlık değişmedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "e4a9e956b080c1d3d865b7942a36c18552c82d876e7635cb47edf9f66c173706",
+      "approvedBy": "kullanıcı onayı (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v182: piyasadan bağımsız mesafe/derece ikinci görüşü (lib/second-opinion.js) eklendi; puanlama/kupon/ağırlık değişmedi"
+    }
+  ]
 }
