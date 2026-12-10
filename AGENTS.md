@@ -195,6 +195,24 @@
 - **Rol etiketleri ters çalışıyor (dürüst ölçüm):** `BANKO_ADAYI` 44 at → **%15,9**; `GUCLU_ADAY` 399 → %18,5; `KIRILGAN_FAVORI` 850 → **%35,3**; `DEGERLI_SURPRIZ` 2.166 → **%5,8**; `NORMAL` 11.221 → %7,6. Yani "banko" en zayıf, "kırılgan favori" (piyasa favorisi) en güçlü, "değerli sürpriz" normalden **kötü**. Sebep: softmax(HP) ölçeği AGF ölçeğine kalibre değil, `degerFarki = modelOlasilik - agf` anlamsız.
 - **Zorluk yönlendirmesi dejenere:** sıcaklık 12/18 HP tabanlı skorda olasılıkları neredeyse düzgün dağıtıyor; entropi 1.291/1.349 koşuda **>0,88** ("çok karışık"), yalnızca **1** koşu <0,72. `BANKO_ADAYI` koşuların **%2,9**'unda çıkıyor. Sonuç: motor her ayağa 4 at koymak isteyip bütçeye sığmayınca 2'ye kırpıyor (ort. 192 kolon / 240).
 - **Karar: hiçbir parça alınmadı.** Sızıntısız hâli mevcut sistemden kötü; sızıntılı hâli ise gerçek bir avantaj değil, sonucun kopyası. Bu, "Dede Analiz tarzı" yüksek isabet iddialarının en olası açıklamasıdır: geçmiş derece sanılan alan, o günkü sonuç derecesidir.
+## Kupon optimizasyon / risk katmani testi (2026-12-10, analiz only)
+Dört yöntem arşivde ölçüldü (1.343 koşu / 216 havuz). **Hiçbiri yayına alınmadı.**
+
+- **1) I_Skor (anti-crowding): gerçek ama yetersiz — belgelenmiş longshot yanlılığı.** `I_Skor=(P_model/P_AGF)×ln(1/P_AGF)` dilimlerinde kazanma vs AGF:
+
+  | I_Skor | at | kazanma | AGF diyor | oran | ROI |
+  |---|---|---|---|---|---|
+  | 0–0,5 | 351 | %42,2 | %49,5 | 0,85x | −59,5% |
+  | 0,5–1 | 1.308 | %25,2 | %25,6 | 0,98x | −53,2% |
+  | 1–2 | 3.258 | %13,8 | %14,8 | 0,93x | −55,7% |
+  | 2–4 | 2.371 | %8,4 | %7,6 | 1,11x | −47,5% |
+  | 4–∞ | 6.736 | %2,9 | %2,3 | **1,26x** | **−40,1%** |
+
+  Yüksek I_Skor atlar AGF'nin **%26 üstünde** kazanıyor — sinyal gerçek. Ama başabaş için **2,11x** gerekir (takeout %52,5). En iyi ulaşılan 1,26x; yani **edge'in 1,7 katı daha** olması gerekirdi. Düşük I_Skor (favoriler) AGF'nin %15 **altında** kazanıyor: bu, v171 araştırmasında belgelenen **favourite-longshot bias**'ın (Shing 2005, NBER w15923) ta kendisi — yeni bilgi değil. Anti-crowding ROI'yi −59,5% → −40,1% iyileştiriyor, **başabaşa ulaşmıyor.**
+- **2) Sürpriz bütçesi (en fazla 2 ayakta sürpriz): fark anlamsız.** 216 havuz, 300 TL: 6/6 **%2,8 → %2,8** (aynı), 4/6+ **%46,8 → %48,1** (+1,3 puan; n=216'da SH ≈3,4). Ortalama ayak 3,34 → 3,35. **Eklenmedi.**
+- **3) 3 senaryolu tempo (55/25/20, `timePace` ile ±0,5 tilt): nötr.** `timePace` 6.224/14.680 atta dolu (%42). Temel top-1 **%29,4** / top-3 **%60,5**; bileşik top-1 **%29,8** / top-3 **%59,4**. Top-1 +0,4, top-3 −1,1 → net sıfır. "Senaryo bağımsız ilk-3" 1.725 at %25,7 (taban ilk-3 ≈%20,2/at) ama kapsadığı kazanan **443**, taban ilk-3'ün **813**'ü — kupon için kapsam kaybı. **Eklenmedi.**
+- **4) Düşük sinyal günü (H_norm > 0,88): dejenere.** Bizim modelde entropi dağılımı: **%72,4 koşu H>0,95**, %94,8 H>0,90, **%95,7 H>0,88**. Yani eşik neredeyse her gün ateşlenir (216 havuzun **215'i** "düşük sinyal"), ayrım gücü yok. Drawdown/stop-loss kuralları tahmin değil kasa yönetimidir; ölçülecek bir isabet iddiası taşımıyor, ama bu eşikle "pas geç" uyarısı her gün çıkardı. **Eklenmedi.**
+- **Sonuç:** dördü de ya anlamsız (2, 3), ya dejenere (4), ya da gerçek ama takeout'un çok altında (1). Kupon seçimini değiştirmediler.
 ## Current state (v187)
 - Cache: `race-analysis-shell-v187`; tests: 768.
 - **İki ölçülmüş düzeltme yayında, ikisi de yalnızca gösterim.**
