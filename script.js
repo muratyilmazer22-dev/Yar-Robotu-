@@ -2234,7 +2234,15 @@ function featureCoverageOf(races) {
   if (!weights) return null;
   const keys = Object.keys(weights);
   for (const race of Array.isArray(races) ? races : []) {
-    for (const horse of race?.horses || []) {
+    let scored = [];
+    if (race && !race.finished && !race.inProgress) {
+      try {
+        scored = scoreRace(race, { snapshot: analysisSnapshot });
+      } catch {
+        scored = [];
+      }
+    }
+    for (const horse of scored.length ? scored : race?.horses || []) {
       for (const key of keys) if (Number.isFinite(horse?.features?.[key])) filled.add(key);
     }
   }
