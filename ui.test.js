@@ -382,7 +382,7 @@ test('the parsed bulletin is shown as a verification table before the coupon is 
   assert.match(html, /id="bultenOnizleme"/, 'önizleme alanı HTML içinde olmalı');
   assert.match(script, /function renderBulletinPreview\(/, 'önizleme üreticisi bulunmalı');
   assert.match(script, /renderBulletinPreview\(parsed\);/, 'analiz başlarken önizleme çağrılmalı');
-  for (const header of ['At No', 'At Adı', 'Sıklet', 'HP', 'Son 6', 'AGF']) {
+  for (const header of ['At No', 'At Adı', 'Sıklet', 'HP', 's20', 'Son 6', 'AGF']) {
     assert.ok(script.includes(`<th>${header}</th>`), `${header} sütunu önizlemede olmalı`);
   }
   assert.match(script, /Okunan bülten · görsel kontrol/, 'önizleme başlığı kullanıcıya ne yaptığını söylemeli');

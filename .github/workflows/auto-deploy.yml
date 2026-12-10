@@ -17,7 +17,7 @@ jobs:
   test-and-merge:
     name: Test and merge to main
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Check out pushed commit
         uses: actions/checkout@v4
@@ -43,8 +43,11 @@ jobs:
           SOURCE_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Vercel's Git integration ignores bot-authored commits on this project, so the
+          # merge is authored by a normal identity; otherwise every merge needs a manual
+          # workflow_dispatch before the production alias moves (2026-12-10).
+          git config user.name "openhands"
+          git config user.email "openhands@all-hands.dev"
           git fetch origin main
           git checkout -B main origin/main
           if ! git merge --no-ff --no-edit "$SOURCE_SHA"; then
@@ -58,21 +61,40 @@ jobs:
         env:
           VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
         run: |
-          if [ -n "$VERCEL_DEPLOY_HOOK" ]; then
-            curl --fail --silent --show-error --request POST "$VERCEL_DEPLOY_HOOK" > /dev/null
-            exit 0
-          fi
-          # Some Vercel projects ignore the bot-authored merge commit; a normal-author
-          # empty commit is a harmless push that triggers the Git integration.
-          echo "VERCEL_DEPLOY_HOOK is not configured; triggering the Vercel Git integration with an empty commit."
+          set -euo pipefail
           git config user.name "openhands"
           git config user.email "openhands@all-hands.dev"
-          git commit --allow-empty -m "chore: trigger Vercel production deployment"
-          git push origin main
+
+          trigger_git_integration() {
+            git commit --allow-empty -m "chore: trigger Vercel production deployment"
+            git push origin main
+          }
+
+          if [ -z "${VERCEL_DEPLOY_HOOK:-}" ]; then
+            echo "VERCEL_DEPLOY_HOOK is not configured; using the Git-integration fallback."
+            trigger_git_integration
+            exit 0
+          fi
+
+          # The hook answers 200 even when the build is later rejected, so the status and the
+          # body are printed here; the verify step below is what actually proves the deploy.
+          for attempt in 1 2 3; do
+            status=$(curl -sS --max-time 30 -o /tmp/hook-body -w '%{http_code}' --request POST "$VERCEL_DEPLOY_HOOK" || true)
+            echo "Deploy hook attempt $attempt: HTTP ${status:-none} $(head -c 300 /tmp/hook-body 2>/dev/null || true)"
+            case "${status:-}" in
+              2*) exit 0 ;;
+            esac
+            sleep 15
+          done
+
+          echo "::warning::The deploy hook did not accept the request; falling back to the Git-integration commit."
+          trigger_git_integration
 
       # A deploy hook that answers 200 only means Vercel accepted the request. On 2026-12-07 the
       # production alias stayed on an old build for hours while every step above reported success,
-      # so the workflow now checks the deployed file itself and fails loudly when it is stale.
+      # so the workflow checks the deployed file itself and fails loudly when it is stale. The hook
+      # is re-posted with spacing because a burst of POSTs is rate limited, and one POST can land
+      # before Vercel has the new main ref (2026-12-10).
       - name: Verify production serves this commit
         env:
           VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
@@ -80,23 +102,34 @@ jobs:
           set -euo pipefail
           expected=$(sha256sum service-worker.js | cut -d' ' -f1)
           version=$(grep -o 'race-analysis-shell-v[0-9]*' service-worker.js | head -1)
-          for attempt in $(seq 1 24); do
+          url="https://yaris-robotu.vercel.app/service-worker.js"
+
+          repost() {
+            if [ -n "${VERCEL_DEPLOY_HOOK:-}" ]; then
+              status=$(curl -sS --max-time 30 -o /tmp/hook-body -w '%{http_code}' --request POST "$VERCEL_DEPLOY_HOOK" || true)
+              echo "Re-triggered the deploy hook: HTTP ${status:-none} $(head -c 200 /tmp/hook-body 2>/dev/null || true)"
+              return 0
+            fi
+            git config user.name "openhands"
+            git config user.email "openhands@all-hands.dev"
+            git commit --allow-empty -m "chore: retrigger Vercel production deployment"
+            git push origin main
+          }
+
+          for attempt in $(seq 1 60); do
             sleep 15
-            live=$(curl -fsS --max-time 20 "https://yaris-robotu.vercel.app/service-worker.js?cb=$(date +%s%N)" | sha256sum | cut -d' ' -f1 || true)
+            live=$(curl -fsS --max-time 20 "$url?cb=$(date +%s%N)" | sha256sum | cut -d' ' -f1 || true)
             if [ "$live" = "$expected" ]; then
-              echo "Production serves $version."
+              echo "Production serves $version after $((attempt * 15))s."
               exit 0
             fi
-            liveVersion=$(curl -fsS --max-time 20 "https://yaris-robotu.vercel.app/service-worker.js?cb=$(date +%s%N)" | grep -o 'race-analysis-shell-v[0-9]*' | head -1 || true)
-            echo "Attempt $attempt: production still serves ${liveVersion:-an unknown version}, expected $version."
-            # A hook POST can land before Vercel sees the new main ref; the build then re-deploys
-            # the previous commit and the alias never moves (2026-12-10). Re-post mid-wait.
-            if [ "$attempt" = "8" ] || [ "$attempt" = "16" ]; then
-              if [ -n "${VERCEL_DEPLOY_HOOK:-}" ]; then
-                echo "Re-triggering the Vercel deploy hook after attempt $attempt."
-                curl --fail --silent --show-error --request POST "$VERCEL_DEPLOY_HOOK" > /dev/null || true
-              fi
+            if [ $((attempt % 4)) -eq 0 ]; then
+              liveVersion=$(curl -fsS --max-time 20 "$url?cb=$(date +%s%N)" | grep -o 'race-analysis-shell-v[0-9]*' | head -1 || true)
+              echo "Attempt $attempt (~$((attempt * 15))s): production still serves ${liveVersion:-an unknown version}, expected $version."
             fi
+            case "$attempt" in
+              4|12|24|40) repost ;;
+            esac
           done
-          echo "::error::Production did not serve $version after 6 minutes. The Vercel deployment is stuck: check the project's Git integration, the deploy hook and the build logs."
+          echo "::error::Production did not serve $version after 15 minutes. Check the Vercel project status, the deploy hook target branch and the build logs; the hook response is printed above."
           exit 1
