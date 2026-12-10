@@ -98,10 +98,21 @@
       .trim();
   }
 
+  // The official TJK program CSV is semicolon-delimited, but its weight cell can carry a tab
+  // between the kilos and the half ("59\t5" = 59.5 kg). Splitting on the tab would merge the
+  // whole row into two cells, so the delimiter that occurs most often wins.
   function splitCells(line) {
-    if (line.includes('\t')) return line.split('\t').map((cell) => stripMarkup(cell));
-    if (line.includes('|')) return line.split('|').map((cell) => stripMarkup(cell));
-    return null;
+    const delimiters = ['\t', '|', ';'];
+    const counts = new Map(delimiters.map((delimiter) => [delimiter, line.split(delimiter).length - 1]));
+    const delimiter = delimiters
+      .filter((candidate) => counts.get(candidate) > 0)
+      .sort((a, b) => counts.get(b) - counts.get(a) || delimiters.indexOf(a) - delimiters.indexOf(b))[0];
+    if (!delimiter) return null;
+    return line.split(delimiter).map((cell) => stripMarkup(delimiter === ';' ? joinHalfKilo(cell) : cell));
+  }
+
+  function joinHalfKilo(cell) {
+    return String(cell || '').replace(/^(\d{1,3})\t(\d)$/, '$1.$2');
   }
 
   function normalizeHeader(value) {
@@ -113,7 +124,8 @@
   }
 
   function isBestTimeHeader(header) {
-    return header === 'en iyi d' || header.includes('en iyi') || header === 'best time' || header === 'best';
+    // The new TJK program CSV prints "EnİyiDerece" without spaces.
+    return header === 'en iyi d' || header.includes('en iyi') || header.includes('eniyiderece') || header === 'best time' || header === 'best';
   }
 
   function isStartNumberHeader(header) {
@@ -160,7 +172,10 @@
     return { sire, dam: damLine, damSire };
   }
 
-  const TACK_CODES = new Set(['K', 'KG', 'DB', 'SK', 'SKG', 'G', 'GKR', 'YP', 'YPK', 'SG', 'SGK']);
+  // The official TJK program CSV uses the same equipment codes as the result CSV parser
+  // (lib/tjk-csv.js); a code missing here stays glued to the horse name and breaks archive
+  // matching, so both lists must agree.
+  const TACK_CODES = new Set(['K', 'KG', 'DB', 'SK', 'SKG', 'G', 'GKR', 'YP', 'YPK', 'SG', 'SGK', 'BB', 'KB', 'GÖ', 'DS']);
 
   function parseTack(value) {
     return [...new Set(String(value || '').toLocaleUpperCase('tr-TR').match(/[A-ZÇĞİÖŞÜ]+/g) || [])]
@@ -430,7 +445,7 @@
 
   function parseBulletinVenues(text) {
     const lines = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').split(/\r?\n/);
-    const firstRaceIndex = lines.findIndex((line) => /^\s*\d{1,2}\.\s*(?:Koşu|Race)\b/i.test(line));
+    const firstRaceIndex = lines.findIndex((line) => /^\s*\d{1,2}\.\s*(?:Koşu|Kosu|Race)\b/i.test(line));
     const headerLines = lines.slice(0, firstRaceIndex < 0 ? 30 : firstRaceIndex).slice(0, 30);
     const normalizedCourses = RACECOURSES.map((name) => ({ name, normalized: fold(name) }));
     const venues = [];
@@ -457,7 +472,7 @@
 
   function raceCardSection(text) {
     const lines = String(text || '').replace(/\u00a0/g, ' ').split(/\r?\n/);
-    const firstRaceIndex = lines.findIndex((line) => /^\s*\d{1,2}\.\s*(?:Koşu|Race)\b/i.test(line));
+    const firstRaceIndex = lines.findIndex((line) => /^\s*\d{1,2}\.\s*(?:Koşu|Kosu|Race)\b/i.test(line));
     return lines.slice(firstRaceIndex < 0 ? 0 : firstRaceIndex).join('\n');
   }
 
@@ -521,7 +536,7 @@
 
   function parseBulletinMetadata(text) {
     const lines = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').split(/\r?\n/);
-    const firstRaceIndex = lines.findIndex((line) => /^\s*\d{1,2}\.\s*(?:Koşu|Race)\b/i.test(line));
+    const firstRaceIndex = lines.findIndex((line) => /^\s*\d{1,2}\.\s*(?:Koşu|Kosu|Race)\b/i.test(line));
     const headerLines = lines.slice(0, firstRaceIndex < 0 ? 30 : firstRaceIndex).slice(0, 30);
     const date = headerLines.map(parseDateFromLine).find(Boolean) || null;
     const explicitCountry = headerLines.map((line) => labeledHeaderValue(line, HEADER_LABELS.country)).find(Boolean);
@@ -658,7 +673,7 @@
       ...overrides
     });
 
-    const normalizedText = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').replace(/(?<!\d)(?=\d{1,2}\.\s*(?:Koşu|Race)(?![a-zçğıöşü]))/gi, '\n');
+    const normalizedText = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').replace(/(?<!\d)(?=\d{1,2}\.\s*(?:Koşu|Kosu|Race)(?![a-zçğıöşü]))/gi, '\n');
     const sourceLines = [];
     for (const raw of normalizedText.split(/\r?\n/)) {
       const trimmed = raw.trim();
@@ -672,8 +687,8 @@
     for (const sourceLine of sourceLines) {
       const line = sourceLine.trim();
       if (!line) continue;
-      if ((line.match(/\d+\.\s*(?:Koşu|Race)/gi) || []).length > 1) continue;
-      const raceHeader = line.match(/^(\d+)\.\s*(?:Koşu|Race)(?![a-zçğıöşü])\s*(?:((?:[01]?\d|2[0-3])[.:][0-5]\d)(?!\d)\s*)?(.*)$/i);
+      if ((line.match(/\d+\.\s*(?:Koşu|Kosu|Race)/gi) || []).length > 1) continue;
+      const raceHeader = line.match(/^(\d+)\.\s*(?:Koşu|Kosu|Race)(?![a-zçğıöşü])\s*:?\s*(?:((?:[01]?\d|2[0-3])[.:][0-5]\d)(?!\d)\s*)?(.*)$/i);
       if (raceHeader) {
         if (current) {
           if (!current.horses.length) emptyRaceNumbers.push(current.no);
@@ -685,12 +700,13 @@
         const detail = humanizeRaceText(`${timeIsValid ? '' : rawTime} ${raceHeader[3] || ''}`.trim());
         const displayDetail = humanizeRaceText(detail.replace(/^\s*\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\s*/, '').trim());
         const raceConditions = parseRaceDistanceSurface(detail);
+        const raceTitle = displayDetail.split(/[;,]/).map((part) => part.trim()).find(Boolean) || 'Koşu';
         current = {
           no: Number(raceHeader[1]),
           time: timeIsValid ? rawTime : '',
           status: raceStatusFromText(detail) !== 'scheduled' ? raceStatusFromText(detail) : options.resultContext ? 'finished' : 'scheduled',
-          title: displayDetail.split(',')[0].trim() || 'Koşu',
-          raceType: displayDetail.split(',')[0].trim() || '',
+          title: raceTitle,
+          raceType: raceTitle,
           distance: raceConditions.distance,
           surface: raceConditions.surface,
           weather: conditions.weather,
@@ -730,6 +746,9 @@
         continue;
       }
       const cells = splitCells(sourceLine);
+      // A betting menu row ("7'Lİ GANYAN;7'Lİ PLASE;1. ÇİFTE …") has the same cell shape as a
+      // runner row and even starts with a number, so only its content can reject it.
+      if (cells && new Set(fold(line).match(/\b(?:ganyan|bahis|cifte|plase|ikili|uclu)\b/g) || []).size >= 2) continue;
       if (!cells) {
         // Status words ("canlı", "koşuyor") describe a free-text line. A horse row that
         // carries such a word in its name must not mark the race as in progress.
@@ -901,7 +920,7 @@
           ? null
           : (numberIndex >= 0 ? parseNumber(cells[numberIndex]) : null) ?? (horseMatch ? Number(horseMatch[1]) : null) ?? (combinedNumberMatch ? Number(combinedNumberMatch[1]) : null) ?? (hashNumberMatch ? Number(hashNumberMatch[1]) : null);
         const hasHorseAttributes = headers.some((header, index) =>
-          (header.includes('yas') && /^\d{1,2}y\s+[a-zçğıöşü]\s+[a-zçğıöşü]$/i.test(String(cells[index] || '').trim()))
+          (header.includes('yas') && /^\d{1,2}y\s+[a-zçğıöşü]+\s+[a-zçğıöşü]+$/i.test(String(cells[index] || '').trim()))
           || (header.includes('orijin') && /[-–—].*\//.test(String(cells[index] || ''))));
         const numberCell = numberIndex >= 0 ? String(cells[numberIndex] || '').trim() : '';
         const rowCellsMatchHeaders = cells.length === headers.length;
@@ -915,12 +934,19 @@
         assumedRank = rankIndex >= 0 ? parseNumber(cells[rankIndex]) : current.status === 'finished' && horseMatch ? Number(horseMatch[1]) : null;
         const marginIndex = headers.findIndex((header) => /boy fark|fark|margin|beaten distance/.test(header));
         const margin = marginIndex >= 0 ? String(cells[marginIndex] || '').trim() : '';
+        // The new TJK program CSV separates the pedigree into "Orijin(Baba)" and
+        // "Orijin(Anne)"; the older formats print both in one "Orijin" cell.
+        const sireIndex = headers.findIndex((header) => header.includes('orijin') && (header.includes('baba') || header.includes('sire')));
+        const damIndex = headers.findIndex((header) => header.includes('orijin') && (header.includes('anne') || header.includes('dam')));
         const originCell = column('orijin');
+        const splitOrigin = sireIndex >= 0 && damIndex >= 0 && sireIndex !== damIndex
+          ? `${String(cells[sireIndex] || '').trim()} - ${String(cells[damIndex] || '').trim()}`.trim()
+          : '';
         const nameCellText = stripTackNotes(combinedNumberMatch ? combinedNumberMatch[2] : hashNumberMatch ? hashNumberMatch[2] : rowName);
-        const combinedNameOrigin = originCell ? null : splitNameCellOrigin(nameCellText);
-        const origin = originCell || combinedNameOrigin?.origin || '';
+        const combinedNameOrigin = originCell || splitOrigin ? null : splitNameCellOrigin(nameCellText);
+        const origin = splitOrigin || originCell || combinedNameOrigin?.origin || '';
         const pedigree = parseOrigin(origin);
-        const weightText = column('siklet');
+        const weightText = column('siklet') || column('kilo');
         const agfIndex = headers.findIndex((header) => header === 'agf' || header.includes('agf'));
         const extraAgf = agfIndex >= 0
           ? cells.slice(agfIndex + 1).filter((cell) => /%/.test(cell)).join(' ')
@@ -930,10 +956,11 @@
         const agf = agfValues.at(-1) ?? null;
         const form = columnBy(isFormHeader);
         const bestTime = columnBy(isBestTimeHeader);
-        const age = column('yas');
+        const age = column('yas').replace(/\s+/g, ' ').trim();
         const jockey = column('jokey');
         const trainer = column('antrenor') || column('trainer');
-        const handicapPoints = parseNumber(column('hp'));
+        const hpIndex = headers.findIndex((header) => header === 'hp' || header === 'h' || header.includes('handikap'));
+        const handicapPoints = hpIndex >= 0 ? parseNumber(cells[hpIndex]) : null;
         const programStartNumber = parseNumber(columnBy(isStartNumberHeader));
         const daysSinceLastRace = parseNumber(column('kgs'));
         const s20 = parseNumber(column('s20'));

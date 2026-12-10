@@ -11,7 +11,7 @@
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
     "class-history.js": "b8ed4be39373a5316809af1f2b90ea6871c931cd5523472b8fede139486a75e2",
     "firebase-memory-loader.js": "75a38fd89781380ac527f5206e883a437789d86f2f682f8c1edf29eab515fc66",
-    "index.html": "06965deff2f1b2267149c4c96916b6a49aacfcf68e47063442acc1ba040abf26",
+    "index.html": "099b3754ec4bf12b59d75a88ec147bc5d919df750380282e35fbf0e1d9c68768",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "lib/advanced-model-evaluation.js": "99dbca5f30a01f6440aafba1bf7916577082e4829b7c180fcf41df438881baa2",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
@@ -31,7 +31,7 @@
     "lib/bulletin-quality.js": "e5ae6bcc954334cf751b4676d4dce673bcd0fe44c7e193fb1490eeaa6acb386c",
     "lib/consensus.js": "39a97990f514e18c8a599cc114f6ff055b9246992daf1fc56e52bcfaf1ca16fe",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
-    "lib/coupon-optimizer.js": "0639fc904854e47d173dc8838de8af0a12d365aa11df44b0dd3936db11f10a4f",
+    "lib/coupon-optimizer.js": "5d8d0def829c66076141adf5a76c395121ba1d8f26c0289cca6c2613b1ae69f9",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/decision-card.js": "30ff3ba8bc106f355bb16dc30f2ae012c8a373c99ec0e60c668f60f4e263cae8",
     "lib/ekuri.js": "47b0aee92a090f73f91df1fbab1c865b47fd5d3def4b98cccd272c16c55ed2a5",
@@ -71,9 +71,9 @@
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "package.json": "3efeb8def5b0ea9a7969b5e23b68cadff44b2379f0ba983b3b10558cfe64cea9",
-    "parser.js": "d758b417d80d514b3e0d382497672b041a35820094f09bcc30dfbe9308026a12",
+    "parser.js": "e83d6c405a3674db513e74f4ab10b6efc07552c70608deb9a3e8e0fee1860c7c",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
-    "script.js": "a06b1b32500031b1697f4a8757aa894c6d7ab612cb7657b3545f5321634ab5a0",
+    "script.js": "6ed782863f21019676fe42b2fc7236798f1f8e80122c1d8b8f852133a20aa9af",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -82,8 +82,8 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "7c3e4860757c88655bf31b8dbd39ee90c471f8b87871c36960ce3712c01abdd3",
-    "vercel.json": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f"
+    "service-worker.js": "aa16f486100a0a44d16ce0ca78afb46926bf168332bc6fa17edaafdc1bc312a7",
+    "vercel.json": "9adfad030e3c510afb1ca5edb309d3fc24165b9aeb660788e96e7f1d4886a7af"
   },
   "approvals": [
     {
@@ -428,6 +428,48 @@
       "approvedBy": "kullanici (acik talep: coz duzelt bitir)",
       "date": "2026-12-10",
       "reason": "v195: onizleme tablosuna s20 sutunu eklendi (v194'te okunan alan gorunur oldu); surum ve cache v195. Puanlama, kupon ve agirlik degismedi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "099b3754ec4bf12b59d75a88ec147bc5d919df750380282e35fbf0e1d9c68768",
+      "approvedBy": "kullanici (10.12.2026 talebi)",
+      "date": "2026-12-10",
+      "reason": "Kullanici talebi (10.12.2026): yeni TJK program CSV bicimi entegre edildi (parser.js: noktali virgul ayirici, Kilo/H/EnIyiDerece basliklari, yarim kilo, iki sutunlu orijin, BB/KB/GO/DS taki kodlari, bahis menusu satirlari at sayilmiyor), havuz tespiti resmi isaretleri kesin kabul ediyor (lib/coupon-optimizer.js), Bulten kartina CSV dosya yukleme ve TJK'dan getirme eklendi (index.html, script.js, vercel.json, lib/serverless/bulletin.js + gateway rotasi), surum v196. Kupon kolon dagitimi, agirlik, kalibrasyon ve 6/6 matematigi degismedi; v195 deploy duzeltmesi ve onizlemedeki s20 sutunu korunuyor."
+    },
+    {
+      "file": "lib/coupon-optimizer.js",
+      "sha256": "5d8d0def829c66076141adf5a76c395121ba1d8f26c0289cca6c2613b1ae69f9",
+      "approvedBy": "kullanici (10.12.2026 talebi)",
+      "date": "2026-12-10",
+      "reason": "Kullanici talebi (10.12.2026): yeni TJK program CSV bicimi entegre edildi (parser.js: noktali virgul ayirici, Kilo/H/EnIyiDerece basliklari, yarim kilo, iki sutunlu orijin, BB/KB/GO/DS taki kodlari, bahis menusu satirlari at sayilmiyor), havuz tespiti resmi isaretleri kesin kabul ediyor (lib/coupon-optimizer.js), Bulten kartina CSV dosya yukleme ve TJK'dan getirme eklendi (index.html, script.js, vercel.json, lib/serverless/bulletin.js + gateway rotasi), surum v196. Kupon kolon dagitimi, agirlik, kalibrasyon ve 6/6 matematigi degismedi; v195 deploy duzeltmesi ve onizlemedeki s20 sutunu korunuyor."
+    },
+    {
+      "file": "parser.js",
+      "sha256": "e83d6c405a3674db513e74f4ab10b6efc07552c70608deb9a3e8e0fee1860c7c",
+      "approvedBy": "kullanici (10.12.2026 talebi)",
+      "date": "2026-12-10",
+      "reason": "Kullanici talebi (10.12.2026): yeni TJK program CSV bicimi entegre edildi (parser.js: noktali virgul ayirici, Kilo/H/EnIyiDerece basliklari, yarim kilo, iki sutunlu orijin, BB/KB/GO/DS taki kodlari, bahis menusu satirlari at sayilmiyor), havuz tespiti resmi isaretleri kesin kabul ediyor (lib/coupon-optimizer.js), Bulten kartina CSV dosya yukleme ve TJK'dan getirme eklendi (index.html, script.js, vercel.json, lib/serverless/bulletin.js + gateway rotasi), surum v196. Kupon kolon dagitimi, agirlik, kalibrasyon ve 6/6 matematigi degismedi; v195 deploy duzeltmesi ve onizlemedeki s20 sutunu korunuyor."
+    },
+    {
+      "file": "script.js",
+      "sha256": "6ed782863f21019676fe42b2fc7236798f1f8e80122c1d8b8f852133a20aa9af",
+      "approvedBy": "kullanici (10.12.2026 talebi)",
+      "date": "2026-12-10",
+      "reason": "Kullanici talebi (10.12.2026): yeni TJK program CSV bicimi entegre edildi (parser.js: noktali virgul ayirici, Kilo/H/EnIyiDerece basliklari, yarim kilo, iki sutunlu orijin, BB/KB/GO/DS taki kodlari, bahis menusu satirlari at sayilmiyor), havuz tespiti resmi isaretleri kesin kabul ediyor (lib/coupon-optimizer.js), Bulten kartina CSV dosya yukleme ve TJK'dan getirme eklendi (index.html, script.js, vercel.json, lib/serverless/bulletin.js + gateway rotasi), surum v196. Kupon kolon dagitimi, agirlik, kalibrasyon ve 6/6 matematigi degismedi; v195 deploy duzeltmesi ve onizlemedeki s20 sutunu korunuyor."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "aa16f486100a0a44d16ce0ca78afb46926bf168332bc6fa17edaafdc1bc312a7",
+      "approvedBy": "kullanici (10.12.2026 talebi)",
+      "date": "2026-12-10",
+      "reason": "Kullanici talebi (10.12.2026): yeni TJK program CSV bicimi entegre edildi (parser.js: noktali virgul ayirici, Kilo/H/EnIyiDerece basliklari, yarim kilo, iki sutunlu orijin, BB/KB/GO/DS taki kodlari, bahis menusu satirlari at sayilmiyor), havuz tespiti resmi isaretleri kesin kabul ediyor (lib/coupon-optimizer.js), Bulten kartina CSV dosya yukleme ve TJK'dan getirme eklendi (index.html, script.js, vercel.json, lib/serverless/bulletin.js + gateway rotasi), surum v196. Kupon kolon dagitimi, agirlik, kalibrasyon ve 6/6 matematigi degismedi; v195 deploy duzeltmesi ve onizlemedeki s20 sutunu korunuyor."
+    },
+    {
+      "file": "vercel.json",
+      "sha256": "9adfad030e3c510afb1ca5edb309d3fc24165b9aeb660788e96e7f1d4886a7af",
+      "approvedBy": "kullanici (10.12.2026 talebi)",
+      "date": "2026-12-10",
+      "reason": "Kullanici talebi (10.12.2026): yeni TJK program CSV bicimi entegre edildi (parser.js: noktali virgul ayirici, Kilo/H/EnIyiDerece basliklari, yarim kilo, iki sutunlu orijin, BB/KB/GO/DS taki kodlari, bahis menusu satirlari at sayilmiyor), havuz tespiti resmi isaretleri kesin kabul ediyor (lib/coupon-optimizer.js), Bulten kartina CSV dosya yukleme ve TJK'dan getirme eklendi (index.html, script.js, vercel.json, lib/serverless/bulletin.js + gateway rotasi), surum v196. Kupon kolon dagitimi, agirlik, kalibrasyon ve 6/6 matematigi degismedi; v195 deploy duzeltmesi ve onizlemedeki s20 sutunu korunuyor."
     }
   ]
 }
