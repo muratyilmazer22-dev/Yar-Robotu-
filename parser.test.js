@@ -1674,3 +1674,104 @@ test('reads s20 and owner by header, and keeps s20 null when the column is missi
   assert.equal(shiftedHorse.agf, 27, 'AGF s20 sütununa kaymamalı');
   assert.equal(shiftedHorse.bestTime, '2.16.31');
 });
+
+const NEW_FORMAT_HEADER = 'At No;At İsmi;Yaş;Orijin(Baba);Orijin(Anne);Kilo;Jokey Adı;Sahip Adı;Antrenör Adı;St;AGF;H;Son 6 Yarış;KGS;s20;EnİyiDerece';
+const NEW_FORMAT_ROWS = [
+  '1;ERSELEFE KG DB SK;4y k  a;ARASLI;ILIMLI;59\t5;E.AKPINAR AP;KEMAL ALTIN;KEM.ALTIN;1;;53;K6K0K5K5K5K1;7;20;2:16.31',
+  '2;ÇUBUKLU KG;4y a  a;TAYKUT;HAZİRANKIZI;55;O.ÖZTÜRK;BARIŞ KARAGÖZ;T.ÇEKİCİ;4;;38;Ç9Ç5Ç9K3K6K2;11;14;2:16.49',
+  "7'Lİ PLASE;7'Lİ GANYAN;1. 3'LÜ GANYAN;1. ÇİFTE Bu koşudan başlar;GANYAN;İKİLİ;SIRALI İKİLİ;ÜÇLÜ BAHİS;PLASE;SABİT GANYAN;SABİT İKİLİ;SABİT SIRALI İKİLİ;SABİT İLK 2;SABİT İLK 3;SABİT İLK 4"
+];
+
+test('reads the new semicolon TJK program CSV (Kilo/H/EnİyiDerece) and ignores prize and betting rows', () => {
+  const bulletin = [
+    'Bursa;(6. Yarış Günü);11/12/2026',
+    '1. Kosu :   14.00;Handikap 15/DHÖ /H2; 4 Yaşlı Araplar; kg; 1900m; Kum;;;;Rekor Derece :2.11.51',
+    'İkramiye;;;;;Yetiştirici Primi;;;;',
+    '1.)490.000 TL;2.)196.000 TL;3.)98.000 TL;4.)49.000 TL;5.)24.500 TL;1.)88.200 TL;2.)35.280 TL;3.)17.640 TL;4.)8.820 TL;5.)4.410 TL;',
+    NEW_FORMAT_HEADER,
+    ...NEW_FORMAT_ROWS
+  ].join('\n');
+  const detailed = parseRacesDetailed(bulletin);
+
+  assert.equal(detailed.races.length, 1);
+  assert.deepEqual(detailed.warnings, []);
+  const race = detailed.races[0];
+  assert.equal(race.no, 1);
+  assert.equal(race.time, '14.00');
+  assert.equal(race.title, 'Handikap 15/DHÖ /H2');
+  assert.equal(race.distance, 1900);
+  assert.equal(race.surface, 'Kum');
+  assert.equal(race.horses.length, 2, 'ikramiye ve bahis menüsü at satırı sayılmamalı');
+
+  const [first, second] = race.horses;
+  assert.deepEqual(
+    {
+      no: first.no, name: first.name, weight: first.weight, hp: first.handicapPoints,
+      agf: first.agf, form: first.form, kgs: first.daysSinceLastRace, s20: first.s20,
+      bestTime: first.bestTime, start: first.programStartNumber, jockey: first.jockey,
+      trainer: first.trainer, owner: first.owner, sire: first.sire, dam: first.dam, tack: first.tack
+    },
+    {
+      no: 1, name: 'ERSELEFE', weight: 59.5, hp: 53,
+      agf: null, form: 'K6K0K5K5K5K1', kgs: 7, s20: 20,
+      bestTime: '2:16.31', start: 1, jockey: 'E.AKPINAR AP',
+      trainer: 'KEM.ALTIN', owner: 'KEMAL ALTIN', sire: 'ARASLI', dam: 'ILIMLI', tack: ['KG', 'DB', 'SK']
+    }
+  );
+  assert.equal(second.weight, 55);
+  assert.equal(second.handicapPoints, 38);
+  assert.equal(second.daysSinceLastRace, 11);
+
+  assert.deepEqual(parseBulletinMetadata(bulletin), {
+    date: '2026-12-11', city: 'Bursa', country: 'Türkiye', countryCode: 'TR', venueConfig: ''
+  });
+});
+
+test('the tab and semicolon forms of the same card produce identical horses', () => {
+  const toTabs = (line) => line.replace(/;/g, '\t');
+  const tabBulletin = [
+    'Bursa 11.12.2026 Cuma',
+    '1. Koşu 14.00 Handikap 15 1900m Kum',
+    toTabs(NEW_FORMAT_HEADER),
+    '1\tERSELEFE KG DB SK\t4y k a\tARASLI\tILIMLI\t59,5\tE.AKPINAR AP\tKEMAL ALTIN\tKEM.ALTIN\t1\t\t53\tK6K0K5K5K5K1\t7\t20\t2:16.31',
+    '2\tÇUBUKLU KG\t4y a a\tTAYKUT\tHAZİRANKIZI\t55\tO.ÖZTÜRK\tBARIŞ KARAGÖZ\tT.ÇEKİCİ\t4\t\t38\tÇ9Ç5Ç9K3K6K2\t11\t14\t2:16.49'
+  ].join('\n');
+  const semicolonBulletin = [
+    'Bursa;(6. Yarış Günü);11/12/2026',
+    '1. Kosu :   14.00;Handikap 15/DHÖ /H2; 4 Yaşlı Araplar; kg; 1900m; Kum',
+    NEW_FORMAT_HEADER,
+    ...NEW_FORMAT_ROWS.slice(0, 2)
+  ].join('\n');
+  const project = (race) => race.horses.map((horse) => ({
+    no: horse.no, name: horse.name, weight: horse.weight, hp: horse.handicapPoints, agf: horse.agf,
+    form: horse.form, kgs: horse.daysSinceLastRace, s20: horse.s20, bestTime: horse.bestTime,
+    start: horse.programStartNumber, jockey: horse.jockey, trainer: horse.trainer,
+    owner: horse.owner, sire: horse.sire, dam: horse.dam, tack: horse.tack
+  }));
+
+  const [tabRace] = parseRaces(tabBulletin);
+  const [semicolonRace] = parseRaces(semicolonBulletin);
+
+  assert.deepEqual(project(semicolonRace), project(tabRace));
+  assert.equal(semicolonRace.horses[0].weight, 59.5, 'yarım kilo 59,5 / 59\\t5 olarak okunmalı');
+  assert.equal(semicolonRace.distance, 1900);
+  assert.equal(semicolonRace.surface, 'Kum');
+});
+
+test('the new format does not invent a 1–6 pool when the only official marker starts at race 2', () => {
+  const menu = "7'Lİ PLASE;7'Lİ GANYAN;1. 3'LÜ GANYAN;1. ÇİFTE Bu koşudan başlar;GANYAN;İKİLİ;SIRALI İKİLİ;ÜÇLÜ BAHİS;PLASE;SABİT GANYAN;SABİT İKİLİ;SABİT SIRALI İKİLİ;SABİT İLK 2;SABİT İLK 3;SABİT İLK 4";
+  const bulletin = [
+    'Bursa;(6. Yarış Günü);11/12/2026',
+    '1. Kosu :   14.00;Handikap 15; 4 Yaşlı Araplar; kg; 1900m; Kum',
+    NEW_FORMAT_HEADER,
+    ...NEW_FORMAT_ROWS.slice(0, 2),
+    menu,
+    '2. Kosu :   14.30;Handikap 15; 2 Yaşlı İngilizler; kg; 1400m; Kum',
+    NEW_FORMAT_HEADER,
+    ...NEW_FORMAT_ROWS.slice(0, 2),
+    "6'LI GANYAN Bu koşudan başlar;2. ÇİFTE Bu koşudan başlar;GANYAN;İKİLİ;SIRALI İKİLİ;SABİT GANYAN;SABİT İKİLİ;SABİT SIRALI İKİLİ;SABİT İLK 2;SABİT İLK 3;SABİT İLK 4;SABİT İLK 5"
+  ].join('\n');
+  const races = parseRaces(bulletin);
+  assert.deepEqual(races.map((race) => race.no), [1, 2]);
+  assert.deepEqual(getPoolPlan(races, bulletin), [{ start: 2, ordinal: 1 }]);
+});

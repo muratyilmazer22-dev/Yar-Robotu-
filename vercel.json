@@ -76,6 +76,10 @@
       "destination": "/api/gateway?route=workouts"
     },
     {
+      "source": "/api/bulletin",
+      "destination": "/api/gateway?route=bulletin"
+    },
+    {
       "source": "/api/shadow-signals",
       "destination": "/api/gateway?route=shadow-signals"
     },

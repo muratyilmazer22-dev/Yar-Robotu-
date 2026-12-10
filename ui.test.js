@@ -110,6 +110,14 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.doesNotMatch(html, /Otomatik algıla/);
   assert.match(html, /id="venueNotice"/);
   assert.match(html, /id="hamBultenInput"[^>]*spellcheck="false"/);
+  assert.match(html, /id="bulletinFileInput"[^>]*accept="\.csv,\.txt,text\/csv,text\/plain"/);
+  assert.match(html, /id="tjkFetchDate"/);
+  assert.match(html, /id="tjkFetchCity"/);
+  assert.match(html, /id="tjkFetchButton"/);
+  assert.match(html, /id="tjkFetchStatus"/);
+  assert.match(script, /loadBulletinText/);
+  assert.match(script, /`\/api\/bulletin\?date=\$\{encodeURIComponent\(date\)\}&city=\$\{encodeURIComponent\(city\)\}`/);
+  assert.match(script, /new Event\("input", \{ bubbles: true \}\)/);
   assert.match(script, /parseBulletinVenues/);
   assert.match(script, /function syncVenueFromBulletin/);
   assert.match(script, /setVenueNotice/);
