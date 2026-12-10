@@ -2598,6 +2598,7 @@ function couponChoiceMarkup(coupon, label, source, poolKey, emptyMessage) {
 }
 let poolValueInputs = {};
 let lastPoolCoupons = {};
+let lastDecisionPlans = {};
 function poolValueMarkup(poolKey) {
   const saved = poolValueInputs[poolKey] || {};
   return `<details class="pool-value"><summary>Havuz ve devir · uzun vadeli beklenti (isteğe bağlı)</summary><p class="hint">TJK sonuç sayfasındaki <strong>Dağıtılacak Tutar</strong>ı girin. Havuzda önceki haftalardan devreden tutar varsa ayrı yazın. Devir yoksa beklenen getiri maliyetin %47.5'idir; devir varsa aynı kupon pozitife dönebilir.</p><div class="controls pool-value-controls"><label class="control"><small>Dağıtılacak tutar (TL)</small><input type="text" inputmode="decimal" autocomplete="off" data-pool-amount="${poolKey}" value="${saved.amount ? escapeHtml(saved.amount) : ""}"></label><label class="control"><small>Devreden tutar (TL)</small><input type="text" inputmode="decimal" autocomplete="off" data-pool-carry="${poolKey}" value="${saved.carry ? escapeHtml(saved.carry) : ""}"></label></div><div class="pool-value-result" role="status" aria-live="polite" data-pool-value-result="${poolKey}"></div></details>`;
@@ -2677,6 +2678,19 @@ function decisionUnitAgf(unit) {
   const values = members.map((member) => Number(member?.agf)).filter((value) => Number.isFinite(value) && value > 0);
   return values.length ? Math.max(...values) : 0;
 }
+function decisionExpectedReturn(decision, legs, unit, poolKey) {
+  const plan = decision?.small;
+  if (!plan || plan.verdict !== "play") return null;
+  const saved = poolValueInputs[poolKey] || {};
+  const amount = Number(String(saved.amount || "").replace(",", "."));
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  const carryover = Number(String(saved.carry || "").replace(",", ".")) || 0;
+  const shares = plan.legs.map((leg, index) => (legs[index]?.ranked || [])
+    .slice(0, leg.picks)
+    .reduce((total, entry) => total + (Number(entry?.agf) || 0) / 100, 0));
+  const value = window.RacePoolValue?.computePoolValue?.({ legShares: shares, unit, pool: amount, carryover });
+  return value && value.ok ? value.expectedReturn : null;
+}
 function decisionCardMarkup(pool, unit) {
   if (!window.RaceDecisionCard?.buildDecision || !Array.isArray(pool?.openLegs)) return "";
   const legs = pool.legs.map((race, index) => {
@@ -2689,16 +2703,44 @@ function decisionCardMarkup(pool, unit) {
       ranked
     };
   });
-  const decision = window.RaceDecisionCard.buildDecision(legs, { unit });
+  const base = window.RaceDecisionCard.buildDecision(legs, { unit });
+  const expectedReturn = decisionExpectedReturn(base, legs, unit, pool.poolKey);
+  const decision = expectedReturn === null ? base : window.RaceDecisionCard.buildDecision(legs, { unit, expectedReturn });
   const small = decision.small;
   const play = small.verdict === "play";
+  const economics = small.economics;
   const lines = play
     ? small.legs.map((leg) => `#${leg.no} · ${leg.picks} at`).join(" · ")
     : small.reason;
   const meta = play
     ? `${small.columns} kolon · ${small.cost.toFixed(2)} TL${small.capped ? " · kapsama kısıtlı" : ""}`
     : "Bu havuz için iki güvenli ayak oluşmadı.";
-  return `<div class="decision-card ${play ? "play" : "skip"}"><p class="decision-eyebrow">Karar kartı</p><strong class="decision-verdict">${play ? "OYNA · 2+5" : "GEÇ"}</strong><p class="decision-legs">${escapeHtml(lines)}</p><p class="decision-meta">${escapeHtml(meta)}</p></div>`;
+  const economicsLine = economics
+    ? `<p class="decision-economics ${economics.positive ? "positive" : "negative"}">${escapeHtml(window.RaceDecisionCard.formatEconomics(economics))}</p>`
+    : "";
+  const negative = economics && !economics.positive ? " negative" : "";
+  lastDecisionPlans[pool.poolKey] = { plan: small, legs, unit };
+  return `<div class="decision-card ${play ? "play" : "skip"}${negative}" data-decision-pool="${escapeHtml(pool.poolKey)}"><p class="decision-eyebrow">Karar kartı</p><strong class="decision-verdict">${play ? "OYNA · 2+5" : "GEÇ"}</strong><p class="decision-legs">${escapeHtml(lines)}</p><p class="decision-meta">${escapeHtml(meta)}</p>${economicsLine}</div>`;
+}
+// The pool inputs live inside the coupon card, so the decision card has to follow them
+// without re-rendering the whole coupon area (that would steal focus mid-typing).
+function refreshDecisionEconomics(poolKey) {
+  const stored = lastDecisionPlans[poolKey];
+  if (!stored || !window.RaceDecisionCard?.expectedEconomics) return;
+  const card = [...document.querySelectorAll(".decision-card")].find((element) => element.dataset.decisionPool === poolKey);
+  if (!card) return;
+  const expectedReturn = decisionExpectedReturn({ small: stored.plan }, stored.legs, stored.unit, poolKey);
+  const economics = window.RaceDecisionCard.expectedEconomics(stored.plan, expectedReturn === null ? {} : { expectedReturn });
+  const existing = card.querySelector(".decision-economics");
+  if (!economics) {
+    existing?.remove();
+    card.classList.remove("negative");
+    return;
+  }
+  const markup = `<p class="decision-economics ${economics.positive ? "positive" : "negative"}">${escapeHtml(window.RaceDecisionCard.formatEconomics(economics))}</p>`;
+  if (existing) existing.outerHTML = markup;
+  else card.insertAdjacentHTML("beforeend", markup);
+  card.classList.toggle("negative", !economics.positive);
 }
 function renderKurguCoupons() {
   const target = $("kurguCoupons");
@@ -4596,12 +4638,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!button) return;
     void openFullCoupon(button.dataset.couponPool, button.dataset.couponSource);
   });
-  $("kurguCoupons")?.addEventListener("input", (event) => {
+  const onPoolValueInput = (event) => {
     const input = event.target;
     if (!(input instanceof HTMLInputElement)) return;
     const poolKey = input.getAttribute("data-pool-amount") || input.getAttribute("data-pool-carry");
-    if (poolKey) renderPoolValueResult(poolKey);
-  });
+    if (!poolKey) return;
+    renderPoolValueResult(poolKey);
+    refreshDecisionEconomics(poolKey);
+  };
+  $("kurguCoupons")?.addEventListener("input", onPoolValueInput);
+  $("kurguCoupons")?.addEventListener("change", onPoolValueInput);
   $("sonucluBultenInput")?.addEventListener("input", () => {
       scheduleResultVenueSync();
       saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
