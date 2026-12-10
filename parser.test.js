@@ -1631,3 +1631,25 @@ test('satılık (₺) işareti metne "t" olarak düşünce at adına yapışmaz'
   const races = parseRaces(bulletin);
   assert.deepEqual(races[0].horses.map((horse) => horse.name), ['AKSOYLUCAN', 'KUZEYHAN', 'DERVİŞ HAN']);
 });
+
+test('a table pasted with spaces instead of tabs is blocked instead of scored blind', () => {
+  const rows = [
+    '10/12/2026 Perşembe - Yarış Programı',
+    'İzmir (10. Y.G.)',
+    '1. Koşu 14.30 Maiden, 3 Yaşlı İngilizler, 57 kg, 1200 Kum',
+    'S\tAt İsmi\tYaş\tOrijin(Baba - Anne)\tSıklet\tJokey\tSahip\tAntrenör\tHP\tSon 6 Y.',
+    '1\tKUNTA\t2y d d\tORIJIN\t59\tM.M.BİLGİN\tSAHIP\tANT\t33\t1-2-3',
+    '2\tLİVİA\t2y d d\tORIJIN\t58\tR.KETME\tSAHIP\tANT\t31\t2-3-4',
+    '3\tALBAYRAĞIN AKKUŞU\t2y d d\tORIJIN\t57\tY.ASLAN\tSAHIP\tANT\t29\t3-4-5'
+  ].join('\n');
+  const tabbed = parseRacesDetailed(rows);
+  assert.equal(tabbed.warnings.length, 0, 'sekme ile yapıştırılan tablo uyarı üretmemeli');
+  assert.equal(tabbed.races[0].horses[0].weight, 59);
+  assert.equal(tabbed.races[0].horses[0].handicapPoints, 33);
+
+  const spaced = parseRacesDetailed(rows.replace(/\t/g, '   '));
+  assert.ok(spaced.races.length > 0, 'at adları yine okunur');
+  assert.ok(spaced.warnings.length >= 1, 'sayısal sütun kaybı bloklayıcı uyarı olmalı');
+  assert.match(spaced.warnings[0], /hiçbir sayısal sütun/);
+  assert.equal(spaced.races[0].horses[0].weight, null, 'boşluklu yapıştırmada sıklet okunamaz');
+});

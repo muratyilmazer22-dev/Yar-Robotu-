@@ -63,6 +63,24 @@
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
 
+## Current state (v188)
+- Cache: `race-analysis-shell-v188`; tests: 768.
+- **Ayırıcı kaybı artık bloklayıcı.** Bir tablo sekmeler yerine boşluklarla yapıştırıldığında (Word/PDF/telefon) `parser.js` at **adlarını** okuyor ama **hiçbir sayısal alanı** eşleştirmiyordu; sonuç: 93 at, sıklet/HP/AGF **0/93**, `warnings: 0`. Uygulama bunu "8 koşu · 93 at okundu" diyerek puanlıyordu ve yalnızca yanlış bir not veriyordu ("analiz yalnızca AGF ve sıkletle yapılır" — ikisi de yoktu). `parseRacesDetailed` artık `blindRaces` üretiyor: bir koşuda ≥3 at varsa ve **hiçbirinde** sıklet/HP/AGF/oran yoksa **bloklayıcı uyarı** veriyor (`… hiçbir sayısal sütun (sıklet/HP/AGF/oran) eşleşmedi. Tablo ayırıcıları (sekme) kaybolmuş olabilir …`). `script.js` bunu `blockingWarnings` üzerinden kupon üretimini durdurmak için kullanıyor. Kısmi durum (HP/oran/derece yok ama sıklet var) eskisi gibi **not** olarak kalıyor ve metni düzeltildi ("eşleşen AGF ve sıkletle"). `parser.test.js` iki hâli de pinliyor.
+- **Parser kayma testi (gerçek 8 koşuluk bülten, 93 at):**
+
+  | senaryo | koşu | at | uyarı | aynı | farklı | eksik | sessiz bozulma |
+  |---|---|---|---|---|---|---|---|
+  | AGF/HP kolonu 1 hücre kaydı | 8 | 93 | 0 | 93 | 0 | 0 | — |
+  | tablo başlığı silinmiş | 8 | 93 | 0 | 93 | 0 | 0 | — |
+  | fazladan boş kolon | 8 | 93 | 0 | 93 | 0 | 0 | — |
+  | iki at satırı birleşti | 8 | 93 | 0 | 86 | 6 | 1 | **EVET** |
+  | bir at satırı kopyalandı | 8 | 93 | 0 | 86 | 7 | 0 | **EVET** |
+  | sekme → boşluk | 8 | 93 | 0→**1** | 0 | 67 | 26 | **düzeltildi (v188)** |
+
+  Yani **kolon kayması ve başlık kaybı güvenli** (parser başlığa göre eşliyor, değerler birebir aynı). Kırılgan olan **satır bütünlüğü** (birleşen/kopyalanan satır) ve **ayırıcı kaybı**. Ayırıcı kaybı artık bloklanıyor; satır birleşmesi hâlâ sessiz — düzeltmek için satır sayısı ile at sayısı tutarsızlığını uyarıya çevirmek gerekir (ayrı iş).
+- **Arşiv yapısal denetimi (1.349 koşu):** **1.278 temiz (%94,7)** → top-1 **%30,0** / top-3 **%61,7**; **71 kusurlu (%5,3)** → top-1 %21,1 / top-3 %42,3. Kusurların 65'i "AGF kısmi", 6'sı mükerrer at no / AGF toplamı / mükerrer start.
+- **Kusurlu koşuların açıklaması eksik veri DEĞİL.** Kontrollü test (temiz koşulardan AGF yapay silinerek): tam AGF **%29,8/%61,5**, %30 silinmiş %26,4/%56,7, %50 silinmiş %24,0/%53,5, %100 silinmiş %20,8/%48,8. Gerçek kısmi-AGF koşuları ise yalnızca **%12 at eksik** olmasına rağmen **%21,5/%41,5** — yani "hiç AGF yok" seviyesinde. Sebep eksik veri değil, o koşuların **daha geniş saha** (12,2 vs 10,9 at) ve yayınlanmamış uzun oranlılar içermesi (65 koşunun %58,5'i 12+ atlı). AGF toplamı yayınlanan atlarda 99,8 — kayma yok, gerçekten yayınlanmamış.
+- **Scratched atlar puanlanıyor ama seçilmiyor.** Arşivde **297 koşuda 382** `scratched: true` at `buildScoringRace` çıktısında duruyor (süzülmüyor). Etkisi ölçüldü: dahil vs hariç **top-1 %29,4 = %29,4**, top-3 %60,5 = %60,5, kupon **birebir aynı**, **1.296 ayakta 0 ölü ayak** — çünkü scratched atların AGF'si 0 ve özelliği yok, en sona düşüyorlar. **Bugün zararsız, gizli risk:** AGF'si yayınlanmış sonra çıkarılmış bir at seçilebilirdi. Süzgeç eklemek ayrı iş.
 ## Current state (v184)
 - Cache: `race-analysis-shell-v187`; tests: 752.
 - **"Piyasa görmüyor · mesafe galibi" bayrağı.** Analiz ekranındaki her koşuda, **AGF ≤ 8** olup bu mesafede (±300 m, aynı pist) **en az bir kez kazanmış** atlar tek satırda gösteriliyor (`lib/second-opinion.js` `distanceWinners` + `script.js` `valueFlagMarkup`). 10.12.2026 İzmir 4. koşuda bayrak **#14 BERRUNAZ (AGF %2, 1 galibiyet / 7 start)** dahil 3 atı işaretledi ve kazanan onlardan biriydi. Görüntü amaçlıdır; puanlama, kupon ve varsayılan sıralama değişmedi.

@@ -11,7 +11,7 @@
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
     "class-history.js": "b8ed4be39373a5316809af1f2b90ea6871c931cd5523472b8fede139486a75e2",
     "firebase-memory-loader.js": "75a38fd89781380ac527f5206e883a437789d86f2f682f8c1edf29eab515fc66",
-    "index.html": "6e9fde285563bf8c112f2b5b84bc0ca3fb3d0f682c68eae3dbe6446c0b7bff8e",
+    "index.html": "e77486febba2e6a8901d85b72d3a5087a8537a1ebd2f24200aa4c17da08568f5",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "lib/advanced-model-evaluation.js": "99dbca5f30a01f6440aafba1bf7916577082e4829b7c180fcf41df438881baa2",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
@@ -71,7 +71,7 @@
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "package.json": "3efeb8def5b0ea9a7969b5e23b68cadff44b2379f0ba983b3b10558cfe64cea9",
-    "parser.js": "ea55a92bd6350b05db515a9ca3f1ad2c40ddca9d2a7e15248cd6cdbbdd086e71",
+    "parser.js": "77bfa5c04f42e19b11b8c0320cdf9d94adf06e806655a25e22ba21b313922d69",
     "scoring.js": "7a56a178b7117af8c5f3dae54cadd963adb72b77e721413a5ae7e0b5fbfa5a71",
     "script.js": "b930c15ffe15096f9b38a3d858a3144db8df50b132fac5259e4b5119ca88c7a2",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
@@ -82,7 +82,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "e50b2a54f2a6668e096fc5a136733c90a83575d4ec949b5cc3ff545967925b77",
+    "service-worker.js": "a9278db000825e5ad3d5f191c8c10b85e39553d66c76fc7f40b96a1fbb3ee607",
     "vercel.json": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f"
   },
   "approvals": [
@@ -253,6 +253,27 @@
       "approvedBy": "kullanıcı: 'Bunları sisteme ekle' (2026-12-10)",
       "date": "2026-12-10",
       "reason": "v187: gamma=1,3 kalibrasyonu ve Harville ikincilik olasiligi eklendi (gosterim; siralama ve kupon degismiyor)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "e77486febba2e6a8901d85b72d3a5087a8537a1ebd2f24200aa4c17da08568f5",
+      "approvedBy": "kullanıcı: 'kopyala-yapıştır kaynaklı kaymalar' tespiti (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v188: ayirici kaybi (tab->bosluk) bloklayici uyari; parser.js sertlestirme"
+    },
+    {
+      "file": "parser.js",
+      "sha256": "77bfa5c04f42e19b11b8c0320cdf9d94adf06e806655a25e22ba21b313922d69",
+      "approvedBy": "kullanıcı: 'kopyala-yapıştır kaynaklı kaymalar' tespiti (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v188: ayirici kaybi (tab->bosluk) bloklayici uyari; parser.js sertlestirme"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "a9278db000825e5ad3d5f191c8c10b85e39553d66c76fc7f40b96a1fbb3ee607",
+      "approvedBy": "kullanıcı: 'kopyala-yapıştır kaynaklı kaymalar' tespiti (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v188: ayirici kaybi (tab->bosluk) bloklayici uyari; parser.js sertlestirme"
     }
   ]
 }

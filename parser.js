@@ -1062,7 +1062,7 @@
     const parsedRaceNumberCounts = new Map();
     for (const race of parsedRaces) parsedRaceNumberCounts.set(race.no, (parsedRaceNumberCounts.get(race.no) || 0) + 1);
     const duplicateRaceNumbers = [...parsedRaceNumberCounts.entries()].filter(([, count]) => count > 1).map(([number]) => number);
-    const warnings = [
+    const baseWarnings = [
       ...duplicateRaceNumbers.map((number) => `${number}. koşu numarası bültende birden fazla kez geçiyor; eksik ayakla analiz/kupon üretmeyin.`),
       ...emptyRaceNumbers
         .filter((number) => !parsedNumbers.has(number))
@@ -1073,9 +1073,24 @@
       .filter((race) => race.horses.length >= 3
         && race.horses.every((horse) => horse.handicapPoints == null && horse.odds == null && !horse.bestTime))
       .map((race) => race.no);
+    // Sütun ayırıcıları kaybolduğunda (Word/PDF yapıştırması) at adları okunur ama
+    // hiçbir sayısal alan eşleşmez; bu hâlde puanlama anlamsızdır ve bloklanmalıdır.
+    const blindRaces = parsedRaces
+      .filter((race) => race.horses.length >= 3
+        && race.horses.every((horse) => horse.weight == null && horse.handicapPoints == null
+          && horse.agf == null && horse.odds == null))
+      .map((race) => race.no);
+    const blindNumbers = new Set(blindRaces);
+    const partialColumns = unmappedColumns.filter((number) => !blindNumbers.has(number));
+    const warnings = [
+      ...(blindRaces.length
+        ? [`${blindRaces.join(', ')}. koşuda at adları okundu ancak hiçbir sayısal sütun (sıklet/HP/AGF/oran) eşleşmedi. Tablo ayırıcıları (sekme) kaybolmuş olabilir; bu hâliyle puanlama anlamsızdır. Bülteni sekmeleri koruyarak yeniden yapıştırın.`]
+        : []),
+      ...baseWarnings
+    ];
     const notes = [
-      ...(unmappedColumns.length
-        ? [`${unmappedColumns.join(', ')}. koşuda tablo sütunları (HP/oran/derece) okunamadı; analiz yalnızca AGF ve sıkletle yapılır. Bülteni tablo başlığıyla birlikte yapıştırın.`]
+      ...(partialColumns.length
+        ? [`${partialColumns.join(', ')}. koşuda tablo sütunları (HP/oran/derece) okunamadı; analiz yalnızca eşleşen AGF ve sıkletle yapılır. Bülteni tablo başlığıyla birlikte yapıştırın.`]
         : []),
       ...inferredRaceNumbers
         .filter((number) => parsedNumbers.has(number))
