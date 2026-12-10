@@ -2039,7 +2039,7 @@ function distanceDosageMarkup(ranked) {
   }).join("");
   return `<details class="analysis-details distance-dosage"><summary>Mesafe / dozaj analizi · DI-CD ve pedigree uygunluğu</summary><p class="hint">Bu tablo pedigree DI/CD tahminidir; aynı pist ve mesafedeki tarihsel performans değildir. Uygunluk yüzdesi, atın pedigree ideal mesafesi ile koşu mesafesi arasındaki farka göre hesaplanır; düşük güven, sentetik/ağır çim ve 2 yaş düzeltmeleri uygulanır. Eksik pedigree ve düşük DP puanı güveni düşürür; “aşırı stayer” profili kısa mesafede risklidir.</p><div class="analysis-table-wrap" role="region" aria-label="Mesafe ve dozaj analizi" tabindex="0"><table class="analysis-table"><thead><tr><th scope="col">At no</th><th scope="col">At adı</th><th scope="col">DP (B/I/C/S/P)</th><th scope="col">DI</th><th scope="col">CD</th><th scope="col">İdeal mesafe</th><th scope="col">Uygunluk</th><th scope="col">Durum</th><th scope="col">Pedigree kapsamı</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
 }
-function consensusRankingMarkup(ranked) {
+function consensusRankingMarkup(ranked, extraMarkup = "") {
   if (!window.RaceConsensus?.consensusRanks) return "";
   const rows = window.RaceConsensus.consensusRanks(ranked);
   if (rows.length < 2) return "";
@@ -2051,7 +2051,74 @@ function consensusRankingMarkup(ranked) {
     const note = row.surpriseCandidate ? "Sürpriz adayı" : row.marketOnly ? "Piyasa güçlü, model zayıf" : "—";
     return `<tr><td>${number}</td><td>${escapeHtml(horse.name || "İsimsiz at")}</td><td>${row.modelRank ?? "—"}</td><td>${row.marketRank ?? "—"}</td><td>${row.formRank ?? "—"}</td><td>${row.classRank ?? "—"}</td><td>${consensus}</td><td>${pct}</td><td>${horse.agf === null || horse.agf === undefined ? "—" : `%${horse.agf}`}</td><td>${note}</td></tr>`;
   }).join("");
-  return `<details class="analysis-details consensus-ranking"><summary>Değer / konsensüs sıralaması · model, piyasa, form ve sınıf ortalaması</summary><p class="hint">Konsensüs, piyasa dışı model sırası, piyasa sırası, form sırası ve sınıf sırasının ortalamasıdır; düşük olan daha güçlüdür. “Sürpriz adayı”, model ilk 3'te olup piyasa sırası 4+ ve AGF ≤10 olan attır; “Piyasa güçlü, model zayıf” ise piyasa ilk 3'te olup model sırası 6+ olan attır. Bu tablo teşhis amaçlıdır; puanı, kuponu veya varsayılan sıralamayı değiştirmez.</p><div class="analysis-table-wrap" role="region" aria-label="Değer ve konsensüs sıralaması" tabindex="0"><table class="analysis-table"><thead><tr><th scope="col">At no</th><th scope="col">At adı</th><th scope="col">Model sırası</th><th scope="col">Piyasa sırası</th><th scope="col">Form sırası</th><th scope="col">Sınıf sırası</th><th scope="col">Konsensüs</th><th scope="col">Model %</th><th scope="col">AGF</th><th scope="col">Not</th></tr></thead><tbody>${body}</tbody></table></div></details>`;
+  return `<details class="analysis-details consensus-ranking"><summary>Değer / konsensüs sıralaması · model, piyasa, form ve sınıf ortalaması</summary><p class="hint">Konsensüs, piyasa dışı model sırası, piyasa sırası, form sırası ve sınıf sırasının ortalamasıdır; düşük olan daha güçlüdür. “Sürpriz adayı”, model ilk 3'te olup piyasa sırası 4+ ve AGF ≤10 olan attır; “Piyasa güçlü, model zayıf” ise piyasa ilk 3'te olup model sırası 6+ olan attır. Bu tablo teşhis amaçlıdır; puanı, kuponu veya varsayılan sıralamayı değiştirmez.</p><div class="analysis-table-wrap" role="region" aria-label="Değer ve konsensüs sıralaması" tabindex="0"><table class="analysis-table"><thead><tr><th scope="col">At no</th><th scope="col">At adı</th><th scope="col">Model sırası</th><th scope="col">Piyasa sırası</th><th scope="col">Form sırası</th><th scope="col">Sınıf sırası</th><th scope="col">Konsensüs</th><th scope="col">Model %</th><th scope="col">AGF</th><th scope="col">Not</th></tr></thead><tbody>${body}</tbody></table></div>${extraMarkup}</details>`;
+}
+const MARKET_SNAPSHOT_KEY = "yaris-robotu:market-snapshots";
+const MARKET_SNAPSHOT_LIMIT = 400;
+const MARKET_SNAPSHOT_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
+let marketSnapshotStore = null;
+function loadMarketSnapshots() {
+  if (marketSnapshotStore) return marketSnapshotStore;
+  marketSnapshotStore = {};
+  try {
+    const raw = window.localStorage?.getItem(MARKET_SNAPSHOT_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === "object") marketSnapshotStore = parsed;
+  } catch {
+    marketSnapshotStore = {};
+  }
+  return marketSnapshotStore;
+}
+function saveMarketSnapshots() {
+  try {
+    const store = loadMarketSnapshots();
+    const now = Date.now();
+    const entries = Object.entries(store)
+      .filter(([, entry]) => Number(entry?.last?.takenAt) > now - MARKET_SNAPSHOT_MAX_AGE_MS)
+      .sort((a, b) => Number(b[1]?.last?.takenAt || 0) - Number(a[1]?.last?.takenAt || 0))
+      .slice(0, MARKET_SNAPSHOT_LIMIT);
+    marketSnapshotStore = Object.fromEntries(entries);
+    window.localStorage?.setItem(MARKET_SNAPSHOT_KEY, JSON.stringify(marketSnapshotStore));
+  } catch {
+    // A full or blocked localStorage only costs the movement history, never the analysis.
+  }
+}
+// The first reading of a race is the baseline; every later reading of the same race is
+// compared against it, so re-pasting the bulletin near post time measures the market move.
+function recordMarketMovement(race) {
+  const module = window.RaceMarketMovement;
+  if (!module?.snapshotRace) return null;
+  const snapshot = module.snapshotRace(race, {
+    date: race.date || lastAnalysis?.[0]?.date || "",
+    city: race.city || lastAnalysis?.[0]?.city || ""
+  });
+  if (!snapshot) return null;
+  const store = loadMarketSnapshots();
+  const existing = store[snapshot.key];
+  if (!existing?.first) {
+    store[snapshot.key] = { first: snapshot, last: snapshot };
+    saveMarketSnapshots();
+    return null;
+  }
+  const movement = module.compareSnapshots(existing.first, snapshot);
+  store[snapshot.key] = { first: existing.first, last: snapshot };
+  saveMarketSnapshots();
+  return movement;
+}
+function marketMovementMarkup(race) {
+  const module = window.RaceMarketMovement;
+  if (!module?.describe) return "";
+  const movement = recordMarketMovement(race);
+  if (!movement || !movement.changed) return "";
+  const clock = (value) => {
+    const date = new Date(Number(value));
+    return Number.isFinite(date.getTime())
+      ? `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`
+      : "—";
+  };
+  const text = module.describe(movement, (value) => Number(value).toFixed(2).replace(".", ","));
+  if (!text) return "";
+  return `<p class="hint market-movement">Piyasa hareketi (${clock(movement.from)} → ${clock(movement.to)}): ${escapeHtml(text)}. Bültendeki AGF/oran iki okuma arasında değişti; bu satır yalnızca teşhistir, puanı ve kuponu değiştirmez.</p>`;
 }
 function buildRaceMarkup(race, repeatedJockeyCount) {
     const contextLabels = [race.weather && `Hava: ${race.weather}`, race.trackCondition && `Pist: ${race.trackCondition}`, race.surfaceChange && `Pist değişikliği: ${race.surfaceChange}`].filter(Boolean).map(escapeHtml).join(" · ");
@@ -2095,7 +2162,7 @@ function buildRaceMarkup(race, repeatedJockeyCount) {
       analysisTableCache.set(analysisTableKey, ranked);
       metricTable = `<details class="analysis-details" data-analysis-table-key="${analysisTableKey}"><summary>Detaylı analiz tablosu</summary><div data-analysis-table-body></div></details>`;
     }
-    return `<article class="race">${heading}<p class="hint">${singleNote}</p>${potentialNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${horse.features.classHistory === null ? "—" : horse.features.classHistory.toFixed(1)} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${horse.features.pedigree === null ? "verisi yok" : `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}`}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>PUAN</small>${horse.score.toFixed(1)}</span><small class="horse-meta">${horse.agf === null ? "AGF yok" : `AGF %${horse.agf}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small></div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${distanceDosageMarkup(ranked)}${consensusRankingMarkup(ranked)}${metricTable}</article>`;
+    return `<article class="race">${heading}<p class="hint">${singleNote}</p>${potentialNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${horse.features.classHistory === null ? "—" : horse.features.classHistory.toFixed(1)} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${horse.features.pedigree === null ? "verisi yok" : `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}`}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>PUAN</small>${horse.score.toFixed(1)}</span><small class="horse-meta">${horse.agf === null ? "AGF yok" : `AGF %${horse.agf}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small></div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${distanceDosageMarkup(ranked)}${consensusRankingMarkup(ranked, marketMovementMarkup(race))}${metricTable}</article>`;
 }
 function yieldToBrowser() {
   return new Promise((resolve) => window.setTimeout(resolve, 0));
