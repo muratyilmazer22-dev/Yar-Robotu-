@@ -178,6 +178,23 @@
   2. **Budama (olasılık <%3 atılır): ETKİSİZ.** 216 havuz, 300 TL: mevcut **%2,8 6/6 / %46,8 4/6+**, budanmış **%2,8 / %46,8** — birebir aynı. Planlayıcı zaten %3'ün altına inmiyor, kural hiç devreye girmiyor. **Eklenmedi.**
   3. **Kararlılık analizi (±%20 ağırlık, 20 senaryo): ÖLÇÜLEMİYOR — model fazla kararlı.** Model sırası 1 olan at 1.342/1.343 koşuda 20 senaryonun ≥%90'ında yine ilk-3'te; sıra 2'de 1.324/1.343. Yani ayrıştıracak oynak at neredeyse yok. Bu bir kusur değil, **modelin deterministik olduğunun kanıtı** (`lib/pipeline-determinism.test.js` ile tutarlı); ama "sağlam aday / eşik hassasiyetli aday" etiketi üretecek veri yok. **Eklenmedi.**
   4. **Pist durumu (ağır zeminde hafif at): YÖN DOĞRU, ÖRNEKLEM YETERSİZ.** 704 koşunun yalnızca **55'i ağır/ıslak** zeminde. Hafif at (medyan−1 kg altı) kazanma: **ağır %6,7** (180 at) vs **normal %5,2** (2.062 at). Fark +1,5 puan, SH ≈2,9 → anlamsız. Arşivde ağır zemin 3,9% olduğu için bu kural bugünkü veriyle sınanamaz; ayrı bir veri toplama işi. **Eklenmedi.**
+## Dede Analiz motoru testi (2026-12-10, analiz only)
+- **Kullanıcının verdiği motor arşivde birebir uygulandı** (`kosuyuAnalizEt` + `dinamikKuponOlustur`, 1.349 koşu). Alan eşlemesi: `hp`→`handicapPoints`, `enIyiDerece`→`time`, `eidSaniye`→`recordTime`, `siklet`→`weight`, `start`→`startStall`, `taki`→`tack`. **`s20` ve `kgs` arşivde yok** (motor `||10` / karşılaştırma-false ile nötr kalıyor).
+- **KRİTİK: motorun `time` alanı sızıntı.** Arşivde `program.runners[].time` bu yarışın **sonuç derecesi** (sonuç satırıyla **%99,6 aynı**, 12.503/12.559) ve kazanan **%99,6 en hızlı** at. Motor bunu "atın en iyi derecesi" sanıp `45 - fark*katsayı` ile puanlıyor, yani sonucu okuyor.
+- **Sızıntılı vs dürüst vs bizim (aynı 1.349 koşu):**
+
+  | Ölçüt | Dede (sızıntılı) | Dede (dürüst) | Bizim |
+  |---|---|---|---|
+  | top-1 | %38,0 | **%19,9** | %29,5 |
+  | top-3 | %69,4 | **%46,0** | %60,7 |
+  | 6/6 @300 TL | %7,1 | **%0,0** | %2,7 |
+  | 4/6+ @300 TL | %57,1 | **%17,9** | %47,8 |
+  | ort. ayak | 3,58 | 2,47 | 3,37 |
+
+  Sızıntı kapatılınca motor **her ölçütte mevcut sistemin altında** ve 224 havuzda tek bir 6/6 üretmiyor.
+- **Rol etiketleri ters çalışıyor (dürüst ölçüm):** `BANKO_ADAYI` 44 at → **%15,9**; `GUCLU_ADAY` 399 → %18,5; `KIRILGAN_FAVORI` 850 → **%35,3**; `DEGERLI_SURPRIZ` 2.166 → **%5,8**; `NORMAL` 11.221 → %7,6. Yani "banko" en zayıf, "kırılgan favori" (piyasa favorisi) en güçlü, "değerli sürpriz" normalden **kötü**. Sebep: softmax(HP) ölçeği AGF ölçeğine kalibre değil, `degerFarki = modelOlasilik - agf` anlamsız.
+- **Zorluk yönlendirmesi dejenere:** sıcaklık 12/18 HP tabanlı skorda olasılıkları neredeyse düzgün dağıtıyor; entropi 1.291/1.349 koşuda **>0,88** ("çok karışık"), yalnızca **1** koşu <0,72. `BANKO_ADAYI` koşuların **%2,9**'unda çıkıyor. Sonuç: motor her ayağa 4 at koymak isteyip bütçeye sığmayınca 2'ye kırpıyor (ort. 192 kolon / 240).
+- **Karar: hiçbir parça alınmadı.** Sızıntısız hâli mevcut sistemden kötü; sızıntılı hâli ise gerçek bir avantaj değil, sonucun kopyası. Bu, "Dede Analiz tarzı" yüksek isabet iddialarının en olası açıklamasıdır: geçmiş derece sanılan alan, o günkü sonuç derecesidir.
 ## Current state (v187)
 - Cache: `race-analysis-shell-v187`; tests: 768.
 - **İki ölçülmüş düzeltme yayında, ikisi de yalnızca gösterim.**
