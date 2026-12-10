@@ -330,3 +330,11 @@ test('Kurgu renders the tested decision card without touching the coupon core', 
   assert.match(script, /"GEÇ"/);
   assert.match(script, /decisionCardMarkup\(pool, unit\)/);
 });
+
+test('the coupon card states what full coverage would cost', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  assert.match(script, /function couponCoverageGapLabel\(coupon\)/);
+  assert.match(script, /Tam kapsam \(her ayakta \$\{target\} at\)/);
+  assert.match(script, /window\.CouponOptimizer\?\.coverageCost\?\.\(coupon, target, total \/ columns\)/);
+  assert.match(script, /couponCoverageGapLabel\(coupon\)/);
+});
