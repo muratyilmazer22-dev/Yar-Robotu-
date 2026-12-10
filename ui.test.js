@@ -304,6 +304,13 @@ test('the coupon card shows the payout range and the model inventory states its 
   assert.match(script, /function featureCoverageOf\(races\)/);
 });
 
+test('the coupon payout line says when even the best case pays less than the cost', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  // `low` is the most popular pick winning every leg; below the coupon's own cost a 6/6 loses money.
+  assert.match(script, /const payout = `tutarsa tahmini ikramiye/);
+  assert.match(script, /low < total \? `\$\{payout\} · en iyi durumda bile maliyetin altında` : payout/);
+});
+
 test('the coupon card states the long-run expected return of its cost', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   assert.match(script, /function couponReturnLabel\(coupon\)/);

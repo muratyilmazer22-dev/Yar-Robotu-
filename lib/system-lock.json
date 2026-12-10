@@ -11,7 +11,7 @@
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
     "class-history.js": "b8ed4be39373a5316809af1f2b90ea6871c931cd5523472b8fede139486a75e2",
     "firebase-memory-loader.js": "75a38fd89781380ac527f5206e883a437789d86f2f682f8c1edf29eab515fc66",
-    "index.html": "fa6b80eb5141560e65bbb726659a9400bd84c374911c9fd19df74fe88840dd82",
+    "index.html": "3604dd1d2e11ff6580714c383615e2c0a4d8a41883eaff7687a2a47e66e5d58f",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "lib/advanced-model-evaluation.js": "99dbca5f30a01f6440aafba1bf7916577082e4829b7c180fcf41df438881baa2",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
@@ -73,7 +73,7 @@
     "package.json": "3efeb8def5b0ea9a7969b5e23b68cadff44b2379f0ba983b3b10558cfe64cea9",
     "parser.js": "77bfa5c04f42e19b11b8c0320cdf9d94adf06e806655a25e22ba21b313922d69",
     "scoring.js": "7a56a178b7117af8c5f3dae54cadd963adb72b77e721413a5ae7e0b5fbfa5a71",
-    "script.js": "cb897b079123a1be0c7922088593d441bb6c59b4d60e0fa7776ebfaa1cca4d30",
+    "script.js": "749ca2ad677819758514bce4ffa215c0fb2873851bd962ad8321559007c453f5",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -82,7 +82,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "eca78a536033581cb89c4e6d0f6508deb71e8885b7c0e5d03ef121cc075eea64",
+    "service-worker.js": "b67e36f97c2d562a4a076cec14594a31e9a7b6d83d2ad052911ff3e018408b83",
     "vercel.json": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f"
   },
   "approvals": [
@@ -316,6 +316,27 @@
       "approvedBy": "kullanıcı: 'sistemi kilitle, bozulmasın' (2026-12-10)",
       "date": "2026-12-10",
       "reason": "v190: satir birlesmesi/kopyalanmasi icin numara boslugu ve mukerrer numara uyarisi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "3604dd1d2e11ff6580714c383615e2c0a4d8a41883eaff7687a2a47e66e5d58f",
+      "approvedBy": "kullanıcı: 'eklemeye değerse ekle, canlıya al, kilitle ve dondur' (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v191: kupon kartinda en iyi durum ikramiyesi maliyetin altindaysa uyari (gosterim; siralama/kupon degismedi)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "749ca2ad677819758514bce4ffa215c0fb2873851bd962ad8321559007c453f5",
+      "approvedBy": "kullanıcı: 'eklemeye değerse ekle, canlıya al, kilitle ve dondur' (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v191: kupon kartinda en iyi durum ikramiyesi maliyetin altindaysa uyari (gosterim; siralama/kupon degismedi)"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "b67e36f97c2d562a4a076cec14594a31e9a7b6d83d2ad052911ff3e018408b83",
+      "approvedBy": "kullanıcı: 'eklemeye değerse ekle, canlıya al, kilitle ve dondur' (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v191: kupon kartinda en iyi durum ikramiyesi maliyetin altindaysa uyari (gosterim; siralama/kupon degismedi)"
     }
   ]
 }
