@@ -11,7 +11,7 @@
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
     "class-history.js": "b8ed4be39373a5316809af1f2b90ea6871c931cd5523472b8fede139486a75e2",
     "firebase-memory-loader.js": "75a38fd89781380ac527f5206e883a437789d86f2f682f8c1edf29eab515fc66",
-    "index.html": "37b9e9c1ddcdf45c97568ebc1303cb62db8a59984e16614ecbc8f05bfb5d56d1",
+    "index.html": "2411929b17322031b48e4080e58060a85ea0f27c62a78bfa481691c4895666ce",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "lib/advanced-model-evaluation.js": "99dbca5f30a01f6440aafba1bf7916577082e4829b7c180fcf41df438881baa2",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
@@ -69,7 +69,7 @@
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "package.json": "48cd0d06127ae839e36f22ed9bea11c4fd339e7a7438fa34f4cc9f9807c56548",
-    "parser.js": "e30854e6e9200f6f06e5b5e67a7eb5e0407d27c316862b0a6edfc9109560b87a",
+    "parser.js": "ea55a92bd6350b05db515a9ca3f1ad2c40ddca9d2a7e15248cd6cdbbdd086e71",
     "scoring.js": "8066782fd23acfb9bbaf877c83765bc7ea169d7235dcd16dc97d111ae5e03372",
     "script.js": "f8d0f302418129542274de1dc1111ed2e8aa1bb731c57c2635a46ab80b1baf9b",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
@@ -79,7 +79,7 @@
     "scripts/inspect-bulletin-memory.js": "5dafeae2acbe8db0c237fc29c3f4f1e957d0a68df3d28dd1a3bce380ee312f01",
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "e4a9e956b080c1d3d865b7942a36c18552c82d876e7635cb47edf9f66c173706",
+    "service-worker.js": "fe170619a43e1e0d5ddb31da7e7e9544952000705f8bff55974aac7281d707ff",
     "vercel.json": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f"
   },
   "approvals": [
@@ -110,6 +110,27 @@
       "approvedBy": "kullanıcı onayı (2026-12-10)",
       "date": "2026-12-10",
       "reason": "v182: piyasadan bağımsız mesafe/derece ikinci görüşü (lib/second-opinion.js) eklendi; puanlama/kupon/ağırlık değişmedi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "2411929b17322031b48e4080e58060a85ea0f27c62a78bfa481691c4895666ce",
+      "approvedBy": "kullanıcı onayı (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v183: satilik (TL) isareti at adina yapisiyordu, parser duzeltildi; cekirdek manifest bilincli guncellendi"
+    },
+    {
+      "file": "parser.js",
+      "sha256": "ea55a92bd6350b05db515a9ca3f1ad2c40ddca9d2a7e15248cd6cdbbdd086e71",
+      "approvedBy": "kullanıcı onayı (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v183: satilik (TL) isareti at adina yapisiyordu, parser duzeltildi; cekirdek manifest bilincli guncellendi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "fe170619a43e1e0d5ddb31da7e7e9544952000705f8bff55974aac7281d707ff",
+      "approvedBy": "kullanıcı onayı (2026-12-10)",
+      "date": "2026-12-10",
+      "reason": "v183: satilik (TL) isareti at adina yapisiyordu, parser duzeltildi; cekirdek manifest bilincli guncellendi"
     }
   ]
 }

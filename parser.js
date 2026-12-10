@@ -186,6 +186,9 @@
       .replace(/\s+/g, ' ')
       .replace(/\bt\s*\d[\d.,]*\s*TL\b/gi, ' ')
       .replace(/\b\d[\d.,]*\s*TL\b/gi, ' ')
+      // TJK "satılık" işareti (₺) metne tek başına "t" olarak düşer; at adının
+      // parçası değildir ve arşiv eşleşmesini bozar.
+      .replace(/\s+[t₺](?=\s|$)/gi, ' ')
       .replace(/\s+/g, ' ')
       .trim();
     const match = TACK_NOTE_PATTERN.exec(fold(text));
