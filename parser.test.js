@@ -1653,3 +1653,24 @@ test('a table pasted with spaces instead of tabs is blocked instead of scored bl
   assert.match(spaced.warnings[0], /hiçbir sayısal sütun/);
   assert.equal(spaced.races[0].horses[0].weight, null, 'boşluklu yapıştırmada sıklet okunamaz');
 });
+
+test('reads s20 and owner by header, and keeps s20 null when the column is missing', () => {
+  const header = 'N\tAt İsmi\tYaş\tOrijin\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tEn İyi D.\tGny\tAGF';
+  const row = '1\tERSELEFE t\t4y k a\tKARAÜZÜM - MENDERES GÜZELİ / ONURKAAN\t59,5\tE.AKPINAR AP\tKEMAL ALTIN\tKEM.ALTIN\t1\t53\t4-71900\t149\t18\t2.16.31\t2,50\t%27(1)';
+  const [race] = parseRaces(['11/12/2026 Cuma', 'Bursa', '1. Koşu 14.00 1900 Kum Handikap 15', header, row].join('\n'));
+  const horse = race.horses[0];
+  assert.equal(horse.s20, 18);
+  assert.equal(horse.owner, 'KEMAL ALTIN');
+  assert.equal(horse.weight, 59.5);
+  assert.equal(horse.bestTime, '2.16.31');
+  assert.equal(horse.agf, 27);
+
+  const withoutS20Header = header.replace('\ts20', '');
+  const withoutS20Row = row.split('\t').filter((_, index) => index !== 12).join('\t');
+  const [shifted] = parseRaces(['11/12/2026 Cuma', 'Bursa', '1. Koşu 14.00 1900 Kum Handikap 15', withoutS20Header, withoutS20Row].join('\n'));
+  const shiftedHorse = shifted.horses[0];
+  assert.equal(shiftedHorse.s20, null, 's20 sütunu yoksa değer uydurulmaz');
+  assert.equal(shiftedHorse.handicapPoints, 53, 'HP kaymamalı');
+  assert.equal(shiftedHorse.agf, 27, 'AGF s20 sütununa kaymamalı');
+  assert.equal(shiftedHorse.bestTime, '2.16.31');
+});

@@ -801,6 +801,7 @@
               handicapPoints: compactStats ? parseNumber(compactStats.hp) : null,
               programStartNumber: compactStats ? parseNumber(compactStats.start) : null,
               daysSinceLastRace: compactStats ? parseNumber(compactStats.kgs) : null,
+              s20: compactStats ? parseNumber(compactStats.s20) : null,
               jockey,
               trainer: '',
               form: compactStats?.form || '',
@@ -935,6 +936,8 @@
         const handicapPoints = parseNumber(column('hp'));
         const programStartNumber = parseNumber(columnBy(isStartNumberHeader));
         const daysSinceLastRace = parseNumber(column('kgs'));
+        const s20 = parseNumber(column('s20'));
+        const owner = column('sahip') || column('owner');
         const oddsIndex = headers.findIndex(isOddsHeader);
         const odds = oddsIndex >= 0 ? parseOdds(cells[oddsIndex]) : null;
         const previousOddsIndex = headers.findIndex(isPreviousOddsHeader);
@@ -964,6 +967,8 @@
           handicapPoints,
           programStartNumber,
           daysSinceLastRace,
+          s20,
+          owner,
           jockey,
           trainer,
           form,
