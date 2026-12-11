@@ -69,7 +69,7 @@
 - **Orijinal kod once calismiyor:** `/new` sozdizimi hatasi. Duzeltilince bes hata: (1) overround Kelly'de uygulanmiyor, ham oranla her at "value"; (2) AGF kendi toplamina normalize edilmiyor; (3) eksik `enIyiDereceSaniye` 0 saniye sayilip Beyer 1354,5 / %100 yapiyor; (4) Henery ussu kazanma olasiligina uygulanmis, ikinciye degil; (5) siklet referansi bugunku kilo, derecenin kilosu degil. `degerliAtMi` esigi de EV ile celisiyor (p=0,28, O=4,5 -> EV +0,26 ama Kelly 0,0186 < 0,02).
 - **Duzeltilmis motor:** onceki yarislardan par (kapsam %99,3), en iyi `timePace` x mesafe (kapsam %68,5), de-vig edilmis oran, normalize AGF, Benter beta taramasi, dogru Harville, fractional Kelly adil oranla. 1.349 kosu.
 - **Sonuclar:** taban model **29,50 / 61,08** · piyasa AGF **29,73 / 62,42** · motor beta=0,45 **29,58 / 61,23** · beta=0,65 **30,02 / 62,42** · beta=0,80 **29,65 / 62,56** · beta=0,90 **29,73 / 62,64**. Beyer'siz beta=0,90 62,49 -> Beyer **+0,15**. Piyasasiz 50,56. Beyer tek basina 15,45/40,04 (n=1.139). Kelly (adil veya ham) **0 bahis**.
-- **Anlamlilik:** motor beta=0,90 vs model top-3 **+97/-76, p=0,280**; vs piyasa **+12/-9, p=0,807**. Tarih bolmesi: egitim 64,85 vs piyasa 64,63; test 58,22 vs 58,00; test top-1 26,67 vs 27,11.
+- **Anlamlilik:** motor beta=0,90 vs model top-3 **+97/-76, p=0,128**; vs piyasa **+12/-9, p=0,664** (kesin binom; erken betikte normal yogunluk kullanildigi icin 0,280/0,807 denmisti). Tarih bolmesi: egitim 64,85 vs piyasa 64,63; test 58,22 vs 58,00; test top-1 26,67 vs 27,11.
 - **Karar: duzeltilmis motor piyasayi yakaliyor, gecmiyor; kullanicinin varsayilan model-agir beta=0,45'i piyasanin altinda. Yeni kod eklenmedi.** Cikis yolu formül degil: veri (sectional/stil) ve kapsam (kirilma kurgusu v213). Arastirma: Beyer'de track variant/par zorunlu, agirlik duzeltmesi ~0,4 puan/lb; Benter log-odds harmani ve ogrenilmis agirlik (piyasa ~%80); Henery ussu ikinci yer kosuluna uygulanir; overround 1/odds toplamiyla normalize edilir, Kelly adil oranla hesaplanir.
 
 ## Girdi katmani denetimi, 2026-12-11 (analiz; kod degismedi)
@@ -79,6 +79,13 @@
 - **Modele +5x top-3:** beyer 56,3 · yenilen % 58,3 · pace SD 57,1 · sinif 51,1 · kilo 50,1 · form ivmesi 55,8 · tutarlilik 58,3. **Hicbiri taban 61,1'i gecmiyor.**
 - **Ozellik degistirme (dogru `.score` ile):** `form <- yenilen sn` 28,9/60,9 · `timeFit <- beyer` 29,6/60,6 · `classHistory <- classDrop` **30,2/61,2** · `weightFit <- kilo degisimi` 29,5/60,6 · `restFit <- pace SD` 29,7/60,9. Tek kucuk iz sinif dususu (+0,7 top-1, +0,1 top-3) = gurultu.
 - **Sonuc: girdi duzeltmeleri formulleri actı mı? Hayir.** Profesyonel motorda hata girdi/koruma idi; sistemin girdisi zaten korumali ve bu sinyaller `form`, `timeFit`, `classHistory`, `weightFit`, `restFit` icinde. Yeni kod eklenmedi.
+
+## Istatistik dogrulama araclari, 2026-12-11 (arastirma; kod degismedi)
+- **Qalculate (qalculate.github.io):** masaustu/CLI hesap makinesi; birim, sembolik, keyfi hassasiyet, belirsizlik, grafik. **Hosted API yok**, veri/istatistik motoru degil. Bizim icin yarari **elle formül/birim dogrulama**; uretime gomulmez.
+- **Cevrimici istatistik hesap makineleri** (VassarStats `propcorr`, MetricGate McNemar, statisticsfundamentals, ztestcalculator): McNemar/chi-square/GA icin **kesin binom p** veriyor. **Yararli:** kendi betigimizde McNemar p'sini normal **yogunluk** ile hesapladigimiz icin pro-engine karsilastirmasi 0,280/0,807 cikmisti; kesin binom **0,128/0,664**. Sonuc degismedi (anlamsiz) ama sayilar duzeltildi. Depodaki `scripts/pace-ablation.js` zaten **kesin binom** kullaniyor.
+- **WolframAlpha / Desmos / GeoGebra:** sembolik dogrulama ve olasilik/kaplama egrisi cizimi icin yararli; uretimde yer almaz (API ucretli/ gereksiz bagimlilik).
+- **Colab / Jupyter / R / statsmodels:** kosullu logit, karisik model, bootstrap gibi **offline** deneyler icin yararli; uretim Node/Vercel oldugu icin yeni Python bagimliligi eklenmez.
+- **Karar:** uygulamaya harici hesap makinesi/API **eklenmedi**. Cevrimici istatistik araclari yalnizca **dogrulama katmani** olarak kullanilir; her yeni p-degeri kesin binom/chi-square ile capraz kontrol edilir.
 
 ## Current state (v213)
 - Cache: `race-analysis-shell-v213`; tests: 827.
