@@ -182,6 +182,22 @@
       .filter((code) => TACK_CODES.has(code));
   }
 
+  // TJK prints the jockey's overweight glued to the handicap weight ("54,5+2.00"). Only the
+  // base weight is scored today; the allowance is kept so a future import can test it.
+  function parseWeightExtra(value) {
+    const match = String(value || '').match(/\d{1,3}(?:[.,]\d+)?\s*\+\s*(\d{1,2}(?:[.,]\d+)?)/);
+    if (!match) return null;
+    const extra = Number(String(match[1]).replace(',', '.'));
+    return Number.isFinite(extra) && extra > 0 ? extra : null;
+  }
+
+  // Some bulletins print the owner placeholder in the trainer column ("At Sahibi"); storing it
+  // would group every such horse under one fake stable in the trainer index.
+  function cleanTrainerName(value) {
+    const text = String(value || '').replace(/\s+/g, ' ').trim();
+    return /^(at sahibi|sahibi|sahip|owner)$/i.test(text) ? '' : text;
+  }
+
   function splitNameAndTack(value) {
     const words = String(value || '').trim().split(/\s+/);
     const tack = [];
@@ -204,6 +220,10 @@
       // TJK "satılık" işareti (₺) metne tek başına "t" olarak düşer; at adının
       // parçası değildir ve arşiv eşleşmesini bozar.
       .replace(/\s+[t₺](?=\s|$)/gi, ' ')
+      // Sayfa kopyasında satılık at "(Satılık)" olarak yazılır; ad ve takı kodları
+      // bu ek yüzünden ayrıştırılamıyordu. Parantez zorunlu: "SATILIK" adın
+      // parçası olabilir.
+      .replace(/\s*[(\[]\s*sat[ıi]l[ıi]k\s*[)\]]/gi, ' ')
       .replace(/\s+/g, ' ')
       .trim();
     const match = TACK_NOTE_PATTERN.exec(fold(text));
@@ -637,6 +657,7 @@
       origin,
       age: '',
       weight: parseNumber(cells[1]),
+      weightExtra: null,
       handicapPoints: null,
       programStartNumber: null,
       daysSinceLastRace: null,
@@ -782,8 +803,10 @@
               origin: '',
               age: '',
               weight: null,
+              weightExtra: null,
               handicapPoints: null,
               programStartNumber: null,
+          workoutTime: '',
               daysSinceLastRace: null,
               jockey: '',
               trainer: '',
@@ -827,10 +850,12 @@
               origin,
               age: plainHorseMatch[3],
               weight,
+              weightExtra: parseWeightExtra(trailingText),
               handicapPoints: compactStats ? parseNumber(compactStats.hp) : null,
               programStartNumber: compactStats ? parseNumber(compactStats.start) : null,
               daysSinceLastRace: compactStats ? parseNumber(compactStats.kgs) : null,
               s20: compactStats ? parseNumber(compactStats.s20) : null,
+              workoutTime: '',
               jockey,
               trainer: '',
               form: compactStats?.form || '',
@@ -971,9 +996,15 @@
         const trainer = column('antrenor') || column('trainer');
         const hpIndex = headers.findIndex((header) => header === 'hp' || header === 'h' || header.includes('handikap'));
         const handicapPoints = hpIndex >= 0 ? parseNumber(cells[hpIndex]) : null;
-        const programStartNumber = parseNumber(columnBy(isStartNumberHeader));
+        const startCell = columnBy(isStartNumberHeader);
+        const programStartNumber = parseNumber(startCell);
         const daysSinceLastRace = parseNumber(column('kgs'));
         const s20 = parseNumber(column('s20'));
+        // The bulletin's last column is the last workout (galop) time. It used to be dropped;
+        // it is stored as data only (no score reads it yet).
+        const idmIndex = headers.findIndex((header) => header === 'idm' || header === 'idman' || header.includes('idman') || header === 'galop');
+        const workoutCell = idmIndex >= 0 ? String(cells[idmIndex] || '').trim() : '';
+        const workoutTime = /^\d+[.:]\d{1,2}(?:[.:]\d{1,2})?$/.test(workoutCell) ? workoutCell : '';
         const owner = column('sahip') || column('owner');
         const oddsIndex = headers.findIndex(isOddsHeader);
         const odds = oddsIndex >= 0 ? parseOdds(cells[oddsIndex]) : null;
@@ -981,6 +1012,7 @@
         const oddsPrevious = previousOddsIndex >= 0 ? parseOdds(cells[previousOddsIndex]) : null;
         const couplingGroup = column('ekuri') || column('ekuri grubu') || column('ekuri no');
         const weight = parseNumber(weightText);
+        const weightExtra = parseWeightExtra(weightText);
         const tackText = column('takı') || column('taki') || column('aksesuar') || column('equipment');
         const rawName = cleanRunnerName(combinedNameOrigin?.name || nameCellText);
         const parsedHorse = splitNameAndTack(rawName);
@@ -1001,13 +1033,15 @@
           origin,
           age,
           weight,
+          weightExtra,
           handicapPoints,
           programStartNumber,
           daysSinceLastRace,
           s20,
+          workoutTime,
           owner,
           jockey,
-          trainer,
+          trainer: cleanTrainerName(trainer),
           form,
           bestTime,
           agf,
@@ -1016,7 +1050,7 @@
           odds,
           oddsPrevious,
           couplingGroup: couplingGroup.trim(),
-          tack: [...new Set([...parsedHorse.tack, ...parseTack(tackText)])],
+          tack: [...new Set([...parsedHorse.tack, ...parseTack(tackText), ...parseTack(startCell)])],
           margin,
           marginLengths: parseMargin(margin),
           scratched: /koşmaz|scratched/i.test(rowName),
@@ -1061,6 +1095,7 @@
         origin,
         age,
         weight,
+        weightExtra: parseWeightExtra(cells.find((cell) => /^\d{2}(?:[.,]\d)?(?:\s*\+\s*\d+(?:[.,]\d+)?)?/.test(cell))),
         handicapPoints: null,
         programStartNumber: null,
         jockey,

@@ -3,9 +3,107 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 789 tests).
+- Tests: `npm test` (Node test runner; 800 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Bursa 11.12.2026 · kör test: modüller A/B/C ve orkestratör (analiz; kod değişmedi)
+- **Körlük kanıtı:** 1.183 koşuda kazanan, programdaki **en hızlı dereceyle** işaretlendi; sonra tüm `program.runners[].time` alanları silinip özellikler yeniden kuruldu ve yeniden puanlandı. Kazananın sırası **1.183/1.183 aynı** (0 fark) → hiçbir özellik sonucu görmüyor. (Arşivdeki `program.time` bitiş süresidir; hiçbir özellik onu okumuyor.)
+- **Modüller tek başına (kör, 1.183 koşu):**
+
+  | yöntem | top-1 | top-3 |
+  |---|---|---|
+  | Sadece ganyan (zımni olasılık) | %33,5 | **%64,9** |
+  | Sadece AGF | %31,3 | %64,4 |
+  | Mevcut model (oranlı) | %31,4 | %62,5 |
+  | Mevcut model (oransız, bugünkü program CSV'si) | %30,6 | %62,8 |
+  | Modül A (HP+form+sınıf+derece+grup) | %21,7 | %51,4 |
+  | **Modül B (ganyan−AGF sapması)** | **%14,9** | **%35,1** |
+  | Modül C (kapı+sıklet+dinlenme+aynı ahır) | %10,7 | %32,0 |
+
+  Yani "akıllı para" sinyali **sapmada değil, oranın seviyesinde**: AGF'ye göre fark (B) tek başına çok zayıf, oranın kendisi en güçlü tek sinyal.
+- **Orkestratör (A/B/C/M ağırlıklı birleşim, 35 ağırlık vektörü, eğitim <2026-11-09 / test 277 koşu):**
+  - Eğitimde seçilen tipler: maiden **A 0,25 + M 1** · handikap **C 0,5 + M 0,75** · şartlı **sadece M** · diğer **A 0,25 + C 0,25 + M 1**. **B hiçbir tipte seçilmiyor.**
+  - Test: tip başına ağırlık **%32,5 / %62,8** · tek global ağırlık **%34,3 / %62,1** · mevcut model **%30,3 / %61,7**. McNemar (global orkestratör vs model, top-3): **+21/−20, p=0,876** → fark yok. Tip başına ağırlık globalden **daha iyi değil** (eğitimde iyi, testte değil).
+- **Kullanıcının birebir örneği (maiden'de B %50, A %20, piyasa %30), maiden testi n=70:** **%27,1 / %58,6** · eğitimde seçilen (A 0,25 + M 1) %27,1 / %62,9 · **sadece piyasa %27,1 / %65,7**. Yani B'ye %50 vermek maiden'de top-3'ü **7,1 puan düşürüyor**.
+- **Mimari değerlendirmesi:** "deterministik robotlar + modüller + orkestratör, ajan yalnızca gözlemci" **zaten bu deponun mimarisi** (v111: `lib/architecture-guards.test.js` üretimde yalnızca OCR adaptörünün üretici model çağırmasına izin veriyor; çekirdek `frozen-manifest`, tüm yüzey `system-lock`, `pipeline-determinism` bayt-eşit çıktı doğruluyor). Önerilen **içerik** kör testte desteklenmiyor: B zararlı, C zayıf, tip başına ağırlık genellemiyor, otomatik ağırlık güncellemesi zaten walk-forward/champion–challenger kapısında ve hiçbir terfi geçmedi.
+- **Yayına alınacak tek şey** (zaten var): oran varsa **oran seviyesini** kullan (v193, AGF 0,35 + oran 0,65) ve kapsamı geniş ayağa yığ. B/C modülleri ve tip başına ağırlıklar **eklenmemeli**.
+
+## Bursa 11.12.2026 · parser istisnaları ve iki sinyal iddiası (analiz; kod değişmedi)
+- **"Boş sütun / hayalet veri kaydırıyor" — kaydırmıyor.** Parser başlığa göre eşliyor ve boş hücreleri koruyor. Bugünkü kartta doğrulandı: 2. koşu #11 OLD GUARD'ın `En İyi D.` hücresi boş → `bestTime: ""`, `agf 10,01`, `HP 38`, `s20 20` yerinde; 3. koşu #7 MAJESTIC WIND'de HP/Son 6/KGS/En İyi D. boş → `hp null, form "", kgs null, bestTime ""`, `agf 0,81` yerinde. Özellik katmanı bunları **null** yapıyor (MAJESTIC WIND: `form null`, `rating null`, `bestTimeFit null`, kapsam 16, 19 eksik sinyal) — yani "en kötü" diye 0 vermiyor.
+- **Gerçek küçük kayıp 1: sayfa kopyasında satıra sarılan `Gny` düşüyor.** `En İyi D.` boşken oran bir alt satıra tek başına (`4,45`) düşerse parser o satırı atıyor → o atın `odds` değeri **null** kalıyor (kayma yok, kayıp var). Bugün program CSV'sinde `Ganyan` sütunu hiç yok; sayfa kopyasında varsa ve sarılıyorsa oran kaybı sistematik olabilir. Düzeltme (tek ondalık sayı satırını önceki satırın boş oran hücresine ekleme) gerçek yapıştırma örneğiyle doğrulanmadan yazılmamalı; `parser.js` dondurulmuş.
+- **Gerçek küçük kayıp 2: `St` sütunundaki takı kodu okunmuyor.** `1;DRAGON VICTORY SK;…;11 - DS;…` satırında start **11** doğru okunuyor (`parseNumber`), ama **DS takı kodu kayboluyor**: `tack: ["SK"]`. Takı yalnızca isim hücresinden ve ayrı takı sütunundan toplanıyor. `tackFit` ağırlığı %1,5; etki küçük, ama veri eksik.
+- **"Antrenör hücresinde At Sahibi yazıyor" — doğru.** 3. koşu #4 DREAM SHIP'te `trainer: "At Sahibi"`. Arşivde atların **%11,9'unda** (1.742/14.680) antrenör boş/`At Sahibi`. `trainerFit`, `jockeyFit`'in %30'u (jockeyFit ağırlığı %2,5). Placeholder'ı boş sayan düzeltme arşivde **0 koşu** değiştirdi (top-1 %30,6 / top-3 %62,5 aynı) → hijyen düzeltmesi, kazanç yok.
+- **"Gizli eküri / aynı antrenör avantaj" — ölçüldü, yok.** AGF kovalı beklentiyle (12.556 at): tek atlı ahır 0,99x (kontrol) · **2 atlı ahır 1,03x** (n=2.356) · 3+ atlı ahır 0,98x (n=640) · birleşik 1,02x. Yani piyasa bunu zaten fiyatlıyor.
+- **"+2,00 kg fazla = güven sinyali" — ölçülemiyor, veri tutulmuyor.** Parser `54,5 +2.00` metninden yalnızca **54,5**'i saklıyor; fazla kilo hiçbir alanda yok, arşivde de yok. Test etmek için parser'ın fazlayı ayrı alanda tutması (`weightExtra`) ve arşivin yeniden içe aktarılması gerekir. Ondan önce puan olarak eklenmemeli.
+- **"1. koşu koşulmuş, kupon 1 koşu kayar" — kaymıyor.** Bugünkü kartta 1. koşu 8 at, **AGF 0/8**, durum `scheduled`; havuz `6'LI GANYAN Bu koşudan başlar` işaretinden **2–7** okunuyor (v196 kuralı). 1. koşu kuponun ayağı değil.
+
+## Bursa 11.12.2026 · üç iddianın doğrulanması (parser + piyasa + momentum; kod değişmedi)
+- **İddia 1 — "14:50 güncellemesinde isme forma numarası `(1)` eklendi, parser sütun kaydırıyor": DOĞRU DEĞİL.** `7;ROGER KING (1) KG DB;…;54,5 +2.00;…;%10.58(5);41;Ç6K6K1;11;20;1:30.29` satırı dört biçimde (boşluklu/boşluksuz/noktalı kilo, sekme ayırıcı) ayrıştırıldı: isim `ROGER KING`, sıklet **54,5**, HP **41**, AGF **10,58**, form **Ç6K6K1**, s20 **20**, KGS **11**, start **1**, takı **KG+DB** — orijinalle birebir aynı. Tek fark `parentheticalHorseNumber: 1`, yani forma numarası **ayrı alanda** duruyor ve hiçbir puanlama/kupon yolu onu okumuyor (`grep`: yalnızca parser yazıyor). Tüm satırlara `(St)` eklendiğinde de sonuç aynı: 7 koşu / 69 at, 0 uyarı, havuz 2–7, kupon **[2,2,2,2,3,4] = 192 kolon / 240 TL**, 1. ayak #8+#4. Bu biçim `parser.test.js`'e test olarak eklendi.
+- **İddia 2 — "model sadece AGF'ye bakıyor, canlı Ganyan farklı": KISMEN DOĞRU, önerilen kural ZARARLI.**
+  - Bugün uygulama **oran görmedi**: resmî program CSV'sinde `Ganyan` sütunu yok (sonuç CSV'sinde var). `Gny` sütunu olan bültende parser oranı okuyor (6,10 / 4,90 / 4,45) ve model piyasayı **AGF 0,35 + oran 0,65** ile kuruyor (v193).
+  - Kullanıcının verdiği canlı oranlar enjekte edilince #7'nin piyasa sırası **6** (harman), model sırası **7**, ham oran sırası 6 at arasında 4 → **300 ve 600 TL kuponların ilk ayağı yine #7'siz** (ilk iki: #8, #11).
+  - Arşiv (1.161 koşu, ≥%80 oran kapsamı): AGF-ağırlıklı taban **%30,9 / %61,4** · sadece ganyan **%33,6 / %64,5** · AGF 0,35+oran 0,65 **%33,2 / %64,9**. Yani "ganyanı kullan" **+3,4 puan** — zaten uygulanmış durumda.
+  - Önerilen **"son dakika para girişi" bonusu zararlı:** +10 → top-3 %59,9 (McNemar +216/−238, p=0,30), **+15 → %58,1 (p=0,047)**, **+25 → %52,7 (p<0,001)**. Bugünün kartında +15 onu 1. yapardı; 1.183 koşuda modeli anlamlı şekilde bozuyor.
+  - **"Balon favori" cezası tek başına nötr:** +10/+15/+25 → top-3 %62,5 / %62,8 / %62,9 (taban %61,8; p=0,67 / 0,57 / 0,53). Görüntü etiketi olarak zararsız, kazanç kanıtı yok.
+- **İddia 3 — "az koşmuş + son 1-2 + s20≥19 → form ivmesi çarpanı": DOĞRU DEĞİL.** AGF kovalı beklentiyle (12.556 at): tüm atlar 1,00x · **≤4 start 0,99x** · **≤4 start + son 1-2 0,99x** (gerçek %17,37, beklenti %17,58) · son 1-2 (start sınırsız) 0,99x · ≤4 start + son 1 **1,12x** (n=715, SH ≈%4). Yani piyasa bu durumu zaten fiyatlıyor; artık bilgi yok. Skora +8 bonus olarak eklenince top-3 %61,8 → **%61,2**. `s20 ≥ 19` arşivde **0 kapsama** olduğu için test edilemedi.
+- **Neden model 7. sırada?** Ayrıştırma: #7 ile piyasa favorisi #8'in **HP puanı birebir aynı (80,4)** — ikisinin de HP'si 41 — ve formları yakın (56,7 vs 55,0). Farkı yaratan tek şey **AGF** (61,1 vs 100) ve en iyi derece (42,7 vs 70,6; ağırlığı 0). Yani model onu "az koştu" diye cezalandırmıyor; piyasanın kullandığı aynı sinyali kullanıyor.
+- **Sonuç:** ne piyasa ne model "hatalı"; ikisi de onu 5.–7. yapıyor ve ilk 2'ye almıyor. Doğrulanan tek kaldıraç kapsam (geniş ayağa yığma); üç öneriden ikisi (para girişi bonusu, form ivmesi) ölçümde modeli bozuyor, biri (balon favori etiketi) nötr.
+
+## Bursa 11.12.2026 · dünkü sinyallerin tekrar testi (analiz; kod değişmedi)
+- **Amaç:** "doğru atı bulamıyoruz" sorununu bugünkü Bursa kartı ve 1.183 zamanlı arşiv koşusu üzerinde yeniden ölçmek. Kart: 7 koşu / 69 at, tek havuz **2–7**; 2. koşuyu **#7 ROGER KING** kazandı (kullanıcı bildirimi; resmî CSV o saatte 2. koşu satırlarını henüz doldurmamıştı).
+- **2. koşuda #7'yi hangi yöntem kaçıncı sıraya koyuyor (11 at):**
+
+  | yöntem | #7 sırası |
+  |---|---|
+  | Piyasa / AGF | 5 |
+  | Kupon birleşimi (market top2 + model top2) | 5 |
+  | Model (bülten, bağlamsız) | 7 |
+  | Model + arşiv bağlamı (üretim yolu) | 7 |
+  | Konsensüs (model+piyasa+form+sınıf) | 7 |
+  | İkinci görüş (aynı pist ±300 m en iyi derece) | 8 |
+  | Değer bayrağı (AGF ≤ 8 + mesafe galibi) | — (AGF %10,58) |
+
+  Tek sinyaller: **jockeyFit 1 · restFit 1 · trackFit 2 · distanceFit 2 · weightFit 2 · pedigree 2 · classHistory 4 · bestTimeFit 4** · market 5 · rating 7 · form 9 · groupFit 9 · rivalFit 9. Yani onu "bulan" sinyaller var: jokey, dinlenme, pist, mesafe, sıklet, soy.
+- **Arşivde aynı sinyaller modelden kötü (1.183 koşu, kazanan en hızlı dereceyle eşlendi, sızıntısız):** model top-1 %30,6 / top-3 %62,5; piyasa %31,3 / %64,4; bağlam konsensüsü (jokey+dinlenme+pist+mesafe+sıklet+soy+sınıf) **%18,2 / %45,6** (McNemar p<0,001, model lehine). Model + bağlam harmanı 0,15/0,3/0,5 → top-3 %62,4 / %62,8 / %61,3 (gürültü, top-1 düşüyor). Dağınık piyasada (ilk-2 AGF <%35, n=79) model %16,5/%44,3 vs bağlam %9,1/%35,1; 11+ saha (n=567) %26,5/%55,6 vs %16,3/%41,9. **Yani bugün onu bulan sinyaller, genel olarak modelden zayıf.**
+- **Adil alt küme (kazananın o özelliği taşıdığı koşular):** distanceFit **+7,6** puan top-3 (n=501; %67,5 vs %59,9), venueFit **+7,2** (n=570), trackFit **+5,0** (n=460) modelden iyi. Ama bu üçünün ağırlığını yükseltmek **genel toplamı bozuyor**: ×2 → top-3 %61,9 (McNemar +1/−8, p=0,020), ×3 → %61,2 (p=0,001), ×5 → %60,9 (p=0,004), ×10 → %60,0 (p<0,001). Yani kazanç yalnız "geçmişi olan at" alt kümesinde; global ağırlık olarak taşınmıyor.
+- **Bütçe doldurma:** 329 havuzun 153'ü 300 TL'de bütçenin bir kısmını boş bırakıyor (plan başına ortalama ~14 TL). Boşluğu en yüksek öncelikli ayağa ekleyerek doldurmak **hiçbir havuzu değiştirmiyor**: 6/6 12 → 12, 4/6+ %50,5 → %50,5. Yani "bütçe boş kalıyor" bir kayıp nedeni değil.
+- **Tek pozitif iz: "geniş ayağa yığ" kuralı.** Her ayak 2 at, kalan bütçe **ilk-2 AGF payı en düşük** ayağa ekleniyor. Tüm havuzlar (n=329): 300 TL 4/6+ %50,5 → %52,0 (McNemar +25/−20, p=0,46), 600 TL %55,9 → %60,2 (+33/−19, **p=0,052**). **Dağınık havuzlarda** (n=221): 600 TL **%45,7 → %51,6 (+5,9 puan, +26/−13, p=0,037)**, ortalama isabet 3,42 → 3,52; 300 TL %40,7 → %42,1 (p=0,59). Tarih bölmesi: eğitim (n=172) 600 TL +6,4 (p=0,034) ve 300 TL 6/6 +5/−0 (p=0,025); **test (n=49) doğrulamıyor** (300 TL −2,1 puan, 600 TL +4,1 ama p=0,56, 6/6 0). Çoklu karşılaştırma + küçük test örneklemi → **aday, kanıt değil.**
+- **Bugünkü kartta bu kural ne yapardı:** 300 TL, [7,2,2,2,2,2] = 224 kolon / 280 TL → 1. ayak #8, #4, #2, #9, **#7**, #11, #3; yani **ROGER KING kapsanıyor** (mevcut plan [2,2,2,2,3,4] = 192 kolon / 240 TL onu kapsamıyordu). Bugün test edilen kurallardan onu bulan tek kural bu.
+- **Sonuç:** "doğru atı bulma" sorunu ağırlık/sinyal değişimiyle çözülmüyor; ölçülen her yeniden ağırlıklandırma modeli anlamlı şekilde bozuyor (p<0,05). Tek umut veren kol, kapsamı en geniş ayağa yığmak; eğitim yarısında anlamlı, test yarısında doğrulanmadı. Yayına alınmadı; frozen `lib/coupon-optimizer.js` değişikliği 2 yıllık arşivde tekrar ölçülmeden yapılmaz.
+
+## Bursa 11.12.2026 · 2. koşu sonucu (analiz; kod değişmedi)
+- **Kart:** resmî program CSV'si (`11.12.2026-Bursa-GunlukYarisProgrami-TR.csv`, 7 koşu / 69 at, 0 uyarı) tek havuz veriyor: `6'LI GANYAN Bu koşudan başlar` 2. koşu bloğunda → **havuz 2–7**, yani **1. ayak 2. koşu**. 2. koşu: 11 at, AGF kütlesi 100,0, **ilk-2 AGF payı %31,2** (havuz ortalaması %53,3).
+- **Kazanan #7 ROGER KING:** piyasa sırası **5** (AGF %10,58), model sırası **7**, kupon birleşim sırası **5**. Ne piyasa ne model onu ilk 4'e alıyor; 1. koşudaki AGF boşluğu bu ayakta yok.
+- **Kupon (1,25 TL/kolon):** 80 TL → 1. ayak #8 STEEL HUNTER + #4 ÇİLLİ CAFER (2 at) · 120 TL → 2 at · 300 TL → plan [2,2,2,2,3,4] = 192 kolon / 240 TL, 1. ayak yine 2 at · **600 TL → 1. ayak 4 at (#8,#4,#2,#9), #7 hâlâ dışarıda**. Otomatik plana #7 ancak **1.000 TL**'de giriyor (1. ayak 7 at, 756 kolon / 945 TL). Yani bugünkü planlayıcıyla bu ayak 1.000 TL'nin altında kapanmıyor.
+- **5. atı kapsamanın bedeli:** elle 5-2-2-2-2-2 = **160 kolon / 200 TL**; uygulamanın `requiredBudgetForPicks` hesabı mevcut [2,2,2,2,3,4] şeklini büyüttüğü için **480 kolon / 600 TL** diyor. "En geniş ayağa 5 at" bugün üretilen bir şekil değil; planlayıcı seçimleri model payına göre dağıtıyor ve 2. koşunun payları düz (11,5 / 11,2 / 10,9 / 10,6 / 9,3 …).
+- **Kart bunu zaten söylüyordu:** `Piyasa dağınık (ilk-2 AGF ort. %53) · arşivde 300 TL'de 4/6+ %41,9 (129 havuz)` ve tahmini 6/6 **%2,37** (300 TL). Arşivde dağınık havuzlarda 300 TL 4/6+ %41,9, derişik havuzlarda %71,8 (v197).
+- **Ders:** hata yok, kapsam kaçırması; 6/6 tek koşuda yatar. Tek koşuyla kupon politikası değiştirilmez: "geniş ayağa 3. seçimden önce 4./5. at" fikri 207 havuzlu arşivde McNemar/kapsam kapısından geçmeden frozen `lib/coupon-optimizer.js`'e girmez.
+- **Not:** resmî sonuç CSV'si o saatte yalnızca 1. koşuyu taşıyordu (1. koşu: ÇUBUKLU, bizim 2. seçimimiz); 2. koşu sonucu kullanıcı bildirimi.
+
+## Kilit ve dondurma uçtan uca kontrolü, 2026-12-11 (v200 tabanı)
+- **İstenen:** sistem kilidinin ve dondurulmuş çekirdeğin uçtan uca doğru çalıştığını kontrol et, eksikse kilitle/dondur.
+- **Doğrulanan davranış (temiz kopya üzerinde, gerçek `node scripts/lock-system.js` ve `npm test`):**
+
+  | senaryo | beklenen | sonuç |
+  |---|---|---|
+  | temiz ağaç | yeşil | `Kilit sağlam: 110 üretim dosyası kayıtlı.` (exit 0) |
+  | kilitli dosya değişti (`class-history.js`) | `onaysız değişiklik` | exit 1 |
+  | yeni üretim dosyası (`api/yeni-rota.js`) | `onaysız yeni dosya` | exit 1 |
+  | kilitli dosya silindi (`lib/second-opinion.js`, `kurgu/index.html`) | `kaybolan dosya` | exit 1 |
+  | çekirdek dosya değişti (`scoring.js`) | dondurma + kilit kırmızı | `lib/freeze.test.js` 0/1, kilit exit 1 |
+  | `--approve` sonrası | yeşil, kayıt tam | `{file, sha256, approvedBy, date, reason}` yazıldı, hash dosyayla eşleşti |
+  | `--approve` ama `--by` yok | reddet | exit 2 |
+  | gerekçesi boş onay kaydı | sayılmaz | exit 1 |
+  | yanlış hash'li onay kaydı | sayılmaz | exit 1 |
+  | geri alınca | yeniden yeşil | exit 0 |
+
+- **Bulunan gerçek boşluk: kapsam eksikti.** Kilit 95 dosyayı hash'liyordu ama şunlar üretimde olmasına rağmen kapsam dışıydı: kök `import-tjk-history.js` ve `repair-archive.js` (DB'ye yazan scriptler; `TOP_FILES` sabit listesinde yoklardı), `kurgu/index.html` + `kurgu/styles.css` (istemci varlığı, service worker önbelleğinde), `manifest.webmanifest`, `horse-icon-192/512.png`, `aygir_veritabani.json` (**puanlamaya giren soy veritabanı**), `firestore.rules` (veri erişim kuralı), `db/migrations/*.sql` (şema), `.github/workflows/*.yml` (deploy kapısı + `DATABASE_URL` secret'ı) ve `package-lock.json` (Vercel'in kurduğu sürümler). Yani bu dosyalardan biri sessizce değişse test yeşil kalıyordu.
+- **Düzeltme:** `lib/system-lock.js` artık kök `.js` dosyalarını **sabit listeden değil dizinden** buluyor (`rootScripts`), dizinler uzantı listesiyle taranıyor (`api`/`lib`/`scripts` `.js`, `kurgu` `.js`+`.html`+`.css`, `db/migrations` `.sql`, `.github/workflows` `.yml`/`.yaml`). Kapsam **95 → 110 dosya**; onay kaydı 82 → 98 (`--by "kullanici"`, gerekçe `lib/system-lock.json` farkında).
+- **Yeni guard'lar (`lib/system-lock.test.js`, 4 → 8 test):** kapsanan varlıkları tek tek pinliyor (kök scriptler, kurgu html/css, manifest/ikon, `firestore.rules`, migration, workflow, `aygir_veritabani.json`, `package-lock.json`), yeni kök script / sayfa varlığı / migration / workflow'un **onaysız eklenemediğini** gerçek dosya oluşturup silerek kanıtlıyor, ve **dondurulmuş çekirdeğin kilitli yüzeyin alt kümesi** olduğunu doğruluyor.
+- **Bilinçli sınırlar:** `lib/system-lock.json` ve `lib/frozen-manifest.json` kendileri kilitlenmez (onay kaydının kendisi); doğrulayıcı kendi kodunu koruyamaz (`lib/system-lock.js` değişikliği ancak CI + diff incelemesiyle görülür, bu yüzden CI'da `npm test` zorunlu); `AGENTS.md`, `README.md`, `.env.example`, `.gitignore`, `tmp/` kapsam dışı (belge/örnek/veri anlık görüntüsü); `node_modules`, `.git` ve `*.test.js` taranmaz.
+- **Kullanım:** kontrol `npm run lock:verify`; onaylı değişiklik `node scripts/lock-system.js --approve "<gerekçe>" --by "<onaylayan>"`. Onay kaydı dosya+hash+kim+tarih+gerekçe taşır; `--approve` o an değişik her dosya için kayıt üretir, yani onaydan sonra dosyayı geri almak kilidi bilinçli olarak kırmızıya çeker (fail-closed).
+- **Sonuç:** `npm test` **800/800** yeşil (önce 797), `npm run lock:verify` yeşil, 110 dosyanın 110'unda hash tutuyor, 98 onay kaydının tamamı dolu. Puanlama, kupon, ağırlık, kalibrasyon, arşiv ve istemci varlıkları değişmedi; cache `race-analysis-shell-v200` kalıyor.
 
 ## Serverless function budget, 2026-12-07 (deploy fix)
 - Vercel Hobby allows **12 Serverless Functions per deployment**. `6bdd1ed3` (v122) still had exactly 12 files in `api/` and deployed; `ee28f009` (v124) added `api/workouts.js` as the 13th, and every build after that failed with `No more than 12 Serverless Functions can be added to a Deployment on the Hobby plan.` That is the missing cause of the "deploy blocker" below: the build never produced a deployment, so the alias stayed on v122. `maxDuration: 300` on `api/model-refresh.js` was already accepted by the same plan, so it is not a blocker.
@@ -62,6 +160,101 @@
 - Coupons (fixed picks, 126 first / 98 second complete pools): market top-3 gives 7.1/6.1% 6/6 and 57.9/57.1% 4/6+ versus model top-3 4.0/2.0% and 54.8/48.0%. At 300 TL: first model 3.2/21.4/45.2 vs market 2.4/22.2/44.4; second model 3.1/15.3/41.8 vs market 2.0/15.3/50.0. At 1,286.25 TL: first model 7.1/30.2/61.1 vs market 7.1/33.3/61.9; second model 5.1/27.6/57.1 vs market 6.1/31.6/59.2.
 - Full-field model order at 300 TL (no market promotion) is 2.4/18.3/43.7 first and 2.0/13.3/39.8 second; the top-5 market order beats it on 4/6+ in both pools.
 - Conclusion: the top-5 is a **coverage ceiling** (78.3%), not a new precision stage. The only useful second stage is market ordering inside the pool, which is the existing market-first edge, not a new signal. 21.7% of winners are outside the top-5, so no re-scoring of the five can recover them; deeper coverage or wildcards remain the lever. Keep the top-3/4 coverage; do not ship a separate composite scorer for the top five.
+
+## 20-parametre AHP + form motoru kör testi (2026-12-11; analiz, kod değişmedi)
+- **Kurulum:** 1.183 arşiv koşusu, kazanan gizli. Yapıştırılan motor kuruldu: form (son 6 bitirişten `52 + 1.lik×14 + ilk-3×6 + son sıra modu`), son düzlük (yarışın en hızlısına saniye farkı), stil (kulvar+sıklet+KG+son galibiyet vekili), tempo senaryosu, ahır niyeti, akrabalık (jokey/antrenör/sahip soyadı), takı değişimi, kulvar, AGF, KGS; 7 sütun (sınıf 25 · form 20 · pist/mesafe/pedegri 15 veya ilk kez koşanda 28 · AGF 15 · tempo 10 · jokey/kilo/niyet 10).
+- **Sonuçlar (kör):**
+
+  | yöntem | top-1 | top-3 |
+  |---|---|---|
+  | Sadece form motoru (son 6) | %24,7 (n=798) | %56,9 |
+  | **20-parametre AHP** | **%29,0** | **%57,6** |
+  | Mevcut model | %31,4 | %62,5 |
+  | Sadece AGF | %31,3 | %64,4 |
+
+  Sütunlar tek tek: sınıf %17,2/%41,8 · form %21,8/%48,3 · pist/mesafe/pedegri %10,9/%33,8 · tempo %9,9/%32,3 · jokey/kilo/niyet %7,3/%23,7. **Piyasa tek başına hepsinden güçlü**, AHP'de ağırlığı yalnızca 15 → harman piyasayı seyreltiyor.
+- **Kupon (188 havuz, 300 TL, aynı kolon sayıları):** mevcut **6/6 7 · 5/6+ 38 · 4/6+ 99** (ort. 3,51) · AHP sırası **3 · 27 · 69** (3,10) · sadece form sırası **1 · 11 · 30** (2,03).
+- **TUZAK (ölçüm hatası bulundu ve düzeltildi):** ilk koşuda `features` alanı yanlış yerden okunduğu için "pist/mesafe/pedegri" sütunu tüm atlarda aynı değeri aldı ve eşitlik **at numarasına** göre bozuldu; arşivdeki 1.163 numaralandırma-şüpheli satırda program numarası bitiş sırası olduğu için bu sütun **%70,2 top-1** gösterdi. Doğru okuma + **ada göre eşitlik** ile aynı sütun **%10,9/%33,8**. Ders: bu arşivde at numarasına dayalı hiçbir eşitlik kırıcı kullanılmaz.
+- **Varsayımlar:** `formScoreBonus`, komiser mazereti, takip listesi, `classProgressionMod`, `analyzeEquipmentChangeDelta` ve S200 verisi kodda verilmedi/arşivde yok → 0 veya sadeleştirildi; ELITE jokey listesi {YILDIZ, KARATAS, KOCAKAYA}. Sıralama farkı bu varsayımlarla oynasa da **piyasa sütununun 15'te kalması** yapısal.
+- **Sonuç:** iki kod da mevcut sistemin altında; birlikte kullanıldığında (form → AHP) sonuç AHP'nin kendisi. Alınacak parça yok; form sütunu (%48,3 top-3) piyasa dışındaki en iyi sütun olduğu için **form/bestTime verisini arşive almak** yine de en mantıklı tek adım.
+
+## TURBO 10X PRO motoru kör testi (2026-12-11; analiz, kod değişmedi)
+- **Kurulum:** 1.183 arşiv koşusu, kazanan gizli. Motor birebir kuruldu: medyan tamamlama (derece + HP), `gucSkoru = HP×0,42 + s20×1,15 + (40 − fark×katsayı)`, mesafe/sıklet/KGS/pist düzeltmeleri, softmax τ=12 (maiden 18), **0,65 model + 0,35 AGF**, entropi/kaos sınıfı, `dinamikKuponOlustur` (1. ayak kalkanı 3-4, EXTREME ≥3 / HIGH ≥2, en çok 2 banko, eküri tekilleştirme, bütçe oranı³×25000 + tam bütçe 50000).
+- **Sıralama (dürüst):** TURBO **%28,7 / %59,7** · mevcut model %31,4 / %62,5 · AGF %31,3 / %64,4. Yani motor **ikisinin de altında**.
+- **Kupon (188 havuz, 1,25 TL):**
+
+  | bütçe | yöntem | 6/6 | 5/6+ | 4/6+ | ort. ayak | ort. kolon |
+  |---|---|---|---|---|---|---|
+  | 300 TL | TURBO 10X PRO | **3** | 38 | 83 (%44,1) | 3,28 | 186 |
+  | 300 TL | Mevcut planlayıcı | **7** | 38 | 99 (%52,7) | 3,51 | 229 |
+  | 600 TL | TURBO 10X PRO | 6 | 45 | 95 (%50,5) | 3,51 | 403 |
+  | 600 TL | Mevcut planlayıcı | 10 | 46 | 118 (%62,8) | 3,71 | 465 |
+
+- **SIZINTI TESTİ (kritik):** motora `enIyiDerece` olarak bültendeki **bu yarışın bitiş derecesi** verilirse sonuç **%41,4 / %77,2** ve 300 TL'de **24/188 6/6 (%12,8)** oluyor — dürüst hâlin 8 katı. Arşivde `program.runners[].time` bitiş süresidir (v184 bulgusu). Bu motorlardaki "muhteşem" sonuçların en olası kaynağı budur; test ederken "En İyi D." alanının **geçmiş** derece mi, **bu koşunun** derecesi mi olduğu mutlaka kontrol edilmeli.
+- **Arşivde ölü girdiler:** `s20` 0/14.680 (motor 12 varsayıyor → tüm atlara aynı 13,8 puan), `kgs` arşivde yok (hepsi 14), `ekuri` arşivde yok (tekilleştirme hiç ateşlemiyor). Yani motor fiilen **HP + hız figürü + piyasa** ile koşuyor; üç kaldıraç da boş.
+- **Sonuç:** motor mevcut sistemin altında; alınacak parça yok. "Eksik veriyi medyanla doldur" fikri bizde zaten var (eksik → null + ağırlık yeniden normalizasyonu) ve arşivde **0 koşu** değiştiriyor.
+
+## "Gazeteden kurgu yapan neden yeniyor?" ölçümü (2026-12-11; analiz, kod değişmedi)
+- **Aynı parayla gazete sırası bizden iyi değil.** 188 havuz, 300 TL (240 kolon), 1,25 TL:
+
+  | yöntem | 6/6 | 5/6+ | 4/6+ | ort. ayak |
+  |---|---|---|---|---|
+  | Mevcut sistem | 7 (%3,7) | 38 (%20,2) | 99 (%52,7) | 3,51 |
+  | Gazete sırası (piyasa, aynı kolon) | 7 (%3,7) | 43 (%22,9) | 101 (%53,7) | 3,53 |
+  | Gazete sırası + geniş ayağa yük | 7 (%3,7) | 41 (%21,8) | 99 (%52,7) | 3,49 |
+
+  Fark 188 havuzda gürültü (4/6+ standart hatası ~3,6 puan). Yani **eşit kolonda gazete kuponu sistemi geçmiyor**.
+- **Neden "yeniyor" görünüyor:** (1) **hayatta kalma yanlılığı** — 240 kolonda 6/6 %3,7, yani 1/27; günde 10 pist için kupon basan biri birkaç günde bir 6/6 tutturur ve yalnızca o hatırlanır; (2) **farklı bahis** — gazetedeki "kupon" çoğu zaman 6 tekli **tahmin satırıdır**, 240 kolonluk kuponla kıyaslanamaz (v168 dersi); (3) **bizde olmayan bilgi** — form, En İyi D., idman, tempo arşivde **0/14.680**; insan bunları gazeteden okuyor, arşivdeki model fiilen 22 özelliğin 4'üyle koşuyor; (4) **para** — gazete kuponu çoğu zaman 5-6 seçim/ayak (500–1.500 TL); bizim 1.286 TL ölçümümüzde 6/6 %7, 4/6+ %61.
+- **Doğrulanan üç gazete kuponu** (Şanlıurfa, Ankara 5'li, Santa Anita) önceki olasılıkla **1,9x / 1,8x / 1,3x** bizden *düşüktü* ve yine de tuttu → 3 örneklik şans, beceri kanıtı değil.
+- **Asıl cevap:** sistem piyasayı yenmiyor (top-1 %31,4 vs %33,5), gazete ise **piyasa sırasını** basıyor. Yani "gazete daha iyi" değil, "piyasa bizden iyi ve gazete piyasayı yazıyor". Sistemin değeri sıralamada değil: kolon/maliyet hesabı, duygusuzluk, at unutmama ve kapsamı gösterme.
+
+## Google AI Studio motoru kör testi (2026-12-11; analiz, kod değişmedi)
+- **Kurulum:** 1.183 arşiv koşusu, kazanan gizli (program bitiş dereceleri silinip yeniden puanlandı → sıralar 1.183/1.183 aynı). Yapıştırılan motor birebir kuruldu: 6 sütun (sınıf+DB 25 · form/derece/sprint 20 · pist/mesafe/pedegri 15 veya ilk kez koşanda 28 · AGF 15 · gerçek tempo 10 · jokey/kilo/niyet 10, maiden'de sınıf 10; galop varsa +5), softmax τ=10, **0,65 model + 0,35 piyasa** harmanı, [0,03–0,82] kırpma, `EV = p × oran`, ve `optimizeKnapsackBudget` (bütçe oranı³×25000 + skor + tam bütçe bonusu 50000, ilk ayak ≥3, kaos eşikleri, en çok 2 tek).
+- **Sütun sıralaması (kör):** AI Studio **%30,8 / %60,7** · mevcut model **%31,4 / %62,5** · sadece AGF **%31,3 / %64,4** · sadece ganyan **%33,5 / %64,9** (v193). Yani sütunlar bizim seviyemizde, tek başına piyasanın **altında**.
+- **EV katmanı ters çalışıyor:** kazanma oranı EV ile **monoton düşüyor** — EV<0,8 **%9,7** (n=7.787) · 0,8–1 %13,0 (1.903) · 1–1,3 %9,8 (1.459) · 1,3–2 **%3,4** (1.037) · EV≥2 **%0,5** (370). `EV≥1,3` filtresiyle 1.407 bahis / 37 isabet / **ROI −%58,0**. Sebep: 0,65 model ağırlığı + kapanış oranı → uzun oranlıya sistematik "değer" diyor (favourite-longshot bias).
+- **Knapsack (188 havuz, 1,25 TL):**
+
+  | bütçe | yöntem | 6/6 | 5/6+ | 4/6+ | ort. ayak | ort. kolon / TL |
+  |---|---|---|---|---|---|---|
+  | 300 TL | AI Studio knapsack | **3** | 35 | 99 | 3,42 | 239 / 299 |
+  | 300 TL | Mevcut planlayıcı | **7** | 38 | 99 | 3,51 | 229 / 286 |
+  | 600 TL | AI Studio knapsack | **5** | 43 | 116 | 3,70 | 480 / 600 |
+  | 600 TL | Mevcut planlayıcı | **10** | 46 | 118 | 3,71 | 465 / 581 |
+
+  AI Studio planı bütçeyi **tam** dolduruyor (240/480 kolon) ama 6/6'da yarı yarıya geride; 4/6+ eşit. "İlk ayak ≥3" kuralı kolonu ilk ayağa kaydırıyor, kapsamı büyütmüyor.
+- **Arşivde ölü sütunlar:** gerçek tempo (10 puan) ve galop (5 puan) — `runningStyle` 0/14.680, `workoutFit` 0/14.680; `bestTimeFit`/`speed` de 0. Yani motor fiilen **4 sütunla** koşuyor.
+- **Ölçüm varsayımları (dürüstçe):** `evaluateLegChaos` ve `currentScore` kodda verilmedi; kaos eşiği ilk-2 AGF payı (<%40 EXTREME, <%55 HIGH) ve skor `Σ log(trueProb)` olarak alındı. Sonuç bu iki varsayıma duyarlı olabilir; sütun ve EV bulguları varsayımdan bağımsız.
+- **Sonuç:** AI Studio motoru mevcut sistemden **daha iyi değil**; EV katmanı zararlı, knapsack 6/6'da geride. Alınacak bir parça yok. AI Studio'daki 4/6–5/6 sonuçları arşivin beklediği aralıkla aynı (300 TL'de 4/6+ ~%50, 6/6 ~%2–4) — OpenHands'a geçmek bu matematiği değiştirmiyor.
+
+## Parser alan denetimi, 2026-12-11 (kullanıcı iddiası kontrolü)
+- **İddia (AI Studio `parseHorseLine`):** "En İyi D. regex ile siliniyor, `bestTime`'a yazılmıyor; St, s20, İdm ayrıştırılmıyor." **Bizim parser'da üçü de yanlış, biri doğru.**
+- **Doğrulama (gerçek sekme formatı, 17 sütun, `İdm` dahil):** `bestTime` **1.30.45** · `odds` **11,80** (Ganyan ayrı) · `s20` **16** · `programStartNumber` **11** (St) · `tack` **["SK","DS"]** (St takısı) · `daysSinceLastRace` **59** (KGS) · `weightExtra` **2** (`54,5+2.00`). Yani En İyi D., St ve s20 **okunuyor**; bizde böyle bir regex silme yok (başlığa göre eşleniyor).
+- **Gerçek eksik: `İdm` sütunu.** Bültenin son sütunu (son idman/galop derecesi) at nesnesine hiç yazılmıyordu. Artık `workoutTime` alanına yazılıyor (`1.02.15` → `"1.02.15"`, `-` → `""`); başlık `idm`/`idman`/`galop` olarak tanınıyor.
+- **Neden skorlanmıyor:** tek idman süresi mesafe bilgisi taşımıyor; `lib/workout.js` 400–1200 m tablosundan `workoutFit`/`speed` üretiyor ve v185 kapısı vekili reddetmişti. `workoutTime` yalnızca **veri**; hiçbir ağırlık okumuyor, sıralama ve kupon değişmedi.
+- **Guard:** `parser.test.js` yeni test `reads the bulletin İdm column as workoutTime and keeps En İyi D. apart from Ganyan` (106 parser testi). `lib/frozen-manifest.json` parser hash'i onaylı güncellendi, kilit 112 dosya / 110 onay, toplam **816/816**.
+
+## Current state (v202)
+- Cache: `race-analysis-shell-v202`; tests: 816.
+- **KÖK NEDEN DÜZELTİLDİ: program CSV'si artık arşive bağlı.** `import-tjk-history.js` yalnızca sonuç CSV'sini (`GunlukYarisSonuclari`) indiriyordu; form, KGS, s20, En İyi D. ve fazla kilo **program** CSV'sinde (`GunlukYarisProgrami`) duruyordu ve o dosya hiç çekilmiyordu. Artık:
+  1. `lib/tjk-csv.js` `mergeProgramRunners` / `mergeProgramData` — program atını **at numarasıyla** (bulunamazsa adla) eşleyip `form`, `daysSinceLastRace`, `s20`, `bestTime`, `weightExtra`, `tack` (St sütunu dahil) alanlarını sonuç kaydına yazıyor. Eşleşmeyen at **hiç değişmiyor**, veri uydurulmuyor.
+  2. `import-tjk-history.js` `attachProgramData` — sonuç sayfası işlendikten sonra aynı gün/pistin program sayfasını çekiyor, CSV bağlantısını bulup `parser.parseRacesDetailed` ile ayrıştırıyor ve birleştiriyor; özet `programMatchedRunners` alanını basıyor.
+- **KRİTİK BULGU (canlı doğrulandı): TJK program sayfasını yalnızca yarış günü yayınlıyor.** `GunlukYarisProgrami?Tarih=10/12/2026&SehirId=2` ve `09/12/2026` → **68 KB boş kabuk**, içinde at tablosu yok, `.csv` bağlantısı yok, "Son 6"/"En İyi"/"s20" metni yok. Yani **geçmiş arşiv TJK'dan geriye dönük doldurulamaz**.
+- **Bu yüzden snapshot eklendi:** `db/migrations/20261211_program_snapshots.sql` + `lib/program-snapshot.js`. `loadProgramCsv` önce canlı sayfayı dener (başarılıysa `tjk_program_snapshots`'a upsert eder), sayfa boşsa **saklanan kopyayı** okur. Cron sabah 04:00 UTC'de bugünün programını yakalar; ertesi günün sonuç koşusu dünün snapshot'ından birleştirir. Program sayfası yalnızca son **3 gün** için denenir (`PROGRAM_WINDOW_DAYS`), yoksa 3 aylık pencerede pist başına boşuna istek atılırdı.
+- **Kapsam ne zaman dolar:** mevcut 1.625 satırlık arşivde `form`/`s20`/`bestTime` **0** kalır (geçmiş geri getirilemez); bir sonraki yarış gününden itibaren yeni satırlarda ~%90–95 dolar. `s20`, KGS ve `weightExtra` böylece **ilk kez gerçek veriyle** test edilebilir hale gelir; `bestTimeFit` ağırlığı 0'da, walk-forward kapısıyla test edilecek.
+- **Testler:** `lib/tjk-csv.test.js` 4 yeni (birleştirme, eşleşmeyen at, adla eşleşme, importer bağlantı guard'ı), `lib/program-snapshot.test.js` 7 yeni (anahtar, upsert/okuma, boş yakalama reddi, SQL parametreleri, canlı→snapshot, boş sayfa→snapshot, hiçbiri yoksa null). Toplam 815/815, kilit 112 dosya / 109 onay.
+- **Yapılması gereken (sandbox'ta DB yok):** migration'ı Neon'a uygula (`db/migrations/20261211_program_snapshots.sql`), sonra `Import TJK` workflow'unu yarış günü çalıştır; ertesi gün sonuç koşusu `programMatchedRunners > 0` göstermeli. Migration yoksa importer uyarı yazıp devam eder (çökmez).
+
+## Current state (v201)
+- Cache: `race-analysis-shell-v201`; tests: 804.
+- **Parser dört veri kaybını kapatıyor (kullanıcı talebi, 11.12.2026 Bursa sayfa kopyasıyla doğrulandı).**
+  1. **`St` sütunundaki takı kodu** artık takıya ekleniyor: `11DS` → `tack: ["SK","DS"]`, `9DS` → `["DB","SK","DS"]`. Önce yalnızca isim hücresi ve ayrı takı sütunu okunuyordu.
+  2. **Jokey fazla kilosu** ayrı alanda: `54,5+2.00` → `weight: 54.5`, `weightExtra: 2`; `53+1.80` → `1.8`. `weight` (derecelendirme) değişmedi, fazla kilo hiçbir skorda kullanılmıyor; arşiv yeniden içe aktarıldığında test edilebilir olacak.
+  3. **`(Satılık)` eki** addan ve takı kodlarının önünden temizleniyor: `BEYOND THE SEA t  DB SKG SK (Satılık)` → ad `BEYOND THE SEA`, takı `["DB","SKG","SK"]`. Parantez zorunlu, `SATILIK AT` gibi gerçek ad korunuyor.
+  4. **`At Sahibi` antrenör yer tutucusu** boşaltılıyor (arşivde atların %11,9'unda vardı; `trainerFit`, `jockeyFit`'in %30'u).
+- **Satıra sarılan `Gny`/`AGF` zaten okunuyordu.** Gerçek sayfa kopyasında uzun satırlar `11,80\t%6(8)` olarak alt satıra sarılıyor ve parser bunu önceki satıra ekliyor (`sourceLines` birleştirmesi); 11 atın 11'inde oran ve AGF doğru. Önceki turdaki "sarılan oran düşüyor" bulgusu **yanlış ölçümdü**: sentetik testte satır zaten 17 hücreydi, birleştirme 18 hücre yapıp kaydırıyordu. Gerçek biçim artık testle pinli.
+- **Kupon değişmedi:** 11.12.2026 Bursa CSV'si `[2,2,2,2,3,4]` = 192 kolon / 240 TL, 1. ayak **#8+#4** — v196/v200 ile birebir aynı. Puanlama ağırlığı, kupon dağıtımı, kalibrasyon ve 6/6 matematiği değişmedi.
+- **Kilit:** `parser.js` çekirdek dosya; `lib/frozen-manifest.json` hash'i onaylı güncellendi, `lib/system-lock.json` 102 onay kaydı (parser.js, service-worker.js, index.html). Sürüm damgası ve cache `v201`.
+- **Testler:** `parser.test.js` 105 (3 yeni test: sarılan Gny + St takısı, fazla kilo + At Sahibi, `(Satılık)`), tam paket 804.
 
 ## Current state (v200)
 - Cache: `race-analysis-shell-v200`.
