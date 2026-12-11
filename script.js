@@ -2277,8 +2277,23 @@ function renderFormulaLab() {
     const odds = horses.map((horse) => Number(byNumber.get(Number(horse.number)).odds) || 0);
     const agf = horses.map((horse) => Number(byNumber.get(Number(horse.number)).agf) || 0);
     const model = horses.map((horse) => Number(horse.modelShare) || 0);
+    const customWeights = {
+      rating: Number($("formulaRatingWeight")?.value) || 0,
+      form: Number($("formulaFormWeight")?.value) || 0,
+      market: Number($("formulaMarketWeight")?.value) || 0,
+      timeFit: Number($("formulaTimeWeight")?.value) || 0,
+      classHistory: Number($("formulaClassWeight")?.value) || 0,
+      jockeyFit: Number($("formulaJockeyWeight")?.value) || 0,
+      weightFit: Number($("formulaWeightFit")?.value) || 0
+    };
+    const customScores = horses.map((horse) => Number(RaceScoring?.weightedFeatureScore?.(horse.features, customWeights)?.score));
+    const weightSum = Object.values(customWeights).reduce((sum, value) => sum + value, 0);
+    const custom = weightSum > 0 && customScores.every((value) => Number.isFinite(value))
+      ? FormulaLab.softmax(customScores, 10)
+      : model;
     const market = FormulaLab.marketProbabilities(odds, agf);
-    const blended = FormulaLab.benter(model, market, beta);
+    const blended = FormulaLab.benter(custom, market, beta);
+    const second = window.RaceHarville?.secondPlace?.(blended) || [];
     const times = horses.map((horse) => FormulaLab.parseTime(byNumber.get(Number(horse.number)).bestTime)).filter((value) => Number.isFinite(value) && value > 0);
     const par = times.length ? formulaMedian(times) : null;
     const distance = Number(race.distance) || Number(parsed.distance) || null;
@@ -2287,7 +2302,7 @@ function renderFormulaLab() {
       const beyer = par && distance ? FormulaLab.beyer(FormulaLab.parseTime(source.bestTime), Number(source.weight), distance, par, weightCoefficient) : null;
       const fairOdds = market[index] > 0 ? 1 / market[index] : null;
       const kelly = FormulaLab.kelly(blended[index], fairOdds, fraction);
-      return { number: horse.number, name: horse.name, model: model[index] * 100, market: market[index] * 100, blended: blended[index] * 100, kelly, beyer };
+      return { number: horse.number, name: horse.name, model: model[index] * 100, custom: custom[index] * 100, market: market[index] * 100, blended: blended[index] * 100, top2: (blended[index] + (second[index] || 0)) * 100, kelly, beyer };
     }).sort((a, b) => b.blended - a.blended);
     return { no: race.no, rows };
   }).filter(Boolean);
@@ -2295,7 +2310,7 @@ function renderFormulaLab() {
     output.innerHTML = '<p class="hint">Formül için yeterli at/AGF/oran verisi yok.</p>';
     return;
   }
-  output.innerHTML = races.map((race) => `<h3>${race.no}. Koşu</h3><table class="formula-lab-table"><thead><tr><th>At</th><th>Model %</th><th>Piyasa %</th><th>Benter %</th><th>Kelly</th><th>Beyer</th></tr></thead><tbody>${race.rows.map((row) => `<tr><td>${row.number} ${escapeHtml(row.name)}</td><td>${row.model.toFixed(1)}</td><td>${row.market.toFixed(1)}</td><td>${row.blended.toFixed(1)}</td><td>${row.kelly === null ? '–' : row.kelly.toFixed(3)}</td><td>${row.beyer === null ? '–' : row.beyer.toFixed(1)}</td></tr>`).join('')}</tbody></table>`).join('');
+  output.innerHTML = races.map((race) => `<h3>${race.no}. Koşu</h3><table class="formula-lab-table"><thead><tr><th>At</th><th>Model %</th><th>Özel %</th><th>Piyasa %</th><th>Benter %</th><th>İlk-2 %</th><th>Kelly</th><th>Beyer</th></tr></thead><tbody>${race.rows.map((row) => `<tr><td>${row.number} ${escapeHtml(row.name)}</td><td>${row.model.toFixed(1)}</td><td>${row.custom.toFixed(1)}</td><td>${row.market.toFixed(1)}</td><td>${row.blended.toFixed(1)}</td><td>${row.top2.toFixed(1)}</td><td>${row.kelly === null ? '–' : row.kelly.toFixed(3)}</td><td>${row.beyer === null ? '–' : row.beyer.toFixed(1)}</td></tr>`).join('')}</tbody></table>`).join('');
 }
 
 async function renderAnalysis(races, targetId = "kosuSonucAlani") {
