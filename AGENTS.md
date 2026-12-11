@@ -3,18 +3,40 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 824 tests).
+- Tests: `npm test` (Node test runner; 827 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
 ## Current state (v206)
-- Cache: `race-analysis-shell-v206`; tests: 824.
+- Cache: `race-analysis-shell-v207`; tests: 827.
 - **Satır birleştirme guard'ı: sessiz at kaybı kapatıldı.** TJK uzun satırların son sütunlarını (`Gny`/`AGF`) alt satıra sarıyor ve parser bunu önceki ata ekliyor. Guard yokken **ilk hücresi sıklet olan dolu bir satır** (`57\t…`) sarma satırı sanılıp önceki ata birleştiriliyordu: 1.349 koşuluk arşiv bülten olarak yeniden yazılıp ayrıştırıldığında **14.680 atın 1.915'i (%13,0) kayboluyordu, 0 uyarı ile**; kalan atların bir kısmında AGF bir sonraki atın değeriyle değişiyordu. Artık bir satır yalnızca **üstteki satırdan daha az hücre** taşıyorsa sarma satırı sayılır (hücre sayısı ham satırdan ölçülür; sondaki sekmeler boş hücredir, kırpılmaz). Ölçüm: sıklet-en-başta yapıştırmada kayıp **1.915 → 0**, kanonik biçimde **0**.
 - **İkinci guard: birleşen satır tablo başlığından genişse kupon bloklanır.** Bir sarma satırı başlık genişliğini aşarsa içine tam bir at satırı karışmıştır; `parseRacesDetailed` bu koşu için **bloklayıcı** uyarı verir ("bir at satırı yanlışlıkla önceki ata birleştirilmiş görünüyor…"). `script.js` parser uyarılarını `blockingWarnings` olarak kullanıyor, yani kupon üretilmez.
 - **Gerçek sarma biçimi korunuyor:** `parser.test.js` satıra sarılan `11,80\t%6(8)` satırını ve `11DS` takı kodunu hâlâ okuyor (110 parser testi). Yeni iki test: (a) sıkletle başlayan satır birleştirilmez ve AGF/oran kaymaz, (b) başlıktan geniş birleşme uyarı üretir. İkisi de eski parser'da kırmızı (eski: 3 at yerine 2 at, ilk atın AGF'si 30 yerine 20, 0 uyarı).
 - **Puanlama/kupon değişmedi:** ağırlıklar, kolon dağıtımı, kalibrasyon ve 6/6 matematiği aynı; kanonik arşiv bültenlerinde ayrıştırma birebir aynı (1.349/1.349 koşu, 14.680/14.680 at, 0 uyarı).
 - **Kilit:** `parser.js` çekirdek dosya; `lib/frozen-manifest.json` hash'i onaylı güncellendi, `lib/system-lock.json` **112 dosya / 125 onay** (`lock:verify` yeşil). Sürüm damgası ve cache `v206`.
 - **MÜHÜR (11.12.2026, v206 canlı):** `feature/parser-row-merge-guard-v206` push → *Test suite* success → *Auto deploy to main* success, elle müdahale yok. Canlı doğrulama: `/service-worker.js` → `race-analysis-shell-v206`, `/index.html` → `Sürüm v206`, `/parser.js` içinde `lastRowCells` guard'ı ve birleşme uyarısı var; **canlı dosya** indirilip sıklet-en-başta fikstüründe çalıştırıldı: **3/3 at, 0 uyarı** (AĞF 30/20/10, oran 2,10/3,40/6,00 kaymıyor).
+
+## Current state (v207)
+- Cache: `race-analysis-shell-v207`; tests: 827.
+- **Küçük kurgu menüsündeki 9 → 27 kolon boşluğu kapatıldı (bu oturumun tek ölçülmüş kazancı).** Menü 2x2 (4), 2x3 (9) verdikten sonra 3x3 (27) / 4x2 (16) / 4x3 (81) / 6x2 (64) arasında atlıyordu; 10–30 kolonluk bütçe 2x3'e mahkûmdu. 261 havuzluk tarama (155 birinci / 106 ikinci, 2026-09-06→12-06, kazanan gizli):
+
+  | kurgu | kolon | 1. havuz tam / 1 eksik | 2. havuz tam / 1 eksik |
+  |---|---|---|---|
+  | 2x2 | 4 | %42,6 / %87,7 | %39,6 / %85,8 |
+  | 2x3 | 9 | %60,0 / %92,9 | %51,9 / %92,5 |
+  | **2x4** | 16 | **%72,9 / %97,4** | **%67,0 / %94,3** |
+  | **2x5** | 25 | **%82,6 / %98,1** | **%77,4 / %96,2** |
+  | **2x6** | 36 | **%91,0 / %99,4** | **%88,7 / %100,0** |
+  | 3x3 | 27 | %37,4 / %80,6 | %33,0 / %76,4 |
+  | 3x4 | 64 | %54,2 / %91,0 | %55,7 / %85,8 |
+  | 4x4 | 256 | %40,0 / %80,0 | %36,8 / %78,3 |
+  | 6x2 | 64 | %0,6 / %14,2 | %1,9 / %6,6 |
+
+  Yani **aynı parada daha az ayak + daha çok at** belirleyici: 25 kolonda 2x5 %82,6 tam isabet, 27 kolonda 3x3 %37,4. Menüye **2x4 / 2x5 / 2x6 / 3x4 / 3x5** eklendi, tüm oranlar bu taramayla güncellendi (eskiler 126/98 havuzluk aynı büyüklükteki taramadandı). `recommended` aynı kuralı korur: bütçeye sığan en yüksek tam isabet.
+- **Sessiz kusur kapandı:** bir şekil, seçilen ayakta o kadar at yoksa artık **hiç önerilmiyor**. Önce `counts = min(picksPerLeg, ranked.length)` sessizce daha az atla oynuyor ama tam şeklin oranını gösteriyordu (3 atlı ayakta "2x6" → 3+3 = 9 kolon, %91 etiketi). `planOption` bu durumda `null` döner; `lib/small-kurgu.test.js` 4 yeni testle pinliyor (merdiven 2→6, bütçeyle yükselen öneri, 2x4 = 16 kolon / 20 TL, at yetmeyen şekil yok).
+- **Deney (kör, 1.345 koşu / 187 gün, 109.800 değerlendirme):** 725 ayak-seçim formülü (tek özellik, ters işaret, 8 el yapımı bileşik, 700 rastgele ağırlıklı bileşik) × 15 yapı (2–6 ayak × 2–4 at) × 5 sıralama (union/AGF/blend/oran/model) × banko. **Eğitimde seçilen formül testte genelleşmiyor:** 14 hücrenin 10'unda tabanın altında; 2x4'te %81,5 → %70,2 gibi görünenler McNemar'da anlamsız (n=57 gün). Sıralama farkı da yok: testte union %39,8 = blend %39,8 · oran %35,5 · AGF/model %34,4 (McNemar p≥0,57). **Ayak seçim formülü değişmedi**; kazanç formülden değil yapıdan (at sayısı) geliyor.
+- **Bütçe-optimal tahsis denendi, ürün kuralı olmadı:** marjinal kapsam çarpımını büyüten tahsis (gün başına en iyi ayak/at dağılımı) 8 kolonda %49,1, 12 kolonda %63,2 veriyor (sabit 2x3 %43,9); ama bu her zaman **2 ayağa** indiği için farklı bir bahis türü (İkili) üretiyor, bu yüzden menüye genel bir "optimizer" olarak konmadı — menüye eksik İkili şekilleri eklendi.
+- Kilit 112 dosya / **129 onay**; frozen manifest 8 dosya (`lib/small-kurgu.js` hash'i onaylı güncellendi). Sürüm damgası ve cache `v207`.
 
 ## Büyük kombinasyon taraması, 2026-12-11 (analiz; kod değişmedi)
 - **Kurulum:** 1.347 koşu (1.349'un 2'si kazanansız), kazanan gizli, sonuç alanları modele verilmedi. Özellikler bir kez `analyzeRace` ile hesaplanıp donduruldu; her kombinasyon `weightedFeatureScore` + `theoreticalWinProbabilities` (normal integral, 240 aralık) ile yeniden puanlandı. Hızlı yolun tabanı `analyzeRace` ile **1.323/1.347 aynı sıra** (24 fark, hepsi komşu sıra). Taban: **%30,0 / %60,1** (tüm arşiv), eğitim 904 → %31,7/%62,2, test 443 → %26,4/%56,0.
