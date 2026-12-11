@@ -58,7 +58,7 @@
 
 ## Standart formul denetimi, 2026-12-11 (analiz; kod degismedi)
 - **Kurulum:** 1.349 kosu / 14.680 at, kazanan gizli; `/tmp/deney/standard.js`. Taban **%29,5 / %61,1**.
-- **Yenilen sure (kazanana saniye):** son kosu AUC **0,641**, son 3 ort **0,658** (kapsam %70,2). Modele +5x top-3 **%58,3**, +10x %55,6; `form` yerine koyunca **%60,7**. Yani sinyal gercek ama modelde `form`+`timeFit` olarak zaten var; **katki yok**.
+- **Yenilen sure (kazanana saniye):** son kosu AUC **0,641**, son 3 ort **0,658** (kapsam %70,2). Modele +5x top-3 **%58,3**, +10x %55,6; `form` yerine koyunca **%60,9**. Yani sinyal gercek ama modelde `form`+`timeFit` olarak zaten var; **katki yok**.
 - **Hiz (m/s = D/t):** AUC 0,607 (son kosu) / 0,609 (son 3); +5x top-3 %56,0. `timePace`/`timeFit` ile ayni bilgi.
 - **Kilo x mesafe baskisi:** +5x top-3 **%41,4** → **zararli**; `weightFit` zaten var.
 - **Pist varyansi / par sure:** v190'da olculdu, normalizasyon hicbir seyi degistirmedi; **ara sure/sectional veri yok** (0/14.680).
@@ -71,6 +71,14 @@
 - **Sonuclar:** taban model **29,50 / 61,08** · piyasa AGF **29,73 / 62,42** · motor beta=0,45 **29,58 / 61,23** · beta=0,65 **30,02 / 62,42** · beta=0,80 **29,65 / 62,56** · beta=0,90 **29,73 / 62,64**. Beyer'siz beta=0,90 62,49 -> Beyer **+0,15**. Piyasasiz 50,56. Beyer tek basina 15,45/40,04 (n=1.139). Kelly (adil veya ham) **0 bahis**.
 - **Anlamlilik:** motor beta=0,90 vs model top-3 **+97/-76, p=0,280**; vs piyasa **+12/-9, p=0,807**. Tarih bolmesi: egitim 64,85 vs piyasa 64,63; test 58,22 vs 58,00; test top-1 26,67 vs 27,11.
 - **Karar: duzeltilmis motor piyasayi yakaliyor, gecmiyor; kullanicinin varsayilan model-agir beta=0,45'i piyasanin altinda. Yeni kod eklenmedi.** Cikis yolu formül degil: veri (sectional/stil) ve kapsam (kirilma kurgusu v213). Arastirma: Beyer'de track variant/par zorunlu, agirlik duzeltmesi ~0,4 puan/lb; Benter log-odds harmani ve ogrenilmis agirlik (piyasa ~%80); Henery ussu ikinci yer kosuluna uygulanir; overround 1/odds toplamiyla normalize edilir, Kelly adil oranla hesaplanir.
+
+## Girdi katmani denetimi, 2026-12-11 (analiz; kod degismedi)
+- **Kendi olcum hatam bulundu ve duzeltildi:** `weightedFeatureScore` bir **nesne** dondurur (`{score, rawScore, coverage, ...}`); erken testlerde sayi sanilip `form -> yenilen sn` **60,7** denmisti. Dogrusu **60,9** (taban 61,1). Ayni hata `modelNoMarket` ve `weightFit` flip testlerinde de vardi; AUC ve blend testleri etkilenmedi (onlar `u.score` sayisini kullaniyor).
+- **Girdi katmani yeniden kuruldu:** en iyi `timePace` **o kosudaki kiloyla** (bugunku kiloyla degil), onceki yarislardan par (%99,3), yenilen sure **bitis farkindan** (`marginLengths` degil), sinif degisimi (`raceType`), pace SD, kilo degisimi. 1.349 kosu, kazanan gizli.
+- **AUC:** beyer (dogru kilo) 0,591 · beyer (bugunku kilo) 0,597 · son 3 yenilen sn 0,658 · son 3 yenilen % **0,661** · pace SD 0,564 · sinif degisimi 0,512 · kilo degisimi 0,467 · form ivmesi 0,648 · tutarlilik 0,652.
+- **Modele +5x top-3:** beyer 56,3 · yenilen % 58,3 · pace SD 57,1 · sinif 51,1 · kilo 50,1 · form ivmesi 55,8 · tutarlilik 58,3. **Hicbiri taban 61,1'i gecmiyor.**
+- **Ozellik degistirme (dogru `.score` ile):** `form <- yenilen sn` 28,9/60,9 · `timeFit <- beyer` 29,6/60,6 · `classHistory <- classDrop` **30,2/61,2** · `weightFit <- kilo degisimi` 29,5/60,6 · `restFit <- pace SD` 29,7/60,9. Tek kucuk iz sinif dususu (+0,7 top-1, +0,1 top-3) = gurultu.
+- **Sonuc: girdi duzeltmeleri formulleri actı mı? Hayir.** Profesyonel motorda hata girdi/koruma idi; sistemin girdisi zaten korumali ve bu sinyaller `form`, `timeFit`, `classHistory`, `weightFit`, `restFit` icinde. Yeni kod eklenmedi.
 
 ## Current state (v213)
 - Cache: `race-analysis-shell-v213`; tests: 827.
