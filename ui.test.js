@@ -459,3 +459,14 @@ test('formula lab is present and runs on the parsed bulletin', () => {
   assert.match(script, /FormulaLab\.benter/);
   assert.match(script, /formulaLabRun/);
 });
+
+test('formula lab exposes custom weights and the Harville top-2 column', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  assert.match(html, /id="formulaRatingWeight"/);
+  assert.match(html, /id="formulaFormWeight"/);
+  assert.match(html, /id="formulaMarketWeight"/);
+  assert.match(script, /RaceScoring\?\.weightedFeatureScore/);
+  assert.match(script, /RaceHarville\?\.secondPlace/);
+  assert.match(script, /İlk-2 %/);
+});

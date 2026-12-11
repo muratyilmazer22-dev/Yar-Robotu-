@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 834 tests).
+- Tests: `npm test` (Node test runner; 836 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -86,6 +86,12 @@
 - **WolframAlpha / Desmos / GeoGebra:** sembolik dogrulama ve olasilik/kaplama egrisi cizimi icin yararli; uretimde yer almaz (API ucretli/ gereksiz bagimlilik).
 - **Colab / Jupyter / R / statsmodels:** kosullu logit, karisik model, bootstrap gibi **offline** deneyler icin yararli; uretim Node/Vercel oldugu icin yeni Python bagimliligi eklenmez.
 - **Karar:** uygulamaya harici hesap makinesi/API **eklenmedi**. Cevrimici istatistik araclari yalnizca **dogrulama katmani** olarak kullanilir; her yeni p-degeri kesin binom/chi-square ile capraz kontrol edilir.
+
+## Current state (v215)
+- Cache: `race-analysis-shell-v215`; tests: 836.
+- **Formül laboratuvarına özel ağırlık ve Harville eklendi (gösterim).** HP, form, piyasa, derece, sınıf, jokey ve sıklet için kaydırıcılar; özel ağırlıklarla `weightedFeatureScore` → softmax → **Özel %**; Benter bu özel model üzerinden. **İlk-2 %** sütunu `RaceHarville.secondPlace` ile (p + ikinci). Puanlama, kupon, ağırlık ve kalibrasyon değişmedi.
+- `lib/formula-lab.js` `softmax` (7 test); `ui.test.js` 1 test daha; service worker v215.
+- Kilit: `lib/formula-lab.js`, `index.html`, `script.js`, `service-worker.js` onay kaydıyla.
 
 ## Current state (v214)
 - Cache: `race-analysis-shell-v214`; tests: 834.
