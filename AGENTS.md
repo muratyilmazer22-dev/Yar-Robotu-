@@ -3,9 +3,15 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 833 tests).
+- Tests: `npm test` (Node test runner; 817 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v210)
+- Cache: `race-analysis-shell-v210`; tests: 817.
+- **Karar kartı kaldırıldı (kullanıcı isteği).** Kart "OYNA · 2+5" diyor, aynı kartta "beklenen getiri … maliyetin %47.5'i döner" yazıyordu: yani oynanmasını önerdiği kuponun uzun vadeli getirisi maliyetin altında. Bu çelişkiyi taşımamak için kart, `lib/decision-card.js`, 15 testlik dosyası, CSS kuralları, `index.html` script etiketi ve service worker girdisi kaldırıldı. `Havuz ve devir · uzun vadeli beklenti` bloğu, `lib/pool-value.js`, kupon, sıralama, ağırlık ve kalibrasyon **duruyor**.
+- **Kupon değişmedi:** karar kartı yalnız gösterimdi; 241 havuzda 300 TL 4/6+ 48,1 (p=0,046), 600 TL 52,7. `renderKurguCoupons` artık doğrudan başlık + kupon seçenekleri + havuz bloğu basıyor.
+- **Kilit/dondurma:** `lib/system-lock.json` **111 dosya** (decision-card çıktı), onay kaydı eklendi; sürüm/cache `v210`.
 
 ## Current state (v209)
 - Cache: `race-analysis-shell-v209`; tests: 833.
