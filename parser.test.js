@@ -1675,6 +1675,105 @@ test('reads s20 and owner by header, and keeps s20 null when the column is missi
   assert.equal(shiftedHorse.bestTime, '2.16.31');
 });
 
+// TJK adds the gate number to the name cell a few hours before the race ("ROGER KING" ->
+// "ROGER KING (1)") and prints the apprentice allowance glued to the weight ("54,5+2.00").
+// Both shapes must yield the same horse; otherwise the row shifts and the model scores a
+// different animal (2026-12-11 Bursa report).
+test('a gate number in the name cell and a glued weight allowance do not shift the row', () => {
+  const header = 'At No;At İsmi;Yaş;Orijin(Baba);Orijin(Anne);Kilo;Jokey Adı;Sahip Adı;Antrenör Adı;St;AGF;H;Son 6 Yarış;KGS;s20;EnİyiDerece';
+  const row = (name, weight) => `7;${name};2y d  e;FEARLESS KING (GB);DEMİRCİ GÜZELİ;${weight};O.YILDIZ;MAHMUT ÖZKAN;H.DEMİRBAŞ;1;%10.58(5);41;Ç6K6K1;11;20;1:30.29`;
+  const parse = (name, weight) => {
+    const detailed = parseRacesDetailed(['2. Kosu :   14.30;Handikap 15 /H2; 2 Yaşlı İngilizler; kg; 1400m; Kum', header, row(name, weight)].join('\n'));
+    return { horse: detailed.races[0].horses[0], warnings: detailed.warnings };
+  };
+  const plain = parse('ROGER KING KG DB', '54,5 +2.00').horse;
+  const variants = [
+    parse('ROGER KING (1) KG DB', '54,5 +2.00'),
+    parse('ROGER KING (1) KG DB', '54,5+2.00'),
+    parse('ROGER KING (1) KG DB', '54.5+2.00')
+  ];
+  assert.equal(plain.name, 'ROGER KING');
+  assert.equal(plain.parentheticalHorseNumber, null);
+  for (const { horse, warnings } of variants) {
+    assert.equal(warnings.length, 0);
+    assert.equal(horse.name, 'ROGER KING', 'forma numarası isimden temizlenmeli');
+    assert.equal(horse.no, 7);
+    assert.equal(horse.parentheticalHorseNumber, 1, 'forma numarası ayrı alanda durmalı');
+    assert.equal(horse.weight, 54.5, 'sıklet fazlası sıklete karışmamalı');
+    assert.equal(horse.handicapPoints, 41, 'HP kaymamalı');
+    assert.equal(horse.agf, 10.58, 'AGF kaymamalı');
+    assert.equal(horse.form, 'Ç6K6K1', 'son 6 kaymamalı');
+    assert.equal(horse.s20, 20, 's20 kaymamalı');
+    assert.equal(horse.daysSinceLastRace, 11, 'KGS kaymamalı');
+    assert.equal(horse.programStartNumber, 1, 'start sütunu kaymamalı');
+    assert.deepEqual(horse.tack, ['KG', 'DB']);
+  }
+});
+// The TJK program page wraps the odds/AGF cells onto a second line for long rows
+// ("11,80\t%6(8)") and prints the gate tack inside the St cell ("11DS"). Both must be read.
+test('reads a wrapped Gny/AGF line and the tack code printed in the St cell', () => {
+  const header = 'N\tAt İsmi\tYaş\tOrijin(Baba - Anne)\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tEn İyi D.\tGny\tAGF\tİdm';
+  const rows = [
+    '1\tDRAGON VICTORY (5) SK \t2y d e\tKLIMT (USA)- NO DELUSION (USA) / STREET CRY (IRE)\t57,5\tA.CEYLAN AP \tHASAN KARAKEÇİ\tN.KAYA\t11DS \t51\t114585\t59\t16\t1.30.45',
+    '11,80\t%6(8)\t',
+    '11\tOLD GUARD (2) DB SK \t2y d e\tBATTLEGROUND (USA)- THE CATCHY / HALICARNASSUS (IRE)\t53+2.00 \tA.YILDIZ\tMURAT DİNİZ\tA.MANTAŞ\t2\t38\t441\t84\t20\t\t4,45\t%10(6)\t'
+  ];
+  const detailed = parseRacesDetailed(['2. Koşu 14.30Handikap 15 /H2 , 2 Yaşlı İngilizler, 1400 Kum', header, ...rows].join('\n'));
+  const [race] = detailed.races;
+  assert.equal(race.horses.length, 2);
+  const [first, second] = race.horses;
+  assert.equal(first.name, 'DRAGON VICTORY');
+  assert.equal(first.programStartNumber, 11);
+  assert.deepEqual(first.tack, ['SK', 'DS'], 'St hücresindeki DS takıya eklenmeli');
+  assert.equal(first.odds, 11.8, 'satıra sarılan Gny okunmalı');
+  assert.equal(first.agf, 6);
+  assert.equal(first.weight, 57.5);
+  assert.equal(first.weightExtra, null);
+  assert.equal(second.name, 'OLD GUARD');
+  assert.equal(second.odds, 4.45, 'aynı satırdaki Gny okunmalı');
+  assert.equal(second.agf, 10);
+  assert.equal(second.bestTime, '', 'boş En İyi D. boş kalmalı');
+  assert.equal(second.weightExtra, 2, 'fazla kilo ayrı alanda tutulmalı');
+});
+
+test('keeps the jockey overweight and drops the "At Sahibi" trainer placeholder', () => {
+  const header = 'N\tAt İsmi\tYaş\tOrijin\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tEn İyi D.\tGny\tAGF';
+  const rows = [
+    '7\tROGER KING (1) KG DB \t2y d e\tFEARLESS KING (GB)- DEMİRCİ GÜZELİ / VELOCIRAPTOR (GB)\t54,5+2.00 \tO.YILDIZ\tMAHMUT ÖZKAN\tH.DEMİRBAŞ\t1\t41\t661\t11\t20\t1.30.29\t6,10\t%11(5)',
+    '4\tDREAM SHIP SK \t2y d d\tMENDIP (USA)- DEKMAN\t57\tMAH.TURAN\tÖZKAN SAVRAN\tAt Sahibi\t9\t24\tK4Ç8Ç5K5K6\t32\t15\t\t1,72\t%1.72(8)'
+  ];
+  const detailed = parseRacesDetailed(['2. Koşu 14.30Handikap 15 /H2 , 2 Yaşlı İngilizler, 1400 Kum', header, ...rows].join('\n'));
+  const [race] = detailed.races;
+  const king = race.horses.find((horse) => horse.name === 'ROGER KING');
+  const dream = race.horses.find((horse) => horse.name === 'DREAM SHIP');
+  assert.equal(king.weight, 54.5);
+  assert.equal(king.weightExtra, 2);
+  assert.equal(king.odds, 6.1);
+  assert.equal(king.agf, 11);
+  assert.equal(king.trainer, 'H.DEMİRBAŞ');
+  assert.equal(dream.trainer, '', 'At Sahibi placeholder antrenör sayılmamalı');
+  assert.equal(dream.weightExtra, null);
+});
+test('drops the "(Satılık)" sale suffix and keeps the tack codes written before it', () => {
+  const header = 'N\tAt İsmi\tYaş\tOrijin\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tEn İyi D.\tGny\tAGF';
+  const row = '10\tBEYOND THE SEA t  DB SKG SK (Satılık) \t6y d k\tVICTORY GALLOP (CAN)- DERYA SULTAN / LION HEART (USA)\t52\tİ.S.SÖĞÜT\tMAHSUM EROL\tS.UYSAL\t7\t43\t664598\t5\t13\t1.29.42\t53,65\t%1(10)';
+  const detailed = parseRacesDetailed(['3. Koşu 19.30Maiden/Satış , 2 Yaşlı İngilizler, 57 kg, 1400 Kum', header, row].join('\n'));
+  const horse = detailed.races[0].horses[0];
+  assert.equal(horse.name, 'BEYOND THE SEA');
+  assert.deepEqual(horse.tack, ['DB', 'SKG', 'SK']);
+  assert.equal(horse.odds, 53.65);
+  assert.equal(horse.agf, 1);
+
+  const named = parseRacesDetailed(['1. Koşu 14.00 1400 Kum', header,
+    '1\tSATILIK AT KG DB\t2y d e\tA - B\t54\tJ\tS\tT\t1\t40\t123\t10\t15\t1.30.00\t3,50\t%10(1)'].join('\n'));
+  assert.equal(named.races[0].horses[0].name, 'SATILIK AT', 'parantezsiz SATILIK adın parçasıdır');
+});
+
+
+
+
+
+
 const NEW_FORMAT_HEADER = 'At No;At İsmi;Yaş;Orijin(Baba);Orijin(Anne);Kilo;Jokey Adı;Sahip Adı;Antrenör Adı;St;AGF;H;Son 6 Yarış;KGS;s20;EnİyiDerece';
 const NEW_FORMAT_ROWS = [
   '1;ERSELEFE KG DB SK;4y k  a;ARASLI;ILIMLI;59\t5;E.AKPINAR AP;KEMAL ALTIN;KEM.ALTIN;1;;53;K6K0K5K5K5K1;7;20;2:16.31',
@@ -1793,4 +1892,24 @@ test('a copied TJK program page keeps the venue unset and reads the condition li
   const conditions = parseRaceConditions(page);
   assert.equal(conditions.trackCondition, 'normal');
   assert.equal(conditions.weather, 'cok bulutlu');
+});
+
+test('reads the bulletin İdm column as workoutTime and keeps En İyi D. apart from Ganyan', () => {
+  const text = `1. Koşu 14.30 Handikap 15 1400m Kum
+N\tAt İsmi\tYaş\tOrijin(Baba - Anne)\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tEn İyi D.\tGny\tAGF\tİdm
+1\tDRAGON VICTORY (5) SK\t2y d e\tKLIMT (USA)- NO DELUSION (USA)\t57,5\tA.CEYLAN AP\tHASAN KARAKEÇİ\tN.KAYA\t11DS\t51\t114585\t59\t16\t1.30.45\t11,80\t%6(8)\t1.02.15
+2\tROGER KING (1) KG DB\t2y d e\tFEARLESS KING (GB)- DEMİRCİ GÜZELİ\t54,5+2.00\tO.YILDIZ\tMAHMUT ÖZKAN\tH.DEMİRBAŞ\t1\t41\t661\t11\t20\t1.30.29\t6,10\t%11(5)\t-`;
+  const parsed = parseRacesDetailed(text);
+  assert.equal(parsed.warnings.length, 0);
+  const [first, second] = parsed.races[0].horses;
+  assert.equal(first.workoutTime, '1.02.15');
+  assert.equal(first.bestTime, '1.30.45');
+  assert.equal(first.odds, 11.8);
+  assert.equal(first.s20, 16);
+  assert.equal(first.programStartNumber, 11);
+  assert.deepEqual(first.tack, ['SK', 'DS']);
+  assert.equal(first.daysSinceLastRace, 59);
+  assert.equal(second.workoutTime, '');
+  assert.equal(second.weightExtra, 2);
+  assert.equal(second.bestTime, '1.30.29');
 });

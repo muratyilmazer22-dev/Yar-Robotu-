@@ -4,7 +4,9 @@ const { createQualityAuditRows, assessRaceQuality } = require('./lib/archive-qua
 const { raceHistoryAudit } = require('./lib/db/schema');
 const { refreshAutomaticModel } = require('./lib/automatic-learning');
 const { and, gte, lte, sql } = require('drizzle-orm');
-const { parseTjkCsv, parseCsvLink, parseMeetingConditions, parseMargin, normalizeName } = require('./lib/tjk-csv');
+const { parseTjkCsv, parseCsvLink, parseMeetingConditions, parseMargin, normalizeName, mergeProgramData } = require('./lib/tjk-csv');
+const parser = require('./parser');
+const { loadProgramCsv } = require('./lib/program-snapshot');
 const { mergeArchiveRecord, partitionRecordsForUpsert, raceKey } = require('./lib/archive-enrichment');
 const { summarizeNumbering, countNumberingRepairs } = require('./lib/archive-numbering-report');
 const { normalizeArchiveRows } = require('./lib/archive-normalization');
@@ -14,6 +16,7 @@ const { shiftDate, todayInTurkey } = require('./lib/race-dates');
 const ORIGIN = 'https://www.tjk.org';
 const TURKEY_CITY_IDS = new Set(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
 const REQUEST_DELAY_MS = 400;
+const PROGRAM_WINDOW_DAYS = 3;
 const REQUEST_TIMEOUT_MS = 30000;
 const REQUEST_ATTEMPTS = 3;
 const REQUEST_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
@@ -75,6 +78,28 @@ async function getPage(url, accept = 'text/html', { attempts = REQUEST_ATTEMPTS,
     }
   }
   throw lastError;
+}
+
+// The result CSV has no form, KGS, s20, best time or extra kilos; those live in the program CSV
+// of the same meeting. TJK keeps that page only on race day, so a result run reads the capture
+// stored earlier and, when the page is still live, stores it for the next run.
+async function attachProgramData(races, date, cityId, { query = null, warnings = [] } = {}) {
+  if (!Array.isArray(races) || !races.length || !cityId) return 0;
+  const city = races[0]?.city || '';
+  const url = `${ORIGIN}/TR/YarisSever/Info/Page/GunlukYarisProgrami?QueryParameter_Tarih=${dateToTjk(date)}&QueryParameter_SehirId=${cityId}`;
+  const loaded = await loadProgramCsv({ fetchText: getPage, parseCsvLink, query, warnings }, { date, city, cityId, url });
+  if (!loaded) {
+    warnings.push(`${date} ${city}: no program CSV (TJK publishes it only on race day and no snapshot was captured).`);
+    return 0;
+  }
+  const parsed = parser.parseRacesDetailed(loaded.csv);
+  if (!parsed.races.length) {
+    warnings.push(`${date} ${city}: ${loaded.source} program CSV contained no races.`);
+    return 0;
+  }
+  const { matched } = mergeProgramData(races, parsed.races);
+  if (!matched) warnings.push(`${date} ${city}: ${loaded.source} program CSV parsed but no horse matched.`);
+  return matched;
 }
 
 async function parseCityResultPage(html, raceDate, city, sourceUrl, warnings = []) {
@@ -251,6 +276,8 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
   const records = [];
   const warnings = [];
   let workoutAttached = 0;
+  let programMatched = 0;
+  const query = (sql, params) => pool.query(sql, params);
   for (let date = from; date <= to; date = shiftDate(date, 1)) {
     try {
       const indexUrl = `${ORIGIN}/TR/YarisSever/Info/Page/GunlukYarisSonuclari?QueryParameter_Tarih=${dateToTjk(date)}`;
@@ -262,6 +289,12 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
           const html = await getPage(link.url);
           const cityRaces = await parseCityResultPage(html, date, link.city, link.url, warnings);
           if (cityRaces.length) {
+            // The program page only exists on race day; older meetings cannot be recovered from
+            // TJK, so do not spend a request per meeting on the whole three-month window.
+            if (date >= shiftDate(to, -PROGRAM_WINDOW_DAYS)) {
+              await new Promise((resolve) => setTimeout(resolve, REQUEST_DELAY_MS));
+              programMatched += await attachProgramData(cityRaces, date, link.cityId, { query, warnings });
+            }
             try {
               const workoutRows = await fetchWorkoutRows(date, link.city, { timeoutMs: 9000 });
               const attached = enrichRaces(cityRaces, workoutRows);
@@ -364,6 +397,7 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
     numberingBefore,
     numberingAfter,
     workoutAttachedRunners: workoutAttached,
+    programMatchedRunners: programMatched,
     needsReview: records.filter((row) => assessRaceQuality(row).status !== 'complete').length,
     warningCount: warnings.length,
     warningSamples: warnings.slice(0, 10)
@@ -401,4 +435,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { decodeEntities, textFromHtml, dateToTjk, threeMonthsAgo, parseCityLinks, parseRacePage, parseCityResultPage, buildHorseNumberMap, getPage, importArchive };
+module.exports = { decodeEntities, textFromHtml, dateToTjk, threeMonthsAgo, parseCityLinks, parseRacePage, parseCityResultPage, attachProgramData, buildHorseNumberMap, getPage, importArchive };

@@ -1,6 +1,9 @@
 {
   "lockedAt": "2026-12-11",
   "files": {
+    ".github/workflows/auto-deploy.yml": "5ef8c8df82a8c5879a28a17dc46b8e71806747a4d5bcb5f9f23f1d95e2aa3322",
+    ".github/workflows/import-tjk.yml": "456f89c59e752a5348339e6c1e4d558a27df54a5f3fea6456a4e750440da8e5c",
+    ".github/workflows/test.yml": "9383d6cc0fb78bd0ceeac01d741cfd6f13438cdb8e948b5e5527177d90d4c821",
     "api/backtest.js": "9564e87d855efa6d89583667102c4dbad39e4a866e112d6da87e570ceef92237",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
@@ -9,10 +12,20 @@
     "api/result-image.js": "80c0e988a99cb4987ee2a5c6e900df974da4848acaf29a5e0647814fbd97943f",
     "api/user-ancestors.js": "82443713d19b89c3fbc2ec4e7a442cf08d15897bbba7f1e5b06b400c02a2f2c2",
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
+    "aygir_veritabani.json": "7c62f50e522d25931af7959a9bee366508fc699387a23f83f30387f913fe29a5",
     "class-history.js": "b8ed4be39373a5316809af1f2b90ea6871c931cd5523472b8fede139486a75e2",
+    "db/migrations/20261204_bulletin_fiction_documents.sql": "6ad11fb50d6bb57e92bc2ad23e2f52ae9d88c5bcd3cda2ee0fa303f37b481283",
+    "db/migrations/20261207_core_tables.sql": "a1d46f108dfbb00d59d2a9f9a1f1cd409fe8eb3938402eca053d82c620efde8f",
+    "db/migrations/20261211_program_snapshots.sql": "2d3a85c0cc42a8081b2972a2f798da0d2c09fc410d137b7f1ee7842c89d2958e",
     "firebase-memory-loader.js": "75a38fd89781380ac527f5206e883a437789d86f2f682f8c1edf29eab515fc66",
-    "index.html": "10e4f1e055a8ecaf167590057411291f5136a47a96486ece5be4c444e98fd3a1",
+    "firestore.rules": "8ac251827789ba4a12b87306056917bdcb8281620c3b96662a6a89f0473b5db1",
+    "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
+    "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
+    "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
+    "index.html": "1ba7a56fc785fb479dd0483a3c922993e1bd34613d84d2c7a161e4d33cb20da4",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
+    "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
+    "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
     "lib/advanced-model-evaluation.js": "99dbca5f30a01f6440aafba1bf7916577082e4829b7c180fcf41df438881baa2",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
     "lib/archive-normalization.js": "48339b0e3faa86018282d14b81d5b405b4673b48220455049a423d08820596b0",
@@ -56,6 +69,7 @@
     "lib/pre-race-check.js": "0c6b0e471f8ca79467dbef4a92d0cf9991aa5e4f99f56c739b7945709525fd49",
     "lib/private-result-images.js": "82ca8c242c7bc78b49d77f0f58ac4892174789cc279bbeba9c0f204947f5d17c",
     "lib/probability-calibration.js": "37de888e4b249df0c8f1a046940359ea45c1406b2bacf1aa4dbe98abcf7096e4",
+    "lib/program-snapshot.js": "279501a3b826fc655dbc1f0a08dba440b3175d7a022aad25fcf9dd1f78dd2d44",
     "lib/race-context.js": "d9afeac67b994860e820dccd71d503ce9c65b88ca67a0e7c1ed3d0eeda16c7ef",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
@@ -76,14 +90,17 @@
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
     "lib/six-leg-plan-backtest.js": "e0ee53c647f9a1997a56833e50fccf724057c455d00d0897bab0e744cb4a74f4",
     "lib/small-kurgu.js": "ebf67b61ff22b2b2b6fea858f9824175ce5207461659ab3f13d608fbea2af649",
-    "lib/system-lock.js": "5029bafc74eecfe9a2cc628731068ffa4200d05f7c5fcfbf82a313148f3e4027",
+    "lib/system-lock.js": "e72c049029464103a18497678f5bbc584b994f2948457da26e237090f20b4f3c",
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
-    "lib/tjk-csv.js": "10358d2f2d2174d80004a3d1ba727dc87ddf22271a3b7d5884bb14206f034e45",
+    "lib/tjk-csv.js": "316551ab591b5f9f5a36c0dea4282401ce868b0e546e757ac4ca13f8ff920aef",
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
+    "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
+    "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
     "package.json": "3efeb8def5b0ea9a7969b5e23b68cadff44b2379f0ba983b3b10558cfe64cea9",
-    "parser.js": "a3c60eea47c4cdedd05fd345d0da44f05389e059f7c66b879bb4f96e739fa080",
+    "parser.js": "495fd2d9b8d4acfc652a618cc414bd9e522dd79774483fb9d286f4b72487b552",
+    "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
     "script.js": "1737425b7d440f937bd4357e12df66a8973eb5834f12252b05f2f4c5cfbdb0f1",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
@@ -94,7 +111,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "8009a852b2a8af3b2a8166f11b80c835f90fb65b8cdabf0f9f9acd7d3be0e4f1",
+    "service-worker.js": "a14c5c50c7b3feb733dab671b9d9b46a08514b0aea17ae7092c375360328b6db",
     "vercel.json": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f"
   },
   "approvals": [
@@ -671,6 +688,216 @@
       "approvedBy": "kullanici",
       "date": "2026-12-11",
       "reason": "v200: venue-detection.js icindeki kullanilmayan DOMESTIC_CODES ihracati kaldirildi (olu kod temizligi, davranis ayni)"
+    },
+    {
+      "file": ".github/workflows/auto-deploy.yml",
+      "sha256": "5ef8c8df82a8c5879a28a17dc46b8e71806747a4d5bcb5f9f23f1d95e2aa3322",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kilit kapsami tamamlandi: kok scriptler artik sabit listeden degil dizinden bulunuyor (import-tjk-history.js, repair-archive.js ve gelecekteki kok CLI'lar), kurgu/index.html + kurgu/styles.css, manifest.webmanifest, horse-icon-192/512.png, firestore.rules, db/migrations/*.sql, .github/workflows/*.yml ve aygir_veritabani.json + package-lock.json kilitli. Yeni kok script, sayfa varligi, migration veya workflow onaysiz eklenemez. Kilit araci lib/system-lock.js bu istek uzerine degisti."
+    },
+    {
+      "file": ".github/workflows/import-tjk.yml",
+      "sha256": "456f89c59e752a5348339e6c1e4d558a27df54a5f3fea6456a4e750440da8e5c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kilit kapsami tamamlandi: kok scriptler artik sabit listeden degil dizinden bulunuyor (import-tjk-history.js, repair-archive.js ve gelecekteki kok CLI'lar), kurgu/index.html + kurgu/styles.css, manifest.webmanifest, horse-icon-192/512.png, firestore.rules, db/migrations/*.sql, .github/workflows/*.yml ve aygir_veritabani.json + package-lock.json kilitli. Yeni kok script, sayfa varligi, migration veya workflow onaysiz eklenemez. Kilit araci lib/system-lock.js bu istek uzerine degisti."
+    },
+    {
+      "file": ".github/workflows/test.yml",
+      "sha256": "9383d6cc0fb78bd0ceeac01d741cfd6f13438cdb8e948b5e5527177d90d4c821",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kilit kapsami tamamlandi: kok scriptler artik sabit listeden degil dizinden bulunuyor (import-tjk-history.js, repair-archive.js ve gelecekteki kok CLI'lar), kurgu/index.html + kurgu/styles.css, manifest.webmanifest, horse-icon-192/512.png, firestore.rules, db/migrations/*.sql, .github/workflows/*.yml ve aygir_veritabani.json + package-lock.json kilitli. Yeni kok script, sayfa varligi, migration veya workflow onaysiz eklenemez. Kilit araci lib/system-lock.js bu istek uzerine degisti."
+    },
+    {
+      "file": "aygir_veritabani.json",
+      "sha256": "7c62f50e522d25931af7959a9bee366508fc699387a23f83f30387f913fe29a5",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kilit kapsami tamamlandi: kok scriptler artik sabit listeden degil dizinden bulunuyor (import-tjk-history.js, repair-archive.js ve gelecekteki kok CLI'lar), kurgu/index.html + kurgu/styles.css, manifest.webmanifest, horse-icon-192/512.png, firestore.rules, db/migrations/*.sql, .github/workflows/*.yml ve aygir_veritabani.json + package-lock.json kilitli. Yeni kok script, sayfa varligi, migration veya workflow onaysiz eklenemez. Kilit araci lib/system-lock.js bu istek uzerine degisti."
+    },
+    {
+      "file": "db/migrations/20261204_bulletin_fiction_documents.sql",
+      "sha256": "6ad11fb50d6bb57e92bc2ad23e2f52ae9d88c5bcd3cda2ee0fa303f37b481283",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kilit kapsami tamamlandi: kok scriptler artik sabit listeden degil dizinden bulunuyor (import-tjk-history.js, repair-archive.js ve gelecekteki kok CLI'lar), kurgu/index.html + kurgu/styles.css, manifest.webmanifest, horse-icon-192/512.png, firestore.rules, db/migrations/*.sql, .github/workflows/*.yml ve aygir_veritabani.json + package-lock.json kilitli. Yeni kok script, sayfa varligi, migration veya workflow onaysiz eklenemez. Kilit araci lib/system-lock.js bu istek uzerine degisti."
+    },
+    {
+      "file": "db/migrations/20261207_core_tables.sql",
+      "sha256": "a1d46f108dfbb00d59d2a9f9a1f1cd409fe8eb3938402eca053d82c620efde8f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kilit kapsami tamamlandi: kok scriptler artik sabit listeden degil dizinden bulunuyor (import-tjk-history.js, repair-archive.js ve gelecekteki kok CLI'lar), kurgu/index.html + kurgu/styles.css, manifest.webmanifest, horse-icon-192/512.png, firestore.rules, db/migrations/*.sql, .github/workflows/*.yml ve aygir_veritabani.json + package-lock.json kilitli. Yeni kok script, sayfa varligi, migration veya workflow onaysiz eklenemez. Kilit araci lib/system-lock.js bu istek uzerine degisti."
+    },
+    {
+      "file": "firestore.rules",
+      "sha256": "8ac251827789ba4a12b87306056917bdcb8281620c3b96662a6a89f0473b5db1",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kilit kapsami tamamlandi: kok scriptler artik sabit listeden degil dizinden bulunuyor (import-tjk-history.js, repair-archive.js ve gelecekteki kok CLI'lar), kurgu/index.html + kurgu/styles.css, manifest.webmanifest, horse-icon-192/512.png, firestore.rules, db/migrations/*.sql, .github/workflows/*.yml ve aygir_veritabani.json + package-lock.json kilitli. Yeni kok script, sayfa varligi, migration veya workflow onaysiz eklenemez. Kilit araci lib/system-lock.js bu istek uzerine degisti."
+    },
+    {
+      "file": "horse-icon-192.png",
+      "sha256": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kilit kapsami tamamlandi: kok scriptler artik sabit listeden degil dizinden bulunuyor (import-tjk-history.js, repair-archive.js ve gelecekteki kok CLI'lar), kurgu/index.html + kurgu/styles.css, manifest.webmanifest, horse-icon-192/512.png, firestore.rules, db/migrations/*.sql, .github/workflows/*.yml ve aygir_veritabani.json + package-lock.json kilitli. Yeni kok script, sayfa varligi, migration veya workflow onaysiz eklenemez. Kilit araci lib/system-lock.js bu istek uzerine degisti."
+    },
+    {
+      "file": "horse-icon-512.png",
+      "sha256": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kilit kapsami tamamlandi: kok scriptler artik sabit listeden degil dizinden bulunuyor (import-tjk-history.js, repair-archive.js ve gelecekteki kok CLI'lar), kurgu/index.html + kurgu/styles.css, manifest.webmanifest, horse-icon-192/512.png, firestore.rules, db/migrations/*.sql, .github/workflows/*.yml ve aygir_veritabani.json + package-lock.json kilitli. Yeni kok script, sayfa varligi, migration veya workflow onaysiz eklenemez. Kilit araci lib/system-lock.js bu istek uzerine degisti."
+    },
+    {
+      "file": "import-tjk-history.js",
+      "sha256": "da587cbce6fb6d00c7647997789fb3319704ecc70b9f0f90c936665dc8e7cc38",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kilit kapsami tamamlandi: kok scriptler artik sabit listeden degil dizinden bulunuyor (import-tjk-history.js, repair-archive.js ve gelecekteki kok CLI'lar), kurgu/index.html + kurgu/styles.css, manifest.webmanifest, horse-icon-192/512.png, firestore.rules, db/migrations/*.sql, .github/workflows/*.yml ve aygir_veritabani.json + package-lock.json kilitli. Yeni kok script, sayfa varligi, migration veya workflow onaysiz eklenemez. Kilit araci lib/system-lock.js bu istek uzerine degisti."
+    },
+    {
+      "file": "kurgu/index.html",
+      "sha256": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kilit kapsami tamamlandi: kok scriptler artik sabit listeden degil dizinden bulunuyor (import-tjk-history.js, repair-archive.js ve gelecekteki kok CLI'lar), kurgu/index.html + kurgu/styles.css, manifest.webmanifest, horse-icon-192/512.png, firestore.rules, db/migrations/*.sql, .github/workflows/*.yml ve aygir_veritabani.json + package-lock.json kilitli. Yeni kok script, sayfa varligi, migration veya workflow onaysiz eklenemez. Kilit araci lib/system-lock.js bu istek uzerine degisti."
+    },
+    {
+      "file": "kurgu/styles.css",
+      "sha256": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kilit kapsami tamamlandi: kok scriptler artik sabit listeden degil dizinden bulunuyor (import-tjk-history.js, repair-archive.js ve gelecekteki kok CLI'lar), kurgu/index.html + kurgu/styles.css, manifest.webmanifest, horse-icon-192/512.png, firestore.rules, db/migrations/*.sql, .github/workflows/*.yml ve aygir_veritabani.json + package-lock.json kilitli. Yeni kok script, sayfa varligi, migration veya workflow onaysiz eklenemez. Kilit araci lib/system-lock.js bu istek uzerine degisti."
+    },
+    {
+      "file": "lib/system-lock.js",
+      "sha256": "e72c049029464103a18497678f5bbc584b994f2948457da26e237090f20b4f3c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kilit kapsami tamamlandi: kok scriptler artik sabit listeden degil dizinden bulunuyor (import-tjk-history.js, repair-archive.js ve gelecekteki kok CLI'lar), kurgu/index.html + kurgu/styles.css, manifest.webmanifest, horse-icon-192/512.png, firestore.rules, db/migrations/*.sql, .github/workflows/*.yml ve aygir_veritabani.json + package-lock.json kilitli. Yeni kok script, sayfa varligi, migration veya workflow onaysiz eklenemez. Kilit araci lib/system-lock.js bu istek uzerine degisti."
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kilit kapsami tamamlandi: kok scriptler artik sabit listeden degil dizinden bulunuyor (import-tjk-history.js, repair-archive.js ve gelecekteki kok CLI'lar), kurgu/index.html + kurgu/styles.css, manifest.webmanifest, horse-icon-192/512.png, firestore.rules, db/migrations/*.sql, .github/workflows/*.yml ve aygir_veritabani.json + package-lock.json kilitli. Yeni kok script, sayfa varligi, migration veya workflow onaysiz eklenemez. Kilit araci lib/system-lock.js bu istek uzerine degisti."
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kilit kapsami tamamlandi: kok scriptler artik sabit listeden degil dizinden bulunuyor (import-tjk-history.js, repair-archive.js ve gelecekteki kok CLI'lar), kurgu/index.html + kurgu/styles.css, manifest.webmanifest, horse-icon-192/512.png, firestore.rules, db/migrations/*.sql, .github/workflows/*.yml ve aygir_veritabani.json + package-lock.json kilitli. Yeni kok script, sayfa varligi, migration veya workflow onaysiz eklenemez. Kilit araci lib/system-lock.js bu istek uzerine degisti."
+    },
+    {
+      "file": "repair-archive.js",
+      "sha256": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kilit kapsami tamamlandi: kok scriptler artik sabit listeden degil dizinden bulunuyor (import-tjk-history.js, repair-archive.js ve gelecekteki kok CLI'lar), kurgu/index.html + kurgu/styles.css, manifest.webmanifest, horse-icon-192/512.png, firestore.rules, db/migrations/*.sql, .github/workflows/*.yml ve aygir_veritabani.json + package-lock.json kilitli. Yeni kok script, sayfa varligi, migration veya workflow onaysiz eklenemez. Kilit araci lib/system-lock.js bu istek uzerine degisti."
+    },
+    {
+      "file": "parser.js",
+      "sha256": "99fe6fa9c6b30ed8d5aaae25e50b2ae47589f4061cd7e904bacb2b4b0a18a6df",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kullanici talebi: parser.js St sutunundaki taki kodunu (11DS), jokey fazla kilosunu (54,5+2.00 -> weightExtra) okur ve 'At Sahibi' antrenor yer tutucusunu bosaltir; ayrica satira sarilan Gny/AGF satiri testle pinlendi. Puanlama agirligi, kupon dagitimi ve 6/6 matematigi degismedi; 11.12.2026 Bursa CSV kuponu birebir ayni."
+    },
+    {
+      "file": "index.html",
+      "sha256": "491047ac40ff39cb32a413d32578f2b9b206e0334dcb866172454025a9d7ef81",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kullanici talebi (v201): parser.js St sutunundaki taki kodunu (11DS), jokey fazla kilosunu (54,5+2.00 -> weightExtra), '(Satilik)' satis ekini okur/temizler ve 'At Sahibi' antrenor yer tutucusunu bosaltir. Puanlama agirligi, kupon dagitimi ve 6/6 matematigi degismedi; 11.12.2026 Bursa CSV kuponu birebir ayni ([2,2,2,2,3,4] 192 kolon/240 TL, 1. ayak #8+#4). service-worker.js ve index.html surum damgasi v201."
+    },
+    {
+      "file": "parser.js",
+      "sha256": "e4482b9ed2291c7d845fa16d5617061a51dfefd14cdf94b1135c156c418b5f47",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kullanici talebi (v201): parser.js St sutunundaki taki kodunu (11DS), jokey fazla kilosunu (54,5+2.00 -> weightExtra), '(Satilik)' satis ekini okur/temizler ve 'At Sahibi' antrenor yer tutucusunu bosaltir. Puanlama agirligi, kupon dagitimi ve 6/6 matematigi degismedi; 11.12.2026 Bursa CSV kuponu birebir ayni ([2,2,2,2,3,4] 192 kolon/240 TL, 1. ayak #8+#4). service-worker.js ve index.html surum damgasi v201."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "dc95391ae9a538afbe9850f911222d4796063f003e471433f239ed3dcb1f6bac",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "2026-12-11 kullanici talebi (v201): parser.js St sutunundaki taki kodunu (11DS), jokey fazla kilosunu (54,5+2.00 -> weightExtra), '(Satilik)' satis ekini okur/temizler ve 'At Sahibi' antrenor yer tutucusunu bosaltir. Puanlama agirligi, kupon dagitimi ve 6/6 matematigi degismedi; 11.12.2026 Bursa CSV kuponu birebir ayni ([2,2,2,2,3,4] 192 kolon/240 TL, 1. ayak #8+#4). service-worker.js ve index.html surum damgasi v201."
+    },
+    {
+      "file": "db/migrations/20261211_program_snapshots.sql",
+      "sha256": "2d3a85c0cc42a8081b2972a2f798da0d2c09fc410d137b7f1ee7842c89d2958e",
+      "approvedBy": "kullanıcı talebi (11.12.2026)",
+      "date": "2026-12-11",
+      "reason": "TJK program CSV'si (form, KGS, s20, En İyi D., fazla kilo) arşive bağlandı: importer program CSV'sini indirip sonuçla birleştiriyor, yarış günü dışında sayfa boş olduğu için tjk_program_snapshots tablosu eklendi"
+    },
+    {
+      "file": "import-tjk-history.js",
+      "sha256": "6d77566bc0d11cca327e13ec174ab10183ac11dfd80b35c435fd8c80de06621a",
+      "approvedBy": "kullanıcı talebi (11.12.2026)",
+      "date": "2026-12-11",
+      "reason": "TJK program CSV'si (form, KGS, s20, En İyi D., fazla kilo) arşive bağlandı: importer program CSV'sini indirip sonuçla birleştiriyor, yarış günü dışında sayfa boş olduğu için tjk_program_snapshots tablosu eklendi"
+    },
+    {
+      "file": "lib/program-snapshot.js",
+      "sha256": "719cd84030af6d97bc738800ec25656c5d8725a556fe20a2055e252062294f0e",
+      "approvedBy": "kullanıcı talebi (11.12.2026)",
+      "date": "2026-12-11",
+      "reason": "TJK program CSV'si (form, KGS, s20, En İyi D., fazla kilo) arşive bağlandı: importer program CSV'sini indirip sonuçla birleştiriyor, yarış günü dışında sayfa boş olduğu için tjk_program_snapshots tablosu eklendi"
+    },
+    {
+      "file": "lib/tjk-csv.js",
+      "sha256": "316551ab591b5f9f5a36c0dea4282401ce868b0e546e757ac4ca13f8ff920aef",
+      "approvedBy": "kullanıcı talebi (11.12.2026)",
+      "date": "2026-12-11",
+      "reason": "TJK program CSV'si (form, KGS, s20, En İyi D., fazla kilo) arşive bağlandı: importer program CSV'sini indirip sonuçla birleştiriyor, yarış günü dışında sayfa boş olduğu için tjk_program_snapshots tablosu eklendi"
+    },
+    {
+      "file": "import-tjk-history.js",
+      "sha256": "3ae92c1e1959cf283e05f19be209f2f6a56398078ee6e44eeaef7cc9d51511b6",
+      "approvedBy": "kullanıcı talebi (11.12.2026)",
+      "date": "2026-12-11",
+      "reason": "program CSV yükleyici test edilebilir modüle taşındı (lib/program-snapshot.js loadProgramCsv); importer canlı sayfa yoksa snapshot'tan okuyor"
+    },
+    {
+      "file": "lib/program-snapshot.js",
+      "sha256": "279501a3b826fc655dbc1f0a08dba440b3175d7a022aad25fcf9dd1f78dd2d44",
+      "approvedBy": "kullanıcı talebi (11.12.2026)",
+      "date": "2026-12-11",
+      "reason": "program CSV yükleyici test edilebilir modüle taşındı (lib/program-snapshot.js loadProgramCsv); importer canlı sayfa yoksa snapshot'tan okuyor"
+    },
+    {
+      "file": "import-tjk-history.js",
+      "sha256": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
+      "approvedBy": "kullanıcı talebi (11.12.2026)",
+      "date": "2026-12-11",
+      "reason": "program CSV yalnızca yarış günü yayınlandığı için fetch 3 günlük pencereye sınırlandı (PROGRAM_WINDOW_DAYS)"
+    },
+    {
+      "file": "parser.js",
+      "sha256": "495fd2d9b8d4acfc652a618cc414bd9e522dd79774483fb9d286f4b72487b552",
+      "approvedBy": "kullanıcı talebi (11.12.2026)",
+      "date": "2026-12-11",
+      "reason": "Bultenin Idm sutunu workoutTime olarak okunuyor (onceden dusuyordu); yalnizca veri, skor degismedi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "1ba7a56fc785fb479dd0483a3c922993e1bd34613d84d2c7a161e4d33cb20da4",
+      "approvedBy": "kullanıcı talebi (11.12.2026)",
+      "date": "2026-12-11",
+      "reason": "v202 canliya alma: cache/badge v202, parser Idm (workoutTime), program CSV birlestirme + snapshot"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "a14c5c50c7b3feb733dab671b9d9b46a08514b0aea17ae7092c375360328b6db",
+      "approvedBy": "kullanıcı talebi (11.12.2026)",
+      "date": "2026-12-11",
+      "reason": "v202 canliya alma: cache/badge v202, parser Idm (workoutTime), program CSV birlestirme + snapshot"
     }
   ]
 }
