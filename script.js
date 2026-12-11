@@ -2275,9 +2275,8 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
     if (renderToken === analysisRenderToken) target.removeAttribute("aria-busy");
   }
 }
-function couponLegsForRaces(races) {
+function couponLegsForRaces(races, listFirst = document.getElementById("listOrderToggle")?.checked !== false) {
   const marketFirst = analysisSnapshot?.activeModel?.source !== "shared-validated";
-  const listFirst = document.getElementById("listOrderToggle")?.checked !== false;
   return races.map((race) => {
     const ranked = window.RaceEkuri.selectionUnits(scoreRace(race, { snapshot: analysisSnapshot }));
     const countryCode = String(race.countryCode || race.country || "").toLocaleUpperCase("tr-TR");
@@ -2296,7 +2295,7 @@ function buildCoupon(races, budget, unit, mode = "auto") {
   }
   const marketFirst = analysisSnapshot?.activeModel?.source !== "shared-validated";
   const listFirst = document.getElementById("listOrderToggle")?.checked !== false;
-  const openLegs = couponLegsForRaces(races);
+  const openLegs = couponLegsForRaces(races, listFirst);
   if (openLegs.some(({ ranked }) => !ranked.length)) return { error: "Açık ayaklardan birinde koşabilir at bulunamadı." };
   if (!Number.isFinite(unit) || unit <= 0) return { error: "Kolon birim fiyatı 0'dan büyük olmalı; Kupon ayarları bölümündeki “Kolon birim fiyatı (TL)” alanını doldurun." };
   const picks = window.RacePipeline.legsToPicks(openLegs);

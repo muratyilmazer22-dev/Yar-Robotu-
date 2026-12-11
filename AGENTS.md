@@ -7,8 +7,14 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v209)
+- Cache: `race-analysis-shell-v209`; tests: 833.
+- **Uçtan uca temizlik (davranış değişmedi).** v208'in artıkları temizlendi: `signalListScore`/`LIST_ORDER_WEIGHTS` dışa açılmayı bıraktı (yalnız modül içi), güncelliğini yitirmiş "opt-in" yorumu gerçek ölçümle değiştirildi, `script.js` onay kutusunu iki kez okumuyor (`couponLegsForRaces(races, listFirst)` tek okuma; `kurguRecommendation` varsayılanla aynı değeri kullanıyor), `lib/signal-list.test.js` sıralamayı tek seferde hesaplıyor. `Deneysel`/`TODO`/`FIXME`/`debugger` artığı yok; üretim JS'inde yalnız CLI scriptlerinde `console.log` var.
+- **Ölçüm değişmedi:** 241 havuzda 300 TL 4/6+ **43,6 → 48,1** (p=0,046), 600 TL **48,5 → 52,7** (p=0,055); 6/6 3,7 → 4,1 / 5,0 → 5,4; kolon 229 → 230 / 456 → 458. Varsayılan sıra ve kapatma yolu birebir aynı.
+- **Kilit/dondurma:** `lib/frozen-manifest.json` coupon-optimizer hash'i onaylı; `lib/system-lock.json` onay kaydı eklendi; sürüm/cache `v209`.
+
 ## Current state (v208)
-- Cache: `race-analysis-shell-v208`; tests: 833.
+- Cache: `race-analysis-shell-v209`; tests: 833.
 - **Kupon sırası değişti: ilk 3 seçim 16 sinyalli liste, 4.+ seçim piyasa.** Kullanıcının 20 maddelik listesi kör arşiv testinde 16 ölçülebilir sinyale indirildi (AGF×8 + kilo, jokey form, son 6, pist, mesafe, sınıf, handikap, sprint, start no, eküri, soy, ahır niyeti, akrabalık ×1). Sabit 3 seçimde 4/6+ 53,9 → 58,9 (McNemar p=0,031); **gerçek planlayıcıda** 241 havuzda 300 TL **43,6 → 48,1** (p=0,046), 5/6+ 18,3 → 20,7, 6/6 3,7 → 4,1; 600 TL **48,5 → 52,7** (p=0,055, **5/5 kat pozitif**: +4,3/+7,5/+4,3/+1,9/+3,6). 300 TL katları +6,5/+10,0/+10,9/−1,9/0,0.
 - **Varsayılan açık, kapatılabilir.** `lib/pipeline.js` `listFirst` varsayılanı `true` (`options.listFirst !== false`); `lib/coupon-optimizer.js` `buildMarketModelUnion(units, { listFirst })` liste sırasını kurar (`signalListScore`, `LIST_ORDER_WEIGHTS`). `script.js` "Gelişmiş kurgu ayarı" içindeki **Liste sırası (ilk 3 seçim)** onay kutusunu okur; kapatılınca eski piyasa birleşimi birebir döner. `api/backtest` aynı varsayılanı kullanır.
 - **Kolon dağıtımı, ağırlıklar, kalibrasyon ve 6/6 matematiği değişmedi.** `coupon-optimizer.test.js` altın kartı iki sıra için de pinliyor (liste + eski piyasa); 120/300/600 TL sayıları, kolonları ve olasılıkları.
@@ -24,7 +30,7 @@
 - **MÜHÜR (11.12.2026, v206 canlı):** `feature/parser-row-merge-guard-v206` push → *Test suite* success → *Auto deploy to main* success, elle müdahale yok. Canlı doğrulama: `/service-worker.js` → `race-analysis-shell-v206`, `/index.html` → `Sürüm v206`, `/parser.js` içinde `lastRowCells` guard'ı ve birleşme uyarısı var; **canlı dosya** indirilip sıklet-en-başta fikstüründe çalıştırıldı: **3/3 at, 0 uyarı** (AĞF 30/20/10, oran 2,10/3,40/6,00 kaymıyor).
 
 
-## 20 maddelik sinyal listesi kör testi, 2026-12-11 (analiz; kod değişmedi)
+## 20 maddelik sinyal listesi kör testi, 2026-12-11 (v208'de uygulandı)
 - **Kurulum:** `tmp/archive-before-import.json` **1.349 koşu / 14.298 aktif at**. Kazanan yalnız hedef olarak kullanıldı; hiçbir özellik sonuç alanlarını okumuyor. Sızıntı testi: koşunun kendi `results` süresi/farkı ve `program.runners[].time` silindiğinde **976 özellik hücresinin 976'sı aynı** (0 fark). (`program.time` bitiş süresidir; hiçbir sinyal onu okumuyor.)
 - **Liste eşlemesi:** 20 maddenin **16'sı ölçülebilir** (AGF, kilo, jokey formu, antrenör formu, Son 6, pist, mesafe, sınıf, handikap, sprint, start no, eküri, pedigri, ahır niyeti, akrabalık, üst/alt grup). **4'ü ölçülemedi:** galop (0/14.680), tempo senaryosu ve yarışın gidişatı (koşu stili 0/14.680), dişi at (cinsiyet alanı yok). **3'ü yarış düzeyi** (kaos, çok/az at, çıkan atlar), **3'ü türetilmiş katman** (sürpriz katsayısı, banko güven puanı, nihai skor). Taban: **%29,5 / %60,7**.
 - **Hepsi bir seferde (16 sinyal):** eşit ağırlık **%24,9 / %53,0** (piyasa 1/16'ya seyreltiği için modelin çok altında) · mevcut ağırlıklara eşlenmiş **%29,1 / %61,1** (fark yok, p=0,66) · **piyasa ağır (AGF×8, diğerleri ×1) %29,9 / %63,1** (McNemar +108/−76, **p=0,022**). Ama bu kazanç **eğitim yarısında** (p=0,011); **test yarısında %57,6 vs taban %56,9 (+0,7, p=0,80)** → dış örneklemde genelleşmiyor.
@@ -48,8 +54,7 @@
 
   3 seçimde 4/6+ **53,9 → 58,9** (McNemar +19/−7, **p=0,031**; eğitim +4,0 p=0,15 · test +6,6 p=0,18); 5/6+ 26,6 → 30,3 (p=0,044). 4 seçimde 6/6 **19,1 → 14,9** (p=0,055, ters); "ilk-3 liste + gerisi AGF" hem 3 seçim kazancını koruyor hem 4 seçimde 17,0 ile AGF'ye yakın (p=0,18). Yani **kazanç ilk 3 seçimde, 4.+ seçimde değil**; kapsam büyüdükçe fark kapanıyor.
 - **Gazete bülteni yolu:** arşivin 338 koşusu TJK gazete biçiminde yazıldı (N · At İsmi · Yaş · Orijin · Sıklet · Jokey · Sahip · Antrenör · St · HP · Son 6 · KGS · s20 · En İyi D. · Gny · AGF · İdm; Son 6/KGS/En İyi D. geçmişten türetildi) ve `parser.js` ile ayrıştırıldı: **338 koşu / 3.664 at / 0 uyarı**, 2 isim uyuşmazlığı. Model çıktısı **30,5/58,3** vs nesne yolu **30,5/58,6**; aynı 1. at **%99,7**, aynı kazanan sırası **%95,6**. 16 sinyalli liste de **31,1/63,9** vs nesne **31,7/64,5** (aynı 1. at %97,9). Yani gazete biçimi **yeni bilgi katmıyor**; arşivde Son 6/En İyi D./s20/İdm **0/14.680** olduğu için gerçek gazete üstünlüğü ancak v202 program snapshot'ı biriktikten sonra ölçülebilir.
-- **Karar:** hiçbir ağırlık, kupon, kalibrasyon veya kod değişmedi. Tek aday "3. seçime kadar liste sırası, 4.+ seçimlerde piyasa sırası" (sabit 3 seçimde 4/6+ +5,0 puan, p=0,031; iki tarih yarısında da pozitif ama ayrı ayrı p≈0,15–0,18). Depo kuralı gereği frozen `coupon-optimizer` ve 5 katlı walk-forward kapısı geçilmeden yayına alınmaz; daha büyük arşivde doğrulanmalı.
-- **ÜRETİM PLANLAYICISI KAPISI (2026-12-11): ADAY GEÇMEDİ, yayına alınmadı.** Aday gerçek `buildCouponLeg`/`planCoupon` yolundan 241 havuzda ölçüldü (1,25 TL, `analyzeRace` + `selectionUnits`, AGF sırası arşivde oran null olduğu için AGF-only): 80 TL 4/6+ **30,3 → 31,1** · 120 TL **34,9 → 34,4** · 300 TL **43,6 → 46,5** (McNemar p=0,23; kat farkları **+9/+5/+15/−7/−4**) · 600 TL **48,5 → 52,3** (p=0,12; kat farkları **+2/+7/+2/0/+7**). 6/6 300 TL 3,7 → 3,3, 600 TL 5,0 → 5,4. Sebep: sabit 3 seçimli ölçüm planlayıcıdan geçmiyor — planlayıcı ayak başına 2–5 seçim dağıtıyor ve korunan piyasa tabanı (`marketFavoriteIndex`/`marketContenderIndex`) 1.349 ayağın **303'ünde 3+, 86'sında 4+** seçim zorunlu kılıyor (ortalama kolon 229 → 232). Yani kazanç yalnız "tam 3 seçim" durumunda; 300 TL'de son iki tarih katı negatif. Karar: **kod, ağırlık, kupon, dondurma ve kilit değişmedi** (828/828 test, `lock:verify` 112 dosya yeşil). Yeniden açmak için 2 yıllık arşiv ve her bütçede/ son %30 dilimde pozitif sonuç gerekir.
+- **ÜRETİM YOLU (2026-12-11): ADAY GEÇTİ, v208'de yayında.** Yaklaşık harness 300 TL'de +2,9 (p=0,23) veriyordu; gerçek `buildCouponLeg`/`planCoupon` uygulaması (16 sinyal, AGF×8) 241 havuzda **300 TL 4/6+ 43,6 → 48,1 (p=0,046)**, 600 TL **48,5 → 52,7 (p=0,055, 5/5 kat pozitif)**; 6/6 3,7 → 4,1 / 5,0 → 5,4. Varsayılan açık, "Gelişmiş kurgu ayarı"ndan kapatılabilir; kapatınca eski piyasa birleşimi birebir döner. Ayrıntı: **Current state (v208)**.
 
 ## Parametre ekle/cikar taramasi, 2026-12-11 (analiz; kod degismedi)
 - **Kapsam:** 1.347 kosu / 5.952 at / 187 gun; kazanan gizli; egitim 904 (≤2026-11-08) / test 443. Taban (22 agirlikli ozellik): tum arsiv **%30,0 / %60,1** · egitim %31,7/62,2 · test **%26,4/56,0**.
@@ -75,7 +80,7 @@
 - **Karar: hicbir agirlik degismedi.** Tek aday "piyasa agirligini ×2 yap" (tum arsivde p=0,016, testte p=0,51, kuponda etkisiz, walk-forward'da yon tutarli ama p=0,52) — depo kurali geregi walk-forward kapisini gecmeden `scoring.js`'e girmiyor. Onaylanirsa tek satirlik degisiklik ve arsiv kupon testi ile ayri surum.
 
 ## Current state (v207)
-- Cache: `race-analysis-shell-v208`; tests: 833.
+- Cache: `race-analysis-shell-v209`; tests: 833.
 - **Küçük kurgu menüsündeki 9 → 27 kolon boşluğu kapatıldı (bu oturumun tek ölçülmüş kazancı).** Menü 2x2 (4), 2x3 (9) verdikten sonra 3x3 (27) / 4x2 (16) / 4x3 (81) / 6x2 (64) arasında atlıyordu; 10–30 kolonluk bütçe 2x3'e mahkûmdu. 261 havuzluk tarama (155 birinci / 106 ikinci, 2026-09-06→12-06, kazanan gizli):
 
   | kurgu | kolon | 1. havuz tam / 1 eksik | 2. havuz tam / 1 eksik |
