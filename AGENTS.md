@@ -241,6 +241,48 @@
 - **Neden skorlanmıyor:** tek idman süresi mesafe bilgisi taşımıyor; `lib/workout.js` 400–1200 m tablosundan `workoutFit`/`speed` üretiyor ve v185 kapısı vekili reddetmişti. `workoutTime` yalnızca **veri**; hiçbir ağırlık okumuyor, sıralama ve kupon değişmedi.
 - **Guard:** `parser.test.js` yeni test `reads the bulletin İdm column as workoutTime and keeps En İyi D. apart from Ganyan` (106 parser testi). `lib/frozen-manifest.json` parser hash'i onaylı güncellendi, kilit 112 dosya / 110 onay, toplam **816/816**.
 
+## Arşiv ölçeğinde kör deney, 2026-12-11 (analiz; kod değişmedi)
+- **Kurulum:** `tmp/archive-before-import.json` **1.349 koşu** (tamamı), kazanan her satırda sonuçtan çözüldü (1.349/1.349; "en hızlı derece" yedeğine hiç düşülmedi), sonuç alanları modele **hiç verilmedi**. Puanlama `/api/backtest` ile aynı yol: `createArchiveIndexes` + `buildScoringRace` + `analyzeRace`. Betikler `/tmp/deney/archive-*.js`.
+- **Temel (kör):** top-1 **398 (%29,5)** · top-3 **819 (%60,7)** · ortalama kazanan sırası 3,61. (AGENTS'teki 29,6/61,7 ile aynı.)
+- **Sızıntı testi — 4 varyant, hepsi 1.349/1.349 birebir aynı sıralama:** sonuç satırları karıştırıldı · sonuçlar silindi · `finishPosition` silindi · `program.runners[].time` (bitiş derecesi) silindi. Yani hiçbir özellik sonucu görmüyor.
+- **Nesne düzeyi 55 varyant (sıra, alan silme, hücre boşaltma, fazladan alan, değer biçimi):**
+
+  | varyant | aynı sıralama | top-3 | McNemar |
+  |---|---|---|---|
+  | `-agf` | 78/1349 | **%49,0** | +43/−201 |
+  | `-name` | 196/1349 | %59,1 | +55/−77 |
+  | `-handicapPoints` | 114/1349 | %61,2 | +64/−58 |
+  | `-jockey` | 941/1349 | %60,4 | +3/−7 |
+  | `-scratched` | 1052/1349 | %60,3 | +0/−5 |
+  | `-tack` | 1260/1349 | %60,6 | +0/−1 |
+  | `-no · -age · -odds · -sire · -dam · -owner · -startStall · -horseNumber · -margin · -marginLengths · -time` | **1349/1349** | %60,7 | 0/0 |
+  | at satırı sırası ×5 · koşu sırası · + sahte alan · ad büyük/küçük harf | 1349/1349 | %60,7 | 0/0 |
+  | hücrelerin %20'si boş (20 tekrar) | 96–129/1349 | %55,5–58,6 | ~+50/−105 |
+  | AGF **metin** olarak (`"%19.92(2)"`) | 78/1349 | %49,0 | +43/−201 |
+
+  Yani sıralamayı belirleyen alanlar **AGF (piyasa) ve ad** (ad, arşiv bağlamının anahtarı); HP sıralamayı çok değiştiriyor ama top-3'ü değiştirmiyor (+0,5 puan, gürültü). `time`/`margin` gibi sonuç alanları **hiç** etkisiz.
+- **Metin (parser) düzeyi — arşivin kendi koşuları bülten olarak yazılıp yeniden ayrıştırıldı (1.349 koşu):**
+
+  | biçim | aynı | top-3 | not |
+  |---|---|---|---|
+  | kanonik (başlık her koşuda) | 1340 | %60,6 | 0 uyarı |
+  | başlık yalnız 1. koşuda | 1340 | %60,6 | v180 düzeltmesi ölçekte doğrulandı |
+  | pipe · noktalı virgül | 1340 | %60,6 | |
+  | N sütunu en sonda · AGF en sonda | 1340 | %60,6 | başlık varsa konum önemsiz |
+  | ad + takı + `t` + `(Satılık)` | 1340 | %60,6 | v201 temizliği ölçekte doğrulandı |
+  | sütun sırası ×3 | 1340 / 837 / 1289 | %60,6 / %60,3 / %60,3 | sıra değişince **sıralama** oynuyor, kapsam oynamıyor |
+  | başlık hiç yok | 80 | %60,0 | konumsal yedek yol |
+  | hücrelerin %5'i boş | 627 | %58,8 | |
+  | Gny/AGF/İdm alt satıra sarılı | 879 | %60,1 | gerçek TJK sarma biçimi |
+  | **boşluk ayırıcı (Word/PDF)** | **0 at** | — | 17 sütun boşlukla ayrılınca hiç at okunmuyor |
+  | **Sıklet en başta** | 829 | %65,7 | **saha küçülmesi artefaktı** (aşağı) |
+
+- **BULUNAN GERÇEK KUSUR: ilk hücresi ondalık sayı olan satır "sarma satırı" sanılıyor.** İlk sütun sayısal olduğunda (`56,5 …`) parser o satırı önceki atın devamı sayıp birleştiriyor: **14.680 atın 1.915'i (%13,0) kayboluyor**, kaybolanların **1.911'i yarım kilolu** (yarım kilolu atların **%77'si**), kalanların **797'sinde AGF bir sonraki atın değeriyle değişiyor**. Kazanan kaybı 19/1.349 (%1,4). Bu, v188/v190'daki "satır birleşmesi sessiz" sınıfının tetikleyicisini veriyor: **dolu satır (başlıkla aynı hücre sayısı) sarma satırı sayılmamalı.**
+- **Aynı varyantın kupon etkisi yön olarak güvenilmez.** 224 havuzda 4/6+: 300 TL %46,9 → %51,3 · 600 TL %50,4 → %60,7 (McNemar z=3,59) · 120 TL %37,1 → %43,8. Ama aynı bozulmanın nesne düzeyinde yeniden üretimleri **ters** yönde: aynı atları düşürmek %42,9–43,3, rastgele %13 düşürmek %44,6–49,1, AGF'yi karıştırmak %7,6, AGF'yi bir satır kaydırmak %37,9. Yani **bozulmuş yapıştırma kuponu ±5–10 puan oynatıyor ve bazen yukarı**; sonuç "daha iyi göründü" diye bozulma kabul edilemez, tespit yalnızca **at sayısından** yapılır.
+- **Kupon (üretim yolu, 224 havuz, 1,25 TL):** 300 TL **6/6 8 (%3,6) · 5/6+ 42 (%18,8) · 4/6+ 105 (%46,9)** · ort. isabet 3,33 · 229 kolon / 286 TL. 600 TL **11 (%4,9) / 54 (%24,1) / 113 (%50,4)** · 3,51. 120 TL **4 (%1,8) / 34 (%15,2) / 83 (%37,1)** · 3,07. **Aynı koşular bülten metni olarak yazılıp yeniden ayrıştırıldığında üç bütçede de birebir aynı** (kolon, TL, 6/6, 5/6+, 4/6+, ortalama isabet) → parser→puanlama→kupon zinciri ölçekte kayıpsız.
+- **Ağırlık taraması (300 koşu örneği, özellikler bir kez hesaplanıp yeniden ağırlıklandırıldı):** temel top-3 172 (%57,3). **120 rastgele ±%35 kombinasyon:** medyan **172** (temel ile aynı), ortalama 171,9, min 159, max 184. Izgara (piyasa×form×rating 36 hücre): 20/36 temeli geçiyor, en iyi hücre piyasa×3 · rating×0,5 → 185. **Tek sinyal:** yalnız piyasa **186 (%62,0)** — tam modelden **4,7 puan iyi**, top-1 aynı (91). **Dış örneklem kapısı (300 eğitim / 300 test):** eğitimde en iyi kombinasyon testte **+1,0 puan** (McNemar z=0,77), yalnız piyasa **+1,7** (z=0,78), 126 kombinasyonun test ortalaması **+0,33 puan (SD 4,58)**. Yani ağırlıklar kaldıraç değil; kazanç gürültü içinde ve piyasa ağırlığı yönünde (v179/v193 ile aynı).
+- **Sonuç:** kazananı bulma oranı arşivde %29,5/%60,7 ve bu **piyasa sinyalinin** taşıdığı bir sonuç; alan/biçim bozulmaları sıralamayı oynatıyor ama kapsamı ~1 puan içinde tutuyor, iki istisna dışında: **boşluk ayırıcı (0 at)** ve **ilk hücresi ondalık olan satır (13% at kaybı, sessiz)**. Yayına alınacak tek şey bu ikincisi için **yapısal guard** (dolu satır sarma sayılmasın / at sayısı uyuşmazlığı bloklasın); ağırlık, kupon ve kalibrasyon değişmedi.
+
 ## Current state (v203)
 - Cache: `race-analysis-shell-v203`; tests: 819.
 - **Havuz uydurma hatası kapatıldı (sayfa kopyası yolu).** TJK sayfa kopyasının üstündeki tek satırlık koşu özeti (`1. Koşu 14.00 2. Koşu 14.30 … Tüm Koşular`) `poolMarkerData` içinde "koşu bölümü" sayılıyordu. Kendi bahis menüsü olmadığı için `menusComplete` false oluyor, planlayıcı da tamamlayıcı havuzu ekliyordu. 11.12.2026 Bursa sayfa kopyasında sonuç: **olmayan bir 1–6 havuzu** ve **gerçek 2–7 havuzunun "İkinci altılı" diye etiketlenmesi**. CSV yolunda (özet satırı yok) sonuç zaten doğruydu. Artık bir bölüm yalnızca ilk satırında **tek** `N. Koşu` başlığı varsa koşu bloğu sayılıyor.
