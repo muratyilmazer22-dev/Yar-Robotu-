@@ -1654,6 +1654,30 @@ test('a table pasted with spaces instead of tabs is blocked instead of scored bl
   assert.equal(spaced.races[0].horses[0].weight, null, 'boşluklu yapıştırmada sıklet okunamaz');
 });
 
+test('sütun ayırıcısı kaybolmuş tam tablo başlığı bloklayıcı uyarı üretir', () => {
+  const header = 'N\tAt İsmi\tYaş\tOrijin(Baba - Anne)\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tEn İyi D.\tGny\tAGF\tİdm';
+  const row = (no, name) => [String(no), `${name} KG`, '4y k a', 'ARASLI- ILIMLI / HALİD', '59,5', 'E.AKPINAR', 'KEMAL ALTIN', 'KEM.ALTIN', String(no), '53', '605551', '7', '20', '2.16.31', '3,70', `%${30 - no}(1)`, ''].join('\t');
+  const base = ['11/12/2026 Cuma', 'Bursa', '1. Koşu 14.00 1900 Kum Handikap 15'];
+  const rows = [row(1, 'ERSELEFE'), row(2, 'ÇUBUKLU'), row(3, 'NOTİON')];
+
+  const tabbed = parseRacesDetailed([...base, header, ...rows].join('\n'));
+  assert.deepEqual(tabbed.warnings, []);
+  assert.equal(tabbed.races[0].horses[0].handicapPoints, 53);
+
+  // Word/PDF yapıştırması: başlık duruyor, sekmeler gitti. HP/St/KGS düşer ve kupon değişir.
+  const spaced = parseRacesDetailed([...base, header, ...rows].join('\n').replace(/\t/g, '   '));
+  assert.match(spaced.warnings.join(' '), /sütunlar ayrılamadı/);
+
+  // Desteklenen düz metin TJK biçimi (bu etiketleri taşımaz) bloklanmaz.
+  const plain = parseRacesDetailed([
+    '2. Koşu 15.00 Maiden',
+    'N At İsmi Yaş Orijin Sıklet Jokey',
+    '1 SUFERING KG DB SK 2y a d GÜNGÖR BABA- GÖLCÜK FIRTINASI / YOUNG PRINCE 59 M.AKYAVUZ',
+    '2 CAN BALAM SK 2y d d HAKEEM (USA)- GLIVANA / UNACCOUNTED FOR (USA) 57 E.ÇİZİK'
+  ].join('\n'));
+  assert.equal(plain.warnings.length, 0);
+});
+
 test('at numarası kapı numarasından alınırsa kupon bloklanır', () => {
   const header = 'N\tAt İsmi\tYaş\tOrijin\tSıklet\tJokey\tSt\tHP\tSon 6 Y.\tGny\tAGF';
   const rows = [
