@@ -226,6 +226,14 @@
 - **Ölçüm varsayımları (dürüstçe):** `evaluateLegChaos` ve `currentScore` kodda verilmedi; kaos eşiği ilk-2 AGF payı (<%40 EXTREME, <%55 HIGH) ve skor `Σ log(trueProb)` olarak alındı. Sonuç bu iki varsayıma duyarlı olabilir; sütun ve EV bulguları varsayımdan bağımsız.
 - **Sonuç:** AI Studio motoru mevcut sistemden **daha iyi değil**; EV katmanı zararlı, knapsack 6/6'da geride. Alınacak bir parça yok. AI Studio'daki 4/6–5/6 sonuçları arşivin beklediği aralıkla aynı (300 TL'de 4/6+ ~%50, 6/6 ~%2–4) — OpenHands'a geçmek bu matematiği değiştirmiyor.
 
+## "Form eklenebilir mi?" ölçümü, 2026-12-11 (analiz, kod değişmedi)
+- **Soru:** "Piyasa dışındaki en güçlü sütun form (%48,3 top-3); sisteme eklenebilir mi?"
+- **Cevap: form zaten sistemde ve ikinci en büyük ağırlık.** `BASE_WEIGHT_POINTS`: rating 22 · **form 19** · market 17 · pedigree 7 · classHistory 7 · timeFit 6 · groupFit 4,5 · venueFit 4,5 · … (toplam 113). Yani "eklenecek" bir katman yok; %48,3'lük tek başına form, tam modelin **%61,7**'sinin *bileşeni*.
+- **Ablasyon (1.312 koşu, `tmp/archive-before-import.json`, kazanan numara süreden geri kuruldu, sızıntısız):** mevcut **%29,6 / %61,7** (AGENTS'teki 29,6/61,7 ile birebir) · form 0 **%30,0 / %61,4** · 0,5x **%29,8 / %61,8** · 1,5x %29,5 / %60,7 · 2x %29,3 / %60,1 · 3x %28,3 / %59,7. **Form ağırlığı neredeyse düz**: kaldırmak +0,4 top-1, iki katına çıkarmak −0,3/−1,6 (n=1.312, SH ≈1,3). Yani form **gereksiz değil ama yedek**: rating, classHistory, timeFit, distanceFit ve restFit aynı bilgiyi taşıyor.
+- **Bu yüzden ikinci bir form sinyali de kazanç getirmez.** Basılı Son-6 sütunu (program CSV'si, v202'de bağlandı) ile bizim türettiğimiz form (geçmiş bitirişlerden, temiz koşularda kapsama %83,4) aynı bilgiyi taşıyor; farkı ölçmek için önce verinin birikmesi gerekiyor, ama ağırlık tarafında pay yok.
+- **Gazeteci gözlemi veriyle tutarlı ama üstünlük değil:** form okumak doğru bir sezgidir, ancak gazete sırası ile sistem sırası aynı parayla 4/6+ %53,7 vs %52,7 (fark gürültü, SH ≈3,6). Form "piyasa dışı en güçlü" olduğu için değil, **piyasa zaten formu fiyatlıyor**.
+- Kod, ağırlık, kupon ve kalibrasyon değişmedi; bu bir ölçüm kaydı.
+
 ## Parser alan denetimi, 2026-12-11 (kullanıcı iddiası kontrolü)
 - **İddia (AI Studio `parseHorseLine`):** "En İyi D. regex ile siliniyor, `bestTime`'a yazılmıyor; St, s20, İdm ayrıştırılmıyor." **Bizim parser'da üçü de yanlış, biri doğru.**
 - **Doğrulama (gerçek sekme formatı, 17 sütun, `İdm` dahil):** `bestTime` **1.30.45** · `odds` **11,80** (Ganyan ayrı) · `s20` **16** · `programStartNumber` **11** (St) · `tack` **["SK","DS"]** (St takısı) · `daysSinceLastRace` **59** (KGS) · `weightExtra` **2** (`54,5+2.00`). Yani En İyi D., St ve s20 **okunuyor**; bizde böyle bir regex silme yok (başlığa göre eşleniyor).
