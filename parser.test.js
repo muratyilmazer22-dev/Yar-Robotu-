@@ -1654,6 +1654,32 @@ test('a table pasted with spaces instead of tabs is blocked instead of scored bl
   assert.equal(spaced.races[0].horses[0].weight, null, 'boşluklu yapıştırmada sıklet okunamaz');
 });
 
+test('at numarası kapı numarasından alınırsa kupon bloklanır', () => {
+  const header = 'N\tAt İsmi\tYaş\tOrijin\tSıklet\tJokey\tSt\tHP\tSon 6 Y.\tGny\tAGF';
+  const rows = [
+    '1\tERSELEFE (7) KG\t4y k a\tKARAÜZÜM- MENDERES / ONURKAAN\t59,5\tE.AKPINAR\t1\t53\t605551\t3,70\t%6(2)',
+    '2\tÇUBUKLU (1) KG\t4y a a\tTAYKUT- HAZİRANKIZI / ATAK\t55\tO.ÖZTÜRK\t4\t38\t959362\t2,00\t%27(1)',
+    '3\tNOTİON (8) KG DB\t4y k a\tKARAÜZÜM- MENDERES GÜZELİ / ONURKAAN\t52,5\tR.KETME\t3\t37\t4-71900\t12,00\t%8(3)'
+  ];
+  const base = ['11/12/2026 Cuma', 'Bursa', '1. Koşu 14.00 1900 Kum Handikap 15'];
+
+  const ok = parseRacesDetailed([...base, header, ...rows].join('\n'));
+  assert.deepEqual(ok.warnings, []);
+  assert.deepEqual(ok.races[0].horses.map((horse) => horse.no), [1, 2, 3]);
+  assert.deepEqual(ok.races[0].horses.map((horse) => horse.parentheticalHorseNumber), [7, 1, 8]);
+
+  // Başlık N sütununu bildiriyor ama satırlar onu kaybetmiş: satır okunamaz sayılır,
+  // kapı numarasıyla sessizce kupon üretilmez.
+  const dropped = parseRacesDetailed([...base, header, ...rows.map((row) => row.split('\t').slice(1).join('\t'))].join('\n'));
+  assert.equal(dropped.races.length, 0);
+  assert.match(dropped.warnings.join(' '), /okunabilir at satırı bulunamadı/);
+
+  // Başlık hiç yoksa numara parantezden (kapı numarası) alınır: bloklayıcı uyarı çıkar.
+  const headerless = parseRacesDetailed([...base, ...rows].join('\n'));
+  assert.deepEqual(headerless.races[0].horses.map((horse) => horse.no), [7, 1, 8]);
+  assert.match(headerless.warnings.join(' '), /at numarası sütunu \(N\) okunamadı/);
+});
+
 test('reads s20 and owner by header, and keeps s20 null when the column is missing', () => {
   const header = 'N\tAt İsmi\tYaş\tOrijin\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tEn İyi D.\tGny\tAGF';
   const row = '1\tERSELEFE t\t4y k a\tKARAÜZÜM - MENDERES GÜZELİ / ONURKAAN\t59,5\tE.AKPINAR AP\tKEMAL ALTIN\tKEM.ALTIN\t1\t53\t4-71900\t149\t18\t2.16.31\t2,50\t%27(1)';

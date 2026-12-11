@@ -951,9 +951,26 @@
         const combinedNumberMatch = horseCellIndex === 0 && /^(?:n|no|at no|at numarasi|horse no|horse number|runner no|program no|program numarasi)\s+at (?:ismi|adi|name)\b/.test(headers[0])
           ? rowName.match(/^\s*(\d{1,2})\s+(.+)$/)
           : null;
-        horseNumber = compactIndexIsRowOrdinal || parenthesesAreResultPlaces
-          ? null
-          : (numberIndex >= 0 ? parseNumber(cells[numberIndex]) : null) ?? (horseMatch ? Number(horseMatch[1]) : null) ?? (combinedNumberMatch ? Number(combinedNumberMatch[1]) : null) ?? (hashNumberMatch ? Number(hashNumberMatch[1]) : null);
+        // The parenthetical next to the name is the gate number on a card that prints a St column,
+        // and the program number on a card that does not (newspapers). Using it as the program
+        // number where a St column exists would silently bet on the wrong horses, so there a row
+        // whose N cell is not a number is reported as unreadable instead of being guessed.
+        const startColumnIndex = headers.findIndex(isStartNumberHeader);
+        // On a result table the parenthetical is the program number (the finish position lives in
+        // its own column); on a pre-race card with a St column it is the gate.
+        const parentheticalIsProgramNumber = startColumnIndex < 0 || current.status === 'finished';
+        const leadingNumberMatch = String(rowName).match(/^\s*(\d{1,2})\s*[-–.)]\s*/);
+        const parentheticalMatch = String(rowName).match(/\((\d{1,2})\)/);
+        // The N cell must be a number on its own: parseNumber would happily pull the 7 out of
+        // "ERSELEFE (7) KG", which is how a row that lost its N column used to keep betting on
+        // the gate number without a warning.
+        const numberCellText = numberIndex >= 0 ? String(cells[numberIndex] ?? '').trim().replace(/\.$/, '') : '';
+        let resolvedNumber = /^\d{1,3}$/.test(numberCellText) ? Number(numberCellText) : null;
+        if (resolvedNumber === null && leadingNumberMatch) resolvedNumber = Number(leadingNumberMatch[1]);
+        if (resolvedNumber === null && parentheticalIsProgramNumber && parentheticalMatch) resolvedNumber = Number(parentheticalMatch[1]);
+        if (resolvedNumber === null && combinedNumberMatch) resolvedNumber = Number(combinedNumberMatch[1]);
+        if (resolvedNumber === null && hashNumberMatch) resolvedNumber = Number(hashNumberMatch[1]);
+        horseNumber = compactIndexIsRowOrdinal || parenthesesAreResultPlaces ? null : resolvedNumber;
         const hasHorseAttributes = headers.some((header, index) =>
           (header.includes('yas') && /^\d{1,2}y\s+[a-zçğıöşü]+\s+[a-zçğıöşü]+$/i.test(String(cells[index] || '').trim()))
           || (header.includes('orijin') && /[-–—].*\//.test(String(cells[index] || ''))));
@@ -1014,6 +1031,9 @@
         const weight = parseNumber(weightText);
         const weightExtra = parseWeightExtra(weightText);
         const tackText = column('takı') || column('taki') || column('aksesuar') || column('equipment');
+        // The parenthetical after the name is the gate number; it is kept apart so a table
+        // without an N column can be recognised instead of silently betting on gate numbers.
+        const parentheticalNumber = (String(rowName).match(/\((\d{1,2})\)/) || [])[1];
         const rawName = cleanRunnerName(combinedNameOrigin?.name || nameCellText);
         const parsedHorse = splitNameAndTack(rawName);
         const name = parsedHorse.name;
@@ -1024,8 +1044,10 @@
         current.horses.push({
           no: horseNumber,
           horseNumber,
-          bulletinRowNumber: numberIndex >= 0 ? parseNumber(cells[numberIndex]) : null,
-          parentheticalHorseNumber: horseMatch ? Number(horseMatch[1]) : null,
+          bulletinRowNumber: /^\d{1,3}$/.test(String(numberIndex >= 0 ? cells[numberIndex] ?? '' : '').trim().replace(/\.$/, ''))
+            ? Number(String(cells[numberIndex]).trim().replace(/\.$/, ''))
+            : null,
+          parentheticalHorseNumber: parentheticalNumber ? Number(parentheticalNumber) : null,
           name,
           sire: pedigree.sire,
           dam: pedigree.dam,
@@ -1088,6 +1110,7 @@
       current.horses.push({
         no: horseNumber,
         horseNumber,
+        parentheticalHorseNumber: horseMatch ? Number(horseMatch[1]) : null,
         name,
         sire: pedigree.sire,
         dam: pedigree.dam,
@@ -1159,7 +1182,20 @@
       .map((race) => race.no);
     const blindNumbers = new Set(blindRaces);
     const partialColumns = unmappedColumns.filter((number) => !blindNumbers.has(number));
+    // Kupon at numarasıyla oynanır. Numara sütunu (N) yoksa parser numarayı adın yanındaki
+    // parantezden — yani KAPI numarasından — alır; bu hâlde üretilen kupon yanlış atlara oynanır.
+    const gateNumberRaces = parsedRaces
+      .filter((race) => race.horses.length >= 3 && race.status !== 'finished')
+      .filter((race) => {
+        const fromGate = race.horses.filter((horse) => horse.parentheticalHorseNumber != null
+          && Number(horse.no) === Number(horse.parentheticalHorseNumber)).length;
+        return fromGate >= 2 && fromGate >= race.horses.length / 2;
+      })
+      .map((race) => race.no);
     const warnings = [
+      ...(gateNumberRaces.length
+        ? [`${gateNumberRaces.join(', ')}. koşuda at numarası sütunu (N) okunamadı; numaralar adın yanındaki parantezden (kapı numarası) alındı. Kupon at numarasıyla oynanır, bu yüzden bu bültenle kupon üretilmedi. Tablo başlığını (N · At İsmi · …) ve N sütununu koruyarak yeniden yapıştırın.`]
+        : []),
       ...(blindRaces.length
         ? [`${blindRaces.join(', ')}. koşuda at adları okundu ancak hiçbir sayısal sütun (sıklet/HP/AGF/oran) eşleşmedi. Tablo ayırıcıları (sekme) kaybolmuş olabilir; bu hâliyle puanlama anlamsızdır. Bülteni sekmeleri koruyarak yeniden yapıştırın.`]
         : []),
