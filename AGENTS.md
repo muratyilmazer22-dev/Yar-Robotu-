@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 823 tests).
+- Tests: `npm test` (Node test runner; 826 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -55,6 +55,14 @@
 - **Yenilen boy verisi guvenilmez:** arsivde `marginLengths` kazanan icin **kazanma farki** (3,5 boy), cogu kaybeden icin null; "yenilen boy" olarak kullanilamaz.
 - **Digerleri:** EV filtresi (v179/v191) kazanma orani EV ile monoton dusuyor, EV>=1,3 ROI −%58; Kelly P·O<1 (bahis yok); piyasa sapmasi "Surpriz adayi" %6,9 (saha alti); sinif dususu 1,09x; dinlenme/pist/jokey degisimi prior olcumlerde kazanc yok; stil/pace/solo lider/sikisma icin stil verisi **0/14.680**.
 - **Karar: yeni ozellik eklenmedi.** Modelde `form`, `timeFit`, `weightFit`, `classHistory`, `distanceFit`, `trackFit`, `restFit`, `jockeyFit` zaten var; bu 21 formulun kapsadigi bilgi tekrar sayiliyor. Tek yararli ek v211'deki **tempo vekili etiketi** (gosterim).
+
+## Current state (v212)
+- Cache: `race-analysis-shell-v212`; tests: 826.
+- **“Kırılma kurgusu” sistemin varsayılan kupon politikası oldu.** `lib/coupon-optimizer.js` `getBreakPlan`: her ayak 1 atla başlar, AGF kapsamına göre kolonlar **kırılma (dağınık) ayaklara** yığılır; derişik ayak tek piyasa favorisinde kalır. `lib/pipeline.js` `planCoupon(..., { breakMode: true })` bu planı seçer; `verifyCouponPlan` breakMode planında 1 seçimli ayağa izin verir ama **piyasa favorisini** korur. Arayüzde `Kırılma kurgusu` onay kutusu **varsayılan açık**; kapatılınca eski dengeli 2-at tabanı birebir çalışır.
+- **Ölçüm (241 havuz, 300 TL, kazanan gizli):** mevcut dengeli plan 4/6+ **%48,1** · 5/6+ %20,7 · 6/6 %4,1 · ort 3,39. Kırılma kurgusu 4/6+ **%56,0** (McNemar +37/−18, **p=0,015**), 5/6+ **%25,3**, 6/6 **%5,0**, ort 3,61; **5 tarih katının 5’i de pozitif** (+8,7/+12,5/+8,7/+5,6/+5,5). Tek banko zorlaması (`banko1`) %54,4’te kaldığı için zorlanmadı; greedy en iyi bankoyu kendi seçiyor.
+- **Kart metni:** “Kırılma kurgusu: derişik ayaklar tek ata indirildi, kolonlar kırılma ayaklarına yığıldı… Formüller pusula; kesin kehanet değil.” Yani üç ilke arayüzde ve planda: pusula, kırılmayı taşıyan at, zayıf halkayı kapatamıyorsan dağıtma.
+- **Değişmeyen:** puanlama ağırlıkları, kalibrasyon (γ=1,3), 6/6 matematiği ve `getFlexibleCouponPlan`/`getSixHunterPlan` (kapatma anahtarı). Frozen manifest `lib/coupon-optimizer.js` + `lib/pipeline.js` onaylı güncellendi.
+- **Sınır:** kırılma kurgusu 6/6’yı anlamlı artırmıyor (+0,9 puan); kazanç 4/6+ ve 5/6+ kapsamında. Tek kırılma 6/6 için `banko2` 5,8 gösteriyor ama 4/6+ 49,8’de kalıyor; varsayılan yapılmadı.
 
 ## Current state (v211)
 - Cache: `race-analysis-shell-v211`; tests: 823.

@@ -439,3 +439,13 @@ test('the tempo proxy labels the field from timePace without inventing style dat
   assert.match(script, /geniş kurgu önerilir/);
   assert.match(sw, /\.\/lib\/tempo-proxy\.js/);
 });
+
+test('the break-mode toggle feeds the coupon planner and the card states the compass rule', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  assert.match(html, /id="breakModeToggle"[^>]*checked/);
+  assert.match(script, /breakModeToggle/);
+  assert.match(script, /breakMode\s*\}/);
+  assert.match(script, /Kırılma kurgusu/);
+  assert.match(script, /Formüller pusula/);
+});

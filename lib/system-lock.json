@@ -22,7 +22,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "3e274537dfa899a755946da0fa4e911509a59d6b66f11e0407950bd9acb944da",
+    "index.html": "bbb4305dcc122ce1b7dbb2964dedc0a216a9e5cc8b740492a9fc6e591baab062",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -44,7 +44,7 @@
     "lib/bulletin-quality.js": "e5ae6bcc954334cf751b4676d4dce673bcd0fe44c7e193fb1490eeaa6acb386c",
     "lib/consensus.js": "39a97990f514e18c8a599cc114f6ff055b9246992daf1fc56e52bcfaf1ca16fe",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
-    "lib/coupon-optimizer.js": "7f26a48da11d70a9ffd181228fd2106726158683e7eef6304f3a47699bca7227",
+    "lib/coupon-optimizer.js": "862b77a3ef3a5540b07e091b845af408bc97eeff7eb5edd9c932ec1d5f78ac11",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
     "lib/db/index.js": "555bacac4f4e069b77c4803f9c9aa2f3727b327ba2dc5e78be402a94a3ef3e7d",
@@ -62,7 +62,7 @@
     "lib/pedigree-dosage.js": "b89f629764656e22d7e1c85c005df131bd265857bc1250988f0610ee2a34d172",
     "lib/pedigree-history.js": "da284864f02fc6bed631b6a710cd8131413893137eb8202073328e68b4da6ee9",
     "lib/personal-race-archive.js": "6c5bb980869b1bca214a6e2f067bfa8a072fb636cc896005372796f981552cd1",
-    "lib/pipeline.js": "b51866ba42ae2d4b1fbc00cf87c4e06eab9af6f626c30e12df04741f51ece726",
+    "lib/pipeline.js": "de36152457c7fa7bf90b47908422c9ec5e4078dd39cf527381f12615459470b6",
     "lib/pool-confidence.js": "30a0333a5dd03da69c6efc3618a8b044fee67affc6346791c7629be3944d81b8",
     "lib/pool-value.js": "7565c5875b927512b37a421875d9ea9eeca4ae97aadc70c3cca3d247d5bd4a82",
     "lib/pre-race-check.js": "0c6b0e471f8ca79467dbef4a92d0cf9991aa5e4f99f56c739b7945709525fd49",
@@ -102,7 +102,7 @@
     "parser.js": "f12b94124e9418390ad41a93643a113f3364e13d9a93b450cc6ea9db224191e1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
-    "script.js": "c9e20301f4a7aea2e2eb365a4de656a8b1ed29a0f7e086767c8da9284e4115a7",
+    "script.js": "60927a82bda1d73d2afb74a4ecc525182aceedba0ecf28de5d03d749147a0c14",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -111,7 +111,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "b6191df63619507150652d6d9540dc8feeb1556eb5512e11f315e2ca295a4eaa",
+    "service-worker.js": "ec8ab623e40f73d7271c1bea019a47b9689d8bc419c50f3b583ab25b1d7a4de8",
     "vercel.json": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f"
   },
   "approvals": [
@@ -1129,6 +1129,41 @@
       "approvedBy": "kullanici",
       "date": "2026-12-11",
       "reason": "v211: tempo vekili eklendi (gosterim; puanlama degismedi)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "bbb4305dcc122ce1b7dbb2964dedc0a216a9e5cc8b740492a9fc6e591baab062",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v212: kirilma kurgusu (varsayilan acik, kapatma anahtari var)"
+    },
+    {
+      "file": "lib/coupon-optimizer.js",
+      "sha256": "862b77a3ef3a5540b07e091b845af408bc97eeff7eb5edd9c932ec1d5f78ac11",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v212: kirilma kurgusu (varsayilan acik, kapatma anahtari var)"
+    },
+    {
+      "file": "lib/pipeline.js",
+      "sha256": "de36152457c7fa7bf90b47908422c9ec5e4078dd39cf527381f12615459470b6",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v212: kirilma kurgusu (varsayilan acik, kapatma anahtari var)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "60927a82bda1d73d2afb74a4ecc525182aceedba0ecf28de5d03d749147a0c14",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v212: kirilma kurgusu (varsayilan acik, kapatma anahtari var)"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "ec8ab623e40f73d7271c1bea019a47b9689d8bc419c50f3b583ab25b1d7a4de8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v212: kirilma kurgusu (varsayilan acik, kapatma anahtari var)"
     }
   ]
 }
