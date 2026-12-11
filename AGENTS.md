@@ -241,6 +241,16 @@
 - **Neden skorlanmıyor:** tek idman süresi mesafe bilgisi taşımıyor; `lib/workout.js` 400–1200 m tablosundan `workoutFit`/`speed` üretiyor ve v185 kapısı vekili reddetmişti. `workoutTime` yalnızca **veri**; hiçbir ağırlık okumuyor, sıralama ve kupon değişmedi.
 - **Guard:** `parser.test.js` yeni test `reads the bulletin İdm column as workoutTime and keeps En İyi D. apart from Ganyan` (106 parser testi). `lib/frozen-manifest.json` parser hash'i onaylı güncellendi, kilit 112 dosya / 110 onay, toplam **816/816**.
 
+## Current state (v204)
+- Cache: `race-analysis-shell-v204`; tests: 820.
+- **Kapı numarasıyla kupon üretimi kapatıldı (para kaybettiren sessiz hata).** Numara sütunu (N) olmayan ya da satırı kayan bir yapıştırmada parser at numarasını adın yanındaki **parantezden** alıyordu; o parantez TJK kartında **kapı numarasıdır (St)**. Ölçüm (11.12.2026 Bursa sayfa kopyası, 69 at): başlık silinince **65/69 at kapı numarasını** program numarası olarak alıyordu ve **hiç uyarı çıkmıyordu** → kupon yanlış atlara oynanıyordu. Artık:
+  1. `N` hücresi **kendi başına sayı** olmalı (`parseNumber` "ERSELEFE (7) KG" metninden 7'yi çekiyordu); değilse ve kartta `St` sütunu varsa satır **okunamaz** sayılır → "en az bir at satırı okunamadı" **bloklayıcı** uyarısı.
+  2. Başlık hiç yoksa numara yine parantezden alınır ama bu hâlde **bloklayıcı** uyarı çıkar: "at numarası sütunu (N) okunamadı; numaralar … kapı numarasından alındı … bu bültenle kupon üretilmedi".
+  3. `St` sütunu olmayan gazete biçimi (`1 - AT ADI`, `AT ADI (7)`) ve **sonuç tablosu** (parantez = program numarası) eskisi gibi çalışır; 106 parser testi yeşil.
+- **Olmayan havuz uydurma kapatıldı (tek işaret 1. koşuda).** Tam bahis menüsü basan bültende işaretler eksiksizdir; tek `6'LI GANYAN` işareti **nerede basılırsa basılsın** kartın tek havuzudur. Önce yalnızca "işaret 1. koşuda değilse" kuralı uygulanıyordu, 1. koşudaki işaret **olmayan son-altı havuzunu** ekliyordu (11.12.2026 Bursa kopyasında işaret 1. koşuya alındığında `[{1,1},{2,2}]` → şimdi `[{1,1}]`). Menüsüz kısmi yapıştırmada tamamlayıcı havuz kuralı **korunuyor**.
+- **Ölçüm (gerçek kart):** temel `[{2,1}]` · işaret 1. koşuda `[{1,1}]` · boşluklu yapıştırma hâlâ at adlarını ve numaraları doğru okuyor (69/69 numara doğru; yalnız HP/AGF kapsamı 57/61 → 49) · başlık silinmiş → bloklayıcı uyarı · N sütunu silinmiş → **0 at** + bloklayıcı uyarı. 1.349 koşuluk arşivde metin→kupon yolu **birebir aynı** (300 TL: 6/6 8 · 5/6+ 42 · 4/6+ 105 · ort. isabet 3,33), yani gerçek kartlarda hiçbir kupon değişmedi.
+- **Kilit/dondurma:** `parser.js` ve `lib/coupon-optimizer.js` çekirdek dosya; `lib/frozen-manifest.json` hash'leri onaylı güncellendi, `lib/system-lock.json` **112 dosya / 119 onay** (`lock:verify` yeşil). Sürüm damgası ve cache `v204`.
+
 ## Arşiv ölçeğinde kör deney, 2026-12-11 (analiz; kod değişmedi)
 - **Kurulum:** `tmp/archive-before-import.json` **1.349 koşu** (tamamı), kazanan her satırda sonuçtan çözüldü (1.349/1.349; "en hızlı derece" yedeğine hiç düşülmedi), sonuç alanları modele **hiç verilmedi**. Puanlama `/api/backtest` ile aynı yol: `createArchiveIndexes` + `buildScoringRace` + `analyzeRace`. Betikler `/tmp/deney/archive-*.js`.
 - **Temel (kör):** top-1 **398 (%29,5)** · top-3 **819 (%60,7)** · ortalama kazanan sırası 3,61. (AGENTS'teki 29,6/61,7 ile aynı.)

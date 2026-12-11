@@ -159,6 +159,21 @@ test('the race-time navigation summary of a page copy does not invent a first po
   assert.deepEqual(getPoolPlan(races, blocks.join('\n')), [{ start: 2, ordinal: 1 }]);
 });
 
+test('a lone marker at race 1 with complete per-race menus is the card’s only pool', () => {
+  // Tam bahis menüsü basan bir bültende işaretler eksiksizdir: 1. koşudaki tek 6'lı işareti
+  // kartın tek havuzudur. İkinci bir havuz varsa işareti kendi koşusunun altında basılır.
+  const races = Array.from({ length: 7 }, (_, index) => ({ no: index + 1 }));
+  const menu = ['GANYAN', 'İKİLİ', 'SIRALI İKİLİ', 'PLASE', 'SABİT GANYAN'];
+  const blocks = races.map((race) => [
+    `${race.no}. Koşu ${13 + race.no}:00 Handikap 15 1400 Kum`,
+    ...menu,
+    ...(race.no === 1 ? ["6'LI GANYAN Bu koşudan başlar"] : [])
+  ].join('\n'));
+
+  assert.deepEqual(getPoolPlan(races, blocks.join('\n')), [{ start: 1, ordinal: 1 }]);
+  assert.deepEqual(getPoolStarts(races, "1. Koşu 14:00\n6'LI GANYAN Bu koşudan başlar"), [1, 2]);
+});
+
 test('a partial paste without per-race menus still gets the complementary pool', () => {
   // The summary line must be ignored without swallowing the partial-paste rule: with no betting
   // menu under the races the missing marker is still filled in.
