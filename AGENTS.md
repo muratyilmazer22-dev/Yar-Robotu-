@@ -38,6 +38,16 @@
 - **C5 denge:** favori kazanma korelasyonu ort. **%3,4** (bagimsiz); 1-banko uyumlu 6/6 %6,2 · 2-banko genis 4/6+ %56,0 · iki senaryo kuponu %49,8 (tek %56,0) → **senaryo ayirma kazandirmiyor**, banko/surpriz dengesi kapsamla saglaniyor.
 - **Karar: kod degismedi.** 5 basligin 4'u ya zaten sistemde (yumusak agirlik, DP, difficulty, havuz guveni) ya da olcumde kazandirmiyor; tek sayisal kazanc onceki 1-pick/genis adayi (4/6+ %56,0, p=0,015) ve tek uyumlu banko (6/6 %6,2). Tempo matrisi icin Accurace/pozisyon verisi sart.
 
+## Ileri katman denetimi, 2026-12-11 (analiz; kod degismedi)
+- **Kurulum:** 1.349 kosu / 241 havuz, kazanan gizli; betik `/tmp/deney/check6.js`.
+- **Kazanan vs kupon dolduran:** spark (galibiyet/tabela farki) AUC **0,457**; model lideri kazaninca spark −0,038, kaybedince −0,017 → ayri "bitirici" katmani ters. Sistemde `form`/`classHistory`/`timeFit` zaten var.
+- **Kagit ustu bosluk vs gercek ustunluk:** favori kazanma — guclu puan farki + disli rakip %31,5 (n=807) · guclu + zayif rakip **%48,1** (n=54) · zayif fark + disli rakip %27,3 (n=480) · zayif + zayif rakip %50,0 (n=8). "Kagit ustu bosluk" senaryosu **n=8**, olculemez; farki yaratan **kendi puan farki**.
+- **Tempo kirilmasi:** ivme orani (son/ilk bolum) icin ara derece **yok** (0/14.680). Par sure farki (gerceklesen−par, yalniz etiket): hizli kosu top-3 **%67,4**, yavas **%59,8**; `timeFit` AUC 0,590 vs 0,587 → rejim zorlugu gercek ama on-race veri yok.
+- **Kupon ici carpan:** 219 AGF-tam havuzda kirilma ayagi (en dusuk kazanan AGF) leg pozisyonuna gore 37/37/38/29/36/42, top2 payi sirasina gore 37/40/41/38/24/39 → **hangi ayagin carpani getirecegi onceden bilinmiyor**; tek ayak carpanin ~%43'u. "Ekstra ati kirilma ayagina koy" kurali kurulamaz.
+- **En zayif halka:** en yuksek kapsamli ayaktan en dusuge 1 secim kaydirmak 4/6+ **%46,4** (taban %48,1, p=0,50) → otomatik kural zarar; planlayicinin kapsam dagitimi daha iyi.
+- **Softmax:** sistem normal-integral + shrink + gamma=1,3 kullaniyor (ECE 1,18); monoton oldugu icin siralama degismiyor. Genel softmax formulu yeni bir sey katmiyor.
+- **Karar: kod degismedi.** Ileri katmanlarin hicbiri yeni olculebilir kaldirac vermedi; iki aday (1-pick/genis, tek uyumlu banko) duruyor. Payout carpani ilginc ama tahmin edilemiyor.
+
 ## Current state (v210)
 - Cache: `race-analysis-shell-v210`; tests: 817.
 - **Karar kartı kaldırıldı (kullanıcı isteği).** Kart "OYNA · 2+5" diyor, aynı kartta "beklenen getiri … maliyetin %47.5'i döner" yazıyordu: yani oynanmasını önerdiği kuponun uzun vadeli getirisi maliyetin altında. Bu çelişkiyi taşımamak için kart, `lib/decision-card.js`, 15 testlik dosyası, CSS kuralları, `index.html` script etiketi ve service worker girdisi kaldırıldı. `Havuz ve devir · uzun vadeli beklenti` bloğu, `lib/pool-value.js`, kupon, sıralama, ağırlık ve kalibrasyon **duruyor**.
