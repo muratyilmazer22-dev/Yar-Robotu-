@@ -22,7 +22,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "bbb4305dcc122ce1b7dbb2964dedc0a216a9e5cc8b740492a9fc6e591baab062",
+    "index.html": "9c4a86405d6b702c3d48e3f9df18ba78ea148da1ab7efdbe4d2dec1e9457b41b",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -62,7 +62,7 @@
     "lib/pedigree-dosage.js": "b89f629764656e22d7e1c85c005df131bd265857bc1250988f0610ee2a34d172",
     "lib/pedigree-history.js": "da284864f02fc6bed631b6a710cd8131413893137eb8202073328e68b4da6ee9",
     "lib/personal-race-archive.js": "6c5bb980869b1bca214a6e2f067bfa8a072fb636cc896005372796f981552cd1",
-    "lib/pipeline.js": "de36152457c7fa7bf90b47908422c9ec5e4078dd39cf527381f12615459470b6",
+    "lib/pipeline.js": "f3a404c599d7af5cbcfe76facbb8cea3860bfcc475d8d493a4c01074d23bff0f",
     "lib/pool-confidence.js": "30a0333a5dd03da69c6efc3618a8b044fee67affc6346791c7629be3944d81b8",
     "lib/pool-value.js": "7565c5875b927512b37a421875d9ea9eeca4ae97aadc70c3cca3d247d5bd4a82",
     "lib/pre-race-check.js": "0c6b0e471f8ca79467dbef4a92d0cf9991aa5e4f99f56c739b7945709525fd49",
@@ -111,7 +111,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "ec8ab623e40f73d7271c1bea019a47b9689d8bc419c50f3b583ab25b1d7a4de8",
+    "service-worker.js": "0ef0081956fb0b76a2a0c62434735c5ccade9a5ab8b053e14e4240095e199194",
     "vercel.json": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f"
   },
   "approvals": [
@@ -1164,6 +1164,27 @@
       "approvedBy": "kullanici",
       "date": "2026-12-11",
       "reason": "v212: kirilma kurgusu (varsayilan acik, kapatma anahtari var)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "9c4a86405d6b702c3d48e3f9df18ba78ea148da1ab7efdbe4d2dec1e9457b41b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v213: kirilma kurgusu tek secimli ayak piyasa favorisi"
+    },
+    {
+      "file": "lib/pipeline.js",
+      "sha256": "f3a404c599d7af5cbcfe76facbb8cea3860bfcc475d8d493a4c01074d23bff0f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v213: kirilma kurgusu tek secimli ayak piyasa favorisi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "0ef0081956fb0b76a2a0c62434735c5ccade9a5ab8b053e14e4240095e199194",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v213: kirilma kurgusu tek secimli ayak piyasa favorisi"
     }
   ]
 }
