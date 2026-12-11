@@ -22,7 +22,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "1ba7a56fc785fb479dd0483a3c922993e1bd34613d84d2c7a161e4d33cb20da4",
+    "index.html": "d04743c4d3a98086d15284528489d3a1b2330604653235ac3fbd41e436762fee",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -44,7 +44,7 @@
     "lib/bulletin-quality.js": "e5ae6bcc954334cf751b4676d4dce673bcd0fe44c7e193fb1490eeaa6acb386c",
     "lib/consensus.js": "39a97990f514e18c8a599cc114f6ff055b9246992daf1fc56e52bcfaf1ca16fe",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
-    "lib/coupon-optimizer.js": "5d8d0def829c66076141adf5a76c395121ba1d8f26c0289cca6c2613b1ae69f9",
+    "lib/coupon-optimizer.js": "61a3b0d0f259278bf664d92bc3811f1bcdb6c4e6afddbb8ac1ec60e98302e9ed",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
     "lib/db/index.js": "555bacac4f4e069b77c4803f9c9aa2f3727b327ba2dc5e78be402a94a3ef3e7d",
@@ -111,7 +111,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "a14c5c50c7b3feb733dab671b9d9b46a08514b0aea17ae7092c375360328b6db",
+    "service-worker.js": "e05c098a036f39966cc08a0c2d58f141ba799699059afea148cde2badf9860eb",
     "vercel.json": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f"
   },
   "approvals": [
@@ -898,6 +898,27 @@
       "approvedBy": "kullanıcı talebi (11.12.2026)",
       "date": "2026-12-11",
       "reason": "v202 canliya alma: cache/badge v202, parser Idm (workoutTime), program CSV birlestirme + snapshot"
+    },
+    {
+      "file": "index.html",
+      "sha256": "d04743c4d3a98086d15284528489d3a1b2330604653235ac3fbd41e436762fee",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v203: TJK sayfa kopyasindaki tek satirlik kosu ozeti artik kosu blogu sayilmiyor; olmayan 1-6 havuzu uydurulmuyor (11.12.2026 Bursa sayfa kopyasi tek havuz 2-7 / Birinci altili). Kolon dagitimi, agirlik ve 6/6 degismedi; cache/badge v203."
+    },
+    {
+      "file": "lib/coupon-optimizer.js",
+      "sha256": "61a3b0d0f259278bf664d92bc3811f1bcdb6c4e6afddbb8ac1ec60e98302e9ed",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v203: TJK sayfa kopyasindaki tek satirlik kosu ozeti artik kosu blogu sayilmiyor; olmayan 1-6 havuzu uydurulmuyor (11.12.2026 Bursa sayfa kopyasi tek havuz 2-7 / Birinci altili). Kolon dagitimi, agirlik ve 6/6 degismedi; cache/badge v203."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "e05c098a036f39966cc08a0c2d58f141ba799699059afea148cde2badf9860eb",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v203: TJK sayfa kopyasindaki tek satirlik kosu ozeti artik kosu blogu sayilmiyor; olmayan 1-6 havuzu uydurulmuyor (11.12.2026 Bursa sayfa kopyasi tek havuz 2-7 / Birinci altili). Kolon dagitimi, agirlik ve 6/6 degismedi; cache/badge v203."
     }
   ]
 }

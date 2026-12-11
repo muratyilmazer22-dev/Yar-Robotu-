@@ -241,6 +241,17 @@
 - **Neden skorlanmıyor:** tek idman süresi mesafe bilgisi taşımıyor; `lib/workout.js` 400–1200 m tablosundan `workoutFit`/`speed` üretiyor ve v185 kapısı vekili reddetmişti. `workoutTime` yalnızca **veri**; hiçbir ağırlık okumuyor, sıralama ve kupon değişmedi.
 - **Guard:** `parser.test.js` yeni test `reads the bulletin İdm column as workoutTime and keeps En İyi D. apart from Ganyan` (106 parser testi). `lib/frozen-manifest.json` parser hash'i onaylı güncellendi, kilit 112 dosya / 110 onay, toplam **816/816**.
 
+## Current state (v203)
+- Cache: `race-analysis-shell-v203`; tests: 819.
+- **Havuz uydurma hatası kapatıldı (sayfa kopyası yolu).** TJK sayfa kopyasının üstündeki tek satırlık koşu özeti (`1. Koşu 14.00 2. Koşu 14.30 … Tüm Koşular`) `poolMarkerData` içinde "koşu bölümü" sayılıyordu. Kendi bahis menüsü olmadığı için `menusComplete` false oluyor, planlayıcı da tamamlayıcı havuzu ekliyordu. 11.12.2026 Bursa sayfa kopyasında sonuç: **olmayan bir 1–6 havuzu** ve **gerçek 2–7 havuzunun "İkinci altılı" diye etiketlenmesi**. CSV yolunda (özet satırı yok) sonuç zaten doğruydu. Artık bir bölüm yalnızca ilk satırında **tek** `N. Koşu` başlığı varsa koşu bloğu sayılıyor.
+- **Ölçüm (11.12.2026 Bursa sayfa kopyası, 7 koşu / 69 at, 0 uyarı):** özet satırı VAR → eskiden `[{1,1},{2,2}]`, şimdi `[{2,1}]`; özet satırı YOK → ikisi de `[{2,1}]`. Yani sayfa kopyası artık CSV yoluyla birebir aynı: tek havuz, **Birinci altılı 2–7**.
+- **Kupon değişmedi:** seçimler, kolon dağıtımı, ağırlıklar ve 6/6 matematiği aynı; 300 TL planı hâlâ `[5-2-2-2-2-3]` = 240 kolon / 300 TL, 1. ayak `#11,#8,#2,#9,#4`.
+- **Kısmi yapıştırma korunuyor:** bahis menüsü olmayan kısa/parçalı yapıştırmada eksik işaret hâlâ tamamlanıyor (`[1,2]`), iki işaretli kart hâlâ iki havuz veriyor.
+- **Testler:** `coupon-optimizer.test.js` +3 (sayfa kopyası özet satırı, kısmi yapıştırma, iki havuzlu kart) → **819/819** (`npm ci` sonrası tam paket yerelde koştu).
+- **Kilit:** `lib/coupon-optimizer.js` çekirdek dosya; `lib/frozen-manifest.json` hash'i onaylı güncellendi, `lib/system-lock.json` onay kaydı eklendi.
+- **Bilinçli sınır (yapılmadı, ölçülmedi):** tek işaret 1. koşudaysa ve menüler tamsa planlayıcı hâlâ "son altı" tamamlayıcısını ekliyor (`inRaces[0] === firstStart` kuralı). Bu ayrı bir davranış değişikliği; bu sürüm yalnızca özet satırının menü testini bozmasını engelliyor.
+- **Bilinen açık (ayrı iş):** boşlukla ayrılmış yapıştırmada HP/St/KGS sessizce düşüyor ve başlıksız/N'siz yapıştırmada at numarası kapı numarasına dönüyor (uyarı yok). İkisi de `parser.js` (çekirdek) davranışı; kupon/havuz düzeltmesinden bağımsız, ölçülüp ayrı sürümde ele alınmalı.
+
 ## Current state (v202)
 - Cache: `race-analysis-shell-v202`; tests: 816.
 - **KÖK NEDEN DÜZELTİLDİ: program CSV'si artık arşive bağlı.** `import-tjk-history.js` yalnızca sonuç CSV'sini (`GunlukYarisSonuclari`) indiriyordu; form, KGS, s20, En İyi D. ve fazla kilo **program** CSV'sinde (`GunlukYarisProgrami`) duruyordu ve o dosya hiç çekilmiyordu. Artık:
