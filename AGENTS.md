@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 800 tests).
+- Tests: `npm test` (Node test runner; 824 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -14,6 +14,7 @@
 - **Gerçek sarma biçimi korunuyor:** `parser.test.js` satıra sarılan `11,80\t%6(8)` satırını ve `11DS` takı kodunu hâlâ okuyor (110 parser testi). Yeni iki test: (a) sıkletle başlayan satır birleştirilmez ve AGF/oran kaymaz, (b) başlıktan geniş birleşme uyarı üretir. İkisi de eski parser'da kırmızı (eski: 3 at yerine 2 at, ilk atın AGF'si 30 yerine 20, 0 uyarı).
 - **Puanlama/kupon değişmedi:** ağırlıklar, kolon dağıtımı, kalibrasyon ve 6/6 matematiği aynı; kanonik arşiv bültenlerinde ayrıştırma birebir aynı (1.349/1.349 koşu, 14.680/14.680 at, 0 uyarı).
 - **Kilit:** `parser.js` çekirdek dosya; `lib/frozen-manifest.json` hash'i onaylı güncellendi, `lib/system-lock.json` **112 dosya / 125 onay** (`lock:verify` yeşil). Sürüm damgası ve cache `v206`.
+- **MÜHÜR (11.12.2026, v206 canlı):** `feature/parser-row-merge-guard-v206` push → *Test suite* success → *Auto deploy to main* success, elle müdahale yok. Canlı doğrulama: `/service-worker.js` → `race-analysis-shell-v206`, `/index.html` → `Sürüm v206`, `/parser.js` içinde `lastRowCells` guard'ı ve birleşme uyarısı var; **canlı dosya** indirilip sıklet-en-başta fikstüründe çalıştırıldı: **3/3 at, 0 uyarı** (AĞF 30/20/10, oran 2,10/3,40/6,00 kaymıyor).
 
 ## Piyasa sinyali iddiaları kör testi, 2026-12-11 (analiz; kod değişmedi)
 - **Kurulum:** `tmp/archive-before-import.json` **1.349 koşu**; kazanan sonuçtan çözüldü (**1.347/1.349**), sonuç alanları hiçbir özelliğe verilmedi, `program.runners[].time` silinerek puanlandı. Taban: model **%29,8 / %60,2**. Veri: `agf` %99,1 · `odds` %97,2 · `startStall` %88,1 · `time` %88,1 (yalnızca kazananı çözmek için) · **`agfPrevious`/`oddsPrevious`/`agfValues`/`form`/`s20`/`bestTime` 0/14.680**.
