@@ -140,6 +140,53 @@ test('an 8-race card with markers at race 1 and race 3 keeps the second altılı
   assert.deepEqual(getPoolPlan(eight, bulletin), [{ start: 1, ordinal: 1 }, { start: 3, ordinal: 2 }]);
 });
 
+test('the race-time navigation summary of a page copy does not invent a first pool', () => {
+  // 11.12.2026 Bursa page copy: the card has a single 6'lı pool starting at race 2, and the page
+  // prints "1. Koşu 14.00 2. Koşu 14.30 … 7. Koşu 17.00 Tüm Koşular" above the card. That one-line
+  // list starts like a race header, so it used to count as a race block with no betting menu of
+  // its own: the menu test failed, a 1–6 pool that does not exist was added, and the real 2–7 pool
+  // was labelled "İkinci altılı".
+  const races = Array.from({ length: 7 }, (_, index) => ({ no: index + 1 }));
+  const menu = ['GANYAN', 'İKİLİ', 'SIRALI İKİLİ', 'PLASE', 'SABİT GANYAN'];
+  const blocks = races.map((race) => [
+    `${race.no}. Koşu ${13 + race.no}:00 Handikap 15 1400 Kum`,
+    ...menu,
+    ...(race.no === 2 ? ["6'LI GANYAN Bu koşudan başlar"] : [])
+  ].join('\n'));
+  const summary = '1. Koşu 14.00 2. Koşu 14.30 3. Koşu 15.00 4. Koşu 15.30 5. Koşu 16.00 6. Koşu 16.30 7. Koşu 17.00 Tüm Koşular';
+
+  assert.deepEqual(getPoolPlan(races, [summary, ...blocks].join('\n')), [{ start: 2, ordinal: 1 }]);
+  assert.deepEqual(getPoolPlan(races, blocks.join('\n')), [{ start: 2, ordinal: 1 }]);
+});
+
+test('a partial paste without per-race menus still gets the complementary pool', () => {
+  // The summary line must be ignored without swallowing the partial-paste rule: with no betting
+  // menu under the races the missing marker is still filled in.
+  const races = Array.from({ length: 7 }, (_, index) => ({ no: index + 1 }));
+  const bulletin = [
+    '1. Koşu 14.00 2. Koşu 14.30 3. Koşu 15.00 Tüm Koşular',
+    '2. Koşu 14:30',
+    "6'LI GANYAN Bu koşudan başlar"
+  ].join('\n');
+
+  assert.deepEqual(getPoolStarts(races, bulletin), [1, 2]);
+});
+
+test('the navigation summary does not shift a two-pool card', () => {
+  const races = Array.from({ length: 8 }, (_, index) => ({ no: index + 1 }));
+  const summary = '1. Koşu 14.00 2. Koşu 14.30 3. Koşu 15.00 4. Koşu 15.30 5. Koşu 16.00 6. Koşu 16.30 7. Koşu 17.00 8. Koşu 17.30 Tüm Koşular';
+  const bulletin = [
+    summary,
+    '1. Koşu 14:30', "1. 6'LI GANYAN Bu koşudan başlar", 'GANYAN', 'İKİLİ',
+    '2. Koşu 15:00', 'GANYAN', 'PLASE',
+    '3. Koşu 15:30', "2. 6'LI GANYAN Bu koşudan başlar", 'GANYAN', 'İKİLİ',
+    '4. Koşu 16:00', 'GANYAN', 'İKİLİ', '5. Koşu 16:30', 'GANYAN', 'İKİLİ',
+    '6. Koşu 17:00', 'GANYAN', 'İKİLİ', '7. Koşu 17:30', 'GANYAN', 'İKİLİ', '8. Koşu 18:00', 'GANYAN', 'İKİLİ'
+  ].join('\n');
+
+  assert.deepEqual(getPoolPlan(races, bulletin), [{ start: 1, ordinal: 1 }, { start: 3, ordinal: 2 }]);
+});
+
 test('offers the complementary standard pool when only one official marker exists', () => {
   const twelve = Array.from({ length: 12 }, (_, index) => ({ no: index + 1 }));
   const eight = Array.from({ length: 8 }, (_, index) => ({ no: index + 1 }));
