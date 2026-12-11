@@ -111,6 +111,13 @@
     return line.split(delimiter).map((cell) => stripMarkup(delimiter === ';' ? joinHalfKilo(cell) : cell));
   }
 
+  const TABLE_HEADER_LABELS = [/\bson\s*6\b/, /\bkgs\b/, /\bs20\b/, /\ben iyi\b/, /\beniyid\b/,
+    /\bgny\b/, /\bagf\b/, /\bidm\b/, /\bidman\b/, /\bhp\b/, /\bst\b/];
+  function countTableHeaderLabels(line) {
+    const folded = String(line || '').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return TABLE_HEADER_LABELS.filter((pattern) => pattern.test(folded)).length;
+  }
+
   function joinHalfKilo(cell) {
     return String(cell || '').replace(/^(\d{1,3})\t(\d)$/, '$1.$2');
   }
@@ -704,6 +711,7 @@
       ...overrides
     });
 
+    let delimiterLost = false;
     const normalizedText = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').replace(/(?<!\d)(?=\d{1,2}\.\s*(?:Koşu|Kosu|Race)(?![a-zçğıöşü]))/gi, '\n');
     const sourceLines = [];
     for (const raw of normalizedText.split(/\r?\n/)) {
@@ -777,6 +785,11 @@
         continue;
       }
       const cells = splitCells(sourceLine);
+      // A table header copied out of Word/PDF keeps its labels but loses the tabs. The rows then
+      // parse through the positional fallback and HP/St/KGS silently drop, which changes the
+      // coupon; the plain-text TJK format ("N At İsmi Yaş Orijin Sıklet Jokey") has none of these
+      // labels, so only a real table header trips this.
+      if (!cells && !delimiterLost && countTableHeaderLabels(line) >= 3) delimiterLost = true;
       // A betting menu row ("7'Lİ GANYAN;7'Lİ PLASE;1. ÇİFTE …") has the same cell shape as a
       // runner row and even starts with a number, so only its content can reject it.
       if (cells && new Set(fold(line).match(/\b(?:ganyan|bahis|cifte|plase|ikili|uclu)\b/g) || []).size >= 2) continue;
@@ -1193,6 +1206,9 @@
       })
       .map((race) => race.no);
     const warnings = [
+      ...(delimiterLost
+        ? ['Bültende tablo başlığı var ama sütunlar ayrılamadı (sekme, "|" veya ";" kaybolmuş). Bu hâlde HP, St, KGS gibi alanlar sessizce düşer ve kupon değişir; bülteni sekmeleri koruyarak yeniden yapıştırın.']
+        : []),
       ...(gateNumberRaces.length
         ? [`${gateNumberRaces.join(', ')}. koşuda at numarası sütunu (N) okunamadı; numaralar adın yanındaki parantezden (kapı numarası) alındı. Kupon at numarasıyla oynanır, bu yüzden bu bültenle kupon üretilmedi. Tablo başlığını (N · At İsmi · …) ve N sütununu koruyarak yeniden yapıştırın.`]
         : []),
