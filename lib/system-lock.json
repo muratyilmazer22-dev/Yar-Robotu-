@@ -11,7 +11,7 @@
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
     "class-history.js": "b8ed4be39373a5316809af1f2b90ea6871c931cd5523472b8fede139486a75e2",
     "firebase-memory-loader.js": "75a38fd89781380ac527f5206e883a437789d86f2f682f8c1edf29eab515fc66",
-    "index.html": "507d58c896c121a62b97239bc1a8a22b3cca5dbf24a8b6b092d4e7a5930e5f93",
+    "index.html": "7770ce75cd007510f905f075c235aff8b247c204d13283a34ba9c0f2314eb376",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "lib/advanced-model-evaluation.js": "99dbca5f30a01f6440aafba1bf7916577082e4829b7c180fcf41df438881baa2",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
@@ -83,7 +83,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "d5b318730371456b9a05755f32579ef42ac330f89ba93195b09bdfe1a1b94f0c",
+    "service-worker.js": "c56d3658fd3b8fc3fc9bb0da02d5cad09f84a2f5862d79208b47d61739201587",
     "vercel.json": "9adfad030e3c510afb1ca5edb309d3fc24165b9aeb660788e96e7f1d4886a7af"
   },
   "approvals": [
@@ -499,6 +499,20 @@
       "approvedBy": "kullanici",
       "date": "2026-12-11",
       "reason": "v197: kupon kartina havuz piyasa sekli (derisik/daginik) satiri; yeni lib/pool-confidence.js, kart satiri ve surum v197"
+    },
+    {
+      "file": "index.html",
+      "sha256": "7770ce75cd007510f905f075c235aff8b247c204d13283a34ba9c0f2314eb376",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v198: acilista asili kalan 'yukleniyor' metinleri yerine ne zaman yuklenecegini soyleyen metin; surum v198"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "c56d3658fd3b8fc3fc9bb0da02d5cad09f84a2f5862d79208b47d61739201587",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v198: acilista asili kalan 'yukleniyor' metinleri yerine ne zaman yuklenecegini soyleyen metin; surum v198"
     }
   ]
 }

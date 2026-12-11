@@ -374,6 +374,16 @@ test('the coupon card states whether the market is concentrated or diffuse', () 
   assert.match(html, /\.coupon-choice-confidence\{/);
 });
 
+test('the archive and learning panels never open with a loading label that cannot resolve', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  // Both panels are filled only when an analysis or a manual sync runs, so the opening text must
+  // say when they load instead of "yükleniyor…" (which stayed on screen forever on a fresh page).
+  assert.match(html, /id="cloudMemoryArea"[^>]*>Neon kalıcı hafızası, ilk analiz başladığında/);
+  assert.match(html, /id="modelLearningStatus"[^>]*>Ortak model öğrenme durumu, arşiv eşitlendiğinde okunur\./);
+  assert.doesNotMatch(html, /Neon kalıcı hafızası yükleniyor/);
+  assert.doesNotMatch(html, /Öğrenme durumu yükleniyor/);
+});
+
 test('the analysis table shows the calibrated probability and the Harville second-place column', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   assert.match(script, /"Model %", "İkili %"/, 'tablo başlığında İkili % olmalı');
