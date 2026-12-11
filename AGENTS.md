@@ -16,6 +16,29 @@
 - **Kilit:** `parser.js` çekirdek dosya; `lib/frozen-manifest.json` hash'i onaylı güncellendi, `lib/system-lock.json` **112 dosya / 125 onay** (`lock:verify` yeşil). Sürüm damgası ve cache `v206`.
 - **MÜHÜR (11.12.2026, v206 canlı):** `feature/parser-row-merge-guard-v206` push → *Test suite* success → *Auto deploy to main* success, elle müdahale yok. Canlı doğrulama: `/service-worker.js` → `race-analysis-shell-v206`, `/index.html` → `Sürüm v206`, `/parser.js` içinde `lastRowCells` guard'ı ve birleşme uyarısı var; **canlı dosya** indirilip sıklet-en-başta fikstüründe çalıştırıldı: **3/3 at, 0 uyarı** (AĞF 30/20/10, oran 2,10/3,40/6,00 kaymıyor).
 
+## Parametre ekle/cikar taramasi, 2026-12-11 (analiz; kod degismedi)
+- **Kapsam:** 1.347 kosu / 5.952 at / 187 gun; kazanan gizli; egitim 904 (≤2026-11-08) / test 443. Taban (22 agirlikli ozellik): tum arsiv **%30,0 / %60,1** · egitim %31,7/62,2 · test **%26,4/56,0**.
+- **Ne denendi (tekrarlanabilir, /tmp/deney/a1-a5):**
+  1. **22 parametre × 3 islem** (cikar / tek basina / +%50) = 66 degerlendirme.
+  2. **Ileri adim adim ekleme** (bos modelden 22 adim) ve **geri cikarma** (tam modelden 21 adim), her adimda egitim top-3'e gore secim.
+  3. **2.000 rastgele ekle/cikar dizisi** (1-5 islem: sifirla, geri ekle, ×1,5, ×0,5), egitimde ilk 30 → testte olcum.
+  4. **Piyasa agirligi taramasi** ×0,5…×4 (10 nokta) + **piyasa×form izgarasi** (36 hucre, egitim secimi → test).
+  5. **10 nihai yapilandirma + McNemar** (tum arsiv ve test yarisi).
+  6. **3 kupon sekli × 5 piyasa carpani** (64 / 216 / 240 kolon, 261 havuz).
+  7. **5 katli genisleyen pencere walk-forward**: gecmiste carpan sec, sonraki blogu puanla.
+  Toplam bu tur ~2.200, onceki turlarla birlikte **~112.000 degerlendirme**.
+
+- **Tek tek cikarma (test top-3, taban %56,0):** yalnizca **market** anlamli: %48,5 (**p=0,0005**, +17/−50). Digerleri ±1 puan ve p>0,5: rating %55,8 (p=1) · form %56,0 (p=0,99) · pedigree %56,0 · classHistory %56,2 · groupFit %56,4 · restFit %56,4 · trackFit %55,8 · timeFit %55,8 · jockeyFit %55,5 · distanceFit %55,5 · weightFit %55,8 · tackFit %55,8 · rivalFit/venueFit %55,1.
+- **Tek basina (tum arsiv top-1/top-3):** market **%30,9/%63,2** · sadece AGF esitlik kirici %29,3/%62,1 · rivalFit %22,1/%54,0 · venueFit %24,1/%53,6 · distanceFit %24,8/%52,8 · tackFit %25,5/%55,5 · form %22,0/%51,7 · timeFit %24,1/%50,1 · rating %20,0/%46,4 · weightFit %14,0/%35,6 · restFit %14,3/%37,7. **Hicbir tek ozellik piyasayi gecmiyor.**
+- **Eklemek hicbir sey kazandirmiyor.** 6 parametre arsivde **%0 kapsama** (olculemez): `workoutFit`/`speed` (galop/idman), `dosageDistanceFit`, `jockeyPairFit`, `marketMovementFit`, `bestTimeFit`. Kapsami olan her parametreye +%50 vermek test top-3'u ±0,6 puan oynatiyor (en iyi: market +%50 → %57,6).
+- **Ileri adim yolu (asil bulgu):** 1. adim **+market → test %59,4**; sonra her ekleme testi dusuruyor (58,5 · 57,6 · 57,3 … 56,0). Yani **tek basina piyasa, 22 ozellikli modelden 3,4 puan iyi**; kalan 21 ozellik egitimde de kazandirmiyor (65,0 → 62,2).
+- **Geri yol:** ilk cikarilan `form` (egitim %62,2 → %63,4); yolun en iyi testi `-classHistory` %59,6 ama egitimde secilmis, McNemar anlamsiz.
+- **2.000 rastgele dizide** 1.041'i egitimde tabani gecti; egitimde ilk 30'un test ortalamasi **%56,95** (taban %56,0), en iyisi %58,2 → **McNemar p=0,52**. Gürültü.
+- **Piyasa agirligi tek monoton kol:** ×1 %56,0 · ×1,5 %57,6 · ×2 %57,8 · ×2,5 %58,0 · ×3 %58,7 · ×4 %58,5 · **sadece piyasa %59,4**. Tum arsivde ×2 **%62,3 (+62/−33, p=0,016)**, ×3 %62,7 (+80/−45, p=0,0098), sadece piyasa %63,2 (+117/−76, p=0,016). Test yarisinda ×2 +22/−14 (p=0,51), sadece piyasa +37/−22 (p=0,19) → **yon tutarli, anlamlilik yok**.
+- **Kupon etkisi ~sifir:** union sirasi (piyasa ilk-2 + model ilk-2 + piyasa gerisi) agirlik degisiminden neredeyse hic etkilenmiyor. 64 kolonda 5 carpanin hepsi %31,8 (4/6+), 240 kolonda %46,4-46,7; 216 kolonda ×1,5-2 → test 4/6+ %34,4 → %38,7 (4 havuz).
+- **Walk-forward (5 kat, genisleyen pencere):** carpan **5/5 katta >1 secildi** (4, 4, 2,5, 4, 3); kat farklari +0,6 / 0,0 / +1,7 / 0,0 / +4,2 puan; havuzlanmis McNemar **44/33, p=0,52**; ortalama %60,8 vs %59,5.
+- **Karar: hicbir agirlik degismedi.** Tek aday "piyasa agirligini ×2 yap" (tum arsivde p=0,016, testte p=0,51, kuponda etkisiz, walk-forward'da yon tutarli ama p=0,52) — depo kurali geregi walk-forward kapisini gecmeden `scoring.js`'e girmiyor. Onaylanirsa tek satirlik degisiklik ve arsiv kupon testi ile ayri surum.
+
 ## Current state (v207)
 - Cache: `race-analysis-shell-v207`; tests: 827.
 - **Küçük kurgu menüsündeki 9 → 27 kolon boşluğu kapatıldı (bu oturumun tek ölçülmüş kazancı).** Menü 2x2 (4), 2x3 (9) verdikten sonra 3x3 (27) / 4x2 (16) / 4x3 (81) / 6x2 (64) arasında atlıyordu; 10–30 kolonluk bütçe 2x3'e mahkûmdu. 261 havuzluk tarama (155 birinci / 106 ikinci, 2026-09-06→12-06, kazanan gizli):
