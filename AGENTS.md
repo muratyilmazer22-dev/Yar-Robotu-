@@ -7,6 +7,16 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Son arşiv deneyi: hata bütçesi ve banko mimarisi, 2026-12-11 (analiz; kod değişmedi)
+- **Kurulum:** 1.349 koşu / 241 havuz; kazanan gizli (yalnız değerlendirmede). Planlar yalnız AGF + model sırası ile kuruldu, sonuç alanı hiç okunmadı. Betikler `/tmp/deney/final.js` ve `/tmp/deney/final2.js`.
+- **E1 hata bütçesi (mevcut 300 TL planı):** 4/6+ %48,1 · 5/6+ %20,7 · 6/6 %4,1 · ort 3,39. 629 kaçan ayakta kazanan sırası: 2. %0,8 · 3. %15,1 · 4. %18,4 · 5. %16,5 · 6. %14,3 · **6+ %34,8**. Yani kayıpların **%49'u 4-6. sırada**, %35'i 6+. Kaçan ayakların ilk-2 AGF payı tutanlarla aynı (0,50 vs 0,50); kaçışların yalnız **%36,9'u** en dağınık iki ayakta → **AGF dağınıklığı kaçışın yerini göstermiyor.**
+- **E2 mimari (eşit kolon):** planner %48,1 · 2-pick taban + AGF dağıtım %47,3 (p=0,86) · **1-pick taban + AGF dağıtım %56,0** (McNemar +37/−18, **p=0,015**, 223 kolon) · 1-pick + piyasa sırası %56,0 (p=0,017) · yalnız AGF≥35'te tek %52,7 (p=0,17) · yalnız ilk-2 payı ≥%60'ta tek %51,5 (p=0,34; 6/6 %6,6). 5 tarih katının **5'i de pozitif** (+8,7/+12,5/+8,7/+5,6/+5,5), tek tek anlamsız (n=40-55). 528 tek ayak, banko isabeti **%38,1**, top1 AGF medyan 43,9, %77,7'si ≥35. **Kazanç sıradan değil, tek-at tabanından** (2-pick taban aynı kalıyor, 1-pick +7,9).
+- **E3 iki senaryo kuponu:** tek 240 %56,0 · A favoriler %47,3 · B sürpriz %3,3 · max(A,B) %49,8 (p=0,021, +11/−26) → **çoklu kupon tek kupondan kötü.**
+- **E4 banko seçimi:** piyasa banko (en derişik ayak) isabet **%41,9**, kupon 4/6+ %54,4 (p=0,059) · model banko %33,2 / %54,4 (p=0,064) · kontra banko (model≠piyasa) **%17,4**, 6/6 %0 (p=0,68). Yani **banko = güçlü piyasa favorisi**; "yıkılması muhtemel favoriyi geçip tek atla çöz" fikri veride yok.
+- **E5 favori kaybedince:** 934 koşu; kazanan union 2. %26,2 · 2-3 %45,2 · 2-4 %58,8 · piyasa 2. %27,1 · 2-3 %46,3 · 2-4 %60,9 (p=0,57). Liste sırası "favoriyi deviren atı" piyasadan iyi bulmuyor.
+- **E6 kazanma vs tabela:** model top-1 kazanma %30,2 / ilk-3 %63,2 · piyasa %30,8 / %63,5. Model lideri kaybedince bitişi 2. %29,3 · 3. %18,0 · 4. %14,8 · 5+ %37,9. "Yüksek puanlı at sık 2.-3. kalıyor" doğru ama **piyasa da aynı**; ayrı tabela sıralaması kazanç vermiyor (Harville monoton).
+- **Karar: kod değişmedi.** Tek ölçülmüş kazanç 1-pick taban + AGF dağıtım (+7,9 puan 4/6+, p=0,015, 5/5 kat pozitif) ama (a) 2-pick güvenlik tabanını kaldırıyor, (b) 528 tek ayağın **0'ı** `isValidatedSingle`'dan geçiyor (guard yapısal olarak her ayağı reddediyor), (c) 6/6 yalnız +0,9. Frozen `coupon-optimizer` değişikliği ayrı sürüm, guard kararı ve onay ister; aday kayda geçti, yayına alınmadı.
+
 ## Current state (v210)
 - Cache: `race-analysis-shell-v210`; tests: 817.
 - **Karar kartı kaldırıldı (kullanıcı isteği).** Kart "OYNA · 2+5" diyor, aynı kartta "beklenen getiri … maliyetin %47.5'i döner" yazıyordu: yani oynanmasını önerdiği kuponun uzun vadeli getirisi maliyetin altında. Bu çelişkiyi taşımamak için kart, `lib/decision-card.js`, 15 testlik dosyası, CSS kuralları, `index.html` script etiketi ve service worker girdisi kaldırıldı. `Havuz ve devir · uzun vadeli beklenti` bloğu, `lib/pool-value.js`, kupon, sıralama, ağırlık ve kalibrasyon **duruyor**.
