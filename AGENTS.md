@@ -17,6 +17,18 @@
 - **E6 kazanma vs tabela:** model top-1 kazanma %30,2 / ilk-3 %63,2 · piyasa %30,8 / %63,5. Model lideri kaybedince bitişi 2. %29,3 · 3. %18,0 · 4. %14,8 · 5+ %37,9. "Yüksek puanlı at sık 2.-3. kalıyor" doğru ama **piyasa da aynı**; ayrı tabela sıralaması kazanç vermiyor (Harville monoton).
 - **Karar: kod değişmedi.** Tek ölçülmüş kazanç 1-pick taban + AGF dağıtım (+7,9 puan 4/6+, p=0,015, 5/5 kat pozitif) ama (a) 2-pick güvenlik tabanını kaldırıyor, (b) 528 tek ayağın **0'ı** `isValidatedSingle`'dan geçiyor (guard yapısal olarak her ayağı reddediyor), (c) 6/6 yalnız +0,9. Frozen `coupon-optimizer` değişikliği ayrı sürüm, guard kararı ve onay ister; aday kayda geçti, yayına alınmadı.
 
+## Strateji kontrol listesi denetimi, 2026-12-11 (analiz; kod değişmedi)
+- **Kurulum:** 1.349 koşu / 241 havuz, kazanan gizli, 300 TL; betik `/tmp/deney/audit.js`.
+- **M1 “neden yattı”:** 629 kaçan ayak: **%15,9 yanlış banko/dar**, **%49,3 kupon darlığı** (kazanan model ilk-6'da ama bütçe dışı), **%34,8 gözden kaçan (sıra 7+)**. Derişik ve dağınık havuzlarda oran aynı → darboğaz **okuma değil, kapsam/bütçe**.
+- **M2 rejim:** derişik (n=50) planner 4/6+ %70,0 / 6/6 %8,0 · 1-pick %70,0/%10,0 · 2-pick %64,0/%14,0. Dağınık (n=191) planner %42,4/%3,1 · **1-pick %52,4/%3,7** · 2-pick %42,9/%3,7. Kazanç **yalnız dağınık günlerde** (+10,0).
+- **M3 çelişki:** model=piyasa lideri 1.353 ayak (kapsam %56,7, lider %30,0) · model≠piyasa 93 ayak (kapsam %53,8, **lider %19,4**); planlayıcı çelişkili ayağa zaten daha çok seçim veriyor (2,86 vs 2,60). “Sürpriz adayı” 305 ayak **%6,9** (saha ortalamasının altı); “piyasa güçlü model zayıf” 11 ayak %18,2.
+- **M4 banko:** en derişik ayak **%41,9** · en büyük piyasa farkı %40,7 · en zayıf rakip grubu %38,6 · en büyük model farkı %33,2. “Kırılgan rakip grubu” en derişik ayaktan iyi değil.
+- **M5 bağımlılık:** ayak çifti korelasyonu ort. **%3,1**; plan kapsamı 58,5/56,4/58,5/58,5/53,9/53,1 → bağımsızlık beklentisi 6/6 %3,24 · 5/6+ %18,25 · 4/6+ %47,20; gözlenen **%4,15 / %20,75 / %48,13** (hafif pozitif bağımlılık). Gizli negatif bağımlılık yok; senaryo ayırma bu yüzden kazandırmıyor.
+- **M6 spark (kazanma/plase):** spark AUC **0,457** (0,5'in altı); model lideri kazanınca spark −0,038, kaybedince −0,017 → “tabelacı ama kazanamayan” filtresi ters çalışıyor. Mevcut “Model %” + “İkili %” ayrımı zaten var.
+- **M7 sürpriz koltuğu:** en dağınık 2 ayakta son seçimi AGF≤10 kontra atla değiştirmek: 454 değişim, yeni at %9,5, 4/6+ **%45,6 vs %48,1**, 6/6 aynı (p=0,38) → **zorlamak zarar**.
+- **M8 banko yalnız uyumlu ayakta:** 241/241, banko %42,3, 4/6+ **%49,4**, 6/6 **%6,2** (taban %4,1; p=0,77). “Uyumlu + AGF≥35” %49,8 / %6,3. **6/6 için en iyi aday**, 4/6+ için değil.
+- **Karar: kod değişmedi.** İki aday: (1) **dağınık günlerde 1-pick/geniş** (4/6+ +7,9 genel, +10,0 dağınık, 5/5 kat pozitif, p=0,015), (2) **tek banko = uyumlu + güçlü piyasa favorisi** (6/6 +2,1). İkisi de 2-pick güvenlik tabanını/guard'ı değiştirir; ayrı sürüm ve onay ister. Spark, sürpriz koltuğu, çoklu kupon, kontra banko ve kırılgan rakip bankosu **ölçümde kazandırmadı**; tempo/ivme verisi arşivde yok (0/14.680).
+
 ## Current state (v210)
 - Cache: `race-analysis-shell-v210`; tests: 817.
 - **Karar kartı kaldırıldı (kullanıcı isteği).** Kart "OYNA · 2+5" diyor, aynı kartta "beklenen getiri … maliyetin %47.5'i döner" yazıyordu: yani oynanmasını önerdiği kuponun uzun vadeli getirisi maliyetin altında. Bu çelişkiyi taşımamak için kart, `lib/decision-card.js`, 15 testlik dosyası, CSS kuralları, `index.html` script etiketi ve service worker girdisi kaldırıldı. `Havuz ve devir · uzun vadeli beklenti` bloğu, `lib/pool-value.js`, kupon, sıralama, ağırlık ve kalibrasyon **duruyor**.
