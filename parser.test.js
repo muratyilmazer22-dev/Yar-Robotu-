@@ -1786,6 +1786,37 @@ test('reads a wrapped Gny/AGF line and the tack code printed in the St cell', ()
   assert.equal(second.weightExtra, 2, 'fazla kilo ayrı alanda tutulmalı');
 });
 
+// A row whose first cell is the weight ("57\t…") used to be read as a wrapped continuation of
+// the row above and merged into it, which silently dropped the horse (13% of the archive).
+test('reads a horse row that starts with the weight instead of merging it into the row above', () => {
+  const header = 'Sıklet\tN\tAt İsmi\tJokey\tAGF\tGny';
+  const rows = [
+    '57\t1\tBİRİNCİ AT\tA.YILMAZ\t%30(1)\t2,10',
+    '56,5\t2\tİKİNCİ AT\tB.YILMAZ\t%20(2)\t3,40',
+    '58\t3\tÜÇÜNCÜ AT\tC.YILMAZ\t%10(3)\t6,00'
+  ];
+  const detailed = parseRacesDetailed(['3. Koşu 15.00Handikap 15, 1400 Kum', header, ...rows].join('\n'));
+  const [race] = detailed.races;
+  assert.equal(race.horses.length, 3, 'sıkletle başlayan satır birleştirilmemeli');
+  assert.deepEqual(race.horses.map((horse) => horse.name), ['BİRİNCİ AT', 'İKİNCİ AT', 'ÜÇÜNCÜ AT']);
+  assert.deepEqual(race.horses.map((horse) => horse.agf), [30, 20, 10], 'AGF kaymamalı');
+  assert.deepEqual(race.horses.map((horse) => horse.odds), [2.1, 3.4, 6], 'oran kaymamalı');
+  assert.equal(detailed.warnings.length, 0);
+});
+
+// If a merge does happen and the joined line is wider than the table header, a horse is
+// missing: the coupon must be blocked instead of built on an incomplete field.
+test('blocks the coupon when a joined line is wider than the table header', () => {
+  const header = 'N\tAt İsmi\tSıklet\tJokey\tAGF\tGny';
+  const rows = [
+    '1\tBİRİNCİ AT\t57\tA.YILMAZ\t%30(1)\t2,10',
+    '11,80\t%6(8)',
+    '2\tİKİNCİ AT\t56,5\tB.YILMAZ\t%20(2)\t3,40'
+  ];
+  const detailed = parseRacesDetailed(['3. Koşu 15.00Handikap 15, 1400 Kum', header, ...rows].join('\n'));
+  assert.ok(detailed.warnings.some((message) => /birleştirilmiş/.test(message)), 'birleşme uyarısı çıkmalı');
+});
+
 test('keeps the jockey overweight and drops the "At Sahibi" trainer placeholder', () => {
   const header = 'N\tAt İsmi\tYaş\tOrijin\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tEn İyi D.\tGny\tAGF';
   const rows = [

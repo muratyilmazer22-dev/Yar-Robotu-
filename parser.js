@@ -687,6 +687,7 @@
   function parseRacesDetailed(text, options = {}) {
     const races = [];
     const unreadableRaceNumbers = new Set();
+    const suspiciousRowMerges = new Set();
     const emptyRaceNumbers = [];
     const inferredRaceNumbers = [];
     const conditions = parseRaceConditions(text);
@@ -714,16 +715,31 @@
     let delimiterLost = false;
     const normalizedText = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').replace(/(?<!\d)(?=\d{1,2}\.\s*(?:Koşu|Kosu|Race)(?![a-zçğıöşü]))/gi, '\n');
     const sourceLines = [];
+    // TJK wraps the long trailing columns (Gny/AGF) onto the next line. Only a line that is
+    // narrower than the row above it can be such a fragment: a line that carries as many cells
+    // as the row above is a row of its own. A row whose first cell is a bare weight ("57\t…")
+    // used to be swallowed by the row above, silently dropping the horse.
+    const joinedLines = new Set();
+    let lastRowCells = 0;
     for (const raw of normalizedText.split(/\r?\n/)) {
       const trimmed = raw.trim();
       const previous = sourceLines.at(-1);
-      if (trimmed && previous && /^\s*\d{1,2}\t/.test(previous) && /^(?:\d{1,3}[.,]\d+|-|%\d+(?:\(\d+\))?)(?:\t|$)/.test(trimmed)) {
+      // Trailing tabs are empty cells, not padding: counting cells on the trimmed line would
+      // make a row with empty trailing cells look like a wrapped fragment.
+      const counted = raw.replace(/[ \u00a0]+$/, '');
+      const fragmentCells = counted ? (splitCells(counted) || []).length : 0;
+      if (trimmed && previous && fragmentCells < lastRowCells
+        && /^\s*\d{1,2}\t/.test(previous)
+        && /^(?:\d{1,3}[.,]\d+|-|%\d+(?:\(\d+\))?)(?:\t|$)/.test(trimmed)) {
         sourceLines[sourceLines.length - 1] = `${previous}\t${trimmed}`;
+        joinedLines.add(sourceLines.length - 1);
         continue;
       }
       sourceLines.push(raw);
+      if (trimmed) lastRowCells = Math.max(fragmentCells, 1);
     }
-    for (const sourceLine of sourceLines) {
+    for (let lineIndex = 0; lineIndex < sourceLines.length; lineIndex += 1) {
+      const sourceLine = sourceLines[lineIndex];
       const line = sourceLine.trim();
       if (!line) continue;
       if ((line.match(/\d+\.\s*(?:Koşu|Kosu|Race)/gi) || []).length > 1) continue;
@@ -785,6 +801,11 @@
         continue;
       }
       const cells = splitCells(sourceLine);
+      // A joined line that is wider than the table header carries a whole extra row: the
+      // merge was wrong and a horse is missing from this race.
+      if (cells && headers && joinedLines.has(lineIndex) && cells.length > headers.length) {
+        suspiciousRowMerges.add(current.no);
+      }
       // A table header copied out of Word/PDF keeps its labels but loses the tabs. The rows then
       // parse through the positional fallback and HP/St/KGS silently drop, which changes the
       // coupon; the plain-text TJK format ("N At İsmi Yaş Orijin Sıklet Jokey") has none of these
@@ -1180,7 +1201,8 @@
       ...emptyRaceNumbers
         .filter((number) => !parsedNumbers.has(number))
         .map((number) => `${number}. koşu başlığı bulundu ancak okunabilir at satırı bulunamadı.`),
-      ...[...unreadableRaceNumbers].map((number) => `${number}. koşuda en az bir at satırı okunamadı; eksik atla analiz/kupon üretmeyin.`)
+      ...[...unreadableRaceNumbers].map((number) => `${number}. koşuda en az bir at satırı okunamadı; eksik atla analiz/kupon üretmeyin.`),
+      ...[...suspiciousRowMerges].map((number) => `${number}. koşuda bir at satırı yanlışlıkla önceki ata birleştirilmiş görünüyor (satır, tablo başlığından daha geniş). Eksik atla analiz/kupon üretmeyin; bülteni satır sonlarını koruyarak yeniden yapıştırın.`)
     ];
     const unmappedColumns = parsedRaces
       .filter((race) => race.horses.length >= 3
