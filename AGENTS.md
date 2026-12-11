@@ -251,6 +251,7 @@
 - **Kilit:** `lib/coupon-optimizer.js` çekirdek dosya; `lib/frozen-manifest.json` hash'i onaylı güncellendi, `lib/system-lock.json` onay kaydı eklendi.
 - **Bilinçli sınır (yapılmadı, ölçülmedi):** tek işaret 1. koşudaysa ve menüler tamsa planlayıcı hâlâ "son altı" tamamlayıcısını ekliyor (`inRaces[0] === firstStart` kuralı). Bu ayrı bir davranış değişikliği; bu sürüm yalnızca özet satırının menü testini bozmasını engelliyor.
 - **Bilinen açık (ayrı iş):** boşlukla ayrılmış yapıştırmada HP/St/KGS sessizce düşüyor ve başlıksız/N'siz yapıştırmada at numarası kapı numarasına dönüyor (uyarı yok). İkisi de `parser.js` (çekirdek) davranışı; kupon/havuz düzeltmesinden bağımsız, ölçülüp ayrı sürümde ele alınmalı.
+- **MÜHÜR (11.12.2026, v203 canlı):** `fix/pool-summary-line-v203` push → *Test suite* success → *Auto deploy to main* success (merge `6b86c11`) → Vercel alias taşındı, elle müdahale yok. Canlı doğrulama: `/service-worker.js` sha256 **birebir aynı** (`e05c098a…`) ve `race-analysis-shell-v203`, `/index.html` → `Sürüm v203`, `/lib/coupon-optimizer.js` içinde `isRaceBlock` var. **Canlı dosya** indirilip kart üzerinde çalıştırıldı: özet satırlı ve özet satırsız yapıştırma ikisi de `[{start:2, ordinal:1}]`. Toplam **819/819**, kilit **112 dosya / 115 onay**.
 
 ## Current state (v202)
 - Cache: `race-analysis-shell-v202`; tests: 816.
