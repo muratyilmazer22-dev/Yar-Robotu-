@@ -363,6 +363,17 @@ test('the coupon card states what full coverage would cost', () => {
   assert.match(script, /couponCoverageGapLabel\(coupon\)/);
 });
 
+test('the coupon card states whether the market is concentrated or diffuse', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  assert.match(script, /function couponPoolConfidenceLabel\(coupon\)/);
+  assert.match(script, /window\.RacePoolConfidence\?\.label\?\.\(legs, coupon\?\.total\)/);
+  assert.match(script, /couponPoolConfidenceLabel\(coupon\)/);
+  assert.match(script, /class="coupon-choice-confidence"/);
+  assert.match(html, /<script src="\/lib\/pool-confidence\.js"><\/script>[\s\S]*<script src="\/script\.js"/, 'modül script.js\'ten önce yüklenmeli');
+  assert.match(html, /\.coupon-choice-confidence\{/);
+});
+
 test('the analysis table shows the calibrated probability and the Harville second-place column', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   assert.match(script, /"Model %", "İkili %"/, 'tablo başlığında İkili % olmalı');
