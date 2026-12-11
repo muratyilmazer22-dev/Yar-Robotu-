@@ -16,6 +16,37 @@
 - **Kilit:** `parser.js` çekirdek dosya; `lib/frozen-manifest.json` hash'i onaylı güncellendi, `lib/system-lock.json` **112 dosya / 125 onay** (`lock:verify` yeşil). Sürüm damgası ve cache `v206`.
 - **MÜHÜR (11.12.2026, v206 canlı):** `feature/parser-row-merge-guard-v206` push → *Test suite* success → *Auto deploy to main* success, elle müdahale yok. Canlı doğrulama: `/service-worker.js` → `race-analysis-shell-v206`, `/index.html` → `Sürüm v206`, `/parser.js` içinde `lastRowCells` guard'ı ve birleşme uyarısı var; **canlı dosya** indirilip sıklet-en-başta fikstüründe çalıştırıldı: **3/3 at, 0 uyarı** (AĞF 30/20/10, oran 2,10/3,40/6,00 kaymıyor).
 
+## Büyük kombinasyon taraması, 2026-12-11 (analiz; kod değişmedi)
+- **Kurulum:** 1.347 koşu (1.349'un 2'si kazanansız), kazanan gizli, sonuç alanları modele verilmedi. Özellikler bir kez `analyzeRace` ile hesaplanıp donduruldu; her kombinasyon `weightedFeatureScore` + `theoreticalWinProbabilities` (normal integral, 240 aralık) ile yeniden puanlandı. Hızlı yolun tabanı `analyzeRace` ile **1.323/1.347 aynı sıra** (24 fark, hepsi komşu sıra). Taban: **%30,0 / %60,1** (tüm arşiv), eğitim 904 → %31,7/%62,2, test 443 → %26,4/%56,0.
+- **1.300 ağırlık kombinasyonu** (800 Dirichlet, 250 ±%35 çarpımsal jitter, 250 rastgele özellik düşürme):
+
+  | aile | n | eğitim top-3 ort (sd) | test top-3 ort (sd) | testte tabanı geçen |
+  |---|---|---|---|---|
+  | ±%35 jitter | 250 | %62,26 (1,70) | **%56,02 (0,98)** | 115/250 |
+  | rastgele özellik düşürme | 250 | %57,35 (7,57) | %53,09 (4,54) | 97/250 |
+  | rastgele Dirichlet | 800 | %55,25 (7,62) | %50,32 (4,65) | 74/800 |
+  | **taban** | — | **%62,17** | **%55,98** | — |
+
+  Jitter ailesi tabanla **birebir** (56,02 vs 55,98; 250 kombinasyonun 115'i geçiyor = yazı-tura) → ağırlıklar ±%35 komşulukta düz. Eğitimde en iyi 15 kombinasyon testte %53,7–58,9; testin en iyisi (58,9) eğitimde 10./152./2./62./93. sıralarda → **seçim bilgi taşımıyor**. Test top-3 dağılımı ort %51,95, **sd 4,74 puan** (min 33,4, maks 58,9) = gürültü bandı.
+- **Koşullu logit (Benter), internetten doğrulanan çerçeve** (Bolton–Chapman 1986; Benter 1994; TJK verisiyle ön-kayıtlı bir çalışma da aynı iki adımlı yapıyı kullanıyor). 19 temel özellik (piyasa hariç), yarış içi z-skor, SGD + L2, eğitimde fit, test 443:
+
+  | model | top-1 | top-3 | log-loss |
+  |---|---|---|---|
+  | sadece piyasa (AGF/oran payı) | %26,2 | %56,9 | 2,100 |
+  | mevcut model | %26,4 | %56,0 | 2,134 |
+  | tek adım (sadece temel özellik) | %23,5 | %54,0 | 2,142 |
+  | iki adım (α·ln q + temel, α=0,97) | %26,0 | %54,9 | 2,117 |
+  | **log-uzayda %50 model + %50 piyasa** | **%26,9** | **%58,2** | **2,055** |
+
+  Harman **modeli geçiyor** (tüm arşivde McNemar top-3 **+91/−56, p=0,0196**) ama **piyasayla başa baş** (+26/−22, p=0,91). Temel özellikler tek başına piyasanın belirgin altında; "iki adım" tek adımdan iyi, yine de piyasanın altında.
+- **"İlk-3 olasılığına göre sırala" (Harville/Henery) matematiksel olarak imkânsız.** P(i ilk-2) = p_i × (1 + Σ_j p_j/(1−p_j)) ve P(i ilk-3) = p_i^γ3 × (i'den bağımsız çarpan) → sıra her zaman p_i sırasıdır. Ölçüm de birebir aynı: üç varyant (γ serbest, γ=1, top-2) **%26,41 / %55,98**. Harville yalnızca **gösterilen** olasılığı düzeltir (Benter γ2=0,81 / γ3=0,65), sıralamayı değiştiremez.
+- **Kupon şekli ve sırası: 19.963 değerlendirme** (261 havuz; 3.396 + 6.292 + 10.275 şekil × 5 sıralama; 120/240/480 kolon):
+  - 240 kolonda medyan 4/6+: oran %50,2 · blend %49,0 · union %48,7 · AGF %47,5 · model %44,8. "En iyi şekil" %59,8 ama **aynı veride seçilmiş**.
+  - **Adil test (şekil eğitimde seçilir, test havuzunda ölçülür; 168/93 havuz):** eğitimde %63–64 4/6+ veren şekil testte **%36,6–45,2**, düz şekil **%35–39** → şekil seçimi genelleşmiyor.
+  - Aynı düz şekilde sıralama (test): **union %39,8 · blend %39,8** · oran %35,5 · AGF %34,4 · model %34,4. McNemar oran vs union **p=0,57**, blend vs union p=0,88. Yani mevcut union sırası testte en iyi; "oran sırası daha iyi" yalnızca eğitim havuzları dahil edilince görünen gürültüydü.
+- **Sonuç:** 1.300 ağırlık + ~20.000 kupon kombinasyonu + iki model sınıfı (koşullu logit tek/iki adım) dış örneklemde mevcut sistemi geçmiyor. Tek ölçülmüş pozitif, log-uzayda model+piyasa harmanının modeli geçmesi (p=0,0196) — ama o da yalnızca piyasa seviyesine çıkıyor. Ağırlık, sıralama, kupon ve kalibrasyon değişmedi.
+
+
 ## Piyasa sinyali iddiaları kör testi, 2026-12-11 (analiz; kod değişmedi)
 - **Kurulum:** `tmp/archive-before-import.json` **1.349 koşu**; kazanan sonuçtan çözüldü (**1.347/1.349**), sonuç alanları hiçbir özelliğe verilmedi, `program.runners[].time` silinerek puanlandı. Taban: model **%29,8 / %60,2**. Veri: `agf` %99,1 · `odds` %97,2 · `startStall` %88,1 · `time` %88,1 (yalnızca kazananı çözmek için) · **`agfPrevious`/`oddsPrevious`/`agfValues`/`form`/`s20`/`bestTime` 0/14.680**.
 - **1) Overround / marj temizliği: sıralamayı değiştiremez.** Tam oranlı 1.313 koşuda overround p10/p50/p90 **1,433 / 1,440 / 1,704**, ort 1,508 → ima edilen kesinti **%33,7**. Ham `1/oran` ile normalize edilmiş olasılık sıralaması **1.347/1.347 birebir aynı** (koşu içi monoton dönüşüm). Marj temizliği yalnızca mutlak olasılık/EV eşiği için gerekir, sıralama için gereksiz.
