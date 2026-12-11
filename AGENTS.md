@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 827 tests).
+- Tests: `npm test` (Node test runner; 834 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -86,6 +86,12 @@
 - **WolframAlpha / Desmos / GeoGebra:** sembolik dogrulama ve olasilik/kaplama egrisi cizimi icin yararli; uretimde yer almaz (API ucretli/ gereksiz bagimlilik).
 - **Colab / Jupyter / R / statsmodels:** kosullu logit, karisik model, bootstrap gibi **offline** deneyler icin yararli; uretim Node/Vercel oldugu icin yeni Python bagimliligi eklenmez.
 - **Karar:** uygulamaya harici hesap makinesi/API **eklenmedi**. Cevrimici istatistik araclari yalnizca **dogrulama katmani** olarak kullanilir; her yeni p-degeri kesin binom/chi-square ile capraz kontrol edilir.
+
+## Current state (v214)
+- Cache: `race-analysis-shell-v214`; tests: 834.
+- **Formül laboratuvarı eklendi (gösterim).** Analiz sekmesinde katlanır blok: yapıştırılan bültenin parse edilmiş atları üzerinde **Benter β**, **Kelly c** ve **Beyer kg katsayısı** kaydırıcıları; de-vig edilmiş oran + normalize AGF, Harville'e dokunmadan; tablo (model %, piyasa %, Benter %, Kelly, Beyer). Puanlama, kupon, ağırlık ve kalibrasyon değişmedi.
+- `lib/formula-lab.js` (UMD, 6 test) + `ui.test.js` 1 test; service worker ön önbelleğine eklendi. Bülten yapıştırma kutusu zaten `#hamBultenInput`; ayrı kutu eklenmedi.
+- Kilit: `lib/formula-lab.js` yeni dosya; `index.html`, `script.js`, `service-worker.js` değişiklikleri onay kaydıyla.
 
 ## Current state (v213)
 - Cache: `race-analysis-shell-v213`; tests: 827.

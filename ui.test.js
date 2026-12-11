@@ -449,3 +449,13 @@ test('the break-mode toggle feeds the coupon planner and the card states the com
   assert.match(script, /Kırılma kurgusu/);
   assert.match(script, /Formüller pusula/);
 });
+
+test('formula lab is present and runs on the parsed bulletin', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  assert.match(html, /id="formulaLab"/);
+  assert.match(html, /lib\/formula-lab\.js/);
+  assert.match(script, /function renderFormulaLab/);
+  assert.match(script, /FormulaLab\.benter/);
+  assert.match(script, /formulaLabRun/);
+});
