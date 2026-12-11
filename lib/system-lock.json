@@ -1,5 +1,5 @@
 {
-  "lockedAt": "2026-12-10",
+  "lockedAt": "2026-12-11",
   "files": {
     "api/backtest.js": "9564e87d855efa6d89583667102c4dbad39e4a866e112d6da87e570ceef92237",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
@@ -11,7 +11,7 @@
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
     "class-history.js": "b8ed4be39373a5316809af1f2b90ea6871c931cd5523472b8fede139486a75e2",
     "firebase-memory-loader.js": "75a38fd89781380ac527f5206e883a437789d86f2f682f8c1edf29eab515fc66",
-    "index.html": "099b3754ec4bf12b59d75a88ec147bc5d919df750380282e35fbf0e1d9c68768",
+    "index.html": "507d58c896c121a62b97239bc1a8a22b3cca5dbf24a8b6b092d4e7a5930e5f93",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "lib/advanced-model-evaluation.js": "99dbca5f30a01f6440aafba1bf7916577082e4829b7c180fcf41df438881baa2",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
@@ -48,6 +48,7 @@
     "lib/pedigree-history.js": "da284864f02fc6bed631b6a710cd8131413893137eb8202073328e68b4da6ee9",
     "lib/personal-race-archive.js": "6c5bb980869b1bca214a6e2f067bfa8a072fb636cc896005372796f981552cd1",
     "lib/pipeline.js": "38b2260039dfc2a137399363b0f58a615103198627a915655cf1af00b05a2e2b",
+    "lib/pool-confidence.js": "30a0333a5dd03da69c6efc3618a8b044fee67affc6346791c7629be3944d81b8",
     "lib/pool-value.js": "7565c5875b927512b37a421875d9ea9eeca4ae97aadc70c3cca3d247d5bd4a82",
     "lib/pre-race-check.js": "0c6b0e471f8ca79467dbef4a92d0cf9991aa5e4f99f56c739b7945709525fd49",
     "lib/private-result-images.js": "82ca8c242c7bc78b49d77f0f58ac4892174789cc279bbeba9c0f204947f5d17c",
@@ -73,7 +74,7 @@
     "package.json": "3efeb8def5b0ea9a7969b5e23b68cadff44b2379f0ba983b3b10558cfe64cea9",
     "parser.js": "e83d6c405a3674db513e74f4ab10b6efc07552c70608deb9a3e8e0fee1860c7c",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
-    "script.js": "6ed782863f21019676fe42b2fc7236798f1f8e80122c1d8b8f852133a20aa9af",
+    "script.js": "7fa7260063b314cf5842a95d01e723260d40273f494cd822b1d0ec937a3d78ce",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -82,7 +83,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "aa16f486100a0a44d16ce0ca78afb46926bf168332bc6fa17edaafdc1bc312a7",
+    "service-worker.js": "d5b318730371456b9a05755f32579ef42ac330f89ba93195b09bdfe1a1b94f0c",
     "vercel.json": "9adfad030e3c510afb1ca5edb309d3fc24165b9aeb660788e96e7f1d4886a7af"
   },
   "approvals": [
@@ -470,6 +471,34 @@
       "approvedBy": "kullanici (10.12.2026 talebi)",
       "date": "2026-12-10",
       "reason": "Kullanici talebi (10.12.2026): yeni TJK program CSV bicimi entegre edildi (parser.js: noktali virgul ayirici, Kilo/H/EnIyiDerece basliklari, yarim kilo, iki sutunlu orijin, BB/KB/GO/DS taki kodlari, bahis menusu satirlari at sayilmiyor), havuz tespiti resmi isaretleri kesin kabul ediyor (lib/coupon-optimizer.js), Bulten kartina CSV dosya yukleme ve TJK'dan getirme eklendi (index.html, script.js, vercel.json, lib/serverless/bulletin.js + gateway rotasi), surum v196. Kupon kolon dagitimi, agirlik, kalibrasyon ve 6/6 matematigi degismedi; v195 deploy duzeltmesi ve onizlemedeki s20 sutunu korunuyor."
+    },
+    {
+      "file": "index.html",
+      "sha256": "507d58c896c121a62b97239bc1a8a22b3cca5dbf24a8b6b092d4e7a5930e5f93",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v197: kupon kartina havuz piyasa sekli (derisik/daginik) satiri; yeni lib/pool-confidence.js, kart satiri ve surum v197"
+    },
+    {
+      "file": "lib/pool-confidence.js",
+      "sha256": "30a0333a5dd03da69c6efc3618a8b044fee67affc6346791c7629be3944d81b8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v197: kupon kartina havuz piyasa sekli (derisik/daginik) satiri; yeni lib/pool-confidence.js, kart satiri ve surum v197"
+    },
+    {
+      "file": "script.js",
+      "sha256": "7fa7260063b314cf5842a95d01e723260d40273f494cd822b1d0ec937a3d78ce",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v197: kupon kartina havuz piyasa sekli (derisik/daginik) satiri; yeni lib/pool-confidence.js, kart satiri ve surum v197"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "d5b318730371456b9a05755f32579ef42ac330f89ba93195b09bdfe1a1b94f0c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v197: kupon kartina havuz piyasa sekli (derisik/daginik) satiri; yeni lib/pool-confidence.js, kart satiri ve surum v197"
     }
   ]
 }

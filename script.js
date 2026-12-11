@@ -2663,7 +2663,8 @@ function couponChoiceMarkup(coupon, label, source, poolKey, emptyMessage) {
     couponPayoutLabel(coupon),
     couponReturnLabel(coupon)
   ].filter(Boolean).join(" · ");
-  return `<article class="coupon-choice ${source}"><h4>${escapeHtml(label)}</h4><p class="coupon-choice-meta">${escapeHtml(meta)}</p><p class="coupon-choice-picks">${escapeHtml(couponPickLine(coupon))}</p>${couponCoverageGapLabel(coupon) ? `<p class="coupon-choice-gap">${escapeHtml(couponCoverageGapLabel(coupon))}</p>` : ""}<button class="btn ${source === "robot" ? "" : "secondary"}" type="button" data-coupon-pool="${poolKey}" data-coupon-source="${source}">Tam kuponu aç</button></article>`;
+  const confidence = couponPoolConfidenceLabel(coupon);
+  return `<article class="coupon-choice ${source}"><h4>${escapeHtml(label)}</h4><p class="coupon-choice-meta">${escapeHtml(meta)}</p>${confidence ? `<p class="coupon-choice-confidence">${escapeHtml(confidence)}</p>` : ""}<p class="coupon-choice-picks">${escapeHtml(couponPickLine(coupon))}</p>${couponCoverageGapLabel(coupon) ? `<p class="coupon-choice-gap">${escapeHtml(couponCoverageGapLabel(coupon))}</p>` : ""}<button class="btn ${source === "robot" ? "" : "secondary"}" type="button" data-coupon-pool="${poolKey}" data-coupon-source="${source}">Tam kuponu aç</button></article>`;
 }
 let poolValueInputs = {};
 let lastPoolCoupons = {};
@@ -2744,6 +2745,12 @@ function couponReturnLabel(coupon) {
   if (!Number.isFinite(cost) || cost <= 0) return "";
   const expected = cost * (1 - takeout);
   return `uzun vadeli beklenen getiri ~${expected.toFixed(2)} TL (maliyetin %${((1 - takeout) * 100).toFixed(1)}'i)`;
+}
+function couponPoolConfidenceLabel(coupon) {
+  const picks = Array.isArray(coupon?.picks) ? coupon.picks : [];
+  if (picks.length !== 6) return "";
+  const legs = picks.map((pick) => pick?.ranked || []);
+  return window.RacePoolConfidence?.label?.(legs, coupon?.total) || "";
 }
 function couponCoverageGapLabel(coupon) {
   const counts = Array.isArray(coupon?.counts) ? coupon.counts.map((value) => Number(value) || 0) : [];
