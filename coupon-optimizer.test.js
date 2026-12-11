@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreShape, getTrapAwareCounts, marketCoverage, applyFormWildcard, applySurpriseWildcard, buildMarketModelUnion, requiredBudgetForPicks, coverageCost, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, findLongshotSingles, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolPlan, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
+const { scoreShape, getTrapAwareCounts, marketCoverage, applyFormWildcard, applySurpriseWildcard, buildMarketModelUnion, requiredBudgetForPicks, coverageCost, classifyRaceDifficulty, getAllocationPriority, prioritizeCoverageCandidate, findLongshotSingles, SURPRISE_COVERAGE_UTILITY_BONUS, buildAnalysisOnlyPool, getPoolStarts, getPoolPlan, getPoolOverlaps, analyzeSharedLegs, isValidatedSingle, singleConfidenceScore, rankSingleCandidates, recommendedUnitPrice, isRecommendedUnitPrice, verifyCouponPlan, getMinimumSafeColumns, getBreakPlan, getFlexibleCouponPlan, getSixHunterPlan, optimizeCouponCounts, describeLegSelection, selectCouponMode } = require('./lib/coupon-optimizer');
 const { selectionUnits } = require('./lib/ekuri');
 
 function leg(shares, independentCoverage, singleEligible = true) {
@@ -1492,4 +1492,36 @@ test('the payout range reproduces the published 09.12.2026 Istanbul payout', () 
 
   assert.ok(Math.abs(high - 16576) / 16576 < 0.01, `high ${high.toFixed(0)} TL`);
   assert.ok(low > 0 && low < high);
+});
+
+test('the break plan keeps a concentrated leg on one horse and spends the rest on the thin leg', () => {
+  const concentrated = {
+    singleEligible: false,
+    marketFavoriteIndex: 0,
+    marketContenderIndex: 1,
+    ranked: [
+      { number: 1, agf: 60, modelShare: 0.4 },
+      { number: 2, agf: 20, modelShare: 0.2 },
+      { number: 3, agf: 10, modelShare: 0.1 },
+      { number: 4, agf: 5, modelShare: 0.05 }
+    ]
+  };
+  const thin = {
+    singleEligible: false,
+    marketFavoriteIndex: 0,
+    marketContenderIndex: 1,
+    ranked: [
+      { number: 11, agf: 15, modelShare: 0.12 },
+      { number: 12, agf: 14, modelShare: 0.11 },
+      { number: 13, agf: 13, modelShare: 0.1 },
+      { number: 14, agf: 12, modelShare: 0.09 },
+      { number: 15, agf: 11, modelShare: 0.08 }
+    ]
+  };
+  const picks = [concentrated, thin];
+  const plan = getBreakPlan(picks, 5, 1);
+  assert.equal(plan.breakMode, true);
+  assert.equal(plan.columns, 5);
+  assert.deepEqual(plan.counts, [1, 5]);
+  assert.equal(verifyCouponPlan(picks, plan, 5, 1).ok, true);
 });
