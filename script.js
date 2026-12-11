@@ -1798,6 +1798,8 @@ function scoreRace(race, options = {}) {
     const source = dnaMatched ? (archiveSource ? `${archiveSource} + soy yatkınlığı` : "Soy yatkınlığı profili") : horse.pedigreeSource;
     return { ...horse, ...details, pedigreeSource: source };
   });
+  const tempoProxy = window.RaceTempoProxy?.tempoProxy?.(ranked) || null;
+  ranked.forEach((horse) => { horse.tempoProxy = tempoProxy; });
   const displayRanked = activeModel.source === "shared-validated" ? ranked : window.RaceScoring.sortByMarketRank(ranked);
   if (activeModel.source !== "shared-validated") displayRanked.marketFirst = true;
   scoreCache.set(race, displayRanked);
@@ -1852,9 +1854,12 @@ function reasoningBodyMarkup(horse) {
   const bd = horse.breakdown;
   const fmt = (value) => Number.isFinite(Number(value)) && value !== null ? Number(value).toFixed(1) : "—";
   const breakdownNote = bd ? `<p><strong>Skor dökümü:</strong> AGF ${fmt(bd.agf)} · HP ${fmt(bd.hp)} · Form ${fmt(bd.form)} · Orijin/Pist ${fmt(bd.originTrack)} · En iyi derece ${fmt(bd.bestTime)} · Toplam ${fmt(bd.total)}</p>` : "";
-  const paceLabel = reasoning.paceScenario === "high" ? "Yüksek tempo" : reasoning.paceScenario === "low" ? "Düşük tempo" : "Dengeli / stil verisi yok";
+  const proxy = horse.tempoProxy;
+  const proxyLabel = proxy ? `Tempo vekili: ${proxy.label} (hız dağılımı)${proxy.label === "dağınık" ? " · geniş kurgu önerilir" : ""}` : "Dengeli / stil verisi yok";
+  const paceLabel = reasoning.paceScenario === "high" ? "Yüksek tempo" : reasoning.paceScenario === "low" ? "Düşük tempo" : proxyLabel;
+  const paceExtra = reasoning.paceScenario === "balanced" && proxy ? "stil verisi yok; önde giden sayısı hesaplanmadı" : `${Number(reasoning.frontRunnerCount) || 0} önde giden at tespit edildi`;
   const dynamicLabel = reasoning.dynamicWeightMode === "uzak-vade" ? "orijin-idman-derece önceliği" : reasoning.dynamicWeightMode === "son-dakika" ? "AGF ve piyasa hareketi önceliği" : "standart ağırlıklar";
-  return `<p>${escapeHtml(reasoning.summary)}${coupledNote}</p>${breakdownNote}<p><strong>Tempo senaryosu:</strong> ${paceLabel} · ${Number(reasoning.frontRunnerCount) || 0} önde giden at tespit edildi. <strong>Ağırlık modu:</strong> ${dynamicLabel}.</p>${evidence}<p><strong>Olumlu:</strong> ${formatDrivers(reasoning.positiveDrivers)}<br><strong>Karşı sinyal:</strong> ${formatDrivers(reasoning.counterSignals)}</p><p><strong>Sıra dayanıklılığı:</strong> %${stabilityScore} · temel ağırlıklarla sıra ${reasoning.baseRank}; piyasa sinyali çıkarılınca sıra ${reasoning.withoutMarketRank}. Bu değer senaryo sırası uyumunu veri kapsamıyla birlikte sınırlar; tek başına kazanma olasılığı veya kesin oran değildir.</p>${risks}`;
+  return `<p>${escapeHtml(reasoning.summary)}${coupledNote}</p>${breakdownNote}<p><strong>Tempo senaryosu:</strong> ${paceLabel} · ${paceExtra}. <strong>Ağırlık modu:</strong> ${dynamicLabel}.</p>${evidence}<p><strong>Olumlu:</strong> ${formatDrivers(reasoning.positiveDrivers)}<br><strong>Karşı sinyal:</strong> ${formatDrivers(reasoning.counterSignals)}</p><p><strong>Sıra dayanıklılığı:</strong> %${stabilityScore} · temel ağırlıklarla sıra ${reasoning.baseRank}; piyasa sinyali çıkarılınca sıra ${reasoning.withoutMarketRank}. Bu değer senaryo sırası uyumunu veri kapsamıyla birlikte sınırlar; tek başına kazanma olasılığı veya kesin oran değildir.</p>${risks}`;
 }
 function reasoningMarkup(horse) {
   if (!horse.reasoning) return "";

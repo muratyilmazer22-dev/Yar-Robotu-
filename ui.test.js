@@ -428,3 +428,14 @@ test('the list-order toggle is wired to the coupon builder', () => {
   assert.match(script, /Liste sırası:/);
   assert.match(script, /\$\("listOrderToggle"\)\?\.addEventListener\("change", refreshKurgu\)/);
 });
+
+test('the tempo proxy labels the field from timePace without inventing style data', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  const sw = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
+  assert.match(html, /lib\/tempo-proxy\.js/);
+  assert.match(script, /RaceTempoProxy\?\.tempoProxy\?\.\(ranked\)/);
+  assert.match(script, /Tempo vekili/);
+  assert.match(script, /geniş kurgu önerilir/);
+  assert.match(sw, /\.\/lib\/tempo-proxy\.js/);
+});
