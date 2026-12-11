@@ -80,7 +80,7 @@
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
     "lib/tjk-csv.js": "10358d2f2d2174d80004a3d1ba727dc87ddf22271a3b7d5884bb14206f034e45",
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
-    "lib/venue-detection.js": "4968157eb524d7a5208d132f5caaa6d7c41b7498d434ca78d7926efbbcab6774",
+    "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "package.json": "3efeb8def5b0ea9a7969b5e23b68cadff44b2379f0ba983b3b10558cfe64cea9",
     "parser.js": "a3c60eea47c4cdedd05fd345d0da44f05389e059f7c66b879bb4f96e739fa080",
@@ -664,6 +664,13 @@
       "approvedBy": "kullanici",
       "date": "2026-12-11",
       "reason": "v200: kopyala-yapistir hipodrom tuzagi - TJK program sayfasi Ctrl+A kopyasinda ust menu her zaman Bursa ile basladigi icin hipodrom menu sirasindan degil kart iceriginden (at isimleri x /api/workouts idman listesi) cozuluyor; lib/venue-detection.js eklendi, parser.js kopya sayfanin 'Kum: Normal Hava: ...' satirindan pist durumu ve havayi okuyor (hipodromu menuden almiyor), surum v200"
+    },
+    {
+      "file": "lib/venue-detection.js",
+      "sha256": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v200: venue-detection.js icindeki kullanilmayan DOMESTIC_CODES ihracati kaldirildi (olu kod temizligi, davranis ayni)"
     }
   ]
 }
