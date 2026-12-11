@@ -29,7 +29,8 @@
 - **10) Çekilmiş at / yeniden normalizasyon zaten doğru.** 284 koşuda çekilmiş at AGF taşıyor ama AGF kütlesi 98,0 (tüm koşular 98,3) → çekilen at payı kütleye girmiyor, `scoreRaceWithWeights` aktif atlar üzerinden normalize ediyor.
 - **11) "Veri eksikse piyasa ağırlığını düşür" kazandırmıyor.** AGF kapsamı %80–95 olan 55 koşuda model 20,0/45,5 vs AGF 20,0/**58,2**; %95+ (1.268 koşu) model 30,1/60,7 vs AGF 30,1/63,1. Piyasa her iki grupta da daha iyi.
 - **12) Model uzun oranlıyı desteklemiyor ("sürpriz adayı").** Piyasa sırası ≥4 & model sırası ≤3: n=853, gerçek %9,6 vs AGF %8,4 = 1,15x; **piyasa sırası ≥4 tümü** n=10.048, %5,0 vs %4,3 = **1,15x**. Yani model katkısı sıfır; fark AGF'nin uzun oranlıyı eksik fiyatlamasından geliyor.
-- **13) Ölçülemedi (veri yok):** oran hareketi/steam/late money (`agfPrevious`/`oddsPrevious` 0/14.680, tek snapshot), kasa/kupon akışı (havuz büyüklüğü arşivde yok), tempo bozulması (`runningStyle` 0/14.680). Bu üçü ancak canlı snapshot serisi veya Accurace lisansı ile test edilebilir.
+- **13) Aykırı değer kırpma sıralamayı değiştirmiyor.** Oran dağılımı p50/p90/p99/maks **11,15 / 40,05 / 83,70 / 182,70**; AGF p1/p10/p50/maks 0,27 / 0,86 / 5,63 / 84,08. Uç paylara %2 taban koymak 30 koşuda sırayı değiştiriyor ama top-3 **%63,3 → %63,3** (birebir aynı). Kırpma yalnızca uzun oranlılar arasındaki sırayı etkiliyor, kapsamı etkilemiyor.
+- **14) Ölçülemedi (veri yok):** oran hareketi/steam/late money (`agfPrevious`/`oddsPrevious` 0/14.680, tek snapshot), kasa/kupon akışı (havuz büyüklüğü arşivde yok), tempo bozulması (`runningStyle` 0/14.680). Bu üçü ancak canlı snapshot serisi veya Accurace lisansı ile test edilebilir.
 - **Sonuç:** yayına alınacak tek şey satır-birleştirme guard'ı (v206). Piyasa tarafında ölçülen 13 iddiadan hiçbiri mevcut sistemi geçmiyor; "oranı kullan" zaten v193'te yayında (AGF 0,35 + oran 0,65).
 
 ## Bursa 11.12.2026 · kör test: modüller A/B/C ve orkestratör (analiz; kod değişmedi)
