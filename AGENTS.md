@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 826 tests).
+- Tests: `npm test` (Node test runner; 827 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -55,6 +55,12 @@
 - **Yenilen boy verisi guvenilmez:** arsivde `marginLengths` kazanan icin **kazanma farki** (3,5 boy), cogu kaybeden icin null; "yenilen boy" olarak kullanilamaz.
 - **Digerleri:** EV filtresi (v179/v191) kazanma orani EV ile monoton dusuyor, EV>=1,3 ROI −%58; Kelly P·O<1 (bahis yok); piyasa sapmasi "Surpriz adayi" %6,9 (saha alti); sinif dususu 1,09x; dinlenme/pist/jokey degisimi prior olcumlerde kazanc yok; stil/pace/solo lider/sikisma icin stil verisi **0/14.680**.
 - **Karar: yeni ozellik eklenmedi.** Modelde `form`, `timeFit`, `weightFit`, `classHistory`, `distanceFit`, `trackFit`, `restFit`, `jockeyFit` zaten var; bu 21 formulun kapsadigi bilgi tekrar sayiliyor. Tek yararli ek v211'deki **tempo vekili etiketi** (gosterim).
+
+## Current state (v213)
+- Cache: `race-analysis-shell-v213`; tests: 827.
+- **Kırılma kurgusunda tek seçimli ayak artık piyasa favorisini taşır.** v212’nin canlı testinde liste sırası ilk atı model sırasından geldiği için 6. ayakta “korunan piyasa favorisini içermiyor” doğrulama hatası çıktı ve kupon üretilmedi. `lib/pipeline.js` breakMode’da her ayağın `marketFavoriteIndex`’ini 0’a çeker (favori ranked içinde başka yerdeyse başa alır, contender indeksini kaydırır). Böylece tek atlı ayak **güvenli piyasa favorisi**, geniş ayaklar kırılma atları olur.
+- **Ölçüm değişmedi:** 241 havuz / 300 TL, 241/241 plan geçerli · 4/6+ **%56,0** · 5/6+ **%26,1** · 6/6 **%4,6** · ort 3,60 (taban 48,1 / 20,7 / 4,1 / 3,39). Frozen `lib/pipeline.js` hash’i onaylı güncellendi.
+- **Canlı test (11.12.2026):** sentetik 6 koşuluk bülten yapıştırıldı; kupon kartı “Kırılma kurgusu” ve “Formüller pusula; kesin kehanet değil” satırını gösteriyor; plan doğrulamadan geçiyor. (v212’de aynı kart “Kupon doğrulanamadı” veriyordu.)
 
 ## Current state (v212)
 - Cache: `race-analysis-shell-v212`; tests: 826.
