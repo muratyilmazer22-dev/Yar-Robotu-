@@ -48,6 +48,14 @@
 - **Softmax:** sistem normal-integral + shrink + gamma=1,3 kullaniyor (ECE 1,18); monoton oldugu icin siralama degismiyor. Genel softmax formulu yeni bir sey katmiyor.
 - **Karar: kod degismedi.** Ileri katmanlarin hicbiri yeni olculebilir kaldirac vermedi; iki aday (1-pick/genis, tek uyumlu banko) duruyor. Payout carpani ilginc ama tahmin edilemiyor.
 
+## 21 formulun toplu denetimi, 2026-12-11 (analiz; kod degismedi)
+- **Kurulum:** 1.349 kosu / 14.680 at, kazanan gizli; betik `/tmp/deney/final6.js`. Taban model top-1 **%29,5** / top-3 **%61,1**.
+- **Tek tek (AUC / modele +5x katki top-3):** kilo duzeltmeli timePace 0,583 / %54,5 · tutarlilik (mean-0,8sd) **0,652** (kapsam %28,5) / %58,3 · form ivmesi **0,648** / %55,8 · son kosu timePace 0,602 / %55,4 · kilo degisimi 0,467 / %50,1 · yenilen boy 0,436 / %52,2. **Hicbiri tabani gecmiyor.**
+- **Bilesik (6 ozellik):** +5x %59,2 · +10x %58,6 → taban %61,1'in altinda.
+- **Yenilen boy verisi guvenilmez:** arsivde `marginLengths` kazanan icin **kazanma farki** (3,5 boy), cogu kaybeden icin null; "yenilen boy" olarak kullanilamaz.
+- **Digerleri:** EV filtresi (v179/v191) kazanma orani EV ile monoton dusuyor, EV>=1,3 ROI −%58; Kelly P·O<1 (bahis yok); piyasa sapmasi "Surpriz adayi" %6,9 (saha alti); sinif dususu 1,09x; dinlenme/pist/jokey degisimi prior olcumlerde kazanc yok; stil/pace/solo lider/sikisma icin stil verisi **0/14.680**.
+- **Karar: yeni ozellik eklenmedi.** Modelde `form`, `timeFit`, `weightFit`, `classHistory`, `distanceFit`, `trackFit`, `restFit`, `jockeyFit` zaten var; bu 21 formulun kapsadigi bilgi tekrar sayiliyor. Tek yararli ek v211'deki **tempo vekili etiketi** (gosterim).
+
 ## Current state (v211)
 - Cache: `race-analysis-shell-v211`; tests: 823.
 - **Tempo vekili eklendi (yalnız gösterim).** Bültende/arşivde stil, erken pozisyon ve ara derece yok; bu yüzden tempo senaryosu (A/B/C) kurulamıyor. Tek gerçek veri `timePace` (geçmiş derecelerden sn/km) dağılımı. `lib/tempo-proxy.js` alan içi dağılımı `(max-min)/medyan` ile ölçüp "dağınık / normal / tek düze" etiketi üretir; eşikler arşiv dağılımından (p25 0,031 · medyan 0,058 · p75 0,105) seçildi: ≥0,10 dağınık, ≤0,03 tek düze. `script.js` bunu koşu kartında "Tempo vekili: … (hız dağılımı)" olarak gösterir; dağınıkta "geniş kurgu önerilir" ekler. **Puanlama, ağırlık, kupon ve 6/6 matematiği değişmedi**; stil verisi olmadığı için `detectPaceScenario` hâlâ `balanced` ve bonus boş.
