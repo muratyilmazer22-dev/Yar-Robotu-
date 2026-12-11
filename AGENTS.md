@@ -56,6 +56,15 @@
 - **Digerleri:** EV filtresi (v179/v191) kazanma orani EV ile monoton dusuyor, EV>=1,3 ROI −%58; Kelly P·O<1 (bahis yok); piyasa sapmasi "Surpriz adayi" %6,9 (saha alti); sinif dususu 1,09x; dinlenme/pist/jokey degisimi prior olcumlerde kazanc yok; stil/pace/solo lider/sikisma icin stil verisi **0/14.680**.
 - **Karar: yeni ozellik eklenmedi.** Modelde `form`, `timeFit`, `weightFit`, `classHistory`, `distanceFit`, `trackFit`, `restFit`, `jockeyFit` zaten var; bu 21 formulun kapsadigi bilgi tekrar sayiliyor. Tek yararli ek v211'deki **tempo vekili etiketi** (gosterim).
 
+## Standart formul denetimi, 2026-12-11 (analiz; kod degismedi)
+- **Kurulum:** 1.349 kosu / 14.680 at, kazanan gizli; `/tmp/deney/standard.js`. Taban **%29,5 / %61,1**.
+- **Yenilen sure (kazanana saniye):** son kosu AUC **0,641**, son 3 ort **0,658** (kapsam %70,2). Modele +5x top-3 **%58,3**, +10x %55,6; `form` yerine koyunca **%60,7**. Yani sinyal gercek ama modelde `form`+`timeFit` olarak zaten var; **katki yok**.
+- **Hiz (m/s = D/t):** AUC 0,607 (son kosu) / 0,609 (son 3); +5x top-3 %56,0. `timePace`/`timeFit` ile ayni bilgi.
+- **Kilo x mesafe baskisi:** +5x top-3 **%41,4** → **zararli**; `weightFit` zaten var.
+- **Pist varyansi / par sure:** v190'da olculdu, normalizasyon hicbir seyi degistirmedi; **ara sure/sectional veri yok** (0/14.680).
+- **Softmax:** monoton donusum, siralamayi degistirmez; kalibrasyon gamma=1,3 zaten uygulanmis. **EV:** v179/v191 kazanma orani EV ile monoton dusuyor, EV>=1,3 ROI −%58. **Kelly:** P·O<1 (bahis yok). **Kosullu logit/Benter:** v191 model 0,10 / piyasa 0,90; piyasayi gecmiyor. **Model-piyasa harmani:** piyasayi gecmiyor. **Harville:** gosterimde. **Kupon matemati:** uygulanmis; kirilma kurgusu v213.
+- **Karar: standart formullerin hicbiri mevcut modeli gecmiyor; yenisi eklenmedi.** Modelde karsiliklari var: `timeFit`/`timePace` (hiz), `form` (siralar), `weightFit`, `classHistory`, `distanceFit`, `trackFit`, `restFit`, `jockeyFit`, `market` (AGF/oran 0,35/0,65), `raceWinProbabilities` (softmax/conditional logit esdegeri), `harville`, `coupon-optimizer`.
+
 ## Current state (v213)
 - Cache: `race-analysis-shell-v213`; tests: 827.
 - **Kırılma kurgusunda tek seçimli ayak artık piyasa favorisini taşır.** v212’nin canlı testinde liste sırası ilk atı model sırasından geldiği için 6. ayakta “korunan piyasa favorisini içermiyor” doğrulama hatası çıktı ve kupon üretilmedi. `lib/pipeline.js` breakMode’da her ayağın `marketFavoriteIndex`’ini 0’a çeker (favori ranked içinde başka yerdeyse başa alır, contender indeksini kaydırır). Böylece tek atlı ayak **güvenli piyasa favorisi**, geniş ayaklar kırılma atları olur.
