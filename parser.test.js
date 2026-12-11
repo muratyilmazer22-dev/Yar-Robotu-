@@ -1775,3 +1775,22 @@ test('the new format does not invent a 1–6 pool when the only official marker 
   assert.deepEqual(races.map((race) => race.no), [1, 2]);
   assert.deepEqual(getPoolPlan(races, bulletin), [{ start: 2, ordinal: 1 }]);
 });
+
+test('a copied TJK program page keeps the venue unset and reads the condition line', () => {
+  const page = [
+    '11/12/2026 Cuma - Yarış Programı',
+    'Bursa (6. Y.G.)',
+    'İzmir (11. Y.G.)',
+    'Karma',
+    'Gulfstream Park ABD (YD 5)',
+    'Kum: Normal Hava: 6 C, Çok Bulutlu, Nem % 93PDF Program | CSV Program | AGF Tablosu',
+    '1. Koşu 14.00Handikap 15/DHÖ /H2 , 4 Yaşlı Araplar, 1900 Kum , E.İ.D. : 2.11.51',
+    'N\tAt İsmi\tYaş\tOrijin(Baba - Anne)\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tEn İyi D.\tGny\tAGF',
+    '1\tERSELEFE KG DB SK\t4y k a\tARASLI- ILIMLI / HALİD\t59,5\tE.AKPINAR AP\tKEMAL ALTIN\tKEM.ALTIN\t1\t53\t605551\t7\t20\t2.16.31\t\t%26(1)'
+  ].join('\n');
+  // The menu lists Bursa first whichever tab is open, so it must never become the venue.
+  assert.equal(parseBulletinMetadata(page).city, '');
+  const conditions = parseRaceConditions(page);
+  assert.equal(conditions.trackCondition, 'normal');
+  assert.equal(conditions.weather, 'cok bulutlu');
+});

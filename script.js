@@ -2525,6 +2525,49 @@ function setVenueNotice(text, isError = false) {
   notice.classList.toggle("error", Boolean(isError));
   notice.style.color = isError ? "var(--red)" : "";
 }
+// A Ctrl+A copy of the TJK program page lists every meeting of the day in the same order, so the
+// first tab is not the open card. The venue is then resolved from the card content (its horse names
+// against the per-venue workout list) instead of the menu.
+let venueDetection = { key: "", candidates: [], city: "", hits: 0, total: 0, runnerUp: null, pending: null };
+
+function bulletinFingerprint(text) {
+  const value = String(text || "");
+  let hash = 0;
+  for (let index = 0; index < value.length; index += 1) hash = (hash * 31 + value.charCodeAt(index)) % 2147483647;
+  return `${value.length}:${hash}`;
+}
+
+function venueDetectionFor(text, metadata) {
+  const key = bulletinFingerprint(text);
+  if (venueDetection.key === key) return venueDetection;
+  const candidates = (window.RaceVenueDetection?.domesticCandidates?.(text) || []).slice(0, 3);
+  const record = { key, candidates, city: "", hits: 0, total: 0, runnerUp: null, pending: null };
+  venueDetection = record;
+  if (candidates.length < 2) return record;
+  const horseNames = (window.RaceParser?.parseRacesDetailed?.(text)?.races || [])
+    .flatMap((race) => (race.horses || []).map((horse) => horse.name))
+    .filter(Boolean);
+  const date = metadata?.date || "";
+  if (!horseNames.length || !date) return record;
+  record.pending = (async () => {
+    const workoutsByCity = {};
+    await Promise.all(candidates.map(async (city) => {
+      try {
+        const response = await fetch(`/api/workouts?date=${encodeURIComponent(date)}&city=${encodeURIComponent(city)}`, { headers: { Accept: "application/json" } });
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (Array.isArray(payload.rows)) workoutsByCity[city] = payload.rows;
+      } catch {
+        // An unreachable workout list only removes the evidence; the venue then stays unset.
+      }
+    }));
+    const picked = window.RaceVenueDetection?.pickVenueByWorkouts?.({ horseNames, candidates, workoutsByCity });
+    if (picked) Object.assign(record, { city: picked.city, hits: picked.hits, total: picked.total, runnerUp: picked.runnerUp });
+    return record;
+  })();
+  return record;
+}
+
 function syncVenueFromBulletin(text) {
   if (!window.RaceParser?.parseBulletinMetadata) return;
   const metadata = window.RaceParser.parseBulletinMetadata(text);
@@ -2533,16 +2576,42 @@ function syncVenueFromBulletin(text) {
   const foreign = Boolean(metadata.countryCode && String(metadata.countryCode).toLocaleUpperCase("tr-TR") !== "TR");
   if (metadata.city) {
     setVenueNotice(`${venueText} otomatik algılandı.`);
-  } else if (venues.length > 1) {
-    setVenueNotice("Bültende birden fazla hipodrom var; yarış kartından otomatik belirlenemedi, analiz hipodrom etiketi olmadan başlar.");
-  } else {
-    setVenueNotice("");
+    updateUnitPriceHint({ apply: true, venueText, foreign });
+    return;
   }
+  const record = venueDetectionFor(text, metadata);
+  if (record.candidates.length > 1) {
+    const describe = (detected) => {
+      if (detected?.city) {
+        setVenueNotice(`${detected.city} · hipodrom içerikten doğrulandı (idman listesinde ${detected.hits}/${detected.total} at eşleşti).`);
+        updateUnitPriceHint({ apply: true, venueText: `${detected.city} · Türkiye`, foreign: false });
+      } else {
+        setVenueNotice("Bültende birden fazla hipodrom var; yarış kartından kesinleştirilemedi, analiz hipodrom etiketi olmadan başlar.");
+      }
+    };
+    if (record.pending) {
+      setVenueNotice("Bültende birden fazla hipodrom var; hipodrom içerikten doğrulanıyor…");
+      record.pending.then((detected) => {
+        if (!detected || detected.key !== venueDetection.key) return;
+        describe(detected);
+      }).catch(() => describe(null));
+    } else {
+      describe(record);
+    }
+    updateUnitPriceHint({ apply: true, venueText: record.city ? `${record.city} · Türkiye` : venueText, foreign: record.city ? false : foreign });
+    return;
+  }
+  setVenueNotice(venues.length > 1 ? "Bültende birden fazla hipodrom var; yarış kartından otomatik belirlenemedi, analiz hipodrom etiketi olmadan başlar." : "");
   updateUnitPriceHint({ apply: true, venueText, foreign });
 }
 
-function resolveVenue(metadata) {
-  return { city: metadata.city || "", country: metadata.country || "", countryCode: metadata.countryCode || "" };
+function resolveVenue(metadata, text) {
+  if (metadata.city) return { city: metadata.city, country: metadata.country || "", countryCode: metadata.countryCode || "" };
+  const record = venueDetection;
+  if (record?.city && (!text || record.key === bulletinFingerprint(text))) {
+    return { city: record.city, country: "Türkiye", countryCode: "TR" };
+  }
+  return { city: "", country: metadata.country || "", countryCode: metadata.countryCode || "" };
 }
 
 function couponContext() {
@@ -2558,7 +2627,7 @@ function couponContext() {
     return { error: `Bülten tam okunmadığı için altılı oluşturulmadı. ${parsed.blockingWarnings.join(" ")}` };
   }
   const metadata = window.RaceParser.parseBulletinMetadata(input);
-  const venue = resolveVenue(metadata);
+  const venue = resolveVenue(metadata, input);
   const venueCandidates = window.RaceParser.parseBulletinVenues?.(input) || [];
   const venueAmbiguous = !venue.city && !parsed.races[0]?.city && venueCandidates.length > 1;
   const city = String(venue.city || parsed.races[0]?.city || "").slice(0, 80);
@@ -2996,8 +3065,12 @@ async function runAnalysis(onProgress) {
   if ($("kurguCoupons")) $("kurguCoupons").innerHTML = `<p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p>`;
   if (!input) { showMessage(warning, "Önce analiz etmek istediğiniz bülteni yapıştırın.", "error"); return; }
   syncVenueFromBulletin(input);
+  // The content check needs the workout lists of the candidate venues; wait for it briefly so the
+  // scoring context is built with the right venue, then carry on without it if it is slow.
+  const pendingVenue = venueDetection.key === bulletinFingerprint(input) ? venueDetection.pending : null;
+  if (pendingVenue) await Promise.race([pendingVenue.catch(() => null), new Promise((resolve) => setTimeout(resolve, 2500))]);
   const metadata = window.RaceParser.parseBulletinMetadata(input);
-  const venue = resolveVenue(metadata);
+  const venue = resolveVenue(metadata, input);
   const venueCandidates = window.RaceParser.parseBulletinVenues?.(input) || [];
   const venueAmbiguous = !venue.city && venueCandidates.length > 1;
   const couponCity = String(venue.city || "").slice(0, 80);

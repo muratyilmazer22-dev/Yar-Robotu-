@@ -124,6 +124,14 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.doesNotMatch(html, /CSV dosyası yükle/);
   assert.match(script, /new Event\("input", \{ bubbles: true \}\)/);
   assert.match(script, /parseBulletinVenues/);
+  assert.match(script, /function venueDetectionFor/);
+  assert.match(script, /RaceVenueDetection\?\.pickVenueByWorkouts/);
+  assert.match(script, /hipodrom içerikten doğrulandı/);
+  assert.match(script, /resolveVenue\(metadata, input\)/);
+  assert.ok(html.indexOf('<script src="/lib/venue-detection.js">') > -1, 'the venue module must be loaded');
+  assert.ok(html.indexOf('<script src="/lib/venue-detection.js">') < html.indexOf('<script src="/script.js"'),
+    'the venue module must load before script.js');
+
   assert.match(script, /function syncVenueFromBulletin/);
   assert.match(script, /setVenueNotice/);
   assert.match(script, /Bültende birden fazla hipodrom var/);

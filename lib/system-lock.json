@@ -11,7 +11,7 @@
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
     "class-history.js": "b8ed4be39373a5316809af1f2b90ea6871c931cd5523472b8fede139486a75e2",
     "firebase-memory-loader.js": "75a38fd89781380ac527f5206e883a437789d86f2f682f8c1edf29eab515fc66",
-    "index.html": "a9cfd2fe705311a6623810fb1498d7cbc924c3a563bf5f9e7345a8ebbf96d062",
+    "index.html": "10e4f1e055a8ecaf167590057411291f5136a47a96486ece5be4c444e98fd3a1",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "lib/advanced-model-evaluation.js": "99dbca5f30a01f6440aafba1bf7916577082e4829b7c180fcf41df438881baa2",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
@@ -80,11 +80,12 @@
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
     "lib/tjk-csv.js": "10358d2f2d2174d80004a3d1ba727dc87ddf22271a3b7d5884bb14206f034e45",
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
+    "lib/venue-detection.js": "4968157eb524d7a5208d132f5caaa6d7c41b7498d434ca78d7926efbbcab6774",
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "package.json": "3efeb8def5b0ea9a7969b5e23b68cadff44b2379f0ba983b3b10558cfe64cea9",
-    "parser.js": "e83d6c405a3674db513e74f4ab10b6efc07552c70608deb9a3e8e0fee1860c7c",
+    "parser.js": "a3c60eea47c4cdedd05fd345d0da44f05389e059f7c66b879bb4f96e739fa080",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
-    "script.js": "443a153babdc8e85e4d66c059b677e7c84424da5c7983e961b9598482c097da4",
+    "script.js": "1737425b7d440f937bd4357e12df66a8973eb5834f12252b05f2f4c5cfbdb0f1",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -93,7 +94,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "1e0e9633b6acb69a378a66e64423cbae3795bad3c5eda95f46983168e68e270e",
+    "service-worker.js": "8009a852b2a8af3b2a8166f11b80c835f90fb65b8cdabf0f9f9acd7d3be0e4f1",
     "vercel.json": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f"
   },
   "approvals": [
@@ -628,6 +629,41 @@
       "approvedBy": "kullanici",
       "date": "2026-12-11",
       "reason": "v199: kullanici talebiyle TJK'dan getir ve CSV dosyasi yukle dugmeleri ile tarih/hipodrom secicileri kaldirildi (bulden giris tek yol kopyala-yapistir), sonuc sekmesindeki elle hipodrom alani gizlendi (otomatik algilama), /api/bulletin rotasi ve lib/serverless/bulletin.js olu kod olarak silindi, kilit artik lib/db ve lib/serverless alt dizinlerini de kapsiyor (84 -> 94 dosya)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "10e4f1e055a8ecaf167590057411291f5136a47a96486ece5be4c444e98fd3a1",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v200: kopyala-yapistir hipodrom tuzagi - TJK program sayfasi Ctrl+A kopyasinda ust menu her zaman Bursa ile basladigi icin hipodrom menu sirasindan degil kart iceriginden (at isimleri x /api/workouts idman listesi) cozuluyor; lib/venue-detection.js eklendi, parser.js kopya sayfanin 'Kum: Normal Hava: ...' satirindan pist durumu ve havayi okuyor (hipodromu menuden almiyor), surum v200"
+    },
+    {
+      "file": "lib/venue-detection.js",
+      "sha256": "4968157eb524d7a5208d132f5caaa6d7c41b7498d434ca78d7926efbbcab6774",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v200: kopyala-yapistir hipodrom tuzagi - TJK program sayfasi Ctrl+A kopyasinda ust menu her zaman Bursa ile basladigi icin hipodrom menu sirasindan degil kart iceriginden (at isimleri x /api/workouts idman listesi) cozuluyor; lib/venue-detection.js eklendi, parser.js kopya sayfanin 'Kum: Normal Hava: ...' satirindan pist durumu ve havayi okuyor (hipodromu menuden almiyor), surum v200"
+    },
+    {
+      "file": "parser.js",
+      "sha256": "a3c60eea47c4cdedd05fd345d0da44f05389e059f7c66b879bb4f96e739fa080",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v200: kopyala-yapistir hipodrom tuzagi - TJK program sayfasi Ctrl+A kopyasinda ust menu her zaman Bursa ile basladigi icin hipodrom menu sirasindan degil kart iceriginden (at isimleri x /api/workouts idman listesi) cozuluyor; lib/venue-detection.js eklendi, parser.js kopya sayfanin 'Kum: Normal Hava: ...' satirindan pist durumu ve havayi okuyor (hipodromu menuden almiyor), surum v200"
+    },
+    {
+      "file": "script.js",
+      "sha256": "1737425b7d440f937bd4357e12df66a8973eb5834f12252b05f2f4c5cfbdb0f1",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v200: kopyala-yapistir hipodrom tuzagi - TJK program sayfasi Ctrl+A kopyasinda ust menu her zaman Bursa ile basladigi icin hipodrom menu sirasindan degil kart iceriginden (at isimleri x /api/workouts idman listesi) cozuluyor; lib/venue-detection.js eklendi, parser.js kopya sayfanin 'Kum: Normal Hava: ...' satirindan pist durumu ve havayi okuyor (hipodromu menuden almiyor), surum v200"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "8009a852b2a8af3b2a8166f11b80c835f90fb65b8cdabf0f9f9acd7d3be0e4f1",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v200: kopyala-yapistir hipodrom tuzagi - TJK program sayfasi Ctrl+A kopyasinda ust menu her zaman Bursa ile basladigi icin hipodrom menu sirasindan degil kart iceriginden (at isimleri x /api/workouts idman listesi) cozuluyor; lib/venue-detection.js eklendi, parser.js kopya sayfanin 'Kum: Normal Hava: ...' satirindan pist durumu ve havayi okuyor (hipodromu menuden almiyor), surum v200"
     }
   ]
 }

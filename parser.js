@@ -593,8 +593,18 @@
     const lines = String(text || '').replace(/\u00a0/g, ' ').split(/\r?\n/).map(fold);
     const weatherMatch = lines.map((line) => line.match(/(?:hava durumu|hava)\s*[:：-]\s*(parcali bulutlu|az bulutlu|gunesli|acik|bulutlu|kapali|yagmurlu|saganak|sisli|ruzgarli|karli|kar yagisli)/)).find(Boolean);
     const trackMatch = lines.map((line) => line.match(/(?:pist durumu|pist zemini|hava\s*[/]\s*pist)\s*[:：-]?\s*(normal|islak|sulu|nemli|agir|hizli|yavas|cok agir)/)).find(Boolean);
+    // Copied TJK program page: "Kum: Normal Hava: 6 C, Çok Bulutlu, Nem % 93" carries the surface,
+    // the track condition and the weather in one line, none of which the labelled forms above read.
+    const pageLine = lines.map((line) => line.match(/\b(kum|cim|sentetik|toprak)\s*[:：]\s*(normal|islak|sulu|nemli|agir|hizli|yavas|cok agir)\b/)).find(Boolean);
+    const pageWeather = lines
+      .map((line) => line.match(/\bhava\s*[:：]\s*([^|]{0,40}?)\b(parcali bulutlu|az bulutlu|cok bulutlu|bulutlu|gunesli|acik|kapali|yagmurlu|saganak|sisli|ruzgarli|kar yagisli|karli)\b/))
+      .find(Boolean);
     const changeMatch = lines.map((line) => line.match(/(?:pist|zemin|yaris)\s+degisikligi\s*[:：-]\s*([^.!?]{2,120})/)).find(Boolean);
-    return { weather: weatherMatch?.[1] || '', trackCondition: trackMatch?.[1] || '', surfaceChange: changeMatch?.[1]?.trim() || '' };
+    return {
+      weather: weatherMatch?.[1] || pageWeather?.[2] || '',
+      trackCondition: trackMatch?.[1] || pageLine?.[2] || '',
+      surfaceChange: changeMatch?.[1]?.trim() || ''
+    };
   }
 
   const INLINE_RUNNER_CELL = /^(?:(\d{1,2})\.\s+)?(.+?)\s*\((?:(\d{1,2})|koşmaz|kosmaz)\)(.*)$/i;
