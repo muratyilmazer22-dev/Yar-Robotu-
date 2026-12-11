@@ -2253,6 +2253,51 @@ function featureCoverageOf(races) {
   }
   return filled;
 }
+function formulaMedian(values) {
+  const sorted = values.slice().sort((a, b) => a - b);
+  return sorted.length % 2 ? sorted[Math.floor(sorted.length / 2)] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+}
+
+function renderFormulaLab() {
+  const output = $("formulaLabOutput");
+  if (!output) return;
+  if (!lastAnalysis?.length || !lastParsedRaces?.length) {
+    output.innerHTML = '<p class="hint">Önce bülteni yapıştırıp analizi başlatın.</p>';
+    return;
+  }
+  const beta = Number($("formulaBenterBeta")?.value) || 0.9;
+  const fraction = Number($("formulaKellyFraction")?.value) || 0.25;
+  const weightCoefficient = Number($("formulaBeyerK")?.value) || 0.18;
+  const races = lastAnalysis.map((race) => {
+    const parsed = lastParsedRaces.find((item) => Number(item.no) === Number(race.no));
+    if (!parsed) return null;
+    const byNumber = new Map((parsed.horses || []).filter((horse) => !horse.scratched).map((horse) => [Number(horse.number), horse]));
+    const horses = (race.horses || []).filter((horse) => byNumber.has(Number(horse.number)));
+    if (horses.length < 2) return null;
+    const odds = horses.map((horse) => Number(byNumber.get(Number(horse.number)).odds) || 0);
+    const agf = horses.map((horse) => Number(byNumber.get(Number(horse.number)).agf) || 0);
+    const model = horses.map((horse) => Number(horse.modelShare) || 0);
+    const market = FormulaLab.marketProbabilities(odds, agf);
+    const blended = FormulaLab.benter(model, market, beta);
+    const times = horses.map((horse) => FormulaLab.parseTime(byNumber.get(Number(horse.number)).bestTime)).filter((value) => Number.isFinite(value) && value > 0);
+    const par = times.length ? formulaMedian(times) : null;
+    const distance = Number(race.distance) || Number(parsed.distance) || null;
+    const rows = horses.map((horse, index) => {
+      const source = byNumber.get(Number(horse.number));
+      const beyer = par && distance ? FormulaLab.beyer(FormulaLab.parseTime(source.bestTime), Number(source.weight), distance, par, weightCoefficient) : null;
+      const fairOdds = market[index] > 0 ? 1 / market[index] : null;
+      const kelly = FormulaLab.kelly(blended[index], fairOdds, fraction);
+      return { number: horse.number, name: horse.name, model: model[index] * 100, market: market[index] * 100, blended: blended[index] * 100, kelly, beyer };
+    }).sort((a, b) => b.blended - a.blended);
+    return { no: race.no, rows };
+  }).filter(Boolean);
+  if (!races.length) {
+    output.innerHTML = '<p class="hint">Formül için yeterli at/AGF/oran verisi yok.</p>';
+    return;
+  }
+  output.innerHTML = races.map((race) => `<h3>${race.no}. Koşu</h3><table class="formula-lab-table"><thead><tr><th>At</th><th>Model %</th><th>Piyasa %</th><th>Benter %</th><th>Kelly</th><th>Beyer</th></tr></thead><tbody>${race.rows.map((row) => `<tr><td>${row.number} ${escapeHtml(row.name)}</td><td>${row.model.toFixed(1)}</td><td>${row.market.toFixed(1)}</td><td>${row.blended.toFixed(1)}</td><td>${row.kelly === null ? '–' : row.kelly.toFixed(3)}</td><td>${row.beyer === null ? '–' : row.beyer.toFixed(1)}</td></tr>`).join('')}</tbody></table>`).join('');
+}
+
 async function renderAnalysis(races, targetId = "kosuSonucAlani") {
   const target = $(targetId);
   lastFeatureCoverage = featureCoverageOf(races);
@@ -4911,3 +4956,5 @@ document.addEventListener("DOMContentLoaded", async () => {
   const archiveStatus = $("archiveStatus");
   if (archiveStatus) archiveStatus.textContent = "Yarış geçmişi, bülten analizi başladığında veya elle eşitlediğinizde yüklenir.";
 });
+
+$("formulaLabRun")?.addEventListener("click", renderFormulaLab);
