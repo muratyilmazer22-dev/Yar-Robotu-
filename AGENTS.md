@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 817 tests).
+- Tests: `npm test` (Node test runner; 823 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -47,6 +47,13 @@
 - **En zayif halka:** en yuksek kapsamli ayaktan en dusuge 1 secim kaydirmak 4/6+ **%46,4** (taban %48,1, p=0,50) → otomatik kural zarar; planlayicinin kapsam dagitimi daha iyi.
 - **Softmax:** sistem normal-integral + shrink + gamma=1,3 kullaniyor (ECE 1,18); monoton oldugu icin siralama degismiyor. Genel softmax formulu yeni bir sey katmiyor.
 - **Karar: kod degismedi.** Ileri katmanlarin hicbiri yeni olculebilir kaldirac vermedi; iki aday (1-pick/genis, tek uyumlu banko) duruyor. Payout carpani ilginc ama tahmin edilemiyor.
+
+## Current state (v211)
+- Cache: `race-analysis-shell-v211`; tests: 823.
+- **Tempo vekili eklendi (yalnız gösterim).** Bültende/arşivde stil, erken pozisyon ve ara derece yok; bu yüzden tempo senaryosu (A/B/C) kurulamıyor. Tek gerçek veri `timePace` (geçmiş derecelerden sn/km) dağılımı. `lib/tempo-proxy.js` alan içi dağılımı `(max-min)/medyan` ile ölçüp "dağınık / normal / tek düze" etiketi üretir; eşikler arşiv dağılımından (p25 0,031 · medyan 0,058 · p75 0,105) seçildi: ≥0,10 dağınık, ≤0,03 tek düze. `script.js` bunu koşu kartında "Tempo vekili: … (hız dağılımı)" olarak gösterir; dağınıkta "geniş kurgu önerilir" ekler. **Puanlama, ağırlık, kupon ve 6/6 matematiği değişmedi**; stil verisi olmadığı için `detectPaceScenario` hâlâ `balanced` ve bonus boş.
+- **Ölçüm:** dağınık hız dağılımlı koşularda model top-3 %55,1, tek düzede %62,1 (1.349 koşu / 914 timePace kapsamlı). Yani etiket bir zorluk ipucu; senaryo iddiası değil.
+- **Neden sprint/pace matrisi eklenmedi:** sprint vekili (kısa/uzun mesafe timePace farkı) AUC **0,479**, modele katkı −0,3…−1,0 puan; grup baskısı/stil matrisi için stil verisi 0/14.680. Uydurma veri eklenmedi.
+- Kilit: yeni dosya + script/index/SW onaylandı; `lock:verify` yeşil.
 
 ## Current state (v210)
 - Cache: `race-analysis-shell-v210`; tests: 817.
@@ -432,7 +439,7 @@
 - **Guard:** `parser.test.js` yeni test `reads the bulletin İdm column as workoutTime and keeps En İyi D. apart from Ganyan` (106 parser testi). `lib/frozen-manifest.json` parser hash'i onaylı güncellendi, kilit 112 dosya / 110 onay, toplam **816/816**.
 
 ## Current state (v205)
-- Cache: `race-analysis-shell-v205`; tests: 822.
+- Cache: `race-analysis-shell-v205`; tests: 823.
 - **Kapı numarasıyla kupon üretimi kapatıldı (para kaybettiren sessiz hata).** Numara sütunu (N) olmayan ya da satırı kayan bir yapıştırmada parser at numarasını adın yanındaki **parantezden** alıyordu; o parantez TJK kartında **kapı numarasıdır (St)**. Ölçüm (11.12.2026 Bursa sayfa kopyası, 69 at): başlık silinince **65/69 at kapı numarasını** program numarası olarak alıyordu ve **hiç uyarı çıkmıyordu** → kupon yanlış atlara oynanıyordu. Artık:
   1. `N` hücresi **kendi başına sayı** olmalı (`parseNumber` "ERSELEFE (7) KG" metninden 7'yi çekiyordu); değilse ve kartta `St` sütunu varsa satır **okunamaz** sayılır → "en az bir at satırı okunamadı" **bloklayıcı** uyarısı.
   2. Başlık hiç yoksa numara yine parantezden alınır ama bu hâlde **bloklayıcı** uyarı çıkar: "at numarası sütunu (N) okunamadı; numaralar … kapı numarasından alındı … bu bültenle kupon üretilmedi".
