@@ -110,13 +110,18 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.doesNotMatch(html, /Otomatik algıla/);
   assert.match(html, /id="venueNotice"/);
   assert.match(html, /id="hamBultenInput"[^>]*spellcheck="false"/);
-  assert.match(html, /id="bulletinFileInput"[^>]*accept="\.csv,\.txt,text\/csv,text\/plain"/);
-  assert.match(html, /id="tjkFetchDate"/);
-  assert.match(html, /id="tjkFetchCity"/);
-  assert.match(html, /id="tjkFetchButton"/);
-  assert.match(html, /id="tjkFetchStatus"/);
-  assert.match(script, /loadBulletinText/);
-  assert.match(script, /`\/api\/bulletin\?date=\$\{encodeURIComponent\(date\)\}&city=\$\{encodeURIComponent\(city\)\}`/);
+  // The bulletin has one entry point: paste. The TJK fetch button, the CSV file picker and the
+  // /api/bulletin proxy were removed on request, so neither the controls nor their client code
+  // may come back.
+  assert.doesNotMatch(html, /id="bulletinFileInput"/);
+  assert.doesNotMatch(html, /id="tjkFetchDate"/);
+  assert.doesNotMatch(html, /id="tjkFetchCity"/);
+  assert.doesNotMatch(html, /id="tjkFetchButton"/);
+  assert.doesNotMatch(html, /id="tjkFetchStatus"/);
+  assert.doesNotMatch(script, /loadBulletinText/);
+  assert.doesNotMatch(script, /\/api\/bulletin/);
+  assert.doesNotMatch(html, /TJK'dan getir/);
+  assert.doesNotMatch(html, /CSV dosyası yükle/);
   assert.match(script, /new Event\("input", \{ bubbles: true \}\)/);
   assert.match(script, /parseBulletinVenues/);
   assert.match(script, /function syncVenueFromBulletin/);

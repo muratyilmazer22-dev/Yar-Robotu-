@@ -11,7 +11,7 @@
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
     "class-history.js": "b8ed4be39373a5316809af1f2b90ea6871c931cd5523472b8fede139486a75e2",
     "firebase-memory-loader.js": "75a38fd89781380ac527f5206e883a437789d86f2f682f8c1edf29eab515fc66",
-    "index.html": "7770ce75cd007510f905f075c235aff8b247c204d13283a34ba9c0f2314eb376",
+    "index.html": "a9cfd2fe705311a6623810fb1498d7cbc924c3a563bf5f9e7345a8ebbf96d062",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "lib/advanced-model-evaluation.js": "99dbca5f30a01f6440aafba1bf7916577082e4829b7c180fcf41df438881baa2",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
@@ -33,6 +33,9 @@
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "5d8d0def829c66076141adf5a76c395121ba1d8f26c0289cca6c2613b1ae69f9",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
+    "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
+    "lib/db/index.js": "555bacac4f4e069b77c4803f9c9aa2f3727b327ba2dc5e78be402a94a3ef3e7d",
+    "lib/db/schema.js": "0b0c36c63ddedaf1c6b70a0d118e2112a4ea4d18c4493b410a264c72591277b6",
     "lib/decision-card.js": "30ff3ba8bc106f355bb16dc30f2ae012c8a373c99ec0e60c668f60f4e263cae8",
     "lib/ekuri.js": "47b0aee92a090f73f91df1fbab1c865b47fd5d3def4b98cccd272c16c55ed2a5",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
@@ -61,12 +64,19 @@
     "lib/result-evidence.js": "834c0b737eae73c566afaf95596aec94e7cffec35221a08e2d5c8164da95933e",
     "lib/result-verification.js": "19f4586a7949c87cf4f0bce70f525fefe08892898b0f0db5b078449912684f78",
     "lib/second-opinion.js": "5580d5349b8f4b2ba9614eb7142700ae0d18d432d4acd8e8a42cf603ef9bb03f",
+    "lib/serverless/firebase-config.js": "7ad5796239e79656e460cfc295a22f4f2a0ad296e0ed3043f7adb98dcbf1dac9",
+    "lib/serverless/gateway.js": "567642ab95e9d8e8f85616c00179dc77563dd54e7292b5270742f4f04d8ff1f4",
+    "lib/serverless/history.js": "f301f5bf381a04d3f09d5456416ac6ad403519f220cc83c98c848c044543d6a9",
+    "lib/serverless/model-memory.js": "a00934626647700f12eae017da5ec96a857f2b46a5c2eebdd711ff9184c3b4a5",
+    "lib/serverless/race-history.js": "8e01f8194eb4c5228dc84d5758ec87492f9fa493b94900660889b1a231483879",
+    "lib/serverless/shadow-signals.js": "ef9809630edfed32c019cbe916e4e866692130efe53305bb4017d251f7688da8",
+    "lib/serverless/workouts.js": "033968e43122d6252cf590128669a68de4f2e8080e760f1efa72fdbeb01b9326",
     "lib/shadow-signal-learning.js": "281c6a970715c80eff6a218e173e7fa9b4ad3e8b9ced6e31e898635eea51559d",
     "lib/sire-profiles.js": "1ce4fd9c6dacb44908364043d3ba8fb4b602e210f3416d3530f065f57049e5b8",
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
     "lib/six-leg-plan-backtest.js": "e0ee53c647f9a1997a56833e50fccf724057c455d00d0897bab0e744cb4a74f4",
     "lib/small-kurgu.js": "ebf67b61ff22b2b2b6fea858f9824175ce5207461659ab3f13d608fbea2af649",
-    "lib/system-lock.js": "4e7bd631a96bf385daae0c8f2b5ce263420c1a5b731a50a4ed984956ede5a3b5",
+    "lib/system-lock.js": "5029bafc74eecfe9a2cc628731068ffa4200d05f7c5fcfbf82a313148f3e4027",
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
     "lib/tjk-csv.js": "10358d2f2d2174d80004a3d1ba727dc87ddf22271a3b7d5884bb14206f034e45",
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
@@ -74,7 +84,7 @@
     "package.json": "3efeb8def5b0ea9a7969b5e23b68cadff44b2379f0ba983b3b10558cfe64cea9",
     "parser.js": "e83d6c405a3674db513e74f4ab10b6efc07552c70608deb9a3e8e0fee1860c7c",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
-    "script.js": "7fa7260063b314cf5842a95d01e723260d40273f494cd822b1d0ec937a3d78ce",
+    "script.js": "443a153babdc8e85e4d66c059b677e7c84424da5c7983e961b9598482c097da4",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -83,8 +93,8 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "c56d3658fd3b8fc3fc9bb0da02d5cad09f84a2f5862d79208b47d61739201587",
-    "vercel.json": "9adfad030e3c510afb1ca5edb309d3fc24165b9aeb660788e96e7f1d4886a7af"
+    "service-worker.js": "1e0e9633b6acb69a378a66e64423cbae3795bad3c5eda95f46983168e68e270e",
+    "vercel.json": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f"
   },
   "approvals": [
     {
@@ -513,6 +523,111 @@
       "approvedBy": "kullanici",
       "date": "2026-12-11",
       "reason": "v198: acilista asili kalan 'yukleniyor' metinleri yerine ne zaman yuklenecegini soyleyen metin; surum v198"
+    },
+    {
+      "file": "index.html",
+      "sha256": "a9cfd2fe705311a6623810fb1498d7cbc924c3a563bf5f9e7345a8ebbf96d062",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v199: kullanici talebiyle TJK'dan getir ve CSV dosyasi yukle dugmeleri ile tarih/hipodrom secicileri kaldirildi (bulden giris tek yol kopyala-yapistir), sonuc sekmesindeki elle hipodrom alani gizlendi (otomatik algilama), /api/bulletin rotasi ve lib/serverless/bulletin.js olu kod olarak silindi, kilit artik lib/db ve lib/serverless alt dizinlerini de kapsiyor (84 -> 94 dosya)"
+    },
+    {
+      "file": "lib/db/connection-string.js",
+      "sha256": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v199: kullanici talebiyle TJK'dan getir ve CSV dosyasi yukle dugmeleri ile tarih/hipodrom secicileri kaldirildi (bulden giris tek yol kopyala-yapistir), sonuc sekmesindeki elle hipodrom alani gizlendi (otomatik algilama), /api/bulletin rotasi ve lib/serverless/bulletin.js olu kod olarak silindi, kilit artik lib/db ve lib/serverless alt dizinlerini de kapsiyor (84 -> 94 dosya)"
+    },
+    {
+      "file": "lib/db/index.js",
+      "sha256": "555bacac4f4e069b77c4803f9c9aa2f3727b327ba2dc5e78be402a94a3ef3e7d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v199: kullanici talebiyle TJK'dan getir ve CSV dosyasi yukle dugmeleri ile tarih/hipodrom secicileri kaldirildi (bulden giris tek yol kopyala-yapistir), sonuc sekmesindeki elle hipodrom alani gizlendi (otomatik algilama), /api/bulletin rotasi ve lib/serverless/bulletin.js olu kod olarak silindi, kilit artik lib/db ve lib/serverless alt dizinlerini de kapsiyor (84 -> 94 dosya)"
+    },
+    {
+      "file": "lib/db/schema.js",
+      "sha256": "0b0c36c63ddedaf1c6b70a0d118e2112a4ea4d18c4493b410a264c72591277b6",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v199: kullanici talebiyle TJK'dan getir ve CSV dosyasi yukle dugmeleri ile tarih/hipodrom secicileri kaldirildi (bulden giris tek yol kopyala-yapistir), sonuc sekmesindeki elle hipodrom alani gizlendi (otomatik algilama), /api/bulletin rotasi ve lib/serverless/bulletin.js olu kod olarak silindi, kilit artik lib/db ve lib/serverless alt dizinlerini de kapsiyor (84 -> 94 dosya)"
+    },
+    {
+      "file": "lib/serverless/firebase-config.js",
+      "sha256": "7ad5796239e79656e460cfc295a22f4f2a0ad296e0ed3043f7adb98dcbf1dac9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v199: kullanici talebiyle TJK'dan getir ve CSV dosyasi yukle dugmeleri ile tarih/hipodrom secicileri kaldirildi (bulden giris tek yol kopyala-yapistir), sonuc sekmesindeki elle hipodrom alani gizlendi (otomatik algilama), /api/bulletin rotasi ve lib/serverless/bulletin.js olu kod olarak silindi, kilit artik lib/db ve lib/serverless alt dizinlerini de kapsiyor (84 -> 94 dosya)"
+    },
+    {
+      "file": "lib/serverless/gateway.js",
+      "sha256": "567642ab95e9d8e8f85616c00179dc77563dd54e7292b5270742f4f04d8ff1f4",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v199: kullanici talebiyle TJK'dan getir ve CSV dosyasi yukle dugmeleri ile tarih/hipodrom secicileri kaldirildi (bulden giris tek yol kopyala-yapistir), sonuc sekmesindeki elle hipodrom alani gizlendi (otomatik algilama), /api/bulletin rotasi ve lib/serverless/bulletin.js olu kod olarak silindi, kilit artik lib/db ve lib/serverless alt dizinlerini de kapsiyor (84 -> 94 dosya)"
+    },
+    {
+      "file": "lib/serverless/history.js",
+      "sha256": "f301f5bf381a04d3f09d5456416ac6ad403519f220cc83c98c848c044543d6a9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v199: kullanici talebiyle TJK'dan getir ve CSV dosyasi yukle dugmeleri ile tarih/hipodrom secicileri kaldirildi (bulden giris tek yol kopyala-yapistir), sonuc sekmesindeki elle hipodrom alani gizlendi (otomatik algilama), /api/bulletin rotasi ve lib/serverless/bulletin.js olu kod olarak silindi, kilit artik lib/db ve lib/serverless alt dizinlerini de kapsiyor (84 -> 94 dosya)"
+    },
+    {
+      "file": "lib/serverless/model-memory.js",
+      "sha256": "a00934626647700f12eae017da5ec96a857f2b46a5c2eebdd711ff9184c3b4a5",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v199: kullanici talebiyle TJK'dan getir ve CSV dosyasi yukle dugmeleri ile tarih/hipodrom secicileri kaldirildi (bulden giris tek yol kopyala-yapistir), sonuc sekmesindeki elle hipodrom alani gizlendi (otomatik algilama), /api/bulletin rotasi ve lib/serverless/bulletin.js olu kod olarak silindi, kilit artik lib/db ve lib/serverless alt dizinlerini de kapsiyor (84 -> 94 dosya)"
+    },
+    {
+      "file": "lib/serverless/race-history.js",
+      "sha256": "8e01f8194eb4c5228dc84d5758ec87492f9fa493b94900660889b1a231483879",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v199: kullanici talebiyle TJK'dan getir ve CSV dosyasi yukle dugmeleri ile tarih/hipodrom secicileri kaldirildi (bulden giris tek yol kopyala-yapistir), sonuc sekmesindeki elle hipodrom alani gizlendi (otomatik algilama), /api/bulletin rotasi ve lib/serverless/bulletin.js olu kod olarak silindi, kilit artik lib/db ve lib/serverless alt dizinlerini de kapsiyor (84 -> 94 dosya)"
+    },
+    {
+      "file": "lib/serverless/shadow-signals.js",
+      "sha256": "ef9809630edfed32c019cbe916e4e866692130efe53305bb4017d251f7688da8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v199: kullanici talebiyle TJK'dan getir ve CSV dosyasi yukle dugmeleri ile tarih/hipodrom secicileri kaldirildi (bulden giris tek yol kopyala-yapistir), sonuc sekmesindeki elle hipodrom alani gizlendi (otomatik algilama), /api/bulletin rotasi ve lib/serverless/bulletin.js olu kod olarak silindi, kilit artik lib/db ve lib/serverless alt dizinlerini de kapsiyor (84 -> 94 dosya)"
+    },
+    {
+      "file": "lib/serverless/workouts.js",
+      "sha256": "033968e43122d6252cf590128669a68de4f2e8080e760f1efa72fdbeb01b9326",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v199: kullanici talebiyle TJK'dan getir ve CSV dosyasi yukle dugmeleri ile tarih/hipodrom secicileri kaldirildi (bulden giris tek yol kopyala-yapistir), sonuc sekmesindeki elle hipodrom alani gizlendi (otomatik algilama), /api/bulletin rotasi ve lib/serverless/bulletin.js olu kod olarak silindi, kilit artik lib/db ve lib/serverless alt dizinlerini de kapsiyor (84 -> 94 dosya)"
+    },
+    {
+      "file": "lib/system-lock.js",
+      "sha256": "5029bafc74eecfe9a2cc628731068ffa4200d05f7c5fcfbf82a313148f3e4027",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v199: kullanici talebiyle TJK'dan getir ve CSV dosyasi yukle dugmeleri ile tarih/hipodrom secicileri kaldirildi (bulden giris tek yol kopyala-yapistir), sonuc sekmesindeki elle hipodrom alani gizlendi (otomatik algilama), /api/bulletin rotasi ve lib/serverless/bulletin.js olu kod olarak silindi, kilit artik lib/db ve lib/serverless alt dizinlerini de kapsiyor (84 -> 94 dosya)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "443a153babdc8e85e4d66c059b677e7c84424da5c7983e961b9598482c097da4",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v199: kullanici talebiyle TJK'dan getir ve CSV dosyasi yukle dugmeleri ile tarih/hipodrom secicileri kaldirildi (bulden giris tek yol kopyala-yapistir), sonuc sekmesindeki elle hipodrom alani gizlendi (otomatik algilama), /api/bulletin rotasi ve lib/serverless/bulletin.js olu kod olarak silindi, kilit artik lib/db ve lib/serverless alt dizinlerini de kapsiyor (84 -> 94 dosya)"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "1e0e9633b6acb69a378a66e64423cbae3795bad3c5eda95f46983168e68e270e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v199: kullanici talebiyle TJK'dan getir ve CSV dosyasi yukle dugmeleri ile tarih/hipodrom secicileri kaldirildi (bulden giris tek yol kopyala-yapistir), sonuc sekmesindeki elle hipodrom alani gizlendi (otomatik algilama), /api/bulletin rotasi ve lib/serverless/bulletin.js olu kod olarak silindi, kilit artik lib/db ve lib/serverless alt dizinlerini de kapsiyor (84 -> 94 dosya)"
+    },
+    {
+      "file": "vercel.json",
+      "sha256": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-11",
+      "reason": "v199: kullanici talebiyle TJK'dan getir ve CSV dosyasi yukle dugmeleri ile tarih/hipodrom secicileri kaldirildi (bulden giris tek yol kopyala-yapistir), sonuc sekmesindeki elle hipodrom alani gizlendi (otomatik algilama), /api/bulletin rotasi ve lib/serverless/bulletin.js olu kod olarak silindi, kilit artik lib/db ve lib/serverless alt dizinlerini de kapsiyor (84 -> 94 dosya)"
     }
   ]
 }

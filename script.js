@@ -4681,60 +4681,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     clearTimeout(autoAnalyzeTimer);
     autoAnalyzeTimer = window.setTimeout(tryAutoAnalyze, 600);
   });
-  // A downloaded TJK program CSV (file upload or the /api/bulletin proxy) goes through the
-  // same textarea and parser as a paste, so both entry points can never disagree.
-  const loadBulletinText = (text, note) => {
-    const value = String(text || "").replace(/^\uFEFF/, "");
-    if (!value.trim()) {
-      showMessage($("tjkFetchStatus"), "Bülten metni boş geldi.", "error");
-      return false;
-    }
-    $("hamBultenInput").value = value;
-    $("hamBultenInput").dispatchEvent(new Event("input", { bubbles: true }));
-    scheduleVenueDetection(0);
-    clearTimeout(autoAnalyzeTimer);
-    autoAnalyzeTimer = window.setTimeout(tryAutoAnalyze, 300);
-    if (note) showMessage($("tjkFetchStatus"), note, "success");
-    return true;
-  };
-  $("bulletinFileInput")?.addEventListener("change", async (event) => {
-    const input = event.target;
-    const file = input.files?.[0];
-    input.value = "";
-    if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {
-      showMessage($("tjkFetchStatus"), "Dosya 2 MB'tan büyük; TJK program CSV'si bekleniyor.", "error");
-      return;
-    }
-    try {
-      const text = await file.text();
-      loadBulletinText(text, `${file.name} yüklendi; analiz başlatılıyor.`);
-    } catch {
-      showMessage($("tjkFetchStatus"), "Dosya okunamadı. CSV dosyasını UTF-8 olarak kaydedip yeniden deneyin.", "error");
-    }
-  });
-  if ($("tjkFetchDate") && !$("tjkFetchDate").value) $("tjkFetchDate").value = currentLocalDate();
-  $("tjkFetchButton")?.addEventListener("click", async () => {
-    const date = $("tjkFetchDate")?.value || "";
-    const city = $("tjkFetchCity")?.value || "";
-    const button = $("tjkFetchButton");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !city) {
-      showMessage($("tjkFetchStatus"), "TJK'dan getirmek için tarih ve hipodrom seçin.", "error");
-      return;
-    }
-    button.disabled = true;
-    showMessage($("tjkFetchStatus"), "TJK programı getiriliyor…");
-    try {
-      const response = await fetch(`/api/bulletin?date=${encodeURIComponent(date)}&city=${encodeURIComponent(city)}`, { headers: { Accept: "application/json" } });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || `TJK bülteni alınamadı (${response.status}).`);
-      loadBulletinText(payload.bulletin, `${payload.city} ${payload.date} programı TJK'dan yüklendi; analiz başlatılıyor.`);
-    } catch (error) {
-      showMessage($("tjkFetchStatus"), `${error.message} Programı TJK sayfasından CSV olarak indirip "CSV dosyası yükle" ile açabilirsiniz.`, "error");
-    } finally {
-      button.disabled = false;
-    }
-  });
   syncVenueFromBulletin($("hamBultenInput")?.value || "");
   const invalidateAnalyzedCoupon = () => {
     analysisSnapshot = null;
