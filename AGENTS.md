@@ -3,18 +3,53 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 827 tests).
+- Tests: `npm test` (Node test runner; 833 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v208)
+- Cache: `race-analysis-shell-v208`; tests: 833.
+- **Kupon sırası değişti: ilk 3 seçim 16 sinyalli liste, 4.+ seçim piyasa.** Kullanıcının 20 maddelik listesi kör arşiv testinde 16 ölçülebilir sinyale indirildi (AGF×8 + kilo, jokey form, son 6, pist, mesafe, sınıf, handikap, sprint, start no, eküri, soy, ahır niyeti, akrabalık ×1). Sabit 3 seçimde 4/6+ 53,9 → 58,9 (McNemar p=0,031); **gerçek planlayıcıda** 241 havuzda 300 TL **43,6 → 48,1** (p=0,046), 5/6+ 18,3 → 20,7, 6/6 3,7 → 4,1; 600 TL **48,5 → 52,7** (p=0,055, **5/5 kat pozitif**: +4,3/+7,5/+4,3/+1,9/+3,6). 300 TL katları +6,5/+10,0/+10,9/−1,9/0,0.
+- **Varsayılan açık, kapatılabilir.** `lib/pipeline.js` `listFirst` varsayılanı `true` (`options.listFirst !== false`); `lib/coupon-optimizer.js` `buildMarketModelUnion(units, { listFirst })` liste sırasını kurar (`signalListScore`, `LIST_ORDER_WEIGHTS`). `script.js` "Gelişmiş kurgu ayarı" içindeki **Liste sırası (ilk 3 seçim)** onay kutusunu okur; kapatılınca eski piyasa birleşimi birebir döner. `api/backtest` aynı varsayılanı kullanır.
+- **Kolon dağıtımı, ağırlıklar, kalibrasyon ve 6/6 matematiği değişmedi.** `coupon-optimizer.test.js` altın kartı iki sıra için de pinliyor (liste + eski piyasa); 120/300/600 TL sayıları, kolonları ve olasılıkları.
+- **Kilit/dondurma:** `lib/frozen-manifest.json` `lib/coupon-optimizer.js` + `lib/pipeline.js` hash'leri onaylı; `lib/system-lock.json` **112 dosya / 134 onay** (`lock:verify` yeşil). Sürüm/cache `v208`.
+
 ## Current state (v206)
-- Cache: `race-analysis-shell-v207`; tests: 827.
+- Cache: `race-analysis-shell-v206`; tests: 827.
 - **Satır birleştirme guard'ı: sessiz at kaybı kapatıldı.** TJK uzun satırların son sütunlarını (`Gny`/`AGF`) alt satıra sarıyor ve parser bunu önceki ata ekliyor. Guard yokken **ilk hücresi sıklet olan dolu bir satır** (`57\t…`) sarma satırı sanılıp önceki ata birleştiriliyordu: 1.349 koşuluk arşiv bülten olarak yeniden yazılıp ayrıştırıldığında **14.680 atın 1.915'i (%13,0) kayboluyordu, 0 uyarı ile**; kalan atların bir kısmında AGF bir sonraki atın değeriyle değişiyordu. Artık bir satır yalnızca **üstteki satırdan daha az hücre** taşıyorsa sarma satırı sayılır (hücre sayısı ham satırdan ölçülür; sondaki sekmeler boş hücredir, kırpılmaz). Ölçüm: sıklet-en-başta yapıştırmada kayıp **1.915 → 0**, kanonik biçimde **0**.
 - **İkinci guard: birleşen satır tablo başlığından genişse kupon bloklanır.** Bir sarma satırı başlık genişliğini aşarsa içine tam bir at satırı karışmıştır; `parseRacesDetailed` bu koşu için **bloklayıcı** uyarı verir ("bir at satırı yanlışlıkla önceki ata birleştirilmiş görünüyor…"). `script.js` parser uyarılarını `blockingWarnings` olarak kullanıyor, yani kupon üretilmez.
 - **Gerçek sarma biçimi korunuyor:** `parser.test.js` satıra sarılan `11,80\t%6(8)` satırını ve `11DS` takı kodunu hâlâ okuyor (110 parser testi). Yeni iki test: (a) sıkletle başlayan satır birleştirilmez ve AGF/oran kaymaz, (b) başlıktan geniş birleşme uyarı üretir. İkisi de eski parser'da kırmızı (eski: 3 at yerine 2 at, ilk atın AGF'si 30 yerine 20, 0 uyarı).
 - **Puanlama/kupon değişmedi:** ağırlıklar, kolon dağıtımı, kalibrasyon ve 6/6 matematiği aynı; kanonik arşiv bültenlerinde ayrıştırma birebir aynı (1.349/1.349 koşu, 14.680/14.680 at, 0 uyarı).
 - **Kilit:** `parser.js` çekirdek dosya; `lib/frozen-manifest.json` hash'i onaylı güncellendi, `lib/system-lock.json` **112 dosya / 125 onay** (`lock:verify` yeşil). Sürüm damgası ve cache `v206`.
 - **MÜHÜR (11.12.2026, v206 canlı):** `feature/parser-row-merge-guard-v206` push → *Test suite* success → *Auto deploy to main* success, elle müdahale yok. Canlı doğrulama: `/service-worker.js` → `race-analysis-shell-v206`, `/index.html` → `Sürüm v206`, `/parser.js` içinde `lastRowCells` guard'ı ve birleşme uyarısı var; **canlı dosya** indirilip sıklet-en-başta fikstüründe çalıştırıldı: **3/3 at, 0 uyarı** (AĞF 30/20/10, oran 2,10/3,40/6,00 kaymıyor).
+
+
+## 20 maddelik sinyal listesi kör testi, 2026-12-11 (analiz; kod değişmedi)
+- **Kurulum:** `tmp/archive-before-import.json` **1.349 koşu / 14.298 aktif at**. Kazanan yalnız hedef olarak kullanıldı; hiçbir özellik sonuç alanlarını okumuyor. Sızıntı testi: koşunun kendi `results` süresi/farkı ve `program.runners[].time` silindiğinde **976 özellik hücresinin 976'sı aynı** (0 fark). (`program.time` bitiş süresidir; hiçbir sinyal onu okumuyor.)
+- **Liste eşlemesi:** 20 maddenin **16'sı ölçülebilir** (AGF, kilo, jokey formu, antrenör formu, Son 6, pist, mesafe, sınıf, handikap, sprint, start no, eküri, pedigri, ahır niyeti, akrabalık, üst/alt grup). **4'ü ölçülemedi:** galop (0/14.680), tempo senaryosu ve yarışın gidişatı (koşu stili 0/14.680), dişi at (cinsiyet alanı yok). **3'ü yarış düzeyi** (kaos, çok/az at, çıkan atlar), **3'ü türetilmiş katman** (sürpriz katsayısı, banko güven puanı, nihai skor). Taban: **%29,5 / %60,7**.
+- **Hepsi bir seferde (16 sinyal):** eşit ağırlık **%24,9 / %53,0** (piyasa 1/16'ya seyreltiği için modelin çok altında) · mevcut ağırlıklara eşlenmiş **%29,1 / %61,1** (fark yok, p=0,66) · **piyasa ağır (AGF×8, diğerleri ×1) %29,9 / %63,1** (McNemar +108/−76, **p=0,022**). Ama bu kazanç **eğitim yarısında** (p=0,011); **test yarısında %57,6 vs taban %56,9 (+0,7, p=0,80)** → dış örneklemde genelleşmiyor.
+- **Tek tek (tek başına top-1/top-3):** AGF **29,4/62,1** · handikap 18,4/44,7 · jokey formu 17,5/44,6 · sınıf 17,6/43,5 · Son 6 19,1/43,4 · mesafe 18,3/41,6 · sprint 17,6/40,3 · pist 16,9/40,0 · antrenör 12,8/36,6 · pedigri 13,2/35,0 · start no 9,9/32,2 · üst/alt grup 11,0/31,3 · akrabalık 10,4/31,0 · eküri 10,2/30,2 · ahır niyeti 10,5/29,7 · kilo **6,4/22,1**. Hiçbiri AGF'yi geçmiyor.
+- **Tek tek çıkarma (piyasa ağır setten, top-3 değişimi):** AGF **−22,1** puan; diğer 15 sinyalin tamamı **−0,9 … +0,1** (start no −0,9; kilo/sprint/pedigri −0,4; sınıf −0,3; gerisi ≈0; antrenör formunu çıkarmak +0,1). Yani AGF dışında hiçbir madde tek başına bilgi taşımıyor.
+- **Tek tek ekleme (liste sırasıyla, AGF'den başlayarak top-3):** 62,1 → 62,0 → 62,0 → 61,6 → 62,2 → 62,2 → 62,0 → 62,6 → 62,3 → 62,2 → 62,9 → 62,9 → 62,7 → 62,6 → 63,0 → **63,1**. Açgözlü sıra 63,5'te tepe yapıyor ama eğitimde seçilip testte **57,6'ya** düşüyor (AGF tek başına test 57,3).
+- **Mevcut modele tek sinyal ekleme (taban 29,7/61,1):** en iyi AGF **+0,4** (p=0,51; ×3 → +0,9); diğerleri −0,4…+0,1; **Son 6 −1,0 (p=0,008)** ve **handikap −0,9 (p=0,0095)** çünkü aynı bilgiyi ikinci kez sayıyor. ×3'te kilo −3,3, start no −2,9, ahır niyeti −1,9, akrabalık −2,1.
+- **Yarış düzeyi katmanlar (AGF sırası, top-1/top-3):** ilk-2 AGF payı ≥%55 → **%40,6/%75,2** (n=564) · 45–55 → 24,7/56,3 · <%45 → **19,5/50,5** (n=416). Saha ≤8 → 35,4/**73,0** · 9–10 → 29,5/61,8 · 11–12 → 27,7/59,6 · 13+ → 24,4/**52,9**. Çekilmiş at: 0 → 28,2/59,8 · 1 → 33,2/70,2 · 2+ → 35,5/71,0 (saha küçülmesi karışıyor). Piyasa ağırlığını kaos/saha/çekilme ile çarpmak **hiçbir kazanç vermiyor** (62,3–63,1 arası, taban 63,1).
+- **Sürpriz katsayısı** (skor + k·(model sırası − piyasa sırası)): k=0 63,1 · k=2 62,3 · k=4 61,7 · k=8 57,8 → **kazanç yok**. **Banko güven puanı** (lider–2. fark çeyreği): lider isabeti **%21,0 → %23,7 → %31,1 → %42,3** monoton; sıralamayı değiştirmiyor, yalnız "banko" etiketi için güçlü teşhis.
+- **Kupon (241 havuz, sabit seçim/ayak, 1,25 TL):**
+
+  | seçim/ayak | sıra | 6/6 | 5/6+ | 4/6+ |
+  |---|---|---|---|---|
+  | 2 | AGF | 1,2 | 14,1 | 30,7 |
+  | 2 | liste16 | 1,7 | 14,1 | 33,6 |
+  | 3 | AGF | 6,6 | 26,6 | 53,9 |
+  | 3 | **liste16** | **7,5** | **30,3** | **58,9** |
+  | 4 | AGF | **19,1** | 44,4 | 73,4 |
+  | 4 | liste16 | 14,9 | 43,6 | 72,2 |
+  | 4 | liste16 ilk-3 + AGF gerisi | 17,0 | **45,6** | 73,0 |
+
+  3 seçimde 4/6+ **53,9 → 58,9** (McNemar +19/−7, **p=0,031**; eğitim +4,0 p=0,15 · test +6,6 p=0,18); 5/6+ 26,6 → 30,3 (p=0,044). 4 seçimde 6/6 **19,1 → 14,9** (p=0,055, ters); "ilk-3 liste + gerisi AGF" hem 3 seçim kazancını koruyor hem 4 seçimde 17,0 ile AGF'ye yakın (p=0,18). Yani **kazanç ilk 3 seçimde, 4.+ seçimde değil**; kapsam büyüdükçe fark kapanıyor.
+- **Gazete bülteni yolu:** arşivin 338 koşusu TJK gazete biçiminde yazıldı (N · At İsmi · Yaş · Orijin · Sıklet · Jokey · Sahip · Antrenör · St · HP · Son 6 · KGS · s20 · En İyi D. · Gny · AGF · İdm; Son 6/KGS/En İyi D. geçmişten türetildi) ve `parser.js` ile ayrıştırıldı: **338 koşu / 3.664 at / 0 uyarı**, 2 isim uyuşmazlığı. Model çıktısı **30,5/58,3** vs nesne yolu **30,5/58,6**; aynı 1. at **%99,7**, aynı kazanan sırası **%95,6**. 16 sinyalli liste de **31,1/63,9** vs nesne **31,7/64,5** (aynı 1. at %97,9). Yani gazete biçimi **yeni bilgi katmıyor**; arşivde Son 6/En İyi D./s20/İdm **0/14.680** olduğu için gerçek gazete üstünlüğü ancak v202 program snapshot'ı biriktikten sonra ölçülebilir.
+- **Karar:** hiçbir ağırlık, kupon, kalibrasyon veya kod değişmedi. Tek aday "3. seçime kadar liste sırası, 4.+ seçimlerde piyasa sırası" (sabit 3 seçimde 4/6+ +5,0 puan, p=0,031; iki tarih yarısında da pozitif ama ayrı ayrı p≈0,15–0,18). Depo kuralı gereği frozen `coupon-optimizer` ve 5 katlı walk-forward kapısı geçilmeden yayına alınmaz; daha büyük arşivde doğrulanmalı.
+- **ÜRETİM PLANLAYICISI KAPISI (2026-12-11): ADAY GEÇMEDİ, yayına alınmadı.** Aday gerçek `buildCouponLeg`/`planCoupon` yolundan 241 havuzda ölçüldü (1,25 TL, `analyzeRace` + `selectionUnits`, AGF sırası arşivde oran null olduğu için AGF-only): 80 TL 4/6+ **30,3 → 31,1** · 120 TL **34,9 → 34,4** · 300 TL **43,6 → 46,5** (McNemar p=0,23; kat farkları **+9/+5/+15/−7/−4**) · 600 TL **48,5 → 52,3** (p=0,12; kat farkları **+2/+7/+2/0/+7**). 6/6 300 TL 3,7 → 3,3, 600 TL 5,0 → 5,4. Sebep: sabit 3 seçimli ölçüm planlayıcıdan geçmiyor — planlayıcı ayak başına 2–5 seçim dağıtıyor ve korunan piyasa tabanı (`marketFavoriteIndex`/`marketContenderIndex`) 1.349 ayağın **303'ünde 3+, 86'sında 4+** seçim zorunlu kılıyor (ortalama kolon 229 → 232). Yani kazanç yalnız "tam 3 seçim" durumunda; 300 TL'de son iki tarih katı negatif. Karar: **kod, ağırlık, kupon, dondurma ve kilit değişmedi** (828/828 test, `lock:verify` 112 dosya yeşil). Yeniden açmak için 2 yıllık arşiv ve her bütçede/ son %30 dilimde pozitif sonuç gerekir.
 
 ## Parametre ekle/cikar taramasi, 2026-12-11 (analiz; kod degismedi)
 - **Kapsam:** 1.347 kosu / 5.952 at / 187 gun; kazanan gizli; egitim 904 (≤2026-11-08) / test 443. Taban (22 agirlikli ozellik): tum arsiv **%30,0 / %60,1** · egitim %31,7/62,2 · test **%26,4/56,0**.
@@ -40,7 +75,7 @@
 - **Karar: hicbir agirlik degismedi.** Tek aday "piyasa agirligini ×2 yap" (tum arsivde p=0,016, testte p=0,51, kuponda etkisiz, walk-forward'da yon tutarli ama p=0,52) — depo kurali geregi walk-forward kapisini gecmeden `scoring.js`'e girmiyor. Onaylanirsa tek satirlik degisiklik ve arsiv kupon testi ile ayri surum.
 
 ## Current state (v207)
-- Cache: `race-analysis-shell-v207`; tests: 827.
+- Cache: `race-analysis-shell-v208`; tests: 833.
 - **Küçük kurgu menüsündeki 9 → 27 kolon boşluğu kapatıldı (bu oturumun tek ölçülmüş kazancı).** Menü 2x2 (4), 2x3 (9) verdikten sonra 3x3 (27) / 4x2 (16) / 4x3 (81) / 6x2 (64) arasında atlıyordu; 10–30 kolonluk bütçe 2x3'e mahkûmdu. 261 havuzluk tarama (155 birinci / 106 ikinci, 2026-09-06→12-06, kazanan gizli):
 
   | kurgu | kolon | 1. havuz tam / 1 eksik | 2. havuz tam / 1 eksik |

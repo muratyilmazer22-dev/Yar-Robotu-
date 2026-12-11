@@ -429,3 +429,13 @@ test('the parsed bulletin is shown as a verification table before the coupon is 
   }
   assert.match(script, /Okunan bülten · görsel kontrol/, 'önizleme başlığı kullanıcıya ne yaptığını söylemeli');
 });
+
+test('the list-order toggle is wired to the coupon builder', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  assert.match(html, /id="listOrderToggle" type="checkbox"/);
+  assert.match(script, /getElementById\("listOrderToggle"\)\?\.checked !== false/);
+  assert.match(script, /listFirst/);
+  assert.match(script, /Liste sırası:/);
+  assert.match(script, /\$\("listOrderToggle"\)\?\.addEventListener\("change", refreshKurgu\)/);
+});

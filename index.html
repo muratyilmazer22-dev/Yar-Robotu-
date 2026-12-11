@@ -344,7 +344,7 @@
   </style>
 <style>
 .coupon-settings,.budget-options .coupon-settings{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-.coupon-settings .control{display:flex;flex-direction:column;gap:7px;min-width:0}
+.coupon-settings .control{display:flex;flex-direction:column;gap:7px;min-width:0}.checkbox-control{display:flex;flex-direction:row;align-items:center;gap:8px}.checkbox-control input{width:auto;height:auto;flex:none}
 .coupon-settings .control > small:first-child{display:flex;align-items:flex-end;min-height:2.7em;line-height:1.3}
 .coupon-settings .control input,.coupon-settings .control select{height:44px}
 .coupon-mode-note{margin:6px 0 0;color:#9dcaff}
@@ -439,6 +439,8 @@
         <summary>Gelişmiş kurgu ayarı</summary>
         <label class="control"><small>Küçük 6/6 modu</small><select id="smallSixMode"><option value="form" selected>Form wildcard (önerilen)</option><option value="form+surprise">Form + Sürpriz adayı (2)</option><option value="form+surprise4">Form + Sürpriz adayı (4)</option><option value="standard">Standart (en ucuz)</option></select></label>
         <p class="sub">Form wildcard yalnızca dar bütçede ek 3. at ekler. Robot önerisi her zaman kapsamı en çok artıran ayağa 3. atı koyar.</p>
+        <label class="control checkbox-control" for="listOrderToggle"><input id="listOrderToggle" type="checkbox" checked><small>Liste sırası (ilk 3 seçim)</small></label>
+        <p class="sub">Kuponun ilk 3 seçimi 16 sinyalli liste modelinden, 4.+ seçimleri piyasa (AGF/oran) sırasından gelir. Arşivde 4/6+ 300 TL'de +4,5 puan (p=0,046), 600 TL'de +4,2 puan (5/5 kat pozitif). Kapatırsanız piyasa öncelikli birleşim kullanılır.</p>
       </details>
       <section class="card coupon-builder" id="couponBuilderCard" aria-labelledby="couponBuilderTitle" hidden>
         <h2 id="couponBuilderTitle">Açılan tam kupon</h2>
@@ -492,6 +494,6 @@
   <script src="/lib/market-movement.js"></script>
   <script src="/lib/pool-value.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v207</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v208</div>
 </body>
 </html>

@@ -1401,33 +1401,48 @@ test('the shipped coupon for a fixed card is frozen (regression lock)', () => {
   const scoring = require('./scoring');
   const pipeline = require('./lib/pipeline');
   const races = parseRacesDetailed(FROZEN_CARD).races;
-  const legs = races.slice(0, 6).map((race) => pipeline.buildCouponLeg(
+  const buildLegs = (listFirst) => races.slice(0, 6).map((race) => pipeline.buildCouponLeg(
     race,
     selectionUnits(scoring.sortByMarketRank(scoring.analyzeBulletinRace(race, [], {}))),
-    { marketFirst: true }
+    { marketFirst: true, listFirst }
   ));
-  const cases = [
-    { budget: 120, unit: 1.25, counts: [2, 2, 2, 2, 3, 2], columns: 96, total: 120, probability: 0.054356,
-      picks: [[1, 2], [1, 3], [7, 1], [2, 6], [3, 4, 1], [6, 7]] },
-    { budget: 300, unit: 1.25, counts: [2, 2, 3, 3, 3, 2], columns: 216, total: 270, probability: 0.108811,
-      picks: [[1, 2], [1, 3], [7, 1, 5], [2, 6, 1], [3, 4, 1], [6, 7]] },
-    { budget: 600, unit: 1, counts: [2, 2, 4, 4, 3, 3], columns: 576, total: 576, probability: 0.209622,
-      picks: [[1, 2], [1, 3], [7, 1, 5, 10], [2, 6, 1, 9], [3, 4, 1], [6, 7, 1]] }
+  // 2026-12-11: the default order is the 16-signal list for the first three picks, then the
+  // market order (4/6+ +4.5 points at 300 TL, p=0.046; +4.2 at 600 TL, 5/5 folds positive).
+  // listFirst:false keeps the previous market union, so the rollback path is pinned too.
+  const suites = [
+    { label: 'liste sırası', legs: buildLegs(true), cases: [
+      { budget: 120, unit: 1.25, counts: [2, 2, 3, 2, 2, 2], columns: 96, total: 120, probability: 0.055209,
+        picks: [[1, 2], [1, 3], [7, 5, 1], [2, 6], [3, 4], [7, 6]] },
+      { budget: 300, unit: 1.25, counts: [2, 2, 5, 2, 3, 2], columns: 240, total: 300, probability: 0.113339,
+        picks: [[1, 2], [1, 3], [7, 5, 1, 10, 2], [2, 6], [3, 4, 1], [7, 6]] },
+      { budget: 600, unit: 1, counts: [2, 2, 4, 4, 3, 3], columns: 576, total: 576, probability: 0.209622,
+        picks: [[1, 2], [1, 3], [7, 5, 1, 10], [2, 6, 9, 1], [3, 4, 1], [7, 6, 1]] }
+    ] },
+    { label: 'piyasa birleşimi', legs: buildLegs(false), cases: [
+      { budget: 120, unit: 1.25, counts: [2, 2, 2, 2, 3, 2], columns: 96, total: 120, probability: 0.054356,
+        picks: [[1, 2], [1, 3], [7, 1], [2, 6], [3, 4, 1], [6, 7]] },
+      { budget: 300, unit: 1.25, counts: [2, 2, 3, 3, 3, 2], columns: 216, total: 270, probability: 0.108811,
+        picks: [[1, 2], [1, 3], [7, 1, 5], [2, 6, 1], [3, 4, 1], [6, 7]] },
+      { budget: 600, unit: 1, counts: [2, 2, 4, 4, 3, 3], columns: 576, total: 576, probability: 0.209622,
+        picks: [[1, 2], [1, 3], [7, 1, 5, 10], [2, 6, 1, 9], [3, 4, 1], [6, 7, 1]] }
+    ] }
   ];
 
-  assert.equal(legs.length, 6);
-  for (const expected of cases) {
-    const planned = pipeline.planCoupon(legs, expected.budget, expected.unit, 'auto', { smallSix: 'form' });
-    const label = `${expected.budget} TL @ ${expected.unit}`;
-    assert.equal(planned.ok, true, label);
-    assert.deepEqual(planned.plan.counts, expected.counts, `counts ${label}`);
-    assert.equal(planned.plan.columns, expected.columns, `columns ${label}`);
-    assert.equal(planned.plan.total, expected.total, `total ${label}`);
-    const picks = planned.plan.counts.map((count, index) => legs[index].ranked.slice(0, count)
-      .flatMap((unit) => (unit.members?.length ? unit.members : [unit]))
-      .map((horse) => horse.number));
-    assert.deepEqual(picks, expected.picks, `picks ${label}`);
-    assert.ok(Math.abs(planned.plan.sixLegProbability - expected.probability) < 1e-6, `probability ${label}`);
+  for (const suite of suites) {
+    assert.equal(suite.legs.length, 6);
+    for (const expected of suite.cases) {
+      const planned = pipeline.planCoupon(suite.legs, expected.budget, expected.unit, 'auto', { smallSix: 'form' });
+      const label = `${suite.label} ${expected.budget} TL @ ${expected.unit}`;
+      assert.equal(planned.ok, true, label);
+      assert.deepEqual(planned.plan.counts, expected.counts, `counts ${label}`);
+      assert.equal(planned.plan.columns, expected.columns, `columns ${label}`);
+      assert.equal(planned.plan.total, expected.total, `total ${label}`);
+      const picks = planned.plan.counts.map((count, index) => suite.legs[index].ranked.slice(0, count)
+        .flatMap((unit) => (unit.members?.length ? unit.members : [unit]))
+        .map((horse) => horse.number));
+      assert.deepEqual(picks, expected.picks, `picks ${label}`);
+      assert.ok(Math.abs(planned.plan.sixLegProbability - expected.probability) < 1e-6, `probability ${label}`);
+    }
   }
 });
 
