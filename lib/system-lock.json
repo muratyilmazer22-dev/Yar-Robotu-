@@ -2,7 +2,7 @@
   "lockedAt": "2026-12-12",
   "files": {
     ".github/workflows/auto-deploy.yml": "d8dc283078ec0fe9d81e0e6001c0ac3c54f59589ef939e529520e5750a98dbc2",
-    ".github/workflows/ci-lock.yml": "63bec954f870e36fdb3a0ba95f38b41919e2e426270f71255e3a5bc7a9cf40c5",
+    ".github/workflows/ci-lock.yml": "7ed90b22bd02fe8901fc028b6d7f998a8d948fd94b28ba71cae56f3cb8af8361",
     ".github/workflows/import-tjk.yml": "a1230cedc6599ec017bed9117c6de42d8f4b7429be232a0ab89b543fb15090f0",
     ".github/workflows/test.yml": "9383d6cc0fb78bd0ceeac01d741cfd6f13438cdb8e948b5e5527177d90d4c821",
     "api/backtest.js": "56587e9738aec2a5590abf32d035a2be15ffa575e236b9010bd5eb814f4e254c",
@@ -2039,6 +2039,13 @@
       "approvedBy": "kullanici",
       "date": "2026-12-12",
       "reason": "v236: golden snapshot, feature flags, error boundary, CI lock"
+    },
+    {
+      "file": ".github/workflows/ci-lock.yml",
+      "sha256": "7ed90b22bd02fe8901fc028b6d7f998a8d948fd94b28ba71cae56f3cb8af8361",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "ci-lock.yml: actions/checkout@v5 ve actions/setup-node@v5 Node.js 20 uyarısını giderir"
     }
   ]
 }
