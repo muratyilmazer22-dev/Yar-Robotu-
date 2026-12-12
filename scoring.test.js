@@ -947,3 +947,21 @@ test('bulletin analysis carries workout, speed, pace and identity fields into th
   assert.equal(fast.paceScenario, 'low');
   assert.equal(fast.reasoning.frontRunnerCount, 1);
 });
+
+test('missing HP, time and track stay null instead of being scored as zero', () => {
+  const ranked = analyzeBulletinRace({
+    no: 1,
+    distance: 1400,
+    surface: 'Kum',
+    horses: [
+      { number: 1, name: 'VERISIZ', agf: 20, odds: 4, weight: 55 },
+      { number: 2, name: 'VERILI', hp: 80, agf: 20, odds: 4, weight: 55, timePace: 60 }
+    ]
+  }, []);
+  const missing = ranked.find((horse) => horse.number === 1);
+  assert.equal(missing.features.rating, null);
+  assert.equal(missing.features.timeFit, null);
+  assert.equal(missing.features.trackFit, null);
+  assert.ok(missing.score > 0);
+  assert.ok(missing.score !== 0);
+});

@@ -47,6 +47,9 @@ puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartname
   filtrelenir. Yarış günü veya sonrası hiçbir veri analiz/eğitim bağlamına sızdırılmaz.
 - **Anlık görüntü:** `captureAnalysisSnapshot` her analiz öncesi model sürümünü ve aktif
   ağırlıkları dondurur.
+- **Canlı birleşim:** `lib/dosage-live.js` pedigree dosajı, idman (`workoutFit`) ve hız
+  (`speed`) alanlarını `liveAnalysis` altında birleştirir; bu katman **tanılamadır**, skora
+  giren `dosageDistanceFit` ağırlığını değiştirmez ve çift sayım yapmaz.
 - **Bülten alan beyaz listesi:** `analyzeBulletinRace` yalnızca doğrulanmış alanları skora taşır:
   kimlik (`number`, `name`, `sire`, `dam`, `damSire`, `age`, `sex`), piyasa (`agf`, `odds`),
   sıklet (`weight`, `weightExtra`), form (`form`, `last6`, `s20`, `bestTime`), geçmiş

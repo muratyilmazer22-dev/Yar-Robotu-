@@ -3,9 +3,18 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 828 tests).
+- Tests: `npm test` (Node test runner; 837 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v235)
+- Cache: `race-analysis-shell-v235`; tests: 837.
+- **Canlı dosaj/idman birleştirme modülü eklendi.** `lib/dosage-live.js` (UMD, `window.RaceDosageLive`) `hesaplaDozajVeCD`, `hesaplaAkrabalikKatsayisi` (Wright F), `normalizeNullableMetric`, `normalizeEkstraAlanlar`, `birlestirCanliAnalizVerisi` ve `genellestirAnalizVerisi` fonksiyonlarını taşıyor. `script.js` her at için `pedigreeDosage + workoutFit + speed` alanlarını bu modülle birleştirip `liveAnalysis` olarak saklıyor; “At geçmişi / strateji” altında **Canlı birleşim (tanılama)** satırı gösteriliyor. **Skora giren ağırlıklar değişmedi**; `dosageDistanceFit` mevcut `pedigreeScore` yolundan gelmeye devam ediyor, çift sayım yapılmıyor.
+- **TEMPO sütunu “Tempo vekili” olarak adlandırıldı.** Gerçek `runningStyle` verisi yok; sütun yalnızca `tempoProxy.label` gösteriyor ve `available` koşulu proxy yoksa sütunu hiç basmıyor. Formu kopyalayan bir sütun yok.
+- **Eksik HP/derece/pist 0.00’a düşmüyor.** `scoring.test.js` yeni test: `features.rating`, `timeFit`, `trackFit` **null** kalıyor, atın genel puanı 0 olmuyor; eksik özellik ağırlık dışı bırakılıp kalanlar normalize ediliyor.
+- **Mesafe Analizi / Dijital Panel:** ayrı ekran veya panel bu repoda yok; `pedigreeDosage.pedigreeScore` `dosageDistanceFit` olarak skora giriyor, `idealDistance` detaylı tabloda **İdeal mesafe** sütununda. Uydurma ekran eklenmedi.
+- **Testler:** `lib/dosage-live.test.js` 7 test; `scoring.test.js` 1 test; toplam **837/837**. Kilit **115 dosya / 263 onay**.
+- **Deploy:** v235 canlıya alınacak; `CACHE_NAME` ve rozet v235.
 
 ## Current state (v234)
 - Cache: `race-analysis-shell-v234`; tests: 829.
