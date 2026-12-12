@@ -1,13 +1,15 @@
 {
   "functions": {
     "api/gateway.js": {
-      "maxDuration": 120
+      "maxDuration": 120,
+      "includeFiles": "data/**"
     },
     "api/model-refresh.js": {
       "maxDuration": 300
     },
     "api/backtest.js": {
-      "maxDuration": 120
+      "maxDuration": 120,
+      "includeFiles": "data/**"
     },
     "api/result-image-ocr.js": {
       "maxDuration": 30

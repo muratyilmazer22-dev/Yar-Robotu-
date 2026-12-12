@@ -493,3 +493,12 @@ test('the formula lab follows the pasted bulletin and tracks its own record', ()
   assert.match(invalidate, /renderFormulaLab\(\);/);
   assert.match(invalidate, /bultenOnizleme"\)\?\.replaceChildren/);
 });
+
+test('the archive sync pages at 500 rows and labels a snapshot fallback', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  assert.match(script, /const pageSize = 500;/);
+  assert.doesNotMatch(script, /const pageSize = 5000;/);
+  assert.match(script, /X-Archive-File-Quality/);
+  assert.match(script, /Yerleşik arşiv anlık görüntüsünden/);
+  assert.match(script, /numaralandırma şüpheli koşu bağlama alınmadı/);
+});

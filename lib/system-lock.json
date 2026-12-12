@@ -4,7 +4,7 @@
     ".github/workflows/auto-deploy.yml": "5ef8c8df82a8c5879a28a17dc46b8e71806747a4d5bcb5f9f23f1d95e2aa3322",
     ".github/workflows/import-tjk.yml": "456f89c59e752a5348339e6c1e4d558a27df54a5f3fea6456a4e750440da8e5c",
     ".github/workflows/test.yml": "9383d6cc0fb78bd0ceeac01d741cfd6f13438cdb8e948b5e5527177d90d4c821",
-    "api/backtest.js": "9564e87d855efa6d89583667102c4dbad39e4a866e112d6da87e570ceef92237",
+    "api/backtest.js": "dae64ad6d074d63f0ff1eca8bcd73662c3c3600af5d942e0fbaba5d2f2d4af79",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
     "api/model-refresh.js": "d34eb5d8795d1b0bb417def1e1fbd50fd93daa95e7043c26abdd9d4472f5c4f7",
@@ -22,12 +22,13 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "5b38632d1238dc1ce657584c0d2d2a54a18d811c679668b3bf6b64f72c26df5a",
+    "index.html": "891d190e1161cb60e27115363ad41ca16c1531506fff5d503e3c75c46d2adf4c",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
     "lib/advanced-model-evaluation.js": "99dbca5f30a01f6440aafba1bf7916577082e4829b7c180fcf41df438881baa2",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
+    "lib/archive-file.js": "8ed485af1762df63839394a77e339107896360c4b678ce2205c6c02f64152726",
     "lib/archive-normalization.js": "48339b0e3faa86018282d14b81d5b405b4673b48220455049a423d08820596b0",
     "lib/archive-numbering-report.js": "70f84cfbe6bc3e05e5ae4dba0c993fdc2beea58403d9b21165da578aba7dee73",
     "lib/archive-numbering.js": "d16287c8d2963474a0c075e13a35e0434ed174d153117f9d5737c84ceb0c0fb3",
@@ -80,9 +81,9 @@
     "lib/second-opinion.js": "5580d5349b8f4b2ba9614eb7142700ae0d18d432d4acd8e8a42cf603ef9bb03f",
     "lib/serverless/firebase-config.js": "7ad5796239e79656e460cfc295a22f4f2a0ad296e0ed3043f7adb98dcbf1dac9",
     "lib/serverless/gateway.js": "567642ab95e9d8e8f85616c00179dc77563dd54e7292b5270742f4f04d8ff1f4",
-    "lib/serverless/history.js": "f301f5bf381a04d3f09d5456416ac6ad403519f220cc83c98c848c044543d6a9",
+    "lib/serverless/history.js": "1830c4e3bfd1f9706335d9570c537a445fc8d87207504ad17645d19e6464ff9b",
     "lib/serverless/model-memory.js": "a00934626647700f12eae017da5ec96a857f2b46a5c2eebdd711ff9184c3b4a5",
-    "lib/serverless/race-history.js": "8e01f8194eb4c5228dc84d5758ec87492f9fa493b94900660889b1a231483879",
+    "lib/serverless/race-history.js": "a413e8e009eb8c81ef4930d1d524550d53da38758df452275c05796d4e16c13d",
     "lib/serverless/shadow-signals.js": "ef9809630edfed32c019cbe916e4e866692130efe53305bb4017d251f7688da8",
     "lib/serverless/workouts.js": "033968e43122d6252cf590128669a68de4f2e8080e760f1efa72fdbeb01b9326",
     "lib/shadow-signal-learning.js": "281c6a970715c80eff6a218e173e7fa9b4ad3e8b9ced6e31e898635eea51559d",
@@ -103,17 +104,18 @@
     "parser.js": "f12b94124e9418390ad41a93643a113f3364e13d9a93b450cc6ea9db224191e1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
-    "script.js": "2adc5e699375adc84daba0b2e4e49c73d80e5234305aadb0df3629d972a1afeb",
+    "script.js": "3c96ee6972e476c8523faab71ec2c86c1f1a3b524f9f915329ab669d48f2abee",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
+    "scripts/export-archive-file.js": "d3a61bf0336887609d4dd13db5730c2665fb14e15b39a22164b38f60a6ab4dea",
     "scripts/import-foreign-bulletins.js": "7a49908c774aa024c1a88606a51630d3230e43a85e30cc84e14d5c89a5a8050f",
     "scripts/inspect-bulletin-memory.js": "5dafeae2acbe8db0c237fc29c3f4f1e957d0a68df3d28dd1a3bce380ee312f01",
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "1da77f5e70cc8c296047f96ea55f457ac0da07a7396d1b85b927d16cdf5d6a23",
-    "vercel.json": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f"
+    "service-worker.js": "3979630a4f46dd2f03523fb14c9bdf32528546670eab48cb1fa4f264f0741da2",
+    "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
     {
@@ -1319,6 +1321,90 @@
       "approvedBy": "kullanici",
       "date": "2026-12-12",
       "reason": "v217: temizlemede bayat bülten önizlemesi de temizlenir."
+    },
+    {
+      "file": "api/backtest.js",
+      "sha256": "dae64ad6d074d63f0ff1eca8bcd73662c3c3600af5d942e0fbaba5d2f2d4af79",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v218: Neon kapalıyken arşiv yerleşik gzip dosyasından okunur (500 satırlık sayfa), backtest kısmi dosyayı kullanmaz."
+    },
+    {
+      "file": "index.html",
+      "sha256": "d5164f4794a66c1f871a3730529a075fdf272c92075975c6a7c35745e7241cf2",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v218: Neon kapalıyken arşiv yerleşik gzip dosyasından okunur (500 satırlık sayfa), backtest kısmi dosyayı kullanmaz."
+    },
+    {
+      "file": "lib/archive-file.js",
+      "sha256": "8ed485af1762df63839394a77e339107896360c4b678ce2205c6c02f64152726",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v218: Neon kapalıyken arşiv yerleşik gzip dosyasından okunur (500 satırlık sayfa), backtest kısmi dosyayı kullanmaz."
+    },
+    {
+      "file": "lib/serverless/race-history.js",
+      "sha256": "a413e8e009eb8c81ef4930d1d524550d53da38758df452275c05796d4e16c13d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v218: Neon kapalıyken arşiv yerleşik gzip dosyasından okunur (500 satırlık sayfa), backtest kısmi dosyayı kullanmaz."
+    },
+    {
+      "file": "script.js",
+      "sha256": "25647bb00869b93f6581d691f6fc8f4b8adf045d9b74faf8a9d468ead0c08616",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v218: Neon kapalıyken arşiv yerleşik gzip dosyasından okunur (500 satırlık sayfa), backtest kısmi dosyayı kullanmaz."
+    },
+    {
+      "file": "scripts/export-archive-file.js",
+      "sha256": "d3a61bf0336887609d4dd13db5730c2665fb14e15b39a22164b38f60a6ab4dea",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v218: Neon kapalıyken arşiv yerleşik gzip dosyasından okunur (500 satırlık sayfa), backtest kısmi dosyayı kullanmaz."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "8030ad075385a6331260058c1ac92fbdf96c35ec789ca9c9d794f0456c21aecc",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v218: Neon kapalıyken arşiv yerleşik gzip dosyasından okunur (500 satırlık sayfa), backtest kısmi dosyayı kullanmaz."
+    },
+    {
+      "file": "vercel.json",
+      "sha256": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v218: Neon kapalıyken arşiv yerleşik gzip dosyasından okunur (500 satırlık sayfa), backtest kısmi dosyayı kullanmaz."
+    },
+    {
+      "file": "lib/serverless/history.js",
+      "sha256": "1830c4e3bfd1f9706335d9570c537a445fc8d87207504ad17645d19e6464ff9b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v218: /api/history ve arşiv durumu dosya yedeğinden okunur; bağlam yalnızca kullanılabilir satırlardan kurulur."
+    },
+    {
+      "file": "script.js",
+      "sha256": "3c96ee6972e476c8523faab71ec2c86c1f1a3b524f9f915329ab669d48f2abee",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v218: /api/history ve arşiv durumu dosya yedeğinden okunur; bağlam yalnızca kullanılabilir satırlardan kurulur."
+    },
+    {
+      "file": "index.html",
+      "sha256": "891d190e1161cb60e27115363ad41ca16c1531506fff5d503e3c75c46d2adf4c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v219: istemci sayfa boyutu ve dosya yedeği etiketi; service worker cache bump."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "3979630a4f46dd2f03523fb14c9bdf32528546670eab48cb1fa4f264f0741da2",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v219: istemci sayfa boyutu ve dosya yedeği etiketi; service worker cache bump."
     }
   ]
 }
