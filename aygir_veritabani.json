@@ -3,5 +3,17 @@
   "coefficientRange": [0, 1],
   "neutralCoefficient": 0.5,
   "formula": "sqrt(surfaceCoefficient * distanceCoefficient) * 100; sire 65%, damsire 35%",
-  "profiles": {}
+  "profiles": {},
+  "chefDeRace": [
+    {
+      "name": "Sadler's Wells",
+      "B": 7.77,
+      "I": 3.03,
+      "C": 14.74,
+      "S": 0.74,
+      "P": 0.67,
+      "source": "https://web.archive.org/web/20160817133829/http://www.chef-de-race.com/dosage/chefs-de-race/sadlers_wells.htm",
+      "note": "Chef-de-Race (Classic/Solid); figures are the published average Dosage Profile of his 31 Group/Grade 1 winners (DP 7.77-3.03-14.74-0.74-0.67 = 26.95, DI 2.18, CD 0.59)."
+    }
+  ]
 }

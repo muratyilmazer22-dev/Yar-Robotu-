@@ -211,7 +211,7 @@
       <div class="brand"><div class="mark" aria-hidden="true">YR</div><div><p class="eyebrow">Yarış Robotu</p><h1>Analiz ve Kurgu</h1></div></div>
       <div class="actions">
         <a class="btn secondary" href="/kurgu/">Kurgu stüdyosu</a>
-        <button class="btn secondary" id="installAppBtn" type="button" aria-label="Uygulamayı ana ekrana yükle" hidden>Yükle</button>
+        <button class="btn secondary" id="installAppBtn" type="button" aria-label="Uygulamayı ana ekrana ekle" hidden>Ana ekrana ekle</button>
         <span class="status" id="appStatus" role="status" aria-live="polite">● Başlatılıyor…</span>
       </div>
     </header>
@@ -249,7 +249,7 @@
       <section class="card kurgu-coupons-card" aria-labelledby="kurguCouponsTitle">
         <h2 id="kurguCouponsTitle">Altılı kuponları</h2>
         <p class="sub" id="kurguCouponsHint">Bülten sekmesindeki bütçe ve birim fiyatla hesaplanır; birinci ve ikinci altılı kuponu doğrudan burada gösterilir.</p>
-        <p class="sub coupon-mode-note" id="couponModeNote">Kupon modu otomatik seçilir: dengeli veya 6/6 avcısı.</p>
+        <p class="sub coupon-mode-note" id="couponModeNote">Kupon modu otomatik seçilir: dengeli, 6/6 avcısı veya kırılma kurgusu.</p>
         <div id="kurguCoupons" class="kurgu-coupons" aria-live="polite"><p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p></div>
       </section>
       <details class="card kurgu-advanced-card">
@@ -271,6 +271,18 @@
         </div>
         <div id="dogrulamaRaporuAlani"></div>
         <div id="kosuSonucAlani"></div>
+        <details class="card system-spec-card">
+          <summary>Sistem şartnamesi · deterministik çekirdek</summary>
+          <p class="sub">Puanlama, kupon ve sıralama deterministik modüllerle çalışır; <code>Math.random</code> ve üretken AI yalnızca izole OCR adaptörü dışında kullanılmaz.</p>
+          <ul class="sub">
+            <li>22 özellik; eksik veri <code>null</code> kalır, skor kapsam oranı kadar 50'ye büzüşür.</li>
+            <li>Piyasa = AGF %35 + oran %65; model walk-forward doğrulanmadıkça tablo piyasa sırasına dizilir.</li>
+            <li>Kupon: kırılma kurgusu, korunan piyasa favorisi ve <code>kolon × birim = tutar ≤ bütçe</code> kontrolü.</li>
+            <li>6/6 tahmini piyasa kapsamı × 0,75; ikramiye beklentisi TJK kesintisi %52,5 ile hesaplanır.</li>
+            <li>Tüm geçmiş sorguları <code>record.date &lt; race.date</code> koşuluyla sızdırmazdır.</li>
+          </ul>
+          <p class="sub"><a href="/docs/SISTEM-SARTNAMESI.md" target="_blank" rel="noopener">Tam şartname (Markdown)</a></p>
+        </details>
       </div>
     </details>
 
@@ -461,6 +473,6 @@
   <script src="/lib/archive-numbering.js"></script>
   <script src="/lib/pool-value.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v233</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v234</div>
 </body>
 </html>

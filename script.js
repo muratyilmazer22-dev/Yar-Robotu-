@@ -1943,11 +1943,12 @@ function horseStrategyMarkup(horse) {
     numeric(dna.distanceSuitability) ? `pedigree mesafe uyumu %${Number(dna.distanceSuitability).toFixed(1)}` : "",
     numeric(dna.surfaceDistanceAdjustment) && Number(dna.surfaceDistanceAdjustment) > 0 ? `sentetik/ağır çim düzeltmesi +${Math.round(Number(dna.surfaceDistanceAdjustment))} m` : "",
     numeric(dna.dataCoverage) ? `veri kapsamı %${Math.round(Number(dna.dataCoverage))}` : "",
+    dna.componentCoverage ? `bileşen ${escapeHtml(String(dna.componentCoverage))}` : "",
     dna.lowConfidence ? "düşük güven" : ""
   ].filter(Boolean) : [];
   const dnaLabel = dna?.matched ? (dna.staminaOnly ? "Dayanıklılık profili" : extremeStayer ? "Aşırı stayer profili" : "Dosaj / mesafe profili") : "Tahmini dosaj profili";
   const dnaNote = !dna?.matched
-    ? "DI/CD hesaplanamadı; pedigree kaydı eksik. Bu at için mesafe yorumu yapılmamalı."
+    ? "Chef-de-Race kaydı yok; baba/kısrak babası adı doğrulanmış listeyle eşleşmedi. Bu at için mesafe yorumu yapılmamalı."
     : dna.staminaOnly
       ? "Sadece S/P puanı var; profil 2000–2400 m dayanıklılık sınıfına eşlendi. DI/CD sayısal olarak 0 / -1 görünse de AT İDEALİ hesaplanır."
       : extremeStayer
@@ -1978,12 +1979,20 @@ function analysisTableMarkup(ranked) {
     { key: "rivalFit", label: "Rakip geçmişi", value: (horse) => featureNumber(horse, "rivalFit") },
     { key: "jockeyFit", label: "Jokey/antrenör performansı", value: (horse) => featureNumber(horse, "jockeyFit") },
     { key: "jockeyPairFit", label: "At-jokey uyumu", value: (horse) => featureNumber(horse, "jockeyPairFit") },
+    { key: "jockeyVenueFit", label: "Jokey×Pist", value: (horse) => featureNumber(horse, "jockeyVenueFit") },
     { key: "distanceFit", label: "Geçmiş mesafe", value: (horse) => featureNumber(horse, "distanceFit") },
     { key: "weightFit", label: "Kilo", value: (horse) => featureNumber(horse, "weightFit") },
     { key: "groupFit", label: "Grup gücü", value: (horse) => featureNumber(horse, "groupFit") },
+    { key: "classMovement", label: "Sınıf yönü", available: (horse) => Boolean(horse?.classMovement), value: (horse) => escapeHtml(horse.classMovement.direction || "—") },
     { key: "timeFit", label: "Derece uyumu", value: (horse) => featureNumber(horse, "timeFit") },
     { key: "tempo", label: "Tempo", available: (horse) => Boolean(horse?.tempoProxy), value: (horse) => escapeHtml(horse?.tempoProxy?.label || "—") },
     { key: "idealDistance", label: "İdeal mesafe", available: (horse) => Number.isFinite(Number(horse?.pedigreeDosage?.idealDistance)), value: (horse) => `${Math.round(Number(horse.pedigreeDosage.idealDistance))} m` },
+    { key: "componentCoverage", label: "Soy kapsamı", available: (horse) => Boolean(horse?.pedigreeDosage?.matched), value: (horse) => escapeHtml(String(horse.pedigreeDosage.componentCoverage || "0/5")) },
+    { key: "weightExtra", label: "Fazla kilo", available: (horse) => Number.isFinite(Number(horse?.weightExtra)), value: (horse) => `+${Number(horse.weightExtra).toFixed(1)} kg` },
+    { key: "s20", label: "s20", available: (horse) => Number.isFinite(Number(horse?.s20)), value: (horse) => String(Number(horse.s20)) },
+    { key: "workoutTime", label: "İdman D.", available: (horse) => Boolean(String(horse?.workoutTime || "").trim()), value: (horse) => escapeHtml(String(horse.workoutTime)) },
+    { key: "bestTime", label: "En iyi D.", available: (horse) => Boolean(String(horse?.bestTime || "").trim()), value: (horse) => escapeHtml(String(horse.bestTime)) },
+    { key: "marketMovementFit", label: "Piyasa hareketi", value: (horse) => featureNumber(horse, "marketMovementFit") },
     { key: "veri", label: "Veri", available: () => true, value: (horse) => `${Number(horse?.historicalStarts) || 0} start` }
   ];
   const visibleFeatures = featureColumns.filter((column) => ranked.some((horse) => column.available

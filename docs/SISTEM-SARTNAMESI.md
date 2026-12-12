@@ -47,6 +47,16 @@ puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartname
   filtrelenir. Yarış günü veya sonrası hiçbir veri analiz/eğitim bağlamına sızdırılmaz.
 - **Anlık görüntü:** `captureAnalysisSnapshot` her analiz öncesi model sürümünü ve aktif
   ağırlıkları dondurur.
+- **Bülten alan beyaz listesi:** `analyzeBulletinRace` yalnızca doğrulanmış alanları skora taşır:
+  kimlik (`number`, `name`, `sire`, `dam`, `damSire`, `age`, `sex`), piyasa (`agf`, `odds`),
+  sıklet (`weight`, `weightExtra`), form (`form`, `last6`, `s20`, `bestTime`), geçmiş
+  (`timePace`, `daysSinceLastRace`), bağlam (`startStall`, `owner`, `jockey`, `trainer`, `tack`,
+  `couplingGroup`, `runningStyle`, `styleConfidence`) ve canlı idman (`workoutFit`, `workoutTime`,
+  `speed`, `speedRating`, `basicSpeed`). Bu listede olmayan bir alan skoru sessizce beslemez.
+- **Chef-de-Race / dosaj:** `aygir_veritabani.json` yalnızca doğrulanmış `chefDeRace` kayıtlarını
+  taşır. `profiles` boşken soy yüzey/mesafe katsayısı üretilmez; isim eşleşse bile kayıt yoksa
+  "Chef eşleşmesi yok" denir. Doğrulanmış Sadler's Wells kaydı gerçek yayınlanmış ortalama
+  Dosage Profile taşır (DP 7,77-3,03-14,74-0,74-0,67; DI 2,18; CD 0,59).
 
 ## 3. Puanlama motoru (22 özellik)
 

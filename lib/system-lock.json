@@ -12,7 +12,7 @@
     "api/result-image.js": "80c0e988a99cb4987ee2a5c6e900df974da4848acaf29a5e0647814fbd97943f",
     "api/user-ancestors.js": "82443713d19b89c3fbc2ec4e7a442cf08d15897bbba7f1e5b06b400c02a2f2c2",
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
-    "aygir_veritabani.json": "7c62f50e522d25931af7959a9bee366508fc699387a23f83f30387f913fe29a5",
+    "aygir_veritabani.json": "0ec9de5663a83ef9ea40bec5988601fae7d6f1953e40add9563747c6cbdfb28a",
     "class-history.js": "b8ed4be39373a5316809af1f2b90ea6871c931cd5523472b8fede139486a75e2",
     "db/migrations/20261204_bulletin_fiction_documents.sql": "6ad11fb50d6bb57e92bc2ad23e2f52ae9d88c5bcd3cda2ee0fa303f37b481283",
     "db/migrations/20261207_core_tables.sql": "a1d46f108dfbb00d59d2a9f9a1f1cd409fe8eb3938402eca053d82c620efde8f",
@@ -22,7 +22,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "f55659b2ceb7b7b59208f543d02cf810a86d51a89c176b7e71a579dd76af700f",
+    "index.html": "a286201ee0c38c26d600a9f420bce28b16cd952289f66022ed8857fe92bae07d",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -58,7 +58,7 @@
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "74c0ef1145499953f8fb80c95294dc2cd77a83f329dfbcc72c53b4107d1c360b",
     "lib/model-version.js": "ac792e235970cb39f0e18bb7c06b0f7a0c5f2164ef809dba7d23e7d0ba39355f",
-    "lib/pedigree-dosage.js": "7a2bc42bfd784250d4f934bcabb7406319405c3e8f5b293e6b5c88786e1dfc81",
+    "lib/pedigree-dosage.js": "30f3c74a49c7fc9aba32710d155492a253f53f2c580950c54f7dbbfa508d5e8e",
     "lib/pedigree-history.js": "da284864f02fc6bed631b6a710cd8131413893137eb8202073328e68b4da6ee9",
     "lib/personal-race-archive.js": "6c5bb980869b1bca214a6e2f067bfa8a072fb636cc896005372796f981552cd1",
     "lib/pipeline.js": "f3a404c599d7af5cbcfe76facbb8cea3860bfcc475d8d493a4c01074d23bff0f",
@@ -101,8 +101,8 @@
     "package.json": "c31e489d2d673b88bbccd42687aac9361b1a61076b9120a3c62e182082dda44f",
     "parser.js": "f12b94124e9418390ad41a93643a113f3364e13d9a93b450cc6ea9db224191e1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
-    "scoring.js": "080b499209162dd5c16fad0d34eeff1c43d7fd21e128991f03a7705b602b2782",
-    "script.js": "5645bb6f80d58bbcc14a5ecd15fb1724b9ca8f5393906b5e4c4efd348ff6a6a0",
+    "scoring.js": "bc0f2fbb12dfd6d2a0044a18f98533a415d1e93a87d481e915b9792ac59a3089",
+    "script.js": "33b7efe137c59ea7da28f2682eb374a1a743f8a69a875adcdbec58277dfbdbe7",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
@@ -113,7 +113,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "299b7e3832396d4fc79e0293ef7bb6aefacbd21349bb04890c6ed452cb7ccc3e",
+    "service-worker.js": "460b692f9bd5e000f14a29f42e51c10b4a10f687bcf3f765363537bb3ee79fdd",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -1866,6 +1866,69 @@
       "approvedBy": "kullanici",
       "date": "2026-12-12",
       "reason": "v233 ek: pedigree yokken horseStrategyMarkup null guard; UI regresyon testi."
+    },
+    {
+      "file": "aygir_veritabani.json",
+      "sha256": "0ec9de5663a83ef9ea40bec5988601fae7d6f1953e40add9563747c6cbdfb28a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v233: scoring.js alan beyaz listesi genisletildi; aygir_veritabani.json gercek Sadler's Wells chef profili, script.js teshis sutunlari, scoring testleri"
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "bc0f2fbb12dfd6d2a0044a18f98533a415d1e93a87d481e915b9792ac59a3089",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v233: scoring.js alan beyaz listesi genisletildi; aygir_veritabani.json gercek Sadler's Wells chef profili, script.js teshis sutunlari, scoring testleri"
+    },
+    {
+      "file": "script.js",
+      "sha256": "35feefa739bc3c2d5cc20131271862dad5c44866edc4eab86b00a2e8b1a3878b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v233: scoring.js alan beyaz listesi genisletildi; aygir_veritabani.json gercek Sadler's Wells chef profili, script.js teshis sutunlari, scoring testleri"
+    },
+    {
+      "file": "lib/pedigree-dosage.js",
+      "sha256": "30f3c74a49c7fc9aba32710d155492a253f53f2c580950c54f7dbbfa508d5e8e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v234: teshis sutunlari ve soy kapsami; testler"
+    },
+    {
+      "file": "script.js",
+      "sha256": "1234f3c6055c7f8ede8db27e5836cf4663ea18c64cee4578fa60f93a108cf193",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v234: teshis sutunlari ve soy kapsami; testler"
+    },
+    {
+      "file": "index.html",
+      "sha256": "119ade8c0dd1169d5d5463ad7e3733497fd90d19834af775406a9d585bdde022",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v234: surum, sistem sartnamesi UI, dokuman, scoring alanlari"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "460b692f9bd5e000f14a29f42e51c10b4a10f687bcf3f765363537bb3ee79fdd",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v234: surum, sistem sartnamesi UI, dokuman, scoring alanlari"
+    },
+    {
+      "file": "index.html",
+      "sha256": "a286201ee0c38c26d600a9f420bce28b16cd952289f66022ed8857fe92bae07d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v234: arayuz metni, teshis sutunlari, chef testi ve kanit tablosu"
+    },
+    {
+      "file": "script.js",
+      "sha256": "33b7efe137c59ea7da28f2682eb374a1a743f8a69a875adcdbec58277dfbdbe7",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v234: arayuz metni, teshis sutunlari, chef testi ve kanit tablosu"
     }
   ]
 }
