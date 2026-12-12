@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 841 tests).
+- Tests: `npm test` (Node test runner; 843 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -114,7 +114,11 @@
   2. **AGF/oran yokken Benter sütunu tamamen 0 oluyordu.** `FormulaLab.benter` boş piyasa vektörüyle çarpınca her olasılık 0'a düşüyordu; bülten yarış gününden önce yapıştırıldığında tablo “Benter 0.0” gösteriyor ve kayıt ilk 3 seçimi bozuluyordu. Artık piyasa kütlesi 0 ise **model olasılıklarına düşer** (normalize), geçersiz β 0,9 kabul edilir ve kart “Bu bültende AGF/oran yok; Benter sütunu özel modele eşitlenir.” notunu basar.
   3. **“Bülteni temizle” / bülten düzenleme laboratuvarı ve önizlemeyi temizlemiyordu.** `invalidateAnalyzedCoupon` `lastAnalysis`'i bırakıyor ve `renderFormulaLab()` çağırmıyordu; eski koşular laboratuvarda kalıyordu. Artık `lastAnalysis = []`, `bultenOnizleme` boşaltılır ve `renderFormulaLab()` çağrılır (çıktı “Önce bülteni yapıştırıp analizi başlatın.” olur, kayıt satırı “bu bültende” sayımını düşürür, eski “Okunan bülten” tablosu kalmaz).
 - **Testler:** `lib/formula-lab.test.js` +2 (piyasa yok → model; geçersiz β), `ui.test.js` yeni guard'lar (`formulaLabNumber`, piyasa notu, temizleme yolu). Toplam **843**.
-- **Deploy:** `feature/formula-lab-fixes-v217` → *Test suite* → *Auto deploy to main* → Vercel; canlıda `v217` doğrulanacak.
+- **Deploy:** `feature/formula-lab-fixes-v217` → *Test suite* **success** → *Auto deploy to main* **success** → merge `fc1c07e`; canlı `https://yaris-robotu.vercel.app` **v217** doğrulandı (rozet + service worker + `formulaLabNumber` + Benter fallback).
+- **MÜHÜR (12.12.2026, v217) — tam denetim:** 843/843 test · 183 JS `node --check` · 51 ön önbellek girdisinin 51'i mevcut · index'in 40 script'inin 40'ı ön önbellekte · 95 DOM id'sinin 0'ı eksik · 8 dondurulmuş dosyanın 8'i hash birebir · 113 kilit dosyası / 172 onay kaydı (eksiksiz) · 8 API fonksiyonu (Hobby sınırı 12) · 4 bağımlılık lockfile ile uyumlu · 0 TODO/FIXME/debugger; üretim JS'inde `console.log` yok (yalnız CLI scriptlerinde) · her `lib/*.js` en az bir üretim yüzeyinden referanslı · vercel functions/rewrites çözülüyor · `npm ci` temiz kurulum.
+- **Davranış mührü:** gerçek arşiv koşularıyla 6 koşu → 0 uyarı; 80/120/300/600 TL planları bütçe içinde, `kolon × birim = tutar`, iki koşu birebir aynı (deterministik). Canlı v217'de AGF'siz bülten → laboratuvar otomatik, Benter = Özel, temizleme laboratuvarı ve önizlemeyi sıfırlıyor. Yerel ve canlı `service-worker.js`, `script.js`, `lib/formula-lab.js`, `parser.js`, `scoring.js`, `lib/coupon-optimizer.js` hash'leri birebir.
+- **Dondurma sınırı:** 113 dosya sistem kilidinde; 8 çekirdek dosya ayrıca `lib/frozen-manifest.json`'da. Yeni bir çekirdek dosyayı dondurmak onaylı, ayrı bir karardır (formül laboratuvarı gösterim katmanı olduğu için çekirdek dondurmaya eklenmedi; sistem kilidi zaten kapsıyor).
+- **Bilinen dış engel:** Neon 503 `neon_unavailable` (arşiv bağlamı, ortak model ve backtest kapalı); kod hatası değil, Neon projesinin açılması/kotanın yükseltilmesi gerekir.
 - Puanlama, kupon, ağırlıklar, kalibrasyon ve 6/6 matematiği değişmedi; kilit yeni hash'lerle onaylandı.
 
 ## Current state (v216)
