@@ -102,7 +102,7 @@
     "parser.js": "f12b94124e9418390ad41a93643a113f3364e13d9a93b450cc6ea9db224191e1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
-    "script.js": "94a2786080259019e57c685a9bcfa8800a96a64e5e662ada609e2f637959bd0f",
+    "script.js": "849c0dab0fab0f9968ae8cb624f9451b8137b249aa5bf9d58646ed1da44aa836",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
@@ -1782,6 +1782,13 @@
       "approvedBy": "openhands",
       "date": "2026-12-12",
       "reason": "v231: beklenmeyen analiz istisnasini Bulten sekmesinde goster; v230 kopyala-yapistir hata yolu ve blok kurallari korunuyor; puanlama/kupon/6-6 degismedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "849c0dab0fab0f9968ae8cb624f9451b8137b249aa5bf9d58646ed1da44aa836",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "Analiz/kurgu DOM hedefi null olduğunda textContent/innerHTML hatasının sekmeleri boş bırakmasını engelleyen guard'lar; puanlama ve kupon matematiği değişmedi."
     }
   ]
 }
