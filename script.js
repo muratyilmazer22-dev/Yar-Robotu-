@@ -2448,6 +2448,7 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
     if (renderToken === analysisRenderToken) target.removeAttribute("aria-busy");
   }
   if (renderToken === analysisRenderToken) renderFormulaLab();
+  updateAnalysisCopyBox();
 }
 function couponLegsForRaces(races, listFirst = document.getElementById("listOrderToggle")?.checked !== false) {
   const marketFirst = analysisSnapshot?.activeModel?.source !== "shared-validated";
@@ -2920,6 +2921,8 @@ function couponChoiceMarkup(coupon, label, source, poolKey, emptyMessage) {
 }
 let poolValueInputs = {};
 let lastPoolCoupons = {};
+let lastPoolTitles = {};
+let lastParseWarnings = [];
 function poolValueMarkup(poolKey) {
   const saved = poolValueInputs[poolKey] || {};
   return `<details class="pool-value"><summary>Havuz ve devir · uzun vadeli beklenti (isteğe bağlı)</summary><p class="hint">TJK sonuç sayfasındaki <strong>Dağıtılacak Tutar</strong>ı girin. Havuzda önceki haftalardan devreden tutar varsa ayrı yazın. Devir yoksa beklenen getiri maliyetin %47.5'idir; devir varsa aynı kupon pozitife dönebilir.</p><div class="controls pool-value-controls"><label class="control"><small>Dağıtılacak tutar (TL)</small><input type="text" inputmode="decimal" autocomplete="off" data-pool-amount="${poolKey}" value="${saved.amount ? escapeHtml(saved.amount) : ""}"></label><label class="control"><small>Devreden tutar (TL)</small><input type="text" inputmode="decimal" autocomplete="off" data-pool-carry="${poolKey}" value="${saved.carry ? escapeHtml(saved.carry) : ""}"></label></div><div class="pool-value-result" role="status" aria-live="polite" data-pool-value-result="${poolKey}"></div></details>`;
@@ -3014,25 +3017,151 @@ function couponCoverageGapLabel(coupon) {
   if (!cost || !(cost.columns > columns)) return "";
   return `Tam kapsam (her ayakta ${target} at): ${cost.columns.toLocaleString("tr-TR")} kolon · ${Math.round(cost.total).toLocaleString("tr-TR")} TL — bu bütçe ${columns} kolon.`;
 }
+function analysisCopyFeatureValue(value) {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "object") {
+    const score = value.score ?? value.rawScore ?? value.value;
+    return Number.isFinite(Number(score)) ? Number(score).toFixed(1) : "—";
+  }
+  const number = Number(value);
+  return Number.isFinite(number) ? String(Math.round(number * 10) / 10) : String(value);
+}
+function analysisCopyUnitLabel(unit) {
+  const members = Array.isArray(unit?.members) && unit.members.length ? unit.members : [unit];
+  return members.map((member) => {
+    const number = member?.number ?? member?.horseNumber ?? member?.no;
+    const safeNumber = Number.isSafeInteger(Number(number)) && Number(number) > 0 ? Number(number) : "?";
+    return `#${safeNumber} ${member?.name || "İsimsiz"}`;
+  }).join(" + ");
+}
+function buildAnalysisCopyText() {
+  if (!Array.isArray(lastAnalysis) || !lastAnalysis.length) {
+    return "Analiz yok. Bülten sekmesinde analizi başlatın; bu kutu analiz, puanlama ve kuponla birlikte dolacak.";
+  }
+  const first = lastAnalysis[0] || {};
+  const rawByRace = new Map((lastParsedRaces || []).map((race) => [Number(race.no), race]));
+  const lines = [];
+  lines.push("YARIŞ ROBOTU · ANALİZ + PUANLAMA + KUPON");
+  lines.push(`Tarih: ${first.date || "—"} · Hipodrom: ${first.city || "—"} · Açık koşu: ${lastAnalysis.length}`);
+  if (lastParseWarnings.length) lines.push(`Okuma uyarıları: ${lastParseWarnings.join(" | ")}`);
+  const finished = (lastParsedRaces || []).filter((race) => race.finished).map((race) => `${race.no}. koşu`);
+  if (finished.length) lines.push(`Koşulmuş (tahmin dışı): ${finished.join(", ")}`);
+  lines.push("");
+  for (const race of lastAnalysis) {
+    const rawRace = rawByRace.get(Number(race.no)) || {};
+    const horses = Array.isArray(race.horses) ? race.horses : [];
+    const ordered = [...horses].sort((a, b) => Number(b.score || 0) - Number(a.score || 0) || Number(a.number || 0) - Number(b.number || 0));
+    const head = [`${race.no}. KOŞU`];
+    if (rawRace.time || race.time) head.push(rawRace.time || race.time);
+    if (rawRace.distance || race.distance) head.push(`${rawRace.distance || race.distance} m`);
+    if (rawRace.surface || race.surface) head.push(rawRace.surface || race.surface);
+    if (rawRace.type || race.type) head.push(rawRace.type || race.type);
+    lines.push(`=== ${head.join(" · ")} ===`);
+    lines.push(`At sayısı: ${horses.length}`);
+    ordered.forEach((horse, index) => {
+      const raw = (rawRace.horses || []).find((item) => Number(item.no ?? item.horseNumber) === Number(horse.number)) || {};
+      const probability = Number(horse.theoreticalProbability ?? horse.modelShare ?? 0) * 100;
+      const agf = Number(raw.agf ?? horse.features?.market?.agf);
+      const odds = Number(raw.odds ?? horse.features?.market?.odds);
+      const hp = raw.handicapPoints ?? raw.hp ?? horse.features?.rating?.rawScore ?? "—";
+      const form = raw.form || raw.last6 || "—";
+      const jockey = raw.jockey || horse.jockey || "—";
+      const trainer = raw.trainer || "—";
+      lines.push(`${index + 1}. #${horse.number ?? "?"} ${horse.name || "İsimsiz"} · puan ${Number(horse.score || 0).toFixed(1)} · model %${probability.toFixed(1)} · AGF ${Number.isFinite(agf) ? agf.toFixed(2) : "—"} · Gny ${Number.isFinite(odds) ? odds.toFixed(2) : "—"} · HP ${hp} · form ${form} · jokey ${jockey} · antrenör ${trainer}`);
+      const featureText = Object.entries(horse.features || {})
+        .filter(([, value]) => value !== null && value !== undefined && value !== "")
+        .map(([key, value]) => `${key} ${analysisCopyFeatureValue(value)}`)
+        .join(" · ");
+      if (featureText) lines.push(`   Özellikler: ${featureText}`);
+      const meta = [];
+      if (Number.isFinite(Number(horse.marketRank))) meta.push(`piyasa sırası ${horse.marketRank}`);
+      if (Number.isFinite(Number(horse.coverage))) meta.push(`kapsam ${Number(horse.coverage).toFixed(0)}`);
+      if (horse.confidence) meta.push(`güven ${horse.confidence}`);
+      if (horse.signal) meta.push(`sinyal ${horse.signal}`);
+      if (meta.length) lines.push(`   ${meta.join(" · ")}`);
+    });
+    lines.push("");
+  }
+  lines.push("=== KUPONLAR ===");
+  const poolKeys = Object.keys(lastPoolCoupons || {});
+  if (!poolKeys.length) lines.push("Kupon üretilmedi (açık altılı havuzu yok veya bütçe/birim eksik).");
+  for (const key of poolKeys) {
+    const title = lastPoolTitles[key] || getPoolLabel(key);
+    const pair = lastPoolCoupons[key] || {};
+    for (const [label, coupon] of [["Benim bütçem", pair.user], ["Yarış Robotu önerisi", pair.robot]]) {
+      if (!coupon) continue;
+      if (coupon.error) { lines.push(`${title} · ${label}: ${coupon.error}`); continue; }
+      if (coupon.completedOnly || coupon.incompleteStarted) { lines.push(`${title} · ${label}: kupon oluşturulmadı (koşular tamamlanmış/başlamış).`); continue; }
+      const total = Number(coupon.total || 0);
+      const columns = Number(coupon.columns || 0);
+      lines.push(`${title} · ${label} · ${total.toFixed(2)} TL · ${columns} kolon · mod ${coupon.mode || "—"}`);
+      if (coupon.modeReason) lines.push(`  Not: ${coupon.modeReason}`);
+      if (Number.isFinite(Number(coupon.sixLegProbability))) lines.push(`  Tahmini 6/6: %${(Number(coupon.sixLegProbability) * 100).toFixed(2)}`);
+      if (Array.isArray(coupon.marketCoverageByLeg)) lines.push(`  AGF kapsamı: ${coupon.marketCoverageByLeg.map((value, index) => `${index + 1}. ayak %${Number.isFinite(value) ? value : "—"}`).join(" · ")}`);
+      if (coupon.budgetNarrowed) lines.push("  Bütçe daraltıldı.");
+      if (coupon.budgetCoverageLimited) lines.push("  Uyarı: güvenli taban için bütçe yetersiz; bazı ayaklar tek ata indi.");
+      if (Number(coupon.longshotSingleCount) > 0) lines.push(`  Uyarı: ${coupon.longshotSingleCount} tek at piyasa sırası 4+.`);
+      (coupon.picks || []).forEach((pick, index) => {
+        const units = (pick.ranked || []).slice(0, Number(pick.count) || 0).map(analysisCopyUnitLabel);
+        lines.push(`  ${index + 1}. ayak (${pick.no}. koşu, ${pick.count} at): ${units.join(" | ") || "—"}`);
+      });
+      lines.push("");
+    }
+  }
+  return lines.join("\n").trim();
+}
+function updateAnalysisCopyBox() {
+  const box = $("analysisCopyBox");
+  if (!box) return;
+  const text = buildAnalysisCopyText();
+  if (box.value !== text) box.value = text;
+}
+async function copyAnalysisText() {
+  const box = $("analysisCopyBox");
+  const status = $("analysisCopyStatus");
+  if (!box) return;
+  const text = box.value || "";
+  if (!text.trim()) { if (status) status.textContent = "Kopyalanacak metin yok."; return; }
+  try {
+    await navigator.clipboard.writeText(text);
+    if (status) status.textContent = "Panoya kopyalandı.";
+  } catch {
+    box.focus();
+    box.select();
+    try {
+      document.execCommand("copy");
+      if (status) status.textContent = "Panoya kopyalandı.";
+    } catch {
+      if (status) status.textContent = "Kopyalanamadı; metni seçip elle kopyalayın.";
+    }
+  }
+}
 function renderKurguCoupons() {
   const target = $("kurguCoupons");
   if (!target) return;
+  lastCoupons = {};
+  lastPoolCoupons = {};
+  lastPoolTitles = {};
   if (!lastAnalyzedBulletin) {
     target.innerHTML = `<p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p>`;
+    updateAnalysisCopyBox();
     return;
   }
   if (!lastAnalysis.length) {
     target.innerHTML = `<p class="muted">Bültendeki koşuların tamamı koşulmuş ya da açık koşu bulunamadı; kupon üretilmedi. Sonuçları Sonuç sekmesinden ekleyebilirsiniz.</p>`;
+    updateAnalysisCopyBox();
     return;
   }
   const context = couponContext();
   if (context.error) {
     target.innerHTML = `<div class="alert">${escapeHtml(context.error)}</div>`;
+    updateAnalysisCopyBox();
     return;
   }
   const unit = parseNumber($("birimInput")?.value);
   if (!Number.isFinite(unit) || unit <= 0) {
     target.innerHTML = `<div class="alert">Bülten sekmesinde kolon birim fiyatını 0'dan büyük girin.</div>`;
+    updateAnalysisCopyBox();
     return;
   }
   const userBudget = parseBudgetAmount($("butceInput")?.value);
@@ -3042,15 +3171,18 @@ function renderKurguCoupons() {
   const recommendation = kurguRecommendation(context, unit, hasUserBudget ? userBudget : 0);
   if (!recommendation) {
     target.innerHTML = `<div class="alert">Altılı havuzu için altı açık koşu bulunamadı; kupon üretilmedi.</div>`;
+    updateAnalysisCopyBox();
     return;
   }
   lastCoupons = {};
   lastPoolCoupons = {};
+  lastPoolTitles = {};
   const venueNote = context.venueAmbiguous
     ? `<p class="hint">Bültende birden fazla hipodrom var; kupon hipodrom etiketi olmadan oluşturuluyor.</p>`
     : "";
   target.innerHTML = venueNote + recommendation.pools.map((pool) => {
     const title = `${POOL_ORDINALS[pool.ordinal - 1] || `Altılı ${pool.ordinal}`} altılı · ${pool.start}–${pool.start + 5}. koşular`;
+    lastPoolTitles[pool.poolKey] = title;
     if (!pool.complete) {
       return `<section class="kurgu-pool"><h3>${escapeHtml(title)}</h3><p class="muted">Bu altılı için altı açık koşu tamamlanmadı; kupon üretilmedi.</p></section>`;
     }
@@ -3067,6 +3199,7 @@ function renderKurguCoupons() {
     </div>${poolValueMarkup(pool.poolKey)}</section>`;
   }).join("");
   recommendation.pools.forEach((pool) => { if (pool.complete) renderPoolValueResult(pool.poolKey); });
+  updateAnalysisCopyBox();
 }
 async function openFullCoupon(poolKey, source) {
   const target = $("kuponAlani");
@@ -3166,6 +3299,7 @@ async function runAnalysis(onProgress) {
   lastAnalysis = [];
   lastCoupons = {};
   lastParsedRaces = [];
+  lastParseWarnings = [];
   lastPreRaceCheck = "";
   const warning = $("bultenUyariAlani");
   warning.innerHTML = "";
@@ -3303,6 +3437,7 @@ async function runAnalysis(onProgress) {
   showMessage(warning, `${statusMessage} ${dataHandlingMessage}${venueNote}`, persistenceFailed ? "error" : "success");
   lastCoupons = {};
   lastOpenedCoupon = null;
+  lastParseWarnings = Array.isArray(parsed.warnings) ? parsed.warnings.slice() : [];
   lastAnalyzedBulletin = input;
   renderKurguCoupons();
   const couponReady = Object.values(lastCoupons).some((coupon) => !coupon.error && !coupon.completedOnly && !coupon.incompleteStarted);
@@ -4748,6 +4883,7 @@ function resetHistory() {
   lastAnalysis = [];
   lastCoupons = {};
   lastParsedRaces = [];
+  lastParseWarnings = [];
   analysisRenderToken += 1;
   analysisReasoningCache.clear();
   analysisTableCache.clear();
@@ -4897,8 +5033,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     analysisSnapshot = null;
     lastAnalyzedBulletin = "";
     lastCoupons = {};
+    lastPoolCoupons = {};
+    lastPoolTitles = {};
     lastAnalysis = [];
     lastParsedRaces = [];
+    lastParseWarnings = [];
+    updateAnalysisCopyBox();
     analysisRenderToken += 1;
     analysisReasoningCache.clear();
     analysisTableCache.clear();
@@ -4941,6 +5081,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("smallSixMode")?.addEventListener("change", refreshKurgu);
   $("listOrderToggle")?.addEventListener("change", refreshKurgu);
   $("breakModeToggle")?.addEventListener("change", refreshKurgu);
+  $("analysisCopyButton")?.addEventListener("click", () => { void copyAnalysisText(); });
   $("kurguCoupons")?.addEventListener("click", (event) => {
     const button = event.target.closest("[data-coupon-pool][data-coupon-source]");
     if (!button) return;
