@@ -525,7 +525,7 @@ test('the detailed table shows real galop, tempo, ideal distance and history val
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   assert.match(script, /key: "workoutFit", label: "Galop"/);
   assert.match(script, /key: "speed", label: "Hız"/);
-  assert.match(script, /key: "tempo", label: "Tempo"/);
+  assert.match(script, /key: "tempo", label: "Tempo vekili"/);
   assert.match(script, /key: "idealDistance", label: "İdeal mesafe"/);
   assert.match(script, /key: "veri", label: "Veri"/);
   assert.match(script, /horse\?\.tempoProxy\?\.label/);
@@ -533,4 +533,7 @@ test('the detailed table shows real galop, tempo, ideal distance and history val
   assert.doesNotMatch(script, /label: "Form", value:[\s\S]{0,80}label: "Form", value:/);
   assert.match(script, /const dnaLabel = dna\?\.matched/);
   assert.match(script, /const dnaNote = !dna\?\.matched/);
+  assert.match(script, /RaceDosageLive\?\.genellestirAnalizVerisi/);
+  assert.match(script, /Canlı birleşim \(tanılama\)/);
+  assert.match(fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8'), /lib\/dosage-live\.js/);
 });

@@ -1721,6 +1721,25 @@ function scoreRace(race, options = {}) {
     const combinedPedigreeFit = pedigreeFit !== null && dosageFit !== null
       ? Math.round((pedigreeFit * 0.65 + dosageFit * 0.35) * 10) / 10
       : pedigreeFit ?? dosageFit;
+    const liveAnalysis = window.RaceDosageLive?.genellestirAnalizVerisi({
+      pedigreeDosage,
+      workout: {
+        workoutFit: horse.workoutFit ?? horse.trainingFit ?? horse.idmanScore,
+        speed: horse.speed ?? horse.basicSpeed ?? horse.speedRating
+      },
+      metrikler: {
+        hp: horse.hp,
+        dereceUyumu: context.timePace,
+        pistUyumu: context.trackFit,
+        mesafeUyumu: context.distanceFit
+      },
+      ekstra: {
+        s20: horse.s20,
+        weightExtra: horse.weightExtra,
+        workoutTime: horse.workoutTime,
+        startStall: horse.startStall
+      }
+    }) || null;
     horseHistoryDetails.set(horseDetailKey(horse), {
       classMovement,
       timedStarts: Number(context.timedStarts) || 0,
@@ -1730,6 +1749,7 @@ function scoreRace(race, options = {}) {
       historicalStarts: Number(context.historicalStarts) || 0,
       pedigreeArchiveFit: pedigreeFit,
       pedigreeDosage,
+      liveAnalysis,
       combinedPedigreeFit
     });
     return {
@@ -1877,7 +1897,9 @@ function horseStrategyMarkup(horse) {
     .sort((a, b) => (Number(b.performanceScore) - Number(b.marketScore)) - (Number(a.performanceScore) - Number(a.marketScore)))[0] || null;
   const dna = horse.pedigreeDosage || null;
   const hasDna = Boolean(dna && (dna.matched || dna.sireMatched || dna.damsireMatched));
-  if (!starts.length && !rivals.length && !horse.classMovement && !potential && !hasDna) return "";
+  const live = horse.liveAnalysis || null;
+  const hasLive = Boolean(live && [live.dosageDistanceFit, live.workoutFit, live.workoutSpeed].some((value) => numeric(value)));
+  if (!starts.length && !rivals.length && !horse.classMovement && !potential && !hasDna && !hasLive) return "";
   const summaryBits = [];
   if (historicalStarts) summaryBits.push(`${historicalStarts} doğrulanmış start`);
   if (horse.classMovement) summaryBits.push(horse.classMovement.direction);
@@ -1955,7 +1977,14 @@ function horseStrategyMarkup(horse) {
         ? "Aşırı stayer profili; kısa mesafede uygunluk düşük."
         : "Bu profil baba/kısrak babası DI/CD puanlarından türetilir; kesin sonuç değildir.";
   const dnaMarkup = hasDna ? `<p><strong>${dnaLabel}:</strong> ${dnaBits.join(" · ") || "kayıt sınırlı"}. ${dna.source ? `Kaynak: ${escapeHtml(dna.source)}. ` : ""}${dnaNote}</p>` : "";
-  return `<details class="horse-reasoning horse-strategy"><summary>At geçmişi / strateji · ${escapeHtml(summaryBits.join(" · ") || "doğrulanmış kayıt")}</summary><div class="horse-reasoning-body horse-strategy-body">${profileMarkup}${dnaMarkup}${horse.classMovement ? `<p><strong>Sınıf:</strong> ${escapeHtml(formatClassMovement(horse.classMovement))}</p>` : ""}${potentialMarkup}${startMarkup ? `<p><strong>Son doğrulanmış startlar</strong></p><ul>${startMarkup}</ul>` : ""}${rivalMarkup ? `<p><strong>Bugünkü rakiplerle geçmiş</strong></p><ul>${rivalMarkup}</ul>` : "<p>Bugünkü rakiplerle doğrulanmış geçmiş karşılaşma yok.</p>"}${tacticalMarkup}<p>Geçmiş kayıtlar yalnızca doğrulanmış arşivden gelir; puan etkisi sınırlıdır ve kesin sonuç tahmini değildir.</p></div></details>`;
+  const liveBits = live ? [
+    numeric(live.dosageDistanceFit) ? `dosaj ${Number(live.dosageDistanceFit).toFixed(1)}` : "",
+    numeric(live.workoutFit) ? `idman ${Number(live.workoutFit).toFixed(0)}` : "",
+    numeric(live.workoutSpeed) ? `hız ${Number(live.workoutSpeed).toFixed(0)}` : "",
+    numeric(live.inbreedingF) && Number(live.inbreedingF) > 0 ? `akraba F ${Number(live.inbreedingF).toFixed(4)}` : ""
+  ].filter(Boolean) : [];
+  const liveMarkup = liveBits.length ? `<p><strong>Canlı birleşim (tanılama):</strong> ${liveBits.join(" · ")}. Skora giren ağırlıklar değişmez; bu satır yalnızca pedigree + idman + hız alanlarının aynı at nesnesinde birleştiğini gösterir.</p>` : "";
+  return `<details class="horse-reasoning horse-strategy"><summary>At geçmişi / strateji · ${escapeHtml(summaryBits.join(" · ") || "doğrulanmış kayıt")}</summary><div class="horse-reasoning-body horse-strategy-body">${profileMarkup}${dnaMarkup}${liveMarkup}${horse.classMovement ? `<p><strong>Sınıf:</strong> ${escapeHtml(formatClassMovement(horse.classMovement))}</p>` : ""}${potentialMarkup}${startMarkup ? `<p><strong>Son doğrulanmış startlar</strong></p><ul>${startMarkup}</ul>` : ""}${rivalMarkup ? `<p><strong>Bugünkü rakiplerle geçmiş</strong></p><ul>${rivalMarkup}</ul>` : "<p>Bugünkü rakiplerle doğrulanmış geçmiş karşılaşma yok.</p>"}${tacticalMarkup}<p>Geçmiş kayıtlar yalnızca doğrulanmış arşivden gelir; puan etkisi sınırlıdır ve kesin sonuç tahmini değildir.</p></div></details>`;
 }
 function analysisTableMarkup(ranked) {
   const marketFirstNote = ranked.marketFirst
@@ -1985,7 +2014,7 @@ function analysisTableMarkup(ranked) {
     { key: "groupFit", label: "Grup gücü", value: (horse) => featureNumber(horse, "groupFit") },
     { key: "classMovement", label: "Sınıf yönü", available: (horse) => Boolean(horse?.classMovement), value: (horse) => escapeHtml(horse.classMovement.direction || "—") },
     { key: "timeFit", label: "Derece uyumu", value: (horse) => featureNumber(horse, "timeFit") },
-    { key: "tempo", label: "Tempo", available: (horse) => Boolean(horse?.tempoProxy), value: (horse) => escapeHtml(horse?.tempoProxy?.label || "—") },
+    { key: "tempo", label: "Tempo vekili", available: (horse) => Boolean(horse?.tempoProxy), value: (horse) => escapeHtml(horse?.tempoProxy?.label || "—") },
     { key: "idealDistance", label: "İdeal mesafe", available: (horse) => Number.isFinite(Number(horse?.pedigreeDosage?.idealDistance)), value: (horse) => `${Math.round(Number(horse.pedigreeDosage.idealDistance))} m` },
     { key: "componentCoverage", label: "Soy kapsamı", available: (horse) => Boolean(horse?.pedigreeDosage?.matched), value: (horse) => escapeHtml(String(horse.pedigreeDosage.componentCoverage || "0/5")) },
     { key: "weightExtra", label: "Fazla kilo", available: (horse) => Number.isFinite(Number(horse?.weightExtra)), value: (horse) => `+${Number(horse.weightExtra).toFixed(1)} kg` },
