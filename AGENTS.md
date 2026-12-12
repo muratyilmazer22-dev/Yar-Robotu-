@@ -3,9 +3,20 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 822 tests).
+- Tests: `npm test` (Node test runner; 828 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v234)
+- Cache: `race-analysis-shell-v234`; tests: 829.
+- **Pedigree/Chef eşleştirme ve S/P-only dosaj düzeltildi.** `lib/pedigree-dosage.js` `normalizeName` artık `CH`/`G1-G4` ön eklerini, ülke parantezlerini (`(IRE)`, `(GB)`, `(USA)` vb.) ve `[C/S]` tip etiketlerini temizliyor; `DIESIS`, `SADLER'S WELLS`, `SINGSPIEL`, `SMART STRIKE` gibi adlar normalize sözlükte aranıyor. `aygir_veritabani.json` içine **yalnızca doğrulanmış** bir Chef-de-Race kaydı eklendi: Sadler's Wells, gerçek yayınlanmış ortalama Dosage Profile (DP 7,77-3,03-14,74-0,74-0,67; DI 2,18; CD 0,59) ile. `CH SADLER'S WELLS (IRE)` artık eşleşiyor; `componentCoverage` 5/5 ve tabloda “Soy kapsamı” sütunu var. **Diesis/Singspiel için doğrulanmış kayıt bu sürümde yok**; uydurma puan yazılmadı, bu adlar “Chef eşleşmesi yok” döndürür.
+- **Sadece S/P puanı olan profil artık 2000–2400 m dayanıklılık sınıfına eşleniyor.** `evaluateHorse` B=I=C=0, S/P>0 durumunda `staminaOnly=true`, `diClass/cdClass = Uzun Mesafe / Stayer`, `idealDistance=2200` üretiyor; DI=0/CD=-1 görünse de `AT İDEALİ` boş kalmıyor ve mesafe uygunluğu hesaplanıyor. Kısmi (ör. 22/30) kayıtlar mevcut bileşenlerle ağırlıklı ortalamaya devam ediyor.
+- **Canlı idman/hız/kimlik alanları skora bağlandı.** `scoring.js` `analyzeBulletinRace` beyaz listesi `workoutFit`, `speed`, `basicSpeed`, `speedRating`, `startStall`, `owner`, `trainer`, `jockey`, `age`, `sex`, `weightExtra`, `s20`, `tack`, `runningStyle/styleConfidence` alanlarını taşıyor. Böylece `workout.js`’in ürettiği galop/hız puanı ve 16 sinyalli listenin start/eküri/ahır/akrabalık alanları artık gerçekten dolu. Ölçüm (temsili 2 at): idman 90/hız 16 olan atın payı %81,9 → %89,1; skor 76,3 → 79,0; zayıf at %18,1 → %10,9.
+- **`signalListScore` eküri sinyali `owner` yerine `couplingGroup/isCoupled` kullanıyor.** Aynı sahip iki atı eküri değildir; önceki kod yanlış alanı okuyordu.
+- **Detaylı tabloya gerçek sütunlar eklendi.** `script.js` `analysisTableMarkup`: `Galop` (`features.workoutFit`), `Hız` (`features.speed`), `Tempo` (`tempoProxy.label`, form kopyası değil), `İdeal mesafe` (`horse.pedigreeDosage.idealDistance`) ve `Veri` (`historicalStarts`) sütunları. Aynı `Form` sütununun iki kez basılması kaldırıldı. `Veri: 0` bir ceza değil; eksik özellikler ağırlık dışı bırakılıp kalan sinyaller normalize ediliyor, bu tablo altında yazılı.
+- **Mesafe Analizi → Genel bağlantısı:** `pedigreeDosage.pedigreeScore` zaten `dosageDistanceFit` olarak skora giriyordu; şimdi `idealDistance` de aynı koşu/at nesnesinden tabloda gösteriliyor. `Dijital Panel` / `Mesafe Analizi` adlı ayrı bir ekran bu repoda yok; o ekran başka bir sürüme ait.
+- **16 Kasım 2026 İstanbul 3. Koşu doğrulaması yapılamadı:** repo arşivinde 2026-11-16 İstanbul kaydı yok (o tarihte yalnız Bursa/Şanlıurfa var). Temsili aynı isimlerle çıktı: MACAPA GENEL 86,0 / MESAFE 2200 / DI 0 / CD -1 / VERI 0 / GALOP 88; ALWAYS HARD 63,4 / 2200 / 0 / -1 / 0 / 64; OĞLUM DORA 74,8 / 1913 / 1 / 0,25 / 0 / 76; DON ÇİÇİ 53,7 / 1913 / 1 / 0,25 / 0 / 40.
+- **Değişmeyen:** puanlama ağırlıkları, kalibrasyon, kupon kolon dağıtımı, kırılma kurgusu ve 6/6 matematiği. `lib/frozen-manifest.json` scoring + coupon hash’leri onaylı; kilit 114 dosya / 247 onay.
 
 ## Current state (v231)
 - Cache: `race-analysis-shell-v232`; tests: 823.

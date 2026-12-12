@@ -520,3 +520,17 @@ test('analysis and coupon rendering cannot abort on a missing DOM target', () =>
   assert.match(script, /Coupon render failed:/);
   assert.match(script, /Kupon hesaplanamadı:[\s\S]{0,200}Analiz sonuçları korunuyor/);
 });
+
+test('the detailed table shows real galop, tempo, ideal distance and history values instead of duplicate form labels', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  assert.match(script, /key: "workoutFit", label: "Galop"/);
+  assert.match(script, /key: "speed", label: "Hız"/);
+  assert.match(script, /key: "tempo", label: "Tempo"/);
+  assert.match(script, /key: "idealDistance", label: "İdeal mesafe"/);
+  assert.match(script, /key: "veri", label: "Veri"/);
+  assert.match(script, /horse\?\.tempoProxy\?\.label/);
+  assert.match(script, /horse\.pedigreeDosage\.idealDistance/);
+  assert.doesNotMatch(script, /label: "Form", value:[\s\S]{0,80}label: "Form", value:/);
+  assert.match(script, /const dnaLabel = dna\?\.matched/);
+  assert.match(script, /const dnaNote = !dna\?\.matched/);
+});
