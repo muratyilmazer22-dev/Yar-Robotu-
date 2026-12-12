@@ -502,3 +502,26 @@ test('the archive sync pages at 500 rows and labels a snapshot fallback', () => 
   assert.match(script, /Yerleşik arşiv anlık görüntüsünden/);
   assert.match(script, /numaralandırma şüpheli koşu bağlama alınmadı/);
 });
+
+test('the simplified layout keeps advanced tools and the spec out of the primary flow', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  // One stylesheet, no stacked override blocks.
+  assert.equal((html.match(/<style>/g) || []).length, 1);
+  // Hidden controls must really be hidden (the install button used to leak through flex layout).
+  assert.match(html, /\[hidden\]\{display:none!important\}/);
+  // The memory panel is appended inside the collapsed "Diğer araçlar" area, never prepended.
+  assert.doesNotMatch(script, /learningContent\.prepend\(memoryPanel\)/);
+  assert.match(script, /\.results-tools \.results-tools-content/);
+  // The dead TJK importer card is gone and the archive summary writes to archiveStatus.
+  assert.doesNotMatch(html, /id="historyFrom"/);
+  assert.doesNotMatch(html, /id="historyStatus"/);
+  assert.match(script, /const status = \$?\("archiveStatus"\)/);
+  // Startup can never leave the shell inert.
+  assert.match(script, /removeAttribute\("inert"\), 4000\)/);
+  // The system specification is visible in the analysis tab.
+  assert.match(html, /id="systemSpec"/);
+  assert.match(html, /Sistem şartnamesi/);
+  assert.match(html, /lib\/system-spec\.js/);
+  assert.match(script, /renderSystemSpecStatus\(\);/);
+});

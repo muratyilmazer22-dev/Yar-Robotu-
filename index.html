@@ -7,435 +7,282 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./horse-icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./horse-icon-192.png">
-  <meta name="description" content="Yarış Robotu ile yarış bültenlerini analiz edin, otomatik kupon önerilerini inceleyin ve Kurgu Stüdyosu’nda senaryolarınızı oluşturun.">
+  <meta name="description" content="Yarış Robotu: deterministik bülten analizi, kupon kurgusu ve sonuç öğrenmesi.">
   <title>Yarış Robotu — Analiz ve Kurgu</title>
   <style>
     :root{color-scheme:dark;--bg:#0b1220;--surface:#111c2e;--surface2:#16243a;--line:#26364e;--text:#edf3fb;--muted:#9aabc1;--accent:#68a9ff;--green:#35c793;--amber:#f3b84f;--red:#f07474}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#142745 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1080px;margin:auto;padding:28px 20px 64px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:14px}.mark{width:44px;height:44px;display:grid;place-items:center;border:1px solid #31547b;border-radius:14px;background:#173252;color:#9ccaff;font-size:22px}.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0}.brand h1{font-size:20px;line-height:1.2;margin:3px 0 0}.status{padding:7px 11px;border:1px solid #285947;border-radius:99px;color:#8de5c0;background:#102b27;font-size:12px;white-space:nowrap}.intro{margin:0 0 22px;color:var(--muted);max-width:670px}.tabs{display:flex;gap:8px;overflow:auto;padding:4px;margin:0 0 16px;border-bottom:1px solid var(--line)}.tab{white-space:nowrap;padding:10px 14px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font-weight:650}.tab[aria-selected="true"]{color:var(--text);border-color:var(--accent)}.panel{display:none}.panel.active{display:block}.card{background:linear-gradient(145deg,rgba(22,36,58,.95),rgba(17,28,46,.98));border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 12px 36px #03091438}.card h2{font-size:16px;margin:0 0 6px}.sub{font-size:13px;color:var(--muted);margin:0 0 16px}.field-label{display:block;font-size:12px;color:#bac8da;font-weight:650;margin:0 0 7px}textarea,input{width:100%;border:1px solid #31435b;background:#0b1525;color:var(--text);border-radius:10px;padding:11px 12px;outline:none}textarea:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #68a9ff22}textarea{min-height:210px;resize:vertical}.compact-textarea{min-height:86px}.controls{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:12px;margin-top:14px}.coupon-settings{grid-template-columns:repeat(2,minmax(0,1fr))}.control small{display:block;color:var(--muted);font-size:11px;margin:0 0 5px}.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--accent);color:#081426;font-weight:750}.btn:hover{filter:brightness(1.08)}.btn.secondary{background:#20324a;color:#e4edf8;border:1px solid #31435b}.btn.green{background:var(--green);color:#06251b}.btn.danger{background:#3a2028;color:#ffd4d4;border:1px solid #67333d}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.notice{padding:12px 14px;border-radius:10px;border:1px solid #66552f;background:#302814;color:#ffe3a1;margin:12px 0}.notice.error{border-color:#69393e;background:#321d24;color:#ffc2c2}.notice.success{border-color:#285947;background:#102b27;color:#a0edce}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}.stat{border:1px solid var(--line);background:#101b2c;border-radius:12px;padding:14px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:21px;margin-top:4px}.race{border:1px solid var(--line);background:#0e1929;border-radius:12px;padding:14px;margin:10px 0}.race-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}.race-head h3{font-size:14px;margin:0}.pill{border-radius:99px;padding:3px 9px;background:#213654;color:#bddaff;font-size:11px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #23334a;white-space:nowrap}th{font-size:11px;color:var(--muted);font-weight:600}.muted{color:var(--muted)}.horse{font-weight:700}.score{color:#9dcaff;font-variant-numeric:tabular-nums}.coupon{border:1px solid #35537b;background:#0c192a;border-radius:13px;padding:15px;margin:12px 0}.coupon h3{font-size:14px;margin:0 0 8px}.leg{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #2a3b53;font-size:13px}.leg:last-child{border:0}.empty{padding:22px;text-align:center;border:1px dashed #34465e;border-radius:12px;color:var(--muted)}.grid-five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.history{padding-left:18px;color:var(--muted);font-size:13px}.footer{text-align:center;color:#72839a;font-size:11px;padding-top:12px}
-    @media(max-width:650px){.shell{padding:18px 14px 64px}.topbar{align-items:flex-start}.topbar .actions{flex-wrap:wrap;justify-content:flex-end}.status{font-size:11px}.controls{grid-template-columns:1fr 1fr}.controls .btn{grid-column:1/-1}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:11px}.stat strong{font-size:18px}.card{padding:16px}.grid-five{gap:5px}.grid-five input{padding:9px 7px}.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:6px}.tab{padding:9px 8px;border:1px solid transparent;border-radius:8px}}
-    .horse{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:3px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.horse:last-child{border-bottom:0}.horse>span{min-width:0;overflow-wrap:anywhere}.horse>span small{display:inline-block;margin-top:2px;color:var(--muted);font-weight:500}.horse>.score{font-size:16px;font-weight:750;font-variant-numeric:tabular-nums}.horse>small{grid-column:2/-1;color:var(--muted);font-size:11px;font-weight:500;overflow-wrap:anywhere}.analysis-details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.analysis-details summary{cursor:pointer;color:var(--accent);font-weight:700}.analysis-details .hint{max-width:850px}.analysis-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}.analysis-table{width:100%;min-width:760px;border-collapse:collapse;font-variant-numeric:tabular-nums}.analysis-table th,.analysis-table td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.analysis-table th{background:var(--surface2);color:var(--muted);font-size:12px}.analysis-table tr:last-child td{border-bottom:0}.analysis-table .leader-row{background:#68a9ff12}
-    .coupon-record{border-top:1px solid var(--line);padding:14px 0}.coupon-record:first-child{border-top:0}.coupon-record h3{margin:0 0 4px;font-size:14px}.coupon-record p{margin:4px 0;color:var(--muted);font-size:13px}.coupon-record .controls{margin-top:10px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.leg-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.leg-result-grid label{font-size:11px;color:var(--muted)}.leg-result-grid input{margin-top:4px}.coupon-record .external-signals,.external-signals{color:var(--accent);font-size:12px}.signal-badge{display:inline-block;margin:2px 4px 2px 0;padding:2px 7px;border:1px solid var(--line);border-radius:999px;background:var(--surface2)}.coupon-save{margin-top:12px}.coupon-record select,.coupon-record input,.controls select{width:100%;border:1px solid #31435b;background:#0b1525;color:var(--text);border-radius:10px;padding:11px 12px}.coupon-net{font-weight:700;color:var(--green)}.coupon-net.negative{color:var(--red)}
-      .auth-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.auth-controls .field-label{margin:0}.auth-controls .btn{align-self:end}.auth-status{margin:12px 0 0}.auth-status.error{color:var(--red)}@media(max-width:520px){.auth-controls{grid-template-columns:1fr}.auth-controls .btn{width:100%}.leg-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    .coupon-detail{margin:0;padding:14px;background:var(--surface2);box-shadow:none}.coupon-detail h3{font-size:16px;margin:0}.coupon-intro{margin:5px 0 0;color:var(--muted);font-size:13px}.coupon-legs{display:grid;gap:7px;margin:12px 0;padding:0;list-style:none}.coupon-leg{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.coupon-leg strong{display:block;font-size:13px}.difficulty-label{display:inline-flex;margin-left:6px;padding:2px 7px;border-radius:999px;background:var(--surface2);color:var(--muted);font-size:11px;font-weight:650;vertical-align:middle}.difficulty-easy{color:var(--green)}.difficulty-hard{color:var(--amber)}.difficulty-chaos{color:var(--red)}.coupon-horses{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.coupon-horse{display:inline-flex;align-items:center;padding:4px 8px;border-radius:7px;background:var(--surface2);font-size:13px;font-weight:600;overflow-wrap:anywhere}.coupon-total{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;font-size:14px}.coupon-total strong{white-space:nowrap}.coupon-total span{color:var(--muted);font-size:12px;font-weight:500}.coupon-details{margin-top:10px}.coupon-details summary{cursor:pointer;color:var(--accent);font-weight:650;font-size:13px}.coupon-details p{color:var(--muted);font-size:12px}
-    body{background:var(--bg)}
-    .card{background:var(--surface);box-shadow:none;border-radius:12px}
-    .topbar{margin-bottom:16px}
-    .intro{margin-bottom:16px;font-size:14px}
-    .budget-options .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .horse{grid-template-columns:56px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0}
-    .horse-number{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;border-radius:8px;background:var(--surface2);color:var(--text);font-size:18px;font-variant-numeric:tabular-nums}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;background:radial-gradient(ellipse at 15% 0%,#142745 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    a{color:var(--accent)}
+    .shell{max-width:980px;margin:auto;padding:24px 20px 72px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .mark{width:42px;height:42px;display:grid;place-items:center;border:1px solid #31547b;border-radius:12px;background:#173252;color:#9ccaff;font-weight:800}
+    .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0}
+    .brand h1{font-size:20px;line-height:1.2;margin:2px 0 0}
+    .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+    .status{padding:6px 11px;border:1px solid #285947;border-radius:99px;color:#8de5c0;background:#102b27;font-size:12px;white-space:nowrap}
+    .status.error{border-color:#69393e;background:#321d24;color:#ffc2c2}
+    .intro{margin:0 0 16px;color:var(--muted);max-width:720px;font-size:14px}
+    .section-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:sticky;top:0;z-index:10;margin:0 0 16px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 4px 14px #03091455}
+    .section-tab{min-height:44px;padding:9px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font-weight:650;font-size:13px}
+    .section-tab:hover:not([aria-selected="true"]){background:var(--surface2);color:var(--text)}
+    .section-tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#07111f}
+    .panel{display:none}
+    .panel.active{display:block}
+    .panel-details>summary{display:none}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+    .card h2{font-size:16px;margin:0 0 6px}
+    .card h3{font-size:14px;margin:16px 0 6px}
+    .sub{font-size:13px;color:var(--muted);margin:0 0 12px}
+    .hint{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+    .field-label{display:block;font-size:12px;color:var(--text);font-weight:650;margin:0 0 6px}
+    textarea,input,select,.results-context-select{width:100%;border:1px solid #31435b;background:#0b1525;color:var(--text);border-radius:9px;padding:10px 11px;outline:none}
+    textarea:focus,input:focus,select:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px #68a9ff22}
+    textarea{min-height:170px;resize:vertical}
+    .compact-textarea{min-height:90px}
+    .controls{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-top:12px}
+    .control small{display:block;color:var(--muted);font-size:11px;margin:0 0 4px}
+    .checkbox-control{display:flex;align-items:center;gap:8px}
+    .checkbox-control input{width:auto;flex:none}
+    .btn{border:0;border-radius:9px;padding:10px 15px;background:var(--accent);color:#081426;font-weight:750}
+    .btn:hover{filter:brightness(1.08)}
+    .btn.secondary{background:#20324a;color:#e4edf8;border:1px solid #31435b}
+    .btn.green{background:var(--green);color:#06251b}
+    .btn.danger{background:#3a2028;color:#ffd4d4;border:1px solid #67333d}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .primary-action{display:block;width:100%;min-height:48px;margin-top:16px;font-size:15px}
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+    .stat{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:12px}
+    .stat span{display:block;color:var(--muted);font-size:12px}
+    .stat strong{display:block;font-size:20px;margin-top:3px}
+    .race{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:14px;margin:10px 0;content-visibility:auto;contain-intrinsic-size:auto 420px}
+    .race-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}
+    .race-head h3{font-size:14px;margin:0}
+    .pill{border-radius:99px;padding:3px 9px;background:#213654;color:#bddaff;font-size:11px}
+    .table-wrap,.table-scroll{overflow:auto}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{text-align:left;padding:8px;border-bottom:1px solid #23334a;white-space:nowrap}
+    th{font-size:11px;color:var(--muted);font-weight:600}
+    .muted{color:var(--muted)}
+    .empty{padding:22px;text-align:center;border:1px dashed #34465e;border-radius:10px;color:var(--muted)}
+    .footer{text-align:center;color:#72839a;font-size:11px;padding-top:12px}
+    .alert{margin:10px 0;padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);color:var(--text);line-height:1.5}
+    .alert.success{border-color:#285947;background:#102b27;color:#a0edce}
+    .alert.warning{border-color:#66552f;background:#302814;color:#ffe3a1}
+    .alert.error{border-color:#69393e;background:#321d24;color:#ffc2c2}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .build-badge{position:fixed;right:10px;bottom:10px;z-index:40;padding:3px 10px;border:1px solid #35537b;border-radius:999px;background:#0c192aee;color:#9dcaff;font-size:11px;font-weight:650;pointer-events:none;box-shadow:0 4px 14px #03091466}
+    .bulletin-budget{margin-top:14px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px;align-items:end}
+    .bulletin-budget-hint{font-size:12px;line-height:1.45;margin:4px 0 0}
+    .bulletin-budget-hint:empty{display:none}
+    .bulletin-preview{margin-top:12px}
+    .bulletin-preview table{font-size:12px}
+    .bulletin-preview th,.bulletin-preview td{padding:4px 6px}
+    .bulletin-preview .race-title{margin:10px 0 4px;color:var(--accent);font-size:13px}
+    .kurgu-coupons{display:grid;gap:14px}
+    .kurgu-pool h3{font-size:16px;margin:0 0 8px}
+    .coupon-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .coupon-choice{display:grid;gap:8px;align-content:start;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--surface2)}
+    .coupon-choice.robot{border-color:#35537b;background:#0c192a}
+    .coupon-choice h4{margin:0;font-size:14px}
+    .coupon-choice-meta,.coupon-choice-gap,.coupon-choice-confidence{margin:0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+    .coupon-choice-gap{color:var(--amber)}
+    .coupon-choice-picks{margin:0;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+    .coupon-choice .btn{padding:8px 11px;font-size:12px;justify-self:start}
+    .coupon-mode-note{margin:6px 0 0;color:#9dcaff;font-size:13px}
+    .coupon-auto-mode{margin:6px 0 0;font-size:12px;color:#9dcaff}
+    .kurgu-advanced-card summary{cursor:pointer;font-weight:700;font-size:14px}
+    .kurgu-advanced-card[open] summary{margin-bottom:10px}
+    .coupon-builder{display:grid;gap:12px}
+    .coupon-source{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:baseline;margin:0 0 10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font-size:13px}
+    .coupon-source.robot{border-color:#35537b;background:#0c192a}
+    .coupon-detail{margin:0;padding:14px;background:var(--surface2);border-radius:10px}
+    .coupon-intro{margin:5px 0 0;color:var(--muted);font-size:13px}
+    .coupon-legs{display:grid;gap:7px;margin:12px 0;padding:0;list-style:none}
+    .coupon-leg{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+    .coupon-leg strong{display:block;font-size:13px}
+    .difficulty-label{display:inline-flex;margin-left:6px;padding:2px 7px;border-radius:999px;background:var(--surface2);color:var(--muted);font-size:11px;font-weight:650}
+    .difficulty-easy{color:var(--green)}.difficulty-hard{color:var(--amber)}.difficulty-chaos{color:var(--red)}
+    .coupon-horses{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+    .coupon-horse{display:inline-flex;align-items:center;padding:4px 8px;border-radius:7px;background:var(--surface2);font-size:13px;font-weight:600;overflow-wrap:anywhere}
+    .coupon-total{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;font-size:14px}
+    .coupon-total strong{white-space:nowrap}
+    .coupon-total span{color:var(--muted);font-size:12px}
+    .coupon-details,.coupon-notes,.coupon-leg-detail{margin-top:10px}
+    .coupon-details summary,.coupon-notes summary,.coupon-leg-detail summary{cursor:pointer;color:var(--accent);font-weight:650;font-size:12px}
+    .coupon-notes{border-top:1px solid var(--line);padding-top:8px}
+    .coupon-leg-reason{display:block;margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+    .coupon-leg-summary{color:var(--green)}
+    .pool-value{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--surface2)}
+    .pool-value>summary{cursor:pointer;font-weight:700;font-size:13px}
+    .pool-value-controls{margin:8px 0}
+    .pool-value-line{margin:8px 0 0;font-size:12px;line-height:1.6;font-variant-numeric:tabular-nums}
+    .pool-value-positive{color:#7ee0a2}
+    .coupon-record{border-top:1px solid var(--line);padding:14px 0;content-visibility:auto;contain-intrinsic-size:auto 420px}
+    .coupon-record:first-child{border-top:0}
+    .coupon-record h3{margin:0 0 4px;font-size:14px}
+    .coupon-record p{margin:4px 0;color:var(--muted);font-size:13px}
+    .coupon-net{font-weight:700;color:var(--green)}
+    .coupon-net.negative{color:var(--red)}
+    .leg-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+    .leg-result-grid label{font-size:11px;color:var(--muted)}
+    .analysis-details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+    .analysis-details summary{cursor:pointer;color:var(--accent);font-weight:700}
+    .analysis-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+    .analysis-table{width:100%;min-width:760px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+    .analysis-table th,.analysis-table td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+    .analysis-table th{background:var(--surface2);color:var(--muted);font-size:12px}
+    .analysis-table tr:last-child td{border-bottom:0}
+    .analysis-table .leader-row{background:#68a9ff12}
+    .analysis-note{margin:8px 0}
+    .analysis-note>summary{cursor:pointer;color:var(--muted);font-size:12px;font-weight:600}
+    .horse{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--line)}
+    .horse:last-child{border-bottom:0}
+    .horse>span{min-width:0;overflow-wrap:anywhere}
+    .horse-number{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;border-radius:8px;background:var(--surface2);font-size:18px;font-variant-numeric:tabular-nums}
     .horse-number small,.horse>.score small{font-size:9px;letter-spacing:.08em;color:var(--muted)}
     .horse-info{display:flex;flex-direction:column;gap:2px}
     .horse-info>strong{font-size:15px;line-height:1.3}
     .horse-info>small{font-size:12px;color:var(--muted)}
-    .leader-label{color:var(--accent);font-size:11px}
-    .horse>.score{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:15px}
-    .horse-meta{grid-column:2/-1}.historical-evidence{color:var(--muted);font-size:11px;line-height:1.45}.historical-summary{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface2)}
-    @media(max-width:650px){.shell{padding:16px 14px 36px}.topbar{display:flex;flex-direction:column;align-items:stretch;gap:10px}.brand{gap:10px}.mark{width:38px;height:38px;border-radius:10px;font-size:17px}.brand h1{font-size:19px}.topbar .actions{justify-content:flex-start;gap:6px}.status{padding:5px 9px}.tabs{gap:5px;margin-bottom:12px}.tab{font-size:13px;line-height:1.25}.card{padding:15px}.card h2{font-size:16px}.sub{line-height:1.45}.controls{gap:8px}}
-    .bulletin-preview{margin-top:12px}.bulletin-preview table{width:100%;border-collapse:collapse;font-size:.82rem}.bulletin-preview th,.bulletin-preview td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.bulletin-preview th{color:var(--muted);font-weight:600}.bulletin-preview .race-title{margin:10px 0 4px;color:var(--accent);font-size:.9rem}.bulletin-preview .table-scroll{overflow-x:auto}.result-image-import{margin:14px 0 18px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}.result-image-import .actions{align-items:center}.result-image-import .result-image-title{margin:0 0 12px;color:var(--accent);font-size:1.05rem}.result-image-import .sub{margin:8px 0 0}.result-image-preview{display:block;max-width:100%;max-height:320px;margin:12px 0 0;border:1px solid var(--line);border-radius:8px;object-fit:contain}.result-image-preview[hidden]{display:none}.result-image-import .auth-status:empty{display:none}.result-image-import .auth-status.error{color:var(--red)}@media(max-width:520px){.result-image-import .actions{align-items:stretch;flex-direction:column}.result-image-import .btn{width:100%}}@media(max-width:650px){.results-submit-actions{position:sticky;bottom:0;z-index:5;margin:10px -15px -15px;padding:10px 15px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface);box-shadow:0 -8px 20px rgba(0,0,0,.2)}.results-submit-actions .btn{width:100%;min-height:48px}}
-    button:disabled{opacity:.5;cursor:not-allowed}.result-review-check{display:flex;align-items:flex-start;gap:10px;margin:12px 0;color:var(--text);font-weight:650}.result-review-check input{width:auto;flex:none;margin:3px 0 0}.results-context-select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface2);color:var(--text)}.results-textarea{min-height:180px;max-height:48vh}.results-context-controls{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 8px}.results-context-controls .control{min-width:0}.results-entry-help{margin:0 0 14px}.results-advanced-tools{margin:10px 0}.results-advanced-tools>summary{padding:10px 0;color:var(--accent);font-weight:700;cursor:pointer}.result-image-import{margin:14px 0;padding:12px}.results-training-details>summary,.results-tools>summary{cursor:pointer;color:var(--accent);font-weight:700}.results-training-details{margin-top:14px}.results-training-details>div{padding-top:10px}.results-tools{padding:14px}.results-tools-content{display:grid;gap:14px;margin-top:14px}.results-tools-content>.card{margin:0}
-    .shell{max-width:820px;padding-top:22px}.topbar{margin-bottom:10px}.intro{margin-bottom:18px;font-size:14px}.tabs{display:none}.panel{display:none}.panel.active{display:block}.panel-details{margin:10px 0;border-bottom:1px solid var(--line)}.panel-details>summary{padding:14px 2px;color:var(--text);font-weight:700;font-size:14px;cursor:pointer}.panel-details[open]>summary{margin-bottom:8px}.panel-detail-content{padding-bottom:8px}.bulletin-card{padding:22px}.bulletin-card h2{font-size:19px;margin-bottom:4px}.bulletin-card .sub{margin-bottom:18px}.bulletin-card textarea#hamBultenInput{min-height:160px}.secondary-options{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.secondary-options>summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:650}.secondary-options>summary span{font-weight:400}.secondary-options>div{margin-top:12px}.secondary-options .sub{margin:8px 0 0}.secondary-options .controls{margin-top:0}.budget-options h3{margin:0 0 12px;font-size:14px}.section-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;position:sticky;top:0;z-index:10;margin:0 0 14px;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--line)}.section-tab{min-width:0;padding:8px 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--muted);font-size:clamp(11px,3vw,13px);line-height:1.3;font-weight:650;text-wrap:balance}.section-tab[aria-selected="true"]{color:var(--text);border-color:var(--accent);background:#173252}.section-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.panel-details>summary{display:none}.memory-section{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}.memory-section>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:8px 0}#analystSignalInput{min-height:110px}.primary-action{display:block;width:100%;min-height:48px;margin-top:18px;font-size:15px}.panel-details .card{margin-bottom:12px}.panel-details[open] .panel-detail-content>div[id]{scroll-margin-top:14px}
-    @media(max-width:650px){.shell{padding:14px 12px 32px}.topbar{margin-bottom:8px}.brand h1{font-size:19px}.bulletin-card{padding:16px}.bulletin-card textarea#hamBultenInput{min-height:145px}.primary-action{margin-top:16px}}
-  </style>
-  <style>
-    .memory-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.memory-actions[hidden]{display:none}.firebase-auth-form{align-items:flex-end}.firebase-auth-form input{min-width:min(100%,260px);flex:1}.memory-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}.memory-note-list{display:grid;gap:10px;margin-top:14px}.memory-note{padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}.memory-note-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.memory-note-heading strong{font-size:13px}.memory-note-heading time{color:var(--muted);font-size:12px;white-space:nowrap}.memory-note details{margin-top:8px}.memory-note details summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:650}.memory-note-content{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.memory-note-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.memory-note-buttons .btn{padding:7px 10px;font-size:12px}.memory-status{min-height:22px;margin:8px 0 0}.memory-status:empty{display:none}.memory-char-count{text-align:right;font-variant-numeric:tabular-nums}.memory-file-input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.memory-bank-card select{width:100%;border:1px solid #31435b;background:#0b1525;color:var(--text);border-radius:10px;padding:11px 12px}.memory-tools>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:12px 0}.memory-tools[open]>summary{margin-bottom:8px}
-    @media(max-width:520px){.memory-actions{flex-direction:column}.memory-actions .btn{width:100%}.memory-note-heading{flex-direction:column;gap:2px}}@media(max-width:650px){input,select,textarea{font-size:16px}}
-    .memory-section{border-color:var(--line)}.memory-section>summary{color:var(--text)}.memory-tools>summary{padding:14px 0;color:var(--accent)}.memory-bank-card{border-color:color-mix(in srgb,var(--accent) 22%,var(--line));background:var(--surface)}.memory-bank-card .secondary-options{border-color:var(--line)}.memory-bank-card .stat,.memory-bank-card .memory-note{background:var(--surface2);border-color:var(--line)}.memory-bank-card select,.memory-bank-card textarea{background:#080f1b;color:var(--text);border-color:var(--line)}.memory-status{padding:0}.memory-status.success:not(:empty){padding:10px 12px;border:1px solid color-mix(in srgb,var(--green) 35%,var(--line));border-radius:9px;background:color-mix(in srgb,var(--green) 8%,var(--surface));color:var(--green)}.memory-status.error{color:var(--red)}#saveMemoryNoteButton{background:var(--accent);color:#07111f;font-weight:750}.memory-note-content{color:var(--text)}
-  </style>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0b1220;
-      --surface: #111c2e;
-      --surface2: #16243a;
-      --text: #edf3fb;
-      --muted: #9aabc1;
-      --line: #26364e;
-      --accent: #68a9ff;
-      --green: #35c793;
-      --amber: #f3b84f;
-      --red: #f07474;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    .shell {
-      max-width: 920px;
-      padding-top: 24px;
-    }
-
-    .topbar {
-      margin-bottom: 12px;
-    }
-
-    .mark {
-      border-color: color-mix(in srgb, var(--accent) 24%, transparent);
-      background: color-mix(in srgb, var(--accent) 10%, var(--surface));
-      color: var(--accent);
-    }
-
-    .intro {
-      max-width: 720px;
-      line-height: 1.55;
-    }
-
-    .section-nav {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-      padding: 7px;
-      border: 1px solid var(--line);
-      border-radius: 13px;
-      background: color-mix(in srgb, var(--surface) 94%, var(--bg));
-      box-shadow: 0 4px 14px color-mix(in srgb, var(--text) 5%, transparent);
-    }
-
-    .section-tab {
-      min-height: 44px;
-      padding: 9px 8px;
-      border: 1px solid transparent;
-      border-radius: 9px;
-      color: var(--muted);
-      font-size: 13px;
-      transition: background-color 160ms ease, color 160ms ease;
-    }
-
-    .section-tab:hover:not([aria-selected="true"]) {
-      background: var(--surface2);
-      color: var(--text);
-    }
-
-    .section-tab[aria-selected="true"] {
-      border-color: var(--accent);
-      background: var(--accent);
-      color: var(--surface);
-    }
-
-    .card,
-    .bulletin-card {
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: var(--surface);
-      box-shadow: 0 2px 8px color-mix(in srgb, var(--text) 4%, transparent);
-    }
-
-    .bulletin-card {
-      padding: 22px;
-    }
-
-    .card h2,
-    .bulletin-card h2 {
-      color: var(--text);
-      line-height: 1.35;
-    }
-
-    .field-label {
-      color: var(--text);
-    }
-
-    textarea,
-    input,
-    select,
-    .results-context-select,
-    .coupon-record select,
-    .coupon-record input,
-    .controls select,
-    .memory-bank-card select {
-      border-color: var(--line);
-      background: var(--surface);
-      color: var(--text);
-    }
-
-    textarea::placeholder,
-    input::placeholder {
-      color: var(--muted);
-    }
-
-    textarea:focus,
-    input:focus,
-    select:focus-visible {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
-    }
-
-    .status {
-      border-color: color-mix(in srgb, var(--green) 30%, transparent);
-      background: color-mix(in srgb, var(--green) 9%, var(--surface));
-      color: var(--green);
-      font-weight: 650;
-    }
-
-    .stat,
-    .memory-note,
-    .coupon-leg,
-    .result-image-import {
-      border-color: var(--line);
-      background: var(--surface2);
-    }
-
-    .horse-number {
-      background: var(--surface2);
-      color: var(--text);
-    }
-
-    .leader-label,
-    .coupon-net,
-    .coupon-leg-summary {
-      color: var(--green);
-    }
-
-    .horse > .score {
-      grid-column: 3;
-    }
-
-    .horse-reasoning {
-      grid-column: 2 / -1;
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      background: var(--surface2);
-      padding: 9px 11px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.5;
-    }
-
-    .horse-reasoning summary {
-      cursor: pointer;
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    .horse-reasoning p {
-      margin: 8px 0 0;
-    }
-
-    .horse-reasoning ul {
-      margin: 8px 0 0;
-      padding-left: 18px;
-    }
-
-    .section-tab:focus-visible,
-    button:focus-visible,
-    summary:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    @media (max-width: 650px) {
-      .shell {
-        padding: 14px 12px 32px;
-      }
-
-      .topbar {
-        gap: 9px;
-      }
-
-      .bulletin-card {
-        padding: 16px;
-      }
-
-      .section-nav {
-        top: 0;
-        gap: 4px;
-        padding: 5px;
-      }
-
-      .section-tab {
-        min-height: 42px;
-        padding: 8px 5px;
-        font-size: 12px;
-      }
-    }
-
-    #ogrenmeLogAlani .alert {
-      margin: 10px 0;
-      padding: 12px 14px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--surface2);
-      color: var(--text);
-      line-height: 1.5;
-    }
-
-    #ogrenmeLogAlani .alert.success {
-      border-color: color-mix(in srgb, var(--green) 42%, var(--line));
-      background: color-mix(in srgb, var(--green) 11%, var(--surface));
-      color: var(--green);
-    }
-
-    #ogrenmeLogAlani .alert.warning {
-      border-color: color-mix(in srgb, var(--amber) 42%, var(--line));
-      background: color-mix(in srgb, var(--amber) 9%, var(--surface));
-      color: var(--text);
-    }
-
-    #ogrenmeLogAlani .alert.error {
-      border-color: color-mix(in srgb, var(--red) 42%, var(--line));
-      background: color-mix(in srgb, var(--red) 9%, var(--surface));
-      color: var(--text);
-    }
-
-    .result-image-import > summary,
-    .result-comparison-details > summary {
-      cursor: pointer;
-      color: var(--accent);
-      font-weight: 650;
-    }
-
-    .result-image-import > summary {
-      list-style: none;
-    }
-
-    .result-image-import > summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .result-image-import > summary::after {
-      content: "+";
-      float: right;
-    }
-
-    .result-image-import[open] > summary::after {
-      content: "−";
-    }
-
-    .result-comparison-details {
-      margin: 10px 0 0;
-      padding: 12px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--surface);
-    }
-
-    .result-comparison-details .card {
-      margin: 10px 0 0;
-      padding: 12px;
-    }
-
-    .shadow-signal-attestation {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      margin-top: 12px;
-      color: var(--text);
-    }
-
-    .shadow-signal-attestation input {
-      width: auto;
-      flex: 0 0 auto;
-      margin-top: 4px;
-    }
-
-    .coupon-builder{display:grid;gap:12px}.coupon-builder h2,.coupon-builder .sub{margin-bottom:0}.coupon-builder>#kuponAlani:not([hidden]){display:grid;gap:10px}.coupon-history-tools>summary{cursor:pointer;color:var(--accent);font-weight:700}.coupon-history-tools[open]>summary{margin-bottom:14px}.coupon-manual-form{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}.coupon-manual-form .btn{grid-column:1/-1}.coupon-history-tools #couponMetrics{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}.coupon-history-tools #sixLegEvaluation{margin:12px 0}.coupon-history-tools #couponHistoryArea{display:grid;gap:10px}.coupon-history-tools #couponCreateStatus:empty{display:none}@media(max-width:520px){.coupon-manual-form{grid-template-columns:1fr}.coupon-manual-form .btn{grid-column:auto}}
-    .race{color:var(--text)}.race .horse-info>strong{color:var(--text)}.race .horse-info>small{color:var(--muted)}.race .horse-info>small.leader-label{color:var(--accent)}.race .horse-meta,.race .historical-evidence,.race .hint{color:var(--muted)}.section-tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
-    .race,.coupon,.coupon-record{content-visibility:auto;contain-intrinsic-size:auto 420px}
+    .leader-label{color:var(--green);font-size:11px}
+    .horse>.score{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
+    .horse-meta{grid-column:2/-1}
+    .horse-reasoning{grid-column:2/-1;border:1px solid var(--line);border-radius:9px;background:var(--surface2);padding:9px 11px;color:var(--muted);font-size:12px}
+    .horse-reasoning summary{cursor:pointer;color:var(--accent);font-weight:700}
     .horse-reasoning-body{padding-top:4px}
-    [aria-busy="true"]{cursor:progress}
+    .historical-evidence{color:var(--muted);font-size:11px;line-height:1.45}
+    .historical-summary{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface2)}
+    .formula-lab-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:8px 0}
+    .formula-lab-controls label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+    .formula-lab-controls input[type="range"]{width:140px}
+    .formula-lab-table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0 14px}
+    .formula-lab-table th,.formula-lab-table td{border-bottom:1px solid #23334a;padding:4px 6px;text-align:right}
+    .formula-lab-table th:first-child,.formula-lab-table td:first-child{text-align:left}
+    .formula-weights{margin:8px 0}
+    .formula-weights summary{cursor:pointer;color:var(--accent);font-size:12px}
+    .spec-card summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14px}
+    .spec-card[open] summary{margin-bottom:10px}
+    .spec-card h3{font-size:13px;margin:14px 0 4px;color:var(--accent)}
+    .spec-card ul,.spec-card ol{margin:6px 0;padding-left:18px;font-size:13px;color:var(--muted);line-height:1.55}
+    .spec-card code{background:var(--surface2);border-radius:4px;padding:1px 4px;font-size:12px}
+    .result-image-import{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
+    .result-image-import>summary,.result-comparison-details>summary{cursor:pointer;color:var(--accent);font-weight:650}
+    .result-image-preview{display:block;max-width:100%;max-height:320px;margin:12px 0 0;border:1px solid var(--line);border-radius:8px;object-fit:contain}
+    .result-image-preview[hidden]{display:none}
+    .results-context-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .results-textarea{min-height:180px;max-height:48vh}
+    .results-entry-help{margin:0 0 14px}
+    .results-advanced-tools{margin:10px 0}
+    .results-advanced-tools>summary,.results-training-details>summary,.results-tools>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:10px 0}
+    .results-training-details{margin-top:14px}
+    .results-training-details>div{padding-top:10px}
+    .results-tools-content{display:grid;gap:14px;margin-top:10px}
+    .results-tools-content>.card{margin:0}
+    .result-comparison-details{margin:10px 0 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+    .memory-section{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
+    .memory-section>summary{cursor:pointer;color:var(--text);font-weight:700;padding:8px 0}
+    .memory-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+    .memory-actions[hidden]{display:none}
+    .firebase-auth-form{align-items:flex-end}
+    .memory-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+    .memory-note-list{display:grid;gap:10px;margin-top:14px}
+    .memory-note{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
+    .memory-note-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    .memory-note-heading strong{font-size:13px}
+    .memory-note-heading time{color:var(--muted);font-size:12px;white-space:nowrap}
+    .memory-note details{margin-top:8px}
+    .memory-note details summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:650}
+    .memory-note-content{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+    .memory-note-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .memory-note-buttons .btn{padding:7px 10px;font-size:12px}
+    .memory-status{min-height:20px;margin:8px 0 0}
+    .memory-status:empty{display:none}
+    .memory-status.success:not(:empty){padding:9px 11px;border:1px solid #285947;border-radius:8px;background:#102b27;color:var(--green)}
+    .memory-status.error{color:var(--red)}
+    .memory-char-count{text-align:right;font-variant-numeric:tabular-nums}
+    .memory-file-input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+    .memory-tools>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:10px 0}
+    .secondary-options{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+    .secondary-options>summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:650}
+    .secondary-options>div{margin-top:12px}
+    .auth-status{margin:12px 0 0;font-size:13px;color:var(--muted)}
+    .auth-status.error{color:var(--red)}
+    .backtest-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+    .backtest-controls .control{flex:1 1 140px;min-width:0}
+    .shadow-signal-attestation{display:flex;align-items:flex-start;gap:10px;margin-top:12px}
+    .shadow-signal-attestation input{width:auto;flex:0 0 auto;margin-top:4px}
+    .coupon-settings{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+    .coupon-settings .control{display:flex;flex-direction:column;gap:7px;min-width:0}
+    .coupon-settings .control>small:first-child{min-height:2.4em;display:flex;align-items:flex-end}
+    .coupon-settings .control input,.coupon-settings .control select{height:44px}
+    .value-flag,.meter,.second-opinion,.distance-dosage,.consensus-ranking,.pre-race-check,.market-movement{margin:8px 0;font-size:12px;color:var(--muted)}
+    .second-opinion strong,.distance-dosage strong,.consensus-ranking strong,.pre-race-check strong,.market-movement strong{color:var(--text)}
     .small-kurgu-best td{background:var(--surface2)}
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
+    [aria-busy="true"]{cursor:progress}
+    @media(max-width:720px){.controls{grid-template-columns:1fr 1fr}.controls .btn{grid-column:1/-1}.coupon-settings,.results-context-controls{grid-template-columns:1fr}.bulletin-budget{grid-template-columns:1fr}}
+    @media(max-width:650px){.shell{padding:14px 12px 40px}.topbar{gap:8px}.card{padding:15px}.section-nav{gap:4px;padding:5px}.section-tab{min-height:42px;padding:8px 5px;font-size:12px}.coupon-choices{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:10px}.stat strong{font-size:17px}.results-submit-actions{position:sticky;bottom:0;z-index:5;margin:10px -15px -15px;padding:10px 15px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}.results-submit-actions .btn{width:100%;min-height:48px}.memory-actions{flex-direction:column}.memory-actions .btn{width:100%}input,select,textarea{font-size:16px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+    .race,.coupon,.coupon-record{content-visibility:auto;contain-intrinsic-size:auto 420px}
   </style>
-<style>
-.coupon-settings,.budget-options .coupon-settings{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-.coupon-settings .control{display:flex;flex-direction:column;gap:7px;min-width:0}.checkbox-control{display:flex;flex-direction:row;align-items:center;gap:8px}.checkbox-control input{width:auto;height:auto;flex:none}
-.coupon-settings .control > small:first-child{display:flex;align-items:flex-end;min-height:2.7em;line-height:1.3}
-.coupon-settings .control input,.coupon-settings .control select{height:44px}
-.coupon-mode-note{margin:6px 0 0;color:#9dcaff}
-.coupon-auto-mode{margin:6px 0 0;font-size:12px;color:#9dcaff}
-.pool-adjustment{display:block;margin-top:6px;padding:8px 10px;border:1px solid #66552f;border-radius:8px;background:#302814;color:#ffe3a1;font-size:12px;line-height:1.45}
-.build-badge{position:fixed;right:10px;bottom:10px;z-index:40;padding:3px 10px;border:1px solid #35537b;border-radius:999px;background:#0c192aee;color:#9dcaff;font-size:11px;font-weight:650;letter-spacing:.02em;pointer-events:none;box-shadow:0 4px 14px #03091466}
-@media (max-width:720px){.coupon-settings,.budget-options .coupon-settings{grid-template-columns:1fr}.coupon-settings .control > small:first-child{min-height:0}}
-
-.budget-kurgu-card{border:1px solid var(--line);border-radius:12px;background:var(--surface2);padding:12px}
-.budget-kurgu-card>header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
-.budget-kurgu-card>header strong{font-size:16px}
-.budget-kurgu-card>header small{color:var(--muted);font-size:11px}
-.budget-kurgu-pool{border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--surface)}
-.budget-kurgu-head{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
-.budget-kurgu-head span{font-size:11px;color:var(--muted);white-space:nowrap}
-.budget-kurgu-picks{margin:6px 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
-.budget-kurgu-pool .hint{margin:4px 0 8px;font-size:11px}
-.budget-use{width:100%;min-height:36px;padding:7px 8px;font-size:12px}
-
-
-.backtest-controls{display:flex;flex-wrap:wrap;align-items:end}
-.backtest-controls .control{flex:1 1 140px;min-width:0}
-.backtest-controls .btn{flex:0 0 auto}
-
-
-.bulletin-budget{margin-top:14px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px;align-items:end}
-.bulletin-budget .sub{margin:0}
-.bulletin-budget-hint{font-size:12px;line-height:1.45;margin:4px 0 0}
-.kurgu-coupons{display:grid;gap:16px}
-.kurgu-pool h3{font-size:16px;margin:0 0 8px}
-.coupon-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.coupon-choice{display:grid;gap:8px;align-content:start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
-.coupon-choice.robot{border-color:#35537b;background:#0c192a}
-.coupon-choice h4{margin:0;font-size:14px}
-.coupon-choice-meta{margin:0;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
-.coupon-choice-gap{margin:2px 0 0;color:var(--warn,#b45309);font-size:12px;font-variant-numeric:tabular-nums}
-.coupon-choice-confidence{margin:2px 0 0;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
-.coupon-choice-picks{margin:0;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
-.coupon-choice .btn{padding:8px 11px;font-size:12px;justify-self:start}
-.pool-value{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--surface2)}
-.pool-value>summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--text)}
-.pool-value[open]>summary{margin-bottom:8px}
-.pool-value-controls{margin:8px 0}
-.pool-value-line{margin:8px 0 0;font-size:12px;line-height:1.6;font-variant-numeric:tabular-nums}
-.pool-value-positive{color:#7ee0a2}
-.kurgu-advanced-card summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14px}
-.kurgu-advanced-card[open] summary{margin-bottom:10px}
-.analysis-note{margin:8px 0}
-.analysis-note>summary{cursor:pointer;color:var(--muted);font-size:12px;font-weight:600}
-.coupon-source{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:baseline;margin:0 0 10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font-size:13px}
-.coupon-source strong{font-size:14px}
-.coupon-source span{color:var(--muted);font-size:12px}
-.coupon-source.robot{border-color:#35537b;background:#0c192a}
-.coupon-source.robot strong{color:var(--amber)}
-.coupon-leg-detail{margin-top:6px}
-.coupon-leg-detail>summary{cursor:pointer;color:var(--muted);font-size:11px;font-weight:600}
-.coupon-leg-reason{display:block;margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
-.coupon-notes{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
-.coupon-notes>summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:13px}
-.coupon-notes .coupon-intro{margin-top:8px}
-@media(max-width:650px){.bulletin-budget{grid-template-columns:1fr}.coupon-choices{grid-template-columns:1fr}}
-.formula-lab-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:8px 0}
-.formula-lab-controls label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--muted)}
-.formula-lab-controls input[type="range"]{width:140px}
-.formula-lab-table{width:100%;border-collapse:collapse;font-size:.78rem;margin:8px 0 14px}
-.formula-lab-table th,.formula-lab-table td{border-bottom:1px solid rgba(255,255,255,.08);padding:4px 6px;text-align:right}
-.formula-lab-table th:first-child,.formula-lab-table td:first-child{text-align:left}
-.formula-weights{margin:8px 0}.formula-weights summary{cursor:pointer;color:#9dcaff;font-size:.8rem}
-</style>
 </head>
 <body>
   <main class="shell">
-    <header class="topbar"><div class="brand"><div class="mark" aria-hidden="true">YR</div><div><p class="eyebrow">Yarış Robotu</p><h1>Analiz ve Kurgu</h1></div></div><div class="actions"><a class="btn secondary" href="/kurgu/">Kurgu stüdyosu</a><button class="btn secondary" id="installAppBtn" type="button" aria-label="Uygulamayı ana ekrana yükle" hidden>Yükle</button><span class="status" id="appStatus" role="status" aria-live="polite">● Başlatılıyor…</span><span class="status" id="modelBadge" hidden>Deterministik model</span></div></header>
-    <p class="intro">Yarış Robotu yalnızca paylaştığınız bülten ve onayladığınız sonuçlarla çalışır. Kupon önerileri bilgilendirme amaçlıdır; gerçek bahis veya ödeme yapılmaz.</p>
-    <nav class="section-nav" role="tablist" aria-label="Uygulama bölümleri"><button class="section-tab" id="tab-bulten" type="button" role="tab" aria-controls="panel-bulten" aria-selected="true" tabindex="0">Bülten</button><button class="section-tab" id="tab-kurgu" type="button" role="tab" aria-controls="panel-kurgu" aria-selected="false" tabindex="-1">Kurgu</button><button class="section-tab" id="tab-analiz" type="button" role="tab" aria-controls="panel-analiz" aria-selected="false" tabindex="-1">Analiz</button><button class="section-tab" id="tab-ogrenme" type="button" role="tab" aria-controls="panel-ogrenme" aria-selected="false" tabindex="-1">Sonuç</button></nav>
+    <header class="topbar">
+      <div class="brand"><div class="mark" aria-hidden="true">YR</div><div><p class="eyebrow">Yarış Robotu</p><h1>Analiz ve Kurgu</h1></div></div>
+      <div class="actions">
+        <a class="btn secondary" href="/kurgu/">Kurgu stüdyosu</a>
+        <button class="btn secondary" id="installAppBtn" type="button" aria-label="Uygulamayı ana ekrana yükle" hidden>Yükle</button>
+        <span class="status" id="appStatus" role="status" aria-live="polite">● Başlatılıyor…</span>
+        <span class="status" id="modelBadge" hidden>Deterministik model</span>
+      </div>
+    </header>
+    <p class="intro">Bülteni yapıştırın; sistem koşuları okur, puanlar ve altılı kuponunu kurar. Kupon önerileri bilgilendirme amaçlıdır, bahis/ödeme yapılmaz.</p>
+
+    <nav class="section-nav" role="tablist" aria-label="Uygulama bölümleri">
+      <button class="section-tab" id="tab-bulten" type="button" role="tab" aria-controls="panel-bulten" aria-selected="true" tabindex="0">Bülten</button>
+      <button class="section-tab" id="tab-kurgu" type="button" role="tab" aria-controls="panel-kurgu" aria-selected="false" tabindex="-1">Kurgu</button>
+      <button class="section-tab" id="tab-analiz" type="button" role="tab" aria-controls="panel-analiz" aria-selected="false" tabindex="-1">Analiz</button>
+      <button class="section-tab" id="tab-ogrenme" type="button" role="tab" aria-controls="panel-ogrenme" aria-selected="false" tabindex="-1">Sonuç</button>
+    </nav>
+
     <section class="panel active" id="panel-bulten" role="tabpanel" aria-labelledby="tab-bulten" tabindex="0">
-      <div class="card bulletin-card"><h2>Bülteninizi ekleyin</h2><p class="sub">Tam bülten metnini yapıştırın. Tarih, hipodrom, koşular ve at bilgileri bültenden otomatik okunur; belirsiz alanlar uydurulmaz.</p><label class="field-label" for="hamBultenInput">Yarış bülteni</label><textarea id="hamBultenInput" placeholder="TJK CSV programını (noktalı virgüllü) veya tarih, hipodrom, koşu başlıkları ve at listesini buraya yapıştırın." spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea><p class="sub bulletin-budget-hint">TJK sayfasından indirdiğiniz CSV programını metin olarak kopyalayıp yukarıdaki alana yapıştırın; bülten otomatik okunur ve analiz başlar.</p><div id="bultenOnizleme"></div><div class="bulletin-budget"><label class="control" for="butceInput"><small>Kupon bütçesi (TL)</small><input id="butceInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 80"></label><label class="control" for="birimInput"><small>Kolon birim fiyatı (TL)</small><input id="birimInput" type="text" value="1.25" inputmode="decimal" autocomplete="off"></label></div><p class="sub bulletin-budget-hint" id="birimFiyatOneri"></p><p class="sub bulletin-budget-hint" id="venueNotice" role="status" aria-live="polite"></p><p class="sub bulletin-budget-hint" id="bulletinBudgetHint">Bütçe ve birim fiyat Kurgu sekmesindeki iki kuponu da besler: senin bütçen ve Yarış Robotu önerisi.</p></div><div class="actions" style="margin-top:12px"><button class="btn secondary" id="clearButton" type="button">Bülteni temizle</button><button class="btn primary-action" id="analyzeButton" type="button">Analizi başlat</button></div><div id="bultenUyariAlani" aria-live="polite"></div></section>
+      <div class="card bulletin-card">
+        <h2>Bülteninizi ekleyin</h2>
+        <p class="sub">Tam bülten metnini yapıştırın. Tarih, hipodrom, koşular ve at bilgileri bültenden okunur; belirsiz alan uydurulmaz.</p>
+        <label class="field-label" for="hamBultenInput">Yarış bülteni</label>
+        <textarea id="hamBultenInput" placeholder="TJK CSV programını (noktalı virgüllü) veya tarih, hipodrom, koşu başlıkları ve at listesini buraya yapıştırın." spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+        <div id="bultenOnizleme"></div>
+        <div class="bulletin-budget">
+          <label class="control" for="butceInput"><small>Kupon bütçesi (TL)</small><input id="butceInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 80"></label>
+          <label class="control" for="birimInput"><small>Kolon birim fiyatı (TL)</small><input id="birimInput" type="text" value="1.25" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <p class="sub bulletin-budget-hint" id="birimFiyatOneri"></p>
+        <p class="sub bulletin-budget-hint" id="venueNotice" role="status" aria-live="polite"></p>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn secondary" id="clearButton" type="button">Bülteni temizle</button>
+          <button class="btn primary-action" id="analyzeButton" type="button">Analizi başlat</button>
+        </div>
+        <div id="bultenUyariAlani" aria-live="polite"></div>
+      </div>
+    </section>
+
     <section class="panel" id="panel-kurgu" role="tabpanel" aria-labelledby="tab-kurgu" tabindex="0">
       <section class="card kurgu-coupons-card" aria-labelledby="kurguCouponsTitle">
         <h2 id="kurguCouponsTitle">Altılı kuponları</h2>
-        <p class="sub" id="kurguCouponsHint">Bülten sekmesindeki bütçe ve birim fiyatla hesaplanır. Her altılı için iki kupon gösterilir: senin bütçen ve Yarış Robotu önerisi.</p>
-        <p class="sub coupon-mode-note" id="couponModeNote">Kupon modu otomatik seçilir: Dengeli veya 6/6 avcısı.</p>
+        <p class="sub" id="kurguCouponsHint">Bülten sekmesindeki bütçe ve birim fiyatla hesaplanır: senin bütçen ve Yarış Robotu önerisi.</p>
+        <p class="sub coupon-mode-note" id="couponModeNote">Kupon modu otomatik seçilir: dengeli veya 6/6 avcısı.</p>
         <div id="kurguCoupons" class="kurgu-coupons" aria-live="polite"><p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p></div>
       </section>
       <details class="card kurgu-advanced-card">
         <summary>Gelişmiş kurgu ayarı</summary>
         <label class="control"><small>Küçük 6/6 modu</small><select id="smallSixMode"><option value="form" selected>Form wildcard (önerilen)</option><option value="form+surprise">Form + Sürpriz adayı (2)</option><option value="form+surprise4">Form + Sürpriz adayı (4)</option><option value="standard">Standart (en ucuz)</option></select></label>
-        <p class="sub">Form wildcard yalnızca dar bütçede ek 3. at ekler. Robot önerisi her zaman kapsamı en çok artıran ayağa 3. atı koyar.</p>
         <label class="control checkbox-control" for="listOrderToggle"><input id="listOrderToggle" type="checkbox" checked><small>Liste sırası (ilk 3 seçim)</small></label>
         <label class="control checkbox-control" for="breakModeToggle"><input id="breakModeToggle" type="checkbox" checked><small>Kırılma kurgusu (güvenli ayakta tek at)</small></label>
-        <p class="sub">Kuponun ilk 3 seçimi 16 sinyalli liste modelinden, 4.+ seçimleri piyasa (AGF/oran) sırasından gelir. Arşivde 4/6+ 300 TL'de +4,5 puan (p=0,046), 600 TL'de +4,2 puan (5/5 kat pozitif). Kapatırsanız piyasa öncelikli birleşim kullanılır.</p>
+        <p class="hint">İlk 3 seçim 16 sinyalli liste modelinden, sonraki seçimler piyasa (AGF/oran) sırasından gelir. Kapatırsanız piyasa öncelikli birleşim kullanılır.</p>
       </details>
       <section class="card coupon-builder" id="couponBuilderCard" aria-labelledby="couponBuilderTitle" hidden>
         <h2 id="couponBuilderTitle">Açılan tam kupon</h2>
@@ -445,10 +292,253 @@
       </section>
     </section>
 
-    <details class="panel panel-details" id="panel-analiz" role="tabpanel" aria-labelledby="tab-analiz" tabindex="0"><summary>Analiz</summary><div class="panel-detail-content"><div class="card" id="analysisEmptyState"><h2>Henüz analiz yok</h2><p class="sub">Bülten verileri karşılaştırıldıktan sonra analiz bulguları burada görünür; eksik verilerle sonuç uydurulmaz.</p><button class="btn secondary" id="goToBulletinButton" type="button">Bülteni ekle</button></div><details class="analysis-details model-inventory"><summary>Deterministik model ve görev durumu</summary><div><p id="deterministicInventorySummary" class="sub">Model özeti yükleniyor…</p><ul id="modelFeatureList" class="model-feature-list" style="columns:2;margin:8px 0;padding-left:20px"></ul><p id="modelLearningStatus" class="hint" role="status" aria-live="polite">Ortak model öğrenme durumu, arşiv eşitlendiğinde okunur.</p></div></details><details class="card formula-lab" id="formulaLab"><summary>Formül laboratuvarı (deneysel)</summary><p class="hint">Yapıştırılan bültenin parse edilmiş atları üzerinde Benter, Kelly ve Beyer hesaplar; puanlama ve kupon değişmez.</p><p class="hint" id="formulaLabRecord" role="status" aria-live="polite">Formül laboratuvarı kaydı: bülten analiz edilince koşular otomatik kaydedilir; sonuç girdikçe isabet burada izlenir.</p><div class="formula-lab-controls"><label>Benter β <input id="formulaBenterBeta" type="range" min="0" max="1" step="0.05" value="0.9"></label><label>Kelly c <input id="formulaKellyFraction" type="number" min="0.05" max="1" step="0.05" value="0.25"></label><label>Beyer kg katsayısı <input id="formulaBeyerK" type="number" min="0" max="0.5" step="0.01" value="0.18"></label><button id="formulaLabRun" class="btn secondary" type="button">Hesapla</button></div><details class="formula-weights"><summary>Özel ağırlıklar</summary><div class="formula-lab-controls"><label>HP <input id="formulaRatingWeight" type="range" min="0" max="30" step="0.5" value="19.5"></label><label>Form <input id="formulaFormWeight" type="range" min="0" max="30" step="0.5" value="16.8"></label><label>Piyasa <input id="formulaMarketWeight" type="range" min="0" max="30" step="0.5" value="15"></label><label>Derece <input id="formulaTimeWeight" type="range" min="0" max="20" step="0.5" value="5.3"></label><label>Sınıf <input id="formulaClassWeight" type="range" min="0" max="20" step="0.5" value="6.2"></label><label>Jokey <input id="formulaJockeyWeight" type="range" min="0" max="20" step="0.5" value="2.2"></label><label>Sıklet <input id="formulaWeightFit" type="range" min="0" max="20" step="0.5" value="1.3"></label></div></details><div id="formulaLabOutput" class="formula-lab-output"></div></details><div id="dogrulamaRaporuAlani"></div><div id="kosuSonucAlani"></div></div></details>
-<details class="panel panel-details" id="panel-ogrenme" role="tabpanel" aria-labelledby="tab-ogrenme" tabindex="0"><summary>Sonuçlardan öğren</summary><div class="panel-detail-content"><div class="card"><h2>Kapalı devre öğrenme</h2><p class="sub">Resmî yarış arşivi ortak analiz bağlamı sağlar. Pedigri/orijin, zemin-mesafe ve jokey sinyalleri yalnızca eşleşen veri varsa puanlanır. Kişisel sonuçlar tahminle eşleştirilip sizce onaylanınca kişisel model eğitilir; model ancak ileri-tarih doğrulamasında iyileşirse ağırlıkları günceller. Oturum açmadan hafıza bu cihazda kalır, oturum açınca hesabınızla eşitlenir.</p><p id="externalSignalStatus" class="sub" role="status" aria-live="polite">Arşiv, ilk bülten analizi sırasında veya aşağıdan elle eşitlediğinizde yüklenir. Pedigri, derece, jokey, pist ve mesafe geçmişi yalnızca eşleşen kayıtlar üzerinden analize katılır.</p><div id="archiveSignalControls" class="actions" aria-label="Arşiv eşitleme"></div></div><div class="card"><h2>Sonuç bülteni · hafızaya kaydet</h2><p class="sub">Sonuç tablosunu olduğu gibi yapıştırın; tablonun üstündeki tarih ve hipodrom satırı otomatik okunur, alanlar kendiliğinden dolar. Hipodrom adı uydurulmaz: yalnızca tanınan TJK pistleri ve yabancı pistler kabul edilir. Sistem önce kaydı bu cihazın hafızasına yazar, sonra eşleşen tahminlerle karşılaştırır. Giriş yaptıysanız kişisel hafızanız hesabınızla eşitlenir. Yalnızca doğrulanan ve onaylanan eşleşmeler model öğrenmesinde kullanılır; eşleşmeyen kayıt silinmez veya tahmin edilmez. Eşleşmeyen sonuçlar da at, jokey, hipodrom ve pist geçmişi olarak sonraki analizlerde kullanılır; yalnızca isabet istatistiğine ve model ağırlıklarına katılmaz.</p><div class="controls results-context-controls"><label class="control" for="resultsDateInput"><small>Yarış tarihi</small><input id="resultsDateInput" type="date" aria-describedby="resultsEntryHelp"></label><input id="resultsCityInput" type="hidden"></div><p id="resultsEntryHelp" class="sub results-entry-help">Sonuçları her koşu için koşu numarası, at numarası, at adı ve bitiriş sırasıyla girin. Örnek:<br><code>1. Koşu 14:00</code><br><code>At No | At İsmi | Sıra</code><br><code>3 | KIR AT | 1</code><br><code>5 | KARA AT | 2</code><br>Hipodromu sistem yapıştırdığınız metinden otomatik algılar (örn. <code>İzmir 11.12.2026 Cuma</code>); tanınmayan ad uydurulmaz. Tarihi de aynı satırdan okur. Fotoğraf yükleyebilir veya güvenilir arşivdeki sonucu kullanabilirsiniz.</p><details class="results-training-details"><summary>Eşleşme belirsizse analizi elle seç</summary><label class="field-label" for="resultsContextInput">Kayıtlı analiz</label><select class="results-context-select" id="resultsContextInput" aria-describedby="resultsContextHelp"></select><p id="resultsContextHelp" class="sub">Otomatik eşleşme sonuç metnindeki at numarası ve adını kullanır.</p><button class="btn secondary" id="loadArchivedResultsButton" type="button" disabled>Seçili analizin mevcut arşiv sonucunu getir</button><p id="archivedResultsStatus" class="sub" role="status" aria-live="polite"></p></details><label class="field-label" for="sonucluBultenInput">Koşu sonuç tablosu</label><textarea class="results-textarea" id="sonucluBultenInput" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="resultsEntryHelp" placeholder="Sonuç tablosunu buraya yapıştırın: koşu no, at no, at ismi ve bitiriş sırası."></textarea><details class="result-image-import"><summary class="result-image-title">Fotoğraf ile sonuç ekle (isteğe bağlı)</summary><div class="result-image-content"><div class="actions"><label class="sr-only" for="resultsImageInput">Fotoğraf veya ekran görüntüsü seç</label><button class="btn secondary" id="chooseResultsImageButton" type="button" aria-describedby="resultsImageHelp">Fotoğraf yükle</button><input id="resultsImageInput" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" tabindex="-1" aria-hidden="true"><button class="btn secondary" id="readResultsImageButton" type="button" disabled>Görselden metni oku</button></div><p id="resultsImageHelp" class="sub">JPG, PNG veya WebP, en fazla 15 MB. Mümkünse ekran görüntüsünü yarış sonuç tablosuna kırpın; tarayıcı çubuğu, site menüsü ve gezinme alanlarını dahil etmeyin. OCR yalnızca sıra/at bilgisi içeren yarış sonuçlarını metne ekler. Fotoğraf yalnızca bu cihazda saklanır.</p><img id="resultsImagePreview" class="result-image-preview" alt="Seçilen sonuç tablosu önizlemesi" hidden><p id="resultsImageStatus" class="auth-status sub" role="status" aria-live="polite"></p></div></details><div class="actions results-submit-actions"><button class="btn green" id="learnButton" type="button">Sonucu hafızaya kaydet ve karşılaştır</button><button class="btn secondary" id="clearResultFormButton" type="button">Formu temizle</button></div><div id="ogrenmeLogAlani" aria-live="polite"></div><details class="results-training-details"><summary>Model öğrenme durumu</summary><div id="trainingReportArea" class="sub" role="status" aria-live="polite"></div></details></div><details class="results-advanced-tools"><summary>Diğer araçlar · arşiv, kupon ve geriye dönük test</summary><div class="card"><h2>Puanlama doğrulaması: düşük puanlı kazananları izle</h2><p class="sub">TJK arşivindeki tarih aralığını geriye dönük ve gerçek sonuçlarla karşılaştırır. Kazananın model sırasını, ilk tercihin isabetini ve sürpriz adaylarının kazananı kapsama oranını ayrı gösterir. Bu sonuçlar tahmin garantisi değildir; 30’dan az seçim adayı güvenilir doğrulama sayılmaz.</p><div class="controls backtest-controls"><label class="control"><small>Başlangıç</small><input id="backtestFrom" type="date"></label><label class="control"><small>Bitiş</small><input id="backtestTo" type="date"></label><label class="control"><small>Kapsam</small><select id="backtestScope"><option value="domestic" selected>Yerli</option><option value="foreign">Yabancı</option><option value="all">Tümü</option></select></label><button class="btn" id="backtestButton" type="button">Arşivle karşılaştır</button></div><p class="sub" style="margin:10px 0 0">Yerli, modelin eğitim aldığı arşivdir; yabancı ve tümü karşılaştırma içindir. Yabancı arşiv büyükse en yeni 2.000 koşu örneklenir.</p><div id="backtestSummary" aria-live="polite"></div></div><div class="card"><h2>Altılı kupon sonuç kaydı</h2><p class="sub">Oluşturduğunuz kuponları veya Dede Analiz gibi başka kaynaklardaki gerçek kuponları buraya ekleyin. Kupon maliyeti, ödeme ve devir ayrı izlenir; bu kayıtlar model puanlarını otomatik değiştirmez ve yalnızca bu cihazda saklanır. Dede Analiz’de görünen arşiv ve at profili sayıları veri kapsamını gösterir; tek başına tahmin başarısı değildir.</p><form id="manualCouponForm"><div class="controls"><label class="control"><small>Tarih</small><input type="date" id="manualCouponDate" required></label><label class="control"><small>Hipodrom</small><input type="text" id="manualCouponCity" maxlength="80" placeholder="Örn. Dundalk"></label><label class="control"><small>Altılı</small><select id="manualCouponPool"><option value="first">Birinci altılı</option><option value="second">İkinci altılı</option><option value="third">Üçüncü altılı</option><option value="fourth">Dördüncü altılı</option><option value="fifth">Beşinci altılı</option><option value="sixth">Altıncı altılı</option></select></label><label class="control"><small>Kupon maliyeti (TL)</small><input type="text" id="manualCouponCost" inputmode="decimal" required></label><label class="control"><small>Durum</small><select id="manualCouponStatus"><option value="suggested">Öneri · oynanmadı</option><option value="pending">Oynandı · sonuç bekleniyor</option><option value="won">Ödeme aldı</option><option value="lost">İsabetsiz</option><option value="carryover">Devretti</option></select></label><label class="control"><small>Alınan ödeme (TL)</small><input type="text" id="manualCouponPayout" inputmode="decimal" value="0" required></label><button class="btn" type="submit">Kupon kaydını ekle</button></div></form><div id="couponMetrics" class="stats" aria-live="polite"></div><p class="sub">Net getiri yüzdesi yalnızca sonucu girilmiş isabetli/isabetsiz kuponların toplam ödemesi ve maliyetiyle hesaplanır. Devreden kuponlar ayrı sayılır; bu geçmiş performans gelecekteki getiriyi göstermez.</p><section aria-labelledby="sixLegEvaluationTitle"><h3 id="sixLegEvaluationTitle">Altılı için bütçe bazlı geçmiş test</h3><p class="sub">Yalnızca Yarış Robotu’nun kaydedilmiş altılıları ve altı ayağın da kazananı girilmiş kayıtlar sayılır. Sonuçları eksik kuponlar başarısız sayılmaz; harici kuponlar dahil edilmez. Bu gözlem henüz model ağırlıklarını değiştirmez.</p><div id="sixLegEvaluation" aria-live="polite"></div></section><div id="couponHistoryArea" class="coupon-record-list"></div></div><div class="card" hidden><h2>TJK geçmiş yarış arşivi</h2><p class="sub">Program ve sonuç sayfalarını TJK’nin resmî tarih arşivinden gün gün Neon’a aktarın. Eksiksiz günler tekrar indirilmez; eksik kayıtlar tamamlanır. Geniş tarih aralıkları uzun sürebilir; işlemi durdurup sonra tekrar başlatabilirsiniz.</p><div class="controls"><label class="control" for="historyFrom"><small>Başlangıç tarihi</small><input id="historyFrom" type="date"></label><label class="control" for="historyTo"><small>Bitiş tarihi</small><input id="historyTo" type="date"></label></div><div class="actions"><button class="btn" id="importHistoryButton" type="button">Seçilen dönemi içe aktar</button><button class="btn secondary" id="stopHistoryButton" type="button" disabled>Durdur</button></div><label class="field-label" for="historyProgress">İçe aktarma ilerlemesi</label><progress id="historyProgress" max="1" value="0" style="width:100%"></progress><p id="historyStatus" class="sub" role="status" aria-live="polite">Arşiv özeti bu bölümü açtığınızda yüklenir.</p></div></details></div>
-    <details class="memory-section" id="panel-hafiza"><summary>Hafıza ve yedekler</summary><div class="panel-detail-content"><details class="memory-tools"><summary>İsteğe bağlı: Not bankası ve dosya işlemleri</summary><section class="card memory-bank-card" aria-labelledby="memoryBankTitle"><h2 id="memoryBankTitle">Hafızaya not ekle</h2><p class="sub">NotebookLM notlarını, galop derecelerini, soy kütüğü bilgilerini veya at analizlerini yapıştırın ya da dosya/fotoğraf yükleyin. Oturum açmadan kayıtlar bu cihazda saklanır; e-posta bağlantısıyla giriş yapınca hesabınızla eşitlenir. Notlar tahmin algoritmasını eğitmez; yalnızca doğrulanmış yarış sonuçları model eğitiminde kullanılır.</p><p id="firebaseMemoryStatus" class="memory-status sub" role="status" aria-live="polite">Hafıza bağlantısı kontrol ediliyor…</p><form id="firebaseAuthForm" class="memory-actions" hidden><label class="field-label" for="firebaseEmail">Hesap e-postası</label><input id="firebaseEmail" type="email" autocomplete="email" required placeholder="ad@ornek.com"><label class="field-label" for="firebasePassword">Şifre</label><input id="firebasePassword" type="password" autocomplete="current-password" minlength="6" maxlength="128" placeholder="En az 6 karakter"><button class="btn secondary" type="submit">Giriş bağlantısı gönder</button><button class="btn secondary" id="firebasePasswordSignIn" type="button">Şifreyle giriş yap</button><button class="btn secondary" id="firebasePasswordSignUp" type="button">Hesap oluştur</button></form><button class="btn secondary" id="firebaseSignOutButton" type="button" hidden>Oturumu kapat</button><div id="memoryStats" class="stats memory-stats" aria-label="Hafıza türlerine göre kayıt sayıları"></div><div class="memory-actions"><button class="btn secondary" id="pasteMemoryButton" type="button">Panodan yapıştır</button><button class="btn secondary" id="chooseMemoryFileButton" type="button">Dosya / fotoğraf yükle</button><input class="memory-file-input" id="memoryFileInput" type="file" accept=".txt,.md,.csv,.json,image/jpeg,image/png,image/webp" tabindex="-1" aria-hidden="true"></div><p class="sub">Bir seferde bir dosya seçin. Fotoğraflar (JPG/PNG/WebP) en fazla 15 MB, metin dosyaları (TXT/MD/CSV/JSON) en fazla 2 MB olabilir. Fotoğraf OCR ile okunup not taslağına aktarılır; metni kontrol edip ayrıca “Hafızaya kaydet”e basın. Görsel dosyasının kendisi saklanmaz.</p><p id="memoryFileStatus" class="memory-status sub" role="status" aria-live="polite"></p><label class="field-label" for="memoryNoteCategory">Bilgi türü</label><select id="memoryNoteCategory"><option value="analysis">At analizi / NotebookLM</option><option value="gallop">Galop / sprint</option><option value="pedigree">Soy kütüğü / orijin</option><option value="race">Koşu / hipodrom notu</option><option value="general">Genel not</option></select><label class="field-label" for="memoryNoteInput" style="margin-top:12px">Not içeriği</label><textarea id="memoryNoteInput" maxlength="50000" placeholder="NotebookLM notlarınızı, galop derecelerini, duyumları veya at analizlerini buraya yapıştırın. Örn: SHINING GLORY 1400m çimde 1.24 derece yaptı; favori..." aria-describedby="memoryNoteCounter"></textarea><p id="memoryNoteCounter" class="sub memory-char-count">0 / 50.000 karakter</p><button class="btn primary-action" id="saveMemoryNoteButton" type="button">Hafızaya kaydet</button><p id="memoryNoteStatus" class="memory-status sub" role="status" aria-live="polite"></p><div class="secondary-options"><h3>Not defteri &amp; hafıza bankası (<span id="memoryNoteCount">0</span> not)</h3><div id="memoryNotesList" class="memory-note-list"><p class="muted">Henüz kaydedilmiş not yok.</p></div></div></section></details><div class="card"><h2>Uzman notları</h2><p class="sub">Gazete veya uzman tahminlerini buraya yapıştırın. Analiz edilen bültenle birlikte hafızaya kaydedilir ve geçmiş değerlendirmede korunur.</p><label class="field-label" for="analystSignalInput">Koşu numarasına göre notlar</label><textarea id="analystSignalInput" class="compact-textarea" placeholder="1. Koşu: banko 4; favori 4; plase 1, 3; sürpriz 6&#10;2. Koşu: favorim 5; rakip 2, 3"></textarea><details class="result-image-import" open><summary class="field-label">Gazete veya uzman tahminini fotoğraftan aktar</summary><div class="result-image-content"><div class="actions"><label class="sr-only" for="analystImageInput">Gazete fotoğrafı veya ekran görüntüsü seç</label><button class="btn secondary" id="chooseAnalystImageButton" type="button" aria-describedby="analystImageHelp">Gazete fotoğrafı / ekran görüntüsü seç</button><input id="analystImageInput" class="sr-only" type="file" accept="image/*" tabindex="-1" aria-hidden="true"><button class="btn secondary" id="readAnalystImageButton" type="button" disabled>Görselden notları oku</button></div><p id="analystImageHelp" class="sub">JPG, PNG veya WebP, en fazla 15 MB. OCR yalnızca uzman tahmini notları üretir; metni kontrol edip düzenleyin. Sonuç tablosu için Sonuçları doğrula bölümünü kullanın. Fotoğraf saklanmaz; onayladığınız metin uzman notlarınıza kaydedilir.</p><img id="analystImagePreview" class="result-image-preview" alt="Seçilen gazete veya uzman tahmin görseli" hidden><p id="analystImageStatus" class="auth-status sub" role="status" aria-live="polite"></p></div></details></div><div class="card"><h2>Model ayarları ve değerlendirme geçmişi</h2><div id="statsArea"></div><div id="historyArea"></div><div id="cloudMemoryArea" class="sub" role="status" aria-live="polite">Neon kalıcı hafızası, ilk analiz başladığında veya “Mevcut arşivi eşitle” ile okunur.</div><p id="archiveStatus" class="sub" role="status" aria-live="polite">Yarış geçmişi, ilk analiz başladığında veya aşağıdan elle eşitlediğinizde yüklenir. Siz yalnızca bülten ve sonuç girersiniz; ağırlıklar ancak yeterli veri ve ileri-tarih doğrulamasıyla güncellenir.</p><div id="historySummary" class="stats" aria-live="polite"></div><div class="actions"><button class="btn secondary" id="refreshArchiveBtn" type="button">Mevcut arşivi eşitle</button></div><div class="actions"><button class="btn secondary" id="exportBackupBtn" type="button">Yedeği indir</button><label class="field-label" for="importBackupInput">Yedekten geri yükle<input id="importBackupInput" type="file" accept="application/json,.json"></label><button class="btn danger" id="resetBtn" type="button" style="margin-top:14px">Öğrenme geçmişini sıfırla</button></div></div></div></details>
-    <footer class="footer">Analiz ve kupon önerileri bilgilendirme amaçlıdır; kazanma garantisi vermez ve bu uygulama üzerinden bahis/ödeme işlemi yapılamaz. Sürüm bilgisi sağ alt köşede görünür.</footer>
+    <details class="panel panel-details" id="panel-analiz" role="tabpanel" aria-labelledby="tab-analiz" tabindex="0">
+      <summary>Analiz</summary>
+      <div class="panel-detail-content">
+        <div class="card" id="analysisEmptyState">
+          <h2>Henüz analiz yok</h2>
+          <p class="sub">Bülten karşılaştırıldıktan sonra analiz bulguları burada görünür; eksik veriyle sonuç uydurulmaz.</p>
+          <button class="btn secondary" id="goToBulletinButton" type="button">Bülteni ekle</button>
+        </div>
+        <details class="analysis-details model-inventory">
+          <summary>Deterministik model ve görev durumu</summary>
+          <div>
+            <p id="deterministicInventorySummary" class="sub">Model özeti yükleniyor…</p>
+            <ul id="modelFeatureList" class="model-feature-list" style="columns:2;margin:8px 0;padding-left:20px"></ul>
+            <p id="modelLearningStatus" class="hint" role="status" aria-live="polite">Ortak model öğrenme durumu, arşiv eşitlendiğinde okunur.</p>
+          </div>
+        </details>
+        <details class="card spec-card" id="systemSpec">
+          <summary>Sistem şartnamesi · deterministik çekirdek</summary>
+          <div class="spec-body">
+            <p class="hint"><strong>İlke:</strong> çekirdek modüllerde (<code>parser</code>, <code>scoring</code>, <code>coupon-optimizer</code>, <code>pipeline</code>) <code>Math.random</code> ve üretken yapay zekâ kullanılmaz. Üretken AI yalnızca isteğe bağlı OCR katmanında metin çıkarır; hiçbir sıralama veya kupon kararı ona bağlı değildir.</p>
+            <p id="systemSpecStatus" class="hint" role="status" aria-live="polite">Canlı şartname kontrolü yükleniyor…</p>
+            <h3>Ölçüm ilkesi</h3>
+            <ul>
+              <li>Saf EV (<code>P × oran &gt; 1</code>) tek başına kârlı değil: TJK kesintisi ≈ %52,5; EV ≥ 1,30 ROI −%58.</li>
+              <li>Tek başına en güçlü referans piyasadır (top-1 ≈ %30–33, top-3 ≈ %62–65). 22 özellikli model (≈ %29,5 / %60,7) ve Benter (≈ %28 / %60) piyasayı tek başına geçmez.</li>
+              <li>Kazanç, kolonları <strong>kırılma ayaklarına</strong> yığan kapsam optimizasyonundan gelir; tek at tahmininden değil.</li>
+              <li>Kör test (241 havuz, 300 TL): dengeli 4/6+ %43,6 · ilk-3 liste %48,1 · kırılma kurgusu <strong>%56,0</strong> (6/6 %4,6–5,0).</li>
+            </ul>
+            <h3>Puanlama (22 özellik)</h3>
+            <p class="hint">Eksik/geçersiz girdi <code>null</code>'dur, 0 değil. Skor <code>50 + (ham − 50) × √kapsam</code> ile 50'ye yakınsar; olasılık normal integral + <code>min(0,75; 0,75·(n−2)/6)</code> uniform büzüştürme, gösterim <code>p^1,3</code> kalibrasyonu ile üretilir (monoton, sırayı bozmaz). Piyasa = AGF × 0,35 + oran × 0,65. Ağırlıklar yalnızca ileri-tarih (walk-forward) doğrulaması geçerse değişir.</p>
+            <h3>Kupon kuralları</h3>
+            <ul>
+              <li>Birim fiyat &gt; 0 ve hedef bütçe &gt; 0; <code>kolon = ∏ seçim</code>, <code>tutar = kolon × birim</code>, <code>tutar ≤ bütçe</code>.</li>
+              <li>Eküri tek seçim birimidir; piyasa sırası <code>min(AGF sırası, oran sırası)</code>.</li>
+              <li>Tek at (banko) yalnızca <code>isValidatedSingle</code>: contender yok, lider piyasa favorisi, AGF ≥ 35 veya oran ≤ 2,50, güven “Düşük” değil, bağımsız kapsam ≥ 50, puan farkı ≥ 12,5 + (100 − kapsam) × 0,05.</li>
+              <li>Kırılma kurgusu: her ayak 1 atla başlar; kolonlar <code>Δln(kapsam)/Δkolon</code> en yüksek kırılma ayağına eklenir; tek atlı ayakta piyasa favorisi 0. sıradadır.</li>
+              <li>Doğrulama geçmezse kupon üretilmez.</li>
+            </ul>
+            <h3>Günlük kontrol listesi</h3>
+            <ol>
+              <li>Okunan koşu/at sayısı bültenle birebir mi, bloklayıcı/sütun kayma uyarısı yok mu?</li>
+              <li>Düşük kapsamlı atların puanı 50'ye çekilmiş mi?</li>
+              <li><code>kolon × birim = tutar ≤ bütçe</code> ve korunan favoriler kuponda mı?</li>
+              <li>Kırılma modunda tek atlı ayakların 0. sırasında piyasa favorisi var mı?</li>
+            </ol>
+            <p class="hint">Tam şartname: <a href="/docs/SISTEM-SARTNAMESI.md">docs/SISTEM-SARTNAMESI.md</a></p>
+          </div>
+        </details>
+        <details class="card formula-lab" id="formulaLab">
+          <summary>Formül laboratuvarı (deneysel)</summary>
+          <p class="hint">Yapıştırılan bültenin atları üzerinde Benter, Kelly ve Beyer hesaplar; puanlama ve kupon değişmez.</p>
+          <p class="hint" id="formulaLabRecord" role="status" aria-live="polite">Formül laboratuvarı kaydı: bülten analiz edilince koşular otomatik kaydedilir; sonuç girdikçe isabet burada izlenir.</p>
+          <div class="formula-lab-controls">
+            <label>Benter β <input id="formulaBenterBeta" type="range" min="0" max="1" step="0.05" value="0.9"></label>
+            <label>Kelly c <input id="formulaKellyFraction" type="number" min="0.05" max="1" step="0.05" value="0.25"></label>
+            <label>Beyer kg katsayısı <input id="formulaBeyerK" type="number" min="0" max="0.5" step="0.01" value="0.18"></label>
+            <button id="formulaLabRun" class="btn secondary" type="button">Hesapla</button>
+          </div>
+          <details class="formula-weights">
+            <summary>Özel ağırlıklar</summary>
+            <div class="formula-lab-controls">
+              <label>HP <input id="formulaRatingWeight" type="range" min="0" max="30" step="0.5" value="19.5"></label>
+              <label>Form <input id="formulaFormWeight" type="range" min="0" max="30" step="0.5" value="16.8"></label>
+              <label>Piyasa <input id="formulaMarketWeight" type="range" min="0" max="30" step="0.5" value="15"></label>
+              <label>Derece <input id="formulaTimeWeight" type="range" min="0" max="20" step="0.5" value="5.3"></label>
+              <label>Sınıf <input id="formulaClassWeight" type="range" min="0" max="20" step="0.5" value="6.2"></label>
+              <label>Jokey <input id="formulaJockeyWeight" type="range" min="0" max="20" step="0.5" value="2.2"></label>
+              <label>Sıklet <input id="formulaWeightFit" type="range" min="0" max="20" step="0.5" value="1.3"></label>
+            </div>
+          </details>
+          <div id="formulaLabOutput" class="formula-lab-output"></div>
+        </details>
+        <div id="dogrulamaRaporuAlani"></div>
+        <div id="kosuSonucAlani"></div>
+      </div>
+    </details>
+
+    <details class="panel panel-details" id="panel-ogrenme" role="tabpanel" aria-labelledby="tab-ogrenme" tabindex="0">
+      <summary>Sonuçlardan öğren</summary>
+      <div class="panel-detail-content">
+        <div class="card">
+          <h2>Kapalı devre öğrenme</h2>
+          <p class="sub">Sonuçları yapıştırın; sistem tahminle eşleştirir ve yalnızca onaylanan eşleşmelerle öğrenir. Eşleşmeyen sonuç da at, jokey ve pist geçmişi olarak kullanılır.</p>
+          <p id="externalSignalStatus" class="sub" role="status" aria-live="polite">Arşiv, ilk analizde veya elle eşitlediğinizde yüklenir.</p>
+          <div id="archiveSignalControls" class="actions" aria-label="Arşiv eşitleme"></div>
+        </div>
+
+        <div class="card">
+          <h2>Sonuç bülteni · hafızaya kaydet</h2>
+          <p class="sub">Sonuç tablosunu olduğu gibi yapıştırın; tarih ve hipodrom satırı otomatik okunur. Hipodrom adı uydurulmaz.</p>
+          <div class="controls results-context-controls">
+            <label class="control" for="resultsDateInput"><small>Yarış tarihi</small><input id="resultsDateInput" type="date" aria-describedby="resultsEntryHelp"></label>
+            <input id="resultsCityInput" type="hidden">
+          </div>
+          <p id="resultsEntryHelp" class="sub results-entry-help">Sonuçları koşu numarası, at numarası, at adı ve bitiriş sırasıyla girin. Örnek:<br><code>1. Koşu 14:00</code><br><code>At No | At İsmi | Sıra</code><br><code>3 | KIR AT | 1</code><br><code>5 | KARA AT | 2</code><br>Hipodromu metinden otomatik algılar (örn. <code>İzmir 11.12.2026 Cuma</code>); tanınmayan ad uydurulmaz.</p>
+          <details class="results-training-details">
+            <summary>Eşleşme belirsizse analizi elle seç</summary>
+            <label class="field-label" for="resultsContextInput">Kayıtlı analiz</label>
+            <select class="results-context-select" id="resultsContextInput" aria-describedby="resultsContextHelp"></select>
+            <p id="resultsContextHelp" class="sub">Otomatik eşleşme sonuç metnindeki at numarası ve adını kullanır.</p>
+            <button class="btn secondary" id="loadArchivedResultsButton" type="button" disabled>Seçili analizin mevcut arşiv sonucunu getir</button>
+            <p id="archivedResultsStatus" class="sub" role="status" aria-live="polite"></p>
+          </details>
+          <label class="field-label" for="sonucluBultenInput">Koşu sonuç tablosu</label>
+          <textarea class="results-textarea" id="sonucluBultenInput" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="resultsEntryHelp" placeholder="Sonuç tablosunu buraya yapıştırın: koşu no, at no, at ismi ve bitiriş sırası."></textarea>
+          <details class="result-image-import">
+            <summary class="result-image-title">Fotoğraf ile sonuç ekle (isteğe bağlı)</summary>
+            <div class="result-image-content">
+              <div class="actions">
+                <label class="sr-only" for="resultsImageInput">Fotoğraf veya ekran görüntüsü seç</label>
+                <button class="btn secondary" id="chooseResultsImageButton" type="button" aria-describedby="resultsImageHelp">Fotoğraf yükle</button>
+                <input id="resultsImageInput" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" tabindex="-1" aria-hidden="true">
+                <button class="btn secondary" id="readResultsImageButton" type="button" disabled>Görselden metni oku</button>
+              </div>
+              <p id="resultsImageHelp" class="sub">JPG, PNG veya WebP, en fazla 15 MB. OCR yalnızca sonuç tablosunu metne ekler; fotoğraf cihazda saklanmaz.</p>
+              <img id="resultsImagePreview" class="result-image-preview" alt="Seçilen sonuç tablosu önizlemesi" hidden>
+              <p id="resultsImageStatus" class="auth-status sub" role="status" aria-live="polite"></p>
+            </div>
+          </details>
+          <div class="actions results-submit-actions">
+            <button class="btn green" id="learnButton" type="button">Sonucu hafızaya kaydet ve karşılaştır</button>
+            <button class="btn secondary" id="clearResultFormButton" type="button">Formu temizle</button>
+          </div>
+          <div id="ogrenmeLogAlani" aria-live="polite"></div>
+          <details class="results-training-details">
+            <summary>Model öğrenme durumu</summary>
+            <div id="trainingReportArea" class="sub" role="status" aria-live="polite"></div>
+          </details>
+        </div>
+
+        <div class="card">
+          <h2>Puanlama doğrulaması · arşiv karşılaştırması</h2>
+          <p class="sub">TJK arşivini gerçek sonuçlarla karşılaştırır. 30’dan az aday güvenilir doğrulama sayılmaz.</p>
+          <div class="controls backtest-controls">
+            <label class="control"><small>Başlangıç</small><input id="backtestFrom" type="date"></label>
+            <label class="control"><small>Bitiş</small><input id="backtestTo" type="date"></label>
+            <label class="control"><small>Kapsam</small><select id="backtestScope"><option value="domestic" selected>Yerli</option><option value="foreign">Yabancı</option><option value="all">Tümü</option></select></label>
+            <button class="btn" id="backtestButton" type="button">Arşivle karşılaştır</button>
+          </div>
+          <p class="hint">Yerli, modelin eğitim aldığı arşivdir; yabancı ve tümü karşılaştırma içindir.</p>
+          <div id="backtestSummary" aria-live="polite"></div>
+        </div>
+
+        <div class="card">
+          <h2>Altılı kupon sonuç kaydı</h2>
+          <p class="sub">Oluşturduğunuz veya başka kaynaktan aldığınız kuponları kaydedin. Maliyet, ödeme ve devir ayrı izlenir; model puanlarını değiştirmez.</p>
+          <form id="manualCouponForm">
+            <div class="controls">
+              <label class="control"><small>Tarih</small><input type="date" id="manualCouponDate" required></label>
+              <label class="control"><small>Hipodrom</small><input type="text" id="manualCouponCity" maxlength="80" placeholder="Örn. Dundalk"></label>
+              <label class="control"><small>Altılı</small><select id="manualCouponPool"><option value="first">Birinci altılı</option><option value="second">İkinci altılı</option><option value="third">Üçüncü altılı</option><option value="fourth">Dördüncü altılı</option><option value="fifth">Beşinci altılı</option><option value="sixth">Altıncı altılı</option></select></label>
+              <label class="control"><small>Kupon maliyeti (TL)</small><input type="text" id="manualCouponCost" inputmode="decimal" required></label>
+              <label class="control"><small>Durum</small><select id="manualCouponStatus"><option value="suggested">Öneri · oynanmadı</option><option value="pending">Oynandı · sonuç bekleniyor</option><option value="won">Ödeme aldı</option><option value="lost">İsabetsiz</option><option value="carryover">Devretti</option></select></label>
+              <label class="control"><small>Alınan ödeme (TL)</small><input type="text" id="manualCouponPayout" inputmode="decimal" value="0" required></label>
+              <button class="btn" type="submit">Kupon kaydını ekle</button>
+            </div>
+          </form>
+          <div id="couponMetrics" class="stats" aria-live="polite"></div>
+          <section aria-labelledby="sixLegEvaluationTitle">
+            <h3 id="sixLegEvaluationTitle">Altılı için bütçe bazlı geçmiş test</h3>
+            <p class="sub">Yalnızca kaydedilmiş altılılar ve altı ayağın kazananı girilmiş kayıtlar sayılır.</p>
+            <div id="sixLegEvaluation" aria-live="polite"></div>
+          </section>
+          <div id="couponHistoryArea" class="coupon-record-list"></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="memory-section" id="panel-hafiza">
+      <summary>Hafıza, notlar ve yedekler</summary>
+      <div class="panel-detail-content">
+        <div class="card">
+          <h2>Model ayarları ve değerlendirme geçmişi</h2>
+          <div id="statsArea"></div>
+          <div id="historyArea"></div>
+          <div id="cloudMemoryArea" class="sub" role="status" aria-live="polite">Neon kalıcı hafızası, ilk analiz başladığında veya “Mevcut arşivi eşitle” ile okunur.</div>
+          <p id="archiveStatus" class="sub" role="status" aria-live="polite">Yarış geçmişi, bülten analizi başladığında veya elle eşitlediğinizde yüklenir.</p>
+          <div id="historySummary" class="stats" aria-live="polite"></div>
+          <div class="actions">
+            <button class="btn secondary" id="refreshArchiveBtn" type="button">Mevcut arşivi eşitle</button>
+          </div>
+          <div class="actions">
+            <button class="btn secondary" id="exportBackupBtn" type="button">Yedeği indir</button>
+            <label class="field-label" for="importBackupInput">Yedekten geri yükle<input id="importBackupInput" type="file" accept="application/json,.json"></label>
+            <button class="btn danger" id="resetBtn" type="button">Öğrenme geçmişini sıfırla</button>
+          </div>
+        </div>
+        <details class="memory-tools">
+          <summary>Not bankası ve dosya işlemleri</summary>
+          <section class="card memory-bank-card" aria-labelledby="memoryBankTitle">
+            <h2 id="memoryBankTitle">Hafızaya not ekle</h2>
+            <p class="sub">Notlar ve fotoğraflar yalnızca bu cihazda saklanır; tahmin algoritmasını eğitmez.</p>
+            <p id="firebaseMemoryStatus" class="memory-status sub" role="status" aria-live="polite">Hafıza bağlantısı kontrol ediliyor…</p>
+            <form id="firebaseAuthForm" class="memory-actions" hidden>
+              <label class="field-label" for="firebaseEmail">Hesap e-postası</label>
+              <input id="firebaseEmail" type="email" autocomplete="email" required placeholder="ad@ornek.com">
+              <label class="field-label" for="firebasePassword">Şifre</label>
+              <input id="firebasePassword" type="password" autocomplete="current-password" minlength="6" maxlength="128" placeholder="En az 6 karakter">
+              <button class="btn secondary" type="submit">Giriş bağlantısı gönder</button>
+              <button class="btn secondary" id="firebasePasswordSignIn" type="button">Şifreyle giriş yap</button>
+              <button class="btn secondary" id="firebasePasswordSignUp" type="button">Hesap oluştur</button>
+            </form>
+            <button class="btn secondary" id="firebaseSignOutButton" type="button" hidden>Oturumu kapat</button>
+            <div id="memoryStats" class="stats memory-stats" aria-label="Hafıza türlerine göre kayıt sayıları"></div>
+            <div class="memory-actions">
+              <button class="btn secondary" id="pasteMemoryButton" type="button">Panodan yapıştır</button>
+              <button class="btn secondary" id="chooseMemoryFileButton" type="button">Dosya / fotoğraf yükle</button>
+              <input class="memory-file-input" id="memoryFileInput" type="file" accept=".txt,.md,.csv,.json,image/jpeg,image/png,image/webp" tabindex="-1" aria-hidden="true">
+            </div>
+            <p id="memoryFileStatus" class="memory-status sub" role="status" aria-live="polite"></p>
+            <label class="field-label" for="memoryNoteCategory">Bilgi türü</label>
+            <select id="memoryNoteCategory"><option value="analysis">At analizi / NotebookLM</option><option value="gallop">Galop / sprint</option><option value="pedigree">Soy kütüğü / orijin</option><option value="race">Koşu / hipodrom notu</option><option value="general">Genel not</option></select>
+            <label class="field-label" for="memoryNoteInput" style="margin-top:12px">Not içeriği</label>
+            <textarea id="memoryNoteInput" maxlength="50000" placeholder="NotebookLM notlarınızı, galop derecelerini veya at analizlerini buraya yapıştırın." aria-describedby="memoryNoteCounter"></textarea>
+            <p id="memoryNoteCounter" class="sub memory-char-count">0 / 50.000 karakter</p>
+            <button class="btn primary-action" id="saveMemoryNoteButton" type="button">Hafızaya kaydet</button>
+            <p id="memoryNoteStatus" class="memory-status sub" role="status" aria-live="polite"></p>
+            <div class="secondary-options">
+              <h3>Not defteri &amp; hafıza bankası (<span id="memoryNoteCount">0</span> not)</h3>
+              <div id="memoryNotesList" class="memory-note-list"><p class="muted">Henüz kaydedilmiş not yok.</p></div>
+            </div>
+          </section>
+        </details>
+        <div class="card">
+          <h2>Uzman notları</h2>
+          <p class="sub">Gazete veya uzman tahminlerini yapıştırın; analiz edilen bültenle birlikte saklanır.</p>
+          <label class="field-label" for="analystSignalInput">Koşu numarasına göre notlar</label>
+          <textarea id="analystSignalInput" class="compact-textarea" placeholder="1. Koşu: banko 4; favori 4; plase 1, 3; sürpriz 6&#10;2. Koşu: favorim 5; rakip 2, 3"></textarea>
+          <details class="result-image-import">
+            <summary class="field-label">Gazete veya uzman tahminini fotoğraftan aktar</summary>
+            <div class="result-image-content">
+              <div class="actions">
+                <label class="sr-only" for="analystImageInput">Gazete fotoğrafı veya ekran görüntüsü seç</label>
+                <button class="btn secondary" id="chooseAnalystImageButton" type="button" aria-describedby="analystImageHelp">Gazete fotoğrafı / ekran görüntüsü seç</button>
+                <input id="analystImageInput" class="sr-only" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+                <button class="btn secondary" id="readAnalystImageButton" type="button" disabled>Görselden notları oku</button>
+              </div>
+              <p id="analystImageHelp" class="sub">JPG, PNG veya WebP, en fazla 15 MB. OCR yalnızca uzman tahmini notları üretir; metni kontrol edin.</p>
+              <img id="analystImagePreview" class="result-image-preview" alt="Seçilen gazete veya uzman tahmin görseli" hidden>
+              <p id="analystImageStatus" class="auth-status sub" role="status" aria-live="polite"></p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </details>
+
+    <footer class="footer">Analiz ve kupon önerileri bilgilendirme amaçlıdır; kazanma garantisi vermez, bahis/ödeme işlemi yapılamaz.</footer>
   </main>
   <script src="/parser.js"></script>
   <script src="/lib/model-version.js"></script>
@@ -476,8 +566,8 @@
   <script src="/lib/memory-merge.js"></script>
   <script src="/lib/memory-compact.js"></script>
   <script src="/lib/model-selection.js"></script>
-    <script src="/lib/coupon-learning.js"></script>
-    <script src="/lib/learning-evaluation.js"></script>
+  <script src="/lib/coupon-learning.js"></script>
+  <script src="/lib/learning-evaluation.js"></script>
   <script src="/lib/personal-race-archive.js"></script>
   <script src="/lib/sire-profiles.js"></script>
   <script src="/lib/recovery.js"></script>
@@ -489,7 +579,8 @@
   <script src="/lib/archive-numbering.js"></script>
   <script src="/lib/market-movement.js"></script>
   <script src="/lib/pool-value.js"></script>
+  <script src="/lib/system-spec.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v221</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v223</div>
 </body>
 </html>
