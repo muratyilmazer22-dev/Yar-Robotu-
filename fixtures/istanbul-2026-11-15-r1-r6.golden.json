@@ -1,0 +1,92 @@
+{
+  "source": "fixtures/istanbul-2026-11-15-r1-r6.txt",
+  "note": "16.11.2026 Istanbul kartı arşivde yok; 15.11.2026 İstanbul gerçek kartı kullanıldı. 16.11.2026 Pazartesi TJK kartı yok.",
+  "races": 6,
+  "horses": 62,
+  "warnings": 0,
+  "blockingWarnings": 0,
+  "target": {
+    "race": 3,
+    "horses": 9,
+    "winner": 9,
+    "winnerName": "ALWAYS HARD",
+    "winnerRank": 7,
+    "top3": [
+      2,
+      3,
+      5
+    ]
+  },
+  "plan": {
+    "budget": 600,
+    "unit": 1.25,
+    "counts": [
+      2,
+      3,
+      4,
+      5,
+      2,
+      2
+    ],
+    "columns": 480,
+    "total": 600,
+    "sixLegProbability": 0.0584844624,
+    "budgetCoverageLimited": false
+  },
+  "scores": [
+    {
+      "number": 2,
+      "name": "DON ÇİÇİ",
+      "score": 64,
+      "share": 0.176517224904
+    },
+    {
+      "number": 3,
+      "name": "BEST LINE",
+      "score": 63.9,
+      "share": 0.171499197356
+    },
+    {
+      "number": 5,
+      "name": "DRAGON PRIME",
+      "score": 52.7,
+      "share": 0.10758209397
+    },
+    {
+      "number": 4,
+      "name": "MACAPA",
+      "score": 49.7,
+      "share": 0.099512090332
+    },
+    {
+      "number": 1,
+      "name": "RECHARGE MY HEART",
+      "score": 44.2,
+      "share": 0.093610316341
+    },
+    {
+      "number": 7,
+      "name": "BÜYÜK ATTİLA",
+      "score": 45.9,
+      "share": 0.092530687943
+    },
+    {
+      "number": 9,
+      "name": "ALWAYS HARD",
+      "score": 40.3,
+      "share": 0.086983161331
+    },
+    {
+      "number": 8,
+      "name": "MIO ZIO",
+      "score": 37.1,
+      "share": 0.086870421512
+    },
+    {
+      "number": 6,
+      "name": "OĞLUM DORA",
+      "score": 35.6,
+      "share": 0.084894806311
+    }
+  ]
+}

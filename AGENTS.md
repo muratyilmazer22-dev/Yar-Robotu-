@@ -3,9 +3,18 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 837 tests).
+- Tests: `npm test` (Node test runner; 843 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v236)
+- Cache: `race-analysis-shell-v236`; tests: 843.
+- **Uçtan uca altın snapshot eklendi.** `fixtures/istanbul-2026-11-15-r1-r6.txt` gerçek arşiv kartı (6 koşu / 62 at) ve `fixtures/istanbul-2026-11-15-r1-r6.golden.json` beklenen çıktı. `lib/golden-istanbul-2026-11-15.test.js` parser → skor → kupon zincirini, 3. koşunun gerçek kazananı **#9 ALWAYS HARD**'ı (model sırası 7) ve 600 TL / 480 kolon planını pinliyor. **Not:** 16.11.2026 İstanbul kartı arşivde yok; 16.11 Pazartesi TJK kartı yok, gerçek kart **15.11.2026 İstanbul** olarak kullanıldı.
+- **`npm run smoke` eklendi.** `scripts/e2e-smoke.js` gerçek kartı parse eder, tüm atları puanlar, kuponu kurar, NaN/undefined/bloklayıcı uyarı olmadığını doğrular; Sadler's Wells Chef eşleşmesini, dosaj birleşimini ve tempo vekilini ayrıca kontrol eder.
+- **Merkezi özellik anahtarları ve hata kalkanı eklendi.** `lib/feature-flags.js` (`liveDosageMerge`, `tempoProxy`, `pedigreeChef`, `workoutLive`, `marketMovement`, `experimentalPace`) ve `lib/error-boundary.js` (`guard`, `guardAsync`). `script.js` yeni katmanları bu kalkanla çalıştırır; hata olursa yalnızca o özellik kapanır, ana akış devam eder.
+- **CI kilidi:** `.github/workflows/ci-lock.yml` push/PR'da `npm test`, `npm run smoke`, `npm run lock:verify` çalıştırır. `auto-deploy.yml` de merge öncesi smoke + lock çalıştırır.
+- **Kilit:** 119 üretim dosyası (feature-flags, error-boundary, e2e-smoke, ci-lock dahil); onay kaydı güncellendi.
+- **Deploy:** v236 canlıya alınacak; `CACHE_NAME` ve rozet v236.
 
 ## Current state (v235)
 - Cache: `race-analysis-shell-v235`; tests: 837.

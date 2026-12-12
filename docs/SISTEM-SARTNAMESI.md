@@ -220,3 +220,20 @@ Geçmezse kupon üretilmez:
   2. Düşük kapsamlı atların puanı 50'ye çekilmiş mi?
   3. `kolon × birim = tutar ≤ bütçe` ve korunan favoriler kuponda mı?
   4. Kırılma modunda tek atlı ayakların 0. sırasında piyasa favorisi var mı?
+
+================================================================================
+6. KİLİTLEME, ALTIN SNAPSHOT VE ÖZELLİK ANAHTARLARI (v236)
+================================================================================
+- **Çekirdek dondurma:** `lib/frozen-manifest.json` skorlama/parser/kupon/pipeline dosyalarını
+  hash ile korur; `lib/system-lock.json` tüm üretim yüzeyini kapsar. Onaysız değişiklik
+  `npm test` ve `npm run lock:verify` ile kırmızı olur.
+- **Altın snapshot:** `fixtures/istanbul-2026-11-15-r1-r6.txt` gerçek kart; beklenen çıktı
+  `fixtures/istanbul-2026-11-15-r1-r6.golden.json`; test `lib/golden-istanbul-2026-11-15.test.js`.
+  16.11.2026 İstanbul kartı arşivde yok; gerçek kart 15.11.2026 İstanbul'dur.
+- **E2E smoke:** `npm run smoke` parser → skor → kupon zincirini, NaN/undefined ve bloklayıcı
+  uyarı olmadığını doğrular; Sadler's Wells Chef eşleşmesini ve dosaj birleşimini de kontrol eder.
+- **Özellik anahtarları:** `lib/feature-flags.js`; yeni katmanlar `liveDosageMerge`,
+  `tempoProxy`, `pedigreeChef`, `workoutLive`, `marketMovement`, `experimentalPace`.
+- **Hata kalkanı:** `lib/error-boundary.js` `guard`/`guardAsync`; opsiyonel özellik hata verirse
+  yalnızca o özellik devre dışı kalır, ana deterministik akış çalışmaya devam eder.
+- **CI:** `.github/workflows/ci-lock.yml` push/PR'da test, smoke ve kilit doğrulaması çalıştırır.

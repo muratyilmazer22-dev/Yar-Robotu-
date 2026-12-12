@@ -1,0 +1,35 @@
+name: CI lock gate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-lock-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  golden-lock:
+    name: Golden regression and lock verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run full test suite
+        run: npm test
+      - name: Run end-to-end smoke test
+        run: npm run smoke
+      - name: Verify system lock
+        run: npm run lock:verify
