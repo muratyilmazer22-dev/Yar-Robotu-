@@ -22,7 +22,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "871e639d451187d982c0a6d28fd73679711c49767c4bc13cf1bdab56ea316d47",
+    "index.html": "026d7b3e0c4d288ebd42029adbb6b83633037e8daa3bf2dbb1d031170f40fe25",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -43,7 +43,6 @@
     "lib/bridge-archive.js": "5a717e73755c1c396743125d2667191d970fa97ad9fd95b9d8d577f5e269f530",
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
     "lib/bulletin-quality.js": "e5ae6bcc954334cf751b4676d4dce673bcd0fe44c7e193fb1490eeaa6acb386c",
-    "lib/consensus.js": "39a97990f514e18c8a599cc114f6ff055b9246992daf1fc56e52bcfaf1ca16fe",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "862b77a3ef3a5540b07e091b845af408bc97eeff7eb5edd9c932ec1d5f78ac11",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
@@ -52,11 +51,9 @@
     "lib/db/schema.js": "0b0c36c63ddedaf1c6b70a0d118e2112a4ea4d18c4493b410a264c72591277b6",
     "lib/ekuri.js": "47b0aee92a090f73f91df1fbab1c865b47fd5d3def4b98cccd272c16c55ed2a5",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
-    "lib/formula-lab.js": "a48b0fbaa66a6249b5f9358cdcc7812acc415ce869a4ba2861208424ebcebf9f",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
-    "lib/market-movement.js": "e81dfa864b47438de1f12c10e381e8b45a503cc7498dea7ec1e0c92642bd1999",
     "lib/memory-compact.js": "c7717069516fefea1d65362e6de7036c4b1f33c216b57e58052a358f931f32fc",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "74c0ef1145499953f8fb80c95294dc2cd77a83f329dfbcc72c53b4107d1c360b",
@@ -78,7 +75,6 @@
     "lib/result-context.js": "b8c752eaa2fccc5219cde7685183825982a3ea6c4a9d9841c2892c6d658eaf2d",
     "lib/result-evidence.js": "834c0b737eae73c566afaf95596aec94e7cffec35221a08e2d5c8164da95933e",
     "lib/result-verification.js": "19f4586a7949c87cf4f0bce70f525fefe08892898b0f0db5b078449912684f78",
-    "lib/second-opinion.js": "5580d5349b8f4b2ba9614eb7142700ae0d18d432d4acd8e8a42cf603ef9bb03f",
     "lib/serverless/firebase-config.js": "7ad5796239e79656e460cfc295a22f4f2a0ad296e0ed3043f7adb98dcbf1dac9",
     "lib/serverless/gateway.js": "567642ab95e9d8e8f85616c00179dc77563dd54e7292b5270742f4f04d8ff1f4",
     "lib/serverless/history.js": "1830c4e3bfd1f9706335d9570c537a445fc8d87207504ad17645d19e6464ff9b",
@@ -92,7 +88,6 @@
     "lib/six-leg-plan-backtest.js": "e0ee53c647f9a1997a56833e50fccf724057c455d00d0897bab0e744cb4a74f4",
     "lib/small-kurgu.js": "5460616c3f0243a6be0ac9fe39a72909702a2495d46e2a71ae4b5fc7ed40caa5",
     "lib/system-lock.js": "e72c049029464103a18497678f5bbc584b994f2948457da26e237090f20b4f3c",
-    "lib/system-spec.js": "b07223a194b513dd917f8401f61ca957ddcad555b40369097ed04e1f8d45f5de",
     "lib/tempo-proxy.js": "d2bd24fb8e6cdf2f7b54faccbe7c74ecdf5d663710edfb0a1c57af922a181250",
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
     "lib/tjk-csv.js": "316551ab591b5f9f5a36c0dea4282401ce868b0e546e757ac4ca13f8ff920aef",
@@ -107,7 +102,7 @@
     "parser.js": "f12b94124e9418390ad41a93643a113f3364e13d9a93b450cc6ea9db224191e1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
-    "script.js": "b8b0eeea297fb743694894892e18087918760fda7c31b1bdb531b4147fce7de0",
+    "script.js": "8c221baf77e353f595d1ba34672eb4c4fd313ab9d6e8435c69b10f77f4047ab5",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
@@ -118,7 +113,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "62c9b02f4a289ae3f6343ba7d734da283a052c47a0aa482ead205516f6e2fb14",
+    "service-worker.js": "5ce1db50a88fb1b0eceb3dc9e4b2faf667b8a422fdb63f5571c541d74ce6710e",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -1668,6 +1663,27 @@
       "approvedBy": "kullanici",
       "date": "2026-12-12",
       "reason": "v227: walk-forward mevcut cron-refresh içinde (Hobby 2 cron sınırı), model-refresh testleri"
+    },
+    {
+      "file": "index.html",
+      "sha256": "026d7b3e0c4d288ebd42029adbb6b83633037e8daa3bf2dbb1d031170f40fe25",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v228: karar vermeyen gösterim kartları (formül laboratuvarı, şartname, envanter, konsensüs, ikinci görüş, piyasa hareketi, uzman notları) ve otomatik yabancı özet çağrısı kaldırıldı; puanlama/kupon değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "8c221baf77e353f595d1ba34672eb4c4fd313ab9d6e8435c69b10f77f4047ab5",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v228: karar vermeyen gösterim kartları (formül laboratuvarı, şartname, envanter, konsensüs, ikinci görüş, piyasa hareketi, uzman notları) ve otomatik yabancı özet çağrısı kaldırıldı; puanlama/kupon değişmedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "5ce1db50a88fb1b0eceb3dc9e4b2faf667b8a422fdb63f5571c541d74ce6710e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v228: karar vermeyen gösterim kartları (formül laboratuvarı, şartname, envanter, konsensüs, ikinci görüş, piyasa hareketi, uzman notları) ve otomatik yabancı özet çağrısı kaldırıldı; puanlama/kupon değişmedi"
     }
   ]
 }
