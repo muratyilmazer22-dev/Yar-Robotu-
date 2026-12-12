@@ -2263,19 +2263,25 @@ const FORMULA_LAB_MAX_RUNS = 400;
 let formulaLabRunTimer = null;
 let formulaLabSaveTimer = null;
 
+function formulaLabNumber(id, fallback) {
+  const raw = $(id)?.value;
+  if (raw === null || raw === undefined || raw === "") return fallback;
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : fallback;
+}
 function formulaLabParams() {
   return {
-    beta: Number($("formulaBenterBeta")?.value) || 0.9,
-    kelly: Number($("formulaKellyFraction")?.value) || 0.25,
-    beyer: Number($("formulaBeyerK")?.value) || 0.18,
+    beta: formulaLabNumber("formulaBenterBeta", 0.9),
+    kelly: formulaLabNumber("formulaKellyFraction", 0.25),
+    beyer: formulaLabNumber("formulaBeyerK", 0.18),
     weights: {
-      rating: Number($("formulaRatingWeight")?.value) || 0,
-      form: Number($("formulaFormWeight")?.value) || 0,
-      market: Number($("formulaMarketWeight")?.value) || 0,
-      timeFit: Number($("formulaTimeWeight")?.value) || 0,
-      classHistory: Number($("formulaClassWeight")?.value) || 0,
-      jockeyFit: Number($("formulaJockeyWeight")?.value) || 0,
-      weightFit: Number($("formulaWeightFit")?.value) || 0
+      rating: formulaLabNumber("formulaRatingWeight", 0),
+      form: formulaLabNumber("formulaFormWeight", 0),
+      market: formulaLabNumber("formulaMarketWeight", 0),
+      timeFit: formulaLabNumber("formulaTimeWeight", 0),
+      classHistory: formulaLabNumber("formulaClassWeight", 0),
+      jockeyFit: formulaLabNumber("formulaJockeyWeight", 0),
+      weightFit: formulaLabNumber("formulaWeightFit", 0)
     }
   };
 }
@@ -2402,7 +2408,11 @@ function renderFormulaLab() {
   if (recordFormulaLabRaces(races, params)) scheduleFormulaLabSave();
   updateFormulaLabRecordLine();
   const records = formulaLabRecordLookup();
-  output.innerHTML = races.map((race) => {
+  const marketMissing = races.every((race) => race.rows.every((row) => !(row.market > 0)));
+  const marketNote = marketMissing
+    ? '<p class="hint">Bu bültende AGF/oran yok; Benter sütunu özel modele eşitlenir.</p>'
+    : '';
+  output.innerHTML = marketNote + races.map((race) => {
     const record = records.get(FormulaLab.runKey(race.date, race.city, race.no));
     const tracking = record?.evaluated
       ? ` · kayıt: kazanan #${record.winnerNumber} ${escapeHtml(record.winnerName || "")} · lider ${record.top1Hit ? "✓" : "✗"} · ilk-3 ${record.top3Hit ? "✓" : "✗"}`
@@ -4867,11 +4877,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     analysisSnapshot = null;
     lastAnalyzedBulletin = "";
     lastCoupons = {};
+    lastAnalysis = [];
     lastParsedRaces = [];
     analysisRenderToken += 1;
     analysisReasoningCache.clear();
     analysisTableCache.clear();
     $("kosuSonucAlani")?.replaceChildren();
+    $("bultenOnizleme")?.replaceChildren();
     $("kuponAlani")?.replaceChildren();
     if ($("couponBuilderCard")) $("couponBuilderCard").hidden = true;
     renderKurguCoupons();
@@ -4886,6 +4898,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     } else {
       bulletinStatus.replaceChildren();
     }
+    renderFormulaLab();
   };
   $("hamBultenInput")?.addEventListener("input", invalidateAnalyzedCoupon);
   let couponRecalcTimer;

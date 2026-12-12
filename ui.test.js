@@ -485,4 +485,11 @@ test('the formula lab follows the pasted bulletin and tracks its own record', ()
   assert.match(script, /function evaluateFormulaLabRun/);
   assert.match(script, /evaluateFormulaLabRun\(resultDate, resolvedCity, race\.no, winner\)/);
   assert.match(script, /FormulaLab\.summarizeRuns/);
+  assert.match(script, /function formulaLabNumber/);
+  assert.match(script, /beta: formulaLabNumber\("formulaBenterBeta", 0\.9\)/);
+  assert.match(script, /AGF\/oran yok; Benter sütunu özel modele eşitlenir/);
+  const invalidate = script.slice(script.indexOf('const invalidateAnalyzedCoupon'), script.indexOf('$("hamBultenInput")?.addEventListener("input", invalidateAnalyzedCoupon)'));
+  assert.match(invalidate, /lastAnalysis = \[\];/);
+  assert.match(invalidate, /renderFormulaLab\(\);/);
+  assert.match(invalidate, /bultenOnizleme"\)\?\.replaceChildren/);
 });

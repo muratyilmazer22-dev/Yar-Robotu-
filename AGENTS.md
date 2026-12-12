@@ -107,6 +107,16 @@
 - **“Görünmez” at:** skoru 50'ye ±2 içinde kalan 605 geçmişsiz at (%13,6) → kazanma **%3,1**. Bu atlar sıralamada bilgi taşımıyor; AGF'siz bültende bu oran büyür.
 - **Karar: kod değişmedi.** Mevcut davranış (nötr 50 + piyasa ağırlıklı) ölçümle tutarlı; ilk-start cezası/bonusu eklemek için kanıt yok. Pratik kural: geçmişsiz atı **piyasa sırasıyla** oyna, modelin piyasadan kopardığı geçmişsiz ata güvenme, banko yapma; piyasa dışı tek tutarlı ek sinyal **jokey/antrenör geçmişi**. Modelin 4–6 bandındaki cömertliği kupon için “kapsam” bilgisiyle tutarlı, hassas seçim değil.
 
+## Current state (v217)
+- Cache: `race-analysis-shell-v217`; tests: 843.
+- **v216 yayına alınırken bulunan üç laboratuvar hatası düzeltildi (gösterim).**
+  1. **β=0 / Beyer=0 sessizce varsayılana dönüyordu.** `formulaLabParams` `Number(value) || varsayılan` kullanıyordu; β=0 (saf model) ve Beyer katsayısı 0 (düzeltme yok) 0,9 / 0,18'e dönüyordu. Artık `formulaLabNumber(id, fallback)` boş/geçersiz dışında **0'ı korur**.
+  2. **AGF/oran yokken Benter sütunu tamamen 0 oluyordu.** `FormulaLab.benter` boş piyasa vektörüyle çarpınca her olasılık 0'a düşüyordu; bülten yarış gününden önce yapıştırıldığında tablo “Benter 0.0” gösteriyor ve kayıt ilk 3 seçimi bozuluyordu. Artık piyasa kütlesi 0 ise **model olasılıklarına düşer** (normalize), geçersiz β 0,9 kabul edilir ve kart “Bu bültende AGF/oran yok; Benter sütunu özel modele eşitlenir.” notunu basar.
+  3. **“Bülteni temizle” / bülten düzenleme laboratuvarı ve önizlemeyi temizlemiyordu.** `invalidateAnalyzedCoupon` `lastAnalysis`'i bırakıyor ve `renderFormulaLab()` çağırmıyordu; eski koşular laboratuvarda kalıyordu. Artık `lastAnalysis = []`, `bultenOnizleme` boşaltılır ve `renderFormulaLab()` çağrılır (çıktı “Önce bülteni yapıştırıp analizi başlatın.” olur, kayıt satırı “bu bültende” sayımını düşürür, eski “Okunan bülten” tablosu kalmaz).
+- **Testler:** `lib/formula-lab.test.js` +2 (piyasa yok → model; geçersiz β), `ui.test.js` yeni guard'lar (`formulaLabNumber`, piyasa notu, temizleme yolu). Toplam **843**.
+- **Deploy:** `feature/formula-lab-fixes-v217` → *Test suite* → *Auto deploy to main* → Vercel; canlıda `v217` doğrulanacak.
+- Puanlama, kupon, ağırlıklar, kalibrasyon ve 6/6 matematiği değişmedi; kilit yeni hash'lerle onaylandı.
+
 ## Current state (v216)
 - Cache: `race-analysis-shell-v216`; tests: 841.
 - **Formül laboratuvarı artık yapıştırılan bülteni kendiliğinden izliyor ve kendi kaydını tutuyor (gösterim).** `renderAnalysis` bitince `renderFormulaLab()` otomatik çalışır; β, Kelly c, Beyer katsayısı ve özel ağırlık kaydırıcılarından biri değişince 300 ms sonra yeniden hesaplanır. “Hesapla” düğmesi elle yedek olarak duruyor.
