@@ -605,14 +605,14 @@
 
   function analyzeBulletinRace(race, historicalSignals = [], options = {}) {
     const source = race && typeof race === 'object' ? race : {};
-    const bulletinFields = ['no', 'date', 'city', 'country', 'countryCode', 'venueConfig', 'courseConfig', 'trackConfiguration', 'time', 'distance', 'surface', 'type', 'raceType', 'weather', 'trackCondition', 'surfaceChange'];
+    const bulletinFields = ['no', 'date', 'city', 'country', 'countryCode', 'venueConfig', 'courseConfig', 'trackConfiguration', 'time', 'distance', 'surface', 'type', 'raceType', 'raceCategory', 'title', 'breed', 'weather', 'trackCondition', 'surfaceChange', 'paceScenario'];
     const bulletinRace = Object.fromEntries(bulletinFields.filter((key) => source[key] !== undefined).map((key) => [key, source[key]]));
     bulletinRace.horses = (Array.isArray(source.horses) ? source.horses : []).map((horse, index) => {
       const runner = horse && typeof horse === 'object' ? horse : {};
-      const fields = ['number', 'horseNumber', 'no', 'name', 'sire', 'dam', 'damSire', 'origin', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'agfPrevious', 'agfValues', 'odds', 'oddsPrevious', 'weight', 'timePace', 'daysSinceLastRace', 'bestTime', 'couplingGroup', 'scratched'];
+      const fields = ['number', 'horseNumber', 'no', 'name', 'sire', 'dam', 'damSire', 'origin', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'agfPrevious', 'agfValues', 'odds', 'oddsPrevious', 'weight', 'weightExtra', 'timePace', 'daysSinceLastRace', 'bestTime', 's20', 'age', 'sex', 'couplingGroup', 'startStall', 'owner', 'jockey', 'trainer', 'tack', 'scratched', 'speed', 'basicSpeed', 'speedRating', 'workoutFit', 'workout', 'workoutSignal', 'runningStyle', 'style', 'runningType', 'styleConfidence'];
       const safeRunner = Object.fromEntries(fields.filter((key) => runner[key] !== undefined).map((key) => [key, runner[key]]));
       const history = historicalSignals[index] && typeof historicalSignals[index] === 'object' ? historicalSignals[index] : {};
-      const signalFields = ['pedigreeFit', 'dosageDistanceFit', 'groupFit', 'classHistoryScore', 'formScore', 'timePace', 'rivalFit', 'venueFit', 'weatherFit', 'trackFit', 'jockeyFit', 'jockeyPairFit', 'distanceFit', 'daysSinceLastRace', 'restFit', 'weightFit', 'tackFit', 'workoutFit'];
+      const signalFields = ['pedigreeFit', 'dosageDistanceFit', 'groupFit', 'classHistoryScore', 'formScore', 'timePace', 'rivalFit', 'venueFit', 'weatherFit', 'trackFit', 'jockeyFit', 'jockeyPairFit', 'distanceFit', 'daysSinceLastRace', 'restFit', 'weightFit', 'tackFit', 'workoutFit', 'speed', 'basicSpeed', 'speedRating', 'startStall', 'owner', 'jockey', 'trainer', 'tack', 'age', 'sex', 'weightExtra', 's20'];
       for (const key of signalFields) {
         const value = history[key];
         if (value !== null && value !== undefined && Number.isFinite(Number(value))) safeRunner[key] = Number(value);

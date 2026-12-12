@@ -214,7 +214,6 @@ test('bulletin-only analysis ignores archive, learned, and unlisted signals', ()
       venueFit: 100,
       weatherFit: 100,
       jockeyPairFit: 100,
-      workoutFit: 100,
       marketMovementFit: 100
     }))
   });
@@ -918,4 +917,31 @@ test('an odds favourite outranks an AGF favourite on the market feature', () => 
   const oddsLeader = ranked.find((horse) => horse.number === 2);
   assert.ok(oddsLeader.marketScore > agfLeader.marketScore, 'odds leader must carry the higher market score');
   assert.equal(oddsLeader.marketRank, 1);
+});
+
+test('bulletin analysis carries workout, speed, pace and identity fields into the scored horse', () => {
+  const race = {
+    no: 1,
+    distance: 1200,
+    surface: 'Kum',
+    horses: [
+      { number: 1, name: 'HIZLI', hp: 80, agf: 30, odds: 2, weight: 55, workoutFit: 90, speed: 16, startStall: 1, owner: 'SAHIP A', trainer: 'ANTRENOR A', jockey: 'JOKEY A', age: 4, weightExtra: 2, s20: 20, runningStyle: 'önde', styleConfidence: 1 },
+      { number: 2, name: 'YAVAS', hp: 60, agf: 20, odds: 4, weight: 57, workoutFit: 20, speed: 14, startStall: 8, owner: 'SAHIP B', trainer: 'ANTRENOR B', jockey: 'JOKEY B', age: 3, weightExtra: 0, s20: 10, runningStyle: 'sprinter', styleConfidence: 1 }
+    ]
+  };
+  const ranked = analyzeBulletinRace(race, []);
+  const fast = ranked.find((horse) => horse.number === 1);
+  const slow = ranked.find((horse) => horse.number === 2);
+  assert.equal(fast.features.workoutFit, 90);
+  assert.equal(slow.features.workoutFit, 20);
+  assert.ok(fast.features.speed > slow.features.speed);
+  assert.equal(fast.startStall, 1);
+  assert.equal(fast.owner, 'SAHIP A');
+  assert.equal(fast.trainer, 'ANTRENOR A');
+  assert.equal(fast.jockey, 'JOKEY A');
+  assert.equal(fast.age, 4);
+  assert.equal(fast.weightExtra, 2);
+  assert.equal(fast.s20, 20);
+  assert.equal(fast.paceScenario, 'low');
+  assert.equal(fast.reasoning.frontRunnerCount, 1);
 });
