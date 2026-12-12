@@ -526,6 +526,9 @@ test('the simplified layout keeps advanced tools and the spec out of the primary
   assert.match(script, /renderSystemSpecStatus\(\);/);
   assert.match(script, /createRecoveryFetch\(\{ maxRetries: 0 \}\)\("\/api\/model-memory"/);
   assert.match(script, /createRecoveryFetch\(\{ maxRetries: 0 \}\)\("\/api\/race-history\?scope=foreign&summary=1"/);
-  assert.match(script, /for \(let index = 0; index < usableArchive\.length; index \+= 100\)/);
+  assert.match(script, /for \(let index = 0; index < usableArchive\.length; index \+= 40\)/);
   assert.match(script, /setTimeout\(resolve, 0\)/);
+  assert.match(script, /requestHistoricalArchiveSync\(\{ force: archiveSyncAttempted, deferOutcomes: true \}\)/);
+  assert.match(script, /async function projectArchiveOutcomes/);
+  assert.match(script, /scheduleArchiveProjection\(projectionContext, true\)/);
 });

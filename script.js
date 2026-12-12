@@ -3140,7 +3140,7 @@ async function analyze() {
   try {
     if ($("hamBultenInput")?.value.trim() && !archiveCacheLoaded) {
       button.textContent = "Geçmiş analiz verisi hazırlanıyor…";
-      const archiveSync = requestHistoricalArchiveSync({ force: archiveSyncAttempted });
+      const archiveSync = requestHistoricalArchiveSync({ force: archiveSyncAttempted, deferOutcomes: true });
       const archiveTimedOut = await Promise.race([
         archiveSync.then(() => false),
         new Promise((resolve) => window.setTimeout(() => resolve(true), 2500))
@@ -3657,16 +3657,112 @@ let archiveSyncInProgress = false;
 let archiveSyncPromise = null;
 let archiveSyncAttempted = false;
 let archiveCacheLoaded = false;
-function requestHistoricalArchiveSync({ force = false } = {}) {
+function requestHistoricalArchiveSync({ force = false, deferOutcomes = false } = {}) {
   if (archiveSyncPromise) return archiveSyncPromise;
   if (archiveCacheLoaded && !force) return Promise.resolve(true);
   archiveSyncAttempted = true;
-  archiveSyncPromise = syncHistoricalArchive().finally(() => {
+  archiveSyncPromise = syncHistoricalArchive(deferOutcomes).finally(() => {
     archiveSyncPromise = null;
   });
   return archiveSyncPromise;
 }
-async function syncHistoricalArchive() {
+let archiveProjectionToken = 0;
+let archiveProjectionChain = Promise.resolve();
+function scheduleArchiveProjection(context, defer) {
+  context.token = ++archiveProjectionToken;
+  const run = () => context.token === archiveProjectionToken
+    ? projectArchiveOutcomes(context).catch(() => false)
+    : Promise.resolve(false);
+  if (!defer) {
+    archiveProjectionChain = archiveProjectionChain.then(run, run);
+    return archiveProjectionChain;
+  }
+  const start = () => {
+    // Never compete with an analysis that is still scoring: the coupon must paint first.
+    if (analysisInProgress) { window.setTimeout(start, 200); return; }
+    archiveProjectionChain = archiveProjectionChain.then(run, run);
+  };
+  window.setTimeout(start, 0);
+  return Promise.resolve(true);
+}
+async function projectArchiveOutcomes({ usableArchive, foreignSummary, archiveFileQuality, suspectedCount, status }) {
+  // Projecting 1.349 rows in one pass blocked the main thread for ~0.6 s on desktop and ~2.4 s on
+  // a throttled phone, right after the coupon appeared. Yield every 100 rows so the UI can paint.
+  const converted = [];
+  for (let index = 0; index < usableArchive.length; index += 40) {
+    for (const row of usableArchive.slice(index, index + 40)) {
+      const outcome = archiveRowToOutcome(row);
+      if (outcome) converted.push(outcome);
+    }
+    if (index + 40 < usableArchive.length) await new Promise((resolve) => window.setTimeout(resolve, 0));
+    if (analysisInProgress) await new Promise((resolve) => window.setTimeout(resolve, 200));
+  }
+  // Official archive outcomes are a projection of the archive, not user history: they are
+  // replaced wholesale on every sync so a changed archive can never leave a stale row.
+  const previousTjkKeys = new Set(state.outcomes.filter(isArchiveOutcome).map(outcomeKey));
+  let freshCount = 0;
+  const mergedOutcomes = state.outcomes.filter((item) => !isArchiveOutcome(item));
+  for (const item of converted) {
+    if (!previousTjkKeys.has(outcomeKey(item))) freshCount += 1;
+    mergedOutcomes.push(item);
+  }
+  const correctedCount = 0;
+  state.outcomes = mergedOutcomes;
+  state.archiveRaceCount = converted.length;
+  state.archiveLatestDate = usableArchive.map((row) => String(row.race_date || "").slice(0, 10)).sort().at(-1) || "";
+  state.archiveSyncedAt = new Date().toISOString();
+  const domesticCount = usableArchive.length;
+  state.archiveDomesticCount = domesticCount;
+  state.archiveForeignCount = Number(foreignSummary?.total || 0);
+  state.archiveForeignCountries = (foreignSummary?.countries || [])
+    .map((row) => row.name || row.code || "Bilinmiyor")
+    .filter(Boolean)
+    .sort();
+  state.archiveForeignVenues = (foreignSummary?.venues || []).map((row) => row.city).slice(0, 12);
+  state.archiveForeignFirstDate = foreignSummary?.firstDate || "";
+  const archiveChanged = freshCount > 0;
+  const persistence = archiveChanged ? await persistCurrentMemory() : null;
+  renderTrainingReport();
+  updateMemory();
+  if (status) {
+    const foreignKnown = foreignSummary !== null;
+    const foreignLabel = foreignKnown ? `${state.archiveForeignCount.toLocaleString("tr-TR")} yabancı` : "yabancı bilinmiyor";
+    const scopeLine = ` (${domesticCount.toLocaleString("tr-TR")} yerli · ${foreignLabel})`;
+    const bridge = foreignSummary?.sources?.bridge;
+    const bridgeRaces = Number(foreignSummary?.bridgeTotal || 0);
+    const neonForeign = Number(foreignSummary?.sources?.neon?.foreign || 0);
+    const bridgeNote = !foreignSummary?.sources
+      ? ""
+      : !bridge || bridge.ok === false
+        ? bridge?.configured === false
+          ? " AI Studio köprüsü yapılandırılmadı; yabancı kayıtlar Neon'dan okunuyor."
+          : ` AI Studio köprüsüne ulaşılamadı (${bridge?.error || "bilinmiyor"}); yabancı kayıtlar yalnızca Neon'dan okundu.`
+        : bridgeRaces
+          ? ` AI Studio köprüsü ${bridgeRaces.toLocaleString("tr-TR")} yabancı koşu döndürdü${bridge.truncated ? " (sayfalama sınırında, tümü okunmadı)" : ""}.`
+          : " AI Studio köprüsünde de yabancı koşu bulunamadı.";
+    const foreignNote = !foreignKnown
+      ? " Yabancı arşiv özeti alınamadı; yabancı kayıt olup olmadığı doğrulanamadı."
+      : state.archiveForeignCount
+        ? ` Yabancı arşiv ${state.archiveForeignCount.toLocaleString("tr-TR")} koşu (${state.archiveForeignCountries.slice(0, 6).join(", ")}${state.archiveForeignCountries.length > 6 ? "…" : ""}); yabancı satırlar yalnızca o gün/hipodrom istendiğinde okunur, model eğitimine girmez.${neonForeign ? "" : bridgeNote}`
+        : ` Neon arşivinde yabancı pist kaydı yok.${bridgeNote}`;
+    const sourceLabel = archiveFileQuality === "complete"
+      ? "Yerleşik arşiv dosyasından"
+      : archiveFileQuality
+        ? "Yerleşik arşiv anlık görüntüsünden (kısmi)"
+        : "Neon arşivinden";
+    const snapshotNote = archiveFileQuality
+      ? (archiveFileQuality === "complete"
+        ? " Neon kapalı; yerleşik tam arşiv dosyası kullanıldı."
+        : ` Neon kapalı; yerleşik anlık görüntü kısmi${suspectedCount ? ` (${suspectedCount.toLocaleString("tr-TR")} numaralandırma şüpheli koşu bağlama alınmadı)` : ""}.`)
+      : "";
+    const foreignForFile = archiveFileQuality
+      ? " Yerleşik anlık görüntü yalnızca yerli koşuları taşır; yabancı arşiv Neon açılınca okunur."
+      : foreignNote;
+    status.textContent = `${sourceLabel} ${converted.length.toLocaleString("tr-TR")} sonuçlu koşu alındı${scopeLine}; ${freshCount.toLocaleString("tr-TR")} yeni koşu eklendi; ${correctedCount.toLocaleString("tr-TR")} eski sonuç düzeltildi. Son arşiv tarihi: ${state.archiveLatestDate || "bilinmiyor"}.${foreignForFile}${snapshotNote} ${state.trainingReport?.updated ? "Ayrılmış doğrulamada iyileşme görüldü; öğrenilmiş ağırlıklar etkin." : `Ağırlıklar ${MODEL_MIN_RACES} yarış ve ayrılmış doğrulama şartıyla güncellenir.`} ${persistence ? resultPersistenceNote(persistence) : "Kayıtlı sonuçlar zaten güncel; kişisel hafızada değişiklik yapılmadı."}`;
+  }
+  return { convertedCount: converted.length, freshCount, correctedCount, persistence };
+}
+async function syncHistoricalArchive(deferOutcomes = false) {
   if (archiveSyncInProgress) return;
   archiveSyncInProgress = true;
   const status = $("archiveStatus");
@@ -3703,32 +3799,12 @@ async function syncHistoricalArchive() {
     syncedRaceHistoryRows = usableArchive;
     rebuildHistoricalIndexes();
     archiveCacheLoaded = true;
-    // Projecting 1.349 rows in one pass blocked the main thread for ~0.6 s on desktop and ~2.4 s on
-    // a throttled phone, right after the coupon appeared. Yield every 100 rows so the UI can paint.
-    const converted = [];
-    for (let index = 0; index < usableArchive.length; index += 100) {
-      for (const row of usableArchive.slice(index, index + 100)) {
-        const outcome = archiveRowToOutcome(row);
-        if (outcome) converted.push(outcome);
-      }
-      if (index + 100 < usableArchive.length) await new Promise((resolve) => window.setTimeout(resolve, 0));
-    }
-    // Official archive outcomes are a projection of the archive, not user history: they are
-    // replaced wholesale on every sync so a changed archive can never leave a stale row.
-    const previousTjkKeys = new Set(state.outcomes.filter(isArchiveOutcome).map(outcomeKey));
-    let freshCount = 0;
-    const mergedOutcomes = state.outcomes.filter((item) => !isArchiveOutcome(item));
-    for (const item of converted) {
-      if (!previousTjkKeys.has(outcomeKey(item))) freshCount += 1;
-      mergedOutcomes.push(item);
-    }
-    const correctedCount = 0;
-    state.outcomes = mergedOutcomes;
-    state.archiveRaceCount = converted.length;
+    // Metadata the UI can show before the (expensive) outcome projection finishes. Scoring only
+    // needs the rebuilt indexes above, so the analysis must not wait for this projection.
+    state.archiveDomesticCount = usableArchive.length;
+    state.archiveRaceCount = usableArchive.length;
     state.archiveLatestDate = usableArchive.map((row) => String(row.race_date || "").slice(0, 10)).sort().at(-1) || "";
     state.archiveSyncedAt = new Date().toISOString();
-    const domesticCount = usableArchive.length;
-    state.archiveDomesticCount = domesticCount;
     state.archiveForeignCount = Number(foreignSummary?.total || 0);
     state.archiveForeignCountries = (foreignSummary?.countries || [])
       .map((row) => row.name || row.code || "Bilinmiyor")
@@ -3736,46 +3812,13 @@ async function syncHistoricalArchive() {
       .sort();
     state.archiveForeignVenues = (foreignSummary?.venues || []).map((row) => row.city).slice(0, 12);
     state.archiveForeignFirstDate = foreignSummary?.firstDate || "";
-    const archiveChanged = freshCount > 0;
-    const persistence = archiveChanged ? await persistCurrentMemory() : null;
-    renderTrainingReport();
-    updateMemory();
-    if (status) {
-      const foreignKnown = foreignSummary !== null;
-      const foreignLabel = foreignKnown ? `${state.archiveForeignCount.toLocaleString("tr-TR")} yabancı` : "yabancı bilinmiyor";
-      const scopeLine = ` (${domesticCount.toLocaleString("tr-TR")} yerli · ${foreignLabel})`;
-      const bridge = foreignSummary?.sources?.bridge;
-      const bridgeRaces = Number(foreignSummary?.bridgeTotal || 0);
-      const neonForeign = Number(foreignSummary?.sources?.neon?.foreign || 0);
-      const bridgeNote = !foreignSummary?.sources
-        ? ""
-        : !bridge || bridge.ok === false
-          ? bridge?.configured === false
-            ? " AI Studio köprüsü yapılandırılmadı; yabancı kayıtlar Neon'dan okunuyor."
-            : ` AI Studio köprüsüne ulaşılamadı (${bridge?.error || "bilinmiyor"}); yabancı kayıtlar yalnızca Neon'dan okundu.`
-          : bridgeRaces
-            ? ` AI Studio köprüsü ${bridgeRaces.toLocaleString("tr-TR")} yabancı koşu döndürdü${bridge.truncated ? " (sayfalama sınırında, tümü okunmadı)" : ""}.`
-            : " AI Studio köprüsünde de yabancı koşu bulunamadı.";
-      const foreignNote = !foreignKnown
-        ? " Yabancı arşiv özeti alınamadı; yabancı kayıt olup olmadığı doğrulanamadı."
-        : state.archiveForeignCount
-          ? ` Yabancı arşiv ${state.archiveForeignCount.toLocaleString("tr-TR")} koşu (${state.archiveForeignCountries.slice(0, 6).join(", ")}${state.archiveForeignCountries.length > 6 ? "…" : ""}); yabancı satırlar yalnızca o gün/hipodrom istendiğinde okunur, model eğitimine girmez.${neonForeign ? "" : bridgeNote}`
-          : ` Neon arşivinde yabancı pist kaydı yok.${bridgeNote}`;
-      const sourceLabel = archiveFileQuality === "complete"
-        ? "Yerleşik arşiv dosyasından"
-        : archiveFileQuality
-          ? "Yerleşik arşiv anlık görüntüsünden (kısmi)"
-          : "Neon arşivinden";
-      const snapshotNote = archiveFileQuality
-        ? (archiveFileQuality === "complete"
-          ? " Neon kapalı; yerleşik tam arşiv dosyası kullanıldı."
-          : ` Neon kapalı; yerleşik anlık görüntü kısmi${suspectedCount ? ` (${suspectedCount.toLocaleString("tr-TR")} numaralandırma şüpheli koşu bağlama alınmadı)` : ""}.`)
-        : "";
-      const foreignForFile = archiveFileQuality
-        ? " Yerleşik anlık görüntü yalnızca yerli koşuları taşır; yabancı arşiv Neon açılınca okunur."
-        : foreignNote;
-      status.textContent = `${sourceLabel} ${converted.length.toLocaleString("tr-TR")} sonuçlu koşu alındı${scopeLine}; ${freshCount.toLocaleString("tr-TR")} yeni koşu eklendi; ${correctedCount.toLocaleString("tr-TR")} eski sonuç düzeltildi. Son arşiv tarihi: ${state.archiveLatestDate || "bilinmiyor"}.${foreignForFile}${snapshotNote} ${state.trainingReport?.updated ? "Ayrılmış doğrulamada iyileşme görüldü; öğrenilmiş ağırlıklar etkin." : `Ağırlıklar ${MODEL_MIN_RACES} yarış ve ayrılmış doğrulama şartıyla güncellenir.`} ${persistence ? resultPersistenceNote(persistence) : "Kayıtlı sonuçlar zaten güncel; kişisel hafızada değişiklik yapılmadı."}`;
+    const projectionContext = { usableArchive, foreignSummary, archiveFileQuality, suspectedCount, status };
+    if (deferOutcomes) {
+      if (status) status.textContent = `Yerleşik arşivden ${usableArchive.length.toLocaleString("tr-TR")} koşu alındı; sonuç özetleri arka planda hazırlanıyor.`;
+      scheduleArchiveProjection(projectionContext, true);
+      return true;
     }
+    await scheduleArchiveProjection(projectionContext, false);
     return true;
   } catch {
     if (status) status.textContent = "Neon yarış arşivine şu an ulaşılamadı. Bu cihazdaki kayıtlar korunuyor; bağlantı kurulduğunda arşiv yeniden kontrol edilir.";
