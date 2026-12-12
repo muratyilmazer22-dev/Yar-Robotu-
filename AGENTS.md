@@ -13,6 +13,7 @@
 - **v230 kopyala-yapıştır düzeltmeleri korunuyor:** boş/çöp/ayırıcısız bülten Bülten sekmesine dönüyor ve parser ayrıntısını gösteriyor; tekrarlı/okunamayan at numarası, okunamayan ad, tekrarlı/eksik koşu numarası ve koşabilir at yok durumları Analiz'de bloklanıyor; gerçek TJK numara boşlukları (1,2,4,5,8,11) yalnız uyarı.
 - **Canlı test (v230):** geçerli 6/32 → Kurgu + 90 kolon / 112.50 TL; AGF'siz → model kapsamı; Türkçe adlı → Kurgu; resmî noktalı virgüllü CSV 6/36 → Kurgu + 72 kolon / 90 TL; tekrarlı at no → Analiz + blok; eksik satır → Kurgu + uyarı; ayırıcısız → Bülten + ayrıntı; çöp → Bülten + hata; boş → Bülten + odak.
 - **Değişmeyen:** puanlama ağırlıkları, kalibrasyon, kupon kolon dağıtımı, kırılma kurgusu ve 6/6 matematiği.
+- **Yayın durumu:** canlı alias **v230** (v230 commit’i başarıyla deploy edildi). v231 commit’i `main` üzerinde ve testleri yeşil, ancak Vercel Hobby build kotası **“Deployment rate limited — retry in 24 hours”** döndürdü; v231 yayına alınamadı. 24 saat sonra `auto-deploy`/deploy hook ile alınacak. v230 canlıda tüm kopyala-yapıştır düzeltmelerini taşıyor; v231 yalnız beklenmeyen istisna yakalama bloğunu ekler.
 
 ## Current state (v230)
 - Cache: `race-analysis-shell-v230`; tests: 822.
