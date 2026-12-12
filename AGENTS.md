@@ -20,6 +20,7 @@
 - **Ölçülüp geri alınanlar (kanıt yok):** ikinci piyasa birimini yalnız AGF≥20/oran≤4 ise contender yapmak 224 havuzda 4/6+ %52,2 → %50,4 ve 6/6 7 → 5 yaptı → **geri alındı**. `weightedFeatureScore` kapsamını piyasa çarpanından bağımsız hesaplamak arşivde top-1 %29,80 → %29,65, top-3 %60,42 → %60,34 ve kupon aynı kaldı → **alınmadı**. Arşivde `program.odds` alanını skora geri vermek top-1 +0,15 ama top-3 −0,37 ve 6/6 9 → 8 yaptı → **alınmadı**.
 - **Değişmeyen:** puanlama ağırlıkları, kalibrasyon, kupon kolon dağıtımı, kırılma kurgusu, 6/6 matematiği ve API sözleşmeleri. 224 havuz / 300 TL kör koşu: **4/6+ %59,4 · 5/6+ %27,7 · 6/6 9**.
 - **Kilit:** `lib/coupon-optimizer.js`, `lib/race-context.js`, `script.js`, `index.html`, `service-worker.js` onay kaydıyla; frozen manifest coupon hash'i güncellendi.
+- **MÜHÜR (12.12.2026, v229 canlı):** `feature/perf-v227` (`da7e569`) → *Test suite* success → *Auto deploy to main* success → `main` `85e417a`, elle müdahale yok. Canlı: `/service-worker.js` → `race-analysis-shell-v229`, rozet **Sürüm v229**, `script.js` içinde iki eksik fonksiyon da var; `/api/race-history?scope=domestic&limit=2&compact=1` **200** (7.689 bayt). Headless canlı sayfa: 6 koşu → **Kurgu** sekmesi, 90 kolon / 112.50 TL robot kuponu, 4 sekme açılıyor, 0 JS hatası; gerçek PNG ile fotoğraf yolu "test.png fotoğrafı bu cihazın hafızasına kaydedildi." verdi.
 
 ## Current state (v228)
 - Cache: `race-analysis-shell-v228`; tests: 811.
