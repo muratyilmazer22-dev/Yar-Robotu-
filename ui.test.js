@@ -510,3 +510,17 @@ test('a failed paste returns to the bulletin tab with the parser detail', () => 
   assert.match(script, /parseDetail = parsed\.blockingWarnings/);
   assert.match(script, /catch \(error\) \{\s*setTab\("bulten"\)[\s\S]{0,250}Analiz tamamlanamadı/);
 });
+
+test('analysis and coupon rendering cannot abort on a missing DOM target', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  assert.match(script, /async function renderAnalysis\(races, targetId = "kosuSonucAlani"\) \{\s*const target = \$\(targetId\);\s*if \(!target\)/);
+  assert.match(script, /const warning = \$\("bultenUyariAlani"\);\s*if \(warning\) warning\.innerHTML/);
+  assert.match(script, /const verificationTarget = \$\("dogrulamaRaporuAlani"\);\s*if \(verificationTarget\)/);
+  assert.match(script, /const analysisTarget = \$\("kosuSonucAlani"\);\s*if \(analysisTarget\)/);
+  assert.match(script, /const statsArea = \$\("statsArea"\);\s*if \(statsArea\)/);
+  assert.match(script, /const historyArea = \$\("historyArea"\);\s*if \(historyArea\)/);
+  assert.match(script, /const appStatus = \$\("appStatus"\);\s*if \(appStatus\)/);
+  assert.match(script, /function showMessage\(target, text, type = ""\) \{\s*if \(!target\) return;/);
+  assert.match(script, /Coupon render failed:/);
+  assert.match(script, /Kupon hesaplanamadı:[\s\S]{0,200}Analiz sonuçları korunuyor/);
+});

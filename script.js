@@ -1592,6 +1592,7 @@ function archiveBulletin(kind, details = {}) {
   return record;
 }
 function showMessage(target, text, type = "") {
+  if (!target) return;
   target.setAttribute("role", type === "error" ? "alert" : "status");
   target.setAttribute("aria-live", type === "error" ? "assertive" : "polite");
   target.innerHTML = `<div class="alert ${type}">${escapeHtml(text)}</div>`;
@@ -2052,6 +2053,10 @@ function yieldToBrowser() {
 }
 async function renderAnalysis(races, targetId = "kosuSonucAlani") {
   const target = $(targetId);
+  if (!target) {
+    showMessage($("bultenUyariAlani"), "Analiz sonuç alanı bulunamadı; sayfayı yenileyip yeniden deneyin.", "error");
+    return;
+  }
   const repeatedJockeyCount = window.RaceRelations.repeatedJockeysAcrossLegs(races);
   const renderToken = ++analysisRenderToken;
   analysisReasoningCache.clear();
@@ -2795,12 +2800,15 @@ async function runAnalysis(onProgress) {
   lastParsedRaces = [];
   lastPreRaceCheck = "";
   const warning = $("bultenUyariAlani");
-  warning.innerHTML = "";
-  $("dogrulamaRaporuAlani").innerHTML = "";
+  if (warning) warning.innerHTML = "";
+  const verificationTarget = $("dogrulamaRaporuAlani");
+  if (verificationTarget) verificationTarget.innerHTML = "";
   if ($("bultenOnizleme")) $("bultenOnizleme").innerHTML = "";
-  $("kuponAlani").innerHTML = "";
+  const couponTarget = $("kuponAlani");
+  if (couponTarget) couponTarget.innerHTML = "";
   if ($("couponBuilderCard")) $("couponBuilderCard").hidden = true;
-  $("kosuSonucAlani").innerHTML = "";
+  const analysisTarget = $("kosuSonucAlani");
+  if (analysisTarget) analysisTarget.innerHTML = "";
   lastOpenedCoupon = null;
   if ($("kurguCoupons")) $("kurguCoupons").innerHTML = `<p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p>`;
   if (!input) {
@@ -2844,7 +2852,7 @@ async function runAnalysis(onProgress) {
     } : item);
     await saveState();
     const horseCount = parsed.races.reduce((total, race) => total + race.horses.length, 0);
-    $("dogrulamaRaporuAlani").innerHTML = `<section class="card" role="alert"><h2>Bülten eksik okunmuş olabilir</h2><p>${parsed.races.length} koşu ve ${horseCount} at satırı çözümlendi.</p><ul>${parsed.blockingWarnings.map((message) => `<li>${escapeHtml(message)}</li>`).join("")}</ul><p>Bülteni kontrol edip eksik satırları düzelterek yeniden analiz edin. Eksik veriyle tahmin veya altılı oluşturulmadı.</p></section>`;
+    if (verificationTarget) verificationTarget.innerHTML = `<section class="card" role="alert"><h2>Bülten eksik okunmuş olabilir</h2><p>${parsed.races.length} koşu ve ${horseCount} at satırı çözümlendi.</p><ul>${parsed.blockingWarnings.map((message) => `<li>${escapeHtml(message)}</li>`).join("")}</ul><p>Bülteni kontrol edip eksik satırları düzelterek yeniden analiz edin. Eksik veriyle tahmin veya altılı oluşturulmadı.</p></section>`;
     showMessage(warning, "Okuma denetimi eksik veya hatalı at satırı buldu; güvenli olmak için analiz ve kupon üretimi durduruldu.", "error");
     $("analysisEmptyState")?.remove();
     setTab("analiz");
@@ -2932,14 +2940,21 @@ async function runAnalysis(onProgress) {
   const warningMarkup = parsed.warnings.length
     ? `<div class="alert"><strong>Okuma kontrolü</strong><ul>${parsed.warnings.map((message) => `<li>${escapeHtml(message)}</li>`).join("")}</ul></div>`
     : "";
-  $("dogrulamaRaporuAlani").innerHTML = `<section class="card" aria-live="polite"><h2>Bülten okuma özeti</h2><p class="sub">${escapeHtml(couponCity || "Hipodrom bültende tanınmadı")} · ${escapeHtml(detectedDate)} · ${parsed.races.length} koşu · ${horseCount} at okundu.</p>${warningMarkup}</section>`;
+  if (verificationTarget) verificationTarget.innerHTML = `<section class="card" aria-live="polite"><h2>Bülten okuma özeti</h2><p class="sub">${escapeHtml(couponCity || "Hipodrom bültende tanınmadı")} · ${escapeHtml(detectedDate)} · ${parsed.races.length} koşu · ${horseCount} at okundu.</p>${warningMarkup}</section>`;
   const dataHandlingMessage = "Eksik yarış ve at bilgileri uydurulmadı; seyrek veya çelişen sinyallerin etkisi otomatik azaltıldı.";
   const venueNote = venueAmbiguous ? " Bültende birden fazla hipodrom var; yarış kartından otomatik belirlenemedi, analiz hipodrom etiketi olmadan yapıldı." : "";
   showMessage(warning, `${statusMessage} ${dataHandlingMessage}${venueNote}`, persistenceFailed ? "error" : "success");
   lastCoupons = {};
   lastOpenedCoupon = null;
   lastAnalyzedBulletin = input;
-  renderKurguCoupons();
+  try {
+    renderKurguCoupons();
+  } catch (error) {
+    console.error("Coupon render failed:", error);
+    if ($("kurguCoupons")) {
+      $("kurguCoupons").innerHTML = `<div class="alert error">Kupon hesaplanamadı: ${escapeHtml(error?.message || "beklenmeyen hata")}. Analiz sonuçları korunuyor; sayfayı yenileyip yeniden deneyin.</div>`;
+    }
+  }
   const couponReady = Object.values(lastCoupons).some((coupon) => !coupon.error && !coupon.completedOnly && !coupon.incompleteStarted);
   if (locallySaved && couponReady) {
     showMessage(warning, `${statusMessage} ${dataHandlingMessage} Kupon üretildi; bülten alanı düzenleme için korundu.`, "success");
@@ -4334,10 +4349,12 @@ function updateMemory() {
   const contextCount = Object.keys(state.contextWeights || {}).length;
   const report = state.trainingReport;
   const meanProbabilityBrier = probabilityFeedback.length ? probabilityFeedback.reduce((sum, value) => sum + value, 0) / probabilityFeedback.length : null;
-  $("statsArea").innerHTML = n
+  const statsArea = $("statsArea");
+  if (statsArea) statsArea.innerHTML = n
     ? `<div class="stats"><div class="stat"><b>${n}</b><span>ölçülen koşu</span></div><div class="stat"><b>%${Math.round(top3 / n * 100)}</b><span>ilk 3 içi isabet oranı</span></div><div class="stat"><b>%${Math.round(top1 / n * 100)}</b><span>model lideri isabeti</span></div></div><div class="meter" aria-label="İlk üç isabet oranı"><span style="width:${Math.round(top3 / n * 100)}%"></span></div><p class="hint">Kişisel karşılaştırmalar bu cihazdaki kayıtlarla, Neon resmi yarış arşiviyle birlikte değerlendirilir. ${trainable < MODEL_MIN_RACES ? `Ağırlık kalibrasyonu için ${MODEL_MIN_RACES} uygun yarış gerekir; şu an ${trainable} var.` : !report?.validatedAt ? "En az 5 ayrı tarihli eğitim/doğrulama ayrımı henüz oluşmadı; başlangıç ağırlıkları kullanılıyor." : report.updated ? `Ağırlıklar zamana göre ayrılmış doğrulama diliminde iyileşti (Brier ${report.baselineBrier.toFixed(3)} → ${report.validationBrier.toFixed(3)}; doğrulama ${report.validationRaces} koşu).` : "Ayrılmış tarih doğrulamasında en az %2 iyileşme görülmedi; başlangıç ağırlıkları korundu."} Tek seçim eşiği geçmişi: ${singleHits}/${singleResults}${singleResults < 30 ? " (örnek yetersiz: 30’dan az aday)" : ""}; doğrulanmış pist/koşu türü ağırlığı: ${contextCount}. ${meanProbabilityBrier === null ? "Henüz eşleşmiş analitik model sonucu yok." : `Eşleşmiş ${probabilityFeedback.length} yarışta çok sınıflı Brier ${meanProbabilityBrier.toFixed(3)} (düşük daha iyi); ${surpriseFeedbackCount} sürpriz kazananın tahmin anındaki özellik gerekçesi kaydedildi.`} Tahmin olasılığı garanti değildir.</p>`
     : `<p class="muted">Henüz ölçülmüş sonuç yok. Yüzde hesaplamak için tahminleri gerçek sonuçlarla karşılaştırın.</p>`;
-  $("historyArea").innerHTML = n ? `<table class="table"><thead><tr><th>Hipodrom / koşu</th><th>Kazanan</th><th>İlk üç</th><th>Lider</th><th>Tarih</th></tr></thead><tbody>${state.outcomes.slice(-30).reverse().map((item) => `<tr><td>${escapeHtml(item.city || "Manuel")} · ${item.raceNo}</td><td>#${item.winner} ${escapeHtml(item.winnerName)}</td><td>${item.top3Hit ? "Evet" : "Hayır"}</td><td>${item.top1Hit ? "Evet" : "Hayır"}</td><td>${new Date(item.at).toLocaleDateString("tr-TR")}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Karşılaştırma geçmişi henüz yok.</p>`;
+  const historyArea = $("historyArea");
+  if (historyArea) historyArea.innerHTML = n ? `<table class="table"><thead><tr><th>Hipodrom / koşu</th><th>Kazanan</th><th>İlk üç</th><th>Lider</th><th>Tarih</th></tr></thead><tbody>${state.outcomes.slice(-30).reverse().map((item) => `<tr><td>${escapeHtml(item.city || "Manuel")} · ${item.raceNo}</td><td>#${item.winner} ${escapeHtml(item.winnerName)}</td><td>${item.top3Hit ? "Evet" : "Hayır"}</td><td>${item.top1Hit ? "Evet" : "Hayır"}</td><td>${new Date(item.at).toLocaleDateString("tr-TR")}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Karşılaştırma geçmişi henüz yok.</p>`;
   renderMemoryNotes();
   renderCouponHistory();
 }
@@ -4666,8 +4683,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   rebuildHistoricalIndexes();
   updateMemory();
   renderTrainingReport();
-  $("appStatus").textContent = restoreFailed ? "● Yerel yedek kullanılıyor" : "● Hazır";
-  if (restoreFailed) $("appStatus").title = "Ana hafıza yüklenemedi; tarayıcı yedeğiyle devam ediliyor.";
+  const appStatus = $("appStatus");
+  if (appStatus) appStatus.textContent = restoreFailed ? "● Yerel yedek kullanılıyor" : "● Hazır";
+  if (restoreFailed && appStatus) appStatus.title = "Ana hafıza yüklenemedi; tarayıcı yedeğiyle devam ediliyor.";
   initializeMemoryBroadcastChannel();
   document.querySelector(".shell")?.removeAttribute("inert");
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
