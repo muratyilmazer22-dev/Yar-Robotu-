@@ -2752,6 +2752,7 @@ async function analyze() {
       button.textContent = `Koşular analiz ediliyor… ${completed}/${total}`;
     });
   } catch (error) {
+    setTab("bulten");
     showMessage($("bultenUyariAlani"), error?.message || "Analiz tamamlanamadı. Girdi ve bağlantıyı kontrol edip tekrar deneyin.", "error");
   } finally {
     analysisInProgress = false;
