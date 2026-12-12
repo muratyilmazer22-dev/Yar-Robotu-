@@ -524,4 +524,8 @@ test('the simplified layout keeps advanced tools and the spec out of the primary
   assert.match(html, /Sistem şartnamesi/);
   assert.match(html, /lib\/system-spec\.js/);
   assert.match(script, /renderSystemSpecStatus\(\);/);
+  assert.match(script, /createRecoveryFetch\(\{ maxRetries: 0 \}\)\("\/api\/model-memory"/);
+  assert.match(script, /createRecoveryFetch\(\{ maxRetries: 0 \}\)\("\/api\/race-history\?scope=foreign&summary=1"/);
+  assert.match(script, /for \(let index = 0; index < usableArchive\.length; index \+= 100\)/);
+  assert.match(script, /setTimeout\(resolve, 0\)/);
 });

@@ -22,7 +22,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "4d785632b3d16c5891c5cc9be1055b28fbe81d715b229d0aee3f7984370f7349",
+    "index.html": "44dfe13f2e17b34104956677e9195512639c0d2de12792919af499c64da7da50",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -105,7 +105,7 @@
     "parser.js": "f12b94124e9418390ad41a93643a113f3364e13d9a93b450cc6ea9db224191e1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
-    "script.js": "79ca421737315c1363bfba9888f09a5ba695dd1bcf1982540b66e7af1f942554",
+    "script.js": "a63e07154ef8ca3baa4afd889b7e9119ebdd897cf3ceab674b16ad807917da1e",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -115,7 +115,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "7cf5225f24de968185d5c2793098c0da00274936f6083301505ab2add88c2807",
+    "service-worker.js": "47639ce211a10a684e9acc4873352630ee5f9c2618b6d9402ee0bff17dccde33",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -1483,6 +1483,27 @@
       "approvedBy": "kullanici",
       "date": "2026-12-12",
       "reason": "v223: sürüm damgası (system-spec canlı kontrolüyle birlikte)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "44dfe13f2e17b34104956677e9195512639c0d2de12792919af499c64da7da50",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v224: isteğe bağlı 503 tekrarını kaldır, arşiv projeksiyonunu parçala (performans)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "a63e07154ef8ca3baa4afd889b7e9119ebdd897cf3ceab674b16ad807917da1e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v224: isteğe bağlı 503 tekrarını kaldır, arşiv projeksiyonunu parçala (performans)"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "47639ce211a10a684e9acc4873352630ee5f9c2618b6d9402ee0bff17dccde33",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v224: isteğe bağlı 503 tekrarını kaldır, arşiv projeksiyonunu parçala (performans)"
     }
   ]
 }
