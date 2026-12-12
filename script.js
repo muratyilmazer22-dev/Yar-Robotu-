@@ -3462,7 +3462,7 @@ function outcomeKey(item) {
 const archiveOutcomeKey = (row, raceNo) => window.RaceMemoryCompact.archiveOutcomeKey(row, raceNo);
 async function loadForeignArchiveSummary() {
   try {
-    const response = await window.RaceRobotRecovery.createRecoveryFetch()("/api/race-history?scope=foreign&summary=1", { headers: { Accept: "application/json" } });
+    const response = await window.RaceRobotRecovery.createRecoveryFetch({ maxRetries: 0 })("/api/race-history?scope=foreign&summary=1", { headers: { Accept: "application/json" } });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data || typeof data !== "object" || Array.isArray(data)) return null;
     return data;
@@ -3555,7 +3555,7 @@ async function refreshRemoteMemory() {
   const target = $("cloudMemoryArea");
   if (!target) return;
   try {
-    const response = await window.RaceRobotRecovery.createRecoveryFetch()("/api/model-memory", { headers: { Accept: "application/json" } });
+    const response = await window.RaceRobotRecovery.createRecoveryFetch({ maxRetries: 0 })("/api/model-memory", { headers: { Accept: "application/json" } });
     const memory = await response.json();
     if (!response.ok) throw new Error(memory.error || "Neon hafızası alınamadı.");
   sharedAutomaticModel = memory.automaticModel && typeof memory.automaticModel === "object" ? memory.automaticModel : null;
@@ -3703,7 +3703,16 @@ async function syncHistoricalArchive() {
     syncedRaceHistoryRows = usableArchive;
     rebuildHistoricalIndexes();
     archiveCacheLoaded = true;
-    const converted = usableArchive.map(archiveRowToOutcome).filter(Boolean);
+    // Projecting 1.349 rows in one pass blocked the main thread for ~0.6 s on desktop and ~2.4 s on
+    // a throttled phone, right after the coupon appeared. Yield every 100 rows so the UI can paint.
+    const converted = [];
+    for (let index = 0; index < usableArchive.length; index += 100) {
+      for (const row of usableArchive.slice(index, index + 100)) {
+        const outcome = archiveRowToOutcome(row);
+        if (outcome) converted.push(outcome);
+      }
+      if (index + 100 < usableArchive.length) await new Promise((resolve) => window.setTimeout(resolve, 0));
+    }
     // Official archive outcomes are a projection of the archive, not user history: they are
     // replaced wholesale on every sync so a changed archive can never leave a stale row.
     const previousTjkKeys = new Set(state.outcomes.filter(isArchiveOutcome).map(outcomeKey));
