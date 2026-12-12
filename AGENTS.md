@@ -107,8 +107,8 @@
 - **“Görünmez” at:** skoru 50'ye ±2 içinde kalan 605 geçmişsiz at (%13,6) → kazanma **%3,1**. Bu atlar sıralamada bilgi taşımıyor; AGF'siz bültende bu oran büyür.
 - **Karar: kod değişmedi.** Mevcut davranış (nötr 50 + piyasa ağırlıklı) ölçümle tutarlı; ilk-start cezası/bonusu eklemek için kanıt yok. Pratik kural: geçmişsiz atı **piyasa sırasıyla** oyna, modelin piyasadan kopardığı geçmişsiz ata güvenme, banko yapma; piyasa dışı tek tutarlı ek sinyal **jokey/antrenör geçmişi**. Modelin 4–6 bandındaki cömertliği kupon için “kapsam” bilgisiyle tutarlı, hassas seçim değil.
 
-## Current state (v224)
-- Cache: `race-analysis-shell-v224`; tests: 856.
+## Current state (v225)
+- Cache: `race-analysis-shell-v225`; tests: 856.
 - **Performans ölçümü (12.12.2026, gerçek üretim + yerel çekirdek).**
   - **Varlık:** ilk yükleme 43 dosya · 776 KB ham · 237 KB gzip. Brotli ile index **13,4 KB**, `script.js` **91,2 KB**; tarayıcı ilk yüklemede **261 KB transfer / 806 KB decode**, 48 kaynak.
   - **Soğuk sayfa (üretim):** TTFB **75–117 ms**, FCP/LCP **168–192 ms**, DCL **289–450 ms**, CLS **0,0016**, uzun görev **0**, JS heap **2,4 MB**.
@@ -117,9 +117,11 @@
   - **İlk analiz (arşiv bağlamıyla, masaüstü):** **3,2 s**; bunun **~3,0 s'i `syncHistoricalArchive`**: `/api/model-memory` 503 için 3 deneme **1,0 s**, 3 arşiv sayfası 1,3 MB sıkıştırılmış / 9,7 MB çözülmüş, outcome projeksiyonu **449 ms**, tek uzun görev **575 ms**. Isınmış ikinci analiz **266 ms**.
   - **Mobil (4× CPU + 9 Mbps):** kupon **3,3 s**'de görünüyor, ardından arşiv projeksiyonu ana iş parçacığını **2,4 s** bloke ediyordu.
   - **Çekirdek:** parse 12 koşu **12,8 ms** · skor 12 koşu **11,6 ms** · 6 ayak planı **0,1 ms** · 1.349 koşu skor **1,3 s (≈891 koşu/sn)** · 241 havuz planı **476 ms** · arşiv backtest skorlama **3,9 s** + walk-forward **27,1 s** ≈ **31 s** (üretim `/api/backtest` şu an 503 `neon_unavailable`).
-- **İki performans düzeltmesi (davranış değişmedi):**
+- **Üç performans düzeltmesi (davranış değişmedi):**
   1. `/api/model-memory` ve yabancı arşiv özeti **isteğe bağlı** bağlam; 503'te 3 kez deneniyordu. Artık `maxRetries: 0` → soğuk analizde **~0,7 s** ve **6 gereksiz istek** kalktı; ikisi de zaten zarifçe boş dönüyor.
-  2. 1.349 arşiv satırı tek blokta outcome'a çevriliyordu. Artık **100'lük parçalar** hâlinde ve aralarda `setTimeout(0)` ile yield → aynı iş, ana iş parçacığını kilitlemeden.
+  2. Arşiv **outcome projeksiyonu analizden sonraya alındı.** `syncHistoricalArchive({deferOutcomes:true})` yalnızca ham satırları ve tarih indekslerini hazırlayıp döner; `projectArchiveOutcomes` analiz bitene kadar bekler (`analysisInProgress`), sonra çalışır. Böylece kupon ilk sırada çizilir; 1.349 satırlık projeksiyon kuponu geciktirmez.
+  3. Projeksiyon **40'lık parçalar** ve `setTimeout(0)` yield ile yapılır; tek büyük blok yerine küçük görevler.
+- **Düzeltme sonrası ölçüm:** masaüstü üretimde ilk analiz **1,6–2,4 s** (v223: 3,2 s), ısınmış **268 ms**; yerel stub arşivde kupon **644 ms** (masaüstü) / **1,9 s** (4× CPU), projeksiyon kupon sonrası. Mobilde v224'te kupon 5,2 s'ye çıkıyordu; v225'te kupon **~1,9 s**, projeksiyon sonrası.
 - Puanlama, kupon, kalibrasyon, arşiv ve 6/6 matematiği değişmedi; `scoring.js`, `parser.js`, `lib/coupon-optimizer.js`, `lib/pipeline.js` aynı.
 
 ## Current state (v223)
