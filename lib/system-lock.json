@@ -22,7 +22,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "928a6ac908112cdc4f6a4bc7b1fa26e86389fe120275a6ff04dbbd88a7d9900b",
+    "index.html": "8ff3773bf71743027714ce971d18c66942b6819f1ef5cd09d2a76034e27486e8",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -113,7 +113,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "f9e4de9f0c925f5962d6a663272a4884df98ce8b2d678a010a55e69f7163f4b4",
+    "service-worker.js": "ff4b52f6f3aa6809f2eb0375ca8168a3270ee4a6df859a65d2547eab5c59d9ad",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -1803,6 +1803,20 @@
       "approvedBy": "kullanici",
       "date": "2026-12-12",
       "reason": "Kurgu ekranında Yarış Robotu kupon önerisi ve Tam kuponu aç akışı kaldırıldı; birinci/ikinci altılı kuponu bütçeyle doğrudan gösteriliyor, bütçe yoksa güvenli 80 TL varsayılanı kullanılıyor. Puanlama ve kupon matematiği değişmedi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "8ff3773bf71743027714ce971d18c66942b6819f1ef5cd09d2a76034e27486e8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "Kurgu sadeleştirmesi istemci varlıklarını değiştirdi; önbellek v232'ye alındı."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "ff4b52f6f3aa6809f2eb0375ca8168a3270ee4a6df859a65d2547eab5c59d9ad",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "Kurgu sadeleştirmesi istemci varlıklarını değiştirdi; önbellek v232'ye alındı."
     }
   ]
 }
