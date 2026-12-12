@@ -22,7 +22,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "026d7b3e0c4d288ebd42029adbb6b83633037e8daa3bf2dbb1d031170f40fe25",
+    "index.html": "6b0ececdd406e002c537066f9a99d57cb76219b009df30e5e7a0b1fbfad46061",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -44,7 +44,7 @@
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
     "lib/bulletin-quality.js": "e5ae6bcc954334cf751b4676d4dce673bcd0fe44c7e193fb1490eeaa6acb386c",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
-    "lib/coupon-optimizer.js": "862b77a3ef3a5540b07e091b845af408bc97eeff7eb5edd9c932ec1d5f78ac11",
+    "lib/coupon-optimizer.js": "9fa21ca0d2874f9e6d0a9b081424d45387ba2a108a8be44a2a8e10a2c5f2227b",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
     "lib/db/index.js": "555bacac4f4e069b77c4803f9c9aa2f3727b327ba2dc5e78be402a94a3ef3e7d",
@@ -68,7 +68,7 @@
     "lib/private-result-images.js": "82ca8c242c7bc78b49d77f0f58ac4892174789cc279bbeba9c0f204947f5d17c",
     "lib/probability-calibration.js": "37de888e4b249df0c8f1a046940359ea45c1406b2bacf1aa4dbe98abcf7096e4",
     "lib/program-snapshot.js": "279501a3b826fc655dbc1f0a08dba440b3175d7a022aad25fcf9dd1f78dd2d44",
-    "lib/race-context.js": "d9afeac67b994860e820dccd71d503ce9c65b88ca67a0e7c1ed3d0eeda16c7ef",
+    "lib/race-context.js": "22327c49b71b1755fa4f67a0a7f3fa18c5446cc86e890f53dc035963f6c2be81",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
@@ -102,7 +102,7 @@
     "parser.js": "f12b94124e9418390ad41a93643a113f3364e13d9a93b450cc6ea9db224191e1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
-    "script.js": "8c221baf77e353f595d1ba34672eb4c4fd313ab9d6e8435c69b10f77f4047ab5",
+    "script.js": "5b42922b4713c5129f154781316861d0d793850fa08a1ed122ac91329eed1601",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
@@ -113,7 +113,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "5ce1db50a88fb1b0eceb3dc9e4b2faf667b8a422fdb63f5571c541d74ce6710e",
+    "service-worker.js": "ad0c6eca90eaad383108eeac43e56413b074d87bb6553a7ac868b21172b2cc48",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -1684,6 +1684,55 @@
       "approvedBy": "kullanici",
       "date": "2026-12-12",
       "reason": "v228: karar vermeyen gösterim kartları (formül laboratuvarı, şartname, envanter, konsensüs, ikinci görüş, piyasa hareketi, uzman notları) ve otomatik yabancı özet çağrısı kaldırıldı; puanlama/kupon değişmedi"
+    },
+    {
+      "file": "lib/coupon-optimizer.js",
+      "sha256": "9fa21ca0d2874f9e6d0a9b081424d45387ba2a108a8be44a2a8e10a2c5f2227b",
+      "approvedBy": "openhands",
+      "date": "2026-12-12",
+      "reason": "v229: kupon dogrulama 6 ayak/tekil kosu, bayraksiz lider favori sayilmaz, ayni gun gecmis sizmaz, UI ozellik hucreleri null-guvenli; puanlama/kupon dagitimi/6-6 degismedi (224 havuz 4/6+ %59,4 ayni)"
+    },
+    {
+      "file": "lib/race-context.js",
+      "sha256": "22327c49b71b1755fa4f67a0a7f3fa18c5446cc86e890f53dc035963f6c2be81",
+      "approvedBy": "openhands",
+      "date": "2026-12-12",
+      "reason": "v229: kupon dogrulama 6 ayak/tekil kosu, bayraksiz lider favori sayilmaz, ayni gun gecmis sizmaz, UI ozellik hucreleri null-guvenli; puanlama/kupon dagitimi/6-6 degismedi (224 havuz 4/6+ %59,4 ayni)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "1577962d0d8e6195840832cb11c9a06537ce9ce719108065cc53036a72fea889",
+      "approvedBy": "openhands",
+      "date": "2026-12-12",
+      "reason": "v229: kupon dogrulama 6 ayak/tekil kosu, bayraksiz lider favori sayilmaz, ayni gun gecmis sizmaz, UI ozellik hucreleri null-guvenli; puanlama/kupon dagitimi/6-6 degismedi (224 havuz 4/6+ %59,4 ayni)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "6b0ececdd406e002c537066f9a99d57cb76219b009df30e5e7a0b1fbfad46061",
+      "approvedBy": "openhands",
+      "date": "2026-12-12",
+      "reason": "v229: kirik readImageAsJpeg (OCR/fotograf) eklendi, HTML fazladan div kapatildi, olu TJK ice aktarma blogu ve gizli modelBadge kaldirildi, details/tab uyumu ve null-guvenli hucreler; puanlama/kupon/6-6 degismedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "d7738062115373671cff0734938e73ade3d42275c2c106c005134f949432f85c",
+      "approvedBy": "openhands",
+      "date": "2026-12-12",
+      "reason": "v229: kirik readImageAsJpeg (OCR/fotograf) eklendi, HTML fazladan div kapatildi, olu TJK ice aktarma blogu ve gizli modelBadge kaldirildi, details/tab uyumu ve null-guvenli hucreler; puanlama/kupon/6-6 degismedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "ad0c6eca90eaad383108eeac43e56413b074d87bb6553a7ac868b21172b2cc48",
+      "approvedBy": "openhands",
+      "date": "2026-12-12",
+      "reason": "v229: kirik readImageAsJpeg (OCR/fotograf) eklendi, HTML fazladan div kapatildi, olu TJK ice aktarma blogu ve gizli modelBadge kaldirildi, details/tab uyumu ve null-guvenli hucreler; puanlama/kupon/6-6 degismedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "5b42922b4713c5129f154781316861d0d793850fa08a1ed122ac91329eed1601",
+      "approvedBy": "openhands",
+      "date": "2026-12-12",
+      "reason": "v229: eksik setResultImageStatus ve readImageAsJpeg tanimlandi; fotograf/OCR yolu headless tarayicida calisti, HTML/olu kod temizligi; puanlama/kupon/6-6 degismedi"
     }
   ]
 }
