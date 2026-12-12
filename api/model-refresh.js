@@ -104,6 +104,20 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syn
       try {
         const model = await refresh();
         steps.refresh = { ms: elapsed() - stepStart, ok: true, error: null, runId: model.runId ?? null };
+        // The same daily cron refreshes the stored walk-forward report after the model refresh,
+        // so /api/backtest does not have to refit 27 s inside its request. Keeping it here avoids
+        // a third Vercel cron entry (Hobby allows two).
+        let walkForwardResult = null;
+        let walkForwardError = null;
+        const walkForwardStart = elapsed();
+        try {
+          walkForwardResult = await walkForward();
+          steps.walkforward = { ms: elapsed() - walkForwardStart, ok: true, error: null, races: walkForwardResult?.races ?? null, computedAt: walkForwardResult?.computedAt ?? null };
+        } catch (error) {
+          walkForwardError = errorCode(error, 'WALK_FORWARD_FAILED');
+          steps.walkforward = { ms: elapsed() - walkForwardStart, ok: false, error: walkForwardError };
+          console.error('[model-refresh] Walk-forward precompute failed:', walkForwardError);
+        }
         return res.status(200).json({
           ok: true,
           step: requested,
@@ -115,6 +129,8 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syn
           syncError,
           archiveRepair,
           repairError,
+          walkForward: walkForwardResult,
+          walkForwardError,
           steps,
           durationMs: elapsed()
         });

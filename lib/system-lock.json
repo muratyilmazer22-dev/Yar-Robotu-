@@ -7,7 +7,7 @@
     "api/backtest.js": "56587e9738aec2a5590abf32d035a2be15ffa575e236b9010bd5eb814f4e254c",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
-    "api/model-refresh.js": "b5fd28f27aed8781e4f0532ef8343dc72eddd2df86f4cbeb0f5458deef3a2b97",
+    "api/model-refresh.js": "45012de5f6bea1fe333863d88f58c808ece8f34e2fb2d5e438ed95978bf3f229",
     "api/result-image-ocr.js": "a0f35403b98546c85bf584a143e225bb59f5e993e547ebfbf17bf02a90db7565",
     "api/result-image.js": "80c0e988a99cb4987ee2a5c6e900df974da4848acaf29a5e0647814fbd97943f",
     "api/user-ancestors.js": "82443713d19b89c3fbc2ec4e7a442cf08d15897bbba7f1e5b06b400c02a2f2c2",
@@ -119,7 +119,7 @@
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "service-worker.js": "62c9b02f4a289ae3f6343ba7d734da283a052c47a0aa482ead205516f6e2fb14",
-    "vercel.json": "fc9fa5be9e23475498337f9c9b5738f01b67a483c7f59cee718b695cee55f4a3"
+    "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
     {
@@ -1654,6 +1654,20 @@
       "approvedBy": "kullanici",
       "date": "2026-12-12",
       "reason": "v227 performans: compact arşiv + IndexedDB önbelleği, idle kayıt, walk-forward cron önbelleği, model-memory dosya yedeği, migration runner"
+    },
+    {
+      "file": "api/model-refresh.js",
+      "sha256": "45012de5f6bea1fe333863d88f58c808ece8f34e2fb2d5e438ed95978bf3f229",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v227: walk-forward mevcut cron-refresh içinde (Hobby 2 cron sınırı), model-refresh testleri"
+    },
+    {
+      "file": "vercel.json",
+      "sha256": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v227: walk-forward mevcut cron-refresh içinde (Hobby 2 cron sınırı), model-refresh testleri"
     }
   ]
 }
