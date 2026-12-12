@@ -37,6 +37,12 @@ jobs:
       - name: Run full test suite
         run: npm test
 
+      - name: Run end-to-end smoke test
+        run: npm run smoke
+
+      - name: Verify system lock
+        run: npm run lock:verify
+
       - name: Merge tested commit into main
         env:
           SOURCE_BRANCH: ${{ github.ref_name }}

@@ -1,0 +1,79 @@
+1. Koşu --:-- Handikap 15/DHÖW /H2 , 3 Yaşlı Araplar, 1900 Çim , E.İ.D. : 2.04.59 1900 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | Gny | AGF | St | KGS | s20 | En İyi D.
+10 | ÜSTÜNSOY | 3y a e | 56 | E.AKPINAR APApranti | 55 |  | 5.85 | 11 | 2 |  |  | 
+2 | YALNIZ AŞIK | 3y a e | 57.5 | H.ÇİZİK | 52 |  | 2.95 | 20 | 1 |  |  | 
+4 | BALKIBEY | 3y k e | 57 | A.SÖZEN | 51 |  | 3.8 | 20 | 5 |  |  | 
+6 | AĞILMUS ASLANI | 3y a e | 55.5 | Ö.YILDIRIM | 48 |  | 9 | 13 | 10 |  |  | 
+9 | UZBOYLU | 3y k e | 55.5 | E.BOZDAĞ | 48 |  | 7.7 | 9 | 9 |  |  | 
+5 | DOSTBAŞAR | 3y a e | 55 | A.KURŞUN | 47 |  | 14.4 | 5 | 6 |  |  | 
+7 | AYDIN DAYI | 3y k e | 52.5 | E.AKTUĞ | 42 |  | 22.15 | 3 | 8 |  |  | 
+8 | TAŞKARA | 3y k e | 52.5 | B.AKÇAY | 42 |  | 11.2 | 7 | 7 |  |  | 
+1 | EFE KAPTAN | 3y a e | 51.5 | A.KAÇMAZ | 40 |  | 16.6 | 4 | 4 |  |  | 
+3 | ALKATRAZ KUŞÇUSU | 3y k e | 52 | G.ÖZÇELİK | 40 |  | 6.2 | 10 | 3 |  |  | 
+
+2. Koşu --:-- ŞARTLI 5/DHÖW , 4 ve Yukarı Araplar, 58 kg, 59.50 kg, 1600 Çim , E.İ.D. : 1.43.29 1600 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | Gny | AGF | St | KGS | s20 | En İyi D.
+2 | SEYRET BENİ | 5y k a | 59.5 | BERK.GÖKÇE APApranti | 91 |  | 5.8 | 14 | 9 |  |  | 
+12 | ÇELİK ABİ | 4y a a | 60 | B.AKÇAY | 54 |  | 54.45 | 2 | 2 |  |  | 
+3 | ALATTİN | 5y a a | 56.5 | R.KETME APApranti | 83 |  | 10.95 | 7 | 4 |  |  | 
+7 | BABA ZAMAN | 7y a g | 59.5 | M.KAYA | 76 |  | 6.2 | 9 | 7 |  |  | 
+1 | EFLAH | 5y a a | 59.5 | H.KARATAŞ | 93 |  | 2.8 | 24 | 3 |  |  | 
+5 | SANCAR | 9y k a | 59.5 | A.SÖZEN | 92 |  | 6.25 | 15 | 5 |  |  | 
+11 | LUSİA | 7y a k | 57.5 | G.ÖZÇELİK | 80 |  | 24.15 | 3 | 1 |  |  | 
+4 | KAYIPSIZ | 4y a a | 56 | V.ABİŞ | 92 |  | 3.4 | 19 | 11 |  |  | 
+8 | ELLİYEDİ | 5y k a | 55.5 | E.AKTUĞ | 81 |  | 13.4 | 5 | 8 |  |  | 
+6 | ORMANCIBEY | 6y k a | 55.5 | E.BOZDAĞ | 56 |  | 64.55 | 1 | 10 |  |  | 
+13 | CAYMAZBEY | 4y a a | 55 | MAH.TURAN | 16 |  | 95.35 | 0 | 6 |  |  | 
+10 | DELİ ŞİMŞEK | 4y d a | 54 | A.ASLAN | 18 |  | 93.5 | 0 | 13 |  |  | 
+9 | DİLARASULTANIM | 5y k k | 53.5 | A.KAÇMAZ | 63 |  | 39.7 | 1 | 12 |  |  | 
+
+3. Koşu --:-- Maiden , 2 Yaşlı İngilizler, 57 kg, 1400 Çim , E.İ.D. : 1.21.22 1400 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | Gny | AGF | St | KGS | s20 | En İyi D.
+9 | ALWAYS HARD | 2y d g | 57 | A.KAÇMAZ | 14 |  | 27.35 | 1 | 3 |  |  | 
+3 | BEST LINE | 2y d e | 57 | H.ÇİZİK | 32 |  | 4.75 | 13 | 5 |  |  | 
+7 | BÜYÜK ATTİLA | 2y d e | 55 | ER.CANKILIÇ APApranti | 19 |  | 33.25 | 1 | 7 |  |  | 
+2 | DON ÇİÇİ | 2y d e | 57 | M.KAYA |  |  | 1.2 | 59 | 8 |  |  | 
+5 | DRAGON PRIME | 2y d e | 57 | E.BOZDAĞ | 25 |  | 26.35 | 1 | 6 |  |  | 
+4 | MACAPA | 2y a e | 57 | A.YILDIZ | 22 |  | 16.75 | 3 | 9 |  |  | 
+8 | MIO ZIO | 2y d e | 57 | E.AKTUĞ |  |  | 29.65 | 2 | 1 |  |  | 
+6 | OĞLUM DORA | 2y d e | 54 | R.KETME APApranti | 10 |  | 45.8 | 0 | 4 |  |  | 
+1 | RECHARGE MY HEART | 2y k e | 57 | Ö.YILDIRIM |  |  | 5.15 | 21 | 2 |  |  | 
+
+4. Koşu --:-- Handikap 17 /H1 , 3 Yaşlı İngilizler, 2000 Sentetik , E.İ.D. : 2.00.36 2000 Sentetik
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | Gny | AGF | St | KGS | s20 | En İyi D.
+4 | ACOUSTIC SONG | 3y d d | 59.5 | E.AKPINAR APApranti | 84 |  | 8.55 | 8 | 5 |  |  | 
+7 | GHOST COMMANDER | 3y d e | 60.5 | ER.CANKILIÇ APApranti | 84 |  | 6.9 | 10 | 7 |  |  | 
+10 | ROCK FOR EVER | 3y d e | 60.5 | BERK.GÖKÇE APApranti | 84 |  | 15.75 | 5 | 8 |  |  | 
+3 | VOLITIVO | 3y d e | 60 | M.KAYA | 79 |  | 9.5 | 8 | 6 |  |  | 
+8 | BOAZ | 3y d e | 58.5 | A.KURŞUN | 76 |  | 9.7 | 7 | 3 |  |  | 
+9 | TYPHOON | 3y d e | 58.5 | O.ÖZTÜRK | 76 |  | 27.9 | 2 | 4 |  |  | 
+1 | SOCIAL BEE | 3y a e | 57.5 | V.ABİŞ | 74 |  | 2.6 | 23 | 1 |  |  | 
+5 | HARP | 3y a e | 58.5 | Ö.YILDIRIM | 76 |  | 7.2 | 13 | 2 |  |  | 
+2 | MAKİNİST | 3y a e | 52 | E.AKTUĞ | 58 |  | 6.35 | 12 | 9 |  |  | 
+6 | DARKROK | 3y d e | 51 | A.KAÇMAZ | 57 |  | 5.35 | 12 | 10 |  |  | 
+
+5. Koşu --:-- 5. Koşu 1800 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | Gny | AGF | St | KGS | s20 | En İyi D.
+10 | AYTOR (IRE) | 2y d e | 57 | V.ABİŞ | 46 |  | 8.4 | 10 | 1 |  |  | 
+1 | BATURALP CAN | 2y k e | 57 | H.ÇİZİK | 70 |  | 24.4 | 2 | 11 |  |  | 
+13 | EMANET | 2y d e | 57 | Ö.YILDIRIM | 50 |  | 17.3 | 3 | 8 |  |  | 
+2 | HAYRETBİŞEY | 2y d e | 57 | H.KARATAŞ | 90 |  | 1.85 | 45 | 2 |  |  | 
+12 | MISTER EZEL | 2y d e | 57 | Z.KARABULUT | 39 |  | 40.85 | 0 | 13 |  |  | 
+11 | STEEL WINGS | 2y k e | 57 | MAH.TURAN | 41 |  | 56.55 | 1 | 5 |  |  | 
+8 | VICTORY OF TOMO | 2y d e | 57 | A.SÖZEN | 74 |  | 25.6 | 2 | 6 |  |  | 
+4 | WIND OF ROMANCE | 2y d e | 57 | A.KURŞUN | 71 |  | 3.25 | 18 | 4 |  |  | 
+9 | BOLD LOVE | 2y d d | 55 | S.BOYRAZ | 53 |  | 17.05 | 5 | 3 |  |  | 
+6 | KUPA DOKUZLUSU | 2y d d | 55 | G.ÖZÇELİK | 53 |  | 29.3 | 2 | 9 |  |  | 
+7 | LOLAN BEAUTY | 2y d d | 55 | M.A.SOLMAZ | 43 |  | 16.05 | 2 | 12 |  |  | 
+5 | SANAE | 2y d d | 55 | E.AKTUĞ | 71 |  | 12.55 | 4 | 10 |  |  | 
+3 | SPEED QUEEN | 2y d d | 55 | A.YILDIZ | 81 |  | 16.75 | 4 | 7 |  |  | 
+
+6. Koşu --:-- 6. Koşu 1400 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | Gny | AGF | St | KGS | s20 | En İyi D.
+2 | CHARABANC | 5y a a | 60 | V.ABİŞ | 110 |  | 3.75 | 19 | 4 |  |  | 
+5 | LETS WIN TOGETHER | 4y a a | 60 | A.KURŞUN | 95 |  | 4.55 | 3 | 5 |  |  | 
+7 | SPECIAL MAN | 4y a a | 60 | A.SÖZEN | 105 |  | 18.2 | 2 | 2 |  |  | 
+6 | SUBUTAI | 7y d g | 60 | ER.CANKILIÇ APApranti | 102 |  | 18.05 | 1 | 6 |  |  | 
+4 | TONBİ | 4y a a | 60 | Ö.YILDIRIM SELİM KAYA raporlu olduğundan dolayı jokey değişikliği yapılmıştır. | 104 |  | 18.95 | 4 | 3 |  |  | 
+3 | AMAZING TOUCH | 4y a k | 58 | H.KARATAŞ | 101 |  | 4.55 | 9 | 1 |  |  | 
+1 | WHIZBANG | 3y d e | 58 | S.BOYRAZ | 107 |  | 1.25 | 62 | 7 |  |  | 

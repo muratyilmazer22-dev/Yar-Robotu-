@@ -8,7 +8,9 @@
     "compare:scopes": "node scripts/compare-archive-scopes.js",
     "lock:verify": "node scripts/lock-system.js",
     "pace:gate": "node scripts/pace-ablation.js",
-    "db:migrate": "node scripts/apply-migrations.js"
+    "db:migrate": "node scripts/apply-migrations.js",
+    "smoke": "node scripts/e2e-smoke.js",
+    "test:golden": "node --test lib/golden-istanbul-2026-11-15.test.js"
   },
   "engines": {
     "node": ">=22"

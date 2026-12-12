@@ -360,6 +360,7 @@
 const STORAGE_KEY = "race-analysis-v1";
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
+const featureFlags = window.RaceFeatureFlags?.resolve(window.RACE_FEATURE_FLAGS) || {};
   const MODEL_VERSION = window.RaceModelVersion.MODEL_VERSION;
   const PERSONAL_LEARNING_SOURCE = "user-bulletins-reviewed-v2";
   const MODEL_MIN_RACES = 30;
@@ -1716,30 +1717,34 @@ function scoreRace(race, options = {}) {
     const rivalFit = window.RaceRelations.scoreAgainstField(race, horse, relationArchive, cutoff);
     const pair = window.RaceRelations.scoreHorseJockeyPair(relationArchive, horse, race.raceType || race.type, cutoff);
     const pedigreeFit = window.RacePedigreeHistory.scoreForHorse(pedigreeArchive, horse, race, cutoff);
-    const pedigreeDosage = window.RacePedigreeDosage?.evaluateHorse(dosageIndex, horse, race) || null;
+    const pedigreeDosage = featureFlags.pedigreeChef === false
+      ? null
+      : window.RaceErrorBoundary?.guard("pedigreeChef", () => window.RacePedigreeDosage?.evaluateHorse(dosageIndex, horse, race) || null, null) || null;
     const dosageFit = Number.isFinite(Number(pedigreeDosage?.pedigreeScore)) ? Number(pedigreeDosage.pedigreeScore) : null;
     const combinedPedigreeFit = pedigreeFit !== null && dosageFit !== null
       ? Math.round((pedigreeFit * 0.65 + dosageFit * 0.35) * 10) / 10
       : pedigreeFit ?? dosageFit;
-    const liveAnalysis = window.RaceDosageLive?.genellestirAnalizVerisi({
-      pedigreeDosage,
-      workout: {
-        workoutFit: horse.workoutFit ?? horse.trainingFit ?? horse.idmanScore,
-        speed: horse.speed ?? horse.basicSpeed ?? horse.speedRating
-      },
-      metrikler: {
-        hp: horse.hp,
-        dereceUyumu: context.timePace,
-        pistUyumu: context.trackFit,
-        mesafeUyumu: context.distanceFit
-      },
-      ekstra: {
-        s20: horse.s20,
-        weightExtra: horse.weightExtra,
-        workoutTime: horse.workoutTime,
-        startStall: horse.startStall
-      }
-    }) || null;
+    const liveAnalysis = featureFlags.liveDosageMerge === false
+      ? null
+      : window.RaceErrorBoundary?.guard("liveDosageMerge", () => window.RaceDosageLive?.genellestirAnalizVerisi({
+        pedigreeDosage,
+        workout: {
+          workoutFit: horse.workoutFit ?? horse.trainingFit ?? horse.idmanScore,
+          speed: horse.speed ?? horse.basicSpeed ?? horse.speedRating
+        },
+        metrikler: {
+          hp: horse.hp,
+          dereceUyumu: context.timePace,
+          pistUyumu: context.trackFit,
+          mesafeUyumu: context.distanceFit
+        },
+        ekstra: {
+          s20: horse.s20,
+          weightExtra: horse.weightExtra,
+          workoutTime: horse.workoutTime,
+          startStall: horse.startStall
+        }
+      }), null) || null;
     horseHistoryDetails.set(horseDetailKey(horse), {
       classMovement,
       timedStarts: Number(context.timedStarts) || 0,
@@ -1782,7 +1787,9 @@ function scoreRace(race, options = {}) {
     const source = dnaMatched ? (archiveSource ? `${archiveSource} + soy yatkınlığı` : "Soy yatkınlığı profili") : horse.pedigreeSource;
     return { ...horse, ...details, pedigreeSource: source };
   });
-  const tempoProxy = window.RaceTempoProxy?.tempoProxy?.(ranked) || null;
+  const tempoProxy = featureFlags.tempoProxy === false
+    ? null
+    : window.RaceErrorBoundary?.guard("tempoProxy", () => window.RaceTempoProxy?.tempoProxy?.(ranked) || null, null) || null;
   ranked.forEach((horse) => { horse.tempoProxy = tempoProxy; });
   const displayRanked = activeModel.source === "shared-validated" ? ranked : window.RaceScoring.sortByMarketRank(ranked);
   if (activeModel.source !== "shared-validated") displayRanked.marketFirst = true;
