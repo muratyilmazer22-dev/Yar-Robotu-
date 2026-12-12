@@ -238,7 +238,7 @@ test('the result-save venue note is declared after the city it reads', () => {
 test('the Kurgu tab waits for the analysis before rendering coupons', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
 
-  assert.match(script, /function renderKurguCoupons\(\) \{\s*const target = \$\("kurguCoupons"\);\s*if \(!target\) return;\s*if \(!lastAnalyzedBulletin\) \{/);
+  assert.match(script, /function renderKurguCoupons\(\) \{\s*const target = \$\("kurguCoupons"\);\s*if \(!target\) return;\s*(?:lastCoupons = \{\};\s*lastPoolCoupons = \{\};\s*lastPoolTitles = \{\};\s*)?if \(!lastAnalyzedBulletin\) \{/);
   assert.match(script, /if \(!lastAnalysis\.length\) \{\s*target\.innerHTML = `<p class="muted">Bültendeki koşuların tamamı koşulmuş ya da açık koşu bulunamadı/);
   assert.match(script, /async function openFullCoupon\(poolKey, source\) \{[\s\S]*?if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) \{/);
   assert.match(script, /const refreshKurgu = \(\) => \{\s*if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) return;/);
@@ -501,4 +501,22 @@ test('the archive sync pages at 500 rows and labels a snapshot fallback', () => 
   assert.match(script, /X-Archive-File-Quality/);
   assert.match(script, /Yerleşik arşiv anlık görüntüsünden/);
   assert.match(script, /numaralandırma şüpheli koşu bağlama alınmadı/);
+});
+
+test('the analysis copy box exports every race, score and coupon as one text', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  const analysisBody = script.slice(script.indexOf('async function renderAnalysis'), script.indexOf('function couponLegsForRaces'));
+  const kurguBody = script.slice(script.indexOf('function renderKurguCoupons'), script.indexOf('async function openFullCoupon'));
+
+  assert.match(html, /id="analysisCopyBox"/);
+  assert.match(html, /id="analysisCopyButton"/);
+  assert.match(html, /analysis-copy-box/);
+  assert.match(script, /function buildAnalysisCopyText/);
+  assert.match(script, /YARIŞ ROBOTU · ANALİZ \+ PUANLAMA \+ KUPON/);
+  assert.match(script, /=== KUPONLAR ===/);
+  assert.match(script, /analysisCopyUnitLabel/);
+  assert.match(script, /navigator\.clipboard\.writeText/);
+  assert.match(analysisBody, /updateAnalysisCopyBox\(\)/);
+  assert.match(kurguBody, /updateAnalysisCopyBox\(\)/);
 });

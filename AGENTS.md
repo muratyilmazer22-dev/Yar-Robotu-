@@ -107,6 +107,12 @@
 - **“Görünmez” at:** skoru 50'ye ±2 içinde kalan 605 geçmişsiz at (%13,6) → kazanma **%3,1**. Bu atlar sıralamada bilgi taşımıyor; AGF'siz bültende bu oran büyür.
 - **Karar: kod değişmedi.** Mevcut davranış (nötr 50 + piyasa ağırlıklı) ölçümle tutarlı; ilk-start cezası/bonusu eklemek için kanıt yok. Pratik kural: geçmişsiz atı **piyasa sırasıyla** oyna, modelin piyasadan kopardığı geçmişsiz ata güvenme, banko yapma; piyasa dışı tek tutarlı ek sinyal **jokey/antrenör geçmişi**. Modelin 4–6 bandındaki cömertliği kupon için “kapsam” bilgisiyle tutarlı, hassas seçim değil.
 
+## Current state (v220)
+- Cache: `race-analysis-shell-v220`; tests: 852.
+- **Analiz sekmesine “Analiz + puanlama + kupon · kopyalama kutusu” eklendi.** Tek metin kutusu; her koşunun atları model puanına göre sıralı, her at için puan, model %, AGF, Gny, HP, form, jokey, antrenör, özellikler, piyasa sırası, kapsam/güven/sinyal; ardından her altılı havuzunun “benim bütçem” ve “robot önerisi” kuponları (TL, kolon, mod, tahmini 6/6, AGF kapsamı, uyarılar, ayak ayak atlar). “Panoya kopyala” düğmesi ve panoya erişemeyen tarayıcı için seç+kopyala yedeği var.
+- Kutu `renderAnalysis` ve `renderKurguCoupons` sonunda güncellenir; bülten düzenlenince/analiz temizlenince boşalır. Puanlama, ağırlık, kupon ve kalibrasyon değişmedi.
+- Kilit: `index.html`, `script.js`, `service-worker.js` onaylı güncellendi; `ui.test.js` yeni test.
+
 ## Current state (v219)
 - Cache: `race-analysis-shell-v219`; tests: 851.
 - **Neon kapalıyken arşiv yerleşik dosyadan okunuyor (Aşama 1).** `data/archive-domestic.json.gz` (1,32 MB, 1.349 koşu) repoda. `lib/serverless/race-history.js` Neon'a ulaşamazsa dosyayı okur; sayfa **500 satır** (Vercel 4,5 MB yanıt sınırı) ve istemci `pageSize=500` ile sayfalar. `source=neon`/`source=bridge`, tarih/şehir/ülke filtreleri ve 500'den geniş sayfa dosyaya **düşmez** (dürüst 503). `summary=1` dosyadan hesaplanır; `sources.file` kalite alanını taşır.
