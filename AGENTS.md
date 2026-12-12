@@ -115,6 +115,8 @@
 - **Vercel:** `api/gateway.js` ve `api/backtest.js` için `includeFiles: "data/**"`. Yeni dosya `lib/archive-file.js`; test `lib/archive-file.test.js`.
 - **Değişmeyen:** puanlama, ağırlık, kupon, kalibrasyon ve 6/6 matematiği. Neon açıkken davranış v217 ile birebir (dosya yalnızca hata yolunda devreye girer).
 - Kilit: yeni/değişen dosyalar onay kaydıyla güncellendi.
+- **MÜHÜR (12.12.2026, v219 canlı):** `feature/archive-file-fallback-v219` → *Test suite* success → *Auto deploy to main* success (merge `df59e8d`), elle müdahale yok. Canlı doğrulama: `/service-worker.js` → `race-analysis-shell-v219`, `/index.html` → `Sürüm v219`; `/api/race-history?scope=domestic&limit=500` → **200**, `X-Archive-Source: file`, `X-Archive-File-Quality: partial`, **500 satır**; `/api/history/` → **200** `source:"file"`, 1.349 kayıt / 180 analiz; `/api/backtest?limit=5` ve `scope=foreign` → **503** (kısmi dosya bilinçli olarak kullanılmaz). Canlı UI: "Yerleşik arşiv anlık görüntüsünden (kısmi) 180 sonuçlu koşu… 1.163 numaralandırma şüpheli koşu bağlama alınmadı", Kapsam **186**, üst rozet **Hazır**.
+- **Sıradaki iş (Neon açılınca):** `DATABASE_URL=... node scripts/export-archive-file.js` → tam dosya (`eligible` ~1.600, `meta.complete:true`) commit et; o zaman backtest dosyadan çalışır ve bağlam 1.622 koşuya çıkar. Neon kapalıyken dosya yalnızca **186 kullanılabilir** koşu taşır; bu bilinçli ve arayüzde yazılı.
 
 ## Current state (v217)
 - Cache: `race-analysis-shell-v217`; tests: 843.
