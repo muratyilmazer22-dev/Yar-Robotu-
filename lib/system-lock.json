@@ -2,12 +2,12 @@
   "lockedAt": "2026-12-12",
   "files": {
     ".github/workflows/auto-deploy.yml": "5ef8c8df82a8c5879a28a17dc46b8e71806747a4d5bcb5f9f23f1d95e2aa3322",
-    ".github/workflows/import-tjk.yml": "456f89c59e752a5348339e6c1e4d558a27df54a5f3fea6456a4e750440da8e5c",
+    ".github/workflows/import-tjk.yml": "a1230cedc6599ec017bed9117c6de42d8f4b7429be232a0ab89b543fb15090f0",
     ".github/workflows/test.yml": "9383d6cc0fb78bd0ceeac01d741cfd6f13438cdb8e948b5e5527177d90d4c821",
-    "api/backtest.js": "dae64ad6d074d63f0ff1eca8bcd73662c3c3600af5d942e0fbaba5d2f2d4af79",
+    "api/backtest.js": "56587e9738aec2a5590abf32d035a2be15ffa575e236b9010bd5eb814f4e254c",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
-    "api/model-refresh.js": "d34eb5d8795d1b0bb417def1e1fbd50fd93daa95e7043c26abdd9d4472f5c4f7",
+    "api/model-refresh.js": "b5fd28f27aed8781e4f0532ef8343dc72eddd2df86f4cbeb0f5458deef3a2b97",
     "api/result-image-ocr.js": "a0f35403b98546c85bf584a143e225bb59f5e993e547ebfbf17bf02a90db7565",
     "api/result-image.js": "80c0e988a99cb4987ee2a5c6e900df974da4848acaf29a5e0647814fbd97943f",
     "api/user-ancestors.js": "82443713d19b89c3fbc2ec4e7a442cf08d15897bbba7f1e5b06b400c02a2f2c2",
@@ -22,7 +22,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "c7263f1630d3a73930182fc2fd2760b65dda9bde128cc8944edfcf7f7d941973",
+    "index.html": "871e639d451187d982c0a6d28fd73679711c49767c4bc13cf1bdab56ea316d47",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -82,8 +82,8 @@
     "lib/serverless/firebase-config.js": "7ad5796239e79656e460cfc295a22f4f2a0ad296e0ed3043f7adb98dcbf1dac9",
     "lib/serverless/gateway.js": "567642ab95e9d8e8f85616c00179dc77563dd54e7292b5270742f4f04d8ff1f4",
     "lib/serverless/history.js": "1830c4e3bfd1f9706335d9570c537a445fc8d87207504ad17645d19e6464ff9b",
-    "lib/serverless/model-memory.js": "a00934626647700f12eae017da5ec96a857f2b46a5c2eebdd711ff9184c3b4a5",
-    "lib/serverless/race-history.js": "a413e8e009eb8c81ef4930d1d524550d53da38758df452275c05796d4e16c13d",
+    "lib/serverless/model-memory.js": "f16021b4b9c431b573f44eb9677daeaef48ea153da631788b6826458b24ec10c",
+    "lib/serverless/race-history.js": "5c3e54853562012fc5552f7655f7393dd9d5e70d15a7d45d624f457a688be307",
     "lib/serverless/shadow-signals.js": "ef9809630edfed32c019cbe916e4e866692130efe53305bb4017d251f7688da8",
     "lib/serverless/workouts.js": "033968e43122d6252cf590128669a68de4f2e8080e760f1efa72fdbeb01b9326",
     "lib/shadow-signal-learning.js": "281c6a970715c80eff6a218e173e7fa9b4ad3e8b9ced6e31e898635eea51559d",
@@ -98,14 +98,17 @@
     "lib/tjk-csv.js": "316551ab591b5f9f5a36c0dea4282401ce868b0e546e757ac4ca13f8ff920aef",
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
+    "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
+    "lib/walk-forward-store.js": "d05daa283cb28b477bacd7c03b3260ab636d5a639f9bad37643defeee179b3f4",
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
-    "package.json": "3efeb8def5b0ea9a7969b5e23b68cadff44b2379f0ba983b3b10558cfe64cea9",
+    "package.json": "c31e489d2d673b88bbccd42687aac9361b1a61076b9120a3c62e182082dda44f",
     "parser.js": "f12b94124e9418390ad41a93643a113f3364e13d9a93b450cc6ea9db224191e1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
-    "script.js": "7ed886da86d560a1acdc94a615ee1e84f387b4faed4341a00d8ee5c46944a6e7",
+    "script.js": "b8b0eeea297fb743694894892e18087918760fda7c31b1bdb531b4147fce7de0",
+    "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -115,8 +118,8 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "eeec8b52feb594c77d053a5d1d8199651de722625a25759099b0d5a2a4aece79",
-    "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
+    "service-worker.js": "62c9b02f4a289ae3f6343ba7d734da283a052c47a0aa482ead205516f6e2fb14",
+    "vercel.json": "fc9fa5be9e23475498337f9c9b5738f01b67a483c7f59cee718b695cee55f4a3"
   },
   "approvals": [
     {
@@ -1560,6 +1563,97 @@
       "approvedBy": "kullanici",
       "date": "2026-12-12",
       "reason": "v226 denetim: formül laboratuvarı alan/ölçek düzeltmesi, havuz güven etiketi ondalık, favicon, şartname hizalaması"
+    },
+    {
+      "file": ".github/workflows/import-tjk.yml",
+      "sha256": "a1230cedc6599ec017bed9117c6de42d8f4b7429be232a0ab89b543fb15090f0",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v227 performans: compact arşiv + IndexedDB önbelleği, idle kayıt, walk-forward cron önbelleği, model-memory dosya yedeği, migration runner"
+    },
+    {
+      "file": "api/backtest.js",
+      "sha256": "56587e9738aec2a5590abf32d035a2be15ffa575e236b9010bd5eb814f4e254c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v227 performans: compact arşiv + IndexedDB önbelleği, idle kayıt, walk-forward cron önbelleği, model-memory dosya yedeği, migration runner"
+    },
+    {
+      "file": "api/model-refresh.js",
+      "sha256": "b5fd28f27aed8781e4f0532ef8343dc72eddd2df86f4cbeb0f5458deef3a2b97",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v227 performans: compact arşiv + IndexedDB önbelleği, idle kayıt, walk-forward cron önbelleği, model-memory dosya yedeği, migration runner"
+    },
+    {
+      "file": "index.html",
+      "sha256": "871e639d451187d982c0a6d28fd73679711c49767c4bc13cf1bdab56ea316d47",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v227 performans: compact arşiv + IndexedDB önbelleği, idle kayıt, walk-forward cron önbelleği, model-memory dosya yedeği, migration runner"
+    },
+    {
+      "file": "lib/serverless/model-memory.js",
+      "sha256": "f16021b4b9c431b573f44eb9677daeaef48ea153da631788b6826458b24ec10c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v227 performans: compact arşiv + IndexedDB önbelleği, idle kayıt, walk-forward cron önbelleği, model-memory dosya yedeği, migration runner"
+    },
+    {
+      "file": "lib/serverless/race-history.js",
+      "sha256": "5c3e54853562012fc5552f7655f7393dd9d5e70d15a7d45d624f457a688be307",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v227 performans: compact arşiv + IndexedDB önbelleği, idle kayıt, walk-forward cron önbelleği, model-memory dosya yedeği, migration runner"
+    },
+    {
+      "file": "lib/walk-forward-report.js",
+      "sha256": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v227 performans: compact arşiv + IndexedDB önbelleği, idle kayıt, walk-forward cron önbelleği, model-memory dosya yedeği, migration runner"
+    },
+    {
+      "file": "lib/walk-forward-store.js",
+      "sha256": "d05daa283cb28b477bacd7c03b3260ab636d5a639f9bad37643defeee179b3f4",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v227 performans: compact arşiv + IndexedDB önbelleği, idle kayıt, walk-forward cron önbelleği, model-memory dosya yedeği, migration runner"
+    },
+    {
+      "file": "package.json",
+      "sha256": "c31e489d2d673b88bbccd42687aac9361b1a61076b9120a3c62e182082dda44f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v227 performans: compact arşiv + IndexedDB önbelleği, idle kayıt, walk-forward cron önbelleği, model-memory dosya yedeği, migration runner"
+    },
+    {
+      "file": "script.js",
+      "sha256": "b8b0eeea297fb743694894892e18087918760fda7c31b1bdb531b4147fce7de0",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v227 performans: compact arşiv + IndexedDB önbelleği, idle kayıt, walk-forward cron önbelleği, model-memory dosya yedeği, migration runner"
+    },
+    {
+      "file": "scripts/apply-migrations.js",
+      "sha256": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v227 performans: compact arşiv + IndexedDB önbelleği, idle kayıt, walk-forward cron önbelleği, model-memory dosya yedeği, migration runner"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "62c9b02f4a289ae3f6343ba7d734da283a052c47a0aa482ead205516f6e2fb14",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v227 performans: compact arşiv + IndexedDB önbelleği, idle kayıt, walk-forward cron önbelleği, model-memory dosya yedeği, migration runner"
+    },
+    {
+      "file": "vercel.json",
+      "sha256": "fc9fa5be9e23475498337f9c9b5738f01b67a483c7f59cee718b695cee55f4a3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v227 performans: compact arşiv + IndexedDB önbelleği, idle kayıt, walk-forward cron önbelleği, model-memory dosya yedeği, migration runner"
     }
   ]
 }

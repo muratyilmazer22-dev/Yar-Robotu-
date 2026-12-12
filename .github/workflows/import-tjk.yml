@@ -21,6 +21,7 @@ on:
           - foreign-fixtures
           - foreign-import-dry
           - foreign-import-apply
+          - migrate
       date:
         description: "Baslangic tarihi (YYYY-MM-DD); single-date ve foreign-import icin"
         required: false
@@ -45,6 +46,9 @@ jobs:
           node-version: "22"
           cache: "npm"
       - run: npm ci
+      - name: Apply database migrations
+        if: github.event.inputs.step == 'migrate'
+        run: npm run db:migrate
       - name: Restore archive metadata
         if: github.event.inputs.step == 'restore-metadata'
         run: node scripts/restore-archive-metadata.js tmp/archive-before-import.json

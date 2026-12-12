@@ -75,3 +75,18 @@ test('model refresh endpoint rejects methods other than GET', async () => {
   assert.equal(res.statusCode, 405);
   assert.equal(res.headers.Allow, 'GET');
 });
+
+test('walk-forward precompute step stores its report without running a model refresh', async () => {
+  let refreshed = false;
+  const handler = createModelRefreshHandler({
+    refresh: async () => { refreshed = true; return {}; },
+    walkForward: async () => ({ fingerprint: 'fp', races: 123, computedAt: '2026-12-12T05:10:00.000Z', report: { folds: 5 } }),
+    getSecret: () => 'test-secret'
+  });
+  const res = response();
+  await handler({ method: 'GET', headers: { authorization: 'Bearer test-secret' }, query: { step: 'walkforward' } }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(refreshed, false);
+  assert.equal(res.body.walkForward.races, 123);
+  assert.equal(res.body.steps.walkforward.ok, true);
+});

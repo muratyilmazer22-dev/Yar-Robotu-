@@ -501,6 +501,15 @@ test('the archive sync pages at 500 rows and labels a snapshot fallback', () => 
   assert.match(script, /X-Archive-File-Quality/);
   assert.match(script, /Yerleşik arşiv anlık görüntüsünden/);
   assert.match(script, /numaralandırma şüpheli koşu bağlama alınmadı/);
+  // The cold sync asks for compact rows and reuses the IndexedDB snapshot instead of reparsing
+  // the full archive on every visit.
+  assert.match(script, /scope=domestic&limit=\$\{pageSize\}&offset=\$\{offset\}&compact=1/);
+  assert.match(script, /async function readArchiveCache/);
+  assert.match(script, /writeArchiveCache\(\{ rows: archive, quality: archiveFileQuality, foreignSummary \}\)/);
+  assert.match(script, /Yerleşik arşiv önbelleğinden/);
+  // Projection persistence and the large stats panel are moved out of the coupon paint.
+  assert.match(script, /function runWhenIdle/);
+  assert.match(script, /archiveChanged \? await runWhenIdle\(\(\) => persistCurrentMemory\(\)\)/);
 });
 
 test('the simplified layout keeps advanced tools and the spec out of the primary flow', () => {

@@ -6,6 +6,8 @@ const { archiveFormScore, createArchiveIndexes, buildScoringRace } = require('..
 const { getWinnerRank, getWinnerRankBucket, summarizeWinnerRankContexts } = require('../lib/backtest-metrics');
 const { createReturnMetrics, recordReturn, finalizeReturnMetrics } = require('../lib/backtest-economics');
 const { evaluateWalkForward } = require('../lib/advanced-model-evaluation');
+const { walkForwardFingerprint } = require('../lib/walk-forward-report');
+const { readStoredWalkForward } = require('../lib/walk-forward-store');
 const { todayInTurkey } = require('../lib/race-dates');
 const { domesticCondition } = require('../lib/serverless/race-history');
 const { loadBacktestRows } = require('../lib/archive-file');
@@ -106,6 +108,13 @@ module.exports = async function handler(req, res) {
     const rows = sampledDescending.reverse();
     const normalizedRows = normalizeArchiveRows(rows);
     const { eligible: analysisRows, excluded: qualityExcludedRows } = partitionBacktestRows(normalizedRows);
+    // The cron precomputes this report; the request only falls back to the 27 s refit when the
+    // stored fingerprint does not match the exact sample it is scoring.
+    const walkForwardKey = walkForwardFingerprint(analysisRows);
+    let storedWalkForward = null;
+    if (database) {
+      try { storedWalkForward = await readStoredWalkForward({ database }); } catch { storedWalkForward = null; }
+    }
     const qualityExclusionReasons = {};
     for (const row of qualityExcludedRows) {
       for (const issue of assessRaceQuality(row).issues) qualityExclusionReasons[issue] = (qualityExclusionReasons[issue] || 0) + 1;
@@ -337,7 +346,9 @@ module.exports = async function handler(req, res) {
       byRaceType.set(raceType, typeGroup);
     }
 
-    const walkForwardValidation = cachedWalkForward(walkForwardRaces);
+    const walkForwardValidation = storedWalkForward?.fingerprint === walkForwardKey
+      ? storedWalkForward.report
+      : cachedWalkForward(walkForwardRaces);
     const sixLegPlanEvaluation = evaluateSixLegPlans(racePlanIndex, { unit: 1.25 });
     const archiveDates = [...new Set(normalizedRows.map((row) => String(row.raceDate || '').slice(0, 10)).filter((date) => validDate(date)))].sort();
     const featureCoverage = Object.fromEntries(Object.entries(derivedFeatureCounts).map(([feature, count]) => [feature, {
