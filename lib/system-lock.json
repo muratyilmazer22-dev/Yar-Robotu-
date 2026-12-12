@@ -22,7 +22,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "4bc18f5266d230a425519c123aa2dd50f3fca0facfed7ec29151066751075f1d",
+    "index.html": "c7263f1630d3a73930182fc2fd2760b65dda9bde128cc8944edfcf7f7d941973",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -52,7 +52,7 @@
     "lib/db/schema.js": "0b0c36c63ddedaf1c6b70a0d118e2112a4ea4d18c4493b410a264c72591277b6",
     "lib/ekuri.js": "47b0aee92a090f73f91df1fbab1c865b47fd5d3def4b98cccd272c16c55ed2a5",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
-    "lib/formula-lab.js": "a5f47a6fae1490ab5ec5e82a3cada1d95fcb47b936913db0d2637f2b36c420ce",
+    "lib/formula-lab.js": "a48b0fbaa66a6249b5f9358cdcc7812acc415ce869a4ba2861208424ebcebf9f",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
@@ -65,7 +65,7 @@
     "lib/pedigree-history.js": "da284864f02fc6bed631b6a710cd8131413893137eb8202073328e68b4da6ee9",
     "lib/personal-race-archive.js": "6c5bb980869b1bca214a6e2f067bfa8a072fb636cc896005372796f981552cd1",
     "lib/pipeline.js": "f3a404c599d7af5cbcfe76facbb8cea3860bfcc475d8d493a4c01074d23bff0f",
-    "lib/pool-confidence.js": "30a0333a5dd03da69c6efc3618a8b044fee67affc6346791c7629be3944d81b8",
+    "lib/pool-confidence.js": "d9d3375e5eeee7e728fb93f83364f087d01be7eb78f41052e8216f104c071f08",
     "lib/pool-value.js": "7565c5875b927512b37a421875d9ea9eeca4ae97aadc70c3cca3d247d5bd4a82",
     "lib/pre-race-check.js": "0c6b0e471f8ca79467dbef4a92d0cf9991aa5e4f99f56c739b7945709525fd49",
     "lib/private-result-images.js": "82ca8c242c7bc78b49d77f0f58ac4892174789cc279bbeba9c0f204947f5d17c",
@@ -105,7 +105,7 @@
     "parser.js": "f12b94124e9418390ad41a93643a113f3364e13d9a93b450cc6ea9db224191e1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
-    "script.js": "9bfc4dc26eaea68ae16f6461a41f744b89911c2e4aa19f55df66aa82baf171dc",
+    "script.js": "7ed886da86d560a1acdc94a615ee1e84f387b4faed4341a00d8ee5c46944a6e7",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -115,7 +115,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "9c1d00ba6b7bd21c7336879558709cdbaaa8266c4b2f6e36d64c2c7a710001eb",
+    "service-worker.js": "eeec8b52feb594c77d053a5d1d8199651de722625a25759099b0d5a2a4aece79",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -1525,6 +1525,41 @@
       "approvedBy": "kullanici",
       "date": "2026-12-12",
       "reason": "v225: arşiv outcome projeksiyonunu analiz sonrasına ertele (kupon önce çizilsin)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "c7263f1630d3a73930182fc2fd2760b65dda9bde128cc8944edfcf7f7d941973",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v226 denetim: formül laboratuvarı alan/ölçek düzeltmesi, havuz güven etiketi ondalık, favicon, şartname hizalaması"
+    },
+    {
+      "file": "lib/formula-lab.js",
+      "sha256": "a48b0fbaa66a6249b5f9358cdcc7812acc415ce869a4ba2861208424ebcebf9f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v226 denetim: formül laboratuvarı alan/ölçek düzeltmesi, havuz güven etiketi ondalık, favicon, şartname hizalaması"
+    },
+    {
+      "file": "lib/pool-confidence.js",
+      "sha256": "d9d3375e5eeee7e728fb93f83364f087d01be7eb78f41052e8216f104c071f08",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v226 denetim: formül laboratuvarı alan/ölçek düzeltmesi, havuz güven etiketi ondalık, favicon, şartname hizalaması"
+    },
+    {
+      "file": "script.js",
+      "sha256": "7ed886da86d560a1acdc94a615ee1e84f387b4faed4341a00d8ee5c46944a6e7",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v226 denetim: formül laboratuvarı alan/ölçek düzeltmesi, havuz güven etiketi ondalık, favicon, şartname hizalaması"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "eeec8b52feb594c77d053a5d1d8199651de722625a25759099b0d5a2a4aece79",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v226 denetim: formül laboratuvarı alan/ölçek düzeltmesi, havuz güven etiketi ondalık, favicon, şartname hizalaması"
     }
   ]
 }

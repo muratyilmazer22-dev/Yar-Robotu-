@@ -531,4 +531,7 @@ test('the simplified layout keeps advanced tools and the spec out of the primary
   assert.match(script, /requestHistoricalArchiveSync\(\{ force: archiveSyncAttempted, deferOutcomes: true \}\)/);
   assert.match(script, /async function projectArchiveOutcomes/);
   assert.match(script, /scheduleArchiveProjection\(projectionContext, true\)/);
+  assert.match(script, /benter: blended\[index\] \* 100/);
+  assert.match(script, /RaceProbabilityCalibration\?\.calibrate\?\.\(model\)/);
+  assert.match(script, /tarih\/hipodrom okunamadığı için koşular izlemeye alınamadı/);
 });
