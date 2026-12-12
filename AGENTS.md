@@ -121,8 +121,9 @@
   1. `/api/model-memory` ve yabancı arşiv özeti **isteğe bağlı** bağlam; 503'te 3 kez deneniyordu. Artık `maxRetries: 0` → soğuk analizde **~0,7 s** ve **6 gereksiz istek** kalktı; ikisi de zaten zarifçe boş dönüyor.
   2. Arşiv **outcome projeksiyonu analizden sonraya alındı.** `syncHistoricalArchive({deferOutcomes:true})` yalnızca ham satırları ve tarih indekslerini hazırlayıp döner; `projectArchiveOutcomes` analiz bitene kadar bekler (`analysisInProgress`), sonra çalışır. Böylece kupon ilk sırada çizilir; 1.349 satırlık projeksiyon kuponu geciktirmez.
   3. Projeksiyon **40'lık parçalar** ve `setTimeout(0)` yield ile yapılır; tek büyük blok yerine küçük görevler.
-- **Düzeltme sonrası ölçüm:** masaüstü üretimde ilk analiz **1,6–2,4 s** (v223: 3,2 s), ısınmış **268 ms**; yerel stub arşivde kupon **644 ms** (masaüstü) / **1,9 s** (4× CPU), projeksiyon kupon sonrası. Mobilde v224'te kupon 5,2 s'ye çıkıyordu; v225'te kupon **~1,9 s**, projeksiyon sonrası.
+- **Düzeltme sonrası ölçüm (v225 canlı):** masaüstü ilk analiz **3,2 s → 1,76 s** (sync 1,47 s; projeksiyon kupon sonrası **0,56 s**; en uzun görev **164 ms**), ısınmış **268 ms**. Mobil (4× CPU + 9 Mbps): **3,34 s → 3,19 s**; projeksiyon kupon sonrası 2,54 s (parçalı), en uzun görev **650 ms** (v223'te kupon sonrası tek **2,39 s** blok vardı). Yerel stub arşivde kupon **644 ms** (masaüstü) / **1,9 s** (4× CPU).
 - Puanlama, kupon, kalibrasyon, arşiv ve 6/6 matematiği değişmedi; `scoring.js`, `parser.js`, `lib/coupon-optimizer.js`, `lib/pipeline.js` aynı.
+- **MÜHÜR (12.12.2026, v225 canlı):** `feature/perf-v225` → *Test suite* success → *Auto deploy to main* success. Canlı `race-analysis-shell-v225`; ölçüm: ilk analiz masaüstü **1,76 s**, mobil **3,19 s**, ısınmış **268 ms**, sayfa LCP **168–192 ms**, SW reload **201 ms**; 856/856 test, kilit 116 dosya / 201 onay.
 
 ## Current state (v223)
 - Cache: `race-analysis-shell-v223`; tests: 856.
