@@ -34,6 +34,7 @@ test('model refresh endpoint rejects unauthenticated requests without starting a
 test('model refresh endpoint returns a traceable run result for authorized cron requests', async () => {
   const handler = createModelRefreshHandler({
     refresh: async () => ({ model: 'model-v7', runId: 42, refreshedAt: '2026-11-25T04:00:00.000Z', report: { updated: false } }),
+    walkForward: async () => ({ races: 5, computedAt: '2026-12-12T04:40:00.000Z' }),
     sync: async () => ({ insertedRaces: 2 }),
     repair: async () => ({ scanned: 10, repaired: 2, unresolved: 1 }),
     getSecret: () => 'test-secret'
@@ -47,11 +48,13 @@ test('model refresh endpoint returns a traceable run result for authorized cron 
   assert.equal(res.body.model, 'model-v7');
   assert.equal(res.body.sync.insertedRaces, 2);
   assert.equal(res.body.archiveRepair.repaired, 2);
+  assert.equal(res.body.walkForward.races, 5);
 });
 
 test('archive repair failure does not block the scheduled model refresh', async () => {
   const handler = createModelRefreshHandler({
     refresh: async () => ({ model: 'model-v7', runId: 43, refreshedAt: '2026-11-25T04:00:00.000Z', report: { updated: false } }),
+    walkForward: async () => ({ races: 5, computedAt: '2026-12-12T04:40:00.000Z' }),
     sync: async () => ({ insertedRaces: 0 }),
     repair: async () => { throw new Error('repair failed'); },
     getSecret: () => 'test-secret'
