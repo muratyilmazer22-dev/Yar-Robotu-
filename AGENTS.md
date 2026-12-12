@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 836 tests).
+- Tests: `npm test` (Node test runner; 841 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -86,6 +86,13 @@
 - **WolframAlpha / Desmos / GeoGebra:** sembolik dogrulama ve olasilik/kaplama egrisi cizimi icin yararli; uretimde yer almaz (API ucretli/ gereksiz bagimlilik).
 - **Colab / Jupyter / R / statsmodels:** kosullu logit, karisik model, bootstrap gibi **offline** deneyler icin yararli; uretim Node/Vercel oldugu icin yeni Python bagimliligi eklenmez.
 - **Karar:** uygulamaya harici hesap makinesi/API **eklenmedi**. Cevrimici istatistik araclari yalnizca **dogrulama katmani** olarak kullanilir; her yeni p-degeri kesin binom/chi-square ile capraz kontrol edilir.
+
+## Current state (v216)
+- Cache: `race-analysis-shell-v216`; tests: 841.
+- **Formül laboratuvarı artık yapıştırılan bülteni kendiliğinden izliyor ve kendi kaydını tutuyor (gösterim).** `renderAnalysis` bitince `renderFormulaLab()` otomatik çalışır; β, Kelly c, Beyer katsayısı ve özel ağırlık kaydırıcılarından biri değişince 300 ms sonra yeniden hesaplanır. “Hesapla” düğmesi elle yedek olarak duruyor.
+- **Kayıt takip:** her koşu için `tarih|PİST|koşu no` anahtarıyla ilk 3 Benter seçimi ve kullanılan parametreler `state.formulaLabRuns` içine yazılır (en fazla 400 koşu). Sonuç yapıştırılıp kaydedilince `compareResults` kazananı bu kayıtla karşılaştırır; koşu başlığında `kayıt: kazanan #N · lider ✓/✗ · ilk-3 ✓/✗`, laboratuvar üstünde toplu satır (`N koşu izlendi · M sonuçlandı · Benter lideri X/M · ilk-3 Y/M · bu bültende K koşu`) görünür. Kayıt, model tahmini olmayan koşularda da değerlendirilir; **sonuçlandıktan sonra kayıt dondurulur** (β/ağırlık değiştirmek geçmiş isabeti geriye dönük değiştirmez).
+- `lib/formula-lab.js` `runKey`, `topPicks`, `evaluateRun`, `summarizeRuns` (11 test); `ui.test.js` 1 test daha. **Puanlama, kupon, ağırlık, kalibrasyon ve 6/6 matematiği değişmedi**; kayıt yalnızca laboratuvarın kendi seçimlerini izler.
+- Kilit: `lib/formula-lab.js`, `index.html`, `script.js`, `service-worker.js` onay kaydıyla.
 
 ## Current state (v215)
 - Cache: `race-analysis-shell-v215`; tests: 836.

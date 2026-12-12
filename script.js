@@ -571,7 +571,7 @@ let pedigreeDosageIndex = new Map();
   }
 const MEMORY_NOTE_CATEGORIES = Object.freeze({ analysis: "At analizi / NotebookLM", gallop: "Galop / sprint", pedigree: "Soy kütüğü / orijin", race: "Koşu / hipodrom notu", general: "Genel not" });
 const MAX_MEMORY_NOTE_CHARACTERS = 50000;
-const DEFAULT_STATE = { version: 3, predictions: [], outcomes: [], coupons: [], bulletins: [], memoryNotes: [], modelWeights: { ...BASE_WEIGHTS }, lastGoodModelWeights: { ...BASE_WEIGHTS }, modelWeightVersions: [], contextWeights: {} };
+const DEFAULT_STATE = { version: 3, predictions: [], outcomes: [], coupons: [], bulletins: [], memoryNotes: [], formulaLabRuns: [], modelWeights: { ...BASE_WEIGHTS }, lastGoodModelWeights: { ...BASE_WEIGHTS }, modelWeightVersions: [], contextWeights: {} };
 
 function normalizeState(saved) {
   const { profiles: _legacyProfiles, shadowComparisons: _legacyShadowComparisons, ...savedState } = saved && typeof saved === "object" ? saved : {};
@@ -588,6 +588,7 @@ function normalizeState(saved) {
     coupons: Array.isArray(savedState.coupons) ? savedState.coupons : [],
     bulletins: Array.isArray(savedState.bulletins) ? savedState.bulletins : [],
     memoryNotes: Array.isArray(savedState.memoryNotes) ? savedState.memoryNotes : [],
+    formulaLabRuns: Array.isArray(savedState.formulaLabRuns) ? savedState.formulaLabRuns : [],
     modelWeights,
     learningSource: PERSONAL_LEARNING_SOURCE,
     trainingReport: hasPersonalLearningState ? savedState.trainingReport || null : null,
@@ -2258,16 +2259,113 @@ function formulaMedian(values) {
   return sorted.length % 2 ? sorted[Math.floor(sorted.length / 2)] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
 }
 
+const FORMULA_LAB_MAX_RUNS = 400;
+let formulaLabRunTimer = null;
+let formulaLabSaveTimer = null;
+
+function formulaLabParams() {
+  return {
+    beta: Number($("formulaBenterBeta")?.value) || 0.9,
+    kelly: Number($("formulaKellyFraction")?.value) || 0.25,
+    beyer: Number($("formulaBeyerK")?.value) || 0.18,
+    weights: {
+      rating: Number($("formulaRatingWeight")?.value) || 0,
+      form: Number($("formulaFormWeight")?.value) || 0,
+      market: Number($("formulaMarketWeight")?.value) || 0,
+      timeFit: Number($("formulaTimeWeight")?.value) || 0,
+      classHistory: Number($("formulaClassWeight")?.value) || 0,
+      jockeyFit: Number($("formulaJockeyWeight")?.value) || 0,
+      weightFit: Number($("formulaWeightFit")?.value) || 0
+    }
+  };
+}
+function formulaLabRecordLookup() {
+  return new Map((Array.isArray(state.formulaLabRuns) ? state.formulaLabRuns : []).map((run) => [run.key, run]));
+}
+// The lab records its own top picks so a later result paste can score them. The record keeps an
+// existing evaluation when the bulletin is re-analysed with different parameters.
+function recordFormulaLabRaces(races, params) {
+  if (!Array.isArray(races) || !races.length) return false;
+  const records = formulaLabRecordLookup();
+  let changed = false;
+  for (const race of races) {
+    const key = FormulaLab.runKey(race.date, race.city, race.no);
+    if (!key) continue;
+    const picks = FormulaLab.topPicks(race.rows, 3);
+    if (!picks.length) continue;
+    const existing = records.get(key);
+    // Once a race is scored, its record is frozen: re-tuning β or the weights after the result
+    // must not rewrite the picks that were actually scored (that would be hindsight).
+    if (existing?.evaluated) continue;
+    const same = existing
+      && JSON.stringify(existing.picks) === JSON.stringify(picks)
+      && JSON.stringify(existing.params) === JSON.stringify(params);
+    if (same) continue;
+    records.set(key, {
+      ...(existing || {}),
+      key,
+      date: String(race.date || "").slice(0, 10),
+      city: String(race.city || ""),
+      raceNo: Number(race.no),
+      at: new Date().toISOString(),
+      params,
+      picks
+    });
+    changed = true;
+  }
+  if (!changed) return false;
+  state.formulaLabRuns = [...records.values()]
+    .sort((left, right) => String(left.at || "").localeCompare(String(right.at || "")))
+    .slice(-FORMULA_LAB_MAX_RUNS);
+  return true;
+}
+function scheduleFormulaLabSave() {
+  window.clearTimeout(formulaLabSaveTimer);
+  formulaLabSaveTimer = window.setTimeout(() => { void saveState({ updateViews: false }); }, 1000);
+}
+function evaluateFormulaLabRun(date, city, raceNo, winner) {
+  const key = FormulaLab.runKey(date, city, raceNo);
+  if (!key || !Array.isArray(state.formulaLabRuns)) return false;
+  let changed = false;
+  state.formulaLabRuns = state.formulaLabRuns.map((run) => {
+    if (run.key !== key) return run;
+    const result = FormulaLab.evaluateRun(run, winner?.number, new Date().toISOString());
+    if (!result) return run;
+    changed = true;
+    return { ...run, ...result, winnerName: String(winner?.name || run.winnerName || "") };
+  });
+  return changed;
+}
+function formulaLabRecordSummaryText() {
+  const runs = Array.isArray(state.formulaLabRuns) ? state.formulaLabRuns : [];
+  const summary = FormulaLab.summarizeRuns(runs);
+  if (!summary.total) return "Formül laboratuvarı kaydı: bülten analiz edilince koşular otomatik kaydedilir; sonuç girdikçe isabet burada izlenir.";
+  const percent = (hits) => summary.evaluated ? ` (%${(hits / summary.evaluated * 100).toFixed(1)})` : "";
+  const currentDate = String(lastAnalysis?.[0]?.date || "").slice(0, 10);
+  const currentCity = normalize(lastAnalysis?.[0]?.city || "");
+  const current = currentDate ? runs.filter((run) => run.date === currentDate && normalize(run.city || "") === currentCity) : [];
+  const currentEvaluated = current.filter((run) => run.evaluated === true).length;
+  const currentText = current.length ? ` · bu bültende ${current.length} koşu kayıtlı${currentEvaluated ? ` (${currentEvaluated} sonuçlandı)` : ""}` : "";
+  return `Formül laboratuvarı kaydı: ${summary.total} koşu izlendi · ${summary.evaluated} sonuçlandı · Benter lideri ${summary.top1Hits}/${summary.evaluated}${percent(summary.top1Hits)} · ilk-3 ${summary.top3Hits}/${summary.evaluated}${percent(summary.top3Hits)}${currentText}.`;
+}
+function updateFormulaLabRecordLine() {
+  const target = $("formulaLabRecord");
+  if (target) target.textContent = formulaLabRecordSummaryText();
+}
+
 function renderFormulaLab() {
   const output = $("formulaLabOutput");
   if (!output) return;
+  updateFormulaLabRecordLine();
   if (!lastAnalysis?.length || !lastParsedRaces?.length) {
     output.innerHTML = '<p class="hint">Önce bülteni yapıştırıp analizi başlatın.</p>';
     return;
   }
-  const beta = Number($("formulaBenterBeta")?.value) || 0.9;
-  const fraction = Number($("formulaKellyFraction")?.value) || 0.25;
-  const weightCoefficient = Number($("formulaBeyerK")?.value) || 0.18;
+  const params = formulaLabParams();
+  const beta = params.beta;
+  const fraction = params.kelly;
+  const weightCoefficient = params.beyer;
+  const customWeights = params.weights;
   const races = lastAnalysis.map((race) => {
     const parsed = lastParsedRaces.find((item) => Number(item.no) === Number(race.no));
     if (!parsed) return null;
@@ -2277,15 +2375,6 @@ function renderFormulaLab() {
     const odds = horses.map((horse) => Number(byNumber.get(Number(horse.number)).odds) || 0);
     const agf = horses.map((horse) => Number(byNumber.get(Number(horse.number)).agf) || 0);
     const model = horses.map((horse) => Number(horse.modelShare) || 0);
-    const customWeights = {
-      rating: Number($("formulaRatingWeight")?.value) || 0,
-      form: Number($("formulaFormWeight")?.value) || 0,
-      market: Number($("formulaMarketWeight")?.value) || 0,
-      timeFit: Number($("formulaTimeWeight")?.value) || 0,
-      classHistory: Number($("formulaClassWeight")?.value) || 0,
-      jockeyFit: Number($("formulaJockeyWeight")?.value) || 0,
-      weightFit: Number($("formulaWeightFit")?.value) || 0
-    };
     const customScores = horses.map((horse) => Number(RaceScoring?.weightedFeatureScore?.(horse.features, customWeights)?.score));
     const weightSum = Object.values(customWeights).reduce((sum, value) => sum + value, 0);
     const custom = weightSum > 0 && customScores.every((value) => Number.isFinite(value))
@@ -2304,13 +2393,22 @@ function renderFormulaLab() {
       const kelly = FormulaLab.kelly(blended[index], fairOdds, fraction);
       return { number: horse.number, name: horse.name, model: model[index] * 100, custom: custom[index] * 100, market: market[index] * 100, blended: blended[index] * 100, top2: (blended[index] + (second[index] || 0)) * 100, kelly, beyer };
     }).sort((a, b) => b.blended - a.blended);
-    return { no: race.no, rows };
+    return { no: race.no, date: race.date, city: race.city, rows };
   }).filter(Boolean);
   if (!races.length) {
     output.innerHTML = '<p class="hint">Formül için yeterli at/AGF/oran verisi yok.</p>';
     return;
   }
-  output.innerHTML = races.map((race) => `<h3>${race.no}. Koşu</h3><table class="formula-lab-table"><thead><tr><th>At</th><th>Model %</th><th>Özel %</th><th>Piyasa %</th><th>Benter %</th><th>İlk-2 %</th><th>Kelly</th><th>Beyer</th></tr></thead><tbody>${race.rows.map((row) => `<tr><td>${row.number} ${escapeHtml(row.name)}</td><td>${row.model.toFixed(1)}</td><td>${row.custom.toFixed(1)}</td><td>${row.market.toFixed(1)}</td><td>${row.blended.toFixed(1)}</td><td>${row.top2.toFixed(1)}</td><td>${row.kelly === null ? '–' : row.kelly.toFixed(3)}</td><td>${row.beyer === null ? '–' : row.beyer.toFixed(1)}</td></tr>`).join('')}</tbody></table>`).join('');
+  if (recordFormulaLabRaces(races, params)) scheduleFormulaLabSave();
+  updateFormulaLabRecordLine();
+  const records = formulaLabRecordLookup();
+  output.innerHTML = races.map((race) => {
+    const record = records.get(FormulaLab.runKey(race.date, race.city, race.no));
+    const tracking = record?.evaluated
+      ? ` · kayıt: kazanan #${record.winnerNumber} ${escapeHtml(record.winnerName || "")} · lider ${record.top1Hit ? "✓" : "✗"} · ilk-3 ${record.top3Hit ? "✓" : "✗"}`
+      : record ? " · kayıt izleniyor" : "";
+    return `<h3>${race.no}. Koşu${tracking}</h3><table class="formula-lab-table"><thead><tr><th>At</th><th>Model %</th><th>Özel %</th><th>Piyasa %</th><th>Benter %</th><th>İlk-2 %</th><th>Kelly</th><th>Beyer</th></tr></thead><tbody>${race.rows.map((row) => `<tr><td>${row.number} ${escapeHtml(row.name)}</td><td>${row.model.toFixed(1)}</td><td>${row.custom.toFixed(1)}</td><td>${row.market.toFixed(1)}</td><td>${row.blended.toFixed(1)}</td><td>${row.top2.toFixed(1)}</td><td>${row.kelly === null ? '–' : row.kelly.toFixed(3)}</td><td>${row.beyer === null ? '–' : row.beyer.toFixed(1)}</td></tr>`).join('')}</tbody></table>`;
+  }).join('');
 }
 
 async function renderAnalysis(races, targetId = "kosuSonucAlani") {
@@ -2339,6 +2437,7 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
   } finally {
     if (renderToken === analysisRenderToken) target.removeAttribute("aria-busy");
   }
+  if (renderToken === analysisRenderToken) renderFormulaLab();
 }
 function couponLegsForRaces(races, listFirst = document.getElementById("listOrderToggle")?.checked !== false) {
   const marketFirst = analysisSnapshot?.activeModel?.source !== "shared-validated";
@@ -3999,11 +4098,15 @@ async function compareResults() {
   let racesWithoutWinner = 0;
   let racesWithoutPrediction = 0;
   let racesWithWinnerMismatch = 0;
+  let formulaLabEvaluated = 0;
   for (const race of comparisonRaces) {
     const winners = race.horses.filter((horse) => horse.place === 1);
     const winner = winners.length === 1 ? winners[0] : null;
     const racePredictions = matchingPredictions.filter((item) => Number(item.no) === Number(race.no));
     if (!winner || !Number.isSafeInteger(Number(winner.number)) || Number(winner.number) < 1) { racesWithoutWinner += 1; continue; }
+    // The formula lab records its own picks per race, so it is scored even when no model
+    // prediction exists for that race.
+    if (evaluateFormulaLabRun(resultDate, resolvedCity, race.no, winner)) formulaLabEvaluated += 1;
     if (!racePredictions.length) { racesWithoutPrediction += 1; continue; }
     for (const prediction of racePredictions) {
       const winningPredictionHorse = prediction.horses.find((horse) => Number(horse.number) === Number(winner.number));
@@ -4065,6 +4168,7 @@ async function compareResults() {
       });
     }
   }
+  if (formulaLabEvaluated) renderFormulaLab();
   if (!outcomes.length) {
     const mismatchNote = `${racesWithWinnerMismatch ? ` Kazananın numarası aynı olsa da at adı ${racesWithWinnerMismatch} koşuda tahminle uyuşmadı; bu koşular isabet istatistiğine katılmadı.` : ""}${couponMismatchNote ? ` ${couponMismatchNote}` : ""}`;
     const archiveMatchNote = programContext?.rows?.length
@@ -4973,3 +5077,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 $("formulaLabRun")?.addEventListener("click", renderFormulaLab);
+// The lab follows the pasted bulletin: it runs once the analysis finishes and re-runs shortly
+// after a parameter change, so "Hesapla" is only a manual fallback.
+document.querySelectorAll("#formulaLab input").forEach((input) => {
+  input.addEventListener("input", () => {
+    window.clearTimeout(formulaLabRunTimer);
+    formulaLabRunTimer = window.setTimeout(renderFormulaLab, 300);
+  });
+});
+updateFormulaLabRecordLine();
