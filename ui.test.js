@@ -463,6 +463,7 @@ test('the simplified layout keeps advanced tools and the spec out of the primary
   // The dead TJK importer card is gone and the archive summary writes to archiveStatus.
   assert.doesNotMatch(html, /id="historyFrom"/);
   assert.doesNotMatch(html, /id="historyStatus"/);
+  assert.doesNotMatch(script, /historyFrom|historyTo|historyStatus|historyProgress|importHistoryButton|stopHistoryButton/);
   assert.match(script, /const status = \$?\("archiveStatus"\)/);
   // Startup can never leave the shell inert.
   assert.match(script, /removeAttribute\("inert"\), 4000\)/);
@@ -478,4 +479,26 @@ test('the simplified layout keeps advanced tools and the spec out of the primary
   assert.match(script, /requestHistoricalArchiveSync\(\{ force: archiveSyncAttempted, deferOutcomes: true \}\)/);
   assert.match(script, /async function projectArchiveOutcomes/);
   assert.match(script, /scheduleArchiveProjection\(projectionContext, true\)/);
+});
+
+test('the main document has balanced div and details tags', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const count = (pattern) => (html.match(pattern) || []).length;
+  assert.equal(count(/<div\b/g), count(/<\/div>/g), 'div tags must balance');
+  assert.equal(count(/<details\b/g), count(/<\/details>/g), 'details tags must balance');
+  assert.equal(count(/<section\b/g), count(/<\/section>/g), 'section tags must balance');
+});
+
+test('the image helper used by OCR and memory upload is defined and bounded', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  assert.match(script, /async function readImageAsJpeg\(file,/);
+  assert.match(script, /new FileReader\(\)/);
+  assert.match(script, /canvas\.toDataURL\("image\/jpeg"/);
+  assert.match(script, /if \(output\.length \* 0\.75 <=/);
+});
+
+test('the result image status helper is defined', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  assert.match(script, /function setResultImageStatus\(message, isError = false\)/);
+  assert.match(script, /resultsImageStatus/);
 });

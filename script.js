@@ -1,15 +1,8 @@
 (() => {
-  const startInput = document.getElementById('historyFrom');
-  const endInput = document.getElementById('historyTo');
-  const importButton = document.getElementById('importHistoryButton');
-  const stopButton = document.getElementById('stopHistoryButton');
   const backtestButton = document.getElementById('backtestButton');
   const backtestStartInput = document.getElementById('backtestFrom');
   const backtestEndInput = document.getElementById('backtestTo');
   const backtestScopeInput = document.getElementById('backtestScope');
-  const status = document.getElementById('historyStatus');
-  const progress = document.getElementById('historyProgress');
-  const summary = document.getElementById('historySummary');
   const backtestSummary = document.getElementById('backtestSummary');
   if (!backtestButton || !backtestSummary) return;
 
@@ -21,14 +14,6 @@
     return localDate.toISOString().slice(0, 10);
   };
   const earliestDate = toIsoDate(archiveWindowStart);
-  if (startInput && endInput) {
-    startInput.min = earliestDate;
-    endInput.min = earliestDate;
-    startInput.value = earliestDate;
-    endInput.value = toIsoDate(today);
-    startInput.max = endInput.value;
-    endInput.max = endInput.value;
-  }
   if (backtestStartInput && backtestEndInput) {
     backtestStartInput.min = earliestDate;
     backtestEndInput.min = earliestDate;
@@ -36,14 +21,6 @@
     backtestEndInput.value = toIsoDate(today);
     backtestStartInput.max = backtestEndInput.value;
     backtestEndInput.max = backtestEndInput.value;
-  }
-
-  let stopRequested = false;
-  let importing = false;
-
-  function setStatus(message, isError = false) {
-    status.textContent = message;
-    status.classList.toggle('error', isError);
   }
 
   function renderMetric(label, value) {
@@ -56,121 +33,6 @@
     item.append(title, strong);
     return item;
   }
-
-  async function loadSummary() {
-    try {
-      const response = await window.RaceRobotRecovery.createRecoveryFetch()('/api/history/', { headers: { Accept: 'application/json' } });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Arşiv bilgisi alınamadı.');
-      const auditedCount = Number(data.qualitySummary?.auditedCount || 0);
-      const needsReview = Number(data.qualitySummary?.needsReview || 0);
-      const raceCount = Number(data.raceCount || 0);
-      const analysisEligible = Number(data.qualitySummary?.analysisEligible ?? raceCount);
-      const domesticCount = Number(data.scopeCounts?.domestic ?? raceCount);
-      const foreignCount = Number(data.scopeCounts?.foreign ?? 0);
-      summary.replaceChildren(
-        renderMetric('Arşiv kayıtlı koşu', `${raceCount.toLocaleString('tr-TR')} kayıtlı · ${analysisEligible.toLocaleString('tr-TR')} analiz`),
-        renderMetric('Yerli / yabancı', `${domesticCount.toLocaleString('tr-TR')} yerli · ${foreignCount.toLocaleString('tr-TR')} yabancı`),
-        renderMetric('İlk kayıt', data.firstDate || '—'),
-        renderMetric('Son kayıt', data.lastDate || '—'),
-        renderMetric('Arşiv kalite kayıtları', auditedCount ? `${needsReview} inceleme / ${auditedCount} denetim` : 'Henüz denetim yok')
-      );
-      const foreignNote = foreignCount
-        ? ` ${foreignCount.toLocaleString('tr-TR')} yabancı pist koşusu arşivde; yabancı satırlar yalnızca istendiğinde okunur ve model eğitimine girmez.`
-        : ' Neon arşivinde yabancı pist kaydı yok; yabancı kayıtlar AI Studio köprüsünden okunur.';
-      setStatus(raceCount && data.lastDate ? `Mevcut arşivdeki son kayıt: ${data.lastDate}. ${analysisEligible} koşu analiz/geri test için uygun; ${needsReview} koşu kalite incelemesi bekliyor.${foreignNote}` : 'Neon geçmiş arşivi şu anda boş.');
-      return true;
-    } catch (error) {
-      setStatus(error.message || 'Neon arşivi yüklenemedi.', true);
-      return false;
-    }
-  }
-
-  const MAX_IMPORT_DAYS = 366;
-  function eachDate(from, to) {
-    const dates = [];
-    const cursor = new Date(`${from}T00:00:00Z`);
-    const end = new Date(`${to}T00:00:00Z`);
-    if (!Number.isFinite(cursor.getTime()) || !Number.isFinite(end.getTime()) || end < cursor) return dates;
-    while (cursor <= end && dates.length <= MAX_IMPORT_DAYS) {
-      dates.push(cursor.toISOString().slice(0, 10));
-      cursor.setUTCDate(cursor.getUTCDate() + 1);
-    }
-    return dates;
-  }
-
-  if (importButton && startInput && endInput && stopButton) importButton.addEventListener('click', async () => {
-    if (importing) return;
-    const dates = eachDate(startInput.value, endInput.value);
-    if (!dates.length || dates.length > MAX_IMPORT_DAYS) {
-      setStatus('Başlangıç ve bitiş tarihlerini kontrol edin; aralık bir yılı aşamaz.', true);
-      return;
-    }
-
-    importing = true;
-    let firebaseApi = null;
-    let signedIn = false;
-    try {
-      firebaseApi = await window.RaceRobotFirebaseReady;
-      signedIn = Boolean(firebaseApi?.ok && await firebaseApi.getIdToken());
-    } catch { /* The user can still use the local analysis tools while signed out. */ }
-    if (!signedIn) {
-      importing = false;
-      setStatus('Geçmiş arşivi otomatik içe aktarma kapalıdır. Yeni bültenleri kendiniz ekleyin.', true);
-      return;
-    }
-    stopRequested = false;
-    importButton.disabled = true;
-    stopButton.disabled = false;
-    progress.max = dates.length;
-    progress.value = 0;
-    let savedRaces = 0;
-    let alreadyCompleteDays = 0;
-    let completed = 0;
-    let failures = 0;
-
-    for (const date of dates) {
-      if (stopRequested) break;
-      let accessToken = null;
-      try { accessToken = await firebaseApi.getIdToken(); } catch { /* Expired sessions are handled below. */ }
-      if (!accessToken) {
-        stopRequested = true;
-        setStatus('Oturum sona erdi. Yeniden giriş yapıp içe aktarmayı tekrar başlatın.', true);
-        break;
-      }
-      try {
-        const response = await fetch('/api/history/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${accessToken}` },
-          body: JSON.stringify({ date })
-        });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Gün içe aktarılamadı.');
-        savedRaces += Number(data.savedRaces || 0);
-        if (data.alreadyComplete) alreadyCompleteDays += 1;
-        if (data.warnings?.length) failures += 1;
-      } catch {
-        failures += 1;
-      }
-      completed += 1;
-      progress.value = completed;
-      setStatus(`${completed}/${dates.length} gün işlendi · ${savedRaces} yeni/güncellenmiş koşu · ${alreadyCompleteDays} gün zaten eksiksiz · ${failures} gün uyarılı/başarısız.`);
-      await new Promise((resolve) => setTimeout(resolve, 300));
-    }
-
-    importing = false;
-    importButton.disabled = false;
-    stopButton.disabled = true;
-    const stopped = stopRequested && completed < dates.length;
-    const finalStatus = `${stopped ? 'İçe aktarma durduruldu' : 'İçe aktarma tamamlandı'}: ${completed}/${dates.length} gün, ${savedRaces} yeni/güncellenmiş koşu, ${alreadyCompleteDays} gün zaten eksiksiz, ${failures} uyarılı/başarısız gün.`;
-    const summaryLoaded = await loadSummary();
-    setStatus(`${finalStatus}${summaryLoaded ? '' : ' Neon arşiv özeti yenilenemedi.'}`, !summaryLoaded);
-  });
-
-  if (stopButton) stopButton.addEventListener('click', () => {
-    stopRequested = true;
-    setStatus('Devam eden gün tamamlanınca içe aktarma duracak.');
-  });
 
   backtestButton.addEventListener('click', async () => {
     backtestButton.disabled = true;
@@ -1328,6 +1190,58 @@ function imageForMemory(image) {
   const { dataUrl, ...metadata } = image;
   return metadata.pathname ? metadata : image;
 }
+function setResultImageStatus(message, isError = false) {
+  const status = $("resultsImageStatus");
+  if (!status) return;
+  status.textContent = message || "";
+  status.classList.toggle("error", Boolean(isError));
+}
+
+function loadImageElement(source) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Görsel açılamadı."));
+    image.src = source;
+  });
+}
+
+async function readImageAsJpeg(file, { maxDimension = 1200, quality = 0.7, maxBytes = 3 * 1024 * 1024 } = {}) {
+  if (!file) throw new Error("Görsel seçilmedi.");
+  const source = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Görsel okunamadı."));
+    reader.readAsDataURL(file);
+  });
+  if (!source) throw new Error("Görsel okunamadı.");
+  let image = null;
+  if (typeof createImageBitmap === "function") {
+    try { image = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch { image = null; }
+  }
+  if (!image) image = await loadImageElement(source);
+  const sourceWidth = Number(image.width) || 1;
+  const sourceHeight = Number(image.height) || 1;
+  const limit = Math.max(160, Number(maxDimension) || 1200);
+  let scale = Math.min(1, limit / Math.max(sourceWidth, sourceHeight));
+  let output = "";
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+    canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Görsel işlenemedi.");
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    output = canvas.toDataURL("image/jpeg", Math.max(0.3, Math.min(0.95, Number(quality) || 0.7)));
+    if (output.length * 0.75 <= Math.max(64 * 1024, Number(maxBytes) || 3 * 1024 * 1024)) break;
+    scale *= 0.8;
+  }
+  if (image && typeof image.close === "function") image.close();
+  return output;
+}
+
 async function uploadResultImage(image, user = firebaseAccount) {
   if (!image?.dataUrl || !user || !firebaseSdk) return image;
   const controller = new AbortController();
@@ -1690,7 +1604,7 @@ function setTab(name, { focus = false, scroll = true } = {}) {
   document.querySelectorAll(".panel").forEach((panel) => {
     const active = panel === target;
     panel.classList.toggle("active", active);
-    if (panel instanceof HTMLDetailsElement) panel.open = active;
+    if (panel.tagName === "DETAILS") panel.open = active;
   });
   tabs.forEach((tab) => {
     const selected = tab.getAttribute("aria-controls") === target.id;
@@ -2044,18 +1958,22 @@ function analysisTableMarkup(ranked) {
   const confidenceNote = leaderConfidence.leader
     ? `<p class="hint">Model lideri #${Number.isSafeInteger(leaderConfidence.leader.number) ? leaderConfidence.leader.number : "—"} ${escapeHtml(leaderConfidence.leader.name || "İsimsiz at")}: lider farkı ${leaderConfidence.gap.toFixed(1)} puan, bağımsız kapsam %${leaderConfidence.coverage} → <strong>${leaderConfidence.label}</strong>. ${leaderConfidence.level === "low" ? "Piyasa favorisi daha güvenli; geniş ayakta 3-4 at kapsamı düşünün." : `Son validasyonda bu eşik ${leaderConfidence.level === "high" ? "37 koşuda %45.9" : "63 koşuda %39.7"} isabet etti; yine de garanti değil.`}</p>`
     : "";
+  const featureNumber = (horse, key) => {
+    const value = Number(horse?.features?.[key]);
+    return Number.isFinite(value) ? value.toFixed(1) : "—";
+  };
   const featureColumns = [
-    { key: "form", label: "Form", value: (horse) => horse.features.form === null ? "—" : horse.features.form.toFixed(1) },
-    { key: "market", label: "Piyasa", value: (horse) => horse.features.market === null ? "—" : horse.features.market.toFixed(1) },
-    { key: "pedigree", label: "Pedigri kalitesi", value: (horse) => horse.features.pedigree === null ? "—" : `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak yok")}` },
-    { key: "dosageDistanceFit", label: "Dosaj mesafe", value: (horse) => horse.features.dosageDistanceFit === null ? "—" : horse.features.dosageDistanceFit.toFixed(1) },
-    { key: "rivalFit", label: "Rakip geçmişi", value: (horse) => horse.features.rivalFit === null ? "—" : horse.features.rivalFit.toFixed(1) },
-    { key: "jockeyFit", label: "Jokey/antrenör performansı", value: (horse) => horse.features.jockeyFit === null ? "—" : horse.features.jockeyFit.toFixed(1) },
-    { key: "jockeyPairFit", label: "At-jokey uyumu", value: (horse) => horse.features.jockeyPairFit === null ? "—" : horse.features.jockeyPairFit.toFixed(1) },
-    { key: "distanceFit", label: "Geçmiş mesafe", value: (horse) => horse.features.distanceFit === null ? "—" : horse.features.distanceFit.toFixed(1) },
-    { key: "weightFit", label: "Kilo", value: (horse) => horse.features.weightFit === null ? "—" : horse.features.weightFit.toFixed(1) },
-    { key: "groupFit", label: "Grup gücü", value: (horse) => horse.features.groupFit === null ? "—" : horse.features.groupFit.toFixed(1) },
-    { key: "timeFit", label: "Derece uyumu", value: (horse) => horse.features.timeFit === null ? "—" : horse.features.timeFit.toFixed(1) }
+    { key: "form", label: "Form", value: (horse) => featureNumber(horse, "form") },
+    { key: "market", label: "Piyasa", value: (horse) => featureNumber(horse, "market") },
+    { key: "pedigree", label: "Pedigri kalitesi", value: (horse) => `${featureNumber(horse, "pedigree")} · ${escapeHtml(horse.pedigreeSource || "kaynak yok")}` },
+    { key: "dosageDistanceFit", label: "Dosaj mesafe", value: (horse) => featureNumber(horse, "dosageDistanceFit") },
+    { key: "rivalFit", label: "Rakip geçmişi", value: (horse) => featureNumber(horse, "rivalFit") },
+    { key: "jockeyFit", label: "Jokey/antrenör performansı", value: (horse) => featureNumber(horse, "jockeyFit") },
+    { key: "jockeyPairFit", label: "At-jokey uyumu", value: (horse) => featureNumber(horse, "jockeyPairFit") },
+    { key: "distanceFit", label: "Geçmiş mesafe", value: (horse) => featureNumber(horse, "distanceFit") },
+    { key: "weightFit", label: "Kilo", value: (horse) => featureNumber(horse, "weightFit") },
+    { key: "groupFit", label: "Grup gücü", value: (horse) => featureNumber(horse, "groupFit") },
+    { key: "timeFit", label: "Derece uyumu", value: (horse) => featureNumber(horse, "timeFit") }
   ];
   const visibleFeatures = featureColumns.filter((column) => ranked.some((horse) => horse.features && horse.features[column.key] !== null && horse.features[column.key] !== undefined));
   const headers = ["Sıra", "At no", "At adı", "Genel", "Model %", "İkili %", ...visibleFeatures.map((column) => column.label), "HP", "AGF", "Oran", "Son 6"];
@@ -2124,7 +2042,7 @@ function buildRaceMarkup(race, repeatedJockeyCount) {
       analysisTableCache.set(analysisTableKey, ranked);
       metricTable = `<details class="analysis-details" data-analysis-table-key="${analysisTableKey}"><summary>Detaylı analiz tablosu</summary><div data-analysis-table-body></div></details>`;
     }
-    return `<article class="race">${heading}<p class="hint">${singleNote}</p>${potentialNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${horse.features.classHistory === null ? "—" : horse.features.classHistory.toFixed(1)} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${horse.features.pedigree === null ? "verisi yok" : `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}`}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>PUAN</small>${horse.score.toFixed(1)}</span><small class="horse-meta">${horse.agf === null ? "AGF yok" : `AGF %${horse.agf}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small></div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
+    return `<article class="race">${heading}<p class="hint">${singleNote}</p>${potentialNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${Number.isFinite(horse.features?.classHistory) ? horse.features.classHistory.toFixed(1) : "—"} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${Number.isFinite(horse.features?.pedigree) ? `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}` : "verisi yok"}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>PUAN</small>${Number.isFinite(horse.score) ? horse.score.toFixed(1) : "—"}</span><small class="horse-meta">${horse.agf === null ? "AGF yok" : `AGF %${horse.agf}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small></div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
 }
 function yieldToBrowser() {
   return new Promise((resolve) => window.setTimeout(resolve, 0));
@@ -4404,7 +4322,6 @@ function updateMemory() {
   const contextCount = Object.keys(state.contextWeights || {}).length;
   const report = state.trainingReport;
   const meanProbabilityBrier = probabilityFeedback.length ? probabilityFeedback.reduce((sum, value) => sum + value, 0) / probabilityFeedback.length : null;
-  $("modelBadge").textContent = `Uyarlamalı model · v${state.version}`;
   $("statsArea").innerHTML = n
     ? `<div class="stats"><div class="stat"><b>${n}</b><span>ölçülen koşu</span></div><div class="stat"><b>%${Math.round(top3 / n * 100)}</b><span>ilk 3 içi isabet oranı</span></div><div class="stat"><b>%${Math.round(top1 / n * 100)}</b><span>model lideri isabeti</span></div></div><div class="meter" aria-label="İlk üç isabet oranı"><span style="width:${Math.round(top3 / n * 100)}%"></span></div><p class="hint">Kişisel karşılaştırmalar bu cihazdaki kayıtlarla, Neon resmi yarış arşiviyle birlikte değerlendirilir. ${trainable < MODEL_MIN_RACES ? `Ağırlık kalibrasyonu için ${MODEL_MIN_RACES} uygun yarış gerekir; şu an ${trainable} var.` : !report?.validatedAt ? "En az 5 ayrı tarihli eğitim/doğrulama ayrımı henüz oluşmadı; başlangıç ağırlıkları kullanılıyor." : report.updated ? `Ağırlıklar zamana göre ayrılmış doğrulama diliminde iyileşti (Brier ${report.baselineBrier.toFixed(3)} → ${report.validationBrier.toFixed(3)}; doğrulama ${report.validationRaces} koşu).` : "Ayrılmış tarih doğrulamasında en az %2 iyileşme görülmedi; başlangıç ağırlıkları korundu."} Tek seçim eşiği geçmişi: ${singleHits}/${singleResults}${singleResults < 30 ? " (örnek yetersiz: 30’dan az aday)" : ""}; doğrulanmış pist/koşu türü ağırlığı: ${contextCount}. ${meanProbabilityBrier === null ? "Henüz eşleşmiş analitik model sonucu yok." : `Eşleşmiş ${probabilityFeedback.length} yarışta çok sınıflı Brier ${meanProbabilityBrier.toFixed(3)} (düşük daha iyi); ${surpriseFeedbackCount} sürpriz kazananın tahmin anındaki özellik gerekçesi kaydedildi.`} Tahmin olasılığı garanti değildir.</p>`
     : `<p class="muted">Henüz ölçülmüş sonuç yok. Yüzde hesaplamak için tahminleri gerçek sonuçlarla karşılaştırın.</p>`;

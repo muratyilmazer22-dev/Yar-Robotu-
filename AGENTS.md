@@ -3,9 +3,23 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 811 tests).
+- Tests: `npm test` (Node test runner; 818 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v229)
+- Cache: `race-analysis-shell-v229`; tests: 817.
+- **Kırık fotoğraf/OCR yolu onarıldı.** `script.js` üç yerde `readImageAsJpeg(...)` çağırıyordu ama fonksiyon hiç tanımlı değildi; ayrıca `setResultImageStatus(...)` de tanımsızdı. "Fotoğraf ile sonuç ekle" ve hafıza fotoğrafı `ReferenceError` ile düşüyordu. Artık `FileReader` + `createImageBitmap`/`Image` + canvas ile JPEG'e çeviriyor, en fazla 3 MB'a sıkıştırıyor (sonuç fotoğrafı 450 KB), yön bilgisini koruyor; durum satırı `#resultsImageStatus` üzerinden yazılıyor. Headless Chromium'da gerçek bir PNG ile denendi: "test.png fotoğrafı bu cihazın hafızasına kaydedildi." `ui.test.js` iki fonksiyonun varlığını ve boyut sınırını pinliyor.
+- **HTML yapısı onarıldı.** `panel-hafiza` sonunda fazladan bir `</div>` vardı; tarayıcı tolere ediyordu ama DOM ağacı bozuluyordu. Kaldırıldı; `div/details/section` denge testi eklendi.
+- **Ölü içe aktarma bloğu silindi.** `script.js` başındaki eski TJK arşiv içe aktarma paneli (`historyFrom`, `historyTo`, `importHistoryButton`, `stopHistoryButton`, `historyStatus`, `historyProgress`, `loadSummary`, `eachDate`, 366 günlük döngü) HTML'den kaldırılmış olmasına rağmen kodda duruyordu; `status`/`progress` null olduğu için yalnızca çalışmayan bir yol bırakıyordu. Blok tamamen kaldırıldı, geri test paneli kaldı.
+- **Kalıcı gizli `#modelBadge` kaldırıldı.** Hiçbir kod `hidden`'ı açmıyordu; yalnızca görünmez bir DOM düğümü ve gereksiz atama vardı.
+- **Kupon doğrulama kalkanı tam 6 ayak ister.** `verifyCouponPlan` artık `picks.length !== 6`, eksik/tekrarlı koşu numarası veya geçersiz seçim sayısında `ok:false` döner; iki ayaklı bir plan "doğrulandı" sayılamaz. Kırılma/dengeli/avcı planları 6 ayak ürettiği için davranış değişmedi.
+- **`isValidatedSingle` bayraksız lideri favori saymaz.** Piyasa verisi olmayan elde `marketFavorite` bayrağı yoksa lider "piyasa favorisi" kabul edilmiyor; canlı yolda `buildMarketModelUnion` bayrağı zaten koyuyor, dolayısıyla kupon değişmiyor.
+- **Aynı gün geçmiş sızıntısı kapatıldı.** `findHorseStarts` artık `date < cutoff` kullanıyor; aynı gün koşan atın sonucu kendi analizine girmiyor. `archive-scoring` ve canlı `scoreRace` yolu zaten `<` idi; kurgu yolu da hizalandı.
+- **UI hücreleri null/undefined güvenli.** `featureColumns` `horse.features.X === null` yerine `featureNumber(horse, "X")` kullanıyor; eksik özellik "—" gösteriyor, `undefined` "0.0" olarak basılmıyor.
+- **Ölçülüp geri alınanlar (kanıt yok):** ikinci piyasa birimini yalnız AGF≥20/oran≤4 ise contender yapmak 224 havuzda 4/6+ %52,2 → %50,4 ve 6/6 7 → 5 yaptı → **geri alındı**. `weightedFeatureScore` kapsamını piyasa çarpanından bağımsız hesaplamak arşivde top-1 %29,80 → %29,65, top-3 %60,42 → %60,34 ve kupon aynı kaldı → **alınmadı**. Arşivde `program.odds` alanını skora geri vermek top-1 +0,15 ama top-3 −0,37 ve 6/6 9 → 8 yaptı → **alınmadı**.
+- **Değişmeyen:** puanlama ağırlıkları, kalibrasyon, kupon kolon dağıtımı, kırılma kurgusu, 6/6 matematiği ve API sözleşmeleri. 224 havuz / 300 TL kör koşu: **4/6+ %59,4 · 5/6+ %27,7 · 6/6 9**.
+- **Kilit:** `lib/coupon-optimizer.js`, `lib/race-context.js`, `script.js`, `index.html`, `service-worker.js` onay kaydıyla; frozen manifest coupon hash'i güncellendi.
 
 ## Current state (v228)
 - Cache: `race-analysis-shell-v228`; tests: 811.

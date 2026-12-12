@@ -769,7 +769,7 @@ test('low-confidence leaders are never approved as single selections', () => {
 
 test('a well-supported, sufficiently separated leader can qualify as a single', () => {
   assert.equal(isValidatedSingle([
-    { score: 82, independentCoverage: 80, confidence: 'Yüksek', agf: 40, odds: 2.2 },
+    { score: 82, independentCoverage: 80, confidence: 'Yüksek', agf: 40, odds: 2.2, marketFavorite: true },
     { score: 60, independentCoverage: 70, confidence: 'Orta' }
   ]), true);
 });
@@ -801,7 +801,7 @@ test('does not single when the runner-up is close in the market', () => {
     { score: 60, independentCoverage: 70, confidence: 'Orta', odds: 2.8 }
   ]), false);
   assert.equal(isValidatedSingle([
-    { score: 82, independentCoverage: 80, confidence: 'Yüksek', odds: 2.0 },
+    { score: 82, independentCoverage: 80, confidence: 'Yüksek', odds: 2.0, marketFavorite: true },
     { score: 60, independentCoverage: 70, confidence: 'Orta', odds: 4.2 }
   ]), true);
 });
@@ -1518,10 +1518,55 @@ test('the break plan keeps a concentrated leg on one horse and spends the rest o
       { number: 15, agf: 11, modelShare: 0.08 }
     ]
   };
-  const picks = [concentrated, thin];
+  const filler = (number) => ({
+    singleEligible: false,
+    marketFavoriteIndex: 0,
+    ranked: [{ number, agf: 30, modelShare: 0.5 }, { number: number + 1, agf: 20, modelShare: 0.3 }]
+  });
+  const picks = [concentrated, thin, filler(21), filler(31), filler(41), filler(51)];
   const plan = getBreakPlan(picks, 5, 1);
   assert.equal(plan.breakMode, true);
   assert.equal(plan.columns, 5);
-  assert.deepEqual(plan.counts, [1, 5]);
+  assert.deepEqual(plan.counts, [1, 5, 1, 1, 1, 1]);
   assert.equal(verifyCouponPlan(picks, plan, 5, 1).ok, true);
+});
+
+
+test('a validated single requires the leader to carry the market-favourite flag', () => {
+  assert.equal(isValidatedSingle([
+    { score: 82, independentCoverage: 80, confidence: 'Yüksek', agf: 40, odds: 2.2 },
+    { score: 60, independentCoverage: 70, confidence: 'Orta' }
+  ]), false);
+  assert.equal(isValidatedSingle([
+    { score: 82, independentCoverage: 80, confidence: 'Yüksek', agf: 40, odds: 2.2, marketFavorite: true },
+    { score: 60, independentCoverage: 70, confidence: 'Orta' }
+  ]), true);
+});
+
+test('the second market unit stays protected even when its AGF looks weak', () => {
+  // A conditional "strong contender only" rule was measured on the 224-pool archive and
+  // reduced 4/6+ from 52.2% to 50.4% and 6/6 from 7 to 5 at 300 TL. The weak-looking second
+  // market horse is still the best coverage pick, so it remains the protected contender.
+  const union = buildMarketModelUnion([
+    { number: 1, name: 'FAVORI', agf: 45, odds: 1.8, modelShare: 0.4 },
+    { number: 2, name: 'ZAYIF', agf: 8, odds: 9.0, modelShare: 0.2 },
+    { number: 3, name: 'UCUNCU', agf: 7, odds: 11.0, modelShare: 0.15 }
+  ]);
+  assert.equal(union.marketFavoriteIndex, 0);
+  assert.equal(union.marketContender.number, 2);
+  assert.equal(union.ranked.filter((unit) => unit.marketContender).length, 1);
+});
+
+test('coupon verification requires exactly six unique race legs', () => {
+  const pick = (no) => ({
+    no,
+    singleEligible: false,
+    marketFavoriteIndex: -1,
+    marketContenderIndex: -1,
+    ranked: [{ number: 1 }, { number: 2 }]
+  });
+  const plan = { counts: [2, 2, 2, 2, 2, 2], columns: 64, total: 80, budgetCoverageLimited: false };
+  assert.equal(verifyCouponPlan([1, 2, 3, 4, 5].map(pick), { ...plan, counts: [2, 2, 2, 2, 2], columns: 32, total: 40 }, 100, 1.25).ok, false);
+  assert.equal(verifyCouponPlan([1, 2, 3, 4, 5, 5].map(pick), plan, 100, 1.25).ok, false);
+  assert.equal(verifyCouponPlan([1, 2, 3, 4, 5, 6].map(pick), plan, 100, 1.25).ok, true);
 });
