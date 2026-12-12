@@ -3,9 +3,18 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 851 tests).
+- Tests: `npm test` (Node test runner; 811 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v228)
+- Cache: `race-analysis-shell-v228`; tests: 811.
+- **Gösterim-only kartlar kaldırıldı, çekirdek değişmedi.** Kullanıcı isteğiyle yalnızca karar vermeyen, otomatik çalışan yüzeyler silindi: **Formül laboratuvarı** (`#formulaLab`, `lib/formula-lab.js` + testi), **Sistem şartnamesi** kartı (`#systemSpec`, `lib/system-spec.js` + testi), **model envanteri** (`#deterministicInventorySummary`/`#modelFeatureList`, `featureCoverageOf`), **Değer/konsensüs sıralaması** (`lib/consensus.js`), **Mesafe/derece ikinci görüşü** ve **piyasa görmüyor bayrağı** (`lib/second-opinion.js`), **piyasa hareketi** localStorage anlık görüntüleri (`lib/market-movement.js`), **mesafe/dozaj tablosu** (gösterim; `pedigree-dosage` puanlamada kalıyor) ve **Uzman notları** kartı/OCR not yolu (skorlamaya girmiyordu).
+- **Otomatik yabancı arşiv özeti çağrısı kaldırıldı.** `loadForeignArchiveSummary()` her senkronda `/api/race-history?scope=foreign&summary=1` çağırıyor, Neon kapalıyken 503 üretiyordu; artık yabancı satır yalnızca o gün/hipodrom istendiğinde okunuyor. Durum satırı bunu söylüyor.
+- **Formül laboratuvarı kaydı ve otomatik debounce tamamen gitti**; `state.formulaLabRuns`, `renderFormulaLab`, `evaluateFormulaLabRun`, `recordFormulaLabRaces` ve panel dinleyicileri yok. Sonuç karşılaştırma yalnız model tahminleri + kuponlarla çalışıyor.
+- **Değişmeyen:** puanlama ağırlıkları, olasılık/kalibrasyon, kupon seçimi, kırılma kurgusu, 6/6 matematiği, arşiv formatı ve API sözleşmeleri. `lib/pedigree-dosage.js`, `lib/pre-race-check.js`, `lib/pool-confidence.js`, `lib/pool-value.js`, `lib/small-kurgu.js` ve `lib/result-context.js` **duruyor** (puanlama veya kupon kararına giriyor).
+- **Arayüz:** Bülten → Kurgu → Analiz → Sonuç akışı aynı; Analiz'de yalnız gerçek puanlama tablosu, koşu kartları, doğrulama ve geri test kaldı. 41 script isteği 36'ya indi; service worker ön önbelleği 5 modül daha az.
+- **Testler:** 863 → **811** (silinen modüllerin testleri düştü); `ui.test.js` kaldırılan kartların geri gelmemesini pinliyor. Kilit yeni yüzeyle yenilendi.
 
 ## Son arşiv deneyi: hata bütçesi ve banko mimarisi, 2026-12-11 (analiz; kod değişmedi)
 - **Kurulum:** 1.349 koşu / 241 havuz; kazanan gizli (yalnız değerlendirmede). Planlar yalnız AGF + model sırası ile kuruldu, sonuç alanı hiç okunmadı. Betikler `/tmp/deney/final.js` ve `/tmp/deney/final2.js`.

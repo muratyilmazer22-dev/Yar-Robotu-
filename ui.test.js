@@ -62,17 +62,10 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /Bülten potansiyeli/);
   assert.match(script, /Eküri grubu tek seçimdir/);
   assert.match(script, /Soy yatkınlığı profili/);
-  assert.match(script, /consensusRankingMarkup/);
-  assert.match(script, /Değer \/ konsensüs sıralaması/);
   assert.match(script, /Uyum profili/);
-  assert.match(script, /function distanceDosageMarkup/);
-  assert.match(script, /Mesafe \/ dozaj analizi/);
   assert.match(script, /Dosaj mesafe/);
   assert.match(script, /Geçmiş mesafe/);
-  assert.match(script, /Aşırı stayer profili/);
-  assert.match(script, /DI\/CD hesaplanamadı/);
   assert.match(html, /pedigree-dosage\.js/);
-  assert.match(html, /lib\/consensus\.js/);
   assert.match(html, /lib\/result-context\.js/);
   const serviceWorker = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
   assert.match(serviceWorker, /lib\/model-version\.js/);
@@ -122,7 +115,6 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.doesNotMatch(script, /\/api\/bulletin/);
   assert.doesNotMatch(html, /TJK'dan getir/);
   assert.doesNotMatch(html, /CSV dosyası yükle/);
-  assert.match(script, /new Event\("input", \{ bubbles: true \}\)/);
   assert.match(script, /parseBulletinVenues/);
   assert.match(script, /function venueDetectionFor/);
   assert.match(script, /RaceVenueDetection\?\.pickVenueByWorkouts/);
@@ -315,23 +307,13 @@ test('a zero or negative user budget asks for a budget instead of building an un
 });
 
 
-test('the coupon card shows the payout range and the model inventory states its coverage', () => {
+test('the coupon card shows the payout range', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   assert.match(script, /function couponPayoutLabel\(coupon\)/);
   assert.match(script, /coupon\?\.payoutRange/);
   assert.match(script, /tutarsa tahmini ikramiye/);
   assert.match(script, /couponPayoutLabel\(coupon\)/);
-  assert.match(script, /bu bültende \$\{filled\.size\}\/\$\{features\.length\} ölçüt dolu/);
-  assert.match(script, /function featureCoverageOf\(races\)/);
-});
-
-test('the model inventory reads the scored features, not the raw parsed horses', () => {
-  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  const body = script.match(/function featureCoverageOf\(races\) \{([\s\S]*?)\n\}/)?.[1] || '';
-  // Parsed horses carry no `features`; reading them reported "0/22 ölçüt dolu" while the
-  // bulletin preview showed HP, form and AGF.
-  assert.match(body, /scoreRace\(race, \{ snapshot: analysisSnapshot \}\)/);
-  assert.match(body, /scored\.length \? scored :/);
+  assert.doesNotMatch(script, /function featureCoverageOf\(races\)/);
 });
 
 test('the coupon payout line says when even the best case pays less than the cost', () => {
@@ -381,7 +363,7 @@ test('the archive and learning panels never open with a loading label that canno
   // Both panels are filled only when an analysis or a manual sync runs, so the opening text must
   // say when they load instead of "yükleniyor…" (which stayed on screen forever on a fresh page).
   assert.match(html, /id="cloudMemoryArea"[^>]*>Neon kalıcı hafızası, ilk analiz başladığında/);
-  assert.match(html, /id="modelLearningStatus"[^>]*>Ortak model öğrenme durumu, arşiv eşitlendiğinde okunur\./);
+  assert.doesNotMatch(html, /id="modelLearningStatus"/);
   assert.doesNotMatch(html, /Neon kalıcı hafızası yükleniyor/);
   assert.doesNotMatch(html, /Öğrenme durumu yükleniyor/);
 });
@@ -450,50 +432,6 @@ test('the break-mode toggle feeds the coupon planner and the card states the com
   assert.match(script, /Formüller pusula/);
 });
 
-test('formula lab is present and runs on the parsed bulletin', () => {
-  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
-  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  assert.match(html, /id="formulaLab"/);
-  assert.match(html, /lib\/formula-lab\.js/);
-  assert.match(script, /function renderFormulaLab/);
-  assert.match(script, /FormulaLab\.benter/);
-  assert.match(script, /formulaLabRun/);
-});
-
-test('formula lab exposes custom weights and the Harville top-2 column', () => {
-  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
-  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  assert.match(html, /id="formulaRatingWeight"/);
-  assert.match(html, /id="formulaFormWeight"/);
-  assert.match(html, /id="formulaMarketWeight"/);
-  assert.match(script, /RaceScoring\?\.weightedFeatureScore/);
-  assert.match(script, /RaceHarville\?\.secondPlace/);
-  assert.match(script, /İlk-2 %/);
-});
-
-test('the formula lab follows the pasted bulletin and tracks its own record', () => {
-  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
-  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  const analysisBody = script.slice(script.indexOf('async function renderAnalysis'), script.indexOf('function couponLegsForRaces'));
-
-  assert.match(html, /id="formulaLabRecord"/);
-  assert.match(analysisBody, /renderFormulaLab\(\)/);
-  assert.match(script, /document\.querySelectorAll\("#formulaLab input"\)/);
-  assert.match(script, /formulaLabRuns: Array\.isArray/);
-  assert.match(script, /function recordFormulaLabRaces/);
-  assert.match(script, /if \(existing\?\.evaluated\) continue;/);
-  assert.match(script, /function evaluateFormulaLabRun/);
-  assert.match(script, /evaluateFormulaLabRun\(resultDate, resolvedCity, race\.no, winner\)/);
-  assert.match(script, /FormulaLab\.summarizeRuns/);
-  assert.match(script, /function formulaLabNumber/);
-  assert.match(script, /beta: formulaLabNumber\("formulaBenterBeta", 0\.9\)/);
-  assert.match(script, /AGF\/oran yok; Benter sütunu özel modele eşitlenir/);
-  const invalidate = script.slice(script.indexOf('const invalidateAnalyzedCoupon'), script.indexOf('$("hamBultenInput")?.addEventListener("input", invalidateAnalyzedCoupon)'));
-  assert.match(invalidate, /lastAnalysis = \[\];/);
-  assert.match(invalidate, /renderFormulaLab\(\);/);
-  assert.match(invalidate, /bultenOnizleme"\)\?\.replaceChildren/);
-});
-
 test('the archive sync pages at 500 rows and labels a snapshot fallback', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   assert.match(script, /const pageSize = 500;/);
@@ -528,19 +466,16 @@ test('the simplified layout keeps advanced tools and the spec out of the primary
   assert.match(script, /const status = \$?\("archiveStatus"\)/);
   // Startup can never leave the shell inert.
   assert.match(script, /removeAttribute\("inert"\), 4000\)/);
-  // The system specification is visible in the analysis tab.
-  assert.match(html, /id="systemSpec"/);
-  assert.match(html, /Sistem şartnamesi/);
-  assert.match(html, /lib\/system-spec\.js/);
-  assert.match(script, /renderSystemSpecStatus\(\);/);
+  // Display-only cards are gone: no formula lab, spec, consensus or second-opinion surface.
+  assert.doesNotMatch(html, /id="formulaLab"/);
+  assert.doesNotMatch(html, /id="systemSpec"/);
+  assert.doesNotMatch(script, /renderFormulaLab/);
+  assert.doesNotMatch(script, /consensusRankingMarkup/);
   assert.match(script, /createRecoveryFetch\(\{ maxRetries: 0 \}\)\("\/api\/model-memory"/);
-  assert.match(script, /createRecoveryFetch\(\{ maxRetries: 0 \}\)\("\/api\/race-history\?scope=foreign&summary=1"/);
+  assert.doesNotMatch(script, /scope=foreign&summary=1/);
   assert.match(script, /for \(let index = 0; index < usableArchive\.length; index \+= 40\)/);
   assert.match(script, /setTimeout\(resolve, 0\)/);
   assert.match(script, /requestHistoricalArchiveSync\(\{ force: archiveSyncAttempted, deferOutcomes: true \}\)/);
   assert.match(script, /async function projectArchiveOutcomes/);
   assert.match(script, /scheduleArchiveProjection\(projectionContext, true\)/);
-  assert.match(script, /benter: blended\[index\] \* 100/);
-  assert.match(script, /RaceProbabilityCalibration\?\.calibrate\?\.\(model\)/);
-  assert.match(script, /tarih\/hipodrom okunamadığı için koşular izlemeye alınamadı/);
 });

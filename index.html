@@ -156,19 +156,6 @@
     .horse-reasoning-body{padding-top:4px}
     .historical-evidence{color:var(--muted);font-size:11px;line-height:1.45}
     .historical-summary{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface2)}
-    .formula-lab-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:8px 0}
-    .formula-lab-controls label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
-    .formula-lab-controls input[type="range"]{width:140px}
-    .formula-lab-table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0 14px}
-    .formula-lab-table th,.formula-lab-table td{border-bottom:1px solid #23334a;padding:4px 6px;text-align:right}
-    .formula-lab-table th:first-child,.formula-lab-table td:first-child{text-align:left}
-    .formula-weights{margin:8px 0}
-    .formula-weights summary{cursor:pointer;color:var(--accent);font-size:12px}
-    .spec-card summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14px}
-    .spec-card[open] summary{margin-bottom:10px}
-    .spec-card h3{font-size:13px;margin:14px 0 4px;color:var(--accent)}
-    .spec-card ul,.spec-card ol{margin:6px 0;padding-left:18px;font-size:13px;color:var(--muted);line-height:1.55}
-    .spec-card code{background:var(--surface2);border-radius:4px;padding:1px 4px;font-size:12px}
     .result-image-import{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
     .result-image-import>summary,.result-comparison-details>summary{cursor:pointer;color:var(--accent);font-weight:650}
     .result-image-preview{display:block;max-width:100%;max-height:320px;margin:12px 0 0;border:1px solid var(--line);border-radius:8px;object-fit:contain}
@@ -219,8 +206,8 @@
     .coupon-settings .control{display:flex;flex-direction:column;gap:7px;min-width:0}
     .coupon-settings .control>small:first-child{min-height:2.4em;display:flex;align-items:flex-end}
     .coupon-settings .control input,.coupon-settings .control select{height:44px}
-    .value-flag,.meter,.second-opinion,.distance-dosage,.consensus-ranking,.pre-race-check,.market-movement{margin:8px 0;font-size:12px;color:var(--muted)}
-    .second-opinion strong,.distance-dosage strong,.consensus-ranking strong,.pre-race-check strong,.market-movement strong{color:var(--text)}
+    .meter,.pre-race-check{margin:8px 0;font-size:12px;color:var(--muted)}
+    .pre-race-check strong{color:var(--text)}
     .small-kurgu-best td{background:var(--surface2)}
     [aria-busy="true"]{cursor:progress}
     @media(max-width:720px){.controls{grid-template-columns:1fr 1fr}.controls .btn{grid-column:1/-1}.coupon-settings,.results-context-controls{grid-template-columns:1fr}.bulletin-budget{grid-template-columns:1fr}}
@@ -300,70 +287,6 @@
           <p class="sub">Bülten karşılaştırıldıktan sonra analiz bulguları burada görünür; eksik veriyle sonuç uydurulmaz.</p>
           <button class="btn secondary" id="goToBulletinButton" type="button">Bülteni ekle</button>
         </div>
-        <details class="analysis-details model-inventory">
-          <summary>Deterministik model ve görev durumu</summary>
-          <div>
-            <p id="deterministicInventorySummary" class="sub">Model özeti yükleniyor…</p>
-            <ul id="modelFeatureList" class="model-feature-list" style="columns:2;margin:8px 0;padding-left:20px"></ul>
-            <p id="modelLearningStatus" class="hint" role="status" aria-live="polite">Ortak model öğrenme durumu, arşiv eşitlendiğinde okunur.</p>
-          </div>
-        </details>
-        <details class="card spec-card" id="systemSpec">
-          <summary>Sistem şartnamesi · deterministik çekirdek</summary>
-          <div class="spec-body">
-            <p class="hint"><strong>İlke:</strong> çekirdek modüllerde (<code>parser</code>, <code>scoring</code>, <code>coupon-optimizer</code>, <code>pipeline</code>) <code>Math.random</code> ve üretken yapay zekâ kullanılmaz. Üretken AI yalnızca isteğe bağlı OCR katmanında metin çıkarır; hiçbir sıralama veya kupon kararı ona bağlı değildir.</p>
-            <p id="systemSpecStatus" class="hint" role="status" aria-live="polite">Canlı şartname kontrolü yükleniyor…</p>
-            <h3>Ölçüm ilkesi</h3>
-            <ul>
-              <li>Saf EV (<code>P × oran &gt; 1</code>) tek başına kârlı değil: TJK kesintisi ≈ %52,5; EV ≥ 1,30 ROI −%58.</li>
-              <li>Tek başına en güçlü referans piyasadır (top-1 ≈ %30–33, top-3 ≈ %62–65). 22 özellikli model (≈ %29,5 / %60,7) ve Benter (≈ %28 / %60) piyasayı tek başına geçmez.</li>
-              <li>Kazanç, kolonları <strong>kırılma ayaklarına</strong> yığan kapsam optimizasyonundan gelir; tek at tahmininden değil.</li>
-              <li>Kör test (241 havuz, 300 TL): dengeli 4/6+ %43,6 · ilk-3 liste %48,1 · kırılma kurgusu <strong>%56,0</strong> (6/6 %4,6–5,0).</li>
-            </ul>
-            <h3>Puanlama (22 özellik)</h3>
-            <p class="hint">Eksik/geçersiz girdi <code>null</code>'dur, 0 değil. Skor <code>50 + (ham − 50) × √kapsam</code> ile 50'ye yakınsar; olasılık normal integral + <code>min(0,75; 0,75·(n−2)/6)</code> uniform büzüştürme, gösterim <code>p^1,3</code> kalibrasyonu ile üretilir (monoton, sırayı bozmaz). Piyasa = AGF × 0,35 + oran × 0,65. Ağırlıklar yalnızca ileri-tarih (walk-forward) doğrulaması geçerse değişir.</p>
-            <h3>Kupon kuralları</h3>
-            <ul>
-              <li>Birim fiyat &gt; 0 ve hedef bütçe &gt; 0; <code>kolon = ∏ seçim</code>, <code>tutar = kolon × birim</code>, <code>tutar ≤ bütçe</code>.</li>
-              <li>Eküri tek seçim birimidir; piyasa sırası <code>min(AGF sırası, oran sırası)</code>.</li>
-              <li>Tek at (banko) yalnızca <code>isValidatedSingle</code>: contender yok, lider piyasa favorisi, AGF ≥ 35 veya oran ≤ 2,50, güven “Düşük” değil, bağımsız kapsam ≥ 50, puan farkı ≥ 12,5 + (100 − kapsam) × 0,05.</li>
-              <li>Kırılma kurgusu: her ayak 1 atla başlar; kolonlar <code>Δln(kapsam)/Δkolon</code> en yüksek kırılma ayağına eklenir; tek atlı ayakta piyasa favorisi 0. sıradadır.</li>
-              <li>Doğrulama geçmezse kupon üretilmez.</li>
-            </ul>
-            <h3>Günlük kontrol listesi</h3>
-            <ol>
-              <li>Okunan koşu/at sayısı bültenle birebir mi, bloklayıcı/sütun kayma uyarısı yok mu?</li>
-              <li>Düşük kapsamlı atların puanı 50'ye çekilmiş mi?</li>
-              <li><code>kolon × birim = tutar ≤ bütçe</code> ve korunan favoriler kuponda mı?</li>
-              <li>Kırılma modunda tek atlı ayakların 0. sırasında piyasa favorisi var mı?</li>
-            </ol>
-            <p class="hint">Tam şartname: <a href="/docs/SISTEM-SARTNAMESI.md">docs/SISTEM-SARTNAMESI.md</a></p>
-          </div>
-        </details>
-        <details class="card formula-lab" id="formulaLab">
-          <summary>Formül laboratuvarı (deneysel)</summary>
-          <p class="hint">Yapıştırılan bültenin atları üzerinde Benter, Kelly ve Beyer hesaplar; puanlama ve kupon değişmez. Model % ana tabloyla aynı γ=1,3 kalibrasyondadır; Özel/Benter/Kelly/Beyer deneyseldir (Benter β: 0 = özel model, 1 = piyasa).</p>
-          <p class="hint" id="formulaLabRecord" role="status" aria-live="polite">Formül laboratuvarı kaydı: bülten analiz edilince koşular otomatik kaydedilir; sonuç girdikçe isabet burada izlenir.</p>
-          <div class="formula-lab-controls">
-            <label>Benter β <input id="formulaBenterBeta" type="range" min="0" max="1" step="0.05" value="0.9"></label>
-            <label>Kelly c <input id="formulaKellyFraction" type="number" min="0.05" max="1" step="0.05" value="0.25"></label>
-            <label>Beyer kg katsayısı <input id="formulaBeyerK" type="number" min="0" max="0.5" step="0.01" value="0.18"></label>
-            <button id="formulaLabRun" class="btn secondary" type="button">Hesapla</button>
-          </div>
-          <details class="formula-weights">
-            <summary>Özel ağırlıklar</summary>
-            <div class="formula-lab-controls">
-              <label>HP <input id="formulaRatingWeight" type="range" min="0" max="30" step="0.1" value="19.5"></label>
-              <label>Form <input id="formulaFormWeight" type="range" min="0" max="30" step="0.1" value="16.8"></label>
-              <label>Piyasa <input id="formulaMarketWeight" type="range" min="0" max="30" step="0.1" value="15"></label>
-              <label>Derece <input id="formulaTimeWeight" type="range" min="0" max="20" step="0.1" value="5.3"></label>
-              <label>Sınıf <input id="formulaClassWeight" type="range" min="0" max="20" step="0.1" value="6.2"></label>
-              <label>Jokey <input id="formulaJockeyWeight" type="range" min="0" max="20" step="0.1" value="2.2"></label>
-              <label>Sıklet <input id="formulaWeightFit" type="range" min="0" max="20" step="0.1" value="1.3"></label>
-            </div>
-          </details>
-          <div id="formulaLabOutput" class="formula-lab-output"></div>
-        </details>
         <div id="dogrulamaRaporuAlani"></div>
         <div id="kosuSonucAlani"></div>
       </div>
@@ -515,25 +438,6 @@
             </div>
           </section>
         </details>
-        <div class="card">
-          <h2>Uzman notları</h2>
-          <p class="sub">Gazete veya uzman tahminlerini yapıştırın; analiz edilen bültenle birlikte saklanır.</p>
-          <label class="field-label" for="analystSignalInput">Koşu numarasına göre notlar</label>
-          <textarea id="analystSignalInput" class="compact-textarea" placeholder="1. Koşu: banko 4; favori 4; plase 1, 3; sürpriz 6&#10;2. Koşu: favorim 5; rakip 2, 3"></textarea>
-          <details class="result-image-import">
-            <summary class="field-label">Gazete veya uzman tahminini fotoğraftan aktar</summary>
-            <div class="result-image-content">
-              <div class="actions">
-                <label class="sr-only" for="analystImageInput">Gazete fotoğrafı veya ekran görüntüsü seç</label>
-                <button class="btn secondary" id="chooseAnalystImageButton" type="button" aria-describedby="analystImageHelp">Gazete fotoğrafı / ekran görüntüsü seç</button>
-                <input id="analystImageInput" class="sr-only" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
-                <button class="btn secondary" id="readAnalystImageButton" type="button" disabled>Görselden notları oku</button>
-              </div>
-              <p id="analystImageHelp" class="sub">JPG, PNG veya WebP, en fazla 15 MB. OCR yalnızca uzman tahmini notları üretir; metni kontrol edin.</p>
-              <img id="analystImagePreview" class="result-image-preview" alt="Seçilen gazete veya uzman tahmin görseli" hidden>
-              <p id="analystImageStatus" class="auth-status sub" role="status" aria-live="polite"></p>
-            </div>
-          </details>
         </div>
       </div>
     </details>
@@ -554,9 +458,6 @@
   <script src="/lib/pipeline.js"></script>
   <script src="/lib/probability-calibration.js"></script>
   <script src="/lib/harville.js"></script>
-  <script src="/lib/formula-lab.js"></script>
-  <script src="/lib/consensus.js"></script>
-  <script src="/lib/second-opinion.js"></script>
   <script src="/lib/pool-confidence.js"></script>
   <script src="/lib/venue-detection.js"></script>
   <script src="/lib/tempo-proxy.js"></script>
@@ -577,10 +478,8 @@
   <script src="/firebase-memory-loader.js"></script>
   <script src="/lib/small-kurgu.js"></script>
   <script src="/lib/archive-numbering.js"></script>
-  <script src="/lib/market-movement.js"></script>
   <script src="/lib/pool-value.js"></script>
-  <script src="/lib/system-spec.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v227</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v228</div>
 </body>
 </html>
