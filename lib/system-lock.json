@@ -22,7 +22,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "93b3b057957eb53194e96dd3f0587fa2904904d8538513df09984d5e66305944",
+    "index.html": "6a27a80a053fc951dd8dea12921bc13bab51deb389f289ff297a060b67f2a447",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -102,7 +102,7 @@
     "parser.js": "f12b94124e9418390ad41a93643a113f3364e13d9a93b450cc6ea9db224191e1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
-    "script.js": "bd7a473d6e171efeeb864e45fbe829398f4ad4e812cda22fb8b3d960201e1621",
+    "script.js": "94a2786080259019e57c685a9bcfa8800a96a64e5e662ada609e2f637959bd0f",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
@@ -113,7 +113,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "3cd8395dd95146bcf9de4104710beffa7060fe91d9222d82df0fd31663557437",
+    "service-worker.js": "f9e4de9f0c925f5962d6a663272a4884df98ce8b2d678a010a55e69f7163f4b4",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -1761,6 +1761,27 @@
       "approvedBy": "openhands",
       "date": "2026-12-12",
       "reason": "v230: kopyala-yapistir hata yolunda Bulten sekmesine donus, tekrarli/okunamayan at numarasini bloklama, gercek TJK numara boslugunu yalniz uyari tutma; puanlama/kupon/6-6 degismedi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "6a27a80a053fc951dd8dea12921bc13bab51deb389f289ff297a060b67f2a447",
+      "approvedBy": "openhands",
+      "date": "2026-12-12",
+      "reason": "v231: beklenmeyen analiz istisnasini Bulten sekmesinde goster; v230 kopyala-yapistir hata yolu ve blok kurallari korunuyor; puanlama/kupon/6-6 degismedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "94a2786080259019e57c685a9bcfa8800a96a64e5e662ada609e2f637959bd0f",
+      "approvedBy": "openhands",
+      "date": "2026-12-12",
+      "reason": "v231: beklenmeyen analiz istisnasini Bulten sekmesinde goster; v230 kopyala-yapistir hata yolu ve blok kurallari korunuyor; puanlama/kupon/6-6 degismedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "f9e4de9f0c925f5962d6a663272a4884df98ce8b2d678a010a55e69f7163f4b4",
+      "approvedBy": "openhands",
+      "date": "2026-12-12",
+      "reason": "v231: beklenmeyen analiz istisnasini Bulten sekmesinde goster; v230 kopyala-yapistir hata yolu ve blok kurallari korunuyor; puanlama/kupon/6-6 degismedi"
     }
   ]
 }

@@ -7,6 +7,13 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v231)
+- Cache: `race-analysis-shell-v231`; tests: 822.
+- **Beklenmeyen analiz hatası da Bülten sekmesinde görünür.** `analyze()` yakalama bloğu artık `setTab("bulten")` çağırıyor; parser dışı bir istisna (bozuk durum, eksik modül, beklenmeyen DOM) Kurgu/Analiz sekmesinde sessiz kalmıyor.
+- **v230 kopyala-yapıştır düzeltmeleri korunuyor:** boş/çöp/ayırıcısız bülten Bülten sekmesine dönüyor ve parser ayrıntısını gösteriyor; tekrarlı/okunamayan at numarası, okunamayan ad, tekrarlı/eksik koşu numarası ve koşabilir at yok durumları Analiz'de bloklanıyor; gerçek TJK numara boşlukları (1,2,4,5,8,11) yalnız uyarı.
+- **Canlı test (v230):** geçerli 6/32 → Kurgu + 90 kolon / 112.50 TL; AGF'siz → model kapsamı; Türkçe adlı → Kurgu; resmî noktalı virgüllü CSV 6/36 → Kurgu + 72 kolon / 90 TL; tekrarlı at no → Analiz + blok; eksik satır → Kurgu + uyarı; ayırıcısız → Bülten + ayrıntı; çöp → Bülten + hata; boş → Bülten + odak.
+- **Değişmeyen:** puanlama ağırlıkları, kalibrasyon, kupon kolon dağıtımı, kırılma kurgusu ve 6/6 matematiği.
+
 ## Current state (v230)
 - Cache: `race-analysis-shell-v230`; tests: 822.
 - **Kopyala-yapıştır analiz motoru uçtan uca denetlendi.** Geçerli TJK sekme/pipe ve resmî noktalı virgüllü CSV bültenleri **6 koşu → Kurgu** akışına giriyor, kupon üretiyor, 4 sekme açılıyor; AGF'siz bülten model kapsamına düşüyor, Türkçe at adları korunuyor.

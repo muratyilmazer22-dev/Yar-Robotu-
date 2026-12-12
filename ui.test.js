@@ -508,4 +508,5 @@ test('a failed paste returns to the bulletin tab with the parser detail', () => 
   assert.match(script, /if \(!input\) \{\s*setTab\("bulten"\)/);
   assert.match(script, /if \(!parsed\.races\.length\)[\s\S]{0,900}setTab\("bulten"\)/);
   assert.match(script, /parseDetail = parsed\.blockingWarnings/);
+  assert.match(script, /catch \(error\) \{\s*setTab\("bulten"\)[\s\S]{0,250}Analiz tamamlanamadı/);
 });
