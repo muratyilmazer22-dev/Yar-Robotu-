@@ -85,22 +85,11 @@
     .bulletin-preview .race-title{margin:10px 0 4px;color:var(--accent);font-size:13px}
     .kurgu-coupons{display:grid;gap:14px}
     .kurgu-pool h3{font-size:16px;margin:0 0 8px}
-    .coupon-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    .coupon-choice{display:grid;gap:8px;align-content:start;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--surface2)}
-    .coupon-choice.robot{border-color:#35537b;background:#0c192a}
-    .coupon-choice h4{margin:0;font-size:14px}
-    .coupon-choice-meta,.coupon-choice-gap,.coupon-choice-confidence{margin:0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-    .coupon-choice-gap{color:var(--amber)}
-    .coupon-choice-picks{margin:0;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
-    .coupon-choice .btn{padding:8px 11px;font-size:12px;justify-self:start}
-    .coupon-mode-note{margin:6px 0 0;color:#9dcaff;font-size:13px}
+                                    .coupon-mode-note{margin:6px 0 0;color:#9dcaff;font-size:13px}
     .coupon-auto-mode{margin:6px 0 0;font-size:12px;color:#9dcaff}
     .kurgu-advanced-card summary{cursor:pointer;font-weight:700;font-size:14px}
     .kurgu-advanced-card[open] summary{margin-bottom:10px}
-    .coupon-builder{display:grid;gap:12px}
-    .coupon-source{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:baseline;margin:0 0 10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font-size:13px}
-    .coupon-source.robot{border-color:#35537b;background:#0c192a}
-    .coupon-detail{margin:0;padding:14px;background:var(--surface2);border-radius:10px}
+                .coupon-detail{margin:0;padding:14px;background:var(--surface2);border-radius:10px}
     .coupon-intro{margin:5px 0 0;color:var(--muted);font-size:13px}
     .coupon-legs{display:grid;gap:7px;margin:12px 0;padding:0;list-style:none}
     .coupon-leg{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
@@ -211,7 +200,7 @@
     .small-kurgu-best td{background:var(--surface2)}
     [aria-busy="true"]{cursor:progress}
     @media(max-width:720px){.controls{grid-template-columns:1fr 1fr}.controls .btn{grid-column:1/-1}.coupon-settings,.results-context-controls{grid-template-columns:1fr}.bulletin-budget{grid-template-columns:1fr}}
-    @media(max-width:650px){.shell{padding:14px 12px 40px}.topbar{gap:8px}.card{padding:15px}.section-nav{gap:4px;padding:5px}.section-tab{min-height:42px;padding:8px 5px;font-size:12px}.coupon-choices{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:10px}.stat strong{font-size:17px}.results-submit-actions{position:sticky;bottom:0;z-index:5;margin:10px -15px -15px;padding:10px 15px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}.results-submit-actions .btn{width:100%;min-height:48px}.memory-actions{flex-direction:column}.memory-actions .btn{width:100%}input,select,textarea{font-size:16px}}
+    @media(max-width:650px){.shell{padding:14px 12px 40px}.topbar{gap:8px}.card{padding:15px}.section-nav{gap:4px;padding:5px}.section-tab{min-height:42px;padding:8px 5px;font-size:12px}stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:10px}.stat strong{font-size:17px}.results-submit-actions{position:sticky;bottom:0;z-index:5;margin:10px -15px -15px;padding:10px 15px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}.results-submit-actions .btn{width:100%;min-height:48px}.memory-actions{flex-direction:column}.memory-actions .btn{width:100%}input,select,textarea{font-size:16px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
     .race,.coupon,.coupon-record{content-visibility:auto;contain-intrinsic-size:auto 420px}
   </style>
@@ -259,7 +248,7 @@
     <section class="panel" id="panel-kurgu" role="tabpanel" aria-labelledby="tab-kurgu" tabindex="0">
       <section class="card kurgu-coupons-card" aria-labelledby="kurguCouponsTitle">
         <h2 id="kurguCouponsTitle">Altılı kuponları</h2>
-        <p class="sub" id="kurguCouponsHint">Bülten sekmesindeki bütçe ve birim fiyatla hesaplanır: senin bütçen ve Yarış Robotu önerisi.</p>
+        <p class="sub" id="kurguCouponsHint">Bülten sekmesindeki bütçe ve birim fiyatla hesaplanır; birinci ve ikinci altılı kuponu doğrudan burada gösterilir.</p>
         <p class="sub coupon-mode-note" id="couponModeNote">Kupon modu otomatik seçilir: dengeli veya 6/6 avcısı.</p>
         <div id="kurguCoupons" class="kurgu-coupons" aria-live="polite"><p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p></div>
       </section>
@@ -270,12 +259,6 @@
         <label class="control checkbox-control" for="breakModeToggle"><input id="breakModeToggle" type="checkbox" checked><small>Kırılma kurgusu (güvenli ayakta tek at)</small></label>
         <p class="hint">İlk 3 seçim 16 sinyalli liste modelinden, sonraki seçimler piyasa (AGF/oran) sırasından gelir. Kapatırsanız piyasa öncelikli birleşim kullanılır.</p>
       </details>
-      <section class="card coupon-builder" id="couponBuilderCard" aria-labelledby="couponBuilderTitle" hidden>
-        <h2 id="couponBuilderTitle">Açılan tam kupon</h2>
-        <p class="sub">Bir kuponun “Tam kuponu aç” düğmesine basınca ayrıntılar burada görünür.</p>
-        <div id="kuponAlani" hidden aria-live="polite"></div>
-        <div id="couponCreateStatus" role="status" aria-live="polite"></div>
-      </section>
     </section>
 
     <details class="panel panel-details" id="panel-analiz" role="tabpanel" aria-labelledby="tab-analiz" tabindex="0">

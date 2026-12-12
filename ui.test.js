@@ -86,7 +86,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(kurguPanel, /id="kurguCoupons"/);
   assert.doesNotMatch(kurguPanel, /id="butceInput"/);
   assert.doesNotMatch(kurguPanel, /id="budgetLadderInput"/);
-  assert.match(html, /id="kuponAlani"/);
+  assert.doesNotMatch(html, /id="kuponAlani"|id="couponBuilderCard"|id="couponCreateStatus"/);
   assert.match(html, /6\/6 avcısı/);
   assert.match(script, /window\.RacePipeline\.planCoupon/);
   assert.match(pipelineSource, /getSixHunterPlan/);
@@ -232,7 +232,8 @@ test('the Kurgu tab waits for the analysis before rendering coupons', () => {
 
   assert.match(script, /function renderKurguCoupons\(\) \{\s*const target = \$\("kurguCoupons"\);\s*if \(!target\) return;\s*if \(!lastAnalyzedBulletin\) \{/);
   assert.match(script, /if \(!lastAnalysis\.length\) \{\s*target\.innerHTML = `<p class="muted">Bültendeki koşuların tamamı koşulmuş ya da açık koşu bulunamadı/);
-  assert.match(script, /async function openFullCoupon\(poolKey, source\) \{[\s\S]*?if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) \{/);
+  assert.doesNotMatch(script, /openFullCoupon/);
+  assert.match(script, /formatCoupon\(coupon, title\)/);
   assert.match(script, /const refreshKurgu = \(\) => \{\s*if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) return;/);
   assert.match(script, /const tryAutoAnalyze = \(\) => \{/);
   assert.match(script, /addEventListener\("paste", \(\) => \{[\s\S]*?setTimeout\(tryAutoAnalyze, 600\)/);
@@ -281,29 +282,24 @@ test('the simplified UI keeps budget and unit on Bülten and two coupons per Alt
 
   assert.match(script, /function kurguRecommendation/);
   assert.match(script, /function renderKurguCoupons/);
-  assert.match(script, /async function openFullCoupon/);
   assert.match(script, /Benim bütçem/);
-  assert.match(script, /Yarış Robotu önerisi/);
-  assert.match(script, /data-coupon-pool="\$\{poolKey\}" data-coupon-source="\$\{source\}"/);
-  assert.match(script, /Tam kuponu aç/);
-  assert.doesNotMatch(script, /data-robot-budget|data-user-budget|budget-plan-row|budgetLadder|robotCouponArea/);
+  assert.match(script, /formatCoupon\(coupon, title\)/);
+  assert.match(script, /kurguRecommendation\(context, unit\)/);
+  assert.doesNotMatch(script, /openFullCoupon|Tam kuponu aç|data-coupon-pool|Yarış Robotu önerisi|robotCapped|robotBudget/);
   // A 1.00 TL foreign column must fit the requested 64 columns into 64 TL.
   assert.match(script, /foreign/);
-  // The robot recommendation must never exceed the budget the user typed: when its natural plan
-  // costs more, it is capped to the user budget so the planner returns a within-budget coupon.
-  assert.match(script, /const robotBudget = Number\(userBudget\) > 0[\s\S]*Math\.min\(naturalRobotBudget, roundBudget\(userBudget\)\)/);
-  assert.match(script, /robotCapped: robotBudget < naturalRobotBudget/);
-  assert.match(script, /kurguRecommendation\(context, unit, hasUserBudget \? userBudget : 0\)/);
 });
 
-test('a zero or negative user budget asks for a budget instead of building an unlimited coupon', () => {
+test('an empty or zero budget uses a safe default instead of an unlimited coupon', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  // The planner reads budget 0 as "no limit" and would print a full-coverage coupon labelled
-  // "0.00 TL"; the UI must require a positive amount and fall back to the "enter a budget" hint.
+  // The planner reads budget 0 as "no limit"; the UI must never print a full-coverage coupon
+  // labelled "0.00 TL". With no budget it shows both Altılı coupons at a safe 80 TL default.
   assert.match(script, /const hasUserBudget = userBudget !== null && userBudget > 0;/);
-  assert.match(script, /if \(budget === null \|\| budget <= 0\) \{ showMessage\(status, "Bülten sekmesinde kupon bütçesi girin\."/);
+  assert.match(script, /const DEFAULT_COUPON_BUDGET = 80;/);
+  assert.match(script, /const effectiveBudget = hasUserBudget \? userBudget : DEFAULT_COUPON_BUDGET;/);
+  assert.match(script, /Bütçe girilmedi; varsayılan \$\{DEFAULT_COUPON_BUDGET\.toFixed\(2\)\} TL ile hesaplandı/);
   assert.doesNotMatch(script, /hasUserBudget = userBudget !== null && userBudget >= 0/);
-  assert.doesNotMatch(script, /budget === null \|\| budget < 0/);
+  assert.doesNotMatch(script, /openFullCoupon/);
 });
 
 
@@ -353,9 +349,9 @@ test('the coupon card states whether the market is concentrated or diffuse', () 
   assert.match(script, /function couponPoolConfidenceLabel\(coupon\)/);
   assert.match(script, /window\.RacePoolConfidence\?\.label\?\.\(legs, coupon\?\.total\)/);
   assert.match(script, /couponPoolConfidenceLabel\(coupon\)/);
-  assert.match(script, /class="coupon-choice-confidence"/);
+  assert.match(script, /poolConfidence \? `<p class="coupon-auto-mode">/);
   assert.match(html, /<script src="\/lib\/pool-confidence\.js"><\/script>[\s\S]*<script src="\/script\.js"/, 'modül script.js\'ten önce yüklenmeli');
-  assert.match(html, /\.coupon-choice-confidence\{/);
+  assert.match(html, /\.coupon-auto-mode\{/);
 });
 
 test('the archive and learning panels never open with a loading label that cannot resolve', () => {

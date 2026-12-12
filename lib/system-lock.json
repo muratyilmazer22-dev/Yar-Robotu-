@@ -22,7 +22,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "6a27a80a053fc951dd8dea12921bc13bab51deb389f289ff297a060b67f2a447",
+    "index.html": "928a6ac908112cdc4f6a4bc7b1fa26e86389fe120275a6ff04dbbd88a7d9900b",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -102,7 +102,7 @@
     "parser.js": "f12b94124e9418390ad41a93643a113f3364e13d9a93b450cc6ea9db224191e1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
-    "script.js": "849c0dab0fab0f9968ae8cb624f9451b8137b249aa5bf9d58646ed1da44aa836",
+    "script.js": "eed627c20d0f767c42b27f967edcba0f599d816d81858d0d5a1956dcc773c458",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
@@ -1789,6 +1789,20 @@
       "approvedBy": "kullanici",
       "date": "2026-12-12",
       "reason": "Analiz/kurgu DOM hedefi null olduğunda textContent/innerHTML hatasının sekmeleri boş bırakmasını engelleyen guard'lar; puanlama ve kupon matematiği değişmedi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "928a6ac908112cdc4f6a4bc7b1fa26e86389fe120275a6ff04dbbd88a7d9900b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "Kurgu ekranında Yarış Robotu kupon önerisi ve Tam kuponu aç akışı kaldırıldı; birinci/ikinci altılı kuponu bütçeyle doğrudan gösteriliyor, bütçe yoksa güvenli 80 TL varsayılanı kullanılıyor. Puanlama ve kupon matematiği değişmedi."
+    },
+    {
+      "file": "script.js",
+      "sha256": "eed627c20d0f767c42b27f967edcba0f599d816d81858d0d5a1956dcc773c458",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "Kurgu ekranında Yarış Robotu kupon önerisi ve Tam kuponu aç akışı kaldırıldı; birinci/ikinci altılı kuponu bütçeyle doğrudan gösteriliyor, bütçe yoksa güvenli 80 TL varsayılanı kullanılıyor. Puanlama ve kupon matematiği değişmedi."
     }
   ]
 }
