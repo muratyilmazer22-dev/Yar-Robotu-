@@ -152,12 +152,15 @@ Tümü sağlanmalı:
 5. Liderin güveni "Düşük" olmamalı.
 6. Liderin `independentCoveragePct ≥ 50`.
 7. `(liderPuan − ikinciPuan) ≥ 12,5 + (100 − independentCoveragePct) × 0,05`.
+8. İkinci atın oranı da varsa, liderin oranının 1,5 katından kısa olmamalı
+   (`runnerUpOdds > leaderOdds × 1,5`); çok sıkı bir yarışta tek ata inilmez.
 
 ### 4.5 Ayak zorluğu (`classifyRaceDifficulty`)
 - **chaos:** `independentCoveragePct < 25` veya (aktif at ≥ 6 ve ilk-3 model payı < 0,50).
 - **trap:** lider–ikinci ≥ 20 ve 2.–5. yayılım ≤ 15 ve 2. ile 3. fark ≤ 5.
-- **easy:** lider model payı ≥ 0,34 ve (lider–ikinci ≥ 8 veya pay farkı ≥ 0,08) ve
-  bağımsız kapsam ≥ 55 ve ilk-3 AGF payı ≥ 70.
+- **easy:** lider model payı ≥ 0,34 ve pay farkı ≥ 0,08 ve bağımsız kapsam ≥ 55 ve
+  ilk-3 AGF payı ≥ 70. (Pay farkı, kalibre edilmiş olasılık ölçeğinde okunur; puan farkı
+  tek başına yeterli değildir.)
 - **hard:** diğerleri.
 
 ### 4.6 Mod seçimi (`selectCouponMode`)
@@ -176,8 +179,10 @@ Tümü sağlanmalı:
 - **6/6 avcısı (`getSixHunterPlan`):** chaos ayakları 3, diğerleri 2 at; kalan bütçe DP ile
   `Σ ln(kapsam)` maksimize edilerek dağıtılır.
 - **Kırılma (`getBreakPlan`):** her ayak 1 atla başlar; her adımda `Δln(kapsam) / Δkolon` en
-  yüksek ayağa +1 at eklenir; tek atlı ayakta piyasa favorisi 0. sıraya alınır.
-  `budgetCoverageLimited = false`; tam kapsam seçilemediyse `budgetNarrowed = true`.
+  yüksek ayağa +1 at eklenir; tek atlı ayakta piyasa favorisi 0. sıraya alınır. Kırılma
+  modunda tek at, `isValidatedSingle` şartlarını sağlamasa da oynanır (bilinçli "kırılma
+  teki"); bu yüzden tek atlı ayaklar risklidir. `budgetCoverageLimited = false`; tam kapsam
+  seçilemediyse `budgetNarrowed = true`.
 - **Yarış Robotu şablonu:** her ayak 2 at + en düşük AGF kapsamlı ayağa 3. at (96 kolon);
   kullanıcı bütçesi varsa bütçeyi aşmayacak şekilde daraltılır.
 

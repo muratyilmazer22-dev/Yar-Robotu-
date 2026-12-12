@@ -2370,7 +2370,13 @@ function evaluateFormulaLabRun(date, city, raceNo, winner) {
 function formulaLabRecordSummaryText() {
   const runs = Array.isArray(state.formulaLabRuns) ? state.formulaLabRuns : [];
   const summary = FormulaLab.summarizeRuns(runs);
-  if (!summary.total) return "Formül laboratuvarı kaydı: bülten analiz edilince koşular otomatik kaydedilir; sonuç girdikçe isabet burada izlenir.";
+  if (!summary.total) {
+    const missingKey = Array.isArray(lastAnalysis) && lastAnalysis.length
+      && lastAnalysis.every((race) => !String(race.date || "").trim() || !String(race.city || "").trim());
+    return missingKey
+      ? "Formül laboratuvarı kaydı: bültende tarih/hipodrom okunamadığı için koşular izlemeye alınamadı; tablo yine hesaplanır."
+      : "Formül laboratuvarı kaydı: bülten analiz edilince koşular otomatik kaydedilir; sonuç girdikçe isabet burada izlenir.";
+  }
   const percent = (hits) => summary.evaluated ? ` (%${(hits / summary.evaluated * 100).toFixed(1)})` : "";
   const currentDate = String(lastAnalysis?.[0]?.date || "").slice(0, 10);
   const currentCity = normalize(lastAnalysis?.[0]?.city || "");
@@ -2413,6 +2419,9 @@ function renderFormulaLab() {
       : model;
     const market = FormulaLab.marketProbabilities(odds, agf);
     const blended = FormulaLab.benter(custom, market, beta);
+    // The analysis table shows the gamma-calibrated probability; the lab must use the same scale
+    // so "Model %" is comparable, not a second, sharper number with the same label.
+    const modelDisplay = window.RaceProbabilityCalibration?.calibrate?.(model) || model;
     const second = window.RaceHarville?.secondPlace?.(blended) || [];
     const times = horses.map((horse) => FormulaLab.parseTime(byNumber.get(Number(horse.number)).bestTime)).filter((value) => Number.isFinite(value) && value > 0);
     const par = times.length ? formulaMedian(times) : null;
@@ -2422,7 +2431,7 @@ function renderFormulaLab() {
       const beyer = par && distance ? FormulaLab.beyer(FormulaLab.parseTime(source.bestTime), Number(source.weight), distance, par, weightCoefficient) : null;
       const fairOdds = market[index] > 0 ? 1 / market[index] : null;
       const kelly = FormulaLab.kelly(blended[index], fairOdds, fraction);
-      return { number: horse.number, name: horse.name, model: model[index] * 100, custom: custom[index] * 100, market: market[index] * 100, blended: blended[index] * 100, top2: (blended[index] + (second[index] || 0)) * 100, kelly, beyer };
+      return { number: horse.number, name: horse.name, model: modelDisplay[index] * 100, custom: custom[index] * 100, market: market[index] * 100, blended: blended[index] * 100, benter: blended[index] * 100, top2: (blended[index] + (second[index] || 0)) * 100, kelly, beyer };
     }).sort((a, b) => b.blended - a.blended);
     return { no: race.no, date: race.date, city: race.city, rows };
   }).filter(Boolean);
