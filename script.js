@@ -1668,12 +1668,15 @@ function parseRaces(text, options = {}) {
   });
   const structuralWarnings = detailed.warnings || [];
   const parserNotes = detailed.notes || [];
-  const warnings = [...new Set([
+  const qualityWarnings = races.length
+    ? window.BulletinQuality.auditRaces(races)
+    : ["Koşu ve at satırı bulunamadı. Bülteni sekme ayrımları korunacak şekilde yeniden kopyalayın."];
+  const warnings = [...new Set([...structuralWarnings, ...parserNotes, ...qualityWarnings])];
+  const blockingWarnings = [...new Set([
     ...structuralWarnings,
-    ...parserNotes,
-    ...(races.length ? window.BulletinQuality.auditRaces(races) : ["Koşu ve at satırı bulunamadı. Bülteni sekme ayrımları korunacak şekilde yeniden kopyalayın."])
+    ...qualityWarnings.filter((message) => window.BulletinQuality.isBlockingWarning(message))
   ])];
-  return { races, warnings, blockingWarnings: structuralWarnings };
+  return { races, warnings, blockingWarnings };
 }
 function scoreRace(race, options = {}) {
   const cached = scoreCache.get(race);
@@ -2799,7 +2802,12 @@ async function runAnalysis(onProgress) {
   $("kosuSonucAlani").innerHTML = "";
   lastOpenedCoupon = null;
   if ($("kurguCoupons")) $("kurguCoupons").innerHTML = `<p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p>`;
-  if (!input) { showMessage(warning, "Önce analiz etmek istediğiniz bülteni yapıştırın.", "error"); return; }
+  if (!input) {
+    setTab("bulten");
+    showMessage(warning, "Önce analiz etmek istediğiniz bülteni yapıştırın.", "error");
+    $("hamBultenInput")?.focus();
+    return;
+  }
   syncVenueFromBulletin(input);
   // The content check needs the workout lists of the candidate venues; wait for it briefly so the
   // scoring context is built with the right venue, then carry on without it if it is slow.
@@ -2817,7 +2825,10 @@ async function runAnalysis(onProgress) {
   if (!parsed.races.length) {
     state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? { ...item, analysisStatus: "parse-failed", analyzedAt: new Date().toISOString(), updatedAt: new Date().toISOString() } : item);
     const saved = await saveState();
-    showMessage(warning, saved ? "Bülten metni kaydedildi ancak biçimi çözümlenemedi; eksik koşu veya at bilgisi tahmin edilmedi." : "Bülten metni çözümlenemedi ve hafızaya kaydedilemedi; yedeği indirin.", "error");
+    const parseDetail = parsed.blockingWarnings?.length ? ` ${parsed.blockingWarnings.join(" ")}` : "";
+    setTab("bulten");
+    showMessage(warning, saved ? `Bülten metni kaydedildi ancak biçimi çözümlenemedi; eksik koşu veya at bilgisi tahmin edilmedi.${parseDetail}` : `Bülten metni çözümlenemedi ve hafızaya kaydedilemedi; yedeği indirin.${parseDetail}`, "error");
+    $("hamBultenInput")?.focus();
     return;
   }
   renderBulletinPreview(parsed);

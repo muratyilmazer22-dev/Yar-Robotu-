@@ -3,9 +3,19 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 818 tests).
+- Tests: `npm test` (Node test runner; 822 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v230)
+- Cache: `race-analysis-shell-v230`; tests: 822.
+- **Kopyala-yapıştır analiz motoru uçtan uca denetlendi.** Geçerli TJK sekme/pipe ve resmî noktalı virgüllü CSV bültenleri **6 koşu → Kurgu** akışına giriyor, kupon üretiyor, 4 sekme açılıyor; AGF'siz bülten model kapsamına düşüyor, Türkçe at adları korunuyor.
+- **Gerçek kopukluk: ayrıştırma hatası aktif sekmeyi değiştirmiyordu.** Boş/çöp veya ayırıcısı kaybolmuş bültende `runAnalysis` erken dönüyor, hata `#bultenUyariAlani` içinde kalıyor ama kullanıcı önceki **Kurgu** sekmesinde kalıyordu; hata görünmüyordu. Artık boş girdi ve `parsed.races.length === 0` yolları **Bülten** sekmesine dönüp metin alanına odaklanıyor; ayırıcı kaybı uyarısı da hata metnine ekleniyor.
+- **Sessiz hatalı at numarası analizi durduruyor.** `script.js` artık `BulletinQuality.isBlockingWarning` ile **tekrarlanan at numarası**, **okunamayan at numarası/adı**, **tekrarlanan/eksik koşu numarası** ve **koşabilir at yok** uyarılarını `blockingWarnings` içine alıyor. Bu durumda puanlama/kupon üretilmiyor, **Analiz** sekmesinde gerekçe gösteriliyor. Önce yalnızca yapısal parser uyarıları blokluyordu; kopyalanmış satır analize giriyordu.
+- **Numara boşluğu bloklamıyor.** Gerçek TJK kartlarında at numaraları sıralı değildir (çıkarılan/elenen atlar); `[1,2,4,5,8,11]` normaldir. Boşluk yalnızca uyarıdır; `scratched` at varsa hiç uyarı üretilmez. Aksi hâlde geçerli kart yanlışlıkla durur (denendi: tüm geçerli kart bloklandı, geri alındı).
+- **Ayrıştırma sınır matrisi (headless Chromium, gerçek DOM):** geçerli 6/32 → Kurgu + kupon; AGF'siz 6/32 → Kurgu + model kuponu; Türkçe adlı 6/32 → Kurgu + kupon; tekrarlı at no → Analiz + blok; eksik satır → uyarılı ama Kurgu; ayırıcısız tablo → Bülten + ayrıntılı hata; çöp metin → Bülten + hata; boş → Bülten + odak. Otomatik `paste` olayı da 600 ms sonra aynı analizi başlatıyor.
+- **Değişmeyen:** puanlama ağırlıkları, kalibrasyon, kupon kolon dağıtımı, kırılma kurgusu ve 6/6 matematiği. Geçerli kartın kuponu v229 ile aynı (90 kolon / 112.50 TL, piyasa bazlı 6/6 %7.66).
+- **Kilit:** `lib/bulletin-quality.js`, `script.js`, `index.html`, `service-worker.js` onay kaydıyla güncellendi.
 
 ## Current state (v229)
 - Cache: `race-analysis-shell-v229`; tests: 817.
