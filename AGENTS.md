@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 843 tests).
+- Tests: `npm test` (Node test runner; 851 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -106,6 +106,15 @@
 - **Model ile piyasa çelişince piyasa kazanıyor:** geçmişsiz model lideri 426 atın 355'i zaten piyasa favorisi; **model lideri ama piyasa favorisi değilse kazanma %19,4** (67 at) vs favori olduğunda %34,2. Model ilk-2 + piyasa 4+ → **%7,6** (79 at); piyasa ilk-2 + model 4+ → **%15,3** (59 at). Genel olarak model top-1 %34,8 = piyasa %35,0, top-3 %67,3 vs %65,5 (fark yok).
 - **“Görünmez” at:** skoru 50'ye ±2 içinde kalan 605 geçmişsiz at (%13,6) → kazanma **%3,1**. Bu atlar sıralamada bilgi taşımıyor; AGF'siz bültende bu oran büyür.
 - **Karar: kod değişmedi.** Mevcut davranış (nötr 50 + piyasa ağırlıklı) ölçümle tutarlı; ilk-start cezası/bonusu eklemek için kanıt yok. Pratik kural: geçmişsiz atı **piyasa sırasıyla** oyna, modelin piyasadan kopardığı geçmişsiz ata güvenme, banko yapma; piyasa dışı tek tutarlı ek sinyal **jokey/antrenör geçmişi**. Modelin 4–6 bandındaki cömertliği kupon için “kapsam” bilgisiyle tutarlı, hassas seçim değil.
+
+## Current state (v219)
+- Cache: `race-analysis-shell-v219`; tests: 851.
+- **Neon kapalıyken arşiv yerleşik dosyadan okunuyor (Aşama 1).** `data/archive-domestic.json.gz` (1,32 MB, 1.349 koşu) repoda. `lib/serverless/race-history.js` Neon'a ulaşamazsa dosyayı okur; sayfa **500 satır** (Vercel 4,5 MB yanıt sınırı) ve istemci `pageSize=500` ile sayfalar. `source=neon`/`source=bridge`, tarih/şehir/ülke filtreleri ve 500'den geniş sayfa dosyaya **düşmez** (dürüst 503). `summary=1` dosyadan hesaplanır; `sources.file` kalite alanını taşır.
+- **Dosya kalitesi kapılı.** Tohum snapshot 1.163 numaralandırma-şüpheli satır taşıyor (`eligible 180/1349`, `meta.complete:false`). İstemci bu satırları bağlama almaz (`syncedRaceHistoryRows` = kullanılabilir satırlar) ve durum satırı "Yerleşik arşiv anlık görüntüsünden (kısmi) … 1.163 numaralandırma şüpheli koşu bağlama alınmadı" der; "Kapsam" sayacı da 1.349 değil **186** der. `/api/history` de aynı dosyadan özet döner (`source:"file"`, `quality:"partial"`), böylece üst rozet "arşiv servisi kullanılamıyor" demez. **Backtest kısmi dosyayı kullanmaz** (503); tam export yazılınca `complete:true` olur ve `api/backtest.js` dosyadan çalışır (`archiveSource:"file"`).
+- **Export:** `node scripts/export-archive-file.js` (DATABASE_URL varsa DB'den, yoksa `tmp/archive-before-import.json`'dan) `{meta, rows}` gzip üretir. Neon açılınca bir kez çalıştırılıp tam dosya commit edilmeli; o zaman `eligible` ~1.600 olur.
+- **Vercel:** `api/gateway.js` ve `api/backtest.js` için `includeFiles: "data/**"`. Yeni dosya `lib/archive-file.js`; test `lib/archive-file.test.js`.
+- **Değişmeyen:** puanlama, ağırlık, kupon, kalibrasyon ve 6/6 matematiği. Neon açıkken davranış v217 ile birebir (dosya yalnızca hata yolunda devreye girer).
+- Kilit: yeni/değişen dosyalar onay kaydıyla güncellendi.
 
 ## Current state (v217)
 - Cache: `race-analysis-shell-v217`; tests: 843.

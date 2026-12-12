@@ -69,7 +69,7 @@
       const domesticCount = Number(data.scopeCounts?.domestic ?? raceCount);
       const foreignCount = Number(data.scopeCounts?.foreign ?? 0);
       summary.replaceChildren(
-        renderMetric('Neon kayıtlı koşu', `${raceCount.toLocaleString('tr-TR')} kayıtlı · ${analysisEligible.toLocaleString('tr-TR')} analiz`),
+        renderMetric('Arşiv kayıtlı koşu', `${raceCount.toLocaleString('tr-TR')} kayıtlı · ${analysisEligible.toLocaleString('tr-TR')} analiz`),
         renderMetric('Yerli / yabancı', `${domesticCount.toLocaleString('tr-TR')} yerli · ${foreignCount.toLocaleString('tr-TR')} yabancı`),
         renderMetric('İlk kayıt', data.firstDate || '—'),
         renderMetric('Son kayıt', data.lastDate || '—'),
@@ -3658,20 +3658,27 @@ async function syncHistoricalArchive() {
     // behind them but play no part in scoring, so they are reported as a summary and read
     // row-by-row when a date or racecourse needs them (loadArchivedResults).
     const archive = [];
-    const pageSize = 5000;
+    // Vercel yanıt sınırı 4,5 MB: 500 satırlık sayfalar hem Neon hem dosya yedeği için güvenli.
+    const pageSize = 500;
+    let archiveFileQuality = "";
     for (let offset = 0; ; offset += pageSize) {
       const response = await window.RaceRobotRecovery.createRecoveryFetch()(`/api/race-history?scope=domestic&limit=${pageSize}&offset=${offset}`, { headers: { Accept: "application/json" } });
       const page = await response.json();
       if (!response.ok) throw new Error(page.error || "Arşiv hizmetine ulaşılamadı.");
       if (!Array.isArray(page)) throw new Error("Arşiv yanıt biçimi beklenmiyor.");
+      const quality = response.headers.get("X-Archive-File-Quality");
+      if (quality) archiveFileQuality = quality;
       archive.push(...page);
       if (page.length < pageSize) break;
     }
     const foreignSummary = await loadForeignArchiveSummary();
-    syncedRaceHistoryRows = archive;
+    // A snapshot can carry finish-order numbers; those rows must not feed the model context.
+    const suspectedCount = archive.filter((row) => window.RaceArchiveNumbering?.suspected(row)).length;
+    const usableArchive = archive.filter((row) => !window.RaceArchiveNumbering?.suspected(row));
+    syncedRaceHistoryRows = usableArchive;
     rebuildHistoricalIndexes();
     archiveCacheLoaded = true;
-    const converted = archive.map(archiveRowToOutcome).filter(Boolean);
+    const converted = usableArchive.map(archiveRowToOutcome).filter(Boolean);
     // Official archive outcomes are a projection of the archive, not user history: they are
     // replaced wholesale on every sync so a changed archive can never leave a stale row.
     const previousTjkKeys = new Set(state.outcomes.filter(isArchiveOutcome).map(outcomeKey));
@@ -3684,9 +3691,9 @@ async function syncHistoricalArchive() {
     const correctedCount = 0;
     state.outcomes = mergedOutcomes;
     state.archiveRaceCount = converted.length;
-    state.archiveLatestDate = archive.map((row) => String(row.race_date || "").slice(0, 10)).sort().at(-1) || "";
+    state.archiveLatestDate = usableArchive.map((row) => String(row.race_date || "").slice(0, 10)).sort().at(-1) || "";
     state.archiveSyncedAt = new Date().toISOString();
-    const domesticCount = archive.length;
+    const domesticCount = usableArchive.length;
     state.archiveDomesticCount = domesticCount;
     state.archiveForeignCount = Number(foreignSummary?.total || 0);
     state.archiveForeignCountries = (foreignSummary?.countries || [])
@@ -3720,7 +3727,20 @@ async function syncHistoricalArchive() {
         : state.archiveForeignCount
           ? ` Yabancı arşiv ${state.archiveForeignCount.toLocaleString("tr-TR")} koşu (${state.archiveForeignCountries.slice(0, 6).join(", ")}${state.archiveForeignCountries.length > 6 ? "…" : ""}); yabancı satırlar yalnızca o gün/hipodrom istendiğinde okunur, model eğitimine girmez.${neonForeign ? "" : bridgeNote}`
           : ` Neon arşivinde yabancı pist kaydı yok.${bridgeNote}`;
-      status.textContent = `Neon arşivinden ${converted.length.toLocaleString("tr-TR")} sonuçlu koşu alındı${scopeLine}; ${freshCount.toLocaleString("tr-TR")} yeni koşu eklendi; ${correctedCount.toLocaleString("tr-TR")} eski sonuç düzeltildi. Son arşiv tarihi: ${state.archiveLatestDate || "bilinmiyor"}.${foreignNote} ${state.trainingReport?.updated ? "Ayrılmış doğrulamada iyileşme görüldü; öğrenilmiş ağırlıklar etkin." : `Ağırlıklar ${MODEL_MIN_RACES} yarış ve ayrılmış doğrulama şartıyla güncellenir.`} ${persistence ? resultPersistenceNote(persistence) : "Kayıtlı sonuçlar zaten güncel; kişisel hafızada değişiklik yapılmadı."}`;
+      const sourceLabel = archiveFileQuality === "complete"
+        ? "Yerleşik arşiv dosyasından"
+        : archiveFileQuality
+          ? "Yerleşik arşiv anlık görüntüsünden (kısmi)"
+          : "Neon arşivinden";
+      const snapshotNote = archiveFileQuality
+        ? (archiveFileQuality === "complete"
+          ? " Neon kapalı; yerleşik tam arşiv dosyası kullanıldı."
+          : ` Neon kapalı; yerleşik anlık görüntü kısmi${suspectedCount ? ` (${suspectedCount.toLocaleString("tr-TR")} numaralandırma şüpheli koşu bağlama alınmadı)` : ""}.`)
+        : "";
+      const foreignForFile = archiveFileQuality
+        ? " Yerleşik anlık görüntü yalnızca yerli koşuları taşır; yabancı arşiv Neon açılınca okunur."
+        : foreignNote;
+      status.textContent = `${sourceLabel} ${converted.length.toLocaleString("tr-TR")} sonuçlu koşu alındı${scopeLine}; ${freshCount.toLocaleString("tr-TR")} yeni koşu eklendi; ${correctedCount.toLocaleString("tr-TR")} eski sonuç düzeltildi. Son arşiv tarihi: ${state.archiveLatestDate || "bilinmiyor"}.${foreignForFile}${snapshotNote} ${state.trainingReport?.updated ? "Ayrılmış doğrulamada iyileşme görüldü; öğrenilmiş ağırlıklar etkin." : `Ağırlıklar ${MODEL_MIN_RACES} yarış ve ayrılmış doğrulama şartıyla güncellenir.`} ${persistence ? resultPersistenceNote(persistence) : "Kayıtlı sonuçlar zaten güncel; kişisel hafızada değişiklik yapılmadı."}`;
     }
     return true;
   } catch {

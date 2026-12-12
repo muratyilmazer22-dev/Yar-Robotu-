@@ -8,6 +8,7 @@ const { createReturnMetrics, recordReturn, finalizeReturnMetrics } = require('..
 const { evaluateWalkForward } = require('../lib/advanced-model-evaluation');
 const { todayInTurkey } = require('../lib/race-dates');
 const { domesticCondition } = require('../lib/serverless/race-history');
+const { loadBacktestRows } = require('../lib/archive-file');
 
 // The walk-forward refits the model for every fold; on the three-month archive that is far more
 // than one request should spend. Reuse the result for a few minutes on the same instance.
@@ -66,12 +67,13 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Use a valid archived date range that does not extend into the future.' });
   }
 
-  let database;
+  let database = null;
   try {
     ({ db: database } = require('../lib/db'));
   } catch {
-    return res.status(503).json({ error: 'The archive database is not configured or temporarily unavailable.' });
+    database = null;
   }
+  let archiveSource = database ? 'neon' : 'file';
 
   try {
     const scopeCondition = scope === 'domestic' ? domesticCondition : scope === 'foreign' ? not(domesticCondition) : null;
@@ -79,10 +81,28 @@ module.exports = async function handler(req, res) {
     if (scopeCondition) conditions.push(scopeCondition);
     // The archive now holds more than 10k foreign rows. Score the newest bounded sample so the
     // 120s function can still answer; `sampled` tells the client the sample was capped.
-    const sampledDescending = await database.select().from(raceHistory)
-      .where(and(...conditions))
-      .orderBy(desc(raceHistory.raceDate), desc(raceHistory.city), desc(raceHistory.raceNo))
-      .limit(limit);
+    let sampledDescending = null;
+    let storedAutomaticModel = null;
+    if (database) {
+      try {
+        sampledDescending = await database.select().from(raceHistory)
+          .where(and(...conditions))
+          .orderBy(desc(raceHistory.raceDate), desc(raceHistory.city), desc(raceHistory.raceNo))
+          .limit(limit);
+        [storedAutomaticModel] = await database.select({ memoryValue: robotMemory.memoryValue }).from(robotMemory).where(eq(robotMemory.memoryKey, MODEL_KEY)).limit(1);
+      } catch (error) {
+        const code = classifyBacktestError(error);
+        if (code !== 'neon_unavailable' && code !== 'neon_quota_exceeded') throw error;
+        database = null;
+        archiveSource = 'file';
+      }
+    }
+    if (!database) {
+      sampledDescending = loadBacktestRows({ from, to, scope, limit });
+      if (!sampledDescending) {
+        return res.status(503).json({ error: 'The archive database is not configured or temporarily unavailable.', code: 'neon_unavailable' });
+      }
+    }
     const rows = sampledDescending.reverse();
     const normalizedRows = normalizeArchiveRows(rows);
     const { eligible: analysisRows, excluded: qualityExcludedRows } = partitionBacktestRows(normalizedRows);
@@ -90,7 +110,6 @@ module.exports = async function handler(req, res) {
     for (const row of qualityExcludedRows) {
       for (const issue of assessRaceQuality(row).issues) qualityExclusionReasons[issue] = (qualityExclusionReasons[issue] || 0) + 1;
     }
-    const [storedAutomaticModel] = await database.select({ memoryValue: robotMemory.memoryValue }).from(robotMemory).where(eq(robotMemory.memoryKey, MODEL_KEY)).limit(1);
     const automaticModel = storedAutomaticModel?.memoryValue || null;
     const acceptedValidation = automaticModel?.lastAcceptedValidation || null;
     const automaticWeights = automaticModel?.weights;
@@ -362,6 +381,7 @@ module.exports = async function handler(req, res) {
       from,
       to,
       scope,
+      archiveSource,
       sampleLimit: limit,
       sampled: rows.length >= limit,
       storedRaces: rows.length,
