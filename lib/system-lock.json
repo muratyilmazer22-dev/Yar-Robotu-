@@ -22,7 +22,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "fe798f2d1e662933df9e564c3cd8d95105ae30427ce7979f96811ab215f2282b",
+    "index.html": "4d785632b3d16c5891c5cc9be1055b28fbe81d715b229d0aee3f7984370f7349",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -92,6 +92,7 @@
     "lib/six-leg-plan-backtest.js": "e0ee53c647f9a1997a56833e50fccf724057c455d00d0897bab0e744cb4a74f4",
     "lib/small-kurgu.js": "5460616c3f0243a6be0ac9fe39a72909702a2495d46e2a71ae4b5fc7ed40caa5",
     "lib/system-lock.js": "e72c049029464103a18497678f5bbc584b994f2948457da26e237090f20b4f3c",
+    "lib/system-spec.js": "b07223a194b513dd917f8401f61ca957ddcad555b40369097ed04e1f8d45f5de",
     "lib/tempo-proxy.js": "d2bd24fb8e6cdf2f7b54faccbe7c74ecdf5d663710edfb0a1c57af922a181250",
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
     "lib/tjk-csv.js": "316551ab591b5f9f5a36c0dea4282401ce868b0e546e757ac4ca13f8ff920aef",
@@ -104,7 +105,7 @@
     "parser.js": "f12b94124e9418390ad41a93643a113f3364e13d9a93b450cc6ea9db224191e1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
-    "script.js": "3c96ee6972e476c8523faab71ec2c86c1f1a3b524f9f915329ab669d48f2abee",
+    "script.js": "79ca421737315c1363bfba9888f09a5ba695dd1bcf1982540b66e7af1f942554",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -114,7 +115,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "0df097dde2149789d88b5b519e876f4d373387a7ab5fd63f42df387cbfd2b6c6",
+    "service-worker.js": "7cf5225f24de968185d5c2793098c0da00274936f6083301505ab2add88c2807",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -1419,6 +1420,69 @@
       "approvedBy": "kullanici",
       "date": "2026-12-12",
       "reason": "v221: v220 kopyalama kutusu geri alındı"
+    },
+    {
+      "file": "index.html",
+      "sha256": "071cc4042c0d1f0794d5f58b335e6cadf891693057872358d81cedf568641317",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v222: arayüz sadeleştirme (tek stil sayfası, sıralama, inert watchdog) ve sistem şartnamesi (docs + lib/system-spec.js)"
+    },
+    {
+      "file": "lib/system-spec.js",
+      "sha256": "b07223a194b513dd917f8401f61ca957ddcad555b40369097ed04e1f8d45f5de",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v222: arayüz sadeleştirme (tek stil sayfası, sıralama, inert watchdog) ve sistem şartnamesi (docs + lib/system-spec.js)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "0d6fc8f43deeab0497e23c702c85468abc30d3bc34410d807f32507705c4b990",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v222: arayüz sadeleştirme (tek stil sayfası, sıralama, inert watchdog) ve sistem şartnamesi (docs + lib/system-spec.js)"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "416a66d8df02cf9f2f78554f0dc1023a59a8215ba2737ee8f43afab881424e27",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v222: arayüz sadeleştirme (tek stil sayfası, sıralama, inert watchdog) ve sistem şartnamesi (docs + lib/system-spec.js)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "3d6e3af40f944b8ca63ad9c9e5935288074b2a54771a3b756ff19e2925e658bc",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v222: sistem şartnamesi canlı öz-kontrol satırı (system-spec.js tarayıcıya bağlandı)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "79ca421737315c1363bfba9888f09a5ba695dd1bcf1982540b66e7af1f942554",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v222: sistem şartnamesi canlı öz-kontrol satırı (system-spec.js tarayıcıya bağlandı)"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "fa04becbb61cd1e3c0ce0767e120e659929549443cf9f8d4547a42f66a17af6f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v222: sistem şartnamesi canlı öz-kontrol satırı (system-spec.js tarayıcıya bağlandı)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "4d785632b3d16c5891c5cc9be1055b28fbe81d715b229d0aee3f7984370f7349",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v223: sürüm damgası (system-spec canlı kontrolüyle birlikte)"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "7cf5225f24de968185d5c2793098c0da00274936f6083301505ab2add88c2807",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v223: sürüm damgası (system-spec canlı kontrolüyle birlikte)"
     }
   ]
 }

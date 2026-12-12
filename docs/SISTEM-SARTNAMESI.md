@@ -1,0 +1,204 @@
+# Yarış Robotu — Sistem Mimarisi, Matematiksel Şartname ve Kurgu Kuralları
+
+Bu belge sistemin bağlayıcı sözleşmesidir. Çekirdek modüllerde (`parser`, `scoring`,
+`coupon-optimizer`, `pipeline`) `Math.random` veya olasılıksal LLM üretimi kullanılmaz.
+Üretken AI yalnızca isteğe bağlı OCR katmanında metin çıkarmak için izole çalışır; sıralama,
+puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartnamesi** bölümünde
+özeti görünür.
+
+## 1. Ölçüm bulguları ve strateji ilkesi (1.349 koşu / 241 havuz)
+
+- **Saf EV:** Yüksek kesintili havuzlarda (TJK takeout ≈ %52,5) `EV = P_model × Oran > 1`
+  tek başına kârlı değildir (EV ≥ 1,30: 1.407 bahis / 37 isabet → ROI −%58; kesirli Kelly −%41).
+  Kupon motoru tek başına EV maksimizasyonu ile çalıştırılmaz.
+- **Sıralama gücü:** Piyasa sinyali (AGF + Ganyan) tek başına en güçlü referanstır
+  (top-1 ≈ %30–33, top-3 ≈ %62–65). 22 özellikli model (≈ %29,5 / %60,7) ve Benter
+  (≈ %28 / %60) piyasayı tek başına geçmez.
+- **Kazandıran politika:** Sistemin avantajı tek at tahmininden değil, piyasayı baz alıp
+  kolonları **kırılma ayaklarına** yığan kapsam optimizasyonundan gelir.
+- **Sürüm performansı** (241 havuz, 300 TL, kör test):
+
+  | sürüm | 4/6+ | 5/6+ | 6/6 |
+  |---|---|---|---|
+  | v207 öncesi (dengeli) | %43,6 | %18,3 | %3,7 |
+  | v208 (ilk 3 liste) | %48,1 | %20,7 | %4,1 |
+  | v212 (kırılma kurgusu) | %56,0 | %25,3 | %5,0 |
+  | v213 / v219 / v221 | %56,0 | %26,1 | %4,6 |
+
+## 2. Ayrıştırma ve veri sızdırmazlığı
+
+### 2.1 Bülten ayrıştırma (`parser`)
+- **Ayırıcı seçimi:** Satırdaki en sık ayırıcı (`\t`, `|`, `;`) kullanılır.
+- **Başlık eşleme:** Başlık satırı varsa sütunlar ada göre eşlenir (`N`, `At İsmi`, `Sıklet`,
+  `Jokey`, `HP`, `Son 6`, `KGS`, `s20`, `En İyi D.`, `Gny`, `AGF`, `St`, `İdm`); sütun sırası
+  değişse bile kayma olmaz.
+- **Konumsal yedek ve blokaj:** Başlık yoksa konumsal yedek devreye girer; sayısal sütunlar
+  hiç eşleşmezse **bloklayıcı** uyarı üretilir ve kupon üretilmez.
+- **Sarma satırı:** Üst satırdan az hücre taşıyan satır yalnızca doğrulanırsa birleştirilir;
+  bağımsız dolu satırlar birleştirilmez.
+- **Kimlik ve numara güvenliği:** At numarası (`N`) yoksa, tekrar ediyorsa, atlama/boşluk varsa
+  veya `St` (kapı) ile karışıyorsa kupon üretimi bloklanır. Eküri bağları ayrıştırılır.
+  Koşulmuş/sonuçlanmış ayaklar aktif altılıdan düşürülür; 6 açık koşu yoksa kupon üretilmez.
+
+### 2.2 Tarihsel veri ve sızdırmazlık
+- `enrichWithWorkouts` idman kayıtlarını; arşiv modülü at geçmişi, jokey/antrenör uyumu,
+  pist/mesafe uyumu, sınıf/grup, rakip ikili eşleşmeleri ve soy hattını yükler.
+- **Mutlak tarih kilidi:** Tüm arşiv ve eğitim sorguları `record.date < race.date` şartıyla
+  filtrelenir. Yarış günü veya sonrası hiçbir veri analiz/eğitim bağlamına sızdırılmaz.
+- **Anlık görüntü:** `captureAnalysisSnapshot` her analiz öncesi model sürümünü ve aktif
+  ağırlıkları dondurur.
+
+## 3. Puanlama motoru (22 özellik)
+
+### 3.1 Temel formüller (eksik/geçersiz girdi `null`, asla 0 değil)
+- `hpScore`: `maxHP > 0` ve `hp > 0` ise `(hp / maxHP) × 100`, aksi halde `null`.
+- `formScore`: `Son 6` içindeki geçerli rakamlar (`0` → 10. sıra); geçerli rakam yoksa `null`,
+  varsa `ortalama((10 − sıra) × 10)`.
+- `agfScore`: `maxAGF > 0` ve `agf > 0` ise `(agf / maxAGF) × 100`, aksi halde `null`.
+- `oddsScore`: `favoriteOdds > 1` ve `atOranı > 1` ise `(favoriteOdds / atOranı) × 100`.
+- `marketScore`: ikisi varsa `agfScore × 0,35 + oddsScore × 0,65`; biri varsa o; yoksa `null`.
+- `degreeScore`: en az 2 geçerli `timePace` ve `medyanPace > 0` ise
+  `clamp(50 + ((medyanPace − atPace) / medyanPace) × 400, 0, 100)`.
+- `weightScore`: en az 2 geçerli kilo varsa `clamp(50 + (medyanKilo − atKilo) × 2,5, 35, 65)`.
+- `restScore` (KGS): `gün > 0` ise `clamp(100 − |gün − 28| × 1,4, 20, 100)`; ilk start ise `null`.
+- `bestTimeFit`: en hızlıya 100, en yavaşa 0; ağırlığı `0` (yalnız gösterge).
+
+### 3.2 Ağırlık tablosu (`BASE_WEIGHT_POINTS`)
+Birincil 14 özellik (toplam 99): hp 22 · form 19 · market 17 · pedigree 7 · class 7 ·
+degree 6 · group 4,5 · hipodrom 4,5 · surface 3,5 · jockey 2,5 · distance 2 · rest 1,5 ·
+weight 1,5 · equipment 1,5.
+
+İkincil 8 özellik (toplam ≈ 1): dosage, headToHead, horseJockeyFit, pace, workout,
+marketMove, barrier, bestTimeFit (0). İkincil ağırlıklar arşiv kapsamı doğrulandıkça yalnızca
+walk-forward onayıyla güncellenir.
+
+> Uygulama notu: Depodaki `BASE_WEIGHT_POINTS` ölçülmüş ağırlıkları taşır; normalize edilmiş
+> paylar bu tablonun oranlarını korur. Ölçülen çekirdek 22 özellik: rating, form, market,
+> pedigree, dosageDistanceFit, groupFit, classHistory, timeFit, rivalFit, venueFit, weatherFit,
+> trackFit, jockeyFit, jockeyPairFit, distanceFit, restFit, weightFit, tackFit, speed,
+> workoutFit, marketMovementFit, bestTimeFit. `barrier` (kapı numarası) ayrı puanlanmaz; kapı
+> bilgisi gösterimde ve piyasa fiyatlamasında kullanılır. Ağırlık değişikliği walk-forward +
+> champion–challenger kapısı geçmeden yapılmaz.
+
+### 3.3 Piyasa uyumu ve normalizasyon
+- İkisi de varsa: `marketAgreement = 100 − |agfScore − oddsScore|`,
+  `marketMultiplier = max(0,15; marketAgreement / 100)`, `piyasaÇelişkisi = marketAgreement < 40`.
+- Aktif `market` ve `marketMove` ağırlıkları `marketMultiplier` ile çarpılır.
+- Mevcut özelliklerin etkili ağırlıkları 1,00'e normalize edilir:
+  `w_i = effectiveWeight_i / Σ effectiveWeight_active`, `rawScore = Σ w_i × featureScore_i`.
+
+### 3.4 Kapsam ve eksik veri büzüştürmesi
+- `coverageRatio = Σ baseWeight_active / 100`.
+- `independentCoveragePct = Σ baseWeight_independent_active / Σ baseWeight_independent_all × 100`
+  (market ve marketMove hariç 20 özellik).
+- `finalScore = 50 + (rawScore − 50) × √coverageRatio` (eksik veride 50'ye yakınsar).
+
+### 3.5 Olasılık ve kalibrasyon
+- `μ_i = finalScore_i`, `σ_i = 7 + (100 − coveragePct) × 0,08`.
+- `P(X_i > max_{j≠i} X_j)` deterministik Simpson integraliyle hesaplanır ve toplam 1,0'a
+  normalize edilir. Şartname alt sınırı M = 201 düğümdür; uygulama 1.200 aralık ve ±9σ
+  kullanır (daha ince ızgara, aynı dağılım).
+- Uniform büzüştürme: `shrinkFactor = min(0,75; 0,75 × max(0, n − 2) / 6)`,
+  `p_shrunk = (1 − shrinkFactor) × p + shrinkFactor × (1 / n)`.
+- Gösterim kalibrasyonu: `displayShare = normalize(p_shrunk ^ 1,3)` (monoton, sırayı bozmaz).
+- Sıralama: model doğrulanmışsa `modelShare ↓ → AGF ↓ → isim → atNo`; değilse tablo piyasa
+  sırasına göre dizilir, model skoru ikincil sütunda gösterilir.
+
+### 3.6 Güven, sinyal ve lider rozeti
+- **Güven:** Yüksek `coveragePct ≥ 70` ve `independentCoveragePct ≥ 60`; Orta `≥ 50` ve `≥ 35`;
+  aksi Düşük. `piyasaÇelişkisi` varsa bir kademe düşer.
+- **Sinyal:** Veri yetersiz: bağımsız aktif özellik < 2 veya bağımsız kapsam < 35 veya
+  kapsam < 40 veya piyasa yok. Sürpriz adayı: `performanceScore − marketScore ≥ 12`.
+  Favori riski: `marketScore − performanceScore ≥ 15`. Aksi: Sinyaller uyumlu.
+- **Lider rozeti:** Yüksek: lider–ikinci ≥ 15 ve bağımsız kapsam ≥ 50. Orta-yüksek: ≥ 12,5 ve
+  ≥ 50. Aksi Düşük.
+
+### 3.7 Öğrenme kapısı
+- `MODEL_VERSION = monte-carlo-analysis-v13-independent-group-fit`.
+- Yalnızca sonucu kesinleşmiş, kazananı belli ve `date < targetDate` kayıtlar eğitime alınır.
+- `walk-forward + champion-challenger` doğrulaması geçilmeden ağırlıklar değişmez.
+
+## 4. Kurgu (kupon optimizasyonu) motoru
+
+### 4.1 Ön koşullar ve birim fiyat
+- Güncel bülten hatasız ayrıştırılmış, bloklayıcı uyarı yok, havuzda 6 açık koşu var.
+- Birim fiyat `> 0` (TJK 1,25 TL; yabancı 1,00 TL; Finger Lakes 1,75 TL; kullanıcı değiştirebilir).
+- Hedef bütçe `> 0` ve `maxKolon = floor(hedefBütçe / birimFiyat) ≥ 1`.
+
+### 4.2 Havuz tespiti
+- `"1./2. 6'lı Ganyan X. koşudan başlar"` işaretleri varsa resmî başlangıç alınır.
+- Tek işaret + tam bahis menüsü → yalnız o havuz; tek işaret + eksik menü → tamamlayıcı havuz.
+- İşaret yoksa → ilk 6 ve son 6 koşu.
+- Resmî başlangıçtan 6 açık koşu kalmıyorsa ve son 6 tam koşu açıksa `adjustedFrom` ile son tam
+  altılıya kaydırılır; 6 açık koşu hiç yoksa kupon üretilmez.
+
+### 4.3 Seçim birimleri ve ayak sıralaması
+- Aynı eküri grubu tek seçim birimidir; ekürinin en yüksek piyasa/model sıralı atı temsilcidir,
+  birleşik AGF kullanılır.
+- Piyasa sırası: `min(AGF sırası, oran sırası)`; eşitlikte model sırası → isim.
+- **Piyasa favorisi:** piyasa sırası 1. **marketContender:** piyasa sırası 2 ve (AGF ≥ 20 veya
+  oran ≤ 4,00 veya fark dar). **Korunan adaylar:** favori + contender.
+- **Ayak içi sıralama:** liste sırası açıksa (varsayılan) ilk 3 seçim 16 sinyalli liste
+  puanına göre (`AGF × 8` + kilo, jokey formu, son 6, pist, mesafe, sınıf, handikap, sprint,
+  start no, eküri, pedigri, ahır niyeti, akrabalık × 1), 4.+ seçimler piyasa (sonra model)
+  sırasına göre. Kapalıysa `piyasa ilk 2 → model ilk 2 → piyasa gerisi → model gerisi`.
+
+### 4.4 Tek at (banko) doğrulama (`isValidatedSingle`)
+Tümü sağlanmalı:
+1. Ayakta `marketContender` olmamalı.
+2. Lider eküri olmamalı.
+3. Liderin piyasa sırası 1 (piyasa favorisi) olmalı.
+4. Liderde `AGF ≥ 35` veya (`oran > 1` ve `oran ≤ 2,50`).
+5. Liderin güveni "Düşük" olmamalı.
+6. Liderin `independentCoveragePct ≥ 50`.
+7. `(liderPuan − ikinciPuan) ≥ 12,5 + (100 − independentCoveragePct) × 0,05`.
+
+### 4.5 Ayak zorluğu (`classifyRaceDifficulty`)
+- **chaos:** `independentCoveragePct < 25` veya (aktif at ≥ 6 ve ilk-3 model payı < 0,50).
+- **trap:** lider–ikinci ≥ 20 ve 2.–5. yayılım ≤ 15 ve 2. ile 3. fark ≤ 5.
+- **easy:** lider model payı ≥ 0,34 ve (lider–ikinci ≥ 8 veya pay farkı ≥ 0,08) ve
+  bağımsız kapsam ≥ 55 ve ilk-3 AGF payı ≥ 70.
+- **hard:** diğerleri.
+
+### 4.6 Mod seçimi (`selectCouponMode`)
+- Kullanıcı "Kırılma kurgusu"nu açtıysa → `break`.
+- Aksi halde: 6 açık koşu yoksa veya `maxKolon < 240` → dengeli; 6/6 avcısı yapısal tabanı
+  (`3^kaos × 2^(6−kaos)`) bütçeyi aşıyorsa → dengeli; (easy ≥ 2 ve chaos ≥ 2) veya
+  (easy ≥ 3 ve hard ≥ 2) → 6/6 avcısı; diğerleri → dengeli.
+
+### 4.7 Kolon dağıtımı
+- **Dengeli (`getFlexibleCouponPlan`):** tam kapsam bütçeye sığıyorsa tüm saha; sığmıyorsa
+  trap-duyarlı hedefler, sonra DP (`optimizeCouponCounts`):
+  `allocationPriority = (1 + (1 − bağımsızKapsam/100)) × zorlukÇarpanı × (1 + max(0, 100 − ilk2AgfKapsamı)/100)`
+  (chaos 1,20 · trap 1,25 · hard 1,10 · easy 0,90). DP hedefi
+  `Σ allocationPriority × ln(max(1e−6, kapsam))` + bonus/ceza. En fazla 1 tek at; korunan
+  favori/contender tabanı korunur; güvenli tabanın altına inilirse `budgetCoverageLimited`.
+- **6/6 avcısı (`getSixHunterPlan`):** chaos ayakları 3, diğerleri 2 at; kalan bütçe DP ile
+  `Σ ln(kapsam)` maksimize edilerek dağıtılır.
+- **Kırılma (`getBreakPlan`):** her ayak 1 atla başlar; her adımda `Δln(kapsam) / Δkolon` en
+  yüksek ayağa +1 at eklenir; tek atlı ayakta piyasa favorisi 0. sıraya alınır.
+  `budgetCoverageLimited = false`; tam kapsam seçilemediyse `budgetNarrowed = true`.
+- **Yarış Robotu şablonu:** her ayak 2 at + en düşük AGF kapsamlı ayağa 3. at (96 kolon);
+  kullanıcı bütçesi varsa bütçeyi aşmayacak şekilde daraltılır.
+
+### 4.8 Kupon doğrulama kalkanı (`verifyCouponPlan`)
+Geçmezse kupon üretilmez:
+1. Ayak sayısı 6 ve her ayakta `1 ≤ n_a ≤ birimSayısı`.
+2. `kolon = ∏ n_a` ve `tutar = round(kolon × birimFiyat, 2)`.
+3. `tutar ≤ hedefBütçe` (kuruşu kuruşuna).
+4. Her ayak modun izin verdiği minimum seçim sayısını sağlıyor.
+5. Çoklu ayaklarda ve kırılma modunda korunan piyasa favorisi (bütçe elverdiğince contender) var.
+6. Kırılma modunda tek atlı her ayakta 0. sıradaki seçim piyasa favorisi.
+
+## 5. 6/6 tahmini, ikramiye aralığı ve sınırlar
+- **6/6 tahmini:** 6 ayağın tamamında AGF kütlesi ≥ 50 ise `∏(seçilen AGF kapsamı/100) × 0,75`
+  ("piyasa bazlı"), değilse `∏ seçilen modelShare` ("model kapsamına göre").
+- **İkramiye aralığı:** `safeAgf = max(0,05; eküriBirleşikAgf)`;
+  `ikramiye = (birimFiyat × (1 − 0,525)) / ∏(safeAgf/100)`. En yüksek AGF çarpımı alt sınırı,
+  en düşük AGF çarpımı üst sınırı verir. `0,525` TJK 6'lı Ganyan kesintisidir; yabancı havuzlarda
+  yaklaşık göstergedir.
+- **Günlük kontrol listesi:**
+  1. Okunan koşu/at sayısı bültenle birebir mi, bloklayıcı/sütun kayma uyarısı yok mu?
+  2. Düşük kapsamlı atların puanı 50'ye çekilmiş mi?
+  3. `kolon × birim = tutar ≤ bütçe` ve korunan favoriler kuponda mı?
+  4. Kırılma modunda tek atlı ayakların 0. sırasında piyasa favorisi var mı?

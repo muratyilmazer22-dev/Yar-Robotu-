@@ -107,6 +107,15 @@
 - **“Görünmez” at:** skoru 50'ye ±2 içinde kalan 605 geçmişsiz at (%13,6) → kazanma **%3,1**. Bu atlar sıralamada bilgi taşımıyor; AGF'siz bültende bu oran büyür.
 - **Karar: kod değişmedi.** Mevcut davranış (nötr 50 + piyasa ağırlıklı) ölçümle tutarlı; ilk-start cezası/bonusu eklemek için kanıt yok. Pratik kural: geçmişsiz atı **piyasa sırasıyla** oyna, modelin piyasadan kopardığı geçmişsiz ata güvenme, banko yapma; piyasa dışı tek tutarlı ek sinyal **jokey/antrenör geçmişi**. Modelin 4–6 bandındaki cömertliği kupon için “kapsam” bilgisiyle tutarlı, hassas seçim değil.
 
+## Current state (v223)
+- Cache: `race-analysis-shell-v223`; tests: 856.
+- **Arayüz sadeleştirildi ve şartname sisteme bağlandı (kullanıcı isteği).** `index.html` dört ayrı `<style>` bloğu yerine tek, yinelenmeyen bir stil sayfası kullanıyor; `hidden` artık her yerde `display:none!important` ile çalışıyor (kurulum düğmesi sızıntısı kapandı) ve `.alert`/`.status.error` gibi dinamik sınıflar global olarak stillendi (önce yalnız `#ogrenmeLogAlani` altında tanımlıydı, diğer mesaj kutuları stilsiz kalıyordu).
+- **Sonuç sekmesi yeniden sıralandı.** “Hafıza ve yedekler” bloğu artık açılışta en üste taşınmıyor; “Diğer araçlar” (arşiv, kupon, geriye dönük test, model ayarları, not bankası, uzman notları, yedek) tek bir katlanır alanda en altta. Birincil kart sonuç girişidir. Kullanılmayan gizli TJK içe aktarma kartı kaldırıldı; arşiv özeti durumu `archiveStatus` alanına yazılıyor.
+- **Başlangıç `inert` kilidi artık takılamaz.** Kabuk yalnız hafıza geri yüklenirken inert; 4 saniyelik watchdog ve normal kaldırma ile hata durumunda arayüz kilitli kalmaz.
+- **Sistem şartnamesi eklendi.** `docs/SISTEM-SARTNAMESI.md` (mimari, 22 özellik formülleri, olasılık/kalibrasyon, banko kuralı, zorluk sınıfları, mod seçimi, kolon dağıtımı, doğrulama kalkanı, 6/6 ve ikramiye sınırları) ve uygulama içinde **Analiz → Sistem şartnamesi** bölümü. `lib/system-spec.js` sözleşmeyi makine-okunur tutar (`CONTRACT`, `verify`) ve `lib/system-spec.test.js` canlı modülleri denetler: 22 özellik, piyasa 0,35/0,65, büzüştürme 0,75, γ=1,3, kesinti 0,525, tek at kapsamı 50, planlayıcı/pipeline varlığı ve çekirdekte `Math.random` olmaması. Tarayıcıya da yüklenir; açılışta **“Canlı kontrol: 8/8 geçti”** satırını basar. Şartname ve modül service worker ön önbelleğinde.
+- **Değişmeyen:** puanlama ağırlıkları, kupon planları, kalibrasyon, arşiv ve 6/6 matematiği. `scoring.js`, `parser.js`, `lib/coupon-optimizer.js` ve `lib/pipeline.js` dondurulmuş çekirdekte aynı.
+- Kilit: `index.html`, `script.js`, `service-worker.js`, `lib/system-spec.js` onay kaydıyla güncellendi.
+
 ## Current state (v221)
 - Cache: `race-analysis-shell-v221`; tests: 851.
 - **v220’de eklenen “analiz + puanlama + kupon kopyalama kutusu” kullanıcı isteğiyle geri alındı.** `index.html`, `script.js`, `ui.test.js` ve kilit kaydı v219 davranışına döndü; sürüm v221’e çekildi ki v220 önbelleğindeki istemciler güncellensin.

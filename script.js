@@ -762,7 +762,11 @@ let lastDatabaseSyncSucceeded = null;
   let bulletinSaveTimer = null;
   let databaseSyncChain = Promise.resolve();
 const $ = (id) => document.getElementById(id);
-document.querySelector(".shell")?.setAttribute("inert", "");
+// Keep the shell inert only while the stored memory is restored. A watchdog guarantees the UI
+// can never stay permanently unresponsive if startup throws before the restore completes.
+const shellElement = document.querySelector(".shell");
+shellElement?.setAttribute("inert", "");
+window.setTimeout(() => shellElement?.removeAttribute("inert"), 4000);
 const recoveryDiagnostics = [];
 function recordRecoveryDiagnostic(type, detail = {}) {
   recoveryDiagnostics.push({ type, path: detail.path || null, attempts: detail.attempts || 0, status: detail.status || null, at: new Date().toISOString() });
@@ -1619,6 +1623,27 @@ function showMessage(target, text, type = "") {
   target.innerHTML = `<div class="alert ${type}">${escapeHtml(text)}</div>`;
   target.scrollIntoView({ behavior: "auto", block: "nearest" });
 }
+function renderSystemSpecStatus() {
+  const card = $("systemSpec");
+  if (!card || !window.RaceSystemSpec) return;
+  const result = window.RaceSystemSpec.verify({
+    scoring: window.RaceScoring,
+    coupon: window.CouponOptimizer,
+    calibration: window.RaceProbabilityCalibration,
+    pipeline: window.RacePipeline
+  });
+  let line = $("systemSpecStatus");
+  if (!line) {
+    line = document.createElement("p");
+    line.id = "systemSpecStatus";
+    line.className = "hint";
+    line.setAttribute("role", "status");
+    (card.querySelector(".spec-body") || card).append(line);
+  }
+  const passed = result.checks.filter((check) => check.ok).length;
+  line.textContent = `${window.RaceSystemSpec.describe()} Canlı kontrol: ${passed}/${result.checks.length} geçti${result.ok ? "" : " · uyumsuzluk var"}.`;
+}
+
 function renderDeterministicModelInventory() {
   const summary = $("deterministicInventorySummary");
   const list = $("modelFeatureList");
@@ -3593,7 +3618,7 @@ function loadArchiveSummary() {
   if (archiveSummaryPromise) return archiveSummaryPromise;
   archiveSummaryPromise = (async () => {
     const target = $("historySummary");
-    const status = $("historyStatus");
+    const status = $("archiveStatus");
     if (!target) return false;
     try {
       const response = await window.RaceRobotRecovery.createRecoveryFetch()("/api/history/", { headers: { Accept: "application/json" } });
@@ -4769,16 +4794,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     installButton.hidden = true;
   });
   window.addEventListener("appinstalled", () => { installButton.hidden = true; });
+  renderSystemSpecStatus();
 
   const archiveSignalControls = $("archiveSignalControls");
   if (archiveSignalControls) {
     [$("refreshArchiveBtn"), $("archiveStatus")].filter(Boolean).forEach((element) => archiveSignalControls.append(element));
-  }
-  const memoryPanel = $("panel-hafiza");
-  const learningContent = $("panel-ogrenme")?.querySelector(".panel-detail-content");
-  if (memoryPanel && learningContent) {
-    memoryPanel.classList.remove("panel", "panel-details");
-    learningContent.prepend(memoryPanel);
   }
   let restoreFailed = false;
   let restoreTimeout;
@@ -5082,6 +5102,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   if (state.predictions?.length) lastAnalysis = latestPredictionRun(state.predictions);
   compactResultsTools();
+  // Advanced memory tools belong at the bottom of the result tab, inside the collapsed
+  // "Diğer araçlar" area, so the primary result-entry card stays first.
+  const memoryPanel = $("panel-hafiza");
+  const toolsContent = document.querySelector(".results-tools .results-tools-content");
+  const learningContent = $("panel-ogrenme")?.querySelector(".panel-detail-content");
+  if (memoryPanel && (toolsContent || learningContent)) {
+    memoryPanel.classList.remove("panel", "panel-details");
+    (toolsContent || learningContent).append(memoryPanel);
+  }
   rebuildHistoricalIndexes();
   updateMemory();
   renderTrainingReport();
