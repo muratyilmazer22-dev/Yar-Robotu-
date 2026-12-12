@@ -502,3 +502,10 @@ test('the result image status helper is defined', () => {
   assert.match(script, /function setResultImageStatus\(message, isError = false\)/);
   assert.match(script, /resultsImageStatus/);
 });
+
+test('a failed paste returns to the bulletin tab with the parser detail', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  assert.match(script, /if \(!input\) \{\s*setTab\("bulten"\)/);
+  assert.match(script, /if \(!parsed\.races\.length\)[\s\S]{0,900}setTab\("bulten"\)/);
+  assert.match(script, /parseDetail = parsed\.blockingWarnings/);
+});
