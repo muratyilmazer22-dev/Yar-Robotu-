@@ -610,6 +610,69 @@ function openStateDatabase() {
     request.onerror = () => resolve(null);
   });
 }
+const ARCHIVE_CACHE_DB = "race-analysis-archive";
+const ARCHIVE_CACHE_STORE = "snapshot";
+const ARCHIVE_CACHE_KEY = "domestic";
+const ARCHIVE_CACHE_VERSION = 2;
+const ARCHIVE_CACHE_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+let archiveCacheDbPromise = null;
+function openArchiveCacheDatabase() {
+  if (archiveCacheDbPromise) return archiveCacheDbPromise;
+  archiveCacheDbPromise = new Promise((resolve) => {
+    if (!window.indexedDB) { resolve(null); return; }
+    const request = indexedDB.open(ARCHIVE_CACHE_DB, 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(ARCHIVE_CACHE_STORE)) {
+        request.result.createObjectStore(ARCHIVE_CACHE_STORE, { keyPath: "id" });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => resolve(null);
+  });
+  return archiveCacheDbPromise;
+}
+async function readArchiveCache() {
+  const database = await openArchiveCacheDatabase();
+  if (!database) return null;
+  return new Promise((resolve) => {
+    try {
+      const request = database.transaction(ARCHIVE_CACHE_STORE, "readonly").objectStore(ARCHIVE_CACHE_STORE).get(ARCHIVE_CACHE_KEY);
+      request.onsuccess = () => {
+        const value = request.result;
+        if (!value || value.version !== ARCHIVE_CACHE_VERSION || !Array.isArray(value.rows) || !value.rows.length) {
+          resolve(null);
+          return;
+        }
+        if (!Number.isFinite(value.savedAt) || Date.now() - value.savedAt > ARCHIVE_CACHE_MAX_AGE_MS) {
+          resolve(null);
+          return;
+        }
+        resolve(value);
+      };
+      request.onerror = () => resolve(null);
+    } catch { resolve(null); }
+  });
+}
+function writeArchiveCache({ rows, quality, foreignSummary }) {
+  return openArchiveCacheDatabase().then((database) => {
+    if (!database) return false;
+    return new Promise((resolve) => {
+      try {
+        const transaction = database.transaction(ARCHIVE_CACHE_STORE, "readwrite");
+        transaction.objectStore(ARCHIVE_CACHE_STORE).put({
+          id: ARCHIVE_CACHE_KEY,
+          version: ARCHIVE_CACHE_VERSION,
+          savedAt: Date.now(),
+          quality: quality || "",
+          rows,
+          foreignSummary: foreignSummary || null
+        });
+        transaction.oncomplete = () => resolve(true);
+        transaction.onerror = () => resolve(false);
+      } catch { resolve(false); }
+    });
+  }).catch(() => false);
+}
 async function restoreState() {
   stateDb = await openStateDatabase();
   if (!stateDb) return loadLegacyState();
@@ -1461,7 +1524,7 @@ async function loadArchivedResults() {
   button.disabled = true;
   status.textContent = "Kayıtlı arşivdeki sonuçlar aranıyor…";
   try {
-    const query = new URLSearchParams({ date, city });
+    const query = new URLSearchParams({ date, city, compact: "1" });
     const response = await window.RaceRobotRecovery.createRecoveryFetch()(`/api/race-history?${query}`, { headers: { Accept: "application/json" }, cache: "no-store" });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Kayıtlı arşiv okunamadı.");
@@ -3670,10 +3733,22 @@ function requestHistoricalArchiveSync({ force = false, deferOutcomes = false } =
   if (archiveSyncPromise) return archiveSyncPromise;
   if (archiveCacheLoaded && !force) return Promise.resolve(true);
   archiveSyncAttempted = true;
-  archiveSyncPromise = syncHistoricalArchive(deferOutcomes).finally(() => {
+  archiveSyncPromise = syncHistoricalArchive(deferOutcomes, { force }).finally(() => {
     archiveSyncPromise = null;
   });
   return archiveSyncPromise;
+}
+function runWhenIdle(callback, timeout = 1500) {
+  return new Promise((resolve) => {
+    const run = async () => {
+      try { resolve(await callback()); } catch { resolve(undefined); }
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(() => void run(), { timeout });
+    } else {
+      window.setTimeout(() => void run(), 0);
+    }
+  });
 }
 let archiveProjectionToken = 0;
 let archiveProjectionChain = Promise.resolve();
@@ -3694,7 +3769,7 @@ function scheduleArchiveProjection(context, defer) {
   window.setTimeout(start, 0);
   return Promise.resolve(true);
 }
-async function projectArchiveOutcomes({ usableArchive, foreignSummary, archiveFileQuality, suspectedCount, status }) {
+async function projectArchiveOutcomes({ usableArchive, foreignSummary, archiveFileQuality, archiveFromCache, suspectedCount, status }) {
   // Projecting 1.349 rows in one pass blocked the main thread for ~0.6 s on desktop and ~2.4 s on
   // a throttled phone, right after the coupon appeared. Yield every 100 rows so the UI can paint.
   const converted = [];
@@ -3730,9 +3805,15 @@ async function projectArchiveOutcomes({ usableArchive, foreignSummary, archiveFi
   state.archiveForeignVenues = (foreignSummary?.venues || []).map((row) => row.city).slice(0, 12);
   state.archiveForeignFirstDate = foreignSummary?.firstDate || "";
   const archiveChanged = freshCount > 0;
-  const persistence = archiveChanged ? await persistCurrentMemory() : null;
-  renderTrainingReport();
-  updateMemory();
+  // The projection runs after the coupon has painted. Persisting the memory and rebuilding the
+  // large stats/history panels used to block the main thread for ~0.6 s desktop / ~2.5 s mobile
+  // here; both now run in an idle slice, so the coupon stays interactive while they finish.
+  const persistence = archiveChanged ? await runWhenIdle(() => persistCurrentMemory()) : null;
+  if (archiveChanged) {
+    await runWhenIdle(() => renderTrainingReport());
+  } else {
+    await runWhenIdle(() => { renderTrainingReport(); updateMemory(); });
+  }
   if (status) {
     const foreignKnown = foreignSummary !== null;
     const foreignLabel = foreignKnown ? `${state.archiveForeignCount.toLocaleString("tr-TR")} yabancı` : "yabancı bilinmiyor";
@@ -3754,11 +3835,13 @@ async function projectArchiveOutcomes({ usableArchive, foreignSummary, archiveFi
       : state.archiveForeignCount
         ? ` Yabancı arşiv ${state.archiveForeignCount.toLocaleString("tr-TR")} koşu (${state.archiveForeignCountries.slice(0, 6).join(", ")}${state.archiveForeignCountries.length > 6 ? "…" : ""}); yabancı satırlar yalnızca o gün/hipodrom istendiğinde okunur, model eğitimine girmez.${neonForeign ? "" : bridgeNote}`
         : ` Neon arşivinde yabancı pist kaydı yok.${bridgeNote}`;
-    const sourceLabel = archiveFileQuality === "complete"
-      ? "Yerleşik arşiv dosyasından"
-      : archiveFileQuality
-        ? "Yerleşik arşiv anlık görüntüsünden (kısmi)"
-        : "Neon arşivinden";
+    const sourceLabel = archiveFromCache
+      ? "Yerleşik arşiv önbelleğinden"
+      : archiveFileQuality === "complete"
+        ? "Yerleşik arşiv dosyasından"
+        : archiveFileQuality
+          ? "Yerleşik arşiv anlık görüntüsünden (kısmi)"
+          : "Neon arşivinden";
     const snapshotNote = archiveFileQuality
       ? (archiveFileQuality === "complete"
         ? " Neon kapalı; yerleşik tam arşiv dosyası kullanıldı."
@@ -3771,7 +3854,7 @@ async function projectArchiveOutcomes({ usableArchive, foreignSummary, archiveFi
   }
   return { convertedCount: converted.length, freshCount, correctedCount, persistence };
 }
-async function syncHistoricalArchive(deferOutcomes = false) {
+async function syncHistoricalArchive(deferOutcomes = false, { force = false } = {}) {
   if (archiveSyncInProgress) return;
   archiveSyncInProgress = true;
   const status = $("archiveStatus");
@@ -3787,21 +3870,37 @@ async function syncHistoricalArchive(deferOutcomes = false) {
     // the venue/horse history the analysis reads. Foreign meetings are millions of runners
     // behind them but play no part in scoring, so they are reported as a summary and read
     // row-by-row when a date or racecourse needs them (loadArchivedResults).
-    const archive = [];
+    let archive = [];
     // Vercel yanıt sınırı 4,5 MB: 500 satırlık sayfalar hem Neon hem dosya yedeği için güvenli.
     const pageSize = 500;
     let archiveFileQuality = "";
-    for (let offset = 0; ; offset += pageSize) {
-      const response = await window.RaceRobotRecovery.createRecoveryFetch()(`/api/race-history?scope=domestic&limit=${pageSize}&offset=${offset}`, { headers: { Accept: "application/json" } });
-      const page = await response.json();
-      if (!response.ok) throw new Error(page.error || "Arşiv hizmetine ulaşılamadı.");
-      if (!Array.isArray(page)) throw new Error("Arşiv yanıt biçimi beklenmiyor.");
-      const quality = response.headers.get("X-Archive-File-Quality");
-      if (quality) archiveFileQuality = quality;
-      archive.push(...page);
-      if (page.length < pageSize) break;
+    let foreignSummary = null;
+    let archiveFromCache = false;
+    let archiveCacheSavedAt = 0;
+    if (!force) {
+      const cached = await readArchiveCache();
+      if (cached) {
+        archive = cached.rows;
+        archiveFileQuality = cached.quality || "";
+        foreignSummary = cached.foreignSummary || null;
+        archiveFromCache = true;
+        archiveCacheSavedAt = cached.savedAt;
+      }
     }
-    const foreignSummary = await loadForeignArchiveSummary();
+    if (!archiveFromCache) {
+      for (let offset = 0; ; offset += pageSize) {
+        const response = await window.RaceRobotRecovery.createRecoveryFetch()(`/api/race-history?scope=domestic&limit=${pageSize}&offset=${offset}&compact=1`, { headers: { Accept: "application/json" } });
+        const page = await response.json();
+        if (!response.ok) throw new Error(page.error || "Arşiv hizmetine ulaşılamadı.");
+        if (!Array.isArray(page)) throw new Error("Arşiv yanıt biçimi beklenmiyor.");
+        const quality = response.headers.get("X-Archive-File-Quality");
+        if (quality) archiveFileQuality = quality;
+        archive.push(...page);
+        if (page.length < pageSize) break;
+      }
+      foreignSummary = await loadForeignArchiveSummary();
+      void writeArchiveCache({ rows: archive, quality: archiveFileQuality, foreignSummary });
+    }
     // A snapshot can carry finish-order numbers; those rows must not feed the model context.
     const suspectedCount = archive.filter((row) => window.RaceArchiveNumbering?.suspected(row)).length;
     const usableArchive = archive.filter((row) => !window.RaceArchiveNumbering?.suspected(row));
@@ -3813,7 +3912,7 @@ async function syncHistoricalArchive(deferOutcomes = false) {
     state.archiveDomesticCount = usableArchive.length;
     state.archiveRaceCount = usableArchive.length;
     state.archiveLatestDate = usableArchive.map((row) => String(row.race_date || "").slice(0, 10)).sort().at(-1) || "";
-    state.archiveSyncedAt = new Date().toISOString();
+    state.archiveSyncedAt = new Date(archiveFromCache ? archiveCacheSavedAt : Date.now()).toISOString();
     state.archiveForeignCount = Number(foreignSummary?.total || 0);
     state.archiveForeignCountries = (foreignSummary?.countries || [])
       .map((row) => row.name || row.code || "Bilinmiyor")
@@ -3821,9 +3920,9 @@ async function syncHistoricalArchive(deferOutcomes = false) {
       .sort();
     state.archiveForeignVenues = (foreignSummary?.venues || []).map((row) => row.city).slice(0, 12);
     state.archiveForeignFirstDate = foreignSummary?.firstDate || "";
-    const projectionContext = { usableArchive, foreignSummary, archiveFileQuality, suspectedCount, status };
+    const projectionContext = { usableArchive, foreignSummary, archiveFileQuality, archiveFromCache, suspectedCount, status };
     if (deferOutcomes) {
-      if (status) status.textContent = `Yerleşik arşivden ${usableArchive.length.toLocaleString("tr-TR")} koşu alındı; sonuç özetleri arka planda hazırlanıyor.`;
+      if (status) status.textContent = `${archiveFromCache ? "Yerleşik arşiv önbelleğinden" : "Yerleşik arşivden"} ${usableArchive.length.toLocaleString("tr-TR")} koşu alındı; sonuç özetleri arka planda hazırlanıyor.`;
       scheduleArchiveProjection(projectionContext, true);
       return true;
     }

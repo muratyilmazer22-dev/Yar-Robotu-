@@ -3,8 +3,9 @@ const { refreshAutomaticModel } = require('../lib/automatic-learning');
 const { repairArchiveDatabase } = require('../lib/archive-repair-db');
 const { syncRecentTjkResults } = require('../lib/tjk-sync');
 const { MODEL_VERSION } = require('../lib/model-version');
+const { computeAndStoreWalkForward } = require('../lib/walk-forward-store');
 
-const STEPS = new Set(['all', 'prepare', 'sync', 'repair', 'refresh']);
+const STEPS = new Set(['all', 'prepare', 'sync', 'repair', 'refresh', 'walkforward']);
 
 function isAuthorized(authorization, secret) {
   if (typeof authorization !== 'string' || typeof secret !== 'string' || !secret) return false;
@@ -17,7 +18,7 @@ function errorCode(error, fallback) {
   return error?.code || error?.name || fallback;
 }
 
-function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syncRecentTjkResults, repair = repairArchiveDatabase, getSecret = () => process.env.CRON_SECRET } = {}) {
+function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syncRecentTjkResults, repair = repairArchiveDatabase, walkForward = computeAndStoreWalkForward, getSecret = () => process.env.CRON_SECRET } = {}) {
   return async function modelRefreshHandler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -82,6 +83,20 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syn
         repaired: archiveRepair?.repaired ?? null,
         unresolved: archiveRepair?.unresolved ?? null
       };
+    }
+
+    if (requested === 'walkforward') {
+      const stepStart = elapsed();
+      try {
+        const report = await walkForward();
+        steps.walkforward = { ms: elapsed() - stepStart, ok: true, error: null, races: report?.races ?? null, computedAt: report?.computedAt ?? null };
+        return res.status(200).json({ ok: true, step: requested, walkForward: report, steps, durationMs: elapsed() });
+      } catch (error) {
+        const code = errorCode(error, 'WALK_FORWARD_FAILED');
+        steps.walkforward = { ms: elapsed() - stepStart, ok: false, error: code };
+        console.error('[model-refresh] Walk-forward precompute failed:', code);
+        return res.status(500).json({ ok: false, step: requested, error: 'Walk-forward precompute failed.', code, steps, durationMs: elapsed() });
+      }
     }
 
     if (requested === 'all' || requested === 'refresh') {
