@@ -1,5 +1,5 @@
 {
-  "lockedAt": "2026-12-11",
+  "lockedAt": "2026-12-12",
   "files": {
     ".github/workflows/auto-deploy.yml": "5ef8c8df82a8c5879a28a17dc46b8e71806747a4d5bcb5f9f23f1d95e2aa3322",
     ".github/workflows/import-tjk.yml": "456f89c59e752a5348339e6c1e4d558a27df54a5f3fea6456a4e750440da8e5c",
@@ -22,7 +22,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "7f78151982ddc5a682d806f47f90b6af70b7c584e19fc5dd557b6cf9023b6f9b",
+    "index.html": "5b38632d1238dc1ce657584c0d2d2a54a18d811c679668b3bf6b64f72c26df5a",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -51,7 +51,7 @@
     "lib/db/schema.js": "0b0c36c63ddedaf1c6b70a0d118e2112a4ea4d18c4493b410a264c72591277b6",
     "lib/ekuri.js": "47b0aee92a090f73f91df1fbab1c865b47fd5d3def4b98cccd272c16c55ed2a5",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
-    "lib/formula-lab.js": "21b9c65411d22f3e1208f0eaab2c3b604ded04555b5cf724ff3ac10647f5b1af",
+    "lib/formula-lab.js": "a5f47a6fae1490ab5ec5e82a3cada1d95fcb47b936913db0d2637f2b36c420ce",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
@@ -103,7 +103,7 @@
     "parser.js": "f12b94124e9418390ad41a93643a113f3364e13d9a93b450cc6ea9db224191e1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "15d30ce8d0ad2007f76053c9ee1d18853dbd9f562729cb325e6a3245c0c38b63",
-    "script.js": "1fb13e39eef0065bc8d9940fc80fef1b87aa3680858cd84b3ba8288dc95953c2",
+    "script.js": "2adc5e699375adc84daba0b2e4e49c73d80e5234305aadb0df3629d972a1afeb",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -112,7 +112,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "758b5c0b12779f4136be7ab008be31a36483b7a173ff0f331d35bfed432e509d",
+    "service-worker.js": "1da77f5e70cc8c296047f96ea55f457ac0da07a7396d1b85b927d16cdf5d6a23",
     "vercel.json": "73bac070c93850d4e2248975ce3f36cdc201ebd0d8a6b523ea1299d0f2f31a5f"
   },
   "approvals": [
@@ -1249,6 +1249,76 @@
       "approvedBy": "kullanici",
       "date": "2026-12-11",
       "reason": "özel ağırlık + Harville ilk-2 (v215)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "008c10651d89752e7109cb29269d362174b3d37fb68d2ad0233ee176032d6ef9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v216: kullanici istegiyle formül laboratuvarı yapıştırılan bültende otomatik çalışır ve kendi seçim kaydını tutar; sonuç girilince lider/ilk-3 isabeti izlenir. Puanlama, kupon, ağırlık ve kalibrasyon değişmedi."
+    },
+    {
+      "file": "lib/formula-lab.js",
+      "sha256": "7681dd35e2e5b79ce3c8d14c8fce11a80809d016df737120320fe18989ca1b66",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v216: kullanici istegiyle formül laboratuvarı yapıştırılan bültende otomatik çalışır ve kendi seçim kaydını tutar; sonuç girilince lider/ilk-3 isabeti izlenir. Puanlama, kupon, ağırlık ve kalibrasyon değişmedi."
+    },
+    {
+      "file": "script.js",
+      "sha256": "d403a629e481750c6b28a4f4bc5d0e20a9c04a8136b44c2ac30c6734a9675337",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v216: kullanici istegiyle formül laboratuvarı yapıştırılan bültende otomatik çalışır ve kendi seçim kaydını tutar; sonuç girilince lider/ilk-3 isabeti izlenir. Puanlama, kupon, ağırlık ve kalibrasyon değişmedi."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "7a6fd70a7dbce0ea214b5469e7c0ca82794a28f489157555505ab5c056cd9894",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v216: kullanici istegiyle formül laboratuvarı yapıştırılan bültende otomatik çalışır ve kendi seçim kaydını tutar; sonuç girilince lider/ilk-3 isabeti izlenir. Puanlama, kupon, ağırlık ve kalibrasyon değişmedi."
+    },
+    {
+      "file": "script.js",
+      "sha256": "7bb6eb4d3a4739d5ef8d9cece55da0b8ad613e94c5b07b8074b7f352b30850cc",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v216: formül laboratuvarı kaydı sonuçlandıktan sonra dondurulur; geçmiş isabet geriye dönük değişmez."
+    },
+    {
+      "file": "index.html",
+      "sha256": "5b38632d1238dc1ce657584c0d2d2a54a18d811c679668b3bf6b64f72c26df5a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v217: formül laboratuvarı düzeltmeleri (β/Beyer 0 korunur, piyasa yokken Benter modele düşer, temizlemede laboratuvar sıfırlanır) + sürüm v217."
+    },
+    {
+      "file": "lib/formula-lab.js",
+      "sha256": "a5f47a6fae1490ab5ec5e82a3cada1d95fcb47b936913db0d2637f2b36c420ce",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v217: formül laboratuvarı düzeltmeleri (β/Beyer 0 korunur, piyasa yokken Benter modele düşer, temizlemede laboratuvar sıfırlanır) + sürüm v217."
+    },
+    {
+      "file": "script.js",
+      "sha256": "4037a8d41a1977d880da261f515558dc37ac785a5408bc01cb955daf561bbfc8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v217: formül laboratuvarı düzeltmeleri (β/Beyer 0 korunur, piyasa yokken Benter modele düşer, temizlemede laboratuvar sıfırlanır) + sürüm v217."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "1da77f5e70cc8c296047f96ea55f457ac0da07a7396d1b85b927d16cdf5d6a23",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v217: formül laboratuvarı düzeltmeleri (β/Beyer 0 korunur, piyasa yokken Benter modele düşer, temizlemede laboratuvar sıfırlanır) + sürüm v217."
+    },
+    {
+      "file": "script.js",
+      "sha256": "2adc5e699375adc84daba0b2e4e49c73d80e5234305aadb0df3629d972a1afeb",
+      "approvedBy": "kullanici",
+      "date": "2026-12-12",
+      "reason": "v217: temizlemede bayat bülten önizlemesi de temizlenir."
     }
   ]
 }

@@ -470,3 +470,26 @@ test('formula lab exposes custom weights and the Harville top-2 column', () => {
   assert.match(script, /RaceHarville\?\.secondPlace/);
   assert.match(script, /İlk-2 %/);
 });
+
+test('the formula lab follows the pasted bulletin and tracks its own record', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  const analysisBody = script.slice(script.indexOf('async function renderAnalysis'), script.indexOf('function couponLegsForRaces'));
+
+  assert.match(html, /id="formulaLabRecord"/);
+  assert.match(analysisBody, /renderFormulaLab\(\)/);
+  assert.match(script, /document\.querySelectorAll\("#formulaLab input"\)/);
+  assert.match(script, /formulaLabRuns: Array\.isArray/);
+  assert.match(script, /function recordFormulaLabRaces/);
+  assert.match(script, /if \(existing\?\.evaluated\) continue;/);
+  assert.match(script, /function evaluateFormulaLabRun/);
+  assert.match(script, /evaluateFormulaLabRun\(resultDate, resolvedCity, race\.no, winner\)/);
+  assert.match(script, /FormulaLab\.summarizeRuns/);
+  assert.match(script, /function formulaLabNumber/);
+  assert.match(script, /beta: formulaLabNumber\("formulaBenterBeta", 0\.9\)/);
+  assert.match(script, /AGF\/oran yok; Benter sütunu özel modele eşitlenir/);
+  const invalidate = script.slice(script.indexOf('const invalidateAnalyzedCoupon'), script.indexOf('$("hamBultenInput")?.addEventListener("input", invalidateAnalyzedCoupon)'));
+  assert.match(invalidate, /lastAnalysis = \[\];/);
+  assert.match(invalidate, /renderFormulaLab\(\);/);
+  assert.match(invalidate, /bultenOnizleme"\)\?\.replaceChildren/);
+});

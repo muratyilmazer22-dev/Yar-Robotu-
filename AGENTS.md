@@ -3,7 +3,7 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 836 tests).
+- Tests: `npm test` (Node test runner; 841 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
@@ -86,6 +86,43 @@
 - **WolframAlpha / Desmos / GeoGebra:** sembolik dogrulama ve olasilik/kaplama egrisi cizimi icin yararli; uretimde yer almaz (API ucretli/ gereksiz bagimlilik).
 - **Colab / Jupyter / R / statsmodels:** kosullu logit, karisik model, bootstrap gibi **offline** deneyler icin yararli; uretim Node/Vercel oldugu icin yeni Python bagimliligi eklenmez.
 - **Karar:** uygulamaya harici hesap makinesi/API **eklenmedi**. Cevrimici istatistik araclari yalnizca **dogrulama katmani** olarak kullanilir; her yeni p-degeri kesin binom/chi-square ile capraz kontrol edilir.
+
+## İlk kez koşan / verisi olmayan atlar denetimi, 2026-12-12 (analiz; kod değişmedi)
+- **Kurulum:** `tmp/archive-before-import.json` 1.343 koşu / 14.186 aktif at; kazanan gizli. “Geçmişsiz” = atın adına yarış tarihinden **önce** doğrulanmış start yok. Arşiv 3 aylık olduğu için bu, gerçek ilk startın **üst sınırıdır** (daha önce koşmuş at da geçmişsiz görünür). Betikler `/tmp/firsttime.js`, `/tmp/firsttime2.js`.
+- **Özel “ilk kez koşuyor” kuralı yok.** Parser'da start sayısı alanı yok; sistem yalnız “doğrulanmış geçmiş yok” durumunu bilir (`historicalStarts: 0`). Eksik özellik **null** kalır, sıfır sayılmaz: `weightedFeatureScore` yalnız mevcut ağırlıklarla ortalama alır ve skoru kapsam kadar 50'ye çeker — `score = 50 + (ham − 50) × √kapsam`. Olasılıkta sapma `7 + (100 − kapsam) × 0,08` ile genişler, sonra uniform shrink 0,75 uygulanır.
+- **Geçmişsiz at neyle puanlanıyor:** market %98,6 · `weightFit` %100 (saha medyanı sıkletten türetilir) · `jockeyFit` %80,4 · rating (HP) %73,2 · pedigree %40,4. Yok: form, timeFit, classHistory, venueFit, trackFit, distanceFit, restFit, rivalFit, tackFit, jockeyPairFit. Yani sıralamayı fiilen **piyasa + HP + jokey + sıklet** taşıyor.
+- **Ölçüm:** atların **%31,2'si** geçmişsiz; kazanma **%9,0** vs geçmişli **%9,7** (saha ortalaması ≈%9,5). Geçmişsiz atların **tamamı** “Veri yetersiz” sinyali ve “Düşük” güven alıyor; ort kapsam **%31,7** (bağımsız %22,3).
+- **Piyasa bunları doğru fiyatlıyor:** geçmişsiz atların AGF payı **%29,9**, gerçek kazanan payı **%29,8** (at payı %31,2). Aynı AGF kovasında kazanma: 35+ **%47,3** (n=169) vs %39,9 · 20–35 %25,5 vs %22,4 · 10–20 %12,5 vs %14,6 · <10 %3,7 vs %4,6. Yön 35+ lehine ama n küçük, anlamlı değil.
+- **Model sırası:** 1. sırada 426 geçmişsiz at, kazanma **%32,6** (tüm model liderleri %29,6) → model lideri yaptıysa normalden kötü değil. 2–3: %14,5 vs %16,1 · **4–6: %5,9 vs %9,3** · 7+: %2,7 vs %3,6. Yani model, geçmişsiz atı **4–6 bandında biraz cömert** yerleştiriyor.
+- **Kapsam kovası kazanmayı değiştirmiyor:** <20 %8,0 · 20–30 %9,0 · 30–40 %9,2 · 40–50 %9,3. Düşük kapsam tek başına kayıp nedeni değil; bilgiyi piyasa taşıyor.
+- **Bülten verisi de yoksa (HP ve form boş):** 1.190 at (%8,4), kazanma **%8,2**, kapsam %17,9. Yalnız market + `weightFit` kalan 110 at: **%4,5**. Yani gerçek “hiç veri” atı saha ortalamasının yarısı kadar kazanıyor.
+- **Kupon:** geçmişsiz at model ilk-2'de 852 kez (koşu başına 0,63; top-2 yuvaların %31,7'si) → “güvenli taban”ın yaklaşık üçte biri geçmişsiz olabiliyor. Ama **tek at (banko) olamıyor**: `isValidatedSingle` `confidence === 'Düşük'` ve `marketContender` guard'ı yüzünden reddediyor (arşivde 1.349 ayakta 0 tek). Bütçe zorunlu tek ata düşürürse istisna. “Form wildcard”/“Sinyaller uyumlu” seçimi de geçmişsiz atı hiç almıyor (sinyali “Veri yetersiz”).
+- **AGF yoksa:** 63 geçmişsiz at, kapsam **%13,8**, skor medyanı **50,3** (36,6–69,1) → sıra büyük ölçüde 50 çevresinde ve ada göre; AGF'siz bültende ilk-start sıralaması bilgi taşımıyor.
+- **Formül laboratuvarı:** aynı null/renormalize mantığı. Form/Derece/Sınıf boşsa “Özel %” 50'ye çekilir; Benter piyasa ile harmanlar; Kelly adil oranla hesaplanır; Beyer `bestTime` yoksa “–”; İlk-2 % Harville ile gelir. Laboratuvar softmax τ=10 kullandığı için dağılım ana modelden daha düz — deneysel gösterim.
+- **Skoru fiilen kim taşıyor (etkin pay, mevcut olduğunda):** market **%46,9** · rating (HP) **%49,5** · jockeyFit %7,1 · weightFit %4,4 · pedigree %18,4. Yani geçmişsiz atın skoru ≈ **HP + piyasa**; jokey/sıklet/pedigri küçük tilt. Tipik profiller (teorik pay): HP+piyasa+sıklet → HP %54,3 / piyasa %42,0 / sıklet %3,7 (kapsam %35,8) · +jokey → %51,2 / %39,5 / %5,8 / %3,5 (kapsam %38,1) · +pedigri → HP %44,0 / piyasa %34,0 / pedigri %14,0 (kapsam %44,2) · HP yoksa piyasa tek başına **%80–92**.
+- **Profil tablosu (HP/Jokey/Pedigri), kazanma:** HPJ- 1.419 at %9,1 · HPJP 1.092 %9,6 · HP-- 657 %9,1 · -JP 597 %9,2 · -J- 457 %7,9 · **--- (yalnız piyasa+sıklet) 110 at %4,5** · HP-P 75 %10,7 · --P 26 %7,7. Yani HP veya jokey geçmişinden biri varsa kazanma saha ortalamasında; yalnız “hiç veri” profili yarıya düşüyor.
+- **Tek sinyal gücü (geçmişsiz atlar arasında AUC):** market **0,786** · jockeyFit 0,649 · rating 0,636 · pedigree 0,565 · **weightFit 0,444 (ters)**.
+- **Piyasa dilimi içinde kalan bilgi (AUC 0,5 = piyasanın üstüne katkı yok):** rating Q1 0,63 / Q2 0,47 / Q3 0,58 / Q4 0,45 / Q5 0,52 → **tutarlı değil** (HP büyük ölçüde piyasanın kopyası; r=0,44). **jockeyFit beş dilimde de 0,52–0,58** → tek tutarlı ek sinyal (r=0,36). pedigree 0,48–0,65 (gürültülü). weightFit Q1 **0,36** (uzun oranlıda ters), Q4–Q5 0,55–0,57.
+- **Model ile piyasa çelişince piyasa kazanıyor:** geçmişsiz model lideri 426 atın 355'i zaten piyasa favorisi; **model lideri ama piyasa favorisi değilse kazanma %19,4** (67 at) vs favori olduğunda %34,2. Model ilk-2 + piyasa 4+ → **%7,6** (79 at); piyasa ilk-2 + model 4+ → **%15,3** (59 at). Genel olarak model top-1 %34,8 = piyasa %35,0, top-3 %67,3 vs %65,5 (fark yok).
+- **“Görünmez” at:** skoru 50'ye ±2 içinde kalan 605 geçmişsiz at (%13,6) → kazanma **%3,1**. Bu atlar sıralamada bilgi taşımıyor; AGF'siz bültende bu oran büyür.
+- **Karar: kod değişmedi.** Mevcut davranış (nötr 50 + piyasa ağırlıklı) ölçümle tutarlı; ilk-start cezası/bonusu eklemek için kanıt yok. Pratik kural: geçmişsiz atı **piyasa sırasıyla** oyna, modelin piyasadan kopardığı geçmişsiz ata güvenme, banko yapma; piyasa dışı tek tutarlı ek sinyal **jokey/antrenör geçmişi**. Modelin 4–6 bandındaki cömertliği kupon için “kapsam” bilgisiyle tutarlı, hassas seçim değil.
+
+## Current state (v217)
+- Cache: `race-analysis-shell-v217`; tests: 843.
+- **v216 yayına alınırken bulunan üç laboratuvar hatası düzeltildi (gösterim).**
+  1. **β=0 / Beyer=0 sessizce varsayılana dönüyordu.** `formulaLabParams` `Number(value) || varsayılan` kullanıyordu; β=0 (saf model) ve Beyer katsayısı 0 (düzeltme yok) 0,9 / 0,18'e dönüyordu. Artık `formulaLabNumber(id, fallback)` boş/geçersiz dışında **0'ı korur**.
+  2. **AGF/oran yokken Benter sütunu tamamen 0 oluyordu.** `FormulaLab.benter` boş piyasa vektörüyle çarpınca her olasılık 0'a düşüyordu; bülten yarış gününden önce yapıştırıldığında tablo “Benter 0.0” gösteriyor ve kayıt ilk 3 seçimi bozuluyordu. Artık piyasa kütlesi 0 ise **model olasılıklarına düşer** (normalize), geçersiz β 0,9 kabul edilir ve kart “Bu bültende AGF/oran yok; Benter sütunu özel modele eşitlenir.” notunu basar.
+  3. **“Bülteni temizle” / bülten düzenleme laboratuvarı ve önizlemeyi temizlemiyordu.** `invalidateAnalyzedCoupon` `lastAnalysis`'i bırakıyor ve `renderFormulaLab()` çağırmıyordu; eski koşular laboratuvarda kalıyordu. Artık `lastAnalysis = []`, `bultenOnizleme` boşaltılır ve `renderFormulaLab()` çağrılır (çıktı “Önce bülteni yapıştırıp analizi başlatın.” olur, kayıt satırı “bu bültende” sayımını düşürür, eski “Okunan bülten” tablosu kalmaz).
+- **Testler:** `lib/formula-lab.test.js` +2 (piyasa yok → model; geçersiz β), `ui.test.js` yeni guard'lar (`formulaLabNumber`, piyasa notu, temizleme yolu). Toplam **843**.
+- **Deploy:** `feature/formula-lab-fixes-v217` → *Test suite* → *Auto deploy to main* → Vercel; canlıda `v217` doğrulanacak.
+- Puanlama, kupon, ağırlıklar, kalibrasyon ve 6/6 matematiği değişmedi; kilit yeni hash'lerle onaylandı.
+
+## Current state (v216)
+- Cache: `race-analysis-shell-v216`; tests: 841.
+- **Formül laboratuvarı artık yapıştırılan bülteni kendiliğinden izliyor ve kendi kaydını tutuyor (gösterim).** `renderAnalysis` bitince `renderFormulaLab()` otomatik çalışır; β, Kelly c, Beyer katsayısı ve özel ağırlık kaydırıcılarından biri değişince 300 ms sonra yeniden hesaplanır. “Hesapla” düğmesi elle yedek olarak duruyor.
+- **Kayıt takip:** her koşu için `tarih|PİST|koşu no` anahtarıyla ilk 3 Benter seçimi ve kullanılan parametreler `state.formulaLabRuns` içine yazılır (en fazla 400 koşu). Sonuç yapıştırılıp kaydedilince `compareResults` kazananı bu kayıtla karşılaştırır; koşu başlığında `kayıt: kazanan #N · lider ✓/✗ · ilk-3 ✓/✗`, laboratuvar üstünde toplu satır (`N koşu izlendi · M sonuçlandı · Benter lideri X/M · ilk-3 Y/M · bu bültende K koşu`) görünür. Kayıt, model tahmini olmayan koşularda da değerlendirilir; **sonuçlandıktan sonra kayıt dondurulur** (β/ağırlık değiştirmek geçmiş isabeti geriye dönük değiştirmez).
+- `lib/formula-lab.js` `runKey`, `topPicks`, `evaluateRun`, `summarizeRuns` (11 test); `ui.test.js` 1 test daha. **Puanlama, kupon, ağırlık, kalibrasyon ve 6/6 matematiği değişmedi**; kayıt yalnızca laboratuvarın kendi seçimlerini izler.
+- Kilit: `lib/formula-lab.js`, `index.html`, `script.js`, `service-worker.js` onay kaydıyla.
 
 ## Current state (v215)
 - Cache: `race-analysis-shell-v215`; tests: 836.
