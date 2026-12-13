@@ -90,7 +90,7 @@
     "lib/serverless/gateway.js": "567642ab95e9d8e8f85616c00179dc77563dd54e7292b5270742f4f04d8ff1f4",
     "lib/serverless/history.js": "1830c4e3bfd1f9706335d9570c537a445fc8d87207504ad17645d19e6464ff9b",
     "lib/serverless/model-memory.js": "f16021b4b9c431b573f44eb9677daeaef48ea153da631788b6826458b24ec10c",
-    "lib/serverless/race-history.js": "5333a6663213ec13416960b99a9ed6f8f277723283df62558cb0882685bf67d1",
+    "lib/serverless/race-history.js": "a8883c70a723dcdfd51fccf9927dba4f32779ce4be4f35eb778ccb4f9a421ccd",
     "lib/serverless/shadow-signals.js": "ef9809630edfed32c019cbe916e4e866692130efe53305bb4017d251f7688da8",
     "lib/serverless/workouts.js": "033968e43122d6252cf590128669a68de4f2e8080e760f1efa72fdbeb01b9326",
     "lib/shadow-signal-learning.js": "281c6a970715c80eff6a218e173e7fa9b4ad3e8b9ced6e31e898635eea51559d",
@@ -2681,6 +2681,13 @@
       "approvedBy": "kullanıcı",
       "date": "2026-12-13",
       "reason": "v253: arşivin %87'si kullanılmıyordu. Eski TJK CSV'si program numarası sütununa bitiş sırasını yazmış; veri isimle hizalı olduğu ölçüldü (kazanan AGF 2,01x vs temiz 2,06x). repairFinishOrder numarayı isme göre yeniden veriyor (deterministik, idempotent, kazanan korunur). Uygun koşu 180 → 1.341, top-1/top-3 değişmedi (29,8/61,1). Dosya complete olduğu için /api/backtest Neon'suz dosyadan çalışıyor. Sürüm v253."
+    },
+    {
+      "file": "lib/serverless/race-history.js",
+      "sha256": "a8883c70a723dcdfd51fccf9927dba4f32779ce4be4f35eb778ccb4f9a421ccd",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "v253b: dosya arşivi tam olduğu için tarih/pist sorguları da dosyadan yanıtlanıyor (aralık içinde). Aralık dışı ve yabancı ülke dürüst 503 olarak kalıyor. Böylece 'Arşivden yükle' düğmesi Neon olmadan çalışıyor."
     }
   ]
 }
