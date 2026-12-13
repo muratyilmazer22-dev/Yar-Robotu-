@@ -55,7 +55,7 @@
     "lib/db/index.js": "555bacac4f4e069b77c4803f9c9aa2f3727b327ba2dc5e78be402a94a3ef3e7d",
     "lib/db/schema.js": "0b0c36c63ddedaf1c6b70a0d118e2112a4ea4d18c4493b410a264c72591277b6",
     "lib/dosage-live.js": "098df2103380796c4146d0396a5fcbc343bb0102f2d3fdc01606926945d7dca1",
-    "lib/ekuri.js": "47b0aee92a090f73f91df1fbab1c865b47fd5d3def4b98cccd272c16c55ed2a5",
+    "lib/ekuri.js": "0dc2e76c718b976ebb8e2f271f34b7fb92b141330320a9a4bcbdb515a67bfe4d",
     "lib/error-boundary.js": "1cb5e3dc584d010494340031301b73dfa3de4cd6ec1253e5af8c8b4782ff6fa5",
     "lib/feature-flags.js": "8b245e2135832dfa87d6e31226ce85153d9e29ed0873809177ffe6eb7899722c",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
@@ -113,7 +113,7 @@
     "package.json": "59cb273897a5631d7c79e204d51fc4f9662b7e833d57854fe6665331243284f0",
     "parser.js": "c90db9502d5793fc6cc760d3142f539291b9060bee2084f68b21788d138965c2",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
-    "scoring.js": "bc0f2fbb12dfd6d2a0044a18f98533a415d1e93a87d481e915b9792ac59a3089",
+    "scoring.js": "103539b355a5e4fb2f6d1cfc0f92c412c0a6818b89d0df00a6964b6b4c916a75",
     "script.js": "ea24996459cb7ec70a7b02e6ee279dbe000c9dab910118972305c45405381097",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
@@ -2477,6 +2477,20 @@
       "approvedBy": "kullanıcı",
       "date": "2026-12-13",
       "reason": "marketFirst bayrağı selectionUnits içinde kayboluyordu; at listesi üstündeki piyasa-sırası uyarısı artık render ediliyor (gösterim; puanlama/sıralama/kupon değişmedi)"
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "103539b355a5e4fb2f6d1cfc0f92c412c0a6818b89d0df00a6964b6b4c916a75",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Onaylı puanlama değişikliği: market ağırlığı 17→34 puan (17/118,5 → %14,3 → %25,1). 5 katlı walk-forward: top-3 %60,6→%62,2 (p=0,010, 4/5 kat); kupon 262 havuz 5/6+ %22,1→%27,1 (+17/-4, p=0,007), 4/6+ %55,3→%57,3, 6/6 +1/-3 (gürültü)."
+    },
+    {
+      "file": "lib/ekuri.js",
+      "sha256": "0dc2e76c718b976ebb8e2f271f34b7fb92b141330320a9a4bcbdb515a67bfe4d",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Eküri birim sırası ve kupon sırası artık gösterilen PUAN'a göre (eşitlikte modelShare). 262 havuzluk kupon taraması iki anahtar için birebir aynı (4/6+, 5/6+, 6/6); amaç sıra ile basılan puanın çelişmemesi."
     }
   ]
 }

@@ -40,7 +40,7 @@
   // Relative points, normalized once so the published weights are real shares of the score.
   // A second, near-identical "bulletin" weight set used to live here; it was never reached
   // because every caller passes explicit weights, so tuning it changed nothing in production.
-  const BASE_WEIGHT_POINTS = { rating: 22, form: 19, market: 17, pedigree: 7, dosageDistanceFit: 4, groupFit: 4.5, classHistory: 7, timeFit: 6, rivalFit: 2.5, venueFit: 4.5, weatherFit: 2.5, trackFit: 3.5, jockeyFit: 2.5, jockeyPairFit: 3, distanceFit: 2, restFit: 1.5, weightFit: 1.5, tackFit: 1.5, speed: 3.5, workoutFit: 2.5, marketMovementFit: 1, bestTimeFit: 0 };
+  const BASE_WEIGHT_POINTS = { rating: 22, form: 19, market: 34, pedigree: 7, dosageDistanceFit: 4, groupFit: 4.5, classHistory: 7, timeFit: 6, rivalFit: 2.5, venueFit: 4.5, weatherFit: 2.5, trackFit: 3.5, jockeyFit: 2.5, jockeyPairFit: 3, distanceFit: 2, restFit: 1.5, weightFit: 1.5, tackFit: 1.5, speed: 3.5, workoutFit: 2.5, marketMovementFit: 1, bestTimeFit: 0 };
   const BASE_WEIGHT_TOTAL = Object.values(BASE_WEIGHT_POINTS).reduce((sum, value) => sum + value, 0);
   const BASE_WEIGHTS = Object.fromEntries(Object.entries(BASE_WEIGHT_POINTS).map(([key, value]) => [key, value / BASE_WEIGHT_TOTAL]));
   const FEATURE_LABELS = {

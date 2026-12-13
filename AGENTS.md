@@ -7,6 +7,17 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v249)
+- Cache: `race-analysis-shell-v249`; tests: 903.
+- **Puanlama ağırlığı ilk kez kanıtla değişti: `market` 17 → 34 puan.** Piyasa ağırlığı %14,3 → **%25,1**, rating %18,6 → %16,2, form %16,1 → %14,0. Gerekçe: piyasa tek doğrulanmış sinyal; model piyasanın kopyası (Spearman 0,84) ve en büyük ağırlığı (HP) ölçümde zarar veriyordu.
+- **Dış örneklem (5 kat, 1.328 koşu, 2026-09-06→12-06):** top-3 **%60,6 → %62,2** (McNemar +41/−20, **p=0,010**, 4/5 kat pozitif) · top-1 %30,0 → %30,0 · `market×3` top-3 %62,9 (5/5 kat) ama kuponda daha zayıf.
+- **Kupon (262 havuz, 300 TL, 1,25 TL, gerçek `planCoupon`):** 5/6+ **%22,1 → %27,1** (+17/−4, **p=0,007**) · 4/6+ %55,3 → **%57,3** (+10/−5, p=0,30) · 6/6 15 → 13 havuz (+1/−3, p=0,63, gürültü) · ortalama isabet 3,62 → **3,69** · kolon 232 (değişmedi).
+- **Ağırlık taraması (aynı harness):** market×2 en iyi · market×3 5/6+ %26,3 / 6/6 11 · HP×0,5 4/6+ %57,6 ama 5/6+ %26,7 / 6/6 11 · market×2+HP×0,5 top-3 %63,2 (en iyi sıralama) ama kuponda 4/6+ %55,3 → **tek başına market×2 seçildi**.
+- **Sıralama tutarlılığı düzeltildi: `lib/ekuri.js` artık gösterilen PUAN'a göre sıralıyor** (eşitlikte `modelShare`). Önce `modelShare` ile sıralıyordu ve basılan puanla çelişiyordu (K3'te 61,80 puanlı #9, 61,90 puanlı #3'ün önüne geçiyordu). 262 havuzluk kupon taramasında iki anahtar **birebir aynı** (4/6+, 5/6+, 6/6) → performans nötr, yalnızca tutarlılık. Aynı ölçüm: score sırası vs share sırası top-3 %58,6 vs %58,7 (p=0,75), ilk-3 kümesi 1.291/1.328 aynı.
+- **Bu tur ölçülüp REDDEDİLENLER:** `marketAgreement` sönümlemesi (AGF ile oran çelişince piyasa ağırlığını %15'e kadar kısıyor): sönümlemeli top-3 %61,3 vs sönümlemesiz %61,6 (p=0,63), güçlü sönümleme diliminde %56,5 vs %59,7 (n=62, p=0,69) → **zararsız, dokunulmadı**. `form` ağırlığı: arşivde **0/14.680** kapsama olduğu için ölçülemiyor; formül doğrulandı (0 = koşmamış → 10 sayılıp 0 katkı, `111111`=90 · `00000`=0), canlı kartta 8 atta 38–65 aralığında.
+- **Zincir denetimi (tekrar, İzmir kartı):** 82/82 at puanlandı, puan sırası ihlali 0, `modelShare` toplamı 1, kuponun her ayağı model ilk N, eküri birleştirmesi sırayı bozmuyor. Kopukluk yok; tek düzeltilen şey ağırlık ve sıra anahtarıydı.
+- **Doğrulama:** 903 test, smoke PASS, golden 2/2, `lock:verify` yeşil; `scoring.js` + `lib/ekuri.js` çekirdek hash'leri onaylı güncellendi. İzmir 1–6 havuzu 300 TL: 240 kolon, sayaçlar 3-2-1-2-5-4, doğrulama geçti.
+
 ## Current state (v248)
 - Cache: `race-analysis-shell-v248`; tests: 903.
 - **`marketFirst` bayrağı `selectionUnits` içinde kayboluyordu (gerçek hata, düzeltildi).** `scoreRace` piyasa sırasındaki diziyi `marketFirst = true` ile işaretliyor, ama `buildRaceMarkup` onu `RaceEkuri.selectionUnits(...)` ile sarıyor ve bu fonksiyon **yeni dizi** döndürüyor → bayrak düşüyor. Sonuç: v116'da eklenen "bu tablo piyasa sırasına göre dizildi" uyarısı **hiçbir zaman görünmedi**; kullanıcı puanların neden azalmadığını göremedi. `buildRaceMarkup` artık bayrağı `analysisSnapshot.activeModel.source !== "shared-validated"` ile yeniden kuruyor; `ui.test.js` bunu pinliyor.
