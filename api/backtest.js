@@ -94,8 +94,10 @@ module.exports = async function handler(req, res) {
           .limit(limit);
         [storedAutomaticModel] = await database.select({ memoryValue: robotMemory.memoryValue }).from(robotMemory).where(eq(robotMemory.memoryKey, MODEL_KEY)).limit(1);
       } catch (error) {
-        const code = classifyBacktestError(error);
-        if (code !== 'neon_unavailable' && code !== 'neon_quota_exceeded') throw error;
+        // classifyBacktestError nesne döndürür ({status, code, body}); eskiden string ile
+        // karşılaştırıldığı için koşul her zaman doğruydu ve dosya yedeği hiç çalışmıyordu.
+        const classified = classifyBacktestError(error);
+        if (classified.status !== 503) throw error;
         database = null;
         archiveSource = 'file';
       }

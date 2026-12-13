@@ -103,3 +103,27 @@ test('firebase config route loads as CommonJS and returns the public web configu
     else process.env.apiKey = saved;
   }
 });
+
+test('an unreachable database falls back to the committed file instead of failing the backtest', async () => {
+  // v253b: classifyBacktestError nesne döndürüyor; string karşılaştırması yüzünden dosya yedeği
+  // hiç çalışmıyordu ve canlıda DATABASE_URL varken backtest 503 veriyordu.
+  const saved = { DATABASE_URL: process.env.DATABASE_URL, SUPABASE_POSTGRES_URL: process.env.SUPABASE_POSTGRES_URL, SUPABASE_POSTGRES_URL_NON_POOLING: process.env.SUPABASE_POSTGRES_URL_NON_POOLING };
+  process.env.DATABASE_URL = 'postgres://u:p@127.0.0.1:1/none';
+  delete process.env.SUPABASE_POSTGRES_URL;
+  delete process.env.SUPABASE_POSTGRES_URL_NON_POOLING;
+  try {
+    delete require.cache[require.resolve('./api/backtest')];
+    const handler = require('./api/backtest');
+    const response = responseRecorder();
+    await handler({ method: 'GET', query: { limit: '40', scope: 'domestic' } }, response);
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.body.archiveSource, 'file');
+    assert.ok(response.body.evaluatedRaces >= 20);
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    delete require.cache[require.resolve('./api/backtest')];
+  }
+});
