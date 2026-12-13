@@ -24,11 +24,11 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "7037f67124bbff7833fb30c575aa5b8cde4bd18e6812e60c7052917f719fc928",
+    "index.html": "c31d5e327bb83e71a16231048af5e8f1e8feb572c677128f4d89e723f9c97477",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
-    "lib/advanced-model-evaluation.js": "99dbca5f30a01f6440aafba1bf7916577082e4829b7c180fcf41df438881baa2",
+    "lib/advanced-model-evaluation.js": "4cd33a921fe1528199f0b254299c16390224f901fc72de01a982b508a5743416",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
     "lib/archive-file.js": "8ed485af1762df63839394a77e339107896360c4b678ce2205c6c02f64152726",
     "lib/archive-normalization.js": "48339b0e3faa86018282d14b81d5b405b4673b48220455049a423d08820596b0",
@@ -40,7 +40,7 @@
     "lib/archive-repair.js": "2abb1a6d6d9e98efb0f63e05b3e7b415e054f5ba95ead2103a7026d58fc2c33b",
     "lib/archive-scoring.js": "5a5a0d19133246a39f4bc8ad47f2f28d2f042d7a99a7121726f312ddddbdecdd",
     "lib/archive-validation.js": "6d34efa33d2732b1fa7354133dc2a664b5c4a6a1d8bd387637a130e1eab3e841",
-    "lib/automatic-learning.js": "94e7e9ae76eb0fadcfc2eaedf4055bce8681443f7032cb812fe663bb99d37d4a",
+    "lib/automatic-learning.js": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
     "lib/backtest-economics.js": "2e88862fff45cbc9a4c5e363e0960b2c09e9a52bb38d94ce8451ff848d143103",
     "lib/backtest-metrics.js": "1c1dbba842f21a1875aa91fc1f4116ef11d631c2e2e4e1c68687c0362c55dc90",
     "lib/bridge-archive.js": "5a717e73755c1c396743125d2667191d970fa97ad9fd95b9d8d577f5e269f530",
@@ -55,7 +55,7 @@
     "lib/db/index.js": "555bacac4f4e069b77c4803f9c9aa2f3727b327ba2dc5e78be402a94a3ef3e7d",
     "lib/db/schema.js": "0b0c36c63ddedaf1c6b70a0d118e2112a4ea4d18c4493b410a264c72591277b6",
     "lib/dosage-live.js": "098df2103380796c4146d0396a5fcbc343bb0102f2d3fdc01606926945d7dca1",
-    "lib/ekuri.js": "47b0aee92a090f73f91df1fbab1c865b47fd5d3def4b98cccd272c16c55ed2a5",
+    "lib/ekuri.js": "0dc2e76c718b976ebb8e2f271f34b7fb92b141330320a9a4bcbdb515a67bfe4d",
     "lib/error-boundary.js": "1cb5e3dc584d010494340031301b73dfa3de4cd6ec1253e5af8c8b4782ff6fa5",
     "lib/feature-flags.js": "8b245e2135832dfa87d6e31226ce85153d9e29ed0873809177ffe6eb7899722c",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
@@ -70,15 +70,15 @@
     "lib/pedigree-dosage.js": "30f3c74a49c7fc9aba32710d155492a253f53f2c580950c54f7dbbfa508d5e8e",
     "lib/pedigree-history.js": "da284864f02fc6bed631b6a710cd8131413893137eb8202073328e68b4da6ee9",
     "lib/personal-race-archive.js": "6c5bb980869b1bca214a6e2f067bfa8a072fb636cc896005372796f981552cd1",
-    "lib/pipeline.js": "74804296dd35a5d5030e0072f5e7b2d23aea87ee25cd0480694659e6ecd6bb1f",
+    "lib/pipeline.js": "facf6493ff1ccc0127b6592c1e52202a9fc0c402ccc42c5bc14909218e21fdbd",
     "lib/pool-confidence.js": "d9d3375e5eeee7e728fb93f83364f087d01be7eb78f41052e8216f104c071f08",
     "lib/pool-value.js": "7565c5875b927512b37a421875d9ea9eeca4ae97aadc70c3cca3d247d5bd4a82",
     "lib/pre-race-check.js": "0c6b0e471f8ca79467dbef4a92d0cf9991aa5e4f99f56c739b7945709525fd49",
     "lib/private-result-images.js": "82ca8c242c7bc78b49d77f0f58ac4892174789cc279bbeba9c0f204947f5d17c",
     "lib/probability-calibration.js": "37de888e4b249df0c8f1a046940359ea45c1406b2bacf1aa4dbe98abcf7096e4",
-    "lib/program-fields.js": "0f61d8ebebb407ec104c0fe2f4980098d1e0983dbf9cf3e02f05c71097b9d306",
+    "lib/program-fields.js": "f34443dec993b8ce4b1f60d16e4f6e8910182efefcea8eaf1e255b9909936edd",
     "lib/program-snapshot.js": "279501a3b826fc655dbc1f0a08dba440b3175d7a022aad25fcf9dd1f78dd2d44",
-    "lib/race-context.js": "22327c49b71b1755fa4f67a0a7f3fa18c5446cc86e890f53dc035963f6c2be81",
+    "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
     "lib/ranking-change-watch.js": "ddb06ab1919a3db582c9819cdf048fb972f806290a5971473590a45a4eef1d5e",
@@ -98,6 +98,8 @@
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
     "lib/six-leg-plan-backtest.js": "e0ee53c647f9a1997a56833e50fccf724057c455d00d0897bab0e744cb4a74f4",
     "lib/small-kurgu.js": "5460616c3f0243a6be0ac9fe39a72909702a2495d46e2a71ae4b5fc7ed40caa5",
+    "lib/start-experience.js": "e98cd5611f490e59201e0e0b6b0b3634a4fef945bc3838979f533ac8ce7ad493",
+    "lib/statistics.js": "25285eb8ee91a662aa651a271e67e9d227e7cc0175eaae1f13be1360d7ab9b64",
     "lib/system-lock.js": "e72c049029464103a18497678f5bbc584b994f2948457da26e237090f20b4f3c",
     "lib/tempo-proxy.js": "d2bd24fb8e6cdf2f7b54faccbe7c74ecdf5d663710edfb0a1c57af922a181250",
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
@@ -112,23 +114,23 @@
     "package.json": "59cb273897a5631d7c79e204d51fc4f9662b7e833d57854fe6665331243284f0",
     "parser.js": "c90db9502d5793fc6cc760d3142f539291b9060bee2084f68b21788d138965c2",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
-    "scoring.js": "bc0f2fbb12dfd6d2a0044a18f98533a415d1e93a87d481e915b9792ac59a3089",
-    "script.js": "cfed88bcb2544daa7e32f894fde69981f874b0496faaa7b7085f9bc37c7a71ba",
+    "scoring.js": "6c16b53b465e14c740d207e6a96cb4ead9620ec36142c6ff2de8f86f37117fca",
+    "script.js": "ea24996459cb7ec70a7b02e6ee279dbe000c9dab910118972305c45405381097",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
-    "scripts/backfill-program-fields.js": "1d67233d1bc20c12c11f35bcd18faed3b200645c572ea447be71e3c9432cbff0",
+    "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
     "scripts/blind-backtest.js": "0060c839695881db767d855c865ee012ec817b97a6d2ed4f377b83c9dfd69d88",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
-    "scripts/e2e-smoke.js": "1131a1b81b391c428fe577752c6883af1e2f7d6d82c0c118258d2c2639990121",
+    "scripts/e2e-smoke.js": "01d11cc923e696b6351a70168c559de8d26b6973db6addc941e8a6c86f388963",
     "scripts/export-archive-file.js": "d3a61bf0336887609d4dd13db5730c2665fb14e15b39a22164b38f60a6ab4dea",
     "scripts/import-foreign-bulletins.js": "7a49908c774aa024c1a88606a51630d3230e43a85e30cc84e14d5c89a5a8050f",
     "scripts/inspect-bulletin-memory.js": "5dafeae2acbe8db0c237fc29c3f4f1e957d0a68df3d28dd1a3bce380ee312f01",
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "scripts/validate-signals.js": "8dc7090376242a62e4089cbe60824dc3cf6f2c9b8bfc50a24169a8481b52e097",
-    "service-worker.js": "496f2fdedefe9781bab5655d00488bc0629e1f9abdd223554c1a7c3c76784d8e",
+    "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
+    "service-worker.js": "7ed4f2a95d42327f3dab279cc369a38a94a7e2465cb8a22ee3bcd376ebd97cbe",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -2406,6 +2408,237 @@
       "approvedBy": "kullanici",
       "date": "2026-12-13",
       "reason": "OCR adaptorune dogrudan Google AI Studio (Gemini) yolu eklendi: GOOGLE_API_KEY/GEMINI_API_KEY varsa direct API, yoksa Vercel AI Gateway yedegi; canli ping 200 OK ile dogrulandi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "6fe2ce9c62be7e4801c29048134e526cd57fe64b3d2984fe553d3bdc22a7e53b",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Kullanıcı isteği: ilk/ikinci/üçüncü kez koşan (Son 6 rakam sayısı ≤2) atlar için tanılama katmanı; lib/start-experience.js yeni, at rozeti + koşu satırı + Start (form) sütunu + kupon kapsam satırı; puanlama/kupon dağıtımı değişmedi, arşivde 0,98–1,08x ölçüldü"
+    },
+    {
+      "file": "lib/start-experience.js",
+      "sha256": "e98cd5611f490e59201e0e0b6b0b3634a4fef945bc3838979f533ac8ce7ad493",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Kullanıcı isteği: ilk/ikinci/üçüncü kez koşan (Son 6 rakam sayısı ≤2) atlar için tanılama katmanı; lib/start-experience.js yeni, at rozeti + koşu satırı + Start (form) sütunu + kupon kapsam satırı; puanlama/kupon dağıtımı değişmedi, arşivde 0,98–1,08x ölçüldü"
+    },
+    {
+      "file": "script.js",
+      "sha256": "76c214f7669380290b8db6e135f7650f334482c8c427459e9b051a6808425a8c",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Kullanıcı isteği: ilk/ikinci/üçüncü kez koşan (Son 6 rakam sayısı ≤2) atlar için tanılama katmanı; lib/start-experience.js yeni, at rozeti + koşu satırı + Start (form) sütunu + kupon kapsam satırı; puanlama/kupon dağıtımı değişmedi, arşivde 0,98–1,08x ölçüldü"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "3d0aee082d55aa5b47e5d1f7b40d291b0f8a17a6a11ed7e31befece1082d0219",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Kullanıcı isteği: ilk/ikinci/üçüncü kez koşan (Son 6 rakam sayısı ≤2) atlar için tanılama katmanı; lib/start-experience.js yeni, at rozeti + koşu satırı + Start (form) sütunu + kupon kapsam satırı; puanlama/kupon dağıtımı değişmedi, arşivde 0,98–1,08x ölçüldü"
+    },
+    {
+      "file": "index.html",
+      "sha256": "87daf7968e3d561d24a08dbacbbeb33703b9a66e9ae2afe722550028c6641433",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Kullanıcı isteği: zincir denetimi sonrası ekran sırasının (piyasa) puan sırasından farklı olduğunu at listesinin üstünde açıkça yaz; puanlama/sıralama/kupon değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "aba8b28444bf3aaecd136140347d33e011f8af21a32bf8d7bd692341ec9543f9",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Kullanıcı isteği: zincir denetimi sonrası ekran sırasının (piyasa) puan sırasından farklı olduğunu at listesinin üstünde açıkça yaz; puanlama/sıralama/kupon değişmedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "37c3b47e7d1cfd6e2d684a0a38f6e8658a25f75bf930a94294d261af7f090874",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Kullanıcı isteği: zincir denetimi sonrası ekran sırasının (piyasa) puan sırasından farklı olduğunu at listesinin üstünde açıkça yaz; puanlama/sıralama/kupon değişmedi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "b2705e9e51977f7af6a959d41fc00c662e65ac3b668d914effb7c975d28bcc39",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "marketFirst bayrağı selectionUnits içinde kayboluyordu; at listesi üstündeki piyasa-sırası uyarısı artık render ediliyor (gösterim; puanlama/sıralama/kupon değişmedi)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "ea24996459cb7ec70a7b02e6ee279dbe000c9dab910118972305c45405381097",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "marketFirst bayrağı selectionUnits içinde kayboluyordu; at listesi üstündeki piyasa-sırası uyarısı artık render ediliyor (gösterim; puanlama/sıralama/kupon değişmedi)"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "8b8459b623463450bc0eecc5a802d6851d506b7818a052716d5d4da26c4e7159",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "marketFirst bayrağı selectionUnits içinde kayboluyordu; at listesi üstündeki piyasa-sırası uyarısı artık render ediliyor (gösterim; puanlama/sıralama/kupon değişmedi)"
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "103539b355a5e4fb2f6d1cfc0f92c412c0a6818b89d0df00a6964b6b4c916a75",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Onaylı puanlama değişikliği: market ağırlığı 17→34 puan (17/118,5 → %14,3 → %25,1). 5 katlı walk-forward: top-3 %60,6→%62,2 (p=0,010, 4/5 kat); kupon 262 havuz 5/6+ %22,1→%27,1 (+17/-4, p=0,007), 4/6+ %55,3→%57,3, 6/6 +1/-3 (gürültü)."
+    },
+    {
+      "file": "lib/ekuri.js",
+      "sha256": "0dc2e76c718b976ebb8e2f271f34b7fb92b141330320a9a4bcbdb515a67bfe4d",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Eküri birim sırası ve kupon sırası artık gösterilen PUAN'a göre (eşitlikte modelShare). 262 havuzluk kupon taraması iki anahtar için birebir aynı (4/6+, 5/6+, 6/6); amaç sıra ile basılan puanın çelişmemesi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "1f086e4bf78050f035a6e07a767136319ad508cef770fb27717190f4839b9be1",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Düzeltme: market ağırlığı 34→17 geri alındı (p=0,010 bulgusu 4 özellikli hatalı ölçüm yolundan geliyordu; gerçek 17 özellikli yolda p=0,328). startStall artık programStartNumber'dan dolduruluyor (yapıştırılan kartta kapı sinyali ölüydü, arşivde %88 doluydu)."
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "21619d2a1dbd4ad63535266724d7f42b5aed39e09bb98fdd42ac98148b78a504",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Düzeltme: market ağırlığı 34→17 geri alındı (p=0,010 bulgusu 4 özellikli hatalı ölçüm yolundan geliyordu; gerçek 17 özellikli yolda p=0,328). startStall artık programStartNumber'dan dolduruluyor (yapıştırılan kartta kapı sinyali ölüydü, arşivde %88 doluydu)."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "54abc145f713cd9a0da6d3637bcd38736c235d64b23f5dc081bfcc301bacfb10",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Düzeltme: market ağırlığı 34→17 geri alındı (p=0,010 bulgusu 4 özellikli hatalı ölçüm yolundan geliyordu; gerçek 17 özellikli yolda p=0,328). startStall artık programStartNumber'dan dolduruluyor (yapıştırılan kartta kapı sinyali ölüydü, arşivde %88 doluydu)."
+    },
+    {
+      "file": "index.html",
+      "sha256": "154d3921b5b296122e850a449894737d8b3d94208d3c5ef7fd78bfb66c2fab1a",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Altın test ve pipeline üretim yoluna bağlandı: pipeline artık bağlam sinyallerini açık historicalSignals seçeneğinden ya da at alanlarından (CONTEXT_KEYS) üretiyor; analyzeBulletinRace sözleşmesi (at alanlarını yok sayma) korundu. Gerçek arşivden üretilen bağlam fikstürü eklendi, altın değerler yenilendi."
+    },
+    {
+      "file": "lib/pipeline.js",
+      "sha256": "facf6493ff1ccc0127b6592c1e52202a9fc0c402ccc42c5bc14909218e21fdbd",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Altın test ve pipeline üretim yoluna bağlandı: pipeline artık bağlam sinyallerini açık historicalSignals seçeneğinden ya da at alanlarından (CONTEXT_KEYS) üretiyor; analyzeBulletinRace sözleşmesi (at alanlarını yok sayma) korundu. Gerçek arşivden üretilen bağlam fikstürü eklendi, altın değerler yenilendi."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "d6762492ba17921e273eb5347b781b3d61d32d8acf770bb5665067fa02a31af5",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Altın test ve pipeline üretim yoluna bağlandı: pipeline artık bağlam sinyallerini açık historicalSignals seçeneğinden ya da at alanlarından (CONTEXT_KEYS) üretiyor; analyzeBulletinRace sözleşmesi (at alanlarını yok sayma) korundu. Gerçek arşivden üretilen bağlam fikstürü eklendi, altın değerler yenilendi."
+    },
+    {
+      "file": "scripts/e2e-smoke.js",
+      "sha256": "01d11cc923e696b6351a70168c559de8d26b6973db6addc941e8a6c86f388963",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "e2e-smoke üretim yoluna bağlandı: aynı bağlam fikstürünü kullanıyor, böylece duman testi ile altın test aynı puanlama yolunu doğruluyor."
+    },
+    {
+      "file": "index.html",
+      "sha256": "4ebc68e38360ffe9144869269ef10951b8b7c2bae61b563798a8f0f8ca3fccee",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "v251: service worker önbelleği ve sürüm rozeti yükseltildi (pipeline/altın test değişikliği istemciye gitsin)."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "906d7ac0727522f299cb148de7f7d8db92aa408def494651d7858c60097c7808",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "v251: service worker önbelleği ve sürüm rozeti yükseltildi (pipeline/altın test değişikliği istemciye gitsin)."
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "b8150b72c2f8eb7b42954c22afa763107e4e363dcbc41d4070f76860fbd58b06",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Yol-eşitliği testi ikinci sessiz kaybı buldu: jockeyVenueFit signalFields listesinde yoktu, canlı yolda 'Jokey × hipodrom' teşhis kolonu hiç dolmuyordu (ağırlık 0, skor değişmiyor)."
+    },
+    {
+      "file": "lib/race-context.js",
+      "sha256": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "restFit yönü ölçüme göre düzeltildi ve formül tek yere alındı: scoring.restFitScore (≤15 gün 0,96x · 16-30 0,97x · 31-60 1,08x · 61-120 1,07x; 28 gün = nötr 50). lib/race-context.js'teki kopya kaldırıldı, bağlam yalnızca restDays veriyor. Ölçüm: top-3 %61,0 → %61,2 (p=0,375, 3/5 kat pozitif), kupon 4/6+ %56,1 → %56,9 (+2/-0), 6/6 aynı (10) — performans iddiası değil, yön/tekillik düzeltmesi."
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "6c16b53b465e14c740d207e6a96cb4ead9620ec36142c6ff2de8f86f37117fca",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "restFit yönü ölçüme göre düzeltildi ve formül tek yere alındı: scoring.restFitScore (≤15 gün 0,96x · 16-30 0,97x · 31-60 1,08x · 61-120 1,07x; 28 gün = nötr 50). lib/race-context.js'teki kopya kaldırıldı, bağlam yalnızca restDays veriyor. Ölçüm: top-3 %61,0 → %61,2 (p=0,375, 3/5 kat pozitif), kupon 4/6+ %56,1 → %56,9 (+2/-0), 6/6 aynı (10) — performans iddiası değil, yön/tekillik düzeltmesi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "c31d5e327bb83e71a16231048af5e8f1e8feb572c677128f4d89e723f9c97477",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "v252: (a) restFit yönü ölçüme göre düzeltildi ve tek kaynağa alındı (scoring.restFitScore), race-context kopyası kaldırıldı; (b) öğrenme terfi kapısına eşleştirilmiş kesin binom beceri şartı eklendi — sinyalsiz veride 12 setin 2'si terfi ediyordu, artık 0; (c) jockeyVenueFit sessiz kaybı kapatıldı; (d) sürüm/önbellek v252."
+    },
+    {
+      "file": "lib/automatic-learning.js",
+      "sha256": "98e1b5bbcb71d04dc241f1206b8ae48aacf018a84abf30772617eab1854cbbea",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "v252: (a) restFit yönü ölçüme göre düzeltildi ve tek kaynağa alındı (scoring.restFitScore), race-context kopyası kaldırıldı; (b) öğrenme terfi kapısına eşleştirilmiş kesin binom beceri şartı eklendi — sinyalsiz veride 12 setin 2'si terfi ediyordu, artık 0; (c) jockeyVenueFit sessiz kaybı kapatıldı; (d) sürüm/önbellek v252."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "7ed4f2a95d42327f3dab279cc369a38a94a7e2465cb8a22ee3bcd376ebd97cbe",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "v252: (a) restFit yönü ölçüme göre düzeltildi ve tek kaynağa alındı (scoring.restFitScore), race-context kopyası kaldırıldı; (b) öğrenme terfi kapısına eşleştirilmiş kesin binom beceri şartı eklendi — sinyalsiz veride 12 setin 2'si terfi ediyordu, artık 0; (c) jockeyVenueFit sessiz kaybı kapatıldı; (d) sürüm/önbellek v252."
+    },
+    {
+      "file": "lib/advanced-model-evaluation.js",
+      "sha256": "4cd33a921fe1528199f0b254299c16390224f901fc72de01a982b508a5743416",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Program alanları geri doldurma veri bütünlüğü: tarih zorunlu + kart tarihi/pisti otomatik okunur + mesafe/yüzey çakışmasında atlama (62 atlık kart 8.799 atı eşleştiriyordu). Ayrıca walk-forward raporundaki beatsBaseline artık eşleştirilmiş kesin binom p<0,05 istiyor; test tek kaynak lib/statistics.js'te. validate:signals ölçüm eşiğini ve eksik gün sayısını yazıyor."
+    },
+    {
+      "file": "lib/automatic-learning.js",
+      "sha256": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Program alanları geri doldurma veri bütünlüğü: tarih zorunlu + kart tarihi/pisti otomatik okunur + mesafe/yüzey çakışmasında atlama (62 atlık kart 8.799 atı eşleştiriyordu). Ayrıca walk-forward raporundaki beatsBaseline artık eşleştirilmiş kesin binom p<0,05 istiyor; test tek kaynak lib/statistics.js'te. validate:signals ölçüm eşiğini ve eksik gün sayısını yazıyor."
+    },
+    {
+      "file": "lib/program-fields.js",
+      "sha256": "f34443dec993b8ce4b1f60d16e4f6e8910182efefcea8eaf1e255b9909936edd",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Program alanları geri doldurma veri bütünlüğü: tarih zorunlu + kart tarihi/pisti otomatik okunur + mesafe/yüzey çakışmasında atlama (62 atlık kart 8.799 atı eşleştiriyordu). Ayrıca walk-forward raporundaki beatsBaseline artık eşleştirilmiş kesin binom p<0,05 istiyor; test tek kaynak lib/statistics.js'te. validate:signals ölçüm eşiğini ve eksik gün sayısını yazıyor."
+    },
+    {
+      "file": "lib/statistics.js",
+      "sha256": "25285eb8ee91a662aa651a271e67e9d227e7cc0175eaae1f13be1360d7ab9b64",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Program alanları geri doldurma veri bütünlüğü: tarih zorunlu + kart tarihi/pisti otomatik okunur + mesafe/yüzey çakışmasında atlama (62 atlık kart 8.799 atı eşleştiriyordu). Ayrıca walk-forward raporundaki beatsBaseline artık eşleştirilmiş kesin binom p<0,05 istiyor; test tek kaynak lib/statistics.js'te. validate:signals ölçüm eşiğini ve eksik gün sayısını yazıyor."
+    },
+    {
+      "file": "scripts/backfill-program-fields.js",
+      "sha256": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Program alanları geri doldurma veri bütünlüğü: tarih zorunlu + kart tarihi/pisti otomatik okunur + mesafe/yüzey çakışmasında atlama (62 atlık kart 8.799 atı eşleştiriyordu). Ayrıca walk-forward raporundaki beatsBaseline artık eşleştirilmiş kesin binom p<0,05 istiyor; test tek kaynak lib/statistics.js'te. validate:signals ölçüm eşiğini ve eksik gün sayısını yazıyor."
+    },
+    {
+      "file": "scripts/validate-signals.js",
+      "sha256": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Program alanları geri doldurma veri bütünlüğü: tarih zorunlu + kart tarihi/pisti otomatik okunur + mesafe/yüzey çakışmasında atlama (62 atlık kart 8.799 atı eşleştiriyordu). Ayrıca walk-forward raporundaki beatsBaseline artık eşleştirilmiş kesin binom p<0,05 istiyor; test tek kaynak lib/statistics.js'te. validate:signals ölçüm eşiğini ve eksik gün sayısını yazıyor."
     }
   ]
 }

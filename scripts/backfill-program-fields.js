@@ -37,8 +37,15 @@ function writeArchive(file, rows) {
 
 function parseProgramCsv(file, args) {
   const text = fs.readFileSync(file, 'utf8');
-  const races = parser.parseRacesDetailed(text).races || [];
-  return races.map((race) => ({ no: Number(race.no), horses: race.horses || [] }));
+  const detailed = parser.parseRacesDetailed(text);
+  const metadata = typeof parser.parseBulletinMetadata === 'function' ? parser.parseBulletinMetadata(text) : {};
+  const races = (detailed.races || []).map((race) => ({
+    no: Number(race.no),
+    distance: race.distance,
+    surface: race.surface,
+    horses: race.horses || []
+  }));
+  return { races, date: String(metadata?.date || '').slice(0, 10), city: metadata?.city || '' };
 }
 
 function runJson(args) {
@@ -46,8 +53,16 @@ function runJson(args) {
   if (!args.programs.length) throw new Error('En az bir --program=<csv> gerekli.');
   const rows = readArchive(args.archive);
   const before = fields.coverageOf(rows);
-  const programRaces = args.programs.flatMap((file) => parseProgramCsv(file, args));
-  const merged = fields.mergeIntoArchive(rows, programRaces, { date: args.date, city: args.city });
+  const parsedPrograms = args.programs.map((file) => parseProgramCsv(file, args));
+  const programRaces = parsedPrograms.flatMap((item) => item.races);
+  // Tarih/pist kartın kendisinden okunur; okunamazsa --date/--city zorunlu. Aksi hâlde kart
+  // bütün arşiv günlerine yazılırdı.
+  const date = String(args.date || parsedPrograms.map((item) => item.date).find(Boolean) || '').slice(0, 10);
+  const city = String(args.city || parsedPrograms.map((item) => item.city).find(Boolean) || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    throw new Error('Program kartının tarihi okunamadı. --date=YYYY-MM-DD (ve varsa --city=...) verin; kart yalnızca kendi gününe yazılır.');
+  }
+  const merged = fields.mergeIntoArchive(rows, programRaces, { date, city });
   const after = fields.coverageOf(rows);
   if (args.apply && merged.matchedRunners) writeArchive(args.archive, rows);
   return { mode: 'json', archive: args.archive, programs: args.programs, before, after, ...merged, applied: Boolean(args.apply && merged.matchedRunners) };

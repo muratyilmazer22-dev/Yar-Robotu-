@@ -38,7 +38,9 @@ assert.equal((detailed.blockingWarnings || []).length, 0);
 assertClean(detailed.races, 'parse');
 const scored = detailed.races.map((race) => scoring.analyzeBulletinRace(race, []));
 assertClean(scored, 'score');
-const run = pipeline.runAnalysisPipeline(fixture, { budget: 600, unit: 1.25 });
+// Duman testi de ÜRETİM yolunu sınar: bağlam özellikleri gerçek arşivden üretilmiş fikstürden gelir.
+const context = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'fixtures/istanbul-2026-11-15-r1-r6.context.json'), 'utf8'));
+const run = pipeline.runAnalysisPipeline(fixture, { budget: 600, unit: 1.25, historicalSignals: context });
 assert.equal(run.ok, true);
 assert.deepEqual(run.plan.counts, golden.plan.counts);
 assert.equal(run.plan.columns, golden.plan.columns);

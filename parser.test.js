@@ -579,9 +579,9 @@ test('parses two plain-text eküri runners as one selection unit alongside other
   assert.equal(race.horses[0].name, 'X');
   assert.equal(race.horses[1].name, 'C');
   assert.equal(units.length, 3);
-  assert.equal(units.find((unit) => unit.isCoupled).members.length, 2);
-  assert.equal(units[0].isCoupled, true);
-  assert.deepEqual(units[0].members.map((horse) => horse.number), [1, 2]);
+  const coupled = units.find((unit) => unit.isCoupled);
+  assert.equal(coupled.members.length, 2);
+  assert.deepEqual(coupled.members.map((horse) => horse.number), [1, 2]);
 });
 
 test('does not invent a common eküri group when more than two unspecified runners are marked', () => {

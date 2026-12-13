@@ -50,6 +50,16 @@
     restFit: "Dinlenme aralığı", weightFit: "Sıklet", tackFit: "Takı geçmişi", speed: "Temel hız", bestTimeFit: "En iyi derece", workoutFit: "İdman", marketMovementFit: "Anlık piyasa hareketi"
   };
 
+  // Dinlenme sinyali. Ölçüm (1.349 koşu, kazanma katı): ≤15 gün 0,96x · 16-30 0,97x ·
+  // 31-60 1,08x · 61-120 1,07x. Eski formül 28 günü zirve sayıyordu; veri tersini söylüyor
+  // (AUC 0,493) ve uzun arayı cezalandırıyordu. Eğim bu katlardan türetildi, 120 günde düzleşir.
+  function restFitScore(days) {
+    if (days === null || days === undefined || days === '') return null;
+    const value = Number(days);
+    if (!Number.isFinite(value) || value < 0) return null;
+    return Math.max(35, Math.min(70, 50 + (Math.min(value, 120) - 28) * 0.15));
+  }
+
   function weightedFeatureScore(features, weights, referenceWeights = weights, marketAgreement = null) {
     const effectiveWeights = { ...weights };
     if (Number.isFinite(marketAgreement)) effectiveWeights.market = Number(weights.market || 0) * Math.max(0.15, marketAgreement / 100);
@@ -437,11 +447,17 @@
         jockeyVenueFit: horse.jockeyVenueFit !== null && horse.jockeyVenueFit !== undefined && Number.isFinite(Number(horse.jockeyVenueFit)) ? Number(horse.jockeyVenueFit) : null,
         distanceFit: horse.distanceFit !== null && horse.distanceFit !== undefined && Number.isFinite(Number(horse.distanceFit)) ? Number(horse.distanceFit) : null,
         dosageDistanceFit: horse.dosageDistanceFit !== null && horse.dosageDistanceFit !== undefined && Number.isFinite(Number(horse.dosageDistanceFit)) ? Number(horse.dosageDistanceFit) : null,
-        restFit: horse.daysSinceLastRace !== null && horse.daysSinceLastRace !== undefined && horse.daysSinceLastRace !== "" && Number.isFinite(Number(horse.daysSinceLastRace)) && Number(horse.daysSinceLastRace) >= 0
-          ? Math.max(20, Math.min(100, 100 - Math.abs(Number(horse.daysSinceLastRace) - 28) * 1.4))
-          : horse.restFit !== null && horse.restFit !== undefined && Number.isFinite(Number(horse.restFit))
+        // Gün sayısı bültendeki KGS'den (daysSinceLastRace) ya da arşiv bağlamından (restDays)
+        // gelir; formül tek yerde (restFitScore) durur.
+        restFit: (() => {
+          const days = [horse.daysSinceLastRace, horse.restDays]
+            .find((value) => value !== null && value !== undefined && value !== ''
+              && Number.isFinite(Number(value)) && Number(value) >= 0);
+          if (days !== undefined) return restFitScore(days);
+          return horse.restFit !== null && horse.restFit !== undefined && Number.isFinite(Number(horse.restFit))
             ? Number(horse.restFit)
-            : null,
+            : null;
+        })(),
         weightFit: horse.weightFit !== null && horse.weightFit !== undefined && Number.isFinite(Number(horse.weightFit))
           ? Number(horse.weightFit)
           : middleWeight !== null && Number.isFinite(Number(horse.weight ?? horse.assignedWeight))
@@ -609,10 +625,16 @@
     const bulletinRace = Object.fromEntries(bulletinFields.filter((key) => source[key] !== undefined).map((key) => [key, source[key]]));
     bulletinRace.horses = (Array.isArray(source.horses) ? source.horses : []).map((horse, index) => {
       const runner = horse && typeof horse === 'object' ? horse : {};
-      const fields = ['number', 'horseNumber', 'no', 'name', 'sire', 'dam', 'damSire', 'origin', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'agfPrevious', 'agfValues', 'odds', 'oddsPrevious', 'weight', 'weightExtra', 'timePace', 'daysSinceLastRace', 'bestTime', 's20', 'age', 'sex', 'couplingGroup', 'startStall', 'owner', 'jockey', 'trainer', 'tack', 'scratched', 'speed', 'basicSpeed', 'speedRating', 'workoutFit', 'workout', 'workoutTime', 'workoutSignal', 'runningStyle', 'style', 'runningType', 'styleConfidence'];
+      const fields = ['number', 'horseNumber', 'no', 'name', 'sire', 'dam', 'damSire', 'origin', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'agfPrevious', 'agfValues', 'odds', 'oddsPrevious', 'weight', 'weightExtra', 'timePace', 'daysSinceLastRace', 'restDays', 'bestTime', 's20', 'age', 'sex', 'couplingGroup', 'startStall', 'owner', 'jockey', 'trainer', 'tack', 'scratched', 'speed', 'basicSpeed', 'speedRating', 'workoutFit', 'workout', 'workoutTime', 'workoutSignal', 'runningStyle', 'style', 'runningType', 'styleConfidence'];
       const safeRunner = Object.fromEntries(fields.filter((key) => runner[key] !== undefined).map((key) => [key, runner[key]]));
+      // Bültende kapı numarası "St" sütununda `programStartNumber` olarak durur; model ise
+      // `startStall` okur. Eşleme yoksa yapıştırılan kartta kapı sinyali sessizce ölü kalıyordu
+      // (arşivde alan %88 dolu, canlı kartta %0).
+      if (safeRunner.startStall === undefined && runner.programStartNumber !== undefined) {
+        safeRunner.startStall = runner.programStartNumber;
+      }
       const history = historicalSignals[index] && typeof historicalSignals[index] === 'object' ? historicalSignals[index] : {};
-      const signalFields = ['pedigreeFit', 'dosageDistanceFit', 'groupFit', 'classHistoryScore', 'formScore', 'timePace', 'rivalFit', 'venueFit', 'weatherFit', 'trackFit', 'jockeyFit', 'jockeyPairFit', 'distanceFit', 'daysSinceLastRace', 'restFit', 'weightFit', 'tackFit', 'workoutFit', 'speed', 'basicSpeed', 'speedRating', 'startStall', 'owner', 'jockey', 'trainer', 'tack', 'age', 'sex', 'weightExtra', 's20'];
+      const signalFields = ['pedigreeFit', 'dosageDistanceFit', 'groupFit', 'classHistoryScore', 'formScore', 'timePace', 'rivalFit', 'venueFit', 'weatherFit', 'trackFit', 'jockeyFit', 'jockeyPairFit', 'jockeyVenueFit', 'distanceFit', 'daysSinceLastRace', 'restDays', 'restFit', 'weightFit', 'tackFit', 'workoutFit', 'speed', 'basicSpeed', 'speedRating', 'startStall', 'owner', 'jockey', 'trainer', 'tack', 'age', 'sex', 'weightExtra', 's20'];
       for (const key of signalFields) {
         const value = history[key];
         if (value !== null && value !== undefined && Number.isFinite(Number(value))) safeRunner[key] = Number(value);
@@ -629,6 +651,6 @@
       .map((horse) => ({ ...horse, features: { ...horse.features, analystFit: null } }));
   }
 
-  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, FEATURE_LABELS, PROBABILITY_SHRINK, MIN_STYLE_COVERAGE, MIN_STYLE_CONFIDENCE, MARKET_AGF_WEIGHT, MARKET_ODDS_WEIGHT, calibrateProbabilities, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, horseNumber, projectWeights, brierScore, rankForWeights, sortByMarketRank, leaderConfidence, analyzeRace, analyzeBulletinRace };
+  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, restFitScore, FEATURE_LABELS, PROBABILITY_SHRINK, MIN_STYLE_COVERAGE, MIN_STYLE_CONFIDENCE, MARKET_AGF_WEIGHT, MARKET_ODDS_WEIGHT, calibrateProbabilities, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, horseNumber, projectWeights, brierScore, rankForWeights, sortByMarketRank, leaderConfidence, analyzeRace, analyzeBulletinRace };
 
 });
