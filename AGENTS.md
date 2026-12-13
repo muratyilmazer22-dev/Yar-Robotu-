@@ -7,6 +7,18 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v253)
+- Cache: `race-analysis-shell-v253`; tests: 920.
+- **Arşivin %87'si kullanılmıyordu; onarıldı. Uygun koşu 180 → 1.341 (7,5x veri).**
+- **Kök neden:** eski TJK CSV ithalatı `At No` sütununa **bitiş sırasını** yazmış. Kalite kapısı bu satırları (`finish_order_numbering_suspected`) eğitimden ve geri testten dışlıyordu → 1.349 satırın yalnız 180'i kullanılabiliyordu.
+- **Veri gerçek mi? Ölçüldü.** Şüpheli 1.163 satır temiz 20 satırla **aynı davranıyor**: kazananın AGF'si saha ortalamasının **2,01x**'i (temiz: 2,06x), kazanan HP saha üstünde **%65,8** (temiz: %70,0). Yani özellikler isimle hizalı; yalnız **numara etiketi** sonucu taşıyor.
+- **Onarım (`lib/archive-numbering.js` `repairFinishOrder`):** program numaraları **isme göre** yeniden verilir (1..N), sonuç satırlarının numarası eşlenir; kazanan korunur, numara artık bitiş sırası değildir (eşitlik kırıcıya ve arayüze sızamaz). Deterministik ve **idempotent**; temiz satıra dokunmaz.
+- **Uygulandığı yerler:** `scripts/export-archive-file.js` (yayınlanan dosya), `api/backtest.js` (DB yolu), `lib/serverless/race-history.js` (tüm API tüketicileri). `data/archive-domestic.json.gz` yeniden üretildi: `numberingRepaired: 1163`, `eligible: 1341`, **`complete: true`**.
+- **Ölçüm (aynı model, onarılmış 1.341 koşu):** top-1 **%29,8**, top-3 **%61,1** — temiz-satır tabanıyla (29,5/60,7) aynı. Yani onarım isabeti şişirmiyor; sadece gerçek veriyi kullanılabilir hâle getiriyor.
+- **Yan kazanç:** dosya artık `complete` olduğu için `/api/backtest` **Neon olmadan da dosyadan çalışıyor** (v219'da kısmi dosya bilinçli olarak reddediliyordu). Doğrulandı: DB yokken 200, `archiveSource: "file"`, `evaluatedRaces ≥ 30`.
+- **Değişen sözleşmeler (gerekçeli):** `archive-file.test.js` artık `complete: true` ve `eligible ≥ 1.300` bekliyor; "kısmi dosya reddedilir" testi "tam dosya geri testi besler" oldu; `history`/`race-history` dosya kalitesi başlığı `partial → complete`; DB'siz backtest 503 → 200 (dosyadan).
+- **Doğrulama:** 920 test (916 pass, 1 skip), smoke PASS, golden 2/2, kilit yeşil.
+
 ## Current state (v252)
 - Cache: `race-analysis-shell-v252`; tests: 912.
 - **İki gerçek kusur bulundu ve düzeltildi; ikisi de "ölçüm/karar" katmanında, formüllerde değil.**

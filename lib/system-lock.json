@@ -6,7 +6,7 @@
     ".github/workflows/health-check.yml": "bcf01a64921f505a6291764dad401d8cfa65c108f8311eabd0bf14936f0082ab",
     ".github/workflows/import-tjk.yml": "be91a710d7359249d9660f407888c24dd9da7470351a28e55e0123b49a247464",
     ".github/workflows/test.yml": "9383d6cc0fb78bd0ceeac01d741cfd6f13438cdb8e948b5e5527177d90d4c821",
-    "api/backtest.js": "56587e9738aec2a5590abf32d035a2be15ffa575e236b9010bd5eb814f4e254c",
+    "api/backtest.js": "c75ca2cf5f345c8dc48cc6b77ababb7ea32528e0c5970850c2c583f46b38d6c2",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
     "api/model-refresh.js": "45012de5f6bea1fe333863d88f58c808ece8f34e2fb2d5e438ed95978bf3f229",
@@ -24,7 +24,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "c31d5e327bb83e71a16231048af5e8f1e8feb572c677128f4d89e723f9c97477",
+    "index.html": "39dc0fe4b1a626a9affa5df9cb3218455dc28ce77dddff7f26ccbeafac0c5aab",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -33,7 +33,7 @@
     "lib/archive-file.js": "8ed485af1762df63839394a77e339107896360c4b678ce2205c6c02f64152726",
     "lib/archive-normalization.js": "48339b0e3faa86018282d14b81d5b405b4673b48220455049a423d08820596b0",
     "lib/archive-numbering-report.js": "70f84cfbe6bc3e05e5ae4dba0c993fdc2beea58403d9b21165da578aba7dee73",
-    "lib/archive-numbering.js": "d16287c8d2963474a0c075e13a35e0434ed174d153117f9d5737c84ceb0c0fb3",
+    "lib/archive-numbering.js": "779d7b1af052029003ff6664fd6f6b907a7e9931e9295b8458c38acae9a42293",
     "lib/archive-quality-summary.js": "f18eac106dc4cd052079d1b4f9320e41d37d37aa3dc47d2ef10d290d24bd17f0",
     "lib/archive-quality.js": "23936a266846e446d0ad2a5ac9cc61378baadd6f201ea31fae2c7764e28ba3f2",
     "lib/archive-repair-db.js": "b6b5841447f7c24ef5b78c54b4b2e30445db52ea531ff4c0cfae8d1488f79948",
@@ -90,7 +90,7 @@
     "lib/serverless/gateway.js": "567642ab95e9d8e8f85616c00179dc77563dd54e7292b5270742f4f04d8ff1f4",
     "lib/serverless/history.js": "1830c4e3bfd1f9706335d9570c537a445fc8d87207504ad17645d19e6464ff9b",
     "lib/serverless/model-memory.js": "f16021b4b9c431b573f44eb9677daeaef48ea153da631788b6826458b24ec10c",
-    "lib/serverless/race-history.js": "5c3e54853562012fc5552f7655f7393dd9d5e70d15a7d45d624f457a688be307",
+    "lib/serverless/race-history.js": "5333a6663213ec13416960b99a9ed6f8f277723283df62558cb0882685bf67d1",
     "lib/serverless/shadow-signals.js": "ef9809630edfed32c019cbe916e4e866692130efe53305bb4017d251f7688da8",
     "lib/serverless/workouts.js": "033968e43122d6252cf590128669a68de4f2e8080e760f1efa72fdbeb01b9326",
     "lib/shadow-signal-learning.js": "281c6a970715c80eff6a218e173e7fa9b4ad3e8b9ced6e31e898635eea51559d",
@@ -123,14 +123,14 @@
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
     "scripts/e2e-smoke.js": "01d11cc923e696b6351a70168c559de8d26b6973db6addc941e8a6c86f388963",
-    "scripts/export-archive-file.js": "d3a61bf0336887609d4dd13db5730c2665fb14e15b39a22164b38f60a6ab4dea",
+    "scripts/export-archive-file.js": "0e9b5c919fe4f3c0e97dd1afe91a0cb78ed640bcd3a5ef50114e0f71fa4170d4",
     "scripts/import-foreign-bulletins.js": "7a49908c774aa024c1a88606a51630d3230e43a85e30cc84e14d5c89a5a8050f",
     "scripts/inspect-bulletin-memory.js": "5dafeae2acbe8db0c237fc29c3f4f1e957d0a68df3d28dd1a3bce380ee312f01",
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "7ed4f2a95d42327f3dab279cc369a38a94a7e2465cb8a22ee3bcd376ebd97cbe",
+    "service-worker.js": "622ec780bbb2499e441f82a82439be8c8906995d896f6f9dceb60c2764cef11e",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -2639,6 +2639,48 @@
       "approvedBy": "kullanıcı",
       "date": "2026-12-13",
       "reason": "Program alanları geri doldurma veri bütünlüğü: tarih zorunlu + kart tarihi/pisti otomatik okunur + mesafe/yüzey çakışmasında atlama (62 atlık kart 8.799 atı eşleştiriyordu). Ayrıca walk-forward raporundaki beatsBaseline artık eşleştirilmiş kesin binom p<0,05 istiyor; test tek kaynak lib/statistics.js'te. validate:signals ölçüm eşiğini ve eksik gün sayısını yazıyor."
+    },
+    {
+      "file": "api/backtest.js",
+      "sha256": "c75ca2cf5f345c8dc48cc6b77ababb7ea32528e0c5970850c2c583f46b38d6c2",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "v253: arşivin %87'si kullanılmıyordu. Eski TJK CSV'si program numarası sütununa bitiş sırasını yazmış; veri isimle hizalı olduğu ölçüldü (kazanan AGF 2,01x vs temiz 2,06x). repairFinishOrder numarayı isme göre yeniden veriyor (deterministik, idempotent, kazanan korunur). Uygun koşu 180 → 1.341, top-1/top-3 değişmedi (29,8/61,1). Dosya complete olduğu için /api/backtest Neon'suz dosyadan çalışıyor. Sürüm v253."
+    },
+    {
+      "file": "index.html",
+      "sha256": "39dc0fe4b1a626a9affa5df9cb3218455dc28ce77dddff7f26ccbeafac0c5aab",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "v253: arşivin %87'si kullanılmıyordu. Eski TJK CSV'si program numarası sütununa bitiş sırasını yazmış; veri isimle hizalı olduğu ölçüldü (kazanan AGF 2,01x vs temiz 2,06x). repairFinishOrder numarayı isme göre yeniden veriyor (deterministik, idempotent, kazanan korunur). Uygun koşu 180 → 1.341, top-1/top-3 değişmedi (29,8/61,1). Dosya complete olduğu için /api/backtest Neon'suz dosyadan çalışıyor. Sürüm v253."
+    },
+    {
+      "file": "lib/archive-numbering.js",
+      "sha256": "779d7b1af052029003ff6664fd6f6b907a7e9931e9295b8458c38acae9a42293",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "v253: arşivin %87'si kullanılmıyordu. Eski TJK CSV'si program numarası sütununa bitiş sırasını yazmış; veri isimle hizalı olduğu ölçüldü (kazanan AGF 2,01x vs temiz 2,06x). repairFinishOrder numarayı isme göre yeniden veriyor (deterministik, idempotent, kazanan korunur). Uygun koşu 180 → 1.341, top-1/top-3 değişmedi (29,8/61,1). Dosya complete olduğu için /api/backtest Neon'suz dosyadan çalışıyor. Sürüm v253."
+    },
+    {
+      "file": "lib/serverless/race-history.js",
+      "sha256": "5333a6663213ec13416960b99a9ed6f8f277723283df62558cb0882685bf67d1",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "v253: arşivin %87'si kullanılmıyordu. Eski TJK CSV'si program numarası sütununa bitiş sırasını yazmış; veri isimle hizalı olduğu ölçüldü (kazanan AGF 2,01x vs temiz 2,06x). repairFinishOrder numarayı isme göre yeniden veriyor (deterministik, idempotent, kazanan korunur). Uygun koşu 180 → 1.341, top-1/top-3 değişmedi (29,8/61,1). Dosya complete olduğu için /api/backtest Neon'suz dosyadan çalışıyor. Sürüm v253."
+    },
+    {
+      "file": "scripts/export-archive-file.js",
+      "sha256": "0e9b5c919fe4f3c0e97dd1afe91a0cb78ed640bcd3a5ef50114e0f71fa4170d4",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "v253: arşivin %87'si kullanılmıyordu. Eski TJK CSV'si program numarası sütununa bitiş sırasını yazmış; veri isimle hizalı olduğu ölçüldü (kazanan AGF 2,01x vs temiz 2,06x). repairFinishOrder numarayı isme göre yeniden veriyor (deterministik, idempotent, kazanan korunur). Uygun koşu 180 → 1.341, top-1/top-3 değişmedi (29,8/61,1). Dosya complete olduğu için /api/backtest Neon'suz dosyadan çalışıyor. Sürüm v253."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "622ec780bbb2499e441f82a82439be8c8906995d896f6f9dceb60c2764cef11e",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "v253: arşivin %87'si kullanılmıyordu. Eski TJK CSV'si program numarası sütununa bitiş sırasını yazmış; veri isimle hizalı olduğu ölçüldü (kazanan AGF 2,01x vs temiz 2,06x). repairFinishOrder numarayı isme göre yeniden veriyor (deterministik, idempotent, kazanan korunur). Uygun koşu 180 → 1.341, top-1/top-3 değişmedi (29,8/61,1). Dosya complete olduğu için /api/backtest Neon'suz dosyadan çalışıyor. Sürüm v253."
     }
   ]
 }

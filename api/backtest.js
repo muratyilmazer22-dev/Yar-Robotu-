@@ -26,6 +26,7 @@ function cachedWalkForward(races) {
   return value;
 }
 const { assessRaceQuality, partitionBacktestRows, trustedTjkSource } = require('../lib/archive-quality');
+const archiveNumbering = require('../lib/archive-numbering');
 const { normalizeArchiveRows } = require('../lib/archive-normalization');
 const { summarizeSixLegPools } = require('../lib/six-leg-metrics');
 const { selectionUnits } = require('../lib/ekuri');
@@ -107,6 +108,9 @@ module.exports = async function handler(req, res) {
     }
     const rows = sampledDescending.reverse();
     const normalizedRows = normalizeArchiveRows(rows);
+    // Numaralandırma şüphesi olan satırlarda program numarası bitiş sırasıdır; numarayı isme
+    // göre yeniden vermek sonucu eşitlik kırıcıdan ayırır ve satırı eğitime uygun yapar.
+    for (const row of normalizedRows) archiveNumbering.repairFinishOrder(row);
     const { eligible: analysisRows, excluded: qualityExcludedRows } = partitionBacktestRows(normalizedRows);
     // The cron precomputes this report; the request only falls back to the 27 s refit when the
     // stored fingerprint does not match the exact sample it is scoring.
