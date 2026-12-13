@@ -21,6 +21,8 @@ on:
           - foreign-fixtures
           - foreign-import-dry
           - foreign-import-apply
+          - backfill-program-dry
+          - backfill-program-apply
           - migrate
       date:
         description: "Baslangic tarihi (YYYY-MM-DD); single-date ve foreign-import icin"
@@ -85,4 +87,10 @@ jobs:
       - name: Foreign archive apply
         if: github.event.inputs.step == 'foreign-import-apply'
         run: node scripts/import-foreign-bulletins.js --from=${{ github.event.inputs.date }} --to=${{ github.event.inputs.date_to }} --apply
+      - name: Backfill program fields (dry run)
+        if: github.event.inputs.step == 'backfill-program-dry'
+        run: npm run backfill:program -- --db --json
+      - name: Backfill program fields (apply)
+        if: github.event.inputs.step == 'backfill-program-apply'
+        run: npm run backfill:program -- --db --apply --json
         

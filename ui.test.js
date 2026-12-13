@@ -418,7 +418,8 @@ test('the coupon card states the fixed top-N protection rule', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   assert.match(script, /Kupon koruması/);
   assert.match(script, /model puanına göre sabittir/);
-  assert.match(script, /Kaos ayağa tek at yazılmaz/);
+  assert.match(script, /Kolonlar AGF kapsamına göre en geniş ayağa yığılır/);
+  assert.match(script, /güçlü piyasa favorileri tek-iki ata iner/);
 });
 
 test('the archive sync pages at 500 rows and labels a snapshot fallback', () => {
@@ -549,3 +550,16 @@ test('the detailed table shows real galop, tempo, ideal distance and history val
   assert.match(script, /Canlı birleşim \(tanılama\)/);
   assert.match(fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8'), /lib\/dosage-live\.js/);
 });
+
+test('a budget below the two-pick floor still builds a labelled economy coupon', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  // The protected planner refuses below 64 columns (80 TL at 1.25 TL). The UI must not dead-end
+  // a small budget: it falls back to the classic plan and labels the result as high risk.
+  assert.match(script, /const floorBlocked = Number\.isFinite\(planned\.minimumColumns\) && Number\.isFinite\(planned\.maxColumns\)/);
+  assert.match(script, /window\.RacePipeline\.planCoupon\(picks, budget, unit, mode, \{ \.\.\.planOptions, breakMode: true \}\)/);
+  assert.match(script, /economy: true,/);
+  assert.match(script, /safeMinimumColumns/);
+  assert.match(script, /Ekonomik kurgu · yüksek risk/);
+  assert.match(script, /Ekonomik kurgu\.<\/strong> Bütçe iki-at güvenli tabanının altında/);
+});
+

@@ -4,7 +4,7 @@
     ".github/workflows/auto-deploy.yml": "d8dc283078ec0fe9d81e0e6001c0ac3c54f59589ef939e529520e5750a98dbc2",
     ".github/workflows/ci-lock.yml": "7ed90b22bd02fe8901fc028b6d7f998a8d948fd94b28ba71cae56f3cb8af8361",
     ".github/workflows/health-check.yml": "bcf01a64921f505a6291764dad401d8cfa65c108f8311eabd0bf14936f0082ab",
-    ".github/workflows/import-tjk.yml": "a1230cedc6599ec017bed9117c6de42d8f4b7429be232a0ab89b543fb15090f0",
+    ".github/workflows/import-tjk.yml": "be91a710d7359249d9660f407888c24dd9da7470351a28e55e0123b49a247464",
     ".github/workflows/test.yml": "9383d6cc0fb78bd0ceeac01d741cfd6f13438cdb8e948b5e5527177d90d4c821",
     "api/backtest.js": "56587e9738aec2a5590abf32d035a2be15ffa575e236b9010bd5eb814f4e254c",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
@@ -23,8 +23,8 @@
     "firestore.rules": "8ac251827789ba4a12b87306056917bdcb8281620c3b96662a6a89f0473b5db1",
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
-    "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "7dc624894a6855bca493068f573e4a7bc712b024b85d46b7a05c45f616e46ac9",
+    "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
+    "index.html": "7037f67124bbff7833fb30c575aa5b8cde4bd18e6812e60c7052917f719fc928",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -48,7 +48,7 @@
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "755f564b08b167f8398f9a50dadb73aa72c376084f2bf1ff5273510f61c4472f",
-    "lib/coupon-protection.js": "a6e834e49bdd4370a96f46a9c508ebf8be7e269d8a8d5a5964053fa978fb66d8",
+    "lib/coupon-protection.js": "318936e4630355626f43ff6924f598a9cdfdf558149ef4adf83841c3f68c6fa8",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
@@ -76,6 +76,7 @@
     "lib/pre-race-check.js": "0c6b0e471f8ca79467dbef4a92d0cf9991aa5e4f99f56c739b7945709525fd49",
     "lib/private-result-images.js": "82ca8c242c7bc78b49d77f0f58ac4892174789cc279bbeba9c0f204947f5d17c",
     "lib/probability-calibration.js": "37de888e4b249df0c8f1a046940359ea45c1406b2bacf1aa4dbe98abcf7096e4",
+    "lib/program-fields.js": "0f61d8ebebb407ec104c0fe2f4980098d1e0983dbf9cf3e02f05c71097b9d306",
     "lib/program-snapshot.js": "279501a3b826fc655dbc1f0a08dba440b3175d7a022aad25fcf9dd1f78dd2d44",
     "lib/race-context.js": "22327c49b71b1755fa4f67a0a7f3fa18c5446cc86e890f53dc035963f6c2be81",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
@@ -108,13 +109,14 @@
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
-    "package.json": "07895c17e42c6599adbf6d3e499d478a4415b5f5a753eb35662c5e4940f65cce",
+    "package.json": "59cb273897a5631d7c79e204d51fc4f9662b7e833d57854fe6665331243284f0",
     "parser.js": "c90db9502d5793fc6cc760d3142f539291b9060bee2084f68b21788d138965c2",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "bc0f2fbb12dfd6d2a0044a18f98533a415d1e93a87d481e915b9792ac59a3089",
-    "script.js": "4d95c8e5e346bc0847b699077f33e26305118f1ed0da1c12c51e83b478b047d9",
+    "script.js": "cfed88bcb2544daa7e32f894fde69981f874b0496faaa7b7085f9bc37c7a71ba",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
+    "scripts/backfill-program-fields.js": "1d67233d1bc20c12c11f35bcd18faed3b200645c572ea447be71e3c9432cbff0",
     "scripts/blind-backtest.js": "0060c839695881db767d855c865ee012ec817b97a6d2ed4f377b83c9dfd69d88",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -125,7 +127,8 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "b1008b80893785757e48f4ac409444ff615b9f871ad7b56dc0cee9554a3ec785",
+    "scripts/validate-signals.js": "8dc7090376242a62e4089cbe60824dc3cf6f2c9b8bfc50a24169a8481b52e097",
+    "service-worker.js": "496f2fdedefe9781bab5655d00488bc0629e1f9abdd223554c1a7c3c76784d8e",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -2242,6 +2245,160 @@
       "approvedBy": "kullanici",
       "date": "2026-12-13",
       "reason": "v239-stable health-check workflow eklendi; Top-N koruma, dondurulmus cekirdek, determinizm, kilit ve golden testleri her push/PR'da calisir"
+    },
+    {
+      "file": "index.html",
+      "sha256": "239c6236968cacab84514ec5e41f97e0879b1e8800ac2309fac5e3cf3fd10b65",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "Adana 13.12.2026 incelemesi: taban alti butcede (60 TL / 48 kolon) etiketli ekonomik kurgu; koruma modulu ve puanlama degismedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "2db2ebdf22a2c97e2f2a9cd356a8b23cfaedbfd9aa1d5a09e1dd502d2261df25",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "Adana 13.12.2026 incelemesi: taban alti butcede (60 TL / 48 kolon) etiketli ekonomik kurgu; koruma modulu ve puanlama degismedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "ee0447a07f40f16d7082ce2f3105bb6765d3c78153b9eda5b7c23556b7b36916",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "Adana 13.12.2026 incelemesi: taban alti butcede (60 TL / 48 kolon) etiketli ekonomik kurgu; koruma modulu ve puanlama degismedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "3fa9439985b484c1fd5a3e41fd334783a64e657b18e525be36889a2c44f94b62",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "Ekonomik kurgu uyarisi: klasik dagitim ve model 1. at garantisi yok ifadesi netlestirildi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "c9e2737b97e172d42de9de4ce9a3407d3c1516d57aa85d2880eeb3f152ad78a2",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v241: kupon kolon dagitimi kapsam-oncelikli (AGF kapsami/maliyet), model top-N korunur, 60/72 TL kupon uretir; arsiv 300 TL 4/6+ 43.4->54.1, 600 TL 48.3->62.1"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "e59c64097fef2ddb3eb4a69975b7f5439bc7fd51d291c88015fdbabb4d9291e8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v241: kupon kolon dagitimi kapsam-oncelikli (AGF kapsami/maliyet), model top-N korunur, 60/72 TL kupon uretir; arsiv 300 TL 4/6+ 43.4->54.1, 600 TL 48.3->62.1"
+    },
+    {
+      "file": "script.js",
+      "sha256": "cfed88bcb2544daa7e32f894fde69981f874b0496faaa7b7085f9bc37c7a71ba",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v241: kupon kolon dagitimi kapsam-oncelikli (AGF kapsami/maliyet), model top-N korunur, 60/72 TL kupon uretir; arsiv 300 TL 4/6+ 43.4->54.1, 600 TL 48.3->62.1"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "b5043cd1423020849854be0196e7de6d75e61dc04463a728e09faf1dcf35e170",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v241: kupon kolon dagitimi kapsam-oncelikli (AGF kapsami/maliyet), model top-N korunur, 60/72 TL kupon uretir; arsiv 300 TL 4/6+ 43.4->54.1, 600 TL 48.3->62.1"
+    },
+    {
+      "file": "index.html",
+      "sha256": "c2ca3678875730f81b64d41d54ca042087812a6fb65c86ad7ec565b49dc60138",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v242: model #2 = piyasa #2 ve ilk-2 AGF >=%60 ise 2 secimlik taban (BELINAY vakasi); kupon kendi #2 atini kapsar, toplam etki notr"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "197d7ef9705c93bdea330fedcdc75273937f966a0164f23f6618e66e95cc19f2",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v242: model #2 = piyasa #2 ve ilk-2 AGF >=%60 ise 2 secimlik taban (BELINAY vakasi); kupon kendi #2 atini kapsar, toplam etki notr"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "0d0206250e05c60446272922fec457c17ff1e046e4ed3207d59eed385406bc5c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v242: model #2 = piyasa #2 ve ilk-2 AGF >=%60 ise 2 secimlik taban (BELINAY vakasi); kupon kendi #2 atini kapsar, toplam etki notr"
+    },
+    {
+      "file": "index.html",
+      "sha256": "1c6457e15525f35fc01207697afdea7b91865778a89b8f054e9509e774522d5d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v243: 1900m+ kumda en yuksek HP'li at dagitimla dusurulemez (model sirasi taban); 300 TL 4/6+ 54.8->56.2, 600 TL 61.4->62.8; kural 1/4 uygulanmadi (arsiv negatif/veri yok)"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "318936e4630355626f43ff6924f598a9cdfdf558149ef4adf83841c3f68c6fa8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v243: 1900m+ kumda en yuksek HP'li at dagitimla dusurulemez (model sirasi taban); 300 TL 4/6+ 54.8->56.2, 600 TL 61.4->62.8; kural 1/4 uygulanmadi (arsiv negatif/veri yok)"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "7dd1d23284f77fe4d65a27bd92e43dacb2d5aa9ab7204ffda783278ec9619e7d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v243: 1900m+ kumda en yuksek HP'li at dagitimla dusurulemez (model sirasi taban); 300 TL 4/6+ 54.8->56.2, 600 TL 61.4->62.8; kural 1/4 uygulanmadi (arsiv negatif/veri yok)"
+    },
+    {
+      "file": ".github/workflows/import-tjk.yml",
+      "sha256": "be91a710d7359249d9660f407888c24dd9da7470351a28e55e0123b49a247464",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v244: KGS/En Iyi D. program alanlari icin geri doldurma + dogrulama araclari (program-fields, backfill:program, validate:signals); importer kapsam raporu; workflow adimlari"
+    },
+    {
+      "file": "import-tjk-history.js",
+      "sha256": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v244: KGS/En Iyi D. program alanlari icin geri doldurma + dogrulama araclari (program-fields, backfill:program, validate:signals); importer kapsam raporu; workflow adimlari"
+    },
+    {
+      "file": "index.html",
+      "sha256": "7037f67124bbff7833fb30c575aa5b8cde4bd18e6812e60c7052917f719fc928",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v244: KGS/En Iyi D. program alanlari icin geri doldurma + dogrulama araclari (program-fields, backfill:program, validate:signals); importer kapsam raporu; workflow adimlari"
+    },
+    {
+      "file": "lib/program-fields.js",
+      "sha256": "0f61d8ebebb407ec104c0fe2f4980098d1e0983dbf9cf3e02f05c71097b9d306",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v244: KGS/En Iyi D. program alanlari icin geri doldurma + dogrulama araclari (program-fields, backfill:program, validate:signals); importer kapsam raporu; workflow adimlari"
+    },
+    {
+      "file": "package.json",
+      "sha256": "59cb273897a5631d7c79e204d51fc4f9662b7e833d57854fe6665331243284f0",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v244: KGS/En Iyi D. program alanlari icin geri doldurma + dogrulama araclari (program-fields, backfill:program, validate:signals); importer kapsam raporu; workflow adimlari"
+    },
+    {
+      "file": "scripts/backfill-program-fields.js",
+      "sha256": "1d67233d1bc20c12c11f35bcd18faed3b200645c572ea447be71e3c9432cbff0",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v244: KGS/En Iyi D. program alanlari icin geri doldurma + dogrulama araclari (program-fields, backfill:program, validate:signals); importer kapsam raporu; workflow adimlari"
+    },
+    {
+      "file": "scripts/validate-signals.js",
+      "sha256": "8dc7090376242a62e4089cbe60824dc3cf6f2c9b8bfc50a24169a8481b52e097",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v244: KGS/En Iyi D. program alanlari icin geri doldurma + dogrulama araclari (program-fields, backfill:program, validate:signals); importer kapsam raporu; workflow adimlari"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "496f2fdedefe9781bab5655d00488bc0629e1f9abdd223554c1a7c3c76784d8e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v244: KGS/En Iyi D. program alanlari icin geri doldurma + dogrulama araclari (program-fields, backfill:program, validate:signals); importer kapsam raporu; workflow adimlari"
     }
   ]
 }
