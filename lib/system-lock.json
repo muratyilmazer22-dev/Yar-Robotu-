@@ -6,7 +6,7 @@
     ".github/workflows/health-check.yml": "bcf01a64921f505a6291764dad401d8cfa65c108f8311eabd0bf14936f0082ab",
     ".github/workflows/import-tjk.yml": "be91a710d7359249d9660f407888c24dd9da7470351a28e55e0123b49a247464",
     ".github/workflows/test.yml": "9383d6cc0fb78bd0ceeac01d741cfd6f13438cdb8e948b5e5527177d90d4c821",
-    "api/backtest.js": "c75ca2cf5f345c8dc48cc6b77ababb7ea32528e0c5970850c2c583f46b38d6c2",
+    "api/backtest.js": "44751d1e014210353699768185310cb1c9aeaf3d400e6761d38815fa37809c7b",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
     "api/model-refresh.js": "45012de5f6bea1fe333863d88f58c808ece8f34e2fb2d5e438ed95978bf3f229",
@@ -2688,6 +2688,13 @@
       "approvedBy": "kullanıcı",
       "date": "2026-12-13",
       "reason": "v253b: dosya arşivi tam olduğu için tarih/pist sorguları da dosyadan yanıtlanıyor (aralık içinde). Aralık dışı ve yabancı ülke dürüst 503 olarak kalıyor. Böylece 'Arşivden yükle' düğmesi Neon olmadan çalışıyor."
+    },
+    {
+      "file": "api/backtest.js",
+      "sha256": "44751d1e014210353699768185310cb1c9aeaf3d400e6761d38815fa37809c7b",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "v253b: classifyBacktestError nesne döndürüyordu, string ile karşılaştırılıyordu; dosya yedeği hiç çalışmıyordu. Canlıda DATABASE_URL varken backtest 503 veriyordu, artık dosyadan 200 dönüyor. Regresyon testi eklendi."
     }
   ]
 }
