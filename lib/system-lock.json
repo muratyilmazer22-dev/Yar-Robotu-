@@ -10,7 +10,7 @@
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
     "api/model-refresh.js": "45012de5f6bea1fe333863d88f58c808ece8f34e2fb2d5e438ed95978bf3f229",
-    "api/result-image-ocr.js": "a0f35403b98546c85bf584a143e225bb59f5e993e547ebfbf17bf02a90db7565",
+    "api/result-image-ocr.js": "39455c8cdb169df25131b89d2e5d1a5caee69300725a12ca320c5730d7ba552d",
     "api/result-image.js": "80c0e988a99cb4987ee2a5c6e900df974da4848acaf29a5e0647814fbd97943f",
     "api/user-ancestors.js": "82443713d19b89c3fbc2ec4e7a442cf08d15897bbba7f1e5b06b400c02a2f2c2",
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
@@ -2399,6 +2399,13 @@
       "approvedBy": "kullanici",
       "date": "2026-12-13",
       "reason": "v244: KGS/En Iyi D. program alanlari icin geri doldurma + dogrulama araclari (program-fields, backfill:program, validate:signals); importer kapsam raporu; workflow adimlari"
+    },
+    {
+      "file": "api/result-image-ocr.js",
+      "sha256": "39455c8cdb169df25131b89d2e5d1a5caee69300725a12ca320c5730d7ba552d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "OCR adaptorune dogrudan Google AI Studio (Gemini) yolu eklendi: GOOGLE_API_KEY/GEMINI_API_KEY varsa direct API, yoksa Vercel AI Gateway yedegi; canli ping 200 OK ile dogrulandi"
     }
   ]
 }
