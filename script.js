@@ -2781,7 +2781,10 @@ function updateRankingChangeWarning(races, date, city) {
   try {
     const current = window.RaceRankingWatch.snapshotRaces(races);
     const previous = readRankingSnapshot();
-    if (previous && String(previous.date || "") === String(date || "") && normalize(previous.city || "") === normalize(city || "")) {
+    // Aynı tarih/hipodrom anahtarı farklı kartlara denk gelebilir; isim örtüşmesi yoksa
+    // karşılaştırma yapılmaz (yanlış "sıralama değişti" uyarısı üretilmez).
+    const comparable = previous && window.RaceRankingWatch.sameCard(previous.races, current);
+    if (comparable && String(previous.date || "") === String(date || "") && normalize(previous.city || "") === normalize(city || "")) {
       const diff = window.RaceRankingWatch.diffSnapshots(previous.races, current);
       if (diff.changed) lastRankingChangeWarning = window.RaceRankingWatch.formatWarning(diff);
     }
