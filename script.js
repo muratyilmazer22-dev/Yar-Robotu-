@@ -2885,14 +2885,17 @@ function preRaceCheckMarkup(races, text, previousProgram) {
   // RaceParser.parseRaces returns an array directly (the app-level parseRaces wrapper returns { races }).
   const previousParsed = previousProgram ? window.RaceParser.parseRaces(previousProgram.text) : null;
   const previousRaces = Array.isArray(previousParsed) ? previousParsed : previousParsed?.races || [];
-  const changes = previousProgram ? window.PreRaceCheck.comparePreRaceChanges(races, previousRaces) : null;
+  // Aynı tarih/hipodrom kaydı bile farklı kart olabilir (tarihi okunamayan yapıştırma bugünün
+  // tarihiyle saklanır); isim örtüşmesi yoksa karşılaştırma yapılmaz.
+  const comparable = Boolean(previousProgram) && window.PreRaceCheck.sameCard(races, previousRaces);
+  const changes = comparable ? window.PreRaceCheck.comparePreRaceChanges(races, previousRaces) : null;
   const notices = window.PreRaceCheck.buildNotices({
     scratches: changes?.scratches || [],
     removed: changes?.removed || [],
     jockeyChanges: changes?.jockeyChanges || [],
     compared: changes?.compared || 0,
     updateAt,
-    hasPrevious: Boolean(previousProgram)
+    hasPrevious: comparable
   });
   if (!notices.length) return "";
   return `<section class="alert pre-race-check" role="status"><strong>Yarış öncesi son kontrol</strong><ul>${notices.map((notice) => `<li>${escapeHtml(notice)}</li>`).join("")}</ul></section>`;
