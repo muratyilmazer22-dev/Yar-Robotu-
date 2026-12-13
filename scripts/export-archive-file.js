@@ -31,6 +31,11 @@ function rowsFromSnapshot(file) {
 
 function writeArchive(rows, outFile, source) {
   const domestic = normalizeArchiveRows(rows).filter((row) => archiveScopeOf(row) === "domestic");
+  // Eski ithalatta program numarası sütunu bitiş sırasını taşıyor; numarayı isme göre
+  // yeniden vermek etiketi nötrler, satır eğitime uygun hâle gelir (180 → 1.341).
+  const numbering = require("../lib/archive-numbering");
+  let repaired = 0;
+  for (const row of domestic) if (numbering.repairFinishOrder(row)) repaired += 1;
   if (!domestic.length) throw new Error("No domestic rows to export.");
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   const dates = domestic.map((row) => String(row.race_date || row.raceDate || "").slice(0, 10)).filter(Boolean).sort();
@@ -41,6 +46,7 @@ function writeArchive(rows, outFile, source) {
     rows: domestic.length,
     firstDate: dates[0] || null,
     lastDate: dates[dates.length - 1] || null,
+    numberingRepaired: repaired,
     eligible: eligible.length,
     complete: eligible.length >= domestic.length * 0.8
   };

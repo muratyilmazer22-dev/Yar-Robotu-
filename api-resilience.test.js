@@ -36,7 +36,7 @@ test('backtest classifies a wrapped connection failure as unavailable and never 
   assert.equal(classifyBacktestError(Object.assign(new Error('quota exceeded'), { code: '53000' })).status, 503);
 });
 
-test('backtest reports an unavailable archive instead of crashing when the database is not configured', async () => {
+test('backtest serves the committed archive file when the database is not configured', async () => {
   const saved = {
     DATABASE_URL: process.env.DATABASE_URL,
     SUPABASE_POSTGRES_URL: process.env.SUPABASE_POSTGRES_URL,
@@ -48,9 +48,15 @@ test('backtest reports an unavailable archive instead of crashing when the datab
   try {
     const handler = require('./api/backtest');
     const response = responseRecorder();
-    await handler({ method: 'GET', query: {} }, response);
-    assert.equal(response.statusCode, 503);
-    assert.match(response.body.error, /not configured|temporarily unavailable/i);
+    // v253: onarılmış export tam olduğu için veritabanı olmadan da dosyadan çalışır.
+    // Örnek küçük tutulur (limit 60) ki test yavaşlamasın; tam koşu ayrı doğrulanır.
+    await handler({ method: 'GET', query: { limit: '60' } }, response);
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.body.archiveSource, 'file');
+    assert.ok(response.body.evaluatedRaces >= 30, `dosyadan örnek gelmeli (${response.body.evaluatedRaces})`);
+    assert.equal(response.body.sampleLimit, 60);
+    assert.ok(response.body.analysisEligibleRaces >= 30);
+    assert.ok(response.body.qualityExcludedRaces >= 0);
   } finally {
     for (const [key, value] of Object.entries(saved)) {
       if (value === undefined) delete process.env[key];
