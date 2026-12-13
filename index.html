@@ -137,6 +137,13 @@
     .horse-info{display:flex;flex-direction:column;gap:2px}
     .horse-info>strong{font-size:15px;line-height:1.3}
     .horse-info>small{font-size:12px;color:var(--muted)}
+    .horse-jockey strong{color:var(--text)}
+    .jokey-pair-badge{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:11px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .jokey-pair-badge.strong{border-color:var(--green);background:#35c79322;color:#8ff0cc}
+    .jokey-pair-badge.good{border-color:var(--amber);background:#f3b84f22;color:#ffd98a}
+    .jokey-pair-badge.neutral{border-color:var(--line);color:var(--muted)}
+    .jokey-pair-badge.first-time{border-style:dashed;color:var(--muted);opacity:.85}
+    .jokey-pair-bonus{padding:0 5px;border-radius:999px;background:#35c79333;color:#8ff0cc;font-size:10px}
     .leader-label{color:var(--green);font-size:11px}
     .horse>.score{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
     .horse-meta{grid-column:2/-1}
@@ -448,6 +455,7 @@
   <script src="/lib/error-boundary.js"></script>
   <script src="/lib/race-context.js"></script>
   <script src="/lib/race-relations.js"></script>
+  <script src="/lib/jockey-pair.js"></script>
   <script src="/lib/coupon-optimizer.js"></script>
   <script src="/lib/ekuri.js"></script>
   <script src="/lib/workout.js"></script>
@@ -476,6 +484,6 @@
   <script src="/lib/archive-numbering.js"></script>
   <script src="/lib/pool-value.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v238</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v239</div>
 </body>
 </html>

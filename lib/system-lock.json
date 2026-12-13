@@ -23,7 +23,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "c2dda0e3fd049be6fe91d7091b46706382ccee606ac4d812a6df41546ad3a120",
+    "index.html": "24833d55483c8d3d683fa75cf6d497963254f3c16ad7f62b275b4e20427fa055",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -58,6 +58,7 @@
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
+    "lib/jockey-pair.js": "920a4f5d8e66821ca3cc3a399c532b8cb9e954f95daff5f05ab29cc11dbd6d10",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
     "lib/memory-compact.js": "c7717069516fefea1d65362e6de7036c4b1f33c216b57e58052a358f931f32fc",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
@@ -107,7 +108,7 @@
     "parser.js": "c90db9502d5793fc6cc760d3142f539291b9060bee2084f68b21788d138965c2",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "bc0f2fbb12dfd6d2a0044a18f98533a415d1e93a87d481e915b9792ac59a3089",
-    "script.js": "09b1d8c89dc1d07f1af23c89b8d6b4ec1b17a59732d344b62a13ac6f0dc3b979",
+    "script.js": "060c64ab84300a017a71210b2fc487be5f77777e683bb880aa8f93363fead575",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/blind-backtest.js": "0060c839695881db767d855c865ee012ec817b97a6d2ed4f377b83c9dfd69d88",
@@ -120,7 +121,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "8fab553900299462bb9561adc313e0be9e5404ba9d2aa5125f88dc7d3290fa1e",
+    "service-worker.js": "37d2b95fd44b6b2af82a7e13db121364bff236c6dc676af0550083fe7f100fd7",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -2118,6 +2119,41 @@
       "approvedBy": "kullanici",
       "date": "2026-12-13",
       "reason": "v238: TJK sayfa kopyasinda hucre icinde satira saran at satiri bulteni bloklamasin; parser.js sarma birlestirme + yetim deger parcasi guard'i, surum v238"
+    },
+    {
+      "file": "index.html",
+      "sha256": "24833d55483c8d3d683fa75cf6d497963254f3c16ad7f62b275b4e20427fa055",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v239: Jokey-At uyumu (Kaçta Kaç) modülü eklendi ve aktif edildi (lib/jockey-pair.js); script.js/index.html/service-worker.js entegrasyonu. Puanlama ağırlıkları, kupon, kalibrasyon ve 6/6 matematiği değişmedi."
+    },
+    {
+      "file": "lib/jockey-pair.js",
+      "sha256": "920a4f5d8e66821ca3cc3a399c532b8cb9e954f95daff5f05ab29cc11dbd6d10",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v239: Jokey-At uyumu (Kaçta Kaç) modülü eklendi ve aktif edildi (lib/jockey-pair.js); script.js/index.html/service-worker.js entegrasyonu. Puanlama ağırlıkları, kupon, kalibrasyon ve 6/6 matematiği değişmedi."
+    },
+    {
+      "file": "script.js",
+      "sha256": "f608cc624dd9a8a5be8261f73359e16f889896e9671e39073447792427b1cbe7",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v239: Jokey-At uyumu (Kaçta Kaç) modülü eklendi ve aktif edildi (lib/jockey-pair.js); script.js/index.html/service-worker.js entegrasyonu. Puanlama ağırlıkları, kupon, kalibrasyon ve 6/6 matematiği değişmedi."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "37d2b95fd44b6b2af82a7e13db121364bff236c6dc676af0550083fe7f100fd7",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v239: Jokey-At uyumu (Kaçta Kaç) modülü eklendi ve aktif edildi (lib/jockey-pair.js); script.js/index.html/service-worker.js entegrasyonu. Puanlama ağırlıkları, kupon, kalibrasyon ve 6/6 matematiği değişmedi."
+    },
+    {
+      "file": "script.js",
+      "sha256": "060c64ab84300a017a71210b2fc487be5f77777e683bb880aa8f93363fead575",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v239: Jokey-At uyumu modülü (lib/jockey-pair.js) + arayüz rozeti; ayrıca analiz tablosunda classMovement null guard (mixed race'te tablo çökmesini önler)."
     }
   ]
 }
