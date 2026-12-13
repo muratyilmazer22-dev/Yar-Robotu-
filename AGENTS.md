@@ -7,6 +7,13 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v254)
+- Cache: `race-analysis-shell-v254`; tests: 925.
+- **Yarış öncesi değişiklik uyarısı yanlış pozitif üretiyordu; kapatıldı.** Tarihi okunamayan bir yapıştırma **bugünün tarihiyle** kaydediliyor; iki farklı kart aynı gün/hipodrom kaydına düştüğü için "jokey değişti / sıralama değişti" uyarısı **başka kartın atlarıyla** üretiliyordu (canlıda görüldü: 14.11 Ankara kartında 05.11 kartının jokeyi E.AKTUĞ bildirildi).
+- **Düzeltme:** `lib/pre-race-check.js` `identityOverlap` / `sameCard`. İki bültenin at **isimleri** en az %50 örtüşmüyorsa karşılaştırma yapılmaz; `hasPrevious` de bu kapıya bağlandı. Böylece uyarı yalnız gerçekten aynı kartın güncellemesinde çıkar.
+- **Canlı uçtan uca (v253 → v254):** gerçek arşivden üretilen 6 koşu / 49 at kartı yapıştırıldı → **6 koşu okundu, Birinci altılı 1–6, 54 kolon / 67.50 TL** (80 TL bütçe içinde), ayak gerekçeleri ve "Piyasa derişik (ilk-2 AGF ort. %57.2) · arşivde 80 TL'de 4/6+ %50.0 (78 havuz)" satırı göründü.
+- **Doğrulama:** 925 test (924 pass, 1 skip), smoke PASS, golden 2/2, kilit yeşil.
+
 ## Current state (v253)
 - Cache: `race-analysis-shell-v253`; tests: 920.
 - **Arşivin %87'si kullanılmıyordu; onarıldı. Uygun koşu 180 → 1.341 (7,5x veri).**
