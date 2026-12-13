@@ -10,6 +10,7 @@
     "pace:gate": "node scripts/pace-ablation.js",
     "db:migrate": "node scripts/apply-migrations.js",
     "smoke": "node scripts/e2e-smoke.js",
+    "backtest:blind": "node scripts/blind-backtest.js",
     "test:golden": "node --test lib/golden-istanbul-2026-11-15.test.js"
   },
   "engines": {

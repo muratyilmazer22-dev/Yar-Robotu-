@@ -3,9 +3,18 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 843 tests).
+- Tests: `npm test` (Node test runner; 850 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v237)
+- Cache: `race-analysis-shell-v237`; tests: 850.
+- **Orkestratör aşama izolasyonu.** `lib/pipeline.js` `runAnalysisPipeline` artık parse/skor/ayak/plan aşamalarını ayrı `try-catch` ile çalıştırır; bir koşunun skoru veya ayağı hata verirse `stageErrors` kaydı üretilir, o koşu atlanır, diğer koşular ve kupon akışı devam eder. Hata yoksa çıktı birebir aynı (golden + determinism + smoke yeşil). İki yeni test: skor aşaması hatası (6 koşudan biri) ve plan hatası.
+- **Arşiv şema/tip/aykırı değer doğrulama katmanı.** `lib/archive-validation.js` (`validateArchiveRow`, `summarizeValidation`) at/koşu sayısal alanlarını sınırlar (`agf 0-100`, `odds >0`, `weight 25-80`, `distance 600-4000`, `handicapPoints 0-200`), geçersiz/aykırı değeri **null** yapar (0 değil, böylece skor yeniden normalize eder), tekrarlı at numarası ve adsız atı raporlar. `lib/archive-scoring.js` `buildScoringRace` bu katmandan geçirir; `validation` alanını döndürür. Temiz arşivde (1.349 satır) 0 aykırı değer bulundu, puanlama ve kupon değişmedi.
+- **Kör arşiv test aracı.** `scripts/blind-backtest.js` / `npm run backtest:blind`: her koşuyu `time`, `margin`, `marginLengths`, `finishPosition`, `results` alanları silinmiş hâlde puanlar, tam satırla puanlamanın **birebir aynı** olduğunu doğrular (sızıntı kanıtı), top-1/top-3/top-5, piyasa kıyası ve 6 ayaklı kupon ROI simülasyonu üretir.
+- **Kör arşiv sonucu (2026-09-06 → 2026-12-06, 1.349 koşu):** gizleme doğrulaması **GEÇTİ (0 sızıntı farkı)** · model top-1 **%29,5** / top-3 **%60,71** / top-5 %78,21 · piyasa top-1 %29,8 / top-3 %62,42 · 290 havuz 300 TL kırılma kurgusu 6/6 **16 (%5,52)**, 5/6+ %28,62, 4/6+ %60, ROI **−%46,8**. Walk-forward (12 kat, 186 koşu): öğrenilen ağırlıklar **hiçbir katta terfi etmedi** (modelUpdated=false), sabit model top-1 %26,34 / Brier 0,853, piyasa top-1 %27,27 / Brier 0,829. Yani öğrenme mekanizması çalışıyor ama terfi kapısı haklı olarak reddediyor; canlı ağırlıklar değişmedi.
+- **Değişmeyen:** puanlama ağırlıkları, kupon sırası, kolon dağıtımı, kalibrasyon ve 6/6 matematiği. `scoring.js`, `parser.js`, `lib/coupon-optimizer.js` hash'leri aynı; yalnızca `lib/pipeline.js` çekirdek hash'i (aşama izolasyonu) onaylı güncellendi.
+- **Kilit:** 121 üretim dosyası / 282 onay kaydı.
 
 ## Current state (v236)
 - Cache: `race-analysis-shell-v236`; tests: 843.

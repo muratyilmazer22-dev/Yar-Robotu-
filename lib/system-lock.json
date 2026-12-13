@@ -1,5 +1,5 @@
 {
-  "lockedAt": "2026-12-12",
+  "lockedAt": "2026-12-13",
   "files": {
     ".github/workflows/auto-deploy.yml": "d8dc283078ec0fe9d81e0e6001c0ac3c54f59589ef939e529520e5750a98dbc2",
     ".github/workflows/ci-lock.yml": "7ed90b22bd02fe8901fc028b6d7f998a8d948fd94b28ba71cae56f3cb8af8361",
@@ -23,7 +23,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "e1c1703fca6c06185bc39995fd4ef06734690f02ecb45573d114c066cb6137fb",
+    "index.html": "d8ef03e1cd25b2b74e1dcc4e20b7597a739da4d090d3fec06712155be532e748",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -37,7 +37,8 @@
     "lib/archive-quality.js": "23936a266846e446d0ad2a5ac9cc61378baadd6f201ea31fae2c7764e28ba3f2",
     "lib/archive-repair-db.js": "b6b5841447f7c24ef5b78c54b4b2e30445db52ea531ff4c0cfae8d1488f79948",
     "lib/archive-repair.js": "2abb1a6d6d9e98efb0f63e05b3e7b415e054f5ba95ead2103a7026d58fc2c33b",
-    "lib/archive-scoring.js": "38fee749c06203888511c37c385e0bef25fa948694cb532d360727f456ee0984",
+    "lib/archive-scoring.js": "5a5a0d19133246a39f4bc8ad47f2f28d2f042d7a99a7121726f312ddddbdecdd",
+    "lib/archive-validation.js": "6d34efa33d2732b1fa7354133dc2a664b5c4a6a1d8bd387637a130e1eab3e841",
     "lib/automatic-learning.js": "94e7e9ae76eb0fadcfc2eaedf4055bce8681443f7032cb812fe663bb99d37d4a",
     "lib/backtest-economics.js": "2e88862fff45cbc9a4c5e363e0960b2c09e9a52bb38d94ce8451ff848d143103",
     "lib/backtest-metrics.js": "1c1dbba842f21a1875aa91fc1f4116ef11d631c2e2e4e1c68687c0362c55dc90",
@@ -65,7 +66,7 @@
     "lib/pedigree-dosage.js": "30f3c74a49c7fc9aba32710d155492a253f53f2c580950c54f7dbbfa508d5e8e",
     "lib/pedigree-history.js": "da284864f02fc6bed631b6a710cd8131413893137eb8202073328e68b4da6ee9",
     "lib/personal-race-archive.js": "6c5bb980869b1bca214a6e2f067bfa8a072fb636cc896005372796f981552cd1",
-    "lib/pipeline.js": "f3a404c599d7af5cbcfe76facbb8cea3860bfcc475d8d493a4c01074d23bff0f",
+    "lib/pipeline.js": "74804296dd35a5d5030e0072f5e7b2d23aea87ee25cd0480694659e6ecd6bb1f",
     "lib/pool-confidence.js": "d9d3375e5eeee7e728fb93f83364f087d01be7eb78f41052e8216f104c071f08",
     "lib/pool-value.js": "7565c5875b927512b37a421875d9ea9eeca4ae97aadc70c3cca3d247d5bd4a82",
     "lib/pre-race-check.js": "0c6b0e471f8ca79467dbef4a92d0cf9991aa5e4f99f56c739b7945709525fd49",
@@ -102,13 +103,14 @@
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
-    "package.json": "dad5464b23272055bc4aa5e525ce946162b61917856eefba362ab62a87aed843",
+    "package.json": "07895c17e42c6599adbf6d3e499d478a4415b5f5a753eb35662c5e4940f65cce",
     "parser.js": "f12b94124e9418390ad41a93643a113f3364e13d9a93b450cc6ea9db224191e1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "bc0f2fbb12dfd6d2a0044a18f98533a415d1e93a87d481e915b9792ac59a3089",
     "script.js": "09b1d8c89dc1d07f1af23c89b8d6b4ec1b17a59732d344b62a13ac6f0dc3b979",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
+    "scripts/blind-backtest.js": "0060c839695881db767d855c865ee012ec817b97a6d2ed4f377b83c9dfd69d88",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
     "scripts/e2e-smoke.js": "1131a1b81b391c428fe577752c6883af1e2f7d6d82c0c118258d2c2639990121",
@@ -118,7 +120,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "6433b92fd44d5a1d556b7ecc13ac003f304a1ed9bee7a21e099466d87faa9ba4",
+    "service-worker.js": "132fa2fedd5a4ad18c4e90f2f1d37b9bb7b7dd20499437aa0e34b47d2ed99193",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -2046,6 +2048,55 @@
       "approvedBy": "kullanici",
       "date": "2026-12-12",
       "reason": "ci-lock.yml: actions/checkout@v5 ve actions/setup-node@v5 Node.js 20 uyarısını giderir"
+    },
+    {
+      "file": "index.html",
+      "sha256": "d8ef03e1cd25b2b74e1dcc4e20b7597a739da4d090d3fec06712155be532e748",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v237 mimari denetim: orkestratör aşama izolasyonu (lib/pipeline.js), arşiv şema/tip/aykırı değer doğrulama katmanı (lib/archive-validation.js) ve kör arşiv test aracı (scripts/blind-backtest.js) eklendi; sürüm v237. Puanlama ağırlığı, kupon sırası, kolon dağıtımı, kalibrasyon ve 6/6 matematiği değişmedi."
+    },
+    {
+      "file": "lib/archive-scoring.js",
+      "sha256": "5a5a0d19133246a39f4bc8ad47f2f28d2f042d7a99a7121726f312ddddbdecdd",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v237 mimari denetim: orkestratör aşama izolasyonu (lib/pipeline.js), arşiv şema/tip/aykırı değer doğrulama katmanı (lib/archive-validation.js) ve kör arşiv test aracı (scripts/blind-backtest.js) eklendi; sürüm v237. Puanlama ağırlığı, kupon sırası, kolon dağıtımı, kalibrasyon ve 6/6 matematiği değişmedi."
+    },
+    {
+      "file": "lib/archive-validation.js",
+      "sha256": "6d34efa33d2732b1fa7354133dc2a664b5c4a6a1d8bd387637a130e1eab3e841",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v237 mimari denetim: orkestratör aşama izolasyonu (lib/pipeline.js), arşiv şema/tip/aykırı değer doğrulama katmanı (lib/archive-validation.js) ve kör arşiv test aracı (scripts/blind-backtest.js) eklendi; sürüm v237. Puanlama ağırlığı, kupon sırası, kolon dağıtımı, kalibrasyon ve 6/6 matematiği değişmedi."
+    },
+    {
+      "file": "lib/pipeline.js",
+      "sha256": "74804296dd35a5d5030e0072f5e7b2d23aea87ee25cd0480694659e6ecd6bb1f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v237 mimari denetim: orkestratör aşama izolasyonu (lib/pipeline.js), arşiv şema/tip/aykırı değer doğrulama katmanı (lib/archive-validation.js) ve kör arşiv test aracı (scripts/blind-backtest.js) eklendi; sürüm v237. Puanlama ağırlığı, kupon sırası, kolon dağıtımı, kalibrasyon ve 6/6 matematiği değişmedi."
+    },
+    {
+      "file": "package.json",
+      "sha256": "07895c17e42c6599adbf6d3e499d478a4415b5f5a753eb35662c5e4940f65cce",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v237 mimari denetim: orkestratör aşama izolasyonu (lib/pipeline.js), arşiv şema/tip/aykırı değer doğrulama katmanı (lib/archive-validation.js) ve kör arşiv test aracı (scripts/blind-backtest.js) eklendi; sürüm v237. Puanlama ağırlığı, kupon sırası, kolon dağıtımı, kalibrasyon ve 6/6 matematiği değişmedi."
+    },
+    {
+      "file": "scripts/blind-backtest.js",
+      "sha256": "0060c839695881db767d855c865ee012ec817b97a6d2ed4f377b83c9dfd69d88",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v237 mimari denetim: orkestratör aşama izolasyonu (lib/pipeline.js), arşiv şema/tip/aykırı değer doğrulama katmanı (lib/archive-validation.js) ve kör arşiv test aracı (scripts/blind-backtest.js) eklendi; sürüm v237. Puanlama ağırlığı, kupon sırası, kolon dağıtımı, kalibrasyon ve 6/6 matematiği değişmedi."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "132fa2fedd5a4ad18c4e90f2f1d37b9bb7b7dd20499437aa0e34b47d2ed99193",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v237 mimari denetim: orkestratör aşama izolasyonu (lib/pipeline.js), arşiv şema/tip/aykırı değer doğrulama katmanı (lib/archive-validation.js) ve kör arşiv test aracı (scripts/blind-backtest.js) eklendi; sürüm v237. Puanlama ağırlığı, kupon sırası, kolon dağıtımı, kalibrasyon ve 6/6 matematiği değişmedi."
     }
   ]
 }
