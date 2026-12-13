@@ -147,6 +147,10 @@
     .leader-label{color:var(--green);font-size:11px}
     .horse>.score{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
     .horse-meta{grid-column:2/-1}
+    .horse-experience{grid-column:2/-1;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+    .horse-experience.low{color:#f5c451}
+    .start-risk{border-left:3px solid #f5c451;padding-left:8px;color:#ffd98a}
+    .coupon-start-risk{border-left:3px solid #f5c451;padding-left:8px;color:#ffd98a}
     .horse-reasoning{grid-column:2/-1;border:1px solid var(--line);border-radius:9px;background:var(--surface2);padding:9px 11px;color:var(--muted);font-size:12px}
     .horse-reasoning summary{cursor:pointer;color:var(--accent);font-weight:700}
     .horse-reasoning-body{padding-top:4px}
@@ -464,6 +468,7 @@
   <script src="/lib/coupon-self-audit.js"></script>
   <script src="/lib/probability-calibration.js"></script>
   <script src="/lib/harville.js"></script>
+  <script src="/lib/start-experience.js"></script>
   <script src="/lib/pool-confidence.js"></script>
   <script src="/lib/venue-detection.js"></script>
   <script src="/lib/tempo-proxy.js"></script>
@@ -486,6 +491,6 @@
   <script src="/lib/archive-numbering.js"></script>
   <script src="/lib/pool-value.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v244</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v246</div>
 </body>
 </html>

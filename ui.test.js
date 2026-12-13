@@ -563,3 +563,23 @@ test('a budget below the two-pick floor still builds a labelled economy coupon',
   assert.match(script, /Ekonomik kurgu\.<\/strong> Bütçe iki-at güvenli tabanının altında/);
 });
 
+
+test('the low-start risk layer is wired, visible and never scored', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  const sw = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
+  assert.match(html, /<script src="\/lib\/start-experience\.js"><\/script>[\s\S]*<script src="\/script\.js"/, "modül script.js'ten önce yüklenmeli");
+  assert.match(sw, /"\.\/lib\/start-experience\.js"/);
+  assert.match(script, /function startExperienceBadge\(horse\)/);
+  assert.match(script, /function startRiskMarkup\(ranked\)/);
+  assert.match(script, /const startRiskNote = startRiskMarkup\(ranked\)/);
+  assert.match(script, /\$\{startRiskNote\}/);
+  assert.match(script, /\$\{startExperienceBadge\(horse\)\}/);
+  assert.match(script, /key: "starts", label: "Start \(form\)"/);
+  assert.match(script, /window\.RaceStartExperience\?\.riskLabel\?\.\(coupon, unitPrice, formatAgf\)/);
+  assert.match(script, /\$\{startRiskNote\}/);
+  assert.match(html, /\.horse-experience\.low\{color:#f5c451\}/);
+  assert.match(html, /\.start-risk\{border-left:3px solid #f5c451/);
+  // The layer is diagnostic: it must not touch weights or scoring.
+  assert.doesNotMatch(script, /BASE_WEIGHTS\s*=\s*\{[\s\S]{0,200}startExperience/);
+});

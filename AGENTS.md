@@ -3,9 +3,19 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 876 tests).
+- Tests: `npm test` (Node test runner; 901 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v246)
+- Cache: `race-analysis-shell-v246`; tests: 901.
+- **"Az startlı at" katmanı eklendi (yalnızca tanılama, puanlama değişmedi).** Kullanıcı "ilk kez / ikinci / üçüncü kez koşan atlar bilgi yok, sürprize açık" dedi (örnek: 8. koşu #12 SHINDINDINE, Son 6 = `5` → 1 start, AGF %3, model 7., 15,80 ile kazandı). `lib/start-experience.js` (UMD, `window.RaceStartExperience`) **kariyer start sayısını bültendeki "Son 6 Y." hücresinin rakam sayısından** okur: TJK son 6 startı basar, 6'dan az rakam varsa at tam o kadar koşmuştur; 6 rakam "6+" demektir. `careerStarts`, `describe` (İlk start / 2. / 3. / 4. / 5. / 6. / 6+), `horseExperience`, `summarizeHorses`, `couponRisk`, `riskLabel`.
+- **Görünen yerler.** (1) Her at satırında rozet: `2. start · az startlı` (amber, `.horse-experience.low`), (2) koşu başlığı altında tek satır: "Az startlı at (2 start ve altı, yani 1.-3. yarışı): N — #x AT (2. start, AGF %y) · form bilgisi yok: M at (#…)", (3) detaylı analiz tablosunda **Start (form)** sütunu, (4) kupon kartının gerekçe bloğunda kapsam satırı: "Az startlı at … N · kupon kapsamı K/N · Kapsanmayan: … · en yakınını kapsamak için X. ayağı Y at yapmak N kolon / M TL".
+- **Öneri yalnızca makul ata yapılıyor.** Kapsanmayan az startlı at sıra ≤5 **ve** AGF ≥%8 ise genişletme maliyeti yazılır; değilse "kapsanmayanların en yüksek AGF'si %X; kapsamak için bütçeyi katlamak gerekir, bu yüzden ek at önerilmiyor" denir. Aksi hâlde %1 AGF'li 10. atı kapsamak için 1.500 TL önermek gibi anlamsız çıktı üretiyordu (gerçek kartta görüldü ve düzeltildi).
+- **Arşiv ölçümü: az startlı at = risk DEĞİL, piyasa doğru fiyatlıyor.** `tmp/archive-before-import.json`, kazanan gizli, `historicalStarts` kovasına göre kazanma / AGF beklentisi: 0 start **0,98x** (4.587 at) · 1 **0,99x** (3.417) · 2 **1,00x** (2.543) · 3 **1,02x** (1.776) · 4-6 **1,06x** · 7+ 1,13x. 2 yaşlı koşularda 0 start **1,05x**, 1 **1,03x**, 2 **1,08x**, 3 0,71x (n=217); maiden/KV'de hepsi 1,00x. Yani "bilgi yok" doğru ama **sistematik yanlış fiyatlama yok** → puan bonusu/cezası eklenmedi (v243'ün "geçmişsiz at" bulgusuyla aynı).
+- **Kupon ölçümü: az startlı ayak = kaos değil.** 290 havuz, 300 TL: taban 4/6+ **%56,2**; nüfusun ≥%50'si ≤2 startlı ayaklarda kapsam kaçırma **%39,4** (tek atlı ayaklarda %65,8). "Az startlı ayağa 2 taban" kuralı 233 havuzu etkiler ve 639 kolona (~800 TL) çıkarır → aynı parada mevcut plan daha iyi. **Kural yok, yalnızca bilgi var.**
+- **İki gerçek hata bulundu ve düzeltildi (ikisi de tarayıcıda görüldü).** (1) `Number(null)` = 0 olduğu için AGF'si olmayan at "AGF %0" yazıyordu → `toAgf` null-güvenli. (2) Kupon nesnesi `counts` taşımıyor (sayılar `pick.count`'ta), bu yüzden risk satırı hiç çıkmıyordu → `couponRisk` sayıları `pick.count`'tan okur. İkisi de testle pinli.
+- **Doğrulama:** 901 test (yeni `lib/start-experience.test.js` 13 test + `ui.test.js` 1 guard), `npm run smoke` PASS, golden 2/2, `lock:verify` yeşil. Puanlama ağırlıkları, kalibrasyon, kupon dağıtımı, `scoring.js`/`parser.js`/`coupon-protection.js` hash'leri **değişmedi** (dondurulmuş çekirdek dokunulmadı). Canlı tarayıcı testi (yerel, v246): 6 koşuluk bültende at rozetleri, koşu satırları ve kupon kapsam satırı render edildi; 8. koşuda SHINDINDINE `2. start` olarak işaretlendi.
 
 ## Current state (v244)
 - Cache: `race-analysis-shell-v244`; tests: 886.

@@ -2003,6 +2003,29 @@ function horseStrategyMarkup(horse) {
   if (hasPair) summaryBits.push(`jokey-at ${horse.jockeyPair.starts}/${horse.jockeyPair.wins}`);
   return `<details class="horse-reasoning horse-strategy"><summary>At geçmişi / strateji · ${escapeHtml(summaryBits.join(" · ") || "doğrulanmış kayıt")}</summary><div class="horse-reasoning-body horse-strategy-body">${profileMarkup}${jockeyPairDetailMarkup(horse)}${dnaMarkup}${liveMarkup}${horse.classMovement ? `<p><strong>Sınıf:</strong> ${escapeHtml(formatClassMovement(horse.classMovement))}</p>` : ""}${potentialMarkup}${startMarkup ? `<p><strong>Son doğrulanmış startlar</strong></p><ul>${startMarkup}</ul>` : ""}${rivalMarkup ? `<p><strong>Bugünkü rakiplerle geçmiş</strong></p><ul>${rivalMarkup}</ul>` : "<p>Bugünkü rakiplerle doğrulanmış geçmiş karşılaşma yok.</p>"}${tacticalMarkup}<p>Geçmiş kayıtlar yalnızca doğrulanmış arşivden gelir; puan etkisi sınırlıdır ve kesin sonuç tahmini değildir.</p></div></details>`;
 }
+function startExperienceBadge(horse) {
+  const experience = window.RaceStartExperience?.horseExperience?.(horse);
+  if (!experience) return "";
+  // Career starts come from the "Son 6 Y." digit count: fewer than six digits means the horse has
+  // run exactly that many races, so the first three career races have no past form to score.
+  const low = experience.low ? " low" : "";
+  const note = experience.low ? " · az startlı, form yok" : "";
+  return `<small class="horse-experience${low}" title="Son 6 sütunundaki start sayısı; 2 start ve altı 1.-3. yarışıdır">${escapeHtml(experience.label)}${note}</small>`;
+}
+function startRiskMarkup(ranked) {
+  const summary = window.RaceStartExperience?.summarizeHorses?.(ranked.map((unit, index) => ({
+    number: unit.number, name: unit.name, form: unit.form, agf: unit.agf, rank: index + 1
+  })));
+  if (!summary?.available || (!summary.totalLow && !summary.unknown)) return "";
+  const names = summary.low.slice(0, 4)
+    .map((entry) => `#${Number.isSafeInteger(entry.number) && entry.number > 0 ? entry.number : "?"} ${escapeHtml(entry.name || "isimsiz at")} (${escapeHtml(entry.label)}${entry.agf !== null ? `, AGF %${entry.agf}` : ""})`)
+    .join(" · ");
+  const unknownNames = summary.unknownHorses?.length
+    ? ` (${summary.unknownHorses.slice(0, 3).map((entry) => `#${Number.isSafeInteger(entry.number) && entry.number > 0 ? entry.number : "?"} ${escapeHtml(entry.name || "isimsiz at")}`).join(", ")})`
+    : "";
+  const unknown = summary.unknown ? ` · form bilgisi yok: ${summary.unknown} at${unknownNames}` : "";
+  return `<p class="hint start-risk">Az startlı at (2 start ve altı, yani 1.-3. yarışı): <strong>${summary.totalLow}</strong>${unknown}${names ? ` — ${names}` : ""}. Geçmiş formu olmadığı için bu atlar sürprize açık; ${escapeHtml(window.RaceStartExperience.EVIDENCE_NOTE)}</p>`;
+}
 function jockeyPairBadge(horse) {
   const pair = horse?.jockeyPair;
   const starts = Number(pair?.starts) || 0;
@@ -2061,6 +2084,7 @@ function analysisTableMarkup(ranked) {
     { key: "workoutTime", label: "İdman D.", available: (horse) => Boolean(String(horse?.workoutTime || "").trim()), value: (horse) => escapeHtml(String(horse.workoutTime)) },
     { key: "bestTime", label: "En iyi D.", available: (horse) => Boolean(String(horse?.bestTime || "").trim()), value: (horse) => escapeHtml(String(horse.bestTime)) },
     { key: "marketMovementFit", label: "Piyasa hareketi", value: (horse) => featureNumber(horse, "marketMovementFit") },
+    { key: "starts", label: "Start (form)", available: (horse) => Boolean(window.RaceStartExperience?.careerStarts(horse?.form)?.known), value: (horse) => escapeHtml(window.RaceStartExperience?.horseExperience?.(horse)?.label || "—") },
     { key: "veri", label: "Veri", available: () => true, value: (horse) => `${Number(horse?.historicalStarts) || 0} start` }
   ];
   const visibleFeatures = featureColumns.filter((column) => ranked.some((horse) => column.available
@@ -2122,6 +2146,7 @@ function buildRaceMarkup(race, repeatedJockeyCount) {
     const potentialNote = potentialHorses.length
       ? `<p class="hint">Bülten potansiyeli: ${potentialHorses.map((horse) => `#${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "?"} ${escapeHtml(horse.name || "isimsiz at")}`).join(" · ")}. Arşiv geçmişi olmasa da HP, form ve piyasa ayrışması nedeniyle izlenir; kupon optimizasyonunda ek kapsama adayı olabilir. Kazanma garantisi değildir.</p>`
       : "";
+    const startRiskNote = startRiskMarkup(ranked);
     const ekuriCounts = new Map();
     for (const horse of race.horses) {
       const group = window.RaceEkuri.normalizeGroup(horse.couplingGroup);
@@ -2138,7 +2163,7 @@ function buildRaceMarkup(race, repeatedJockeyCount) {
       analysisTableCache.set(analysisTableKey, ranked);
       metricTable = `<details class="analysis-details" data-analysis-table-key="${analysisTableKey}"><summary>Detaylı analiz tablosu</summary><div data-analysis-table-body></div></details>`;
     }
-    return `<article class="race">${heading}<p class="hint">${singleNote}</p>${potentialNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small class="horse-jockey">Jokey: <strong>${escapeHtml(horse.jockey || "—")}</strong> ${jockeyPairBadge(horse)}</small><small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${Number.isFinite(horse.features?.classHistory) ? horse.features.classHistory.toFixed(1) : "—"} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${Number.isFinite(horse.features?.pedigree) ? `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}` : "verisi yok"}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>PUAN</small>${Number.isFinite(horse.score) ? horse.score.toFixed(1) : "—"}</span><small class="horse-meta">${horse.agf === null ? "AGF yok" : `AGF %${horse.agf}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small></div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
+    return `<article class="race">${heading}<p class="hint">${singleNote}</p>${startRiskNote}${potentialNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small class="horse-jockey">Jokey: <strong>${escapeHtml(horse.jockey || "—")}</strong> ${jockeyPairBadge(horse)}</small><small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${Number.isFinite(horse.features?.classHistory) ? horse.features.classHistory.toFixed(1) : "—"} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${Number.isFinite(horse.features?.pedigree) ? `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}` : "verisi yok"}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>PUAN</small>${Number.isFinite(horse.score) ? horse.score.toFixed(1) : "—"}</span><small class="horse-meta">${horse.agf === null ? "AGF yok" : `AGF %${horse.agf}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small>${startExperienceBadge(horse)}</div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
 }
 function yieldToBrowser() {
   return new Promise((resolve) => window.setTimeout(resolve, 0));
@@ -2372,6 +2397,10 @@ function formatCoupon(coupon, poolTitle) {
     ? `<p class="coupon-intro">Kapsam maliyeti (tüm ayaklarda en az N at): ${coverageCosts.map((cost) => `${cost.target} → ${cost.columns} kolon / ${cost.total.toFixed(2)} TL`).join(" · ")}. Derin kazananları kapsamak için bütçe katlanır; 6/6 için her ayakta 5-6 at gerekebilir.</p>`
     : "";
   const expectationNote = `<p class="coupon-intro">6/6 düşük olasılıklı bir hedeftir; özellikle dar bütçede 5/6 veya 4/6 daha gerçekçi hedeftir. Kupon getirisi garanti değildir.</p>`;
+  const startRiskText = window.RaceStartExperience?.riskLabel?.(coupon, unitPrice, formatAgf) || "";
+  const startRiskNote = startRiskText
+    ? `<p class="coupon-intro coupon-start-risk">${escapeHtml(startRiskText)}</p>`
+    : "";
   const sixHunterNote = sixHunter
     ? `<div class="alert">6/6 avcısı modu: piyasa favorileri bilinçli banko, düşük kapsamlı/kaotik ayaklar geniş tutuldu. ${couponProbabilityLabel(coupon, sixHunterProbability) || "Tahmini 6/6 —"}. Yüksek maliyet/varyans profili; banko tek-atlar doğrulanmış/güvenli tek-at değildir.</div>`
     : "";
@@ -2430,7 +2459,7 @@ function formatCoupon(coupon, poolTitle) {
   const couponIntro = sixHunter
     ? `6/6 avcısı · piyasa favorilerine banko, kaotik ayaklara geniş seçim. ${couponProbabilityLabel(coupon, sixHunterProbability) || "Tahmini 6/6 —"}; kazanç garantisi değildir.`
     : `Bütçe üst sınırı içinde model önerisi. Eküri grubu tek seçim sayılır; gerçek bahis yapılmaz.`;
-  const detailNotes = `<p class="coupon-intro">Kupon, bütçe tam kapsamı karşılamadığında kapsam daraltılır ve tek-at seçimleri doğrulanmış/güvenli kabul edilmez. 0 bütçe tam kapsamlı öneri üretir.</p>${protectionNote}${protectionFallbackNote}${narrowedNote}${lastPreRaceCheck}${autoModeNote}${marketCoverageNote}${poolQualityNote}${wildcardNote}${budgetForCoverageNote}${coverageCostNote}${expectationNote}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}${excludedNote}`;
+  const detailNotes = `<p class="coupon-intro">Kupon, bütçe tam kapsamı karşılamadığında kapsam daraltılır ve tek-at seçimleri doğrulanmış/güvenli kabul edilmez. 0 bütçe tam kapsamlı öneri üretir.</p>${protectionNote}${protectionFallbackNote}${narrowedNote}${lastPreRaceCheck}${autoModeNote}${marketCoverageNote}${poolQualityNote}${startRiskNote}${wildcardNote}${budgetForCoverageNote}${coverageCostNote}${expectationNote}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}${excludedNote}`;
   const extraSuggestions = `${smallKurguMarkup(coupon)}${sixHunter ? "" : singleRecommendationsMarkup(coupon)}`;
   return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}</header>${economyNote}${longshotNote}${warning}<ol class="coupon-legs">${legs}</ol><details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${detailNotes}${extraSuggestions}</details></article>`;
 }

@@ -24,7 +24,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "7037f67124bbff7833fb30c575aa5b8cde4bd18e6812e60c7052917f719fc928",
+    "index.html": "6fe2ce9c62be7e4801c29048134e526cd57fe64b3d2984fe553d3bdc22a7e53b",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -98,6 +98,7 @@
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
     "lib/six-leg-plan-backtest.js": "e0ee53c647f9a1997a56833e50fccf724057c455d00d0897bab0e744cb4a74f4",
     "lib/small-kurgu.js": "5460616c3f0243a6be0ac9fe39a72909702a2495d46e2a71ae4b5fc7ed40caa5",
+    "lib/start-experience.js": "e98cd5611f490e59201e0e0b6b0b3634a4fef945bc3838979f533ac8ce7ad493",
     "lib/system-lock.js": "e72c049029464103a18497678f5bbc584b994f2948457da26e237090f20b4f3c",
     "lib/tempo-proxy.js": "d2bd24fb8e6cdf2f7b54faccbe7c74ecdf5d663710edfb0a1c57af922a181250",
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
@@ -113,7 +114,7 @@
     "parser.js": "c90db9502d5793fc6cc760d3142f539291b9060bee2084f68b21788d138965c2",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "bc0f2fbb12dfd6d2a0044a18f98533a415d1e93a87d481e915b9792ac59a3089",
-    "script.js": "cfed88bcb2544daa7e32f894fde69981f874b0496faaa7b7085f9bc37c7a71ba",
+    "script.js": "76c214f7669380290b8db6e135f7650f334482c8c427459e9b051a6808425a8c",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "1d67233d1bc20c12c11f35bcd18faed3b200645c572ea447be71e3c9432cbff0",
@@ -128,7 +129,7 @@
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/validate-signals.js": "8dc7090376242a62e4089cbe60824dc3cf6f2c9b8bfc50a24169a8481b52e097",
-    "service-worker.js": "496f2fdedefe9781bab5655d00488bc0629e1f9abdd223554c1a7c3c76784d8e",
+    "service-worker.js": "3d0aee082d55aa5b47e5d1f7b40d291b0f8a17a6a11ed7e31befece1082d0219",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -2406,6 +2407,34 @@
       "approvedBy": "kullanici",
       "date": "2026-12-13",
       "reason": "OCR adaptorune dogrudan Google AI Studio (Gemini) yolu eklendi: GOOGLE_API_KEY/GEMINI_API_KEY varsa direct API, yoksa Vercel AI Gateway yedegi; canli ping 200 OK ile dogrulandi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "6fe2ce9c62be7e4801c29048134e526cd57fe64b3d2984fe553d3bdc22a7e53b",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Kullanıcı isteği: ilk/ikinci/üçüncü kez koşan (Son 6 rakam sayısı ≤2) atlar için tanılama katmanı; lib/start-experience.js yeni, at rozeti + koşu satırı + Start (form) sütunu + kupon kapsam satırı; puanlama/kupon dağıtımı değişmedi, arşivde 0,98–1,08x ölçüldü"
+    },
+    {
+      "file": "lib/start-experience.js",
+      "sha256": "e98cd5611f490e59201e0e0b6b0b3634a4fef945bc3838979f533ac8ce7ad493",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Kullanıcı isteği: ilk/ikinci/üçüncü kez koşan (Son 6 rakam sayısı ≤2) atlar için tanılama katmanı; lib/start-experience.js yeni, at rozeti + koşu satırı + Start (form) sütunu + kupon kapsam satırı; puanlama/kupon dağıtımı değişmedi, arşivde 0,98–1,08x ölçüldü"
+    },
+    {
+      "file": "script.js",
+      "sha256": "76c214f7669380290b8db6e135f7650f334482c8c427459e9b051a6808425a8c",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Kullanıcı isteği: ilk/ikinci/üçüncü kez koşan (Son 6 rakam sayısı ≤2) atlar için tanılama katmanı; lib/start-experience.js yeni, at rozeti + koşu satırı + Start (form) sütunu + kupon kapsam satırı; puanlama/kupon dağıtımı değişmedi, arşivde 0,98–1,08x ölçüldü"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "3d0aee082d55aa5b47e5d1f7b40d291b0f8a17a6a11ed7e31befece1082d0219",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Kullanıcı isteği: ilk/ikinci/üçüncü kez koşan (Son 6 rakam sayısı ≤2) atlar için tanılama katmanı; lib/start-experience.js yeni, at rozeti + koşu satırı + Start (form) sütunu + kupon kapsam satırı; puanlama/kupon dağıtımı değişmedi, arşivde 0,98–1,08x ölçüldü"
     }
   ]
 }
