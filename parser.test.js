@@ -1994,3 +1994,55 @@ N\tAt İsmi\tYaş\tOrijin(Baba - Anne)\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP
   assert.equal(second.weightExtra, 2);
   assert.equal(second.bestTime, '1.30.29');
 });
+
+// TJK also wraps inside a cell: a long owner/trainer cell breaks the row before the rest of the
+// columns. The fragment must be joined back to the row, not read as an unreadable second row
+// (the 13.12.2026 İzmir card blocked every coupon because of this).
+test('joins a row that wraps inside a cell instead of blocking the bulletin', () => {
+  const header = 'N\tAt İsmi\tYaş\tOrijin(Baba - Anne)\tSıklet\tJokey\tSahip\tAntrenör\tSt\tHP\tSon 6 Y.\tKGS\ts20\tEn İyi D.\tGny\tAGF\tİdm';
+  const rows = [
+    '1\tGÜRSELHAN DB SKG SK \t6y k g\tTAMERİNOĞLU- MERCANHANIM / BAMKA.3\t62\tB.BÜLBÜL\tDEMET ÇİFTÇİ\tA.ATAŞ\t7\t52\t063535\t10\t17\t2.16.13',
+    '7.10\t%13(4)',
+    '%12(4)\t',
+    '9\tKIVIRCIK MEMET KG DB SK \t6y k a\tTAMERİNOĞLU- KALPKIRAN / UÇANBEY\t55\tM.GÖL ',
+    'BAKIR FELHAN\tB.ÖZGÜR\t4\t38\t327576\t16\t14\t2.16.04',
+    '9.90\t%10(6)',
+    '%9(6)\t',
+    '10\tAYBUGA KG \t4y a k\tSERDÜMEN- SABIKAKIZI / CAŞ\t52\tY.Ş.GÜMÜŞ\tAYSEL BAYDAN\tİ.H.BAYDAN\t1\t31\t484987\t9\t12\t2.18.71',
+    '27.80\t%2(10)',
+    '%1(10)\t'
+  ];
+  const detailed = parseRacesDetailed(['5. Koşu 16.30Handikap 14/DHÖ , 4 ve Yukarı Araplar, 1900 Kum', header, ...rows].join('\n'));
+  const [race] = detailed.races;
+  assert.equal(race.horses.length, 3);
+  assert.deepEqual(detailed.warnings, []);
+  const horse = race.horses.find((item) => item.name === 'KIVIRCIK MEMET');
+  assert.equal(horse.jockey, 'M.GÖL');
+  assert.equal(horse.owner, 'BAKIR FELHAN');
+  assert.equal(horse.trainer, 'B.ÖZGÜR');
+  assert.equal(horse.programStartNumber, 4);
+  assert.equal(horse.handicapPoints, 38);
+  assert.equal(horse.form, '327576');
+  assert.equal(horse.daysSinceLastRace, 16);
+  assert.equal(horse.s20, 14);
+  assert.equal(horse.bestTime, '2.16.04');
+  assert.equal(horse.odds, 9.9);
+  assert.equal(horse.agf, 9);
+  assert.deepEqual(horse.agfValues, [10, 9]);
+});
+
+// An orphaned value line (odds/AGF only) carries no horse; it used to be read as a runner with
+// the AGF rank as its "name" and blocked the analysis.
+test('does not read an orphaned value fragment as a horse row', () => {
+  const header = 'N\tAt İsmi\tSıklet\tJokey\tAGF\tGny';
+  const rows = [
+    '1\tBİRİNCİ AT\t57\tA.YILMAZ\t%30(1)\t2,10',
+    '2\tİKİNCİ AT\t56,5\tB.YILMAZ\t%20(2)\t3,40',
+    '12\t%6(8)'
+  ];
+  const detailed = parseRacesDetailed(['3. Koşu 15.00Handikap 15, 1400 Kum', header, ...rows].join('\n'));
+  const [race] = detailed.races;
+  assert.equal(race.horses.length, 2);
+  assert.deepEqual(detailed.warnings, []);
+  assert.ok(race.horses.every((horse) => !/%/.test(horse.name)), 'AGF parçası at adı olmamalı');
+});

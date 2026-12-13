@@ -23,7 +23,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "d8ef03e1cd25b2b74e1dcc4e20b7597a739da4d090d3fec06712155be532e748",
+    "index.html": "c2dda0e3fd049be6fe91d7091b46706382ccee606ac4d812a6df41546ad3a120",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -104,7 +104,7 @@
     "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
     "package.json": "07895c17e42c6599adbf6d3e499d478a4415b5f5a753eb35662c5e4940f65cce",
-    "parser.js": "f12b94124e9418390ad41a93643a113f3364e13d9a93b450cc6ea9db224191e1",
+    "parser.js": "c90db9502d5793fc6cc760d3142f539291b9060bee2084f68b21788d138965c2",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "bc0f2fbb12dfd6d2a0044a18f98533a415d1e93a87d481e915b9792ac59a3089",
     "script.js": "09b1d8c89dc1d07f1af23c89b8d6b4ec1b17a59732d344b62a13ac6f0dc3b979",
@@ -120,7 +120,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "132fa2fedd5a4ad18c4e90f2f1d37b9bb7b7dd20499437aa0e34b47d2ed99193",
+    "service-worker.js": "8fab553900299462bb9561adc313e0be9e5404ba9d2aa5125f88dc7d3290fa1e",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -2097,6 +2097,27 @@
       "approvedBy": "kullanici",
       "date": "2026-12-13",
       "reason": "v237 mimari denetim: orkestratör aşama izolasyonu (lib/pipeline.js), arşiv şema/tip/aykırı değer doğrulama katmanı (lib/archive-validation.js) ve kör arşiv test aracı (scripts/blind-backtest.js) eklendi; sürüm v237. Puanlama ağırlığı, kupon sırası, kolon dağıtımı, kalibrasyon ve 6/6 matematiği değişmedi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "c2dda0e3fd049be6fe91d7091b46706382ccee606ac4d812a6df41546ad3a120",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v238: TJK sayfa kopyasinda hucre icinde satira saran at satiri bulteni bloklamasin; parser.js sarma birlestirme + yetim deger parcasi guard'i, surum v238"
+    },
+    {
+      "file": "parser.js",
+      "sha256": "c90db9502d5793fc6cc760d3142f539291b9060bee2084f68b21788d138965c2",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v238: TJK sayfa kopyasinda hucre icinde satira saran at satiri bulteni bloklamasin; parser.js sarma birlestirme + yetim deger parcasi guard'i, surum v238"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "8fab553900299462bb9561adc313e0be9e5404ba9d2aa5125f88dc7d3290fa1e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v238: TJK sayfa kopyasinda hucre icinde satira saran at satiri bulteni bloklamasin; parser.js sarma birlestirme + yetim deger parcasi guard'i, surum v238"
     }
   ]
 }
