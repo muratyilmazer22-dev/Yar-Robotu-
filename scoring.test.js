@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { analyzeRace, analyzeBulletinRace, sortByMarketRank, leaderConfidence } = require('./scoring');
+const { analyzeRace, analyzeBulletinRace, sortByMarketRank, leaderConfidence, restFitScore } = require('./scoring');
 
 test('bulletin rankings include every active runner in descending model probability', () => {
   const ranked = analyzeBulletinRace({
@@ -357,8 +357,10 @@ test('bulletin KGS fills the rest signal when archive history is unavailable', (
   const longLayoff = ranked.find((horse) => horse.number === 2);
   const unknown = ranked.find((horse) => horse.number === 3);
 
-  assert.equal(rested.features.restFit, 100);
-  assert.equal(longLayoff.features.restFit, 20);
+  // Ölçülmüş eğim: 28 gün 50 (nötr), 90 gün 59,3 (uzun ara hafif olumlu).
+  assert.equal(rested.features.restFit, 50);
+  assert.equal(longLayoff.features.restFit, restFitScore(90));
+  assert.ok(longLayoff.features.restFit > rested.features.restFit, 'uzun ara kısa aradan düşük puan almamalı');
   assert.equal(unknown.features.restFit, null);
 });
 
@@ -984,4 +986,29 @@ test('the gate number in the bulletin St column reaches the model as startStall'
   assert.equal(byNumber.get(1).startStall, 7);
   assert.equal(byNumber.get(2).startStall, 3);
   assert.equal(byNumber.get(3).startStall, 9, 'acik startStall degeri ezilmemeli');
+});
+
+test('restFit follows the measured direction: a long layoff no longer scores below a short one', () => {
+  // Ölçüm: ≤15 gün 0,96x · 16-30 0,97x · 31-60 1,08x · 61-120 1,07x. Eski formül 28 günü zirve
+  // sayıp uzun arayı cezalandırıyordu (AUC 0,493). Yön artık veriyle aynı.
+  assert.equal(restFitScore(28), 50);
+  assert.ok(restFitScore(90) > restFitScore(28));
+  assert.ok(restFitScore(28) > restFitScore(7));
+  assert.equal(restFitScore(300), restFitScore(120), '120 günden sonra düzleşir');
+  assert.equal(restFitScore(null), null);
+  assert.equal(restFitScore(-5), null);
+
+  const scored = analyzeBulletinRace({
+    no: 1,
+    distance: 1400,
+    surface: 'Kum',
+    horses: [
+      { number: 1, name: 'KISA', hp: 60, agf: 20, odds: 5, weight: 57, daysSinceLastRace: 7 },
+      { number: 2, name: 'UZUN', hp: 60, agf: 20, odds: 5, weight: 57, daysSinceLastRace: 90 },
+      { number: 3, name: 'ARSIV', hp: 60, agf: 20, odds: 5, weight: 57, restDays: 90 }
+    ]
+  }, [], {});
+  const byNumber = new Map(scored.map((horse) => [horse.number, horse]));
+  assert.ok(byNumber.get(2).features.restFit > byNumber.get(1).features.restFit);
+  assert.equal(byNumber.get(3).features.restFit, byNumber.get(2).features.restFit, 'arşiv restDays ile bülten KGS aynı sonucu vermeli');
 });

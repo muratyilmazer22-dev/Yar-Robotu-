@@ -175,7 +175,17 @@ test('model promotion requires enough untouched holdout races and non-degrading 
     protected: metric
   });
 
-  assert.equal(accepted.passed, true);
+  // v252: eşit metrik = beceri kanıtı yok. Eski sözleşme "kötüleşmemeyi" geçiş sayıyordu ve
+  // sinyalsiz veride düzleştirilmiş model terfi edebiliyordu. Artık eşleştirilmiş isabet
+  // üstünlüğü (p<0,05) şart.
+  assert.equal(accepted.passed, false);
+  assert.ok(accepted.reasons.some((reason) => reason.includes('istatistiksel olarak kanıtlanmadı')));
+  const withSkill = assessHoldoutPromotion({
+    learned: { ...metric, hitRate: 0.6, outcomes: [...Array(MINIMUM_PROMOTION_HOLDOUT_RACES).fill(true)] },
+    fixed: { ...metric, outcomes: [...Array(6).fill(true), ...Array(MINIMUM_PROMOTION_HOLDOUT_RACES - 6).fill(false)] },
+    protected: { ...metric, outcomes: [...Array(6).fill(true), ...Array(MINIMUM_PROMOTION_HOLDOUT_RACES - 6).fill(false)] }
+  });
+  assert.equal(withSkill.passed, true);
   assert.equal(rejected.passed, false);
   assert.ok(rejected.reasons.some((reason) => reason.includes('ilk-3')));
   assert.ok(rejected.reasons.some((reason) => reason.includes('düşük sıra')));

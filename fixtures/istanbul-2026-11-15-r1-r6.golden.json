@@ -91,7 +91,8 @@
   ],
   "notes": [
     "v249: startStall bültendeki St sütunundan doldurulduğu için kapı sinyali kupon sırasına girdi; sayaçlar 2-3-4-5-2-2 → 2-2-4-5-2-3, kolon 480, TL 600.",
-    "v251: altın test artık ÜRETİM yolunu (bağlam özellikli) doğruluyor; sayaçlar [2,2,4,5,2,3] → [3,3,4,2,2,3], kazanan sırası 7 → 8."
+    "v251: altın test artık ÜRETİM yolunu (bağlam özellikli) doğruluyor; sayaçlar [2,2,4,5,2,3] → [3,3,4,2,2,3], kazanan sırası 7 → 8.",
+    "v252: restFit yönü ölçüme göre düzeltildi (28 gün zirve varsayımı kaldırıldı; ≤15 gün 0,96x · 31-60 1,08x). İlk-3 [2,3,5] → [2,3,5], kazanan sırası 8 → 8, sayaç [3,3,4,2,2,3] → [3,3,4,2,2,3]."
   ],
   "context": "fixtures/istanbul-2026-11-15-r1-r6.context.json (gerçek arşivden, yarış tarihinden önceki startlarla)"
 }

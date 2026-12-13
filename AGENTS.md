@@ -7,6 +7,16 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v252)
+- Cache: `race-analysis-shell-v252`; tests: 912.
+- **İki gerçek kusur bulundu ve düzeltildi; ikisi de "ölçüm/karar" katmanında, formüllerde değil.**
+- **1) `restFit` yanlış işaretliydi ve formül iki yerde kopyalanmıştı.** Eski formül 28 günü zirve sayıp (`100 − |gün − 28| × 1,4`) uzun arayı cezalandırıyordu; ölçüm tersini söylüyor (≤15 gün 0,96x · 16-30 0,97x · **31-60 1,08x** · 61-120 1,07x; AUC 0,493). Aynı formül `scoring.js` ve `lib/race-context.js` içinde ayrı ayrı duruyordu. Artık tek kaynak: `scoring.restFitScore` (28 gün = nötr 50, 120 günde düzleşir, [35,70]); bağlam yalnızca `restDays` veriyor. Ölçüm (1.349 koşu): top-3 %61,0 → **%61,2** (p=0,375, 3/5 kat pozitif), kupon 4/6+ %56,1 → **%56,9** (+2/−0), 6/6 aynı (10). Yani **performans iddiası değil**, yön/tekillik düzeltmesi; kazanç gürültü içinde.
+- **2) Kendi kendine öğrenme, becerisiz modeli terfi ettirebiliyordu.** `assessHoldoutPromotion` yalnız "kötüleşmeme" arıyordu (Brier, isabet, ilk-3, düşük-sıra). Sinyalsiz veride **düzleştirilmiş model Brier'i iyileştirip isabeti eşit tutuyor** ve kapı geçiyordu. Ölçüm: **12 sinyalsiz veri setinin 2'sinde `updated: true`** (biri isabet eşitken). Düzeltme: terfi için artık **eşleştirilmiş tek yönlü kesin binom** şartı var (`pairedSkillPValue`, p<0,05) ve `hitRate` kesin üstünlük gerekiyor. Doğrulama: sinyalsiz 12 sette terfi **2 → 0**; `venueFit` sinyali taşıyan sentetik sette terfi **evet** (isabet %100 vs %33, p≈6e-8) — yani kapı ne yanlış-açık ne kilitli-kapalı.
+- **3) `jockeyVenueFit` sessiz kaybı (v251 devamı):** `signalFields` listesinde yoktu; ağırlığı 0 olduğu için skor değişmiyordu ama "Jokey × hipodrom" teşhis kolonu canlı yolda hiç dolmuyordu.
+- **Yeni testler:** `lib/automatic-learning-gate.test.js` 5 test — düzleştirme reddi, kanıtlı üstünlük kabulü, sinyalsiz sette terfi yok (3 tohum), gerçek sinyalde terfi, p-değeri tek yönlü/kesin. `scoring.test.js` restFit yön testi; `lib/pipeline.test.js` yol-eşitliği testi.
+- **Değişen sözleşme:** `assessHoldoutPromotion` eşit metrikte artık `passed:false` döner (eski test "geçer" diyordu; gerekçesiyle güncellendi). Canlı ağırlıklar **değişmedi** (terfi yok).
+- **Doğrulama:** 912 test (908 pass, 4 skip), smoke PASS, golden 2/2, `lock:verify` yeşil.
+
 ## Current state (v251)
 - Cache: `race-analysis-shell-v251`; tests: 905.
 - **Testler artık ÜRETİM puanlama yolunu doğruluyor.** `lib/pipeline.js` `runAnalysisPipeline` varsayılan puanlayıcısı `analyzeBulletinRace(race, [])` çağırıyordu; bu yol bağlam özelliklerini (jokey, mesafe, sınıf, pist, takı, dinlenme) **hiç almıyordu** ve 22 özelliğin 13'ü null kalıyordu. Yani altın test ve duman testi, üretimden farklı (4 özellikli) bir modeli doğruluyordu. Bu, v250'de bulunan ölçüm hatasının test tarafındaki ikiziydi.
