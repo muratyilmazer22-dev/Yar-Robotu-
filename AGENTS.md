@@ -7,6 +7,15 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v251)
+- Cache: `race-analysis-shell-v251`; tests: 905.
+- **Testler artık ÜRETİM puanlama yolunu doğruluyor.** `lib/pipeline.js` `runAnalysisPipeline` varsayılan puanlayıcısı `analyzeBulletinRace(race, [])` çağırıyordu; bu yol bağlam özelliklerini (jokey, mesafe, sınıf, pist, takı, dinlenme) **hiç almıyordu** ve 22 özelliğin 13'ü null kalıyordu. Yani altın test ve duman testi, üretimden farklı (4 özellikli) bir modeli doğruluyordu. Bu, v250'de bulunan ölçüm hatasının test tarafındaki ikiziydi.
+- **Düzeltme tek kompozisyon noktasında.** Pipeline artık bağlamı ya açık `historicalSignals` seçeneğinden ya da at nesnesindeki alanlardan (`CONTEXT_KEYS`) açık sinyal dizisine çeviriyor. `analyzeBulletinRace` sözleşmesi **korundu**: at üzerindeki alanları hâlâ yok sayar (iki sözleşme testi yeşil), böylece puanlama katmanına sessiz veri enjeksiyonu mümkün değil; dönüşüm tek yerde ve açık.
+- **Altın test gerçek arşiv bağlamıyla çalışıyor.** `fixtures/istanbul-2026-11-15-r1-r6.context.json` gerçek `data/archive-domestic.json.gz` satırlarından, **yarış tarihinden önceki** startlarla üretildi (62 atın 62'si eşleşti, 286 dolu sinyal alanı). Altın değerler yenilendi: 3. koşu ilk-3 **2,3,5** (değişmedi), gerçek kazanan **#9 ALWAYS HARD 7. → 8.**, plan **2-2-4-5-2-3 (480 kolon / 600 TL) → 3-3-4-2-2-3 (432 kolon / 540 TL)**, 6/6 olasılığı 0,0482 → 0,0446. Duman testi de aynı bağlamı kullanıyor; ikisi aynı yolu doğruluyor.
+- **Yeni regresyon testi:** `lib/pipeline.test.js` "the pipeline reads context signals from the horses when the caller does not pass them explicitly" — at üzerindeki bağlam okunuyor, açık `historicalSignals` at alanını eziyor.
+- **Neden önemli:** bundan sonra "arşivde ölçtüm" ile "canlıda çalışıyor" aynı özellik kümesini kasteder; `analyzeRace` (arşiv), `script.js` (canlı) ve pipeline (test) üç yolu da 17 özellikle puanlar.
+- **Doğrulama:** 905 test, smoke PASS, golden 2/2, `lock:verify` yeşil (130 dosya / 344 onay).
+
 ## Current state (v250)
 - Cache: `race-analysis-shell-v250`; tests: 904.
 - **BÜYÜK ÖLÇÜM HATASI BULUNDU VE DÜZELTİLDİ: `analyzeBulletinRace(race, [])` bağlam özelliklerini atıyor.** Bağlam özellikleri (`distanceFit`, `jockeyFit`, `classHistory`, `venueFit`, `trackFit`, `pedigreeFit`, `rivalFit`, `groupFit`, `restFit`, `tackFit`) yalnızca **ikinci argümandaki** `historicalSignals[index]` üzerinden okunur. Boş dizi geçilince 22 özelliğin **13'ü null** olur ve model fiilen **4 özellikle** (market, rating, timeFit, weightFit) koşar. `buildScoringRace` bu alanları at nesnesine yazdığı için **`analyzeRace(scoringRace)`** doğru yoldur; `api/backtest.js` ve `lib/walk-forward-report.js` onu kullanır (doğru), `script.js` `historicalSignals` geçer (doğru), ama **`lib/pipeline.js` varsayılan `scoreFn` boş dizi geçer** (golden/smoke bu yolu kullanır).

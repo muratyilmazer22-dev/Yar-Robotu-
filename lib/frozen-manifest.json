@@ -5,7 +5,7 @@
     "scoring.js": "21619d2a1dbd4ad63535266724d7f42b5aed39e09bb98fdd42ac98148b78a504",
     "parser.js": "c90db9502d5793fc6cc760d3142f539291b9060bee2084f68b21788d138965c2",
     "lib/coupon-optimizer.js": "755f564b08b167f8398f9a50dadb73aa72c376084f2bf1ff5273510f61c4472f",
-    "lib/pipeline.js": "74804296dd35a5d5030e0072f5e7b2d23aea87ee25cd0480694659e6ecd6bb1f",
+    "lib/pipeline.js": "facf6493ff1ccc0127b6592c1e52202a9fc0c402ccc42c5bc14909218e21fdbd",
     "lib/ekuri.js": "0dc2e76c718b976ebb8e2f271f34b7fb92b141330320a9a4bcbdb515a67bfe4d",
     "lib/small-kurgu.js": "5460616c3f0243a6be0ac9fe39a72909702a2495d46e2a71ae4b5fc7ed40caa5",
     "lib/probability-calibration.js": "37de888e4b249df0c8f1a046940359ea45c1406b2bacf1aa4dbe98abcf7096e4",

@@ -10,7 +10,7 @@
     "horses": 9,
     "winner": 9,
     "winnerName": "ALWAYS HARD",
-    "winnerRank": 7,
+    "winnerRank": 8,
     "top3": [
       2,
       3,
@@ -21,75 +21,77 @@
     "budget": 600,
     "unit": 1.25,
     "counts": [
-      2,
-      2,
+      3,
+      3,
       4,
-      5,
+      2,
       2,
       3
     ],
-    "columns": 480,
-    "total": 600,
-    "sixLegProbability": 0.048176856,
+    "columns": 432,
+    "total": 540,
+    "sixLegProbability": 0.044559590399999995,
     "budgetCoverageLimited": false
   },
   "scores": [
     {
       "number": 2,
       "name": "DON ÇİÇİ",
-      "score": 64,
-      "share": 0.176517224904
+      "score": 64.3,
+      "share": 0.18058781904
     },
     {
       "number": 3,
       "name": "BEST LINE",
-      "score": 63.9,
-      "share": 0.171499197356
+      "score": 63.3,
+      "share": 0.167383126178
     },
     {
       "number": 5,
       "name": "DRAGON PRIME",
-      "score": 52.7,
-      "share": 0.10758209397
+      "score": 52.3,
+      "share": 0.106298699876
     },
     {
       "number": 4,
       "name": "MACAPA",
-      "score": 49.7,
-      "share": 0.099512090332
+      "score": 49.5,
+      "share": 0.09892000133
     },
     {
       "number": 1,
       "name": "RECHARGE MY HEART",
-      "score": 44.2,
-      "share": 0.093610316341
+      "score": 45.3,
+      "share": 0.095085547545
     },
     {
       "number": 7,
       "name": "BÜYÜK ATTİLA",
       "score": 45.9,
-      "share": 0.092530687943
-    },
-    {
-      "number": 9,
-      "name": "ALWAYS HARD",
-      "score": 40.3,
-      "share": 0.086983161331
+      "share": 0.092270232925
     },
     {
       "number": 8,
       "name": "MIO ZIO",
-      "score": 37.1,
-      "share": 0.086870421512
+      "score": 38.4,
+      "share": 0.087509389689
+    },
+    {
+      "number": 9,
+      "name": "ALWAYS HARD",
+      "score": 40.5,
+      "share": 0.087001648886
     },
     {
       "number": 6,
       "name": "OĞLUM DORA",
-      "score": 35.6,
-      "share": 0.084894806311
+      "score": 36.1,
+      "share": 0.084943534532
     }
   ],
   "notes": [
-    "v249: startStall bültendeki St sütunundan doldurulduğu için kapı sinyali kupon sırasına girdi; sayaçlar 2-3-4-5-2-2 → 2-2-4-5-2-3, kolon 480, TL 600."
-  ]
+    "v249: startStall bültendeki St sütunundan doldurulduğu için kapı sinyali kupon sırasına girdi; sayaçlar 2-3-4-5-2-2 → 2-2-4-5-2-3, kolon 480, TL 600.",
+    "v251: altın test artık ÜRETİM yolunu (bağlam özellikli) doğruluyor; sayaçlar [2,2,4,5,2,3] → [3,3,4,2,2,3], kazanan sırası 7 → 8."
+  ],
+  "context": "fixtures/istanbul-2026-11-15-r1-r6.context.json (gerçek arşivden, yarış tarihinden önceki startlarla)"
 }

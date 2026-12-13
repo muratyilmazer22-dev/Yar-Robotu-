@@ -24,7 +24,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "1f086e4bf78050f035a6e07a767136319ad508cef770fb27717190f4839b9be1",
+    "index.html": "4ebc68e38360ffe9144869269ef10951b8b7c2bae61b563798a8f0f8ca3fccee",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -70,7 +70,7 @@
     "lib/pedigree-dosage.js": "30f3c74a49c7fc9aba32710d155492a253f53f2c580950c54f7dbbfa508d5e8e",
     "lib/pedigree-history.js": "da284864f02fc6bed631b6a710cd8131413893137eb8202073328e68b4da6ee9",
     "lib/personal-race-archive.js": "6c5bb980869b1bca214a6e2f067bfa8a072fb636cc896005372796f981552cd1",
-    "lib/pipeline.js": "74804296dd35a5d5030e0072f5e7b2d23aea87ee25cd0480694659e6ecd6bb1f",
+    "lib/pipeline.js": "facf6493ff1ccc0127b6592c1e52202a9fc0c402ccc42c5bc14909218e21fdbd",
     "lib/pool-confidence.js": "d9d3375e5eeee7e728fb93f83364f087d01be7eb78f41052e8216f104c071f08",
     "lib/pool-value.js": "7565c5875b927512b37a421875d9ea9eeca4ae97aadc70c3cca3d247d5bd4a82",
     "lib/pre-race-check.js": "0c6b0e471f8ca79467dbef4a92d0cf9991aa5e4f99f56c739b7945709525fd49",
@@ -121,7 +121,7 @@
     "scripts/blind-backtest.js": "0060c839695881db767d855c865ee012ec817b97a6d2ed4f377b83c9dfd69d88",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
-    "scripts/e2e-smoke.js": "1131a1b81b391c428fe577752c6883af1e2f7d6d82c0c118258d2c2639990121",
+    "scripts/e2e-smoke.js": "01d11cc923e696b6351a70168c559de8d26b6973db6addc941e8a6c86f388963",
     "scripts/export-archive-file.js": "d3a61bf0336887609d4dd13db5730c2665fb14e15b39a22164b38f60a6ab4dea",
     "scripts/import-foreign-bulletins.js": "7a49908c774aa024c1a88606a51630d3230e43a85e30cc84e14d5c89a5a8050f",
     "scripts/inspect-bulletin-memory.js": "5dafeae2acbe8db0c237fc29c3f4f1e957d0a68df3d28dd1a3bce380ee312f01",
@@ -129,7 +129,7 @@
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/validate-signals.js": "8dc7090376242a62e4089cbe60824dc3cf6f2c9b8bfc50a24169a8481b52e097",
-    "service-worker.js": "54abc145f713cd9a0da6d3637bcd38736c235d64b23f5dc081bfcc301bacfb10",
+    "service-worker.js": "906d7ac0727522f299cb148de7f7d8db92aa408def494651d7858c60097c7808",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -2512,6 +2512,48 @@
       "approvedBy": "kullanıcı",
       "date": "2026-12-13",
       "reason": "Düzeltme: market ağırlığı 34→17 geri alındı (p=0,010 bulgusu 4 özellikli hatalı ölçüm yolundan geliyordu; gerçek 17 özellikli yolda p=0,328). startStall artık programStartNumber'dan dolduruluyor (yapıştırılan kartta kapı sinyali ölüydü, arşivde %88 doluydu)."
+    },
+    {
+      "file": "index.html",
+      "sha256": "154d3921b5b296122e850a449894737d8b3d94208d3c5ef7fd78bfb66c2fab1a",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Altın test ve pipeline üretim yoluna bağlandı: pipeline artık bağlam sinyallerini açık historicalSignals seçeneğinden ya da at alanlarından (CONTEXT_KEYS) üretiyor; analyzeBulletinRace sözleşmesi (at alanlarını yok sayma) korundu. Gerçek arşivden üretilen bağlam fikstürü eklendi, altın değerler yenilendi."
+    },
+    {
+      "file": "lib/pipeline.js",
+      "sha256": "facf6493ff1ccc0127b6592c1e52202a9fc0c402ccc42c5bc14909218e21fdbd",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Altın test ve pipeline üretim yoluna bağlandı: pipeline artık bağlam sinyallerini açık historicalSignals seçeneğinden ya da at alanlarından (CONTEXT_KEYS) üretiyor; analyzeBulletinRace sözleşmesi (at alanlarını yok sayma) korundu. Gerçek arşivden üretilen bağlam fikstürü eklendi, altın değerler yenilendi."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "d6762492ba17921e273eb5347b781b3d61d32d8acf770bb5665067fa02a31af5",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Altın test ve pipeline üretim yoluna bağlandı: pipeline artık bağlam sinyallerini açık historicalSignals seçeneğinden ya da at alanlarından (CONTEXT_KEYS) üretiyor; analyzeBulletinRace sözleşmesi (at alanlarını yok sayma) korundu. Gerçek arşivden üretilen bağlam fikstürü eklendi, altın değerler yenilendi."
+    },
+    {
+      "file": "scripts/e2e-smoke.js",
+      "sha256": "01d11cc923e696b6351a70168c559de8d26b6973db6addc941e8a6c86f388963",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "e2e-smoke üretim yoluna bağlandı: aynı bağlam fikstürünü kullanıyor, böylece duman testi ile altın test aynı puanlama yolunu doğruluyor."
+    },
+    {
+      "file": "index.html",
+      "sha256": "4ebc68e38360ffe9144869269ef10951b8b7c2bae61b563798a8f0f8ca3fccee",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "v251: service worker önbelleği ve sürüm rozeti yükseltildi (pipeline/altın test değişikliği istemciye gitsin)."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "906d7ac0727522f299cb148de7f7d8db92aa408def494651d7858c60097c7808",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "v251: service worker önbelleği ve sürüm rozeti yükseltildi (pipeline/altın test değişikliği istemciye gitsin)."
     }
   ]
 }
