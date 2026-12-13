@@ -33,7 +33,17 @@ function run(args) {
     ? `yetersiz (${coverage.bestTime}/${args.min})`
     : best.auc !== null ? 'ölçüldü' : 'kapsam var, sonuç yok';
   const verdict = { kgs: kgsVerdict, bestTime: bestVerdict };
-  return { archive: args.archive, min: args.min, coverage, rest, bestTime: best, verdict };
+  // Terfi ölçümü walk-forward ister: en az 18 eğitim günü + 5 test dilimi ve her sinyalin
+  // en az 30 koşuda kapsaması gerekir. Eksik miktarı yaz ki veri toplama hedefi net olsun.
+  const datesOf = (list) => new Set(list.map((row) => String(row?.race_date || row?.raceDate || '').slice(0, 10)).filter(Boolean));
+  const daysWithField = (key) => datesOf(rows.filter((row) => (row?.program?.runners || []).some((horse) => horse?.[key] !== null && horse?.[key] !== undefined && String(horse[key]).trim() !== ''))).size;
+  const sample = {
+    dates: datesOf(rows).size,
+    kgsDays: daysWithField('daysSinceLastRace'),
+    bestTimeDays: daysWithField('bestTime'),
+    neededDates: 23
+  };
+  return { archive: args.archive, min: args.min, coverage, rest, bestTime: best, verdict, sample };
 }
 
 function main() {
@@ -50,6 +60,8 @@ function main() {
   if (report.bestTime.auc !== null) console.log(`    AUC ${report.bestTime.auc.toFixed(3)} (${report.bestTime.pairs} ikili)`);
   if (report.verdict.kgs !== 'ölçüldü' || report.verdict.bestTime !== 'ölçüldü') {
     console.log('  Not: ölçüm için önce program CSV alanlarını arşive ekleyin (npm run backfill:program).');
+    console.log(`  Ölçüm eşiği: ≥${args.min} at kapsam, ≥30 koşu ve ≥${report.sample.neededDates} farklı yarış günü (18 eğitim + 5 test dilimi).`);
+    console.log(`  Arşivde ${report.sample.dates} gün var; KGS'li ${report.sample.kgsDays} gün, En İyi D.'li ${report.sample.bestTimeDays} gün.`);
   }
 }
 

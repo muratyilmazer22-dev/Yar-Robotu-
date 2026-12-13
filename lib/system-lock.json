@@ -28,7 +28,7 @@
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
-    "lib/advanced-model-evaluation.js": "99dbca5f30a01f6440aafba1bf7916577082e4829b7c180fcf41df438881baa2",
+    "lib/advanced-model-evaluation.js": "4cd33a921fe1528199f0b254299c16390224f901fc72de01a982b508a5743416",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
     "lib/archive-file.js": "8ed485af1762df63839394a77e339107896360c4b678ce2205c6c02f64152726",
     "lib/archive-normalization.js": "48339b0e3faa86018282d14b81d5b405b4673b48220455049a423d08820596b0",
@@ -40,7 +40,7 @@
     "lib/archive-repair.js": "2abb1a6d6d9e98efb0f63e05b3e7b415e054f5ba95ead2103a7026d58fc2c33b",
     "lib/archive-scoring.js": "5a5a0d19133246a39f4bc8ad47f2f28d2f042d7a99a7121726f312ddddbdecdd",
     "lib/archive-validation.js": "6d34efa33d2732b1fa7354133dc2a664b5c4a6a1d8bd387637a130e1eab3e841",
-    "lib/automatic-learning.js": "98e1b5bbcb71d04dc241f1206b8ae48aacf018a84abf30772617eab1854cbbea",
+    "lib/automatic-learning.js": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
     "lib/backtest-economics.js": "2e88862fff45cbc9a4c5e363e0960b2c09e9a52bb38d94ce8451ff848d143103",
     "lib/backtest-metrics.js": "1c1dbba842f21a1875aa91fc1f4116ef11d631c2e2e4e1c68687c0362c55dc90",
     "lib/bridge-archive.js": "5a717e73755c1c396743125d2667191d970fa97ad9fd95b9d8d577f5e269f530",
@@ -76,7 +76,7 @@
     "lib/pre-race-check.js": "0c6b0e471f8ca79467dbef4a92d0cf9991aa5e4f99f56c739b7945709525fd49",
     "lib/private-result-images.js": "82ca8c242c7bc78b49d77f0f58ac4892174789cc279bbeba9c0f204947f5d17c",
     "lib/probability-calibration.js": "37de888e4b249df0c8f1a046940359ea45c1406b2bacf1aa4dbe98abcf7096e4",
-    "lib/program-fields.js": "0f61d8ebebb407ec104c0fe2f4980098d1e0983dbf9cf3e02f05c71097b9d306",
+    "lib/program-fields.js": "f34443dec993b8ce4b1f60d16e4f6e8910182efefcea8eaf1e255b9909936edd",
     "lib/program-snapshot.js": "279501a3b826fc655dbc1f0a08dba440b3175d7a022aad25fcf9dd1f78dd2d44",
     "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
@@ -99,6 +99,7 @@
     "lib/six-leg-plan-backtest.js": "e0ee53c647f9a1997a56833e50fccf724057c455d00d0897bab0e744cb4a74f4",
     "lib/small-kurgu.js": "5460616c3f0243a6be0ac9fe39a72909702a2495d46e2a71ae4b5fc7ed40caa5",
     "lib/start-experience.js": "e98cd5611f490e59201e0e0b6b0b3634a4fef945bc3838979f533ac8ce7ad493",
+    "lib/statistics.js": "25285eb8ee91a662aa651a271e67e9d227e7cc0175eaae1f13be1360d7ab9b64",
     "lib/system-lock.js": "e72c049029464103a18497678f5bbc584b994f2948457da26e237090f20b4f3c",
     "lib/tempo-proxy.js": "d2bd24fb8e6cdf2f7b54faccbe7c74ecdf5d663710edfb0a1c57af922a181250",
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
@@ -117,7 +118,7 @@
     "script.js": "ea24996459cb7ec70a7b02e6ee279dbe000c9dab910118972305c45405381097",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
-    "scripts/backfill-program-fields.js": "1d67233d1bc20c12c11f35bcd18faed3b200645c572ea447be71e3c9432cbff0",
+    "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
     "scripts/blind-backtest.js": "0060c839695881db767d855c865ee012ec817b97a6d2ed4f377b83c9dfd69d88",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -128,7 +129,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "scripts/validate-signals.js": "8dc7090376242a62e4089cbe60824dc3cf6f2c9b8bfc50a24169a8481b52e097",
+    "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "service-worker.js": "7ed4f2a95d42327f3dab279cc369a38a94a7e2465cb8a22ee3bcd376ebd97cbe",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
@@ -2596,6 +2597,48 @@
       "approvedBy": "kullanıcı",
       "date": "2026-12-13",
       "reason": "v252: (a) restFit yönü ölçüme göre düzeltildi ve tek kaynağa alındı (scoring.restFitScore), race-context kopyası kaldırıldı; (b) öğrenme terfi kapısına eşleştirilmiş kesin binom beceri şartı eklendi — sinyalsiz veride 12 setin 2'si terfi ediyordu, artık 0; (c) jockeyVenueFit sessiz kaybı kapatıldı; (d) sürüm/önbellek v252."
+    },
+    {
+      "file": "lib/advanced-model-evaluation.js",
+      "sha256": "4cd33a921fe1528199f0b254299c16390224f901fc72de01a982b508a5743416",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Program alanları geri doldurma veri bütünlüğü: tarih zorunlu + kart tarihi/pisti otomatik okunur + mesafe/yüzey çakışmasında atlama (62 atlık kart 8.799 atı eşleştiriyordu). Ayrıca walk-forward raporundaki beatsBaseline artık eşleştirilmiş kesin binom p<0,05 istiyor; test tek kaynak lib/statistics.js'te. validate:signals ölçüm eşiğini ve eksik gün sayısını yazıyor."
+    },
+    {
+      "file": "lib/automatic-learning.js",
+      "sha256": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Program alanları geri doldurma veri bütünlüğü: tarih zorunlu + kart tarihi/pisti otomatik okunur + mesafe/yüzey çakışmasında atlama (62 atlık kart 8.799 atı eşleştiriyordu). Ayrıca walk-forward raporundaki beatsBaseline artık eşleştirilmiş kesin binom p<0,05 istiyor; test tek kaynak lib/statistics.js'te. validate:signals ölçüm eşiğini ve eksik gün sayısını yazıyor."
+    },
+    {
+      "file": "lib/program-fields.js",
+      "sha256": "f34443dec993b8ce4b1f60d16e4f6e8910182efefcea8eaf1e255b9909936edd",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Program alanları geri doldurma veri bütünlüğü: tarih zorunlu + kart tarihi/pisti otomatik okunur + mesafe/yüzey çakışmasında atlama (62 atlık kart 8.799 atı eşleştiriyordu). Ayrıca walk-forward raporundaki beatsBaseline artık eşleştirilmiş kesin binom p<0,05 istiyor; test tek kaynak lib/statistics.js'te. validate:signals ölçüm eşiğini ve eksik gün sayısını yazıyor."
+    },
+    {
+      "file": "lib/statistics.js",
+      "sha256": "25285eb8ee91a662aa651a271e67e9d227e7cc0175eaae1f13be1360d7ab9b64",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Program alanları geri doldurma veri bütünlüğü: tarih zorunlu + kart tarihi/pisti otomatik okunur + mesafe/yüzey çakışmasında atlama (62 atlık kart 8.799 atı eşleştiriyordu). Ayrıca walk-forward raporundaki beatsBaseline artık eşleştirilmiş kesin binom p<0,05 istiyor; test tek kaynak lib/statistics.js'te. validate:signals ölçüm eşiğini ve eksik gün sayısını yazıyor."
+    },
+    {
+      "file": "scripts/backfill-program-fields.js",
+      "sha256": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Program alanları geri doldurma veri bütünlüğü: tarih zorunlu + kart tarihi/pisti otomatik okunur + mesafe/yüzey çakışmasında atlama (62 atlık kart 8.799 atı eşleştiriyordu). Ayrıca walk-forward raporundaki beatsBaseline artık eşleştirilmiş kesin binom p<0,05 istiyor; test tek kaynak lib/statistics.js'te. validate:signals ölçüm eşiğini ve eksik gün sayısını yazıyor."
+    },
+    {
+      "file": "scripts/validate-signals.js",
+      "sha256": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Program alanları geri doldurma veri bütünlüğü: tarih zorunlu + kart tarihi/pisti otomatik okunur + mesafe/yüzey çakışmasında atlama (62 atlık kart 8.799 atı eşleştiriyordu). Ayrıca walk-forward raporundaki beatsBaseline artık eşleştirilmiş kesin binom p<0,05 istiyor; test tek kaynak lib/statistics.js'te. validate:signals ölçüm eşiğini ve eksik gün sayısını yazıyor."
     }
   ]
 }
