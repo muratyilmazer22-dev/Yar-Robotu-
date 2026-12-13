@@ -7,12 +7,12 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
-## Current state (v254)
-- Cache: `race-analysis-shell-v254`; tests: 925.
+## Current state (v255)
+- Cache: `race-analysis-shell-v255`; tests: 926.
 - **Yarış öncesi değişiklik uyarısı yanlış pozitif üretiyordu; kapatıldı.** Tarihi okunamayan bir yapıştırma **bugünün tarihiyle** kaydediliyor; iki farklı kart aynı gün/hipodrom kaydına düştüğü için "jokey değişti / sıralama değişti" uyarısı **başka kartın atlarıyla** üretiliyordu (canlıda görüldü: 14.11 Ankara kartında 05.11 kartının jokeyi E.AKTUĞ bildirildi).
-- **Düzeltme:** `lib/pre-race-check.js` `identityOverlap` / `sameCard`. İki bültenin at **isimleri** en az %50 örtüşmüyorsa karşılaştırma yapılmaz; `hasPrevious` de bu kapıya bağlandı. Böylece uyarı yalnız gerçekten aynı kartın güncellemesinde çıkar.
-- **Canlı uçtan uca (v253 → v254):** gerçek arşivden üretilen 6 koşu / 49 at kartı yapıştırıldı → **6 koşu okundu, Birinci altılı 1–6, 54 kolon / 67.50 TL** (80 TL bütçe içinde), ayak gerekçeleri ve "Piyasa derişik (ilk-2 AGF ort. %57.2) · arşivde 80 TL'de 4/6+ %50.0 (78 havuz)" satırı göründü.
-- **Doğrulama:** 925 test (924 pass, 1 skip), smoke PASS, golden 2/2, kilit yeşil.
+- **İki kod yolu aynı hatayı üretiyordu, ikisi de kapatıldı.** (1) `lib/pre-race-check.js` `identityOverlap` / `sameCard` — jokey/scratch/sıklet karşılaştırması; `hasPrevious` de bu kapıya bağlandı. (2) `lib/ranking-change-watch.js` `snapshotOverlap` / `sameCard` — localStorage sıralama anlık görüntüsü; "Veri Güncellemesi Nedeniyle Sıralama Değişti" uyarısı. Her ikisinde de at **isimleri** en az %50 örtüşmezse karşılaştırma yapılmaz.
+- **Canlı uçtan uca (v253 → v255):** gerçek arşivden üretilen 6 koşu / 49 at kartı yapıştırıldı → **6 koşu okundu, Birinci altılı 1–6, 54 kolon / 67.50 TL** (80 TL bütçe içinde), ayak gerekçeleri ve "Piyasa derişik (ilk-2 AGF ort. %57.2) · arşivde 80 TL'de 4/6+ %50.0 (78 havuz)" satırı göründü.
+- **Doğrulama:** 926 test (925 pass, 1 skip), smoke PASS, golden 2/2, kilit yeşil.
 
 ## Current state (v253)
 - Cache: `race-analysis-shell-v253`; tests: 920.
