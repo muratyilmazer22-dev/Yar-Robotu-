@@ -15,6 +15,7 @@
 - **Kör arşiv sonucu (2026-09-06 → 2026-12-06, 1.349 koşu):** gizleme doğrulaması **GEÇTİ (0 sızıntı farkı)** · model top-1 **%29,5** / top-3 **%60,71** / top-5 %78,21 · piyasa top-1 %29,8 / top-3 %62,42 · 290 havuz 300 TL kırılma kurgusu 6/6 **16 (%5,52)**, 5/6+ %28,62, 4/6+ %60, ROI **−%46,8**. Walk-forward (12 kat, 186 koşu): öğrenilen ağırlıklar **hiçbir katta terfi etmedi** (modelUpdated=false), sabit model top-1 %26,34 / Brier 0,853, piyasa top-1 %27,27 / Brier 0,829. Yani öğrenme mekanizması çalışıyor ama terfi kapısı haklı olarak reddediyor; canlı ağırlıklar değişmedi.
 - **Değişmeyen:** puanlama ağırlıkları, kupon sırası, kolon dağıtımı, kalibrasyon ve 6/6 matematiği. `scoring.js`, `parser.js`, `lib/coupon-optimizer.js` hash'leri aynı; yalnızca `lib/pipeline.js` çekirdek hash'i (aşama izolasyonu) onaylı güncellendi.
 - **Kilit:** 121 üretim dosyası / 282 onay kaydı.
+- **MÜHÜR (13.12.2026, v237 canlı):** `feat/architecture-audit-v237` (`3284143`) → *Test suite* success → *Auto deploy to main* success (merge `4c3f9a6`), elle müdahale yok. Canlı doğrulama: `/service-worker.js` → `race-analysis-shell-v237`, `/index.html` → `Sürüm v237`, `/lib/pipeline.js` içinde `stageErrors` (6 kez), `/lib/archive-validation.js` **200**; canlı `scoring.js` ve `parser.js` sha256 yerelle birebir aynı (`bc0f2fbb…`, `f12b9412…`); `/api/race-history?scope=domestic&limit=1&compact=1` **200**, `/api/model-memory` **200**. PR #116.
 
 ## Current state (v236)
 - Cache: `race-analysis-shell-v236`; tests: 843.
