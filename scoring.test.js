@@ -965,3 +965,23 @@ test('missing HP, time and track stay null instead of being scored as zero', () 
   assert.ok(missing.score > 0);
   assert.ok(missing.score !== 0);
 });
+
+test('the gate number in the bulletin St column reaches the model as startStall', () => {
+  // Bültende kapı numarası "St" sütunundadır ve parser onu programStartNumber olarak saklar.
+  // Model startStall okur; eşleme olmadığında yapıştırılan kartta kapı sinyali sessizce ölüydü.
+  const race = {
+    no: 1,
+    distance: 1400,
+    surface: 'Kum',
+    horses: [
+      { number: 1, name: 'A', programStartNumber: 7, weight: 57, hp: 60, agf: 20, odds: 4 },
+      { number: 2, name: 'B', programStartNumber: 3, weight: 57, hp: 55, agf: 15, odds: 6 },
+      { number: 3, name: 'C', startStall: 9, weight: 57, hp: 50, agf: 12, odds: 8 }
+    ]
+  };
+  const scored = analyzeBulletinRace(race, [], {});
+  const byNumber = new Map(scored.map((horse) => [horse.number, horse]));
+  assert.equal(byNumber.get(1).startStall, 7);
+  assert.equal(byNumber.get(2).startStall, 3);
+  assert.equal(byNumber.get(3).startStall, 9, 'acik startStall degeri ezilmemeli');
+});

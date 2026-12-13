@@ -22,15 +22,15 @@
     "unit": 1.25,
     "counts": [
       2,
-      3,
+      2,
       4,
       5,
       2,
-      2
+      3
     ],
     "columns": 480,
     "total": 600,
-    "sixLegProbability": 0.0584844624,
+    "sixLegProbability": 0.048176856,
     "budgetCoverageLimited": false
   },
   "scores": [
@@ -88,5 +88,8 @@
       "score": 35.6,
       "share": 0.084894806311
     }
+  ],
+  "notes": [
+    "v249: startStall bültendeki St sütunundan doldurulduğu için kapı sinyali kupon sırasına girdi; sayaçlar 2-3-4-5-2-2 → 2-2-4-5-2-3, kolon 480, TL 600."
   ]
 }

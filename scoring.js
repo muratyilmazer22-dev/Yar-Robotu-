@@ -40,7 +40,7 @@
   // Relative points, normalized once so the published weights are real shares of the score.
   // A second, near-identical "bulletin" weight set used to live here; it was never reached
   // because every caller passes explicit weights, so tuning it changed nothing in production.
-  const BASE_WEIGHT_POINTS = { rating: 22, form: 19, market: 34, pedigree: 7, dosageDistanceFit: 4, groupFit: 4.5, classHistory: 7, timeFit: 6, rivalFit: 2.5, venueFit: 4.5, weatherFit: 2.5, trackFit: 3.5, jockeyFit: 2.5, jockeyPairFit: 3, distanceFit: 2, restFit: 1.5, weightFit: 1.5, tackFit: 1.5, speed: 3.5, workoutFit: 2.5, marketMovementFit: 1, bestTimeFit: 0 };
+  const BASE_WEIGHT_POINTS = { rating: 22, form: 19, market: 17, pedigree: 7, dosageDistanceFit: 4, groupFit: 4.5, classHistory: 7, timeFit: 6, rivalFit: 2.5, venueFit: 4.5, weatherFit: 2.5, trackFit: 3.5, jockeyFit: 2.5, jockeyPairFit: 3, distanceFit: 2, restFit: 1.5, weightFit: 1.5, tackFit: 1.5, speed: 3.5, workoutFit: 2.5, marketMovementFit: 1, bestTimeFit: 0 };
   const BASE_WEIGHT_TOTAL = Object.values(BASE_WEIGHT_POINTS).reduce((sum, value) => sum + value, 0);
   const BASE_WEIGHTS = Object.fromEntries(Object.entries(BASE_WEIGHT_POINTS).map(([key, value]) => [key, value / BASE_WEIGHT_TOTAL]));
   const FEATURE_LABELS = {
@@ -611,6 +611,12 @@
       const runner = horse && typeof horse === 'object' ? horse : {};
       const fields = ['number', 'horseNumber', 'no', 'name', 'sire', 'dam', 'damSire', 'origin', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'agfPrevious', 'agfValues', 'odds', 'oddsPrevious', 'weight', 'weightExtra', 'timePace', 'daysSinceLastRace', 'bestTime', 's20', 'age', 'sex', 'couplingGroup', 'startStall', 'owner', 'jockey', 'trainer', 'tack', 'scratched', 'speed', 'basicSpeed', 'speedRating', 'workoutFit', 'workout', 'workoutTime', 'workoutSignal', 'runningStyle', 'style', 'runningType', 'styleConfidence'];
       const safeRunner = Object.fromEntries(fields.filter((key) => runner[key] !== undefined).map((key) => [key, runner[key]]));
+      // Bültende kapı numarası "St" sütununda `programStartNumber` olarak durur; model ise
+      // `startStall` okur. Eşleme yoksa yapıştırılan kartta kapı sinyali sessizce ölü kalıyordu
+      // (arşivde alan %88 dolu, canlı kartta %0).
+      if (safeRunner.startStall === undefined && runner.programStartNumber !== undefined) {
+        safeRunner.startStall = runner.programStartNumber;
+      }
       const history = historicalSignals[index] && typeof historicalSignals[index] === 'object' ? historicalSignals[index] : {};
       const signalFields = ['pedigreeFit', 'dosageDistanceFit', 'groupFit', 'classHistoryScore', 'formScore', 'timePace', 'rivalFit', 'venueFit', 'weatherFit', 'trackFit', 'jockeyFit', 'jockeyPairFit', 'distanceFit', 'daysSinceLastRace', 'restFit', 'weightFit', 'tackFit', 'workoutFit', 'speed', 'basicSpeed', 'speedRating', 'startStall', 'owner', 'jockey', 'trainer', 'tack', 'age', 'sex', 'weightExtra', 's20'];
       for (const key of signalFields) {

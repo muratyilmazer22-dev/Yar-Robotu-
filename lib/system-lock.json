@@ -24,7 +24,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "b2705e9e51977f7af6a959d41fc00c662e65ac3b668d914effb7c975d28bcc39",
+    "index.html": "1f086e4bf78050f035a6e07a767136319ad508cef770fb27717190f4839b9be1",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -113,7 +113,7 @@
     "package.json": "59cb273897a5631d7c79e204d51fc4f9662b7e833d57854fe6665331243284f0",
     "parser.js": "c90db9502d5793fc6cc760d3142f539291b9060bee2084f68b21788d138965c2",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
-    "scoring.js": "103539b355a5e4fb2f6d1cfc0f92c412c0a6818b89d0df00a6964b6b4c916a75",
+    "scoring.js": "21619d2a1dbd4ad63535266724d7f42b5aed39e09bb98fdd42ac98148b78a504",
     "script.js": "ea24996459cb7ec70a7b02e6ee279dbe000c9dab910118972305c45405381097",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
@@ -129,7 +129,7 @@
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/validate-signals.js": "8dc7090376242a62e4089cbe60824dc3cf6f2c9b8bfc50a24169a8481b52e097",
-    "service-worker.js": "8b8459b623463450bc0eecc5a802d6851d506b7818a052716d5d4da26c4e7159",
+    "service-worker.js": "54abc145f713cd9a0da6d3637bcd38736c235d64b23f5dc081bfcc301bacfb10",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -2491,6 +2491,27 @@
       "approvedBy": "kullanıcı",
       "date": "2026-12-13",
       "reason": "Eküri birim sırası ve kupon sırası artık gösterilen PUAN'a göre (eşitlikte modelShare). 262 havuzluk kupon taraması iki anahtar için birebir aynı (4/6+, 5/6+, 6/6); amaç sıra ile basılan puanın çelişmemesi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "1f086e4bf78050f035a6e07a767136319ad508cef770fb27717190f4839b9be1",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Düzeltme: market ağırlığı 34→17 geri alındı (p=0,010 bulgusu 4 özellikli hatalı ölçüm yolundan geliyordu; gerçek 17 özellikli yolda p=0,328). startStall artık programStartNumber'dan dolduruluyor (yapıştırılan kartta kapı sinyali ölüydü, arşivde %88 doluydu)."
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "21619d2a1dbd4ad63535266724d7f42b5aed39e09bb98fdd42ac98148b78a504",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Düzeltme: market ağırlığı 34→17 geri alındı (p=0,010 bulgusu 4 özellikli hatalı ölçüm yolundan geliyordu; gerçek 17 özellikli yolda p=0,328). startStall artık programStartNumber'dan dolduruluyor (yapıştırılan kartta kapı sinyali ölüydü, arşivde %88 doluydu)."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "54abc145f713cd9a0da6d3637bcd38736c235d64b23f5dc081bfcc301bacfb10",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Düzeltme: market ağırlığı 34→17 geri alındı (p=0,010 bulgusu 4 özellikli hatalı ölçüm yolundan geliyordu; gerçek 17 özellikli yolda p=0,328). startStall artık programStartNumber'dan dolduruluyor (yapıştırılan kartta kapı sinyali ölüydü, arşivde %88 doluydu)."
     }
   ]
 }
