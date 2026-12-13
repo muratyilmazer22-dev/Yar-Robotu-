@@ -583,3 +583,23 @@ test('the low-start risk layer is wired, visible and never scored', () => {
   // The layer is diagnostic: it must not touch weights or scoring.
   assert.doesNotMatch(script, /BASE_WEIGHTS\s*=\s*\{[\s\S]{0,200}startExperience/);
 });
+
+test("the horse list explains that the visible order is the market order, not the score order", () => {
+  // Verified on the 13.12.2026 İzmir card: the list is market-sorted (24 score-order breaks in 8 races,
+  // and in race 6 the model leader #8 SALGUR 76.3 is not the first row because #5 KORGÜN is the AGF
+  // favourite). The coupon still uses the model order, so the card must say which order it shows.
+  const source = fs.readFileSync(require("node:path").join(__dirname, "script.js"), "utf8");
+  assert.match(source, /const orderNote = ranked\.marketFirst/);
+  assert.match(source, /piyasa \(AGF\/oran\) sırasına<\/strong> göre dizilir/);
+  assert.match(source, /Kupon ise model sırasını kullanır/);
+  assert.match(source, /\$\{orderNote\}\$\{startRiskNote\}/);
+});
+
+test("the market-order flag survives selectionUnits so the order note can render", () => {
+  // selectionUnits() returns a new array, which silently dropped scoreRace()'s marketFirst flag;
+  // the note was therefore dead. buildRaceMarkup must re-derive the flag from the active model.
+  const source = fs.readFileSync(require("node:path").join(__dirname, "script.js"), "utf8");
+  const at = source.indexOf("function buildRaceMarkup");
+  const body = source.slice(at, at + 2000);
+  assert.match(body, /ranked\.marketFirst = analysisSnapshot\?\.activeModel\?\.source !== "shared-validated"/);
+});

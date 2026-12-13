@@ -3,9 +3,22 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 901 tests).
+- Tests: `npm test` (Node test runner; 903 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v248)
+- Cache: `race-analysis-shell-v248`; tests: 903.
+- **`marketFirst` bayrağı `selectionUnits` içinde kayboluyordu (gerçek hata, düzeltildi).** `scoreRace` piyasa sırasındaki diziyi `marketFirst = true` ile işaretliyor, ama `buildRaceMarkup` onu `RaceEkuri.selectionUnits(...)` ile sarıyor ve bu fonksiyon **yeni dizi** döndürüyor → bayrak düşüyor. Sonuç: v116'da eklenen "bu tablo piyasa sırasına göre dizildi" uyarısı **hiçbir zaman görünmedi**; kullanıcı puanların neden azalmadığını göremedi. `buildRaceMarkup` artık bayrağı `analysisSnapshot.activeModel.source !== "shared-validated"` ile yeniden kuruyor; `ui.test.js` bunu pinliyor.
+
+## Current state (v247)
+- Cache: `race-analysis-shell-v247`; tests: 902.
+- **Zincir denetimi (İzmir 13.12 kartı, 8 koşu / 82 at): ayrıştırma → puan → kupon kopuksuz; kopukluk yalnızca EKRAN SIRASINDA.** Ham at satırı 82, ayrıştırılan 82 (**0 kayıp**), uyarı 0 · puanlanan **82/82**, puan sırası ihlali **0**, `modelShare` toplamı her koşuda 1, mükerrer numara 0 · kuponun her ayağındaki ilk N seçim **model ilk N ile birebir** (0/8 fark) → piyasa sırası kuponu kirletmiyor (`protectLeg` → `rankUnits` skora göre yeniden sıralıyor).
+- **Kopukluk: liste puan sırasında değil.** `scoreRace` model doğrulanmadığı için `sortByMarketRank` döndürüyor; kart ve tablo **piyasa (AGF/oran) sırasında**, yanındaki "PUAN" ise model puanı. Ölçüm: 8 koşuda **24 puan-monoton ihlali** (örn. K8'de 3. SAADIN 51,5 · 4. AYGEZEN 44,4 · 5. EFSANEVİTAY 50,4) ve **1/8 koşuda model lideri ilk satırda değil** (K6: model lideri **#8 SALGUR 76,3**, ama AGF favorisi **#5 KORGÜN 70,9** ilk satırda). Uyarı yalnızca kapalı "Detaylı analiz tablosu" içinde vardı; kullanıcı kartlarda puanların neden azalmadığını göremiyordu.
+- **Düzeltme (yalnızca gösterim).** Her koşunun at listesinin üstüne tek satır eklendi: "Liste **piyasa (AGF/oran) sırasına** göre dizilir; yanındaki PUAN modelin ikincil görüşüdür, bu yüzden puanlar yukarıdan aşağıya her zaman azalmaz. Kupon ise model sırasını kullanır." `ui.test.js` satırı ve `marketFirst` koşulunu pinliyor. Sıralama, puan, ağırlık, kupon ve kalibrasyon değişmedi.
+- **Sıra seçimi ölçümle doğru.** Piyasa sırası model sırasından **daha iyi**: 1.324 koşuda top-1 %29,9 vs %30,0 (eşit), top-3 **%62,6 vs %60,6** (McNemar 64/115, p<0,001). Yani tabloyu model puanına göre dizmek öngörüyü kötüleştirir; mevcut tercih doğru, yalnızca etiketi eksikti.
+- **Puan/kalibrasyon teyidi:** model top-1 %30,1 · top-3 %58,8–60,6; Spearman(puan, AGF) **0,84**; lider piyasayla **%82,8** aynı; lider farklıyken model %22,4 / piyasa %21,5 (fark yok). Brier 0,0802 vs piyasa 0,0769. Ham `modelShare` ECE **2,31** → γ=1,3 ile **1,98** puan (gösterim kalibrasyonu işe yarıyor). Kayıp "kazananı kaçırma" değil: piyasa ilk-3'ü tutup modelin kaçırdığı 115 koşunun **%55'inde kazanan modelde 4.**, %31'inde 5. → **HP ağırlığı** (ablation: HP×0,5 top-3 %60,6 → %62,3, +42/−20, p=0,007; test yarısında +0,7). Walk-forward kapısı geçmediği için ağırlık değiştirilmedi.
+- **Doğrulama:** 902 test, smoke PASS, golden 2/2, `lock:verify` yeşil.
 
 ## Current state (v246)
 - Cache: `race-analysis-shell-v246`; tests: 901.
