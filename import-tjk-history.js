@@ -10,6 +10,7 @@ const { loadProgramCsv } = require('./lib/program-snapshot');
 const { mergeArchiveRecord, partitionRecordsForUpsert, raceKey } = require('./lib/archive-enrichment');
 const { summarizeNumbering, countNumberingRepairs } = require('./lib/archive-numbering-report');
 const { normalizeArchiveRows } = require('./lib/archive-normalization');
+const programFields = require('./lib/program-fields');
 const { enrichRaces, fetchWorkoutRows } = require('./lib/workout');
 const { shiftDate, todayInTurkey } = require('./lib/race-dates');
 
@@ -385,6 +386,7 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
     }).from(raceHistory).where(and(gte(raceHistory.raceDate, from), lte(raceHistory.raceDate, to))))
     : numberingBefore;
 
+  const programFieldCoverage = programFields.coverageOf(written);
   const summary = {
     from,
     to,
@@ -398,6 +400,9 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
     numberingAfter,
     workoutAttachedRunners: workoutAttached,
     programMatchedRunners: programMatched,
+    kgsCoverage: programFieldCoverage.kgs,
+    bestTimeCoverage: programFieldCoverage.bestTime,
+    programFieldCoverage,
     needsReview: records.filter((row) => assessRaceQuality(row).status !== 'complete').length,
     warningCount: warnings.length,
     warningSamples: warnings.slice(0, 10)

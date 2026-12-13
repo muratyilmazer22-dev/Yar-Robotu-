@@ -11,7 +11,9 @@
     "db:migrate": "node scripts/apply-migrations.js",
     "smoke": "node scripts/e2e-smoke.js",
     "backtest:blind": "node scripts/blind-backtest.js",
-    "test:golden": "node --test lib/golden-istanbul-2026-11-15.test.js"
+    "test:golden": "node --test lib/golden-istanbul-2026-11-15.test.js",
+    "backfill:program": "node scripts/backfill-program-fields.js",
+    "validate:signals": "node scripts/validate-signals.js"
   },
   "engines": {
     "node": ">=22"

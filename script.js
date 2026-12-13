@@ -2212,7 +2212,27 @@ function buildCoupon(races, budget, unit, mode = "auto") {
     planned = window.RacePipeline.planCoupon(picks, budget, unit, mode, planOptions);
     planned = { ...planned, protectionFallback: true, protectionFallbackReason: "Koruma modülü yüklenemedi." };
   }
-  if (!planned.ok) return { error: planned.error };
+  if (!planned.ok) {
+    // Below the two-pick safe floor the protected planner refuses (e.g. 60 TL / 48 columns).
+    // Keep that floor as the safe recommendation, but do not leave a small budget with no coupon:
+    // build the classic economy plan, which may use single-horse legs, and label it as high risk.
+    const floorBlocked = Number.isFinite(planned.minimumColumns) && Number.isFinite(planned.maxColumns)
+      && planned.maxColumns < planned.minimumColumns;
+    const economy = floorBlocked
+      ? window.RacePipeline.planCoupon(picks, budget, unit, mode, { ...planOptions, breakMode: true })
+      : null;
+    if (economy?.ok) {
+      planned = {
+        ...economy,
+        economy: true,
+        economyReason: planned.error,
+        safeMinimumColumns: planned.minimumColumns,
+        safeMinimumCost: Math.round(planned.minimumColumns * unit * 100) / 100
+      };
+    } else {
+      return { error: planned.error };
+    }
+  }
   const { plan, selectedMode, modeReason, modeSelection } = planned;
   const columns = plan.columns;
   const maxColumns = plan.maxColumns;
@@ -2224,7 +2244,7 @@ function buildCoupon(races, budget, unit, mode = "auto") {
   }
   const longshotSingles = window.CouponOptimizer.findLongshotSingles(picks);
   const smallKurgu = window.RaceSmallKurgu?.options(picks, unit, budget) || [];
-  return { picks, columns, total: plan.total, budget: plan.referenceBudget, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: plan.mode || selectedMode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, protectionFallback: Boolean(planned.fallback || planned.protectionFallback || openLegs.some((leg) => leg.protectionFallback)), protectionFallbackReason: planned.fallbackReason || planned.protectionFallbackReason || openLegs.find((leg) => leg.protectionFallback)?.protectionFallbackReason || "", marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode };
+  return { picks, columns, total: plan.total, budget: plan.referenceBudget, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: plan.mode || selectedMode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, protectionFallback: Boolean(planned.fallback || planned.protectionFallback || openLegs.some((leg) => leg.protectionFallback)), protectionFallbackReason: planned.fallbackReason || planned.protectionFallbackReason || openLegs.find((leg) => leg.protectionFallback)?.protectionFallbackReason || "", marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode, economy: Boolean(planned.economy), economyReason: planned.economyReason || "", safeMinimumColumns: planned.safeMinimumColumns || null, safeMinimumCost: planned.safeMinimumCost || null };
 }
 function formatAgf(value) {
   const number = Number(value);
@@ -2298,7 +2318,12 @@ function formatCoupon(coupon, poolTitle) {
   const autoModeNote = coupon.autoMode
     ? `<p class="coupon-auto-mode">Sistem seçimi: <strong>${sixHunter ? "6/6 avcısı" : breakPlan ? "Kırılma kurgusu" : "Dengeli"}</strong> · ${escapeHtml(coupon.modeReason || "bütçe ve ayak yapısına göre otomatik.")}</p>`
     : "";
-  const protectionNote = `<p class="coupon-auto-mode"><strong>Kupon koruması.</strong> Her koşunun sıralaması model puanına göre sabittir; bütçe veya altılı seçimi sırayı değiştirmez. Bir ayağa N at yazılacaksa her zaman listenin ilk N atı alınır; bütçe daralınca yalnızca en alttaki atlar düşer. Kaos ayağa tek at yazılmaz.</p>`;
+  const economyNote = coupon.economy
+    ? `<div class="alert warning"><strong>Ekonomik kurgu · yüksek risk.</strong> ${escapeHtml(coupon.economyReason || "Bütçe güvenli tabanın altında.")} Güvenli taban ${coupon.safeMinimumColumns ?? "—"} kolon · ${Number(coupon.safeMinimumCost || 0).toFixed(2)} TL. Bu kurgu klasik bütçe dağıtımını kullanır; bazı ayaklarda tek at olabilir ve model 1. atı garanti edilmez. Bütçeyi güvenli tabana çıkarırsanız sistem korumalı iki-at kurgusuna döner.</div>`
+    : "";
+  const protectionNote = coupon.economy
+    ? `<p class="coupon-auto-mode"><strong>Ekonomik kurgu.</strong> Bütçe iki-at güvenli tabanının altında olduğu için klasik piyasa/model birleşimi ve bütçe dağıtımı kullanıldı; tek atlar doğrulanmış banko değildir. Güvenli taban ${coupon.safeMinimumColumns ?? "—"} kolon · ${Number(coupon.safeMinimumCost || 0).toFixed(2)} TL.</p>`
+    : `<p class="coupon-auto-mode"><strong>Kupon koruması.</strong> Her koşunun sıralaması model puanına göre sabittir; bir ayağa N at yazılacaksa her zaman listenin ilk N atı alınır. Kolonlar AGF kapsamına göre en geniş ayağa yığılır; güçlü piyasa favorileri tek-iki ata iner. Bütçe çok darsa bazı ayaklar tek ata inebilir; kart bunu kapsam satırında gösterir.</p>`;
   const protectionFallbackNote = coupon.protectionFallback
     ? `<p class="coupon-intro"><strong>Koruma katmanı devre dışı:</strong> ${escapeHtml(coupon.protectionFallbackReason || "beklenmeyen hata")}. Kupon güvenli moda alınamadı; analiz sonuçları korunuyor.</p>`
     : "";
@@ -2407,7 +2432,7 @@ function formatCoupon(coupon, poolTitle) {
     : `Bütçe üst sınırı içinde model önerisi. Eküri grubu tek seçim sayılır; gerçek bahis yapılmaz.`;
   const detailNotes = `<p class="coupon-intro">Kupon, bütçe tam kapsamı karşılamadığında kapsam daraltılır ve tek-at seçimleri doğrulanmış/güvenli kabul edilmez. 0 bütçe tam kapsamlı öneri üretir.</p>${protectionNote}${protectionFallbackNote}${narrowedNote}${lastPreRaceCheck}${autoModeNote}${marketCoverageNote}${poolQualityNote}${wildcardNote}${budgetForCoverageNote}${coverageCostNote}${expectationNote}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}${excludedNote}`;
   const extraSuggestions = `${smallKurguMarkup(coupon)}${sixHunter ? "" : singleRecommendationsMarkup(coupon)}`;
-  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}</header>${longshotNote}${warning}<ol class="coupon-legs">${legs}</ol><details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${detailNotes}${extraSuggestions}</details></article>`;
+  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}</header>${economyNote}${longshotNote}${warning}<ol class="coupon-legs">${legs}</ol><details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${detailNotes}${extraSuggestions}</details></article>`;
 }
 const POOL_KEYS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const POOL_ORDINALS = ["Birinci", "İkinci", "Üçüncü", "Dördüncü", "Beşinci", "Altıncı"];
