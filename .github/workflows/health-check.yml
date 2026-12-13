@@ -1,0 +1,37 @@
+name: Coupon health check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coupon-health-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  top-n-protection:
+    name: Top-N protection and module health
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Verify the frozen core and coupon protection contract
+        run: node --test lib/coupon-protection.test.js lib/freeze.test.js
+      - name: Verify deterministic scoring and coupon output
+        run: node --test lib/pipeline-determinism.test.js
+      - name: Verify the production lock
+        run: npm run lock:verify
+      - name: Verify the golden bulletin end to end
+        run: npm run test:golden

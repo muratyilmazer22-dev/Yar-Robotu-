@@ -78,7 +78,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.doesNotMatch(html, /id="couponModeInput"/);
   assert.doesNotMatch(html, /Dengeli · 4\/6 istikrar/);
   assert.match(html, /id="couponModeNote"/);
-  assert.match(html, /Kupon modu otomatik seçilir/);
+  assert.match(html, /Kupon, her koşunun model sıralaması korunarak bütçeye göre kurulur/);
   assert.match(html, /id="tab-kurgu"/);
   assert.match(html, /id="panel-kurgu"/);
   assert.match(html, /id="backtestScope"/);
@@ -87,7 +87,6 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.doesNotMatch(kurguPanel, /id="butceInput"/);
   assert.doesNotMatch(kurguPanel, /id="budgetLadderInput"/);
   assert.doesNotMatch(html, /id="kuponAlani"|id="couponBuilderCard"|id="couponCreateStatus"/);
-  assert.match(html, /6\/6 avcısı/);
   assert.match(script, /window\.RacePipeline\.planCoupon/);
   assert.match(pipelineSource, /getSixHunterPlan/);
   assert.match(pipelineSource, /6\/6 avcısı planı uygulanamadı; dengeli plana geçildi/);
@@ -397,14 +396,11 @@ test('the parsed bulletin is shown as a verification table before the coupon is 
   assert.match(script, /Okunan bülten · görsel kontrol/, 'önizleme başlığı kullanıcıya ne yaptığını söylemeli');
 });
 
-test('the list-order toggle is wired to the coupon builder', () => {
+test('legacy list-order and break-mode toggles are removed from the UI', () => {
   const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  assert.match(html, /id="listOrderToggle" type="checkbox"/);
-  assert.match(script, /getElementById\("listOrderToggle"\)\?\.checked !== false/);
-  assert.match(script, /listFirst/);
-  assert.match(script, /Liste sırası:/);
-  assert.match(script, /\$\("listOrderToggle"\)\?\.addEventListener\("change", refreshKurgu\)/);
+  assert.doesNotMatch(html, /listOrderToggle|breakModeToggle|couponProtectionMode/);
+  assert.doesNotMatch(script, /listOrderToggle|breakModeToggle|couponProtectionMode|protectionMode/);
 });
 
 test('the tempo proxy labels the field from timePace without inventing style data', () => {
@@ -418,14 +414,11 @@ test('the tempo proxy labels the field from timePace without inventing style dat
   assert.match(sw, /\.\/lib\/tempo-proxy\.js/);
 });
 
-test('the break-mode toggle feeds the coupon planner and the card states the compass rule', () => {
-  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+test('the coupon card states the fixed top-N protection rule', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  assert.match(html, /id="breakModeToggle"[^>]*checked/);
-  assert.match(script, /breakModeToggle/);
-  assert.match(script, /breakMode\s*[,}]/);
-  assert.match(script, /Kırılma kurgusu/);
-  assert.match(script, /Formüller pusula/);
+  assert.match(script, /Kupon koruması/);
+  assert.match(script, /model puanına göre sabittir/);
+  assert.match(script, /Kaos ayağa tek at yazılmaz/);
 });
 
 test('the archive sync pages at 500 rows and labels a snapshot fallback', () => {
@@ -521,16 +514,14 @@ test('analysis and coupon rendering cannot abort on a missing DOM target', () =>
   assert.match(script, /Kupon hesaplanamadı:[\s\S]{0,200}Analiz sonuçları korunuyor/);
 });
 
-test('the V-B protection mode, ranking-change warning and post-race self-audit are wired', () => {
+test('coupon protection, ranking-change warning and post-race self-audit are wired without mode remnants', () => {
   const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   const sw = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
   const watch = fs.readFileSync(require('node:path').join(__dirname, 'lib/ranking-change-watch.js'), 'utf8');
-  assert.match(html, /id="couponProtectionMode"/);
-  assert.match(html, /value="protected" selected/);
-  assert.match(html, /value="classic"/);
+  assert.doesNotMatch(html, /V-A|V-B|couponProtectionMode/);
+  assert.doesNotMatch(script, /V-A|V-B|couponProtectionMode|protectionMode/);
   assert.match(html, /id="rankingChangeWarning"/);
-  assert.match(script, /function couponProtectionMode\(\)/);
   assert.match(script, /window\.RaceCouponProtection/);
   assert.match(script, /window\.RaceRankingWatch/);
   assert.match(script, /updateRankingChangeWarning\(lastAnalysis/);

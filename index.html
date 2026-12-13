@@ -256,17 +256,14 @@
       <section class="card kurgu-coupons-card" aria-labelledby="kurguCouponsTitle">
         <h2 id="kurguCouponsTitle">Altılı kuponları</h2>
         <p class="sub" id="kurguCouponsHint">Bülten sekmesindeki bütçe ve birim fiyatla hesaplanır; birinci ve ikinci altılı kuponu doğrudan burada gösterilir.</p>
-        <p class="sub coupon-mode-note" id="couponModeNote">Kupon modu otomatik seçilir: dengeli, 6/6 avcısı veya kırılma kurgusu.</p>
+        <p class="sub coupon-mode-note" id="couponModeNote">Kupon, her koşunun model sıralaması korunarak bütçeye göre kurulur.</p>
         <p class="alert" id="rankingChangeWarning" role="status" hidden></p>
         <div id="kurguCoupons" class="kurgu-coupons" aria-live="polite"><p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p></div>
       </section>
       <details class="card kurgu-advanced-card">
         <summary>Gelişmiş kurgu ayarı</summary>
-        <label class="control"><small>Kupon koruma modu</small><select id="couponProtectionMode"><option value="protected" selected>Standart Koruma Modu (V-B)</option><option value="classic">Klasik / Sürpriz Mod (V-A)</option></select></label>
         <label class="control"><small>Küçük 6/6 modu</small><select id="smallSixMode"><option value="form" selected>Form wildcard (önerilen)</option><option value="form+surprise">Form + Sürpriz adayı (2)</option><option value="form+surprise4">Form + Sürpriz adayı (4)</option><option value="standard">Standart (en ucuz)</option></select></label>
-        <label class="control checkbox-control" for="listOrderToggle"><input id="listOrderToggle" type="checkbox" checked><small>Liste sırası (ilk 3 seçim)</small></label>
-        <label class="control checkbox-control" for="breakModeToggle"><input id="breakModeToggle" type="checkbox" checked><small>Kırılma kurgusu (güvenli ayakta tek at)</small></label>
-        <p class="hint">V-B: her koşunun model sıralaması sabittir; bütçe yalnızca en alttaki atları eler, kaos ayağa tek at yazılmaz. V-A: eski piyasa/liste birleşimi ve bütçe DP'si; düşük bütçede 1. sıra atı listeden çıkabilir.</p>
+        <p class="hint">Her koşunun model sıralaması sabittir; bütçe yalnızca en alttaki atları eler, kaos ayağa tek at yazılmaz.</p>
       </details>
     </section>
 
@@ -489,6 +486,6 @@
   <script src="/lib/archive-numbering.js"></script>
   <script src="/lib/pool-value.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v241</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v239</div>
 </body>
 </html>

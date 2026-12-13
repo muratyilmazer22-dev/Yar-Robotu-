@@ -2172,25 +2172,18 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
     if (renderToken === analysisRenderToken) target.removeAttribute("aria-busy");
   }
 }
-function couponProtectionMode() {
-  return document.getElementById("couponProtectionMode")?.value === "protected" ? "protected" : "classic";
-}
-function couponLegsForRaces(races, listFirst = document.getElementById("listOrderToggle")?.checked !== false, protectionMode = couponProtectionMode()) {
+function couponLegsForRaces(races) {
   const marketFirst = analysisSnapshot?.activeModel?.source !== "shared-validated";
   return races.map((race) => {
     const ranked = window.RaceEkuri.selectionUnits(scoreRace(race, { snapshot: analysisSnapshot }));
     const countryCode = String(race.countryCode || race.country || "").toLocaleUpperCase("tr-TR");
     const foreignContext = Boolean(countryCode && !["TR", "TÜRKİYE", "TURKIYE", "TURKEY"].includes(countryCode));
-    const options = { foreignContext, marketFirst, listFirst, protectionMode };
-    if (protectionMode === "protected" && window.RaceCouponProtection) {
-      try {
-        return window.RaceCouponProtection.buildLeg(race, ranked, options);
-      } catch (error) {
-        const fallback = window.RacePipeline.buildCouponLeg(race, ranked, options);
-        return { ...fallback, protectionFallback: true, protectionFallbackReason: error?.message || String(error) };
-      }
+    const options = { foreignContext, marketFirst };
+    if (window.RaceCouponProtection) {
+      return window.RaceCouponProtection.buildLeg(race, ranked, options);
     }
-    return window.RacePipeline.buildCouponLeg(race, ranked, options);
+    const fallback = window.RacePipeline.buildCouponLeg(race, ranked, options);
+    return { ...fallback, protectionFallback: true, protectionFallbackReason: "Koruma modülü yüklenemedi." };
   });
 }
 function buildCoupon(races, budget, unit, mode = "auto") {
@@ -2203,28 +2196,21 @@ function buildCoupon(races, budget, unit, mode = "auto") {
     return { error: audit.error };
   }
   const marketFirst = analysisSnapshot?.activeModel?.source !== "shared-validated";
-  const listFirst = document.getElementById("listOrderToggle")?.checked !== false;
-  const breakMode = document.getElementById("breakModeToggle")?.checked !== false;
-  const protectionMode = couponProtectionMode();
-  const openLegs = couponLegsForRaces(races, listFirst, protectionMode);
+  const openLegs = couponLegsForRaces(races);
   if (openLegs.some(({ ranked }) => !ranked.length)) return { error: "Açık ayaklardan birinde koşabilir at bulunamadı." };
   if (!Number.isFinite(unit) || unit <= 0) return { error: "Kolon birim fiyatı 0'dan büyük olmalı; Kupon ayarları bölümündeki “Kolon birim fiyatı (TL)” alanını doldurun." };
-  const picks = protectionMode === "protected" && window.RaceCouponProtection
-    ? window.RaceCouponProtection.legsToPicks(openLegs, protectionMode)
+  const picks = window.RaceCouponProtection
+    ? window.RaceCouponProtection.legsToPicks(openLegs)
     : window.RacePipeline.legsToPicks(openLegs);
   const smallSixMode = document.getElementById("smallSixMode")?.value || "form";
   const surpriseCount = smallSixMode === "form+surprise4" ? 4 : 2;
-  const planOptions = { smallSix: smallSixMode, surpriseCount, breakMode, protectionMode };
+  const planOptions = { smallSix: smallSixMode, surpriseCount };
   let planned;
-  if (protectionMode === "protected" && window.RaceCouponProtection) {
-    try {
-      planned = window.RaceCouponProtection.planCoupon(picks, budget, unit, mode, planOptions);
-    } catch (error) {
-      planned = window.RacePipeline.planCoupon(picks, budget, unit, mode, planOptions);
-      planned = { ...planned, protectionFallback: true, protectionFallbackReason: error?.message || String(error) };
-    }
+  if (window.RaceCouponProtection) {
+    planned = window.RaceCouponProtection.planCoupon(picks, budget, unit, mode, planOptions);
   } else {
     planned = window.RacePipeline.planCoupon(picks, budget, unit, mode, planOptions);
+    planned = { ...planned, protectionFallback: true, protectionFallbackReason: "Koruma modülü yüklenemedi." };
   }
   if (!planned.ok) return { error: planned.error };
   const { plan, selectedMode, modeReason, modeSelection } = planned;
@@ -2238,7 +2224,7 @@ function buildCoupon(races, budget, unit, mode = "auto") {
   }
   const longshotSingles = window.CouponOptimizer.findLongshotSingles(picks);
   const smallKurgu = window.RaceSmallKurgu?.options(picks, unit, budget) || [];
-  return { picks, columns, total: plan.total, budget: plan.referenceBudget, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: plan.mode || selectedMode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, marketFirst, listFirst, protectionMode, protectionFallback: Boolean(planned.fallback || planned.protectionFallback || openLegs.some((leg) => leg.protectionFallback)), protectionFallbackReason: planned.fallbackReason || planned.protectionFallbackReason || openLegs.find((leg) => leg.protectionFallback)?.protectionFallbackReason || "", breakMode: Boolean(plan.breakMode), marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode };
+  return { picks, columns, total: plan.total, budget: plan.referenceBudget, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: plan.mode || selectedMode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, protectionFallback: Boolean(planned.fallback || planned.protectionFallback || openLegs.some((leg) => leg.protectionFallback)), protectionFallbackReason: planned.fallbackReason || planned.protectionFallbackReason || openLegs.find((leg) => leg.protectionFallback)?.protectionFallbackReason || "", marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode };
 }
 function formatAgf(value) {
   const number = Number(value);
@@ -2312,22 +2298,10 @@ function formatCoupon(coupon, poolTitle) {
   const autoModeNote = coupon.autoMode
     ? `<p class="coupon-auto-mode">Sistem seçimi: <strong>${sixHunter ? "6/6 avcısı" : breakPlan ? "Kırılma kurgusu" : "Dengeli"}</strong> · ${escapeHtml(coupon.modeReason || "bütçe ve ayak yapısına göre otomatik.")}</p>`
     : "";
-  const marketFirstNote = coupon.marketFirst && !coupon.listFirst
-    ? `<p class="coupon-auto-mode">Piyasa öncelikli kupon: paylaşılan model doğrulanmadığı için her ayakta piyasa ilk 2 atı ile model ilk 2 atı birleştirilir; kalan sıra AGF/oran ile belirlenir.</p>`
-    : "";
-  const listOrderNote = coupon.listFirst
-    ? `<p class="coupon-auto-mode">Liste sırası: ilk 3 seçim 16 sinyalli listeden, 4.+ seçimler piyasa (AGF/oran) sırasından. Arşivde 4/6+ 300 TL'de +4,5 puan (p=0,046), 600 TL'de +4,2 puan (5/5 kat pozitif). Kapatırsanız kupon piyasa öncelikli birleşime döner.</p>`
-    : "";
-  const breakNote = coupon.breakMode
-    ? `<p class="coupon-auto-mode">Kırılma kurgusu: derişik ayaklar tek ata indirildi, kolonlar kırılma ayaklarına yığıldı. Arşivde 4/6+ 300 TL'de %48,1 → %56,0 (p=0,015, 5/5 tarih katı pozitif); 6/6 aynı seviyede. Formüller pusula; kesin kehanet değil. Kapatırsanız dengeli 2-at tabanına döner.</p>`
-    : "";
-  const protectionNote = coupon.protectionMode === "protected"
-    ? `<p class="coupon-auto-mode"><strong>Standart Koruma Modu (V-B).</strong> Her koşunun sıralaması model puanına göre sabittir; bütçe veya altılı seçimi sırayı değiştirmez. Bir ayağa N at yazılacaksa her zaman listenin ilk N atı alınır; bütçe daralınca yalnızca en alttaki atlar düşer. Kaos ayağa tek at yazılmaz.</p>`
-    : `<p class="coupon-auto-mode"><strong>Klasik / Sürpriz Mod (V-A).</strong> Eski piyasa/liste birleşimi ve bütçe DP'si kullanılıyor; düşük bütçede 1. sıra atı listeden çıkabilir. Koruma kuralları için V-B'yi seçin.</p>`;
+  const protectionNote = `<p class="coupon-auto-mode"><strong>Kupon koruması.</strong> Her koşunun sıralaması model puanına göre sabittir; bütçe veya altılı seçimi sırayı değiştirmez. Bir ayağa N at yazılacaksa her zaman listenin ilk N atı alınır; bütçe daralınca yalnızca en alttaki atlar düşer. Kaos ayağa tek at yazılmaz.</p>`;
   const protectionFallbackNote = coupon.protectionFallback
-    ? `<p class="coupon-intro"><strong>Koruma katmanı hatası:</strong> ${escapeHtml(coupon.protectionFallbackReason || "beklenmeyen hata")}. Klasik kurguya düşüldü; analiz sonuçları korunuyor.</p>`
+    ? `<p class="coupon-intro"><strong>Koruma katmanı devre dışı:</strong> ${escapeHtml(coupon.protectionFallbackReason || "beklenmeyen hata")}. Kupon güvenli moda alınamadı; analiz sonuçları korunuyor.</p>`
     : "";
-  const classicRankingNotes = coupon.protectionMode === "protected" ? "" : `${marketFirstNote}${listOrderNote}${breakNote}`;
   const poolConfidence = couponPoolConfidenceLabel(coupon);
   const marketCoverageNote = Array.isArray(coupon.marketCoverageByLeg) && coupon.marketCoverageByLeg.some((value) => Number.isFinite(value) && value < 60)
     ? `<p class="coupon-intro">Piyasa (AGF) kapsamı: ${coupon.marketCoverageByLeg.map((value, index) => `${index + 1}. ayak %${Number.isFinite(value) ? value : "—"}`).join(" · ")}. %60 altındaki ayaklarda 2 at piyasanın yarısından azını kapsıyor; bütçe izin veriyorsa 3-4 at seçin.</p>`
@@ -2431,7 +2405,7 @@ function formatCoupon(coupon, poolTitle) {
   const couponIntro = sixHunter
     ? `6/6 avcısı · piyasa favorilerine banko, kaotik ayaklara geniş seçim. ${couponProbabilityLabel(coupon, sixHunterProbability) || "Tahmini 6/6 —"}; kazanç garantisi değildir.`
     : `Bütçe üst sınırı içinde model önerisi. Eküri grubu tek seçim sayılır; gerçek bahis yapılmaz.`;
-  const detailNotes = `<p class="coupon-intro">Kupon, bütçe tam kapsamı karşılamadığında kapsam daraltılır ve tek-at seçimleri doğrulanmış/güvenli kabul edilmez. 0 bütçe tam kapsamlı öneri üretir.</p>${protectionNote}${protectionFallbackNote}${narrowedNote}${lastPreRaceCheck}${autoModeNote}${classicRankingNotes}${marketCoverageNote}${poolQualityNote}${wildcardNote}${budgetForCoverageNote}${coverageCostNote}${expectationNote}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}${excludedNote}`;
+  const detailNotes = `<p class="coupon-intro">Kupon, bütçe tam kapsamı karşılamadığında kapsam daraltılır ve tek-at seçimleri doğrulanmış/güvenli kabul edilmez. 0 bütçe tam kapsamlı öneri üretir.</p>${protectionNote}${protectionFallbackNote}${narrowedNote}${lastPreRaceCheck}${autoModeNote}${marketCoverageNote}${poolQualityNote}${wildcardNote}${budgetForCoverageNote}${coverageCostNote}${expectationNote}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}${excludedNote}`;
   const extraSuggestions = `${smallKurguMarkup(coupon)}${sixHunter ? "" : singleRecommendationsMarkup(coupon)}`;
   return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}</header>${longshotNote}${warning}<ol class="coupon-legs">${legs}</ol><details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${detailNotes}${extraSuggestions}</details></article>`;
 }
@@ -4606,10 +4580,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     clearTimeout(couponRecalcTimer);
     couponRecalcTimer = setTimeout(refreshKurgu, 400);
   });
-  $("couponProtectionMode")?.addEventListener("change", refreshKurgu);
   $("smallSixMode")?.addEventListener("change", refreshKurgu);
-  $("listOrderToggle")?.addEventListener("change", refreshKurgu);
-  $("breakModeToggle")?.addEventListener("change", refreshKurgu);
   const onPoolValueInput = (event) => {
     const input = event.target;
     if (!(input instanceof HTMLInputElement)) return;
