@@ -19,6 +19,7 @@
   - V-B: 80 TL **64 kolon**, 150 TL **96**, 300 TL **216**, 600 TL **432**; sayaçlar 2-2-2-2-2-2 / 2-2-2-3-2-2 / 3-3-2-3-2-2 / 3-3-3-4-2-2. Tepeler her bütçede **#2,#1,#2,#1,#2,#1** (model sırası); hiçbir ayak bütçe büyürken küçülmüyor; kaos ayakta tek at yok.
   - Sentetik BLUE REFLECTION testinde V-A sırası `#6,#3,#9,#10,#1,#11,#2,#7`, V-B sırası `#2,#6,#3,#9,#10,#1,#11,#7`; V-B 80/150/300/600 TL'de 3. ayak **#2,#6 → #2,#6 → #2,#6 → #2,#6**.
 - **Regresyon.** Varsayılan klasik yol `git show HEAD` koduyla birebir; `lib/coupon-protection.test.js` 7, `lib/ranking-change-watch.test.js` 3, `lib/coupon-self-audit.test.js` 4 test. Toplam **875/875**, `npm run smoke` PASS, `npm run test:golden` 2/2, `lock:verify` yeşil.
+- **Kilit + dondurma.** `lib/coupon-protection.js` çekirdek dondurmaya (`lib/frozen-manifest.json`, **10 dosya**) eklendi; `lib/freeze.test.js` varlığını pinliyor. Üretim kilidi **125 dosya / 297 onay**; `parser.js`, `scoring.js`, `lib/coupon-optimizer.js`, `lib/pipeline.js` hash'leri değişmedi.
 - **Yedek/geri alma.** Çalışma ağacı `backup/v239-before-vb` tag'i ve `git stash@{0}` ("v240 working tree before V-B protection") ile korunuyor; `/tmp/yaris-v240-backup/tracked.patch` ayrıca duruyor.
 
 ## Current state (v239)
