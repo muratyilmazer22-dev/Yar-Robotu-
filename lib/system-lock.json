@@ -23,7 +23,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "d3d4a78c345b421cb081702c9234f79512df9e876af33e5b5cab759ae827b60c",
-    "index.html": "24833d55483c8d3d683fa75cf6d497963254f3c16ad7f62b275b4e20427fa055",
+    "index.html": "605f73ebaff80f3da0d6e5f3395c62bdc0250691003c3c47b3c096592a819248",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -47,7 +47,9 @@
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "755f564b08b167f8398f9a50dadb73aa72c376084f2bf1ff5273510f61c4472f",
+    "lib/coupon-protection.js": "2151c3bf1349d7e645a085b2de0926b93536b1545c2df70b90e139309ea71b8f",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
+    "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
     "lib/db/index.js": "555bacac4f4e069b77c4803f9c9aa2f3727b327ba2dc5e78be402a94a3ef3e7d",
     "lib/db/schema.js": "0b0c36c63ddedaf1c6b70a0d118e2112a4ea4d18c4493b410a264c72591277b6",
@@ -77,6 +79,7 @@
     "lib/race-context.js": "22327c49b71b1755fa4f67a0a7f3fa18c5446cc86e890f53dc035963f6c2be81",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
+    "lib/ranking-change-watch.js": "ddb06ab1919a3db582c9819cdf048fb972f806290a5971473590a45a4eef1d5e",
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
     "lib/result-context.js": "b8c752eaa2fccc5219cde7685183825982a3ea6c4a9d9841c2892c6d658eaf2d",
     "lib/result-evidence.js": "834c0b737eae73c566afaf95596aec94e7cffec35221a08e2d5c8164da95933e",
@@ -108,7 +111,7 @@
     "parser.js": "c90db9502d5793fc6cc760d3142f539291b9060bee2084f68b21788d138965c2",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "bc0f2fbb12dfd6d2a0044a18f98533a415d1e93a87d481e915b9792ac59a3089",
-    "script.js": "060c64ab84300a017a71210b2fc487be5f77777e683bb880aa8f93363fead575",
+    "script.js": "16222b7ca85d98123c2b0ded1d4fe51f3c1981da88fa517eb583aadd0d6513a1",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/blind-backtest.js": "0060c839695881db767d855c865ee012ec817b97a6d2ed4f377b83c9dfd69d88",
@@ -121,7 +124,7 @@
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
-    "service-worker.js": "37d2b95fd44b6b2af82a7e13db121364bff236c6dc676af0550083fe7f100fd7",
+    "service-worker.js": "b5043cd1423020849854be0196e7de6d75e61dc04463a728e09faf1dcf35e170",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -2154,6 +2157,55 @@
       "approvedBy": "kullanici",
       "date": "2026-12-13",
       "reason": "v239: Jokey-At uyumu modülü (lib/jockey-pair.js) + arayüz rozeti; ayrıca analiz tablosunda classMovement null guard (mixed race'te tablo çökmesini önler)."
+    },
+    {
+      "file": "index.html",
+      "sha256": "605f73ebaff80f3da0d6e5f3395c62bdc0250691003c3c47b3c096592a819248",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v241 V-B kupon koruma katmani: yeni izole moduller, feature flag, veri guncelleme uyarisi ve yaris sonrasi oz-elestiri; cekirdek analiz dosyalari degismedi"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "0cf902b98955024181864294a9267d340787b15ca165b500c0c00b31669288a9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v241 V-B kupon koruma katmani: yeni izole moduller, feature flag, veri guncelleme uyarisi ve yaris sonrasi oz-elestiri; cekirdek analiz dosyalari degismedi"
+    },
+    {
+      "file": "lib/coupon-self-audit.js",
+      "sha256": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v241 V-B kupon koruma katmani: yeni izole moduller, feature flag, veri guncelleme uyarisi ve yaris sonrasi oz-elestiri; cekirdek analiz dosyalari degismedi"
+    },
+    {
+      "file": "lib/ranking-change-watch.js",
+      "sha256": "ddb06ab1919a3db582c9819cdf048fb972f806290a5971473590a45a4eef1d5e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v241 V-B kupon koruma katmani: yeni izole moduller, feature flag, veri guncelleme uyarisi ve yaris sonrasi oz-elestiri; cekirdek analiz dosyalari degismedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "16222b7ca85d98123c2b0ded1d4fe51f3c1981da88fa517eb583aadd0d6513a1",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v241 V-B kupon koruma katmani: yeni izole moduller, feature flag, veri guncelleme uyarisi ve yaris sonrasi oz-elestiri; cekirdek analiz dosyalari degismedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "b5043cd1423020849854be0196e7de6d75e61dc04463a728e09faf1dcf35e170",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v241 V-B kupon koruma katmani: yeni izole moduller, feature flag, veri guncelleme uyarisi ve yaris sonrasi oz-elestiri; cekirdek analiz dosyalari degismedi"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "2151c3bf1349d7e645a085b2de0926b93536b1545c2df70b90e139309ea71b8f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-13",
+      "reason": "v241 V-B kupon koruma katmani: plan count senkronu ve gercek fikstur monotonluk testi; cekirdek analiz dosyalari degismedi"
     }
   ]
 }

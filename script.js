@@ -671,6 +671,8 @@ let lastCoupons = {};
 let lastAnalyzedBulletin = "";
 let lastParsedRaces = [];
 let lastPreRaceCheck = "";
+let lastRankingChangeWarning = "";
+const RANKING_SNAPSHOT_KEY = "yaris-robotu:ranking-snapshot:v1";
 let analysisReasoningCache = new Map();
 let analysisReasoningSequence = 0;
 let analysisTableCache = new Map();
@@ -2170,13 +2172,25 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
     if (renderToken === analysisRenderToken) target.removeAttribute("aria-busy");
   }
 }
-function couponLegsForRaces(races, listFirst = document.getElementById("listOrderToggle")?.checked !== false) {
+function couponProtectionMode() {
+  return document.getElementById("couponProtectionMode")?.value === "protected" ? "protected" : "classic";
+}
+function couponLegsForRaces(races, listFirst = document.getElementById("listOrderToggle")?.checked !== false, protectionMode = couponProtectionMode()) {
   const marketFirst = analysisSnapshot?.activeModel?.source !== "shared-validated";
   return races.map((race) => {
     const ranked = window.RaceEkuri.selectionUnits(scoreRace(race, { snapshot: analysisSnapshot }));
     const countryCode = String(race.countryCode || race.country || "").toLocaleUpperCase("tr-TR");
     const foreignContext = Boolean(countryCode && !["TR", "TÜRKİYE", "TURKIYE", "TURKEY"].includes(countryCode));
-    return window.RacePipeline.buildCouponLeg(race, ranked, { foreignContext, marketFirst, listFirst });
+    const options = { foreignContext, marketFirst, listFirst, protectionMode };
+    if (protectionMode === "protected" && window.RaceCouponProtection) {
+      try {
+        return window.RaceCouponProtection.buildLeg(race, ranked, options);
+      } catch (error) {
+        const fallback = window.RacePipeline.buildCouponLeg(race, ranked, options);
+        return { ...fallback, protectionFallback: true, protectionFallbackReason: error?.message || String(error) };
+      }
+    }
+    return window.RacePipeline.buildCouponLeg(race, ranked, options);
   });
 }
 function buildCoupon(races, budget, unit, mode = "auto") {
@@ -2191,13 +2205,27 @@ function buildCoupon(races, budget, unit, mode = "auto") {
   const marketFirst = analysisSnapshot?.activeModel?.source !== "shared-validated";
   const listFirst = document.getElementById("listOrderToggle")?.checked !== false;
   const breakMode = document.getElementById("breakModeToggle")?.checked !== false;
-  const openLegs = couponLegsForRaces(races, listFirst);
+  const protectionMode = couponProtectionMode();
+  const openLegs = couponLegsForRaces(races, listFirst, protectionMode);
   if (openLegs.some(({ ranked }) => !ranked.length)) return { error: "Açık ayaklardan birinde koşabilir at bulunamadı." };
   if (!Number.isFinite(unit) || unit <= 0) return { error: "Kolon birim fiyatı 0'dan büyük olmalı; Kupon ayarları bölümündeki “Kolon birim fiyatı (TL)” alanını doldurun." };
-  const picks = window.RacePipeline.legsToPicks(openLegs);
+  const picks = protectionMode === "protected" && window.RaceCouponProtection
+    ? window.RaceCouponProtection.legsToPicks(openLegs, protectionMode)
+    : window.RacePipeline.legsToPicks(openLegs);
   const smallSixMode = document.getElementById("smallSixMode")?.value || "form";
   const surpriseCount = smallSixMode === "form+surprise4" ? 4 : 2;
-  const planned = window.RacePipeline.planCoupon(picks, budget, unit, mode, { smallSix: smallSixMode, surpriseCount, breakMode });
+  const planOptions = { smallSix: smallSixMode, surpriseCount, breakMode, protectionMode };
+  let planned;
+  if (protectionMode === "protected" && window.RaceCouponProtection) {
+    try {
+      planned = window.RaceCouponProtection.planCoupon(picks, budget, unit, mode, planOptions);
+    } catch (error) {
+      planned = window.RacePipeline.planCoupon(picks, budget, unit, mode, planOptions);
+      planned = { ...planned, protectionFallback: true, protectionFallbackReason: error?.message || String(error) };
+    }
+  } else {
+    planned = window.RacePipeline.planCoupon(picks, budget, unit, mode, planOptions);
+  }
   if (!planned.ok) return { error: planned.error };
   const { plan, selectedMode, modeReason, modeSelection } = planned;
   const columns = plan.columns;
@@ -2210,7 +2238,7 @@ function buildCoupon(races, budget, unit, mode = "auto") {
   }
   const longshotSingles = window.CouponOptimizer.findLongshotSingles(picks);
   const smallKurgu = window.RaceSmallKurgu?.options(picks, unit, budget) || [];
-  return { picks, columns, total: plan.total, budget: plan.referenceBudget, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: plan.mode || selectedMode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, marketFirst, listFirst, breakMode: Boolean(plan.breakMode), marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode };
+  return { picks, columns, total: plan.total, budget: plan.referenceBudget, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: plan.mode || selectedMode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, marketFirst, listFirst, protectionMode, protectionFallback: Boolean(planned.fallback || planned.protectionFallback || openLegs.some((leg) => leg.protectionFallback)), protectionFallbackReason: planned.fallbackReason || planned.protectionFallbackReason || openLegs.find((leg) => leg.protectionFallback)?.protectionFallbackReason || "", breakMode: Boolean(plan.breakMode), marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode };
 }
 function formatAgf(value) {
   const number = Number(value);
@@ -2293,6 +2321,13 @@ function formatCoupon(coupon, poolTitle) {
   const breakNote = coupon.breakMode
     ? `<p class="coupon-auto-mode">Kırılma kurgusu: derişik ayaklar tek ata indirildi, kolonlar kırılma ayaklarına yığıldı. Arşivde 4/6+ 300 TL'de %48,1 → %56,0 (p=0,015, 5/5 tarih katı pozitif); 6/6 aynı seviyede. Formüller pusula; kesin kehanet değil. Kapatırsanız dengeli 2-at tabanına döner.</p>`
     : "";
+  const protectionNote = coupon.protectionMode === "protected"
+    ? `<p class="coupon-auto-mode"><strong>Standart Koruma Modu (V-B).</strong> Her koşunun sıralaması model puanına göre sabittir; bütçe veya altılı seçimi sırayı değiştirmez. Bir ayağa N at yazılacaksa her zaman listenin ilk N atı alınır; bütçe daralınca yalnızca en alttaki atlar düşer. Kaos ayağa tek at yazılmaz.</p>`
+    : `<p class="coupon-auto-mode"><strong>Klasik / Sürpriz Mod (V-A).</strong> Eski piyasa/liste birleşimi ve bütçe DP'si kullanılıyor; düşük bütçede 1. sıra atı listeden çıkabilir. Koruma kuralları için V-B'yi seçin.</p>`;
+  const protectionFallbackNote = coupon.protectionFallback
+    ? `<p class="coupon-intro"><strong>Koruma katmanı hatası:</strong> ${escapeHtml(coupon.protectionFallbackReason || "beklenmeyen hata")}. Klasik kurguya düşüldü; analiz sonuçları korunuyor.</p>`
+    : "";
+  const classicRankingNotes = coupon.protectionMode === "protected" ? "" : `${marketFirstNote}${listOrderNote}${breakNote}`;
   const poolConfidence = couponPoolConfidenceLabel(coupon);
   const marketCoverageNote = Array.isArray(coupon.marketCoverageByLeg) && coupon.marketCoverageByLeg.some((value) => Number.isFinite(value) && value < 60)
     ? `<p class="coupon-intro">Piyasa (AGF) kapsamı: ${coupon.marketCoverageByLeg.map((value, index) => `${index + 1}. ayak %${Number.isFinite(value) ? value : "—"}`).join(" · ")}. %60 altındaki ayaklarda 2 at piyasanın yarısından azını kapsıyor; bütçe izin veriyorsa 3-4 at seçin.</p>`
@@ -2396,7 +2431,7 @@ function formatCoupon(coupon, poolTitle) {
   const couponIntro = sixHunter
     ? `6/6 avcısı · piyasa favorilerine banko, kaotik ayaklara geniş seçim. ${couponProbabilityLabel(coupon, sixHunterProbability) || "Tahmini 6/6 —"}; kazanç garantisi değildir.`
     : `Bütçe üst sınırı içinde model önerisi. Eküri grubu tek seçim sayılır; gerçek bahis yapılmaz.`;
-  const detailNotes = `<p class="coupon-intro">Kupon, bütçe tam kapsamı karşılamadığında kapsam daraltılır ve tek-at seçimleri doğrulanmış/güvenli kabul edilmez. 0 bütçe tam kapsamlı öneri üretir.</p>${narrowedNote}${lastPreRaceCheck}${autoModeNote}${marketFirstNote}${listOrderNote}${breakNote}${marketCoverageNote}${poolQualityNote}${wildcardNote}${budgetForCoverageNote}${coverageCostNote}${expectationNote}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}${excludedNote}`;
+  const detailNotes = `<p class="coupon-intro">Kupon, bütçe tam kapsamı karşılamadığında kapsam daraltılır ve tek-at seçimleri doğrulanmış/güvenli kabul edilmez. 0 bütçe tam kapsamlı öneri üretir.</p>${protectionNote}${protectionFallbackNote}${narrowedNote}${lastPreRaceCheck}${autoModeNote}${classicRankingNotes}${marketCoverageNote}${poolQualityNote}${wildcardNote}${budgetForCoverageNote}${coverageCostNote}${expectationNote}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}${excludedNote}`;
   const extraSuggestions = `${smallKurguMarkup(coupon)}${sixHunter ? "" : singleRecommendationsMarkup(coupon)}`;
   return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}</header>${longshotNote}${warning}<ol class="coupon-legs">${legs}</ol><details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${detailNotes}${extraSuggestions}</details></article>`;
 }
@@ -2682,9 +2717,50 @@ function couponCoverageGapLabel(coupon) {
   if (!cost || !(cost.columns > columns)) return "";
   return `Tam kapsam (her ayakta ${target} at): ${cost.columns.toLocaleString("tr-TR")} kolon · ${Math.round(cost.total).toLocaleString("tr-TR")} TL — bu bütçe ${columns} kolon.`;
 }
+function readRankingSnapshot() {
+  try {
+    const raw = window.localStorage?.getItem(RANKING_SNAPSHOT_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+function writeRankingSnapshot(snapshot) {
+  try {
+    window.localStorage?.setItem(RANKING_SNAPSHOT_KEY, JSON.stringify(snapshot));
+  } catch {
+    // Storage may be unavailable; the warning is best-effort and must never block analysis.
+  }
+}
+function renderRankingChangeWarning() {
+  const target = $("rankingChangeWarning");
+  if (!target) return;
+  target.hidden = !lastRankingChangeWarning;
+  target.textContent = lastRankingChangeWarning;
+}
+function updateRankingChangeWarning(races, date, city) {
+  lastRankingChangeWarning = "";
+  if (!window.RaceRankingWatch || !Array.isArray(races) || !races.length) {
+    renderRankingChangeWarning();
+    return;
+  }
+  try {
+    const current = window.RaceRankingWatch.snapshotRaces(races);
+    const previous = readRankingSnapshot();
+    if (previous && String(previous.date || "") === String(date || "") && normalize(previous.city || "") === normalize(city || "")) {
+      const diff = window.RaceRankingWatch.diffSnapshots(previous.races, current);
+      if (diff.changed) lastRankingChangeWarning = window.RaceRankingWatch.formatWarning(diff);
+    }
+    writeRankingSnapshot({ date, city, races: current, savedAt: new Date().toISOString() });
+  } catch {
+    lastRankingChangeWarning = "";
+  }
+  renderRankingChangeWarning();
+}
 function renderKurguCoupons() {
   const target = $("kurguCoupons");
   if (!target) return;
+  renderRankingChangeWarning();
   if (!lastAnalyzedBulletin) {
     target.innerHTML = `<p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p>`;
     return;
@@ -2796,6 +2872,8 @@ async function runAnalysis(onProgress) {
   lastCoupons = {};
   lastParsedRaces = [];
   lastPreRaceCheck = "";
+  lastRankingChangeWarning = "";
+  renderRankingChangeWarning();
   const warning = $("bultenUyariAlani");
   if (warning) warning.innerHTML = "";
   const verificationTarget = $("dogrulamaRaporuAlani");
@@ -2885,6 +2963,7 @@ async function runAnalysis(onProgress) {
     modelVersion: MODEL_VERSION,
     horses: results[index].map((horse) => ({ number: horse.number, name: horse.name, couplingGroup: horse.couplingGroup || "", sire: horse.sire || "", dam: horse.dam || "", damSire: horse.damSire || "", jockey: horse.jockey || "", score: horse.score, modelShare: horse.modelShare, theoreticalProbability: horse.theoreticalProbability, features: horse.features, performanceScore: horse.performanceScore, marketScore: horse.marketScore, marketAgreement: horse.marketAgreement, marketConflict: horse.marketConflict, coverage: horse.coverage, independentCoverage: horse.independentCoverage, signal: horse.signal, paceScenario: horse.paceScenario, dynamicWeightMode: horse.dynamicWeightMode, reasoning: horse.reasoning }))
   }));
+  updateRankingChangeWarning(lastAnalysis, couponDate, couponCity);
   state.predictions = mergePredictionHistory(state.predictions, lastAnalysis);
   state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? {
     ...item,
@@ -3751,6 +3830,23 @@ async function compareResults() {
   const couponMismatchNote = couponsWithNumberingMismatch
     ? `${couponsWithNumberingMismatch} kuponun at numarası/isim eşleşmesi sonuçla uyuşmadığı için kupon isabeti ve kupon öğrenmesi güncellenmedi.`
     : "";
+  const latestRankings = comparisonRaces.map((race) => {
+    const runs = matchingPredictions
+      .filter((item) => Number(item.no) === Number(race.no))
+      .sort((a, b) => String(a.predictionCreatedAt || "").localeCompare(String(b.predictionCreatedAt || "")));
+    return runs.at(-1) || null;
+  }).filter(Boolean);
+  const winnerRows = comparisonRaces.map((race) => {
+    const winners = race.horses.filter((horse) => horse.place === 1);
+    return winners.length === 1
+      ? { no: race.no, winner: Number(winners[0].number), winnerName: winners[0].name }
+      : null;
+  }).filter((row) => row && Number.isSafeInteger(row.winner));
+  const couponSelfAudit = window.RaceCouponSelfAudit?.evaluate
+    ? window.RaceCouponSelfAudit.evaluate({ rankings: latestRankings, coupons: state.coupons, results: winnerRows, date: resultDate, city: resolvedCity })
+    : null;
+  const couponSelfAuditMarkup = couponSelfAudit ? window.RaceCouponSelfAudit.formatMarkup(couponSelfAudit) : "";
+  if (couponSelfAudit) state.lastCouponSelfAudit = couponSelfAudit.summary;
   const timestamp = new Date().toISOString();
   const outcomes = [];
   let racesWithoutWinner = 0;
@@ -3903,7 +3999,7 @@ async function compareResults() {
     }).filter(Boolean);
     return new Set(leaders).size <= 1;
   }).length;
-  const outcomeDetails = `<details class="result-comparison-details"><summary>Koşu ayrıntılarını göster · ${evaluatedRaceCount} koşu</summary><section class="card"><h3>Karşılaştırma raporu</h3><p class="sub">${outcomes.length} tahmin sürümü · ${stableRaceCount}/${evaluatedRaceCount} koşuda model lideri sabit · ilk tercih ${leadersCorrect}/${outcomes.length}.</p><p class="sub">${merged.added} yeni · ${merged.corrected} düzeltilen · ${duplicates} yinelenen · ${racesWithoutWinner + racesWithoutPrediction} atlanan tahmin sonucu. ${escapeHtml(winnerMismatchNote)} ${couponMismatchNote ? `${escapeHtml(couponMismatchNote)} ` : ""}${escapeHtml(learningStatus)}</p>${auditRaces}</section></details>`;
+  const outcomeDetails = `<details class="result-comparison-details"><summary>Koşu ayrıntılarını göster · ${evaluatedRaceCount} koşu</summary><section class="card"><h3>Karşılaştırma raporu</h3><p class="sub">${outcomes.length} tahmin sürümü · ${stableRaceCount}/${evaluatedRaceCount} koşuda model lideri sabit · ilk tercih ${leadersCorrect}/${outcomes.length}.</p><p class="sub">${merged.added} yeni · ${merged.corrected} düzeltilen · ${duplicates} yinelenen · ${racesWithoutWinner + racesWithoutPrediction} atlanan tahmin sonucu. ${escapeHtml(winnerMismatchNote)} ${couponMismatchNote ? `${escapeHtml(couponMismatchNote)} ` : ""}${escapeHtml(learningStatus)}</p>${auditRaces}</section></details>${couponSelfAuditMarkup}`;
   const unmatchedRaceNote = evaluatedRaceCount < parsed.races.length
     ? ` ${evaluatedRaceCount}/${parsed.races.length} koşu kayıtlı tahminle eşleşti; kalan ${parsed.races.length - evaluatedRaceCount} koşu kişisel arşive ve at/jokey geçmişine eklendi.`
     : "";
@@ -4328,6 +4424,8 @@ function resetHistory() {
   lastAnalysis = [];
   lastCoupons = {};
   lastParsedRaces = [];
+  lastRankingChangeWarning = "";
+  renderRankingChangeWarning();
   analysisRenderToken += 1;
   analysisReasoningCache.clear();
   analysisTableCache.clear();
@@ -4472,6 +4570,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     lastCoupons = {};
     lastAnalysis = [];
     lastParsedRaces = [];
+    lastRankingChangeWarning = "";
+    renderRankingChangeWarning();
     analysisRenderToken += 1;
     analysisReasoningCache.clear();
     analysisTableCache.clear();
@@ -4506,6 +4606,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     clearTimeout(couponRecalcTimer);
     couponRecalcTimer = setTimeout(refreshKurgu, 400);
   });
+  $("couponProtectionMode")?.addEventListener("change", refreshKurgu);
   $("smallSixMode")?.addEventListener("change", refreshKurgu);
   $("listOrderToggle")?.addEventListener("change", refreshKurgu);
   $("breakModeToggle")?.addEventListener("change", refreshKurgu);

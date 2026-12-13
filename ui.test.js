@@ -230,7 +230,7 @@ test('the result-save venue note is declared after the city it reads', () => {
 test('the Kurgu tab waits for the analysis before rendering coupons', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
 
-  assert.match(script, /function renderKurguCoupons\(\) \{\s*const target = \$\("kurguCoupons"\);\s*if \(!target\) return;\s*if \(!lastAnalyzedBulletin\) \{/);
+  assert.match(script, /function renderKurguCoupons\(\) \{[\s\S]*?if \(!lastAnalyzedBulletin\) \{/);
   assert.match(script, /if \(!lastAnalysis\.length\) \{\s*target\.innerHTML = `<p class="muted">Bültendeki koşuların tamamı koşulmuş ya da açık koşu bulunamadı/);
   assert.doesNotMatch(script, /openFullCoupon/);
   assert.match(script, /formatCoupon\(coupon, title\)/);
@@ -423,7 +423,7 @@ test('the break-mode toggle feeds the coupon planner and the card states the com
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   assert.match(html, /id="breakModeToggle"[^>]*checked/);
   assert.match(script, /breakModeToggle/);
-  assert.match(script, /breakMode\s*\}/);
+  assert.match(script, /breakMode\s*[,}]/);
   assert.match(script, /Kırılma kurgusu/);
   assert.match(script, /Formüller pusula/);
 });
@@ -519,6 +519,27 @@ test('analysis and coupon rendering cannot abort on a missing DOM target', () =>
   assert.match(script, /function showMessage\(target, text, type = ""\) \{\s*if \(!target\) return;/);
   assert.match(script, /Coupon render failed:/);
   assert.match(script, /Kupon hesaplanamadı:[\s\S]{0,200}Analiz sonuçları korunuyor/);
+});
+
+test('the V-B protection mode, ranking-change warning and post-race self-audit are wired', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  const sw = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
+  const watch = fs.readFileSync(require('node:path').join(__dirname, 'lib/ranking-change-watch.js'), 'utf8');
+  assert.match(html, /id="couponProtectionMode"/);
+  assert.match(html, /value="protected" selected/);
+  assert.match(html, /value="classic"/);
+  assert.match(html, /id="rankingChangeWarning"/);
+  assert.match(script, /function couponProtectionMode\(\)/);
+  assert.match(script, /window\.RaceCouponProtection/);
+  assert.match(script, /window\.RaceRankingWatch/);
+  assert.match(script, /updateRankingChangeWarning\(lastAnalysis/);
+  assert.match(script, /window\.RaceCouponSelfAudit/);
+  assert.match(script, /couponSelfAuditMarkup/);
+  assert.match(watch, /Veri Güncellemesi Nedeniyle Sıralama Değişti/);
+  assert.match(sw, /\.\/lib\/coupon-protection\.js/);
+  assert.match(sw, /\.\/lib\/ranking-change-watch\.js/);
+  assert.match(sw, /\.\/lib\/coupon-self-audit\.js/);
 });
 
 test('the detailed table shows real galop, tempo, ideal distance and history values instead of duplicate form labels', () => {
