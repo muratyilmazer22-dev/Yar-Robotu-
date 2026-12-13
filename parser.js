@@ -87,6 +87,25 @@
     return Boolean(name) && !/^(?:%?\s*\d+(?:[.,]\d+)?\s*%?|[-–—]+)$/.test(name);
   }
 
+  // A wrapped row can leave only value cells on a line of their own (odds, AGF, HP, time).
+  // Such a line is a continuation fragment, never a horse row.
+  const VALUE_FRAGMENT_CELL = /^(?:%?\s*\d+(?:[.,:]\d+)*(?:\(\d+\))?\s*%?(?:\s*\+\s*\d+(?:[.,]\d+)?)?|[-–—]+)?$/;
+  function isValueFragmentCell(cell) {
+    return VALUE_FRAGMENT_CELL.test(String(cell || '').trim());
+  }
+  function isValueFragmentLine(cells) {
+    const items = (cells || []).filter((cell) => String(cell || '').trim() !== '');
+    return items.length > 0 && items.every(isValueFragmentCell);
+  }
+  // The N-first shape of a TJK program table: a bare horse number followed by a name. A line
+  // with this shape is a runner row even when it carries fewer cells than the header.
+  function isRunnerRowShape(cells) {
+    if (!cells || !cells.length) return false;
+    const first = String(cells[0] || '').trim();
+    const second = String(cells[1] || '').trim();
+    return /^\d{1,3}$/.test(first) && Boolean(second) && !/^[%\d]/.test(second) && !isValueFragmentCell(second);
+  }
+
   function stripMarkup(value) {
     return String(value || '')
       .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
@@ -721,13 +740,23 @@
     // used to be swallowed by the row above, silently dropping the horse.
     const joinedLines = new Set();
     let lastRowCells = 0;
+    let lastHeaderCells = 0;
+    let lastRunnerLine = -1;
     for (const raw of normalizedText.split(/\r?\n/)) {
       const trimmed = raw.trim();
       const previous = sourceLines.at(-1);
       // Trailing tabs are empty cells, not padding: counting cells on the trimmed line would
       // make a row with empty trailing cells look like a wrapped fragment.
       const counted = raw.replace(/[ \u00a0]+$/, '');
-      const fragmentCells = counted ? (splitCells(counted) || []).length : 0;
+      const fragment = counted ? splitCells(counted) : null;
+      const fragmentCells = fragment ? fragment.length : 0;
+      if (fragment) {
+        const normalized = fragment.map(normalizeHeader);
+        if (normalized.some(isHorseNameHeader) && normalized.some(isHorseNumberHeader)) {
+          lastHeaderCells = fragment.length;
+          lastRunnerLine = -1;
+        }
+      }
       if (trimmed && previous && fragmentCells < lastRowCells
         && /^\s*\d{1,2}\t/.test(previous)
         && /^(?:\d{1,3}[.,]\d+|-|%\d+(?:\(\d+\))?)(?:\t|$)/.test(trimmed)) {
@@ -735,8 +764,26 @@
         joinedLines.add(sourceLines.length - 1);
         continue;
       }
+      // TJK also wraps inside a cell (a long jockey/owner name), so the rest of the row starts
+      // with text, not a number. Join it back to the last incomplete runner row instead of
+      // reading it as a second, unreadable row. A bare number is ambiguous (it can be the next
+      // horse's N), so those fragments keep the stricter rule above.
+      if (trimmed && fragment && lastHeaderCells && lastRunnerLine >= 0
+        && !/^\d{1,3}$/.test(String(fragment[0] || '').trim())) {
+        const runnerCells = splitCells(sourceLines[lastRunnerLine]) || [];
+        if (runnerCells.length < lastHeaderCells
+          && runnerCells.length + fragmentCells <= lastHeaderCells
+          && isRunnerRowShape(runnerCells)) {
+          sourceLines[lastRunnerLine] = `${sourceLines[lastRunnerLine]}\t${trimmed}`;
+          joinedLines.add(lastRunnerLine);
+          continue;
+        }
+      }
       sourceLines.push(raw);
-      if (trimmed) lastRowCells = Math.max(fragmentCells, 1);
+      if (trimmed) {
+        lastRowCells = Math.max(fragmentCells, 1);
+        if (fragment && isRunnerRowShape(fragment)) lastRunnerLine = sourceLines.length - 1;
+      }
     }
     for (let lineIndex = 0; lineIndex < sourceLines.length; lineIndex += 1) {
       const sourceLine = sourceLines[lineIndex];
@@ -814,6 +861,9 @@
       // A betting menu row ("7'Lİ GANYAN;7'Lİ PLASE;1. ÇİFTE …") has the same cell shape as a
       // runner row and even starts with a number, so only its content can reject it.
       if (cells && new Set(fold(line).match(/\b(?:ganyan|bahis|cifte|plase|ikili|uclu)\b/g) || []).size >= 2) continue;
+      // An orphaned value fragment (a row that wrapped after a long cell) carries no horse;
+      // counting it as an unreadable row used to block the whole bulletin.
+      if (cells && isValueFragmentLine(cells)) continue;
       if (!cells) {
         // Status words ("canlı", "koşuyor") describe a free-text line. A horse row that
         // carries such a word in its name must not mark the race as in progress.

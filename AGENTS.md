@@ -3,9 +3,18 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 850 tests).
+- Tests: `npm test` (Node test runner; 852 tests).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v238)
+- Cache: `race-analysis-shell-v238`; tests: 852.
+- **TJK sayfa kopyasında hücre içinde satıra saran at satırı artık bülteni bloklamıyor.** 13.12.2026 İzmir kartında 5. koşu #9 KIVIRCIK MEMET'in uzun sahip/antrenör hücresi satırı ikiye bölüyordu; bölünen parça ayrı bir "okunamayan at satırı" sayılıyor, `script.js` yapısal uyarıyı bloklayıcı kabul ettiği için **8 koşu / 82 at** okunmasına rağmen analiz ve kupon tamamen duruyordu ("Okuma denetimi eksik veya hatalı at satırı buldu").
+- **Düzeltme (`parser.js`).** (1) Satır birleştirme artık tablo başlığının genişliğini bilir: son at satırı başlıktan darsa ve gelen parça at numarasıyla başlamıyorsa (metin, ondalık oran, yüzde) parça o satıra eklenir; birleşik satır başlıktan geniş olamaz. Böylece #9 sahip/antrenör/St/HP/form/KGS/s20/En İyi D./Gny/AGF alanlarını korur. (2) Yalnızca değer taşıyan bir satır (oran/AGF/zaman) hiçbir zaman at satırı sayılmaz; eskiden `%10(6)` gibi bir parça AGF sırasını "at adı" sanıp okunamayan satır uyarısı üretebiliyordu. (3) v206 birleştirme guard'ı korunur: tablo başlığından geniş birleşme hâlâ kuponu bloklar.
+- **Ölçüm.** Gerçek kart: **8 koşu / 82 at / 0 yapısal uyarı**; 5. koşu #9 jokey M.GÖL, sahip BAKIR FELHAN, antrenör B.ÖZGÜR, St 4, HP 38, form 327576, KGS 16, s20 14, En İyi D. 2.16.04, Gny 9.90, AGF %10 (ikinci AGF %9 `agfValues`). Havuzlar **1–6** ve **3–8**; 300 TL kırılma kuponları **240 kolon / 300 TL** (1. havuz) ve **216 kolon / 270 TL** (2. havuz), ikisi de doğrulamadan geçti. Kalite denetiminde yalnızca üç bilgi notu var (AGF lideri ≠ ganyan favorisi), **bloklayıcı uyarı yok**.
+- **Regresyon yok.** 1.349 koşuluk arşiv bülten olarak yeniden yazılıp eski ve yeni parser ile ayrıştırıldı: **1.349 koşu / 14.680 at, 0 fark, 0 uyarı** (iki tarafta da). Golden İstanbul kartı 6 koşu / 62 at ve smoke yeşil. İki yeni `parser.test.js` testi: hücre içi sarma birleştirme (tüm alanlar) ve yetim değer parçasının at sayılmaması.
+- **Değişmeyen:** puanlama ağırlıkları, kupon sırası, kolon dağıtımı, kalibrasyon ve 6/6 matematiği. `scoring.js` ve `lib/coupon-optimizer.js` hash'leri aynı; yalnızca `parser.js` çekirdek hash'i onaylı güncellendi.
+- **Kilit:** `parser.js`, `index.html`, `service-worker.js` onay kaydıyla; `lib/frozen-manifest.json` parser hash'i güncellendi.
 
 ## Current state (v237)
 - Cache: `race-analysis-shell-v237`; tests: 850.
