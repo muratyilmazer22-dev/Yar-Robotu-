@@ -14,7 +14,9 @@
 - **Altın test gerçek arşiv bağlamıyla çalışıyor.** `fixtures/istanbul-2026-11-15-r1-r6.context.json` gerçek `data/archive-domestic.json.gz` satırlarından, **yarış tarihinden önceki** startlarla üretildi (62 atın 62'si eşleşti, 286 dolu sinyal alanı). Altın değerler yenilendi: 3. koşu ilk-3 **2,3,5** (değişmedi), gerçek kazanan **#9 ALWAYS HARD 7. → 8.**, plan **2-2-4-5-2-3 (480 kolon / 600 TL) → 3-3-4-2-2-3 (432 kolon / 540 TL)**, 6/6 olasılığı 0,0482 → 0,0446. Duman testi de aynı bağlamı kullanıyor; ikisi aynı yolu doğruluyor.
 - **Yeni regresyon testi:** `lib/pipeline.test.js` "the pipeline reads context signals from the horses when the caller does not pass them explicitly" — at üzerindeki bağlam okunuyor, açık `historicalSignals` at alanını eziyor.
 - **Neden önemli:** bundan sonra "arşivde ölçtüm" ile "canlıda çalışıyor" aynı özellik kümesini kasteder; `analyzeRace` (arşiv), `script.js` (canlı) ve pipeline (test) üç yolu da 17 özellikle puanlar.
-- **Doğrulama:** 905 test, smoke PASS, golden 2/2, `lock:verify` yeşil (130 dosya / 344 onay).
+- **Yol-eşitliği testi hemen ikinci sessiz kaybı buldu:** `jockeyVenueFit` `signalFields` listesinde yoktu; bağlam katmanı ve `script.js` onu üretiyor, `analyzeBulletinRace` atıyordu. Ağırlığı 0 olduğu için skor değişmiyordu, ama "Jokey × hipodrom (deneme)" teşhis kolonu canlı yolda **hiç dolmuyordu**. Listeye eklendi (plan ve puanlar birebir aynı kaldı).
+- **Yeni test:** `lib/pipeline.test.js` "every context signal that reaches the pipeline also reaches the scored features" — 16 bağlam sinyalinin skorlanmış özellikte karşılığı olduğunu doğrular (bu hata sınıfını bir daha sessizce oluşamaz hâle getirir).
+- **Doğrulama:** 906 test (905 pass, 1 skip), smoke PASS, golden 2/2, `lock:verify` yeşil (130 dosya / 347 onay).
 
 ## Current state (v250)
 - Cache: `race-analysis-shell-v250`; tests: 904.

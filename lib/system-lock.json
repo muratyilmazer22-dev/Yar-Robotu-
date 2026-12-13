@@ -113,7 +113,7 @@
     "package.json": "59cb273897a5631d7c79e204d51fc4f9662b7e833d57854fe6665331243284f0",
     "parser.js": "c90db9502d5793fc6cc760d3142f539291b9060bee2084f68b21788d138965c2",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
-    "scoring.js": "21619d2a1dbd4ad63535266724d7f42b5aed39e09bb98fdd42ac98148b78a504",
+    "scoring.js": "b8150b72c2f8eb7b42954c22afa763107e4e363dcbc41d4070f76860fbd58b06",
     "script.js": "ea24996459cb7ec70a7b02e6ee279dbe000c9dab910118972305c45405381097",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
@@ -2554,6 +2554,13 @@
       "approvedBy": "kullanıcı",
       "date": "2026-12-13",
       "reason": "v251: service worker önbelleği ve sürüm rozeti yükseltildi (pipeline/altın test değişikliği istemciye gitsin)."
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "b8150b72c2f8eb7b42954c22afa763107e4e363dcbc41d4070f76860fbd58b06",
+      "approvedBy": "kullanıcı",
+      "date": "2026-12-13",
+      "reason": "Yol-eşitliği testi ikinci sessiz kaybı buldu: jockeyVenueFit signalFields listesinde yoktu, canlı yolda 'Jokey × hipodrom' teşhis kolonu hiç dolmuyordu (ağırlık 0, skor değişmiyor)."
     }
   ]
 }
