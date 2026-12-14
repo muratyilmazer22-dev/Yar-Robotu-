@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "60628bf3e2e5e465736fe87974e5d46f38bf4a6ac3007b323842750e73598518",
+    "index.html": "8ffbb4d5fc1f8560ded9c596b051a9f93c60d230c9b09b28701844551e563cba",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -68,11 +68,11 @@
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
-    "lib/intelligence/bloodline.js": "b8b49c932627bb610aaa8aead1489598f2b3d5f02946851045fad52c2801222d",
+    "lib/intelligence/bloodline.js": "62ea044cca56cc4cb68ddfe61193fb626be7794b1baab31d4683c3f27648953b",
     "lib/intelligence/connections.js": "a984f42d86ad9269be081c5a5094110ec4d00d648a22c6425e95af298f19a517",
     "lib/intelligence/coupling.js": "ef586025afcf82e9017f5f51f833d54f63588b1acdf25023818bfa97fb0ee537",
     "lib/intelligence/draw.js": "81daeab9701d64fbd4f6aa6e000280b1df56cae2a0aa6e54cfa1ab85dd90e66f",
-    "lib/intelligence/index.js": "0d9adbf15b4b8e5126b97b39cafa7d1b134c1db31ad5c6296642fc0786ea8b9a",
+    "lib/intelligence/index.js": "84532417d84df78ad187c9cd58f3c8d86f75806f852f259217eddbdf799dda14",
     "lib/intelligence/start-class.js": "b452eab6d2fd279d47187c0ef31a4d84baf75f38c54a732b154187dfac7a53cf",
     "lib/intelligence/support.js": "83a61fd03abc6ed8e2a44b0beddeae487a4786e4f967d116f42bad8071b74bec",
     "lib/intelligence/surprise.js": "8620b609717531ac490b73615d080157c042fb0eb0eb9e5dac1f738b34fc37d8",
@@ -152,7 +152,7 @@
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "782abe034fe96c99222de49e83a5933b998ca581b1dea7c15995db4b5c61c7dd",
+    "service-worker.js": "372986f9be78295f18d279c588b447b9aff650612048d9b093d94d59f0c7b2c4",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -3368,6 +3368,34 @@
       "approvedBy": "kullanici",
       "date": "2026-12-14",
       "reason": "v266: soy hatti notu yalniz gercek skorlarla gosterilir (script.js)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "8ffbb4d5fc1f8560ded9c596b051a9f93c60d230c9b09b28701844551e563cba",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v267: soy hatti arsiv skoru ile canli pedigree ozelligi ayrildi; surum v267"
+    },
+    {
+      "file": "lib/intelligence/bloodline.js",
+      "sha256": "62ea044cca56cc4cb68ddfe61193fb626be7794b1baab31d4683c3f27648953b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v267: soy hatti arsiv skoru ile canli pedigree ozelligi ayrildi; surum v267"
+    },
+    {
+      "file": "lib/intelligence/index.js",
+      "sha256": "84532417d84df78ad187c9cd58f3c8d86f75806f852f259217eddbdf799dda14",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v267: soy hatti arsiv skoru ile canli pedigree ozelligi ayrildi; surum v267"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "372986f9be78295f18d279c588b447b9aff650612048d9b093d94d59f0c7b2c4",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v267: soy hatti arsiv skoru ile canli pedigree ozelligi ayrildi; surum v267"
     }
   ]
 }
