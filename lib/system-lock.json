@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "1592965fb3aeeda6a02df33866eb8c8f1d20a9678d3904833609d31a6c08c8eb",
+    "index.html": "559caf3305f3e47aa7e93fddb1b320c805745246ca0946068fbb05bf83224710",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -121,10 +121,10 @@
     "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
     "package.json": "2e38e07c49b004bb8fe0103c3a86fa8f7a140d74ad4fa6cbae17b48055e6cb7a",
-    "parser.js": "35b9d765ecfe2fa293edcc4d05fd35fb1e8c53ba8dd6d2d2f3ab27b4815367e3",
+    "parser.js": "f966d2c3a0fef581ea305746dcb8a81b1d134bc3ade62094fbbb73a01abe0d0e",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a427e281a2abacd2c72e20f7990ee9d80b1669d4a5e0c237e89ec27d7ee42347",
-    "script.js": "9f3c19e6bba6e84c575006b2219360b445a8be952274e6cc68056a78289d3eb1",
+    "script.js": "e74532238370479681e11eaa6349f3c751a07304b57f248ed11a1eca6b0f9f58",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -144,7 +144,7 @@
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "4d0ec27d81f798d21c00be9b414c48bcbfefdd905661ac5b8633ce5ed696eacb",
+    "service-worker.js": "f37c0c3f51df267ae2c13b7a5e297273a7ffab56de303f9c70237a24926cb959",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -3220,6 +3220,34 @@
       "approvedBy": "kullanici",
       "date": "2026-12-14",
       "reason": "v263: yerli/yabanci otomatik birim fiyat (1.25/1.00 TL) + UI hizlandirma + hata siniri + regresyon testleri; puanlama/kupon dagitimi degismedi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "559caf3305f3e47aa7e93fddb1b320c805745246ca0946068fbb05bf83224710",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v264: yabanci pist birim fiyat yedegi (parser FOREIGN_VENUES 75->123 + script rawText) ve yabanci kartta /api/workouts 400 guard'i; puanlama/kupon matematigi ve coupon-optimizer hash'i degismedi"
+    },
+    {
+      "file": "parser.js",
+      "sha256": "f966d2c3a0fef581ea305746dcb8a81b1d134bc3ade62094fbbb73a01abe0d0e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v264: yabanci pist birim fiyat yedegi (parser FOREIGN_VENUES 75->123 + script rawText) ve yabanci kartta /api/workouts 400 guard'i; puanlama/kupon matematigi ve coupon-optimizer hash'i degismedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "e74532238370479681e11eaa6349f3c751a07304b57f248ed11a1eca6b0f9f58",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v264: yabanci pist birim fiyat yedegi (parser FOREIGN_VENUES 75->123 + script rawText) ve yabanci kartta /api/workouts 400 guard'i; puanlama/kupon matematigi ve coupon-optimizer hash'i degismedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "f37c0c3f51df267ae2c13b7a5e297273a7ffab56de303f9c70237a24926cb959",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v264: yabanci pist birim fiyat yedegi (parser FOREIGN_VENUES 75->123 + script rawText) ve yabanci kartta /api/workouts 400 guard'i; puanlama/kupon matematigi ve coupon-optimizer hash'i degismedi"
     }
   ]
 }
