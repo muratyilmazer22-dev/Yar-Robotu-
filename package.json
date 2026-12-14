@@ -1,6 +1,7 @@
 {
   "scripts": {
     "start": "bash -lc 'set -a; [ ! -f .env.development.local ] || . ./.env.development.local; set +a; vercel dev --local --listen 8080'",
+    "build": "node scripts/build-check.js",
     "test": "node --env-file-if-exists=.env.development.local --test",
     "import:tjk": "node --env-file-if-exists=.env.development.local import-tjk-history.js",
     "repair:archive": "node --env-file-if-exists=.env.development.local repair-archive.js",
@@ -17,7 +18,8 @@
     "model:gate": "node scripts/model-gate.js",
     "coupon:gate": "node scripts/coupon-gate.js",
     "signal:gate": "node scripts/signal-gate.js",
-    "gate:summary": "node scripts/gate-summary.js"
+    "gate:summary": "node scripts/gate-summary.js",
+    "verify:engine": "node --test verify-engine.test.js"
   },
   "engines": {
     "node": ">=22"

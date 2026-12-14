@@ -438,10 +438,24 @@ let pedigreeDosageIndex = new Map();
   }
 const MEMORY_NOTE_CATEGORIES = Object.freeze({ analysis: "At analizi / NotebookLM", gallop: "Galop / sprint", pedigree: "Soy kütüğü / orijin", race: "Koşu / hipodrom notu", general: "Genel not" });
 const MAX_MEMORY_NOTE_CHARACTERS = 50000;
-const DEFAULT_STATE = { version: 3, predictions: [], outcomes: [], coupons: [], bulletins: [], memoryNotes: [], modelWeights: { ...BASE_WEIGHTS }, lastGoodModelWeights: { ...BASE_WEIGHTS }, modelWeightVersions: [], contextWeights: {} };
+const DEFAULT_STATE = { version: 4, predictions: [], outcomes: [], coupons: [], bulletins: [], memoryNotes: [], modelWeights: { ...BASE_WEIGHTS }, lastGoodModelWeights: { ...BASE_WEIGHTS }, modelWeightVersions: [], contextWeights: {} };
+const STATE_SCHEMA_VERSION = window.RaceStateSchema?.STATE_SCHEMA_VERSION || DEFAULT_STATE.version;
+let stateRepairNotice = "";
 
+// Bozuk/eski önbellek uygulamayı kilitlemez: şema modülü (Modül 0) her zaman güvenli bir durum
+// döndürür; tek tek bozuk kayıtlar atılır, geri kalan veri korunur.
 function normalizeState(saved) {
-  const { profiles: _legacyProfiles, shadowComparisons: _legacyShadowComparisons, ...savedState } = saved && typeof saved === "object" ? saved : {};
+  const defaults = { ...DEFAULT_STATE, modelWeights: { ...BASE_WEIGHTS }, lastGoodModelWeights: { ...BASE_WEIGHTS } };
+  const repair = window.RaceStateSchema
+    ? window.RaceStateSchema.repairState(saved, defaults)
+    : { state: { ...defaults, ...(saved && typeof saved === "object" ? saved : {}) }, repaired: false, reset: false, reasons: [] };
+  // Yalnızca gerçekten bozuk/uyumsuz bir kayıt bulunduğunda bilgi ver; ilk açılışta sessiz kal.
+  stateRepairNotice = !repair.repaired
+    ? ""
+    : repair.reset
+      ? "Bozuk/uyumsuz hafıza kaydı güvenli varsayılanlarla sıfırlandı."
+      : `Hafıza kaydı onarıldı (${repair.reasons.slice(0, 3).join(", ")}).`;
+  const { profiles: _legacyProfiles, shadowComparisons: _legacyShadowComparisons, ...savedState } = repair.state;
   const hasPersonalLearningState = savedState.learningSource === PERSONAL_LEARNING_SOURCE;
   const modelWeights = { ...BASE_WEIGHTS, ...(hasPersonalLearningState ? savedState.modelWeights || {} : {}) };
   const hasWeightHistory = hasPersonalLearningState && Array.isArray(savedState.modelWeightVersions) && savedState.modelWeightVersions.length > 0;
@@ -449,7 +463,7 @@ function normalizeState(saved) {
   return {
     ...DEFAULT_STATE,
     ...savedState,
-    version: 3,
+    version: STATE_SCHEMA_VERSION,
     predictions: Array.isArray(savedState.predictions) ? savedState.predictions : [],
     outcomes: Array.isArray(savedState.outcomes) ? savedState.outcomes : [],
     coupons: Array.isArray(savedState.coupons) ? savedState.coupons : [],
@@ -543,11 +557,23 @@ async function restoreState() {
   stateDb = await openStateDatabase();
   if (!stateDb) return loadLegacyState();
   const stored = await new Promise((resolve) => {
-    const request = stateDb.transaction("app", "readonly").objectStore("app").get("current");
-    request.onsuccess = () => resolve(request.result?.value || null);
-    request.onerror = () => resolve(null);
+    try {
+      const request = stateDb.transaction("app", "readonly").objectStore("app").get("current");
+      request.onsuccess = () => resolve(request.result?.value || null);
+      request.onerror = () => resolve(null);
+    } catch { resolve(null); }
   });
-  if (stored) return normalizeState(stored);
+  if (stored) {
+    const restored = normalizeState(stored);
+    // Onarım/sıfırlama olduysa bozuk kaydı hemen temizle ki bir sonraki açılış da temiz olsun.
+    if (stateRepairNotice) {
+      try {
+        const transaction = stateDb.transaction("app", "readwrite");
+        transaction.objectStore("app").put({ id: "current", value: restored });
+      } catch { /* okuma başarılı; yazma başarısız olsa da uygulama çalışır */ }
+    }
+    return restored;
+  }
   const legacy = loadLegacyState();
   try {
     const transaction = stateDb.transaction("app", "readwrite");
@@ -1783,7 +1809,8 @@ function scoreRace(race, options = {}) {
     personalContextWeights: state.contextWeights,
     featureKeys: Object.keys(BASE_WEIGHTS)
   });
-  const ranked = window.RaceScoring.analyzeBulletinRace(race, historicalSignals, {
+  const rankFn = window.RaceEngine?.scoring?.rankRace || window.RaceScoring.analyzeBulletinRace;
+  const ranked = rankFn(race, historicalSignals, {
     modelWeights: activeModel.modelWeights,
     contextWeights: activeModel.contextWeights,
     sireProfileScore: (horse, context) => window.RaceSireProfiles?.scoreForHorse(sireIndex, horse, context) ?? null
@@ -2238,7 +2265,9 @@ function buildCoupon(races, budget, unit, mode = "auto") {
   const surpriseCount = smallSixMode === "form+surprise4" ? 4 : 2;
   const planOptions = { smallSix: smallSixMode, surpriseCount };
   let planned;
-  if (window.RaceCouponProtection) {
+  if (window.RaceEngine?.coupon) {
+    planned = window.RaceEngine.coupon.plan(picks, budget, unit, { ...planOptions, mode });
+  } else if (window.RaceCouponProtection) {
     planned = window.RaceCouponProtection.planCoupon(picks, budget, unit, mode, planOptions);
   } else {
     planned = window.RacePipeline.planCoupon(picks, budget, unit, mode, planOptions);
@@ -2468,7 +2497,12 @@ function formatCoupon(coupon, poolTitle) {
   const legs = coupon.picks.map((pick, legIndex) => {
     const selectedUnits = pick.ranked.slice(0, pick.count);
     const labels = selectedUnits.map((unit) => `<span class="coupon-horse">${Number.isSafeInteger(unit.number) && unit.number > 0 ? `#${unit.number}` : "No belirtilmemiş"} ${escapeHtml(unit.name)}</span>${unit.isCoupled ? `<small class="coupon-coupling-note">${unit.strongestEkuriSelection ? "Güçlü eküri önceliği · " : ""}Eküri ortağı: ${unit.members.slice(1).map((member) => `${Number.isSafeInteger(member.number) && member.number > 0 ? `#${member.number}` : "No belirtilmemiş"} ${escapeHtml(member.name)}`).join(", ")}. Eküri grubu tek seçimdir; gruptaki tüm atlar kapsanır ve ortak kazanırsa da bu seçim kazanır. Aynı ayakta sonraki bağımsız at ayrı seçim olarak eklenebilir.</small>` : ""}`).join("");
-    return `<li class="coupon-leg"><strong>${legIndex + 1}. Ayak - Koşu ${pick.no} · <span class="difficulty-label difficulty-${escapeHtml(pick.difficulty?.key || "unknown")}">${escapeHtml(pick.difficulty?.label || "Belirsiz")}</span></strong><div class="coupon-horses">${labels}</div><details class="coupon-leg-detail"><summary>Ayak gerekçesi</summary><p class="coupon-leg-reason">${escapeHtml(window.CouponOptimizer.describeLegSelection(pick))}</p></details></li>`;
+    // Tek at kalan ayak "Kaos ayak" olarak ETİKETLENMEZ: kaos/sürpriz ayaklara banko yazılmaz
+    // (KURAL B), bu yüzden banko yalnızca kaos olmayan ayaklarda oluşur ve "Banko ayak" yazar.
+    const banko = Number(pick.count) === 1 && (pick.ranked?.length || 0) > 1;
+    const legLabel = banko ? "Banko ayak (tek at)" : (pick.difficulty?.label || "Belirsiz");
+    const legKey = banko ? "banko" : (pick.difficulty?.key || "unknown");
+    return `<li class="coupon-leg"><strong>${legIndex + 1}. Ayak - Koşu ${pick.no} · <span class="difficulty-label difficulty-${escapeHtml(legKey)}">${escapeHtml(legLabel)}</span></strong><div class="coupon-horses">${labels}</div><details class="coupon-leg-detail"><summary>Ayak gerekçesi</summary><p class="coupon-leg-reason">${escapeHtml(window.CouponOptimizer.describeLegSelection(pick))}</p></details></li>`;
   }).join("");
   const couponIntro = sixHunter
     ? `6/6 avcısı · piyasa favorilerine banko, kaotik ayaklara geniş seçim. ${couponProbabilityLabel(coupon, sixHunterProbability) || "Tahmini 6/6 —"}; kazanç garantisi değildir.`
@@ -4479,6 +4513,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     window.clearTimeout(restoreTimeout);
   }
   initializeMemoryNotes();
+  if (stateRepairNotice) {
+    const noticeTarget = $("bultenUyariAlani");
+    if (noticeTarget && !noticeTarget.querySelector("[data-state-repair]")) {
+      noticeTarget.insertAdjacentHTML("beforeend", `<p class="alert" data-state-repair="1">${escapeHtml(stateRepairNotice)} Puanlama ve kupon varsayılan kurallarla çalışmaya devam eder.</p>`);
+    }
+    stateRepairNotice = "";
+  }
   document.addEventListener("toggle", (event) => {
     const details = event.target;
     if (details?.matches?.("details.horse-reasoning")) loadReasoningDetails(details);
