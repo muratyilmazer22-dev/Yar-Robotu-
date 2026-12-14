@@ -2052,6 +2052,9 @@ function startRiskMarkup(ranked) {
   const unknown = summary.unknown ? ` · form bilgisi yok: ${summary.unknown} at${unknownNames}` : "";
   return `<p class="hint start-risk">Az startlı at (2 start ve altı, yani 1.-3. yarışı): <strong>${summary.totalLow}</strong>${unknown}${names ? ` — ${names}` : ""}. Geçmiş formu olmadığı için bu atlar sürprize açık; ${escapeHtml(window.RaceStartExperience.EVIDENCE_NOTE)}</p>`;
 }
+function intelligenceNumber(value) {
+  return value === null || value === undefined || value === "" ? null : Number(value);
+}
 function intelligenceHorseNumber(value) {
   const number = Number(value?.horseNumber ?? value?.number ?? value?.no);
   return Number.isSafeInteger(number) && number > 0 ? number : null;
@@ -2119,10 +2122,10 @@ function intelligenceMarkup(race, ranked) {
     }
     const lineage = (intel.bloodline || []).map((entry) => {
       const parts = [];
-      if (Number.isFinite(Number(entry.sire?.score))) parts.push(`baba ${Number(entry.sire.score).toFixed(1)}`);
-      if (Number.isFinite(Number(entry.dam?.score))) parts.push(`anne ${Number(entry.dam.score).toFixed(1)}`);
-      if (Number.isFinite(Number(entry.damSire?.score))) parts.push(`kısrak babası ${Number(entry.damSire.score).toFixed(1)}`);
-      if (!parts.length && Number.isFinite(Number(entry.combined))) parts.push(`genel ${Number(entry.combined).toFixed(1)}`);
+      if (Number.isFinite(intelligenceNumber(entry.sire?.score))) parts.push(`baba ${Number(entry.sire.score).toFixed(1)}`);
+      if (Number.isFinite(intelligenceNumber(entry.dam?.score))) parts.push(`anne ${Number(entry.dam.score).toFixed(1)}`);
+      if (Number.isFinite(intelligenceNumber(entry.damSire?.score))) parts.push(`kısrak babası ${Number(entry.damSire.score).toFixed(1)}`);
+      if (!parts.length && Number.isFinite(intelligenceNumber(entry.combined))) parts.push(`genel ${Number(entry.combined).toFixed(1)}`);
       return parts.length ? { entry, parts } : null;
     }).filter(Boolean).slice(0, 3);
     if (lineage.length) {

@@ -3,12 +3,12 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 995 tests). `npm run verify:engine` (6 senaryo) · `npm run build` (statik kapı).
+- Tests: `npm test` (Node test runner; 996 tests). `npm run verify:engine` (6 senaryo) · `npm run build` (statik kapı).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
-## Current state (v267)
-- Cache: `race-analysis-shell-v267`; tests: 995.
+## Current state (v268)
+- Cache: `race-analysis-shell-v268`; tests: 996.
 - **Alan adı referansı temizlendi.** Repoda tek geçen `dedeanaliz.com/hakkimizda` (AGENTS.md tarihsel araştırma notu) kaldırıldı; metin "Rakip analiz sitesinin tanıtım sayfası" oldu. `grep -rni dedeanaliz` sonucu **0**. GitHub remote, Vercel yapılandırması ve ortam değişkenlerine dokunulmadı.
 - **İzole zeka katmanı eklendi (`lib/intelligence/`, 8 UMD modül).** Çekirdek puanlama, parser, kupon ve birim fiyat kodu değişmedi; dondurulmuş çekirdek hash'leri aynı. Katman ana analiz ekranına **try-catch kancalarıyla** bağlandı; bir modül hata verirse yalnızca o not kaybolur, puanlama ve kupon ekranı çalışmaya devam eder.
   - `support.js` — Türkçe katlama, ülke eki temizliği, soyadı/soyadı-görünüm ayrımı, null-güvenli sayı (`Number(null)=0` tuzağı kapalı), arşiv indeksleri (at/jokey/antrenör/sahip başlangıçları), küçük örneklem düzeltmeli kalite puanı.
@@ -26,8 +26,8 @@
   - `2026-11-06 Bursa R4` + `2026-10-26 Bursa R6` → **GÖKTÜRK BEY ile KOÇİNOĞLU öz kardeş** (GÜMBÜRGÜMBÜR + RENGİN ABLA).
   - `2026-12-06 İzmir` → **Y.GÖKÇE / GÖKH.GÖKÇE** aynı soyadlı jokey çifti.
   - Kullanıcının verdiği gerçek 14/12/2026 Bursa bilgisiyle start sınıflandırması: BABA PATRON ve AVŞALI CEREN `İlk Start (0 Yarış)`, STEPS OF STEPS `Az Yarışlı (1 Start)`. **14/12 kartının tamamı bu ortamda alınamadı** (TJK program ucu 429/404/boş kabuk döndü, `/api/bulletin` v199'da kaldırıldı); kart yapıştırıldığında katman canlı çalışır, uydurma bülten üretilmedi.
-- **Regresyon testleri:** `lib/intelligence/intelligence.test.js` **12 test** (null≠0, soyadı normalizasyonu, debut/az yarışlı fallback, DS parse + kısa mesafe cezası, gerçek öz kardeş, gerçek T.ÇEKİCİ ekürisi, gerçek BAĞ/ALTIN/TURAN, GÖKÇE jokey çifti, sürpriz gerekçeleri/AGF bandı, bülten özeti, bozuk girdi, determinizm + ağsızlık). `ui.test.js` +1 test: 8 modülün yüklenmesi/ön önbelleği, sıra (`support → index → script`), iki try-catch kancası ve CSS sınıfları.
-- **Doğrulama:** `npm test` **995 test (994 pass, 1 skip)** · `npm run build` **0 hata** · `npm run smoke` **PASS** (yerli **432 kolon / 540 TL**, yabancı **96/96 @ 1.00 TL**) · `npm run verify:engine` **6/6** · golden **2/2** · `npm run lock:verify` yeşil (**153 dosya / 463 onay**).
+- **Regresyon testleri:** `lib/intelligence/intelligence.test.js` **13 test** (null≠0, soyadı normalizasyonu, debut/az yarışlı fallback, DS parse + kısa mesafe cezası, gerçek öz kardeş, gerçek T.ÇEKİCİ ekürisi, gerçek BAĞ/ALTIN/TURAN, GÖKÇE jokey çifti, sürpriz gerekçeleri/AGF bandı, bülten özeti, bozuk girdi, determinizm + ağsızlık). `ui.test.js` +1 test: 8 modülün yüklenmesi/ön önbelleği, sıra (`support → index → script`), iki try-catch kancası ve CSS sınıfları.
+- **Doğrulama:** `npm test` **996 test (995 pass, 1 skip)** · `npm run build` **0 hata** · `npm run smoke` **PASS** (yerli **432 kolon / 540 TL**, yabancı **96/96 @ 1.00 TL**) · `npm run verify:engine` **6/6** · golden **2/2** · `npm run lock:verify` yeşil (**153 dosya / 468 onay**).
 - **Değişmeyen:** puanlama ağırlıkları, kalibrasyon, kupon dağıtımı, 6/6 matematiği, parser, yerli **1.25 TL** / yabancı **1.00 TL** otomatiği ve v265 kaydırma düzeltmeleri. `lib/frozen-manifest.json` hash'lerinin hiçbiri güncellenmedi.
 
 ## Current state (v265)

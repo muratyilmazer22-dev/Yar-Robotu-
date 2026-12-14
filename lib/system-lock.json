@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "8ffbb4d5fc1f8560ded9c596b051a9f93c60d230c9b09b28701844551e563cba",
+    "index.html": "c7c89adcf56d859612846f065e8ee95a052faa670f7868363d6df928f26ac970",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -68,11 +68,11 @@
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
-    "lib/intelligence/bloodline.js": "62ea044cca56cc4cb68ddfe61193fb626be7794b1baab31d4683c3f27648953b",
+    "lib/intelligence/bloodline.js": "34f99398a7c6c8ddf07715d5646ac1675ce68d06d5c3ebca9f22aa77cbd35acf",
     "lib/intelligence/connections.js": "a984f42d86ad9269be081c5a5094110ec4d00d648a22c6425e95af298f19a517",
     "lib/intelligence/coupling.js": "ef586025afcf82e9017f5f51f833d54f63588b1acdf25023818bfa97fb0ee537",
     "lib/intelligence/draw.js": "81daeab9701d64fbd4f6aa6e000280b1df56cae2a0aa6e54cfa1ab85dd90e66f",
-    "lib/intelligence/index.js": "84532417d84df78ad187c9cd58f3c8d86f75806f852f259217eddbdf799dda14",
+    "lib/intelligence/index.js": "c83a560e27480c48605c3950218adc4407e2f0910542eb387deec4b2794be9d1",
     "lib/intelligence/start-class.js": "b452eab6d2fd279d47187c0ef31a4d84baf75f38c54a732b154187dfac7a53cf",
     "lib/intelligence/support.js": "83a61fd03abc6ed8e2a44b0beddeae487a4786e4f967d116f42bad8071b74bec",
     "lib/intelligence/surprise.js": "8620b609717531ac490b73615d080157c042fb0eb0eb9e5dac1f738b34fc37d8",
@@ -132,7 +132,7 @@
     "parser.js": "f966d2c3a0fef581ea305746dcb8a81b1d134bc3ade62094fbbb73a01abe0d0e",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a427e281a2abacd2c72e20f7990ee9d80b1669d4a5e0c237e89ec27d7ee42347",
-    "script.js": "901fe35ee94c967f93079ce3e26fd5499157b6453f00945ac71bd77265b92c80",
+    "script.js": "9c1bc26c51d74a71394a134b122ec83fad2e4cea4f34f578d0272fdf9e5b4cad",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -152,7 +152,7 @@
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "372986f9be78295f18d279c588b447b9aff650612048d9b093d94d59f0c7b2c4",
+    "service-worker.js": "14a7688d5c8eef161c903c1926e3cc998b33fe15f178f35ab42e87d3f8ca3353",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -3396,6 +3396,41 @@
       "approvedBy": "kullanici",
       "date": "2026-12-14",
       "reason": "v267: soy hatti arsiv skoru ile canli pedigree ozelligi ayrildi; surum v267"
+    },
+    {
+      "file": "index.html",
+      "sha256": "c7c89adcf56d859612846f065e8ee95a052faa670f7868363d6df928f26ac970",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v268: soy hatti null-skor guard'i ve 13. regresyon testi; surum v268"
+    },
+    {
+      "file": "lib/intelligence/bloodline.js",
+      "sha256": "34f99398a7c6c8ddf07715d5646ac1675ce68d06d5c3ebca9f22aa77cbd35acf",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v268: soy hatti null-skor guard'i ve 13. regresyon testi; surum v268"
+    },
+    {
+      "file": "lib/intelligence/index.js",
+      "sha256": "c83a560e27480c48605c3950218adc4407e2f0910542eb387deec4b2794be9d1",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v268: soy hatti null-skor guard'i ve 13. regresyon testi; surum v268"
+    },
+    {
+      "file": "script.js",
+      "sha256": "9c1bc26c51d74a71394a134b122ec83fad2e4cea4f34f578d0272fdf9e5b4cad",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v268: soy hatti null-skor guard'i ve 13. regresyon testi; surum v268"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "14a7688d5c8eef161c903c1926e3cc998b33fe15f178f35ab42e87d3f8ca3353",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v268: soy hatti null-skor guard'i ve 13. regresyon testi; surum v268"
     }
   ]
 }
