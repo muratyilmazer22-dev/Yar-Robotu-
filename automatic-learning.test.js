@@ -16,10 +16,11 @@ test('model training window uses the latest 365 days without deleting older arch
 });
 
 test('weight projection keeps disabled features at zero and still normalizes', () => {
-  const projected = projectWeights({ ...BASE_WEIGHTS, bestTimeFit: 1, speed: 0 });
+  // v262: canli agirlik setinde sifir agirlikli ozellik kalmadi; davranis sentetik setle test edilir.
+  const projected = projectWeights({ ...BASE_WEIGHTS, speed: 0, removedFeature: 1 });
 
-  assert.equal(projected.bestTimeFit, undefined);
-  assert.equal(projected.speed, 0);
+  assert.equal(projected.speed, 0, 'sifir agirlikli ozellik 0 kalir ve normalize edilmez');
+  assert.equal(projected.removedFeature ?? 0, 0, 'kaldirilan ozellik sessizce geri acilmaz');
   assert.ok(projected.rating > 0);
   assert.ok(Math.abs(Object.values(projected).reduce((sum, value) => sum + value, 0) - 1) < 1e-12);
 });

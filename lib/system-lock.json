@@ -50,7 +50,7 @@
     "lib/chaos-legs.js": "d8c61b64a2a3b79b1cf379115eb51758c827b2cba0d4f9f95f0786fe773a4c80",
     "lib/column-allocation.js": "d0a53396be975fc357dcba84207a1e0fa0405829a10d0445cebad00b468bded0",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
-    "lib/coupon-optimizer.js": "7b87e8a2f11a9e352243a8af8eee70ab6a7fc7a83e4364ab0cb8293a2cf866ce",
+    "lib/coupon-optimizer.js": "1ef3127fc8fa331a02b2a71803c03808f858975e3e6c6135ee8969f5881443bb",
     "lib/coupon-protection.js": "0cfccfedf7eb4e620dd600a12f54ac313959c767b198538b750a299f07e8c885",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
@@ -3171,6 +3171,13 @@
       "approvedBy": "openhands",
       "date": "2026-12-14",
       "reason": "v262: surum damgasi (CACHE_NAME/rozet/AGENTS) + banko/monotonluk regresyon kilitleri"
+    },
+    {
+      "file": "lib/coupon-optimizer.js",
+      "sha256": "1ef3127fc8fa331a02b2a71803c03808f858975e3e6c6135ee8969f5881443bb",
+      "approvedBy": "openhands",
+      "date": "2026-12-14",
+      "reason": "v262: breakMode'da banko kilidi (ekonomik yol da bankosuz tek at yazmaz) + 18 dosyali dondurulmus cekirdek"
     }
   ]
 }
