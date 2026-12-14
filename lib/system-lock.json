@@ -127,7 +127,7 @@
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
     "scripts/blind-backtest.js": "0060c839695881db767d855c865ee012ec817b97a6d2ed4f377b83c9dfd69d88",
-    "scripts/build-check.js": "e904074e38c97cc51c6c99547cde49734814f4c68cec16bd905e76ef73ca154d",
+    "scripts/build-check.js": "704c4d4d8d146dd3b1a070cef4a8dac4780d1555a2cd541b7751cf180eace28b",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/coupon-gate.js": "cd18447f2f6121a49f4d3e47b9465c8d648a55779fba775f2e525bccc0a73443",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -3057,6 +3057,13 @@
       "approvedBy": "kullanici",
       "date": "2026-12-14",
       "reason": "v261 banko etiketi rengi"
+    },
+    {
+      "file": "scripts/build-check.js",
+      "sha256": "704c4d4d8d146dd3b1a070cef4a8dac4780d1555a2cd541b7751cf180eace28b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v261 muhur: build kapisi frozen-manifest hash + AI_RULES denetimi, Vercel guard; AI_RULES.md eklendi"
     }
   ]
 }

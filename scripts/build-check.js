@@ -10,11 +10,19 @@
 // Herhangi biri bozulursa sıfır olmayan kodla çıkar. Çıktı: "0 hata".
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
 const errors = [];
 const notes = [];
+
+// Vercel kendi build adımını çalıştırır; statik kapı orada anlamsızdır (dosya ağacı farklı
+// olabilir). Kapı GitHub Actions'ta ve yerelde tam olarak koşar.
+if (process.env.VERCEL === '1') {
+  console.log('Vercel build ortamı: statik kapı atlandı (tam kapı: npm test + lock:verify).');
+  process.exit(0);
+}
 
 function read(file) {
   return fs.readFileSync(path.join(root, file), 'utf8');
@@ -79,7 +87,25 @@ if (cacheName && badge !== cacheName.replace('race-analysis-shell-', '')) errors
 if (cacheName && documented !== cacheName) errors.push(`AGENTS.md ${documented} != ${cacheName}`);
 notes.push(`sürüm: ${cacheName || '?'} · rozet ${badge || '?'}`);
 
-// 5) motor değişmezleri
+// 5) dondurulmuş çekirdek: SHA-256 hash'leri tutmalı
+const manifest = JSON.parse(read('lib/frozen-manifest.json'));
+const frozen = Object.entries(manifest.files || {});
+for (const [file, expected] of frozen) {
+  const absolute = path.join(root, file);
+  if (!fs.existsSync(absolute)) { errors.push(`dondurulmuş dosya yok: ${file}`); continue; }
+  const actual = crypto.createHash('sha256').update(fs.readFileSync(absolute)).digest('hex');
+  if (actual !== expected) errors.push(`dondurulmuş çekirdek değişti: ${file} (onay + manifest güncellemesi gerekir)`);
+}
+if (!exists('AI_RULES.md')) errors.push('AI_RULES.md yok (kalıcı kurallar dosyası silinemez)');
+else {
+  const rules = read('AI_RULES.md');
+  for (const rule of ['KURAL 1', 'KURAL 2', 'KURAL 3']) {
+    if (!rules.includes(rule)) errors.push(`AI_RULES.md içinde ${rule} eksik`);
+  }
+}
+notes.push(`dondurulmuş çekirdek: ${frozen.length} dosya hash birebir · AI_RULES.md yerinde`);
+
+// 6) motor değişmezleri
 try {
   const parser = require(path.join(root, 'parser'));
   const engine = require(path.join(root, 'lib/engine'));
