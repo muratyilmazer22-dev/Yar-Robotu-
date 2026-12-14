@@ -135,7 +135,7 @@
       signalNote.className = 'sub';
       signalNote.textContent = 'Her sinyal aynı walk-forward test tarihleri üzerinde, diğer sinyallerden bağımsız ölçülür. Sonuçlar keşif/kalibrasyon raporudur; tek başına model ağırlıklarını değiştirmez.';
       const signalList = document.createElement('ul');
-      const featureLabels = { rating: 'HP', form: 'Son form', market: 'AGF/oran', pedigree: 'Pedigri kalitesi', dosageDistanceFit: 'Dosaj mesafe uyumu', groupFit: 'Grup', classHistory: 'Sınıf kalitesi', timeFit: 'Geçmiş derece', rivalFit: 'Rakip geçmişi', venueFit: 'Hipodrom', weatherFit: 'Hava', trackFit: 'Pist', jockeyFit: 'Jokey/antrenör', jockeyPairFit: 'At-jokey uyumu', jockeyVenueFit: 'Jokey × hipodrom (deneme)', distanceFit: 'Geçmiş mesafe', restFit: 'Dinlenme', weightFit: 'Sıklet', tackFit: 'Takı geçmişi', speed: 'Temel hız', workoutFit: 'İdman', marketMovementFit: 'Anlık piyasa hareketi' };
+      const featureLabels = { rating: 'HP', form: 'Son form', market: 'AGF/oran', pedigree: 'Pedigri kalitesi', dosageDistanceFit: 'Dosaj mesafe uyumu', groupFit: 'Grup', classHistory: 'Sınıf kalitesi', timeFit: 'Geçmiş derece', rivalFit: 'Rakip geçmişi', venueFit: 'Hipodrom', weatherFit: 'Hava', trackFit: 'Pist', jockeyFit: 'Jokey/antrenör', jockeyPairFit: 'At-jokey uyumu', distanceFit: 'Geçmiş mesafe', restFit: 'Dinlenme', weightFit: 'Sıklet', tackFit: 'Takı geçmişi', speed: 'Temel hız', workoutFit: 'İdman', marketMovementFit: 'Anlık piyasa hareketi' };
       for (const [feature, metric] of Object.entries(walkForward.signalEvaluation || {})) {
         const row = document.createElement('li');
         const verdict = metric.validated
@@ -1797,7 +1797,6 @@ function scoreRace(race, options = {}) {
       formScore: String(horse.form || "").trim() ? null : archiveFormScore,
       venueFit: context.venueFit, weatherFit: context.weatherFit, trackFit: context.trackFit,
       jockeyFit: context.jockeyFit, jockeyPairFit: jockeyPair?.fitScore ?? pair?.score ?? null,
-      jockeyVenueFit: context.jockeyVenueFit ?? null,
       distanceFit: context.distanceFit, daysSinceLastRace: context.restDays,
       weightFit: context.weightFit, tackFit: context.tackFit, timePace: context.timePace
     };
@@ -1880,13 +1879,10 @@ function reasoningBodyMarkup(horse) {
     : "<p>Pedigri, idman veya sıklet için doğrulanmış sinyal yok; bu alanlarda neden-sonuç iddiası üretilmedi.</p>";
   const bd = horse.breakdown;
   const fmt = (value) => Number.isFinite(Number(value)) && value !== null ? Number(value).toFixed(1) : "—";
-  const breakdownNote = bd ? `<p><strong>Skor dökümü:</strong> AGF ${fmt(bd.agf)} · HP ${fmt(bd.hp)} · Form ${fmt(bd.form)} · Orijin/Pist ${fmt(bd.originTrack)} · En iyi derece ${fmt(bd.bestTime)} · Toplam ${fmt(bd.total)}</p>` : "";
+  const breakdownNote = bd ? `<p><strong>Skor dökümü:</strong> AGF ${fmt(bd.agf)} · HP ${fmt(bd.hp)} · Form ${fmt(bd.form)} · Orijin/Pist ${fmt(bd.originTrack)} · Toplam ${fmt(bd.total)}</p>` : "";
   const proxy = horse.tempoProxy;
   const proxyLabel = proxy ? `Tempo vekili: ${proxy.label} (hız dağılımı)${proxy.label === "dağınık" ? " · geniş kurgu önerilir" : ""}` : "Dengeli / stil verisi yok";
-  const paceLabel = reasoning.paceScenario === "high" ? "Yüksek tempo" : reasoning.paceScenario === "low" ? "Düşük tempo" : proxyLabel;
-  const paceExtra = reasoning.paceScenario === "balanced" && proxy ? "stil verisi yok; önde giden sayısı hesaplanmadı" : `${Number(reasoning.frontRunnerCount) || 0} önde giden at tespit edildi`;
-  const dynamicLabel = reasoning.dynamicWeightMode === "uzak-vade" ? "orijin-idman-derece önceliği" : reasoning.dynamicWeightMode === "son-dakika" ? "AGF ve piyasa hareketi önceliği" : "standart ağırlıklar";
-  return `<p>${escapeHtml(reasoning.summary)}${coupledNote}</p>${breakdownNote}<p><strong>Tempo senaryosu:</strong> ${paceLabel} · ${paceExtra}. <strong>Ağırlık modu:</strong> ${dynamicLabel}.</p>${evidence}<p><strong>Olumlu:</strong> ${formatDrivers(reasoning.positiveDrivers)}<br><strong>Karşı sinyal:</strong> ${formatDrivers(reasoning.counterSignals)}</p><p><strong>Sıra dayanıklılığı:</strong> %${stabilityScore} · temel ağırlıklarla sıra ${reasoning.baseRank}; piyasa sinyali çıkarılınca sıra ${reasoning.withoutMarketRank}. Bu değer senaryo sırası uyumunu veri kapsamıyla birlikte sınırlar; tek başına kazanma olasılığı veya kesin oran değildir.</p>${risks}`;
+  return `<p>${escapeHtml(reasoning.summary)}${coupledNote}</p>${breakdownNote}<p><strong>Tempo:</strong> ${proxyLabel}. <strong>Ağırlık modu:</strong> standart ağırlıklar.</p>${evidence}<p><strong>Olumlu:</strong> ${formatDrivers(reasoning.positiveDrivers)}<br><strong>Karşı sinyal:</strong> ${formatDrivers(reasoning.counterSignals)}</p><p><strong>Sıra dayanıklılığı:</strong> %${stabilityScore} · temel ağırlıklarla sıra ${reasoning.baseRank}; piyasa sinyali çıkarılınca sıra ${reasoning.withoutMarketRank}. Bu değer senaryo sırası uyumunu veri kapsamıyla birlikte sınırlar; tek başına kazanma olasılığı veya kesin oran değildir.</p>${risks}`;
 }
 function reasoningMarkup(horse) {
   if (!horse.reasoning) return "";
@@ -1996,8 +1992,6 @@ function horseStrategyMarkup(horse) {
     ["Derece", horse.features?.timeFit],
     ["Dinlenme", horse.features?.restFit]
   ].filter(([, value]) => numeric(value)).map(([label, value]) => `${label} ${Number(value).toFixed(0)}/100`);
-  const paceScenario = horse.reasoning?.paceScenario;
-  if (paceScenario) profileBits.push(`Tempo ${paceScenario === "high" ? "yüksek" : paceScenario === "low" ? "düşük" : "dengeli"}`);
   const profileMarkup = profileBits.length ? `<p><strong>Uyum profili:</strong> ${profileBits.join(" · ")}. Pist/geçmiş mesafe/derece yalnızca doğrulanmış geçmişten; dosaj mesafe ise pedigree DI/CD tahmininden gelir.</p>` : "";
   const extremeStayer = hasDna && (Number(dna.di) === 0 || Number(dna.cd) <= -0.75);
   const dnaBits = hasDna ? [
@@ -2098,7 +2092,6 @@ function analysisTableMarkup(ranked) {
     { key: "rivalFit", label: "Rakip geçmişi", value: (horse) => featureNumber(horse, "rivalFit") },
     { key: "jockeyFit", label: "Jokey/antrenör performansı", value: (horse) => featureNumber(horse, "jockeyFit") },
     { key: "jockeyPairFit", label: "At-jokey uyumu", value: (horse) => featureNumber(horse, "jockeyPairFit") },
-    { key: "jockeyVenueFit", label: "Jokey×Pist", value: (horse) => featureNumber(horse, "jockeyVenueFit") },
     { key: "distanceFit", label: "Geçmiş mesafe", value: (horse) => featureNumber(horse, "distanceFit") },
     { key: "weightFit", label: "Kilo", value: (horse) => featureNumber(horse, "weightFit") },
     { key: "groupFit", label: "Grup gücü", value: (horse) => featureNumber(horse, "groupFit") },
@@ -2994,7 +2987,7 @@ async function runAnalysis(onProgress) {
     type: race.type,
     distance: race.distance,
     modelVersion: MODEL_VERSION,
-    horses: results[index].map((horse) => ({ number: horse.number, name: horse.name, couplingGroup: horse.couplingGroup || "", sire: horse.sire || "", dam: horse.dam || "", damSire: horse.damSire || "", jockey: horse.jockey || "", score: horse.score, modelShare: horse.modelShare, theoreticalProbability: horse.theoreticalProbability, features: horse.features, performanceScore: horse.performanceScore, marketScore: horse.marketScore, marketAgreement: horse.marketAgreement, marketConflict: horse.marketConflict, coverage: horse.coverage, independentCoverage: horse.independentCoverage, signal: horse.signal, paceScenario: horse.paceScenario, dynamicWeightMode: horse.dynamicWeightMode, reasoning: horse.reasoning }))
+    horses: results[index].map((horse) => ({ number: horse.number, name: horse.name, couplingGroup: horse.couplingGroup || "", sire: horse.sire || "", dam: horse.dam || "", damSire: horse.damSire || "", jockey: horse.jockey || "", score: horse.score, modelShare: horse.modelShare, theoreticalProbability: horse.theoreticalProbability, features: horse.features, performanceScore: horse.performanceScore, marketScore: horse.marketScore, marketAgreement: horse.marketAgreement, marketConflict: horse.marketConflict, coverage: horse.coverage, independentCoverage: horse.independentCoverage, signal: horse.signal, reasoning: horse.reasoning }))
   }));
   updateRankingChangeWarning(lastAnalysis, couponDate, couponCity);
   state.predictions = mergePredictionHistory(state.predictions, lastAnalysis);

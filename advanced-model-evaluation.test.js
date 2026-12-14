@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { BASE_WEIGHTS } = require('./lib/automatic-learning');
-const { detectPaceScenario, theoreticalWinProbabilities } = require('./scoring');
+const { theoreticalWinProbabilities } = require('./scoring');
 const { normalizeProbabilities, marketProbabilities, summarizeProbabilities, summarizePlackettLuceRanking, summarizeWinnerRankContextsByModel, selectMarketBlend, evaluateWalkForward, EXPERIMENTAL_MARKET_HEAVY_WEIGHTS, marketResidualProbabilities, selectMarketResidualStrength } = require('./lib/advanced-model-evaluation');
 
 test('experimental market-heavy weights stay outside the live baseline', () => {
@@ -150,7 +150,7 @@ test('walk-forward folds train only on earlier race dates and mark too few folds
   }).flat();
   const report = evaluateWalkForward(races, { minimumEvidenceFolds: 6 });
   const sampleRace = races.find((race) => race.date === '2026-01-19' && race.raceId === 0);
-  const expectedProbabilities = theoreticalWinProbabilities(sampleRace.horses, BASE_WEIGHTS, detectPaceScenario(sampleRace, sampleRace.horses));
+  const expectedProbabilities = theoreticalWinProbabilities(sampleRace.horses, BASE_WEIGHTS);
   const expectedBrier = expectedProbabilities.reduce((total, probability, index) => total + (probability - Number(sampleRace.horses[index].number === sampleRace.winner)) ** 2, 0);
 
   assert.ok(Math.abs(report.byModel.fixed.brier - expectedBrier) < 1e-12);

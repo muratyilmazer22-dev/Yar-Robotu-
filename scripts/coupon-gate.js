@@ -98,7 +98,7 @@ function orderUnits(units, kind) {
   if (kind === 'market') {
     return [...units].sort((a, b) => Number(b.agf || 0) - Number(a.agf || 0) || Number(b.score || 0) - Number(a.score || 0));
   }
-  if (kind === 'union') return coupon.buildMarketModelUnion(units, { listFirst: true }).ranked;
+  if (kind === 'union') return coupon.buildMarketModelUnion(units).ranked;
   return [...units].sort((a, b) => Number(b.score) - Number(a.score) || Number(b.modelShare) - Number(a.modelShare));
 }
 
