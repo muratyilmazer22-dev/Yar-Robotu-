@@ -121,6 +121,11 @@
     .analysis-table .leader-row{background:#68a9ff12}
     .analysis-note{margin:8px 0}
     .analysis-note>summary{cursor:pointer;color:var(--muted);font-size:12px;font-weight:600}
+    .intel-note{border-left:3px solid var(--accent);padding-left:10px;background:#68a9ff0d;border-radius:0 8px 8px 0}
+    .intel-note>summary{color:var(--accent)}
+    .intel-line{margin:5px 0}
+    .intel-badge{display:inline-block;padding:1px 6px;border-radius:10px;background:#68a9ff22;color:var(--accent);font-size:11px;font-weight:650}
+    .intel-strong{color:var(--amber);font-weight:650}
     .horse{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--line)}
     .horse:last-child{border-bottom:0}
     .horse>span{min-width:0;overflow-wrap:anywhere}
@@ -466,6 +471,14 @@
   <script src="/lib/probability-calibration.js"></script>
   <script src="/lib/harville.js"></script>
   <script src="/lib/start-experience.js"></script>
+  <script src="/lib/intelligence/support.js"></script>
+  <script src="/lib/intelligence/draw.js"></script>
+  <script src="/lib/intelligence/start-class.js"></script>
+  <script src="/lib/intelligence/coupling.js"></script>
+  <script src="/lib/intelligence/connections.js"></script>
+  <script src="/lib/intelligence/bloodline.js"></script>
+  <script src="/lib/intelligence/surprise.js"></script>
+  <script src="/lib/intelligence/index.js"></script>
   <script src="/lib/pool-confidence.js"></script>
   <script src="/lib/venue-detection.js"></script>
   <script src="/lib/tempo-proxy.js"></script>
@@ -488,6 +501,6 @@
   <script src="/lib/archive-numbering.js"></script>
   <script src="/lib/pool-value.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v265</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v266</div>
 </body>
 </html>

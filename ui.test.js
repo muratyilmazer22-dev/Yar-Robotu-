@@ -669,3 +669,28 @@ test('typing a bulletin does not rebuild the coupon DOM on every keystroke', () 
     assert.match(match[2], /passive:\s*true/, `${match[1]} listener must be registered with { passive: true }`);
   }
 });
+
+test('the intelligence layer is loaded, isolated and rendered behind a guard', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  const sw = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
+  const modules = ['support', 'draw', 'start-class', 'coupling', 'connections', 'bloodline', 'surprise', 'index'];
+  for (const name of modules) {
+    assert.match(html, new RegExp(`<script src="/lib/intelligence/${name}\\.js"></script>`), `${name}.js yüklenmeli`);
+    assert.match(sw, new RegExp(`\\./lib/intelligence/${name}\\.js`), `${name}.js ön önbellekte olmalı`);
+  }
+  const supportAt = html.indexOf('/lib/intelligence/support.js');
+  const indexAt = html.indexOf('/lib/intelligence/index.js');
+  const scriptAt = html.indexOf('/script.js');
+  assert.ok(supportAt > 0 && supportAt < indexAt && indexAt < scriptAt, 'modül sırası support → index → script olmalı');
+  // Both render hooks are isolated: a module failure must not break scoring or the coupon screen.
+  assert.match(script, /function intelligenceMarkup\(race, ranked\) \{[\s\S]*?try \{/);
+  assert.match(script, /function intelligenceBulletinMarkup\(races\) \{[\s\S]*?try \{/);
+  assert.match(script, /console\.error\("Race intelligence render failed:", error\)/);
+  assert.match(script, /console\.error\("Bulletin intelligence render failed:", error\)/);
+  assert.match(script, /const intelligenceNote = intelligenceMarkup\(race, ranked\)/);
+  assert.match(script, /const bulletinIntelligence = intelligenceBulletinMarkup\(races\)/);
+  assert.match(script, /hasFormColumn: \/son\\s\*6\/i\.test\(lastAnalyzedBulletin \|\| ""\)/);
+  assert.match(html, /\.intel-note\{/);
+  assert.match(html, /\.intel-badge\{/);
+});
