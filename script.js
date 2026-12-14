@@ -1831,8 +1831,12 @@ function scoreRace(race, options = {}) {
   scoreCache.set(race, displayRanked);
   return displayRanked;
 }
-async function enrichWithWorkouts(races, date, city) {
+async function enrichWithWorkouts(races, date, city, foreign = false) {
   if (!window.RaceWorkout || !date || !city || !Array.isArray(races) || !races.length) return 0;
+  // TJK publishes workouts for its own ten racecourses only; a foreign card would answer
+  // HTTP 400 and leave a red console error, and an unknown city cannot have a workout list.
+  if (foreign) return 0;
+  if (window.RaceWorkout.cityIdFor && !window.RaceWorkout.cityIdFor(city)) return 0;
   try {
     const response = await fetch(`/api/workouts?date=${encodeURIComponent(date)}&city=${encodeURIComponent(city)}`, {
       headers: { Accept: "application/json" }
@@ -2515,14 +2519,17 @@ function getPoolLabel(poolKey) {
   const numberedPool = /^pool(\d+)$/.exec(poolKey);
   return numberedPool ? `Altılı ${numberedPool[1]}` : "Altılı";
 }
-function updateUnitPriceHint({ apply = false, venueText = "", foreign = false } = {}) {
+function updateUnitPriceHint({ apply = false, venueText = "", foreign = false, rawText = "" } = {}) {
   const input = $("birimInput");
   const hint = $("birimFiyatOneri");
   if (!input) return;
+  // When the parser resolves no venue, the bulletin text still names the meeting, so it is the
+  // fallback source. The optimizer ignores it for a domestic card (a Turkish course name wins).
+  const hintText = String(venueText || "").trim() || String(rawText || "").slice(0, 4000);
   // The hint is advisory: a parser or module failure must never stop typing or analysis.
   const detected = window.RaceErrorBoundary?.guard
-    ? window.RaceErrorBoundary.guard("unit-price", () => window.CouponOptimizer?.recommendedUnitPrice?.(venueText, { foreign }), null)
-    : window.CouponOptimizer?.recommendedUnitPrice?.(venueText, { foreign });
+    ? window.RaceErrorBoundary.guard("unit-price", () => window.CouponOptimizer?.recommendedUnitPrice?.(hintText, { foreign }), null)
+    : window.CouponOptimizer?.recommendedUnitPrice?.(hintText, { foreign });
   const recommended = detected && Number.isFinite(Number(detected.price))
     ? detected
     : { price: 1.25, label: "TJK Yerli 6'lı Ganyan (varsayılan)" };
@@ -2621,14 +2628,14 @@ function syncVenueFromBulletin(text) {
     ({ metadata, venues } = venueMetadataFor(text));
   } catch {
     setVenueNotice("Hipodrom otomatik algılanamadı; analiz hipodrom etiketi olmadan başlar.", true);
-    updateUnitPriceHint({ apply: true, venueText: "", foreign: false });
+    updateUnitPriceHint({ apply: true, venueText: "", foreign: false, rawText: text });
     return;
   }
   const venueText = [metadata.city, metadata.country].filter(Boolean).join(" · ");
   const foreign = venueIsForeign(metadata, venues);
   if (metadata.city) {
     setVenueNotice(`${venueText} otomatik algılandı.`);
-    updateUnitPriceHint({ apply: true, venueText, foreign });
+    updateUnitPriceHint({ apply: true, venueText, foreign, rawText: text });
     return;
   }
   const record = venueDetectionFor(text, metadata);
@@ -2636,7 +2643,7 @@ function syncVenueFromBulletin(text) {
     const describe = (detected) => {
       if (detected?.city) {
         setVenueNotice(`${detected.city} · hipodrom içerikten doğrulandı (idman listesinde ${detected.hits}/${detected.total} at eşleşti).`);
-        updateUnitPriceHint({ apply: true, venueText: `${detected.city} · Türkiye`, foreign: false });
+        updateUnitPriceHint({ apply: true, venueText: `${detected.city} · Türkiye`, foreign: false, rawText: text });
       } else {
         setVenueNotice("Bültende birden fazla hipodrom var; yarış kartından kesinleştirilemedi, analiz hipodrom etiketi olmadan başlar.");
       }
@@ -2650,11 +2657,11 @@ function syncVenueFromBulletin(text) {
     } else {
       describe(record);
     }
-    updateUnitPriceHint({ apply: true, venueText: record.city ? `${record.city} · Türkiye` : venueText, foreign: record.city ? false : foreign });
+    updateUnitPriceHint({ apply: true, venueText: record.city ? `${record.city} · Türkiye` : venueText, foreign: record.city ? false : foreign, rawText: text });
     return;
   }
   setVenueNotice(venues.length > 1 ? "Bültende birden fazla hipodrom var; yarış kartından otomatik belirlenemedi, analiz hipodrom etiketi olmadan başlar." : "");
-  updateUnitPriceHint({ apply: true, venueText, foreign });
+  updateUnitPriceHint({ apply: true, venueText, foreign, rawText: text });
 }
 
 function resolveVenue(metadata, text) {
@@ -3006,7 +3013,7 @@ async function runAnalysis(onProgress) {
     if (venue.countryCode) race.countryCode = venue.countryCode;
   });
   lastParsedRaces = parsed.races;
-  await enrichWithWorkouts(parsed.races, couponDate, couponCity);
+  await enrichWithWorkouts(parsed.races, couponDate, couponCity, venueIsForeign({ countryCode: venue.countryCode }, []));
   const previousProgram = previousProgramFor(couponDate, couponCity, archivedBulletin.id);
   lastPreRaceCheck = preRaceCheckMarkup(parsed.races, input, previousProgram);
   if (lastPreRaceCheck) warning.innerHTML = lastPreRaceCheck;

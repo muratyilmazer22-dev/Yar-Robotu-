@@ -3,9 +3,17 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 978 tests). `npm run verify:engine` (6 senaryo) · `npm run build` (statik kapı).
+- Tests: `npm test` (Node test runner; 982 tests). `npm run verify:engine` (6 senaryo) · `npm run build` (statik kapı).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v264)
+- Cache: `race-analysis-shell-v264`; tests: 982.
+- **v263 denetiminde bulunan 2 kopukluk kapatıldı; puanlama, ağırlıklar, kupon matematiği ve 6/6 değişmedi.**
+- **Bulgu 1 — yabancı pist birim fiyatı:** `parser.js` `FOREIGN_VENUES` 75 → **123 pist** (Wolverhampton, Lingfield, Chelmsford City, Catterick, Ripon, Thirsk, Beverley, Redcar, Windsor, Salisbury, Brighton, Leicester, Nottingham, Southwell, Aintree, Carlisle, Musselburgh, Hamilton Park, Mahoning Valley, Del Mar, Monmouth Park, Pimlico, Laurel Park, Aqueduct, Tampa Bay Downs, Remington Park, Lone Star Park, Sam Houston, Ellis Park, Colonial Downs, Golden Gate Fields, Los Alamitos, Woodbine, Fort Erie, Greyville, Turffontein, Durbanville, Fairview, Scottsville, Randwick, Rosehill, Caulfield, Moonee Valley, Eagle Farm, Doomben, Morphettville, Jebel Ali, La Plata). `script.js` `updateUnitPriceHint` artık `rawText` alır ve `venueText` boşken **ham bülten metnini** yedeğe verir; `syncVenueFromBulletin` beş dalın hepsinde `rawText: text` geçirir. Ölçüm: Wolverhampton/Lingfield/Mahoning Valley/Gulfstream/Kempton → **1.00 TL**, İstanbul/Adana → **1.25 TL**, yabancı menü sekmeli yerli kart → **1.25 TL** (v166 regresyonu korunuyor), ülke etiketli bilinmeyen pist → **1.00 TL**.
+- **Bulgu 2 — konsol 400:** `enrichWithWorkouts(races, date, city, foreign)` artık yabancı kartta ve `cityIdFor(city)` bilinmeyen şehirde **hiç istek atmadan** döner; çağrı `venueIsForeign({ countryCode: venue.countryCode }, [])` geçirir. Böylece `/api/workouts` (TJK on pisti dışında 400 döner) yabancı kartta hiç çağrılmıyor.
+- **Regresyon testleri:** yeni `lib/foreign-venue-unit-price.test.js` 4 test — 5 yabancı pist 1.00 / 2 yerli pist 1.25, yabancı sekmeli yerli kart 1.25, ham metin yedeği (bilinmeyen pist + ülke etiketi), ve `script.js` kaynak pinleri (rawText beş dalda, `if (foreign) return 0`, `cityIdFor` guard'ı, çağrıda `venueIsForeign`). Chromium (CDP) doğrulaması: yabancı kartta `CONSOLE-ERRORS: 0`, `EXCEPTIONS: 0`.
+- **Doğrulama:** `npm test` **982 test (981 pass, 1 skip)**, `npm run build` 0 hata, `npm run smoke` PASS, `npm run lock:verify` yeşil, `npm run verify:engine` 6/6, golden 2/2 · altın kupon **`[3,3,2,4,2,3]` 432 kolon / 540 TL** birebir aynı. `lib/frozen-manifest.json` parser.js hash'i bilinçli güncellendi (gerekçe notta); `lib/coupon-optimizer.js` hash'i **değişmedi**.
 
 ## Current state (v263)
 - Cache: `race-analysis-shell-v263`; tests: 978.
