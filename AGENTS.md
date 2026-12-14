@@ -3,9 +3,20 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 996 tests). `npm run verify:engine` (6 senaryo) · `npm run build` (statik kapı).
+- Tests: `npm test` (Node test runner; 1031 tests). `npm run verify:engine` (6 senaryo) · `npm run build` (statik kapı).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+
+## Current state (v272)
+- Cache: `race-analysis-shell-v272`; tests: 1031 (1030 pass, 1 skip).
+- **Yeni katman: yerli (TJK) koşu türü kuralları ve altı yerli yarış dinamiği (`lib/intelligence/domesticRaceAnalyzer.js`, `RaceDomesticRace`).** Puanlama ağırlıkları, kalibrasyon, kupon dağıtımı, `parser.js`, `scoring.js`, `lib/coupon-optimizer.js`, `lib/coupon-protection.js` ve `lib/pipeline.js` değişmedi; tüm yeni çıktılar tanılama/rozet.
+- **Kesin motor izolasyonu.** `domesticRaceAnalyzer` yalnızca **pozitif yerli kanıt** varsa çalışır (`countryCode` TR/Türkiye/Türkiye ya da TJK'nın 10 pistinden biri; belirsizse `RaceActiveTrack.resolve` ile aktif blok). Yabancı kod, yabancı pist adı veya çözülemeyen kart → `isDomestic:false` ve **hiçbir kural üretilmez**. Ters yönde `foreignRaceAnalyzer` artık **claiming/satış**, **maiden HP sürprizi** ve **morning line** kurallarını yalnız `isForeignRace` doğruyken üretir; yerli kartta bu satırlar boş kalır (Zia Park'ta değişmedi).
+- **Koşu türü matrisi.** `Grup G1/G2/G3` ve `KV-6..9` → kalite/sınıf: kaos değil, `allowSingle:true`, HP + En İyi Derece + birinci sınıf jokey vurgusu. `Şartlı N` → sınıf & hedef yarış, dar kilo farkı, yüksek HP + mesafe derecesi, tek adayı olabilir. `Handikap N` → denge/sürpriz: 46-53 kg hafif sıklet ve St 1-4 iç kulvar avantajı; **13+ atlı handikap = kaos/yayma ayağı** (`chaos`, `coverLeg`). `Maiden` / `Maiden DHÖW/DHT` → ABD satış maiden kaos çarpanı **yok**; Orijin (baba/kısrak babası), s20 ve takı değişikliği öne çıkar. `Satış N` → ABD claiming çarpanı **yok**, normal HP/derece/kilo dengesi.
+- **Altı dinamik.** (1) Pist karakteri: kısa düzlük/keskin viraj (Bursa, Şanlıurfa, Kocaeli, Elazığ) 1200-1500 m'de St 1-4 **+4**, St ≥10 / DS **−4**; uzun düzlük (İstanbul, Ankara, İzmir, Adana) dış kulvar cezası **−2**'ye yumuşar ve hafif sıklet sprinti +3. (2) Arap (DHÖW/DHT) → KGS 7-21 stamina +3, s20 ≥16 +2, kanıtlanmış yerli aygır hattı (Turbo, Ayabakan, Gümbürgümbür, Kaizbert, Gelibolu, Özgünhan, Uçanbey) +3; İngiliz → En İyi Derece üstünlüğü +3, HP farkı +2. (3) Apranti (`AP`) 46-52 kg handikap/uzun mesafe +3; `52+2.00` → **54 kg toplam** (`base 52 + ek 2`), ek ≥3 kg fazla kilo riski −3, 2 kg nötr hesap. (4) İdeal KGS 14-35 gün +2, >90 gün −3; takı (KG/DB/SK/GKR) + s20 ≥16 → hazırlık +3; maiden'da s20 +2 ve orijin +2. (5) Resmi eküri (`[... eküridir.]` → `couplingGroup`) aynı gruptaki her ata +3 taktik destek. (6) Islak/ağır pist (`Pist Durumu: Islak` vb.) + ıslak kan hattı (Torok, Daredevil, Native Khan, Kaizbert, Turbo, Uçanbey, Ayabakan) → +3 uyum.
+- **Arayüz.** Yerli koşu kartında `Yerli koşu türü:` (tür + not + Arap/İngiliz + pist karakteri + ıslak pist + `Kaos / Yayma Ayağı` / `Banko adayı` / `Tek adayı olabilir` rozetleri), `Yerli dinamik:` (at bazlı rozetler) ve varsa `Resmi eküri:` satırı. Tüm çağrı `intelligenceMarkup` try-catch'i içinde; modül hatası puanlama veya kupon ekranını kilitlemez.
+- **Testler.** Yeni `lib/intelligence/domestic-race.test.js` **14 test**: gerçek Bursa kartı Handikap 17/15 (iç/dış kulvar, 52+2.00 = 54 kg), Şartlı 4 SANDUHAN banko (88 HP, 1.13.25), 13 atlı handikap kaos + apranti 48 kg, resmi eküri, maiden orijin+s20, Arap aygır hattı, ıslak pist kan hattı, **çift yönlü izolasyon** (Zia'da yerli kural yok, Bursa'da yabancı claiming/maiden/morning-line yok, yerli Satış ABD claiming sayılmaz), bülten özeti ve bozuk girdi. `intelligence.test.js` +1 entegrasyon; `ui.test.js` modül listesi + `Yerli koşu türü:`/`Yerli dinamik:`/`Resmi eküri:` pinleri.
+- **Doğrulama.** `npm test` **1031 (1030 pass, 1 skip)** · `npm run build` 0 hata · `npm run smoke` PASS · `npm run verify:engine` 6/6 · golden 2/2 · `npm run lock:verify` yeşil. Birim fiyat otomatiği değişmedi: Bursa **1.25 TL**, Zia **1.00 TL**.
 
 ## Current state (v269)
 - Cache: `race-analysis-shell-v269`; tests: 1016.

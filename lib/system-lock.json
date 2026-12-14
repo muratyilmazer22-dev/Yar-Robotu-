@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "b610ec7fc919bbc2c9fed8c1a0e4144e73005464dc2ebaf1d0f9ef61fadaae0b",
+    "index.html": "303d90a1c6e1b63d584e0f298c926ee015578c27e45c743b2b1610df80327f95",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -72,10 +72,11 @@
     "lib/intelligence/bloodline.js": "34f99398a7c6c8ddf07715d5646ac1675ce68d06d5c3ebca9f22aa77cbd35acf",
     "lib/intelligence/connections.js": "a984f42d86ad9269be081c5a5094110ec4d00d648a22c6425e95af298f19a517",
     "lib/intelligence/coupling.js": "ef586025afcf82e9017f5f51f833d54f63588b1acdf25023818bfa97fb0ee537",
+    "lib/intelligence/domesticRaceAnalyzer.js": "d0924b735dab0ee2ffe195c7dccc5ba12670eaa718d6d7b73ac4aeb9c3e3512f",
     "lib/intelligence/draw.js": "81daeab9701d64fbd4f6aa6e000280b1df56cae2a0aa6e54cfa1ab85dd90e66f",
     "lib/intelligence/drawWeightAnalyzer.js": "117fd9121960f7967ab76b146022b48e06316bbf6a85efed18cd69084df857fa",
-    "lib/intelligence/foreignRaceAnalyzer.js": "a8158fce76751227a983302f0a19d39bf3c708db5bea8216e9421617b01ff048",
-    "lib/intelligence/index.js": "febfbe0945a28b9dfc3547336b0671dd776f63fbdb394a7e1d6d7582095b73d8",
+    "lib/intelligence/foreignRaceAnalyzer.js": "e3116ddbee00cfdc4796734efc9899633558566f79e65bd823be903ef1f3688f",
+    "lib/intelligence/index.js": "fa707f937141ddc19aca0ac21aa9042407e3fe2a9fe72ba9e4c13a4cefcf81ca",
     "lib/intelligence/start-class.js": "b452eab6d2fd279d47187c0ef31a4d84baf75f38c54a732b154187dfac7a53cf",
     "lib/intelligence/support.js": "83a61fd03abc6ed8e2a44b0beddeae487a4786e4f967d116f42bad8071b74bec",
     "lib/intelligence/surprise.js": "8620b609717531ac490b73615d080157c042fb0eb0eb9e5dac1f738b34fc37d8",
@@ -135,7 +136,7 @@
     "parser.js": "f966d2c3a0fef581ea305746dcb8a81b1d134bc3ade62094fbbb73a01abe0d0e",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a427e281a2abacd2c72e20f7990ee9d80b1669d4a5e0c237e89ec27d7ee42347",
-    "script.js": "821baeb0ea3355d91a3748012f8f16f387ed10d4f4247790c6a55164c63282f4",
+    "script.js": "49a50ead503a6a9b7ba8607bf19549bb4465b7a0b649a626b103ec7f590a3984",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -155,7 +156,7 @@
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "0e7d68a2279edd3262d2c939c545aec7fc93e18c933c58c322656fe0c0504bac",
+    "service-worker.js": "ef3000836911776b1bcdc043d8105bc0fabfa46cdfa9fdd436ffae8be07d58fc",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -3497,6 +3498,55 @@
       "approvedBy": "kullanici",
       "date": "2026-12-14",
       "reason": "v269: morning line sinyali yalniz yabanci kosuda; test"
+    },
+    {
+      "file": "index.html",
+      "sha256": "303d90a1c6e1b63d584e0f298c926ee015578c27e45c743b2b1610df80327f95",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v272: yerli kosu turu kurallari + alti yerli dinamik (domesticRaceAnalyzer) eklendi; foreignRaceAnalyzer claiming/maiden kurallari yalniz yabanci karta baglandi; UI 'Yerli kosu turu/Yerli dinamik/Resmi ekuri' satirlari eklendi; surum v272. Puanlama agirligi, kalibrasyon ve kupon dagitimi degismedi."
+    },
+    {
+      "file": "lib/intelligence/domesticRaceAnalyzer.js",
+      "sha256": "75b5848ee2c9b96d5a0c3e619e4c9db2b1af4152ab770fff7b765f7ee532afba",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v272: yerli kosu turu kurallari + alti yerli dinamik (domesticRaceAnalyzer) eklendi; foreignRaceAnalyzer claiming/maiden kurallari yalniz yabanci karta baglandi; UI 'Yerli kosu turu/Yerli dinamik/Resmi ekuri' satirlari eklendi; surum v272. Puanlama agirligi, kalibrasyon ve kupon dagitimi degismedi."
+    },
+    {
+      "file": "lib/intelligence/foreignRaceAnalyzer.js",
+      "sha256": "e3116ddbee00cfdc4796734efc9899633558566f79e65bd823be903ef1f3688f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v272: yerli kosu turu kurallari + alti yerli dinamik (domesticRaceAnalyzer) eklendi; foreignRaceAnalyzer claiming/maiden kurallari yalniz yabanci karta baglandi; UI 'Yerli kosu turu/Yerli dinamik/Resmi ekuri' satirlari eklendi; surum v272. Puanlama agirligi, kalibrasyon ve kupon dagitimi degismedi."
+    },
+    {
+      "file": "lib/intelligence/index.js",
+      "sha256": "fa707f937141ddc19aca0ac21aa9042407e3fe2a9fe72ba9e4c13a4cefcf81ca",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v272: yerli kosu turu kurallari + alti yerli dinamik (domesticRaceAnalyzer) eklendi; foreignRaceAnalyzer claiming/maiden kurallari yalniz yabanci karta baglandi; UI 'Yerli kosu turu/Yerli dinamik/Resmi ekuri' satirlari eklendi; surum v272. Puanlama agirligi, kalibrasyon ve kupon dagitimi degismedi."
+    },
+    {
+      "file": "script.js",
+      "sha256": "49a50ead503a6a9b7ba8607bf19549bb4465b7a0b649a626b103ec7f590a3984",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v272: yerli kosu turu kurallari + alti yerli dinamik (domesticRaceAnalyzer) eklendi; foreignRaceAnalyzer claiming/maiden kurallari yalniz yabanci karta baglandi; UI 'Yerli kosu turu/Yerli dinamik/Resmi ekuri' satirlari eklendi; surum v272. Puanlama agirligi, kalibrasyon ve kupon dagitimi degismedi."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "ef3000836911776b1bcdc043d8105bc0fabfa46cdfa9fdd436ffae8be07d58fc",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v272: yerli kosu turu kurallari + alti yerli dinamik (domesticRaceAnalyzer) eklendi; foreignRaceAnalyzer claiming/maiden kurallari yalniz yabanci karta baglandi; UI 'Yerli kosu turu/Yerli dinamik/Resmi ekuri' satirlari eklendi; surum v272. Puanlama agirligi, kalibrasyon ve kupon dagitimi degismedi."
+    },
+    {
+      "file": "lib/intelligence/domesticRaceAnalyzer.js",
+      "sha256": "d0924b735dab0ee2ffe195c7dccc5ba12670eaa718d6d7b73ac4aeb9c3e3512f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v272: yerli kosu turu kurallari + alti yerli dinamik (domesticRaceAnalyzer) eklendi; foreignRaceAnalyzer claiming/maiden kurallari yalniz yabanci karta baglandi; UI 'Yerli kosu turu/Yerli dinamik/Resmi ekuri' satirlari eklendi; surum v272. Puanlama agirligi, kalibrasyon ve kupon dagitimi degismedi."
     }
   ]
 }
