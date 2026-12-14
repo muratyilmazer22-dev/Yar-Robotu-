@@ -1,0 +1,59 @@
+name: Gate summary
+
+# Keeps data/gate-summary.json and docs/GATE-SUMMARY.md in sync with the archive.
+# The archive only grows when a new data/archive-domestic.json.gz is committed, so this runs on
+# that path, on a daily schedule and on demand. It only commits when the measurement actually
+# changed (the fingerprint ignores timestamps), and the commit carries [skip ci] so it does not
+# start another CI run.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - data/archive-domestic.json.gz
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gate-summary
+  cancel-in-progress: false
+
+jobs:
+  summarize:
+    name: Refresh the gate summary
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Regenerate the gate summary
+        run: npm run gate:summary
+
+      - name: Commit the summary only when the measurement changed
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data/gate-summary.json docs/GATE-SUMMARY.md; then
+            echo "Özet değişmedi; commit yok."
+            exit 0
+          fi
+          git config user.name "openhands"
+          git config user.email "openhands@all-hands.dev"
+          git add data/gate-summary.json docs/GATE-SUMMARY.md
+          git commit -m "chore: refresh gate summary [skip ci]"
+          git push origin HEAD:main
