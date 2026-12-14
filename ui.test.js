@@ -97,7 +97,11 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /escapeHtml\(horse\.last6 \|\| "—"\)/);
   assert.doesNotMatch(script, /\$\{horse\.last6 \|\| "—"\}/);
   assert.match(script, /createRecoveryFetch\(\{ timeoutMs: 125000, maxRetries: 0 \}\)\(`\/api\/backtest/);
-  assert.match(script, /6\/6 avcısı · bütçeli geçmiş test/);
+  assert.match(script, /Kupon planları · bütçeli geçmiş test/);
+  // The backtest must report the LIVE coupon (coupon-protection planProtected), not only the older
+  // balanced/hunter plans, so its hit rate matches the coupon the app actually prints.
+  assert.match(script, /Kupon koruması \(canlı kupon\)/);
+  assert.match(script, /const guarded = row\.guarded \|\| \{\}/);
   assert.doesNotMatch(html, /id="venueSelect"/);
   assert.doesNotMatch(html, /Otomatik algıla/);
   assert.match(html, /id="venueNotice"/);

@@ -240,8 +240,11 @@ module.exports = async function handler(req, res) {
       });
       const countryCode = String(row.countryCode || program.countryCode || '').toLocaleUpperCase('tr-TR');
       const foreignContext = Boolean(countryCode && !['TR', 'TÜRKİYE', 'TURKIYE', 'TURKEY'].includes(countryCode));
-      // Same leg builder as the live coupon (lib/pipeline), so archive plan metrics cannot drift
-      // from the order the app actually prints.
+      // The coupon leg order is shared with the live app (lib/pipeline union order). The live app
+      // additionally re-ranks each leg by model score (coupon-protection protectLeg) and allocates
+      // with planProtected; evaluateSixLegPlans reproduces that in its `guarded` summary so the
+      // "live coupon" backtest is not measured on a different plan (balanced/sixHunter are kept as
+      // the older comparison plans).
       const leg = buildCouponLeg({ no: Number(row.raceNo) }, selectionUnits(scores), { foreignContext });
       const pick = legsToPicks([leg])[0];
       racePlanIndex.set(`${raceDate}|${String(row.city || '')}|${Number(row.raceNo)}`, {
@@ -259,7 +262,11 @@ module.exports = async function handler(req, res) {
         coverageCandidate: pick.coverageCandidate,
         coverageCandidateIndex: pick.coverageCandidateIndex,
         coverageBonus: pick.coverageBonus,
-        singleEligible: pick.singleEligible
+        singleEligible: pick.singleEligible,
+        // The live coupon's 1900 m dirt floor needs the race distance/surface; without them the
+        // "guarded" summary (evaluateSixLegPlans) would relax a floor the app actually keeps.
+        distance: Number(program.distance) || 0,
+        surface: program.surface || ''
       });
       const selected = scores.slice(0, 3).map((horse) => ({ horse, place: finishById.get(identity(horse)) }));
       const hits = selected.filter((entry) => Number.isFinite(entry.place) && entry.place <= 3).length;
