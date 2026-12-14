@@ -3,7 +3,7 @@
   "files": {
     ".github/workflows/auto-deploy.yml": "d8dc283078ec0fe9d81e0e6001c0ac3c54f59589ef939e529520e5750a98dbc2",
     ".github/workflows/ci-lock.yml": "7ed90b22bd02fe8901fc028b6d7f998a8d948fd94b28ba71cae56f3cb8af8361",
-    ".github/workflows/health-check.yml": "3437c43005ec3e4286b7f140b23df78b1ac7888fb3315c6771343d440befd08d",
+    ".github/workflows/health-check.yml": "db19af2e1043cbd25b1e2108fe91d85aa49b736caaaa757a97616e8bd54636b6",
     ".github/workflows/import-tjk.yml": "be91a710d7359249d9660f407888c24dd9da7470351a28e55e0123b49a247464",
     ".github/workflows/test.yml": "9383d6cc0fb78bd0ceeac01d741cfd6f13438cdb8e948b5e5527177d90d4c821",
     "api/backtest.js": "c8ea4ea571c9744805235c5e31d084c5e2988209cfad574b407e4a29437e465f",
@@ -112,7 +112,7 @@
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
-    "package.json": "887b88f7276117c859c7a6f14a8b2dba33dfe62172aa77a551e1ce1e982d1af2",
+    "package.json": "39a4a1180c9ea2bd538e571f8d063c0d5cba64f7d319e4dfe956b78a16e9781a",
     "parser.js": "c90db9502d5793fc6cc760d3142f539291b9060bee2084f68b21788d138965c2",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "6c16b53b465e14c740d207e6a96cb4ead9620ec36142c6ff2de8f86f37117fca",
@@ -122,6 +122,7 @@
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
     "scripts/blind-backtest.js": "0060c839695881db767d855c865ee012ec817b97a6d2ed4f377b83c9dfd69d88",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
+    "scripts/coupon-gate.js": "cd18447f2f6121a49f4d3e47b9465c8d648a55779fba775f2e525bccc0a73443",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
     "scripts/e2e-smoke.js": "01d11cc923e696b6351a70168c559de8d26b6973db6addc941e8a6c86f388963",
     "scripts/export-archive-file.js": "0e9b5c919fe4f3c0e97dd1afe91a0cb78ed640bcd3a5ef50114e0f71fa4170d4",
@@ -131,6 +132,7 @@
     "scripts/model-gate.js": "421a3e5283487c27c0532c875e10ec5bd736f5710a1780141ce0e5da9f9ea007",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
+    "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "service-worker.js": "a99c718f04304ea21c8549c5d6f9086e0baa1ed9afb131041450664c60a4a72c",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
@@ -2900,6 +2902,34 @@
       "approvedBy": "kullanici",
       "date": "2026-12-14",
       "reason": "Surum v260: denetim+entegrasyon (rules-version, canli-kupon guard, kenar vaka, api rulesVersion) ve iki kupon motorunun tek yola indirilmesi. Cache+rozet v260. Kullanici onayladi. Puanlama agirligi, kalibrasyon ve 6/6 matematigi degismedi."
+    },
+    {
+      "file": ".github/workflows/health-check.yml",
+      "sha256": "db19af2e1043cbd25b1e2108fe91d85aa49b736caaaa757a97616e8bd54636b6",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "Kalıcı kupon kapısı (coupon-gate) ve veri-birikim sinyal kapısı (signal-gate) eklendi: davranış/puanlama/kupon değişmedi, yalnızca dış-örneklem ölçümü ve CI adımı. Kullanıcı onayı (A+B)."
+    },
+    {
+      "file": "package.json",
+      "sha256": "39a4a1180c9ea2bd538e571f8d063c0d5cba64f7d319e4dfe956b78a16e9781a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "Kalıcı kupon kapısı (coupon-gate) ve veri-birikim sinyal kapısı (signal-gate) eklendi: davranış/puanlama/kupon değişmedi, yalnızca dış-örneklem ölçümü ve CI adımı. Kullanıcı onayı (A+B)."
+    },
+    {
+      "file": "scripts/coupon-gate.js",
+      "sha256": "cd18447f2f6121a49f4d3e47b9465c8d648a55779fba775f2e525bccc0a73443",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "Kalıcı kupon kapısı (coupon-gate) ve veri-birikim sinyal kapısı (signal-gate) eklendi: davranış/puanlama/kupon değişmedi, yalnızca dış-örneklem ölçümü ve CI adımı. Kullanıcı onayı (A+B)."
+    },
+    {
+      "file": "scripts/signal-gate.js",
+      "sha256": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "Kalıcı kupon kapısı (coupon-gate) ve veri-birikim sinyal kapısı (signal-gate) eklendi: davranış/puanlama/kupon değişmedi, yalnızca dış-örneklem ölçümü ve CI adımı. Kullanıcı onayı (A+B)."
     }
   ]
 }

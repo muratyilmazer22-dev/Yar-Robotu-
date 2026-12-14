@@ -37,3 +37,7 @@ jobs:
         run: npm run test:golden
       - name: Measure the model against the market
         run: npm run model:gate
+      - name: Gate coupon changes on out-of-sample evidence
+        run: npm run coupon:gate
+      - name: Report signal coverage and trigger walk-forward when ready
+        run: npm run signal:gate
