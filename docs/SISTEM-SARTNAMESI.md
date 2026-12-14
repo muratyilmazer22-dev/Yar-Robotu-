@@ -176,31 +176,42 @@ Tümü sağlanmalı:
   tek başına yeterli değildir.)
 - **hard:** diğerleri.
 
-### 4.6 Mod seçimi (`selectCouponMode`)
-- Kullanıcı "Kırılma kurgusu"nu açtıysa → `break`.
-- Aksi halde: 6 açık koşu yoksa veya `maxKolon < 240` → dengeli; 6/6 avcısı yapısal tabanı
+### 4.6 Mod seçimi (güncel: tek kupon koruma yolu)
+- **Canlı kupon her zaman `lib/coupon-protection.js` → `planProtected` ile kurulur**
+  (`selectedMode = guarded`). Arayüzde mod seçici / "Kırılma kurgusu" onay kutusu **yoktur**.
+- `selectCouponMode` (dengeli / 6/6 avcısı) ve `getBreakPlan` (kırılma) yalnızca **yedek yolda**
+  (koruma modülü yüklenemezse) ve geçmiş test karşılaştırmasında kullanılır; canlı kuponu belirlemez.
+- **Ekonomik yedek:** koruma planı iki-at güvenli tabanının altında reddederse klasik `getBreakPlan`
+  (`breakMode`) "Ekonomik kurgu · yüksek risk" etiketiyle kurulur; `break` modu yalnız bu yedektir.
+- Yedek yol kuralı: 6 açık koşu yoksa veya `maxKolon < 240` → dengeli; 6/6 avcısı yapısal tabanı
   (`3^kaos × 2^(6−kaos)`) bütçeyi aşıyorsa → dengeli; (easy ≥ 2 ve chaos ≥ 2) veya
   (easy ≥ 3 ve hard ≥ 2) → 6/6 avcısı; diğerleri → dengeli.
 
 ### 4.7 Kolon dağıtımı
-- **Dengeli (`getFlexibleCouponPlan`):** tam kapsam bütçeye sığıyorsa tüm saha; sığmıyorsa
+- **Canlı varsayılan (`planProtected`):** her ayak 1 attan başlar; kolonlar AGF kapsamı başına
+  marjinal maliyete göre en verimli (en geniş/kaos) ayağa eklenir (`optimizeCounts`); her ayağın
+  model sıralaması ve korunan favori/contender tabanı korunur; kaos ayağa tek at yazılmaz.
+  Aşağıdaki üç plan **yalnız yedek yol / geçmiş test** içindir.
+- **Dengeli (`getFlexibleCouponPlan`, yedek):** tam kapsam bütçeye sığıyorsa tüm saha; sığmıyorsa
   trap-duyarlı hedefler, sonra DP (`optimizeCouponCounts`):
   `allocationPriority = (1 + (1 − bağımsızKapsam/100)) × zorlukÇarpanı × (1 + max(0, 100 − ilk2AgfKapsamı)/100)`
   (chaos 1,20 · trap 1,25 · hard 1,10 · easy 0,90). DP hedefi
   `Σ allocationPriority × ln(max(1e−6, kapsam))` + bonus/ceza. En fazla 1 tek at; korunan
   favori/contender tabanı korunur; güvenli tabanın altına inilirse `budgetCoverageLimited`.
-- **6/6 avcısı (`getSixHunterPlan`):** chaos ayakları 3, diğerleri 2 at; kalan bütçe DP ile
+- **6/6 avcısı (`getSixHunterPlan`, yedek):** chaos ayakları 3, diğerleri 2 at; kalan bütçe DP ile
   `Σ ln(kapsam)` maksimize edilerek dağıtılır.
-- **Kırılma (`getBreakPlan`):** her ayak 1 atla başlar; her adımda `Δln(kapsam) / Δkolon` en
-  yüksek ayağa +1 at eklenir; tek atlı ayakta piyasa favorisi 0. sıraya alınır. Kırılma
-  modunda tek at, `isValidatedSingle` şartlarını sağlamasa da oynanır (bilinçli "kırılma
-  teki"); bu yüzden tek atlı ayaklar risklidir. `budgetCoverageLimited = false`; tam kapsam
+- **Kırılma (`getBreakPlan`, yalnız ekonomik yedek):** her ayak 1 atla başlar; her adımda
+  `Δln(kapsam) / Δkolon` en yüksek ayağa +1 at eklenir; tek atlı ayakta piyasa favorisi 0. sıraya
+  alınır. Kırılma modunda tek at, `isValidatedSingle` şartlarını sağlamasa da oynanır (bilinçli
+  "kırılma teki"); bu yüzden tek atlı ayaklar risklidir. `budgetCoverageLimited = false`; tam kapsam
   seçilemediyse `budgetNarrowed = true`.
 - **Yarış Robotu şablonu:** her ayak 2 at + en düşük AGF kapsamlı ayağa 3. at (96 kolon);
   kullanıcı bütçesi varsa bütçeyi aşmayacak şekilde daraltılır.
 
-### 4.8 Kupon doğrulama kalkanı (`verifyCouponPlan`)
-Geçmezse kupon üretilmez:
+### 4.8 Kupon doğrulama kalkanı
+Canlı koruma yolu `lib/coupon-protection.js` `verifyPlan` kullanır: 6 ayak, tekrarsız koşu,
+`kolon = ∏ n_a`, `tutar = round(kolon × birim, 2) ≤ bütçe`, her ayakta `1 ≤ n_a ≤ at sayısı`.
+Yedek yol `verifyCouponPlan` ek olarak mod tabanını ve kırılma favorisini denetler; geçmezse kupon üretilmez:
 1. Ayak sayısı 6 ve her ayakta `1 ≤ n_a ≤ birimSayısı`.
 2. `kolon = ∏ n_a` ve `tutar = round(kolon × birimFiyat, 2)`.
 3. `tutar ≤ hedefBütçe` (kuruşu kuruşuna).
@@ -219,7 +230,7 @@ Geçmezse kupon üretilmez:
   1. Okunan koşu/at sayısı bültenle birebir mi, bloklayıcı/sütun kayma uyarısı yok mu?
   2. Düşük kapsamlı atların puanı 50'ye çekilmiş mi?
   3. `kolon × birim = tutar ≤ bütçe` ve korunan favoriler kuponda mı?
-  4. Kırılma modunda tek atlı ayakların 0. sırasında piyasa favorisi var mı?
+  4. Koruma planında her ayağın ilk atı model sıralamasının 1. atı ve korunan favori kuponda mı?
 
 ================================================================================
 6. KİLİTLEME, ALTIN SNAPSHOT VE ÖZELLİK ANAHTARLARI (v236)

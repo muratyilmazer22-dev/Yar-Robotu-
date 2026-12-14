@@ -268,7 +268,7 @@
           <ul class="sub">
             <li>22 özellik; eksik veri <code>null</code> kalır, skor kapsam oranı kadar 50'ye büzüşür.</li>
             <li>Piyasa = AGF %35 + oran %65; model walk-forward doğrulanmadıkça tablo piyasa sırasına dizilir.</li>
-            <li>Kupon: kırılma kurgusu, korunan piyasa favorisi ve <code>kolon × birim = tutar ≤ bütçe</code> kontrolü.</li>
+            <li>Kupon: kupon koruması (her ayağın model sıralaması sabit, kolonlar AGF kapsamına göre en geniş/kaos ayağa yığılır), korunan piyasa favorisi ve <code>kolon × birim = tutar ≤ bütçe</code> kontrolü.</li>
             <li>6/6 tahmini piyasa kapsamı × 0,75; ikramiye beklentisi TJK kesintisi %52,5 ile hesaplanır.</li>
             <li>Tüm geçmiş sorguları <code>record.date &lt; race.date</code> koşuluyla sızdırmazdır.</li>
           </ul>
@@ -472,6 +472,6 @@
   <script src="/lib/archive-numbering.js"></script>
   <script src="/lib/pool-value.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v257</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v258</div>
 </body>
 </html>

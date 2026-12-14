@@ -343,6 +343,21 @@ test('the coupon card states whether the market is concentrated or diffuse', () 
   assert.match(html, /\.coupon-auto-mode\{/);
 });
 
+test('the protected coupon is labelled Kupon koruması, never Kırılma kurgusu', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  // planProtected sets plan.mode = "break" only so its single-horse legs pass verifyPlan; the
+  // descriptive label must come from selectedMode ("guarded"). Reading plan.mode first made the
+  // protected coupon call itself "Kırılma kurgusu" while its own description said "Kupon koruması".
+  assert.match(script, /mode: selectedMode \|\| plan\.mode/);
+  assert.doesNotMatch(script, /mode: plan\.mode \|\| selectedMode/);
+  // Exactly one explanation per mode: the guarded plan gets the "Kupon koruması" note and no
+  // duplicate "Sistem seçimi" line; fallback modes get the "Sistem seçimi" line and no false
+  // "Kupon koruması" claim.
+  assert.match(script, /coupon\.autoMode && coupon\.mode !== "guarded"/);
+  assert.match(script, /coupon\.mode === "guarded"/);
+  assert.match(script, /<strong>Kupon koruması\.<\/strong>/);
+});
+
 test('the archive and learning panels never open with a loading label that cannot resolve', () => {
   const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
   // Both panels are filled only when an analysis or a manual sync runs, so the opening text must
