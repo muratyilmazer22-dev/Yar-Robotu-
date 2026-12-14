@@ -89,7 +89,7 @@
     .coupon-leg{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
     .coupon-leg strong{display:block;font-size:13px}
     .difficulty-label{display:inline-flex;margin-left:6px;padding:2px 7px;border-radius:999px;background:var(--surface2);color:var(--muted);font-size:11px;font-weight:650}
-    .difficulty-easy{color:var(--green)}.difficulty-hard{color:var(--amber)}.difficulty-chaos{color:var(--red)}
+    .difficulty-easy{color:var(--green)}.difficulty-hard{color:var(--amber)}.difficulty-chaos{color:var(--red)}.difficulty-banko{color:var(--green)}
     .coupon-horses{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
     .coupon-horse{display:inline-flex;align-items:center;padding:4px 8px;border-radius:7px;background:var(--surface2);font-size:13px;font-weight:600;overflow-wrap:anywhere}
     .coupon-total{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;font-size:14px}
@@ -445,6 +445,11 @@
   <script src="/lib/workout.js"></script>
   <script src="/lib/pipeline.js"></script>
   <script src="/lib/coupon-protection.js"></script>
+  <script src="/lib/state-schema.js"></script>
+  <script src="/lib/engine/normalize.js"></script>
+  <script src="/lib/engine/scoring-robot.js"></script>
+  <script src="/lib/engine/coupon-budget-robot.js"></script>
+  <script src="/lib/engine/index.js"></script>
   <script src="/lib/ranking-change-watch.js"></script>
   <script src="/lib/coupon-self-audit.js"></script>
   <script src="/lib/probability-calibration.js"></script>
@@ -472,6 +477,6 @@
   <script src="/lib/archive-numbering.js"></script>
   <script src="/lib/pool-value.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v260</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v261</div>
 </body>
 </html>

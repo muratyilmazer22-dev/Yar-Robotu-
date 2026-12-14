@@ -3,9 +3,37 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 903 tests).
+- Tests: `npm test` (Node test runner; 982 tests). `npm run verify:engine` (6 senaryo) · `npm run build` (statik kapı).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v261)
+- Cache: `race-analysis-shell-v261`; tests: 982.
+- **A'dan Z'ye kurtarma (2026-12-14). Kök neden: kolon dağıtımı bütçeye göre MONOTON DEĞİLDİ.** `lib/coupon-protection.js` `optimizeCounts` her aday genişlemeyi **o anki toplam kolona** göre puanlıyordu (`nextColumns - columns` böleninde). Bu yüzden genişleme sırası bütçeye bağlıydı ve **bütçe artarken bir ayaktan at düşebiliyordu**: gerçek kartta 1. ayak 200 TL'de 8 at, 300 TL'de 6, 400 TL'de 8, 600 TL'de 6; 290 arşiv havuzunda 360 kez sayaç düştü. Kullanıcının gördüğü "tutarsız/kafayı yemiş" davranış buydu.
+- **İkinci çelişki: "Kaos ayak" etiketi ile kupon.** `classifyRaceDifficulty` düzleştirilmiş olasılıklarda neredeyse her ayağı "Kaos ayak" ilan ediyordu; kupon ise o ayaklara tek at (banko) yazıyordu. Yani kart "kaos" derken kupon "çözüldü" diyordu.
+- **Düzeltme 1 (KURAL A, monotonluk):** adım listesi bütçeden bağımsız hale getirildi — öncelik `log(cov(k+1)/cov(k)) / log((k+1)/k)` (göreli kolon maliyeti başına kapsam kazancı) — ve liste sabit sırada tüketilip **bütçeye sığmayan ilk adımda duruluyor**. Atlama (skip) yapılmadığı için büyük bütçe küçük bütçenin önekini (prefix) genişletir: sayaçlar bütçeye göre bileşen bileşen **monoton**. `verify-engine.test.js` SENARYO 2 bunu 100→500 TL ve 60→1200 TL merdiveninde pinler.
+- **Düzeltme 2 (KURAL B, banko yasağı):** kaos/sürpriz ayak artık **havuz-göreli**: piyasanın en dağınık iki ayağı (ilk-2 AGF payı en düşük; AGF yoksa en dağınık). Bu ayaklara **tek at yazılmaz** (`singleFloorOf(pick, chaos)` → taban 2, `verifyPlan` ihlali reddeder). Etiketlenen küme ile korunan küme birebir aynı; tek ata inen ayak kartta "Banko ayak (tek at)" yazar, "Kaos ayak" yazmaz. Güvenli tabanın altındaki bütçe sessizce kırpılmaz: `planProtected` tam tabanı söyleyerek reddeder, arayüz "Ekonomik kurgu · yüksek risk" kurar.
+- **Düzeltme 3 (determinizm):** `rankUnits` NaN-güvenli (geçersiz skor `-Infinity`, eşitlik ad+numara+indeks ile her zaman çözülür). `Math.random` yalnızca kimlik (id) üretiminde; puanlama/sıralama/kuponda rastgelelik yok — `verify-engine.test.js` motor dosyalarında `Math.random`/ağ erişimi olmadığını pinler.
+- **3 bağımsız modül (yeni, dondurulmuş):**
+  - **Modül 1** `lib/engine/normalize.js` — eksik veri (null/undefined/'') ile **gerçek 0** ayrımı, geçersiz sayı → null, maiden/ilk start işareti, koşu doğrulaması (mükerrer numara vb.). Puan üretmez, bütçe görmez.
+  - **Modül 2** `lib/engine/scoring-robot.js` — sabit ağırlık hiyerarşisiyle puanlar (`scoring.analyzeBulletinRace` üzerine doğrulama + NaN onarımı + toplam sıra). API'sinde bütçe/kolon yok; aynı girdi her zaman aynı sıralama.
+  - **Modül 3** `lib/engine/coupon-budget-robot.js` — yalnız Modül 2'nin sıralaması + bütçe; tek algoritma `coupon-protection.planProtected`; KURAL A/B denetimi (`audit`) ve bütçe merdiveni (`planLadder`) döner. İkinci bir planlayıcı yaratmaz.
+  - Cephe: `lib/engine/index.js` (`window.RaceEngine`). `script.js` puanlamayı `RaceEngine.scoring.rankRace`, kuponu `RaceEngine.coupon.plan` üzerinden çağırır (modül yoksa eski yola düşer).
+- **Önbellek/şema (Düzeltme 4):** yeni `lib/state-schema.js` (`STATE_SCHEMA_VERSION = 4`). Açılışta IndexedDB/localStorage kaydı buradan geçer: ileri/bilinmeyen sürüm, bozuk JSON, dizi olmayan koleksiyon → **güvenli varsayılan**; tek tek bozuk kayıtlar atılır, sağlıklı veri korunur, koleksiyonlar sınırlanır (predictions 4000 … ). `restoreState` okuma/yazmayı try-catch'e alır, onarım olduysa kaydı temizler ve **uygulamayı kilitlemez**; Bülten sekmesinde tek satır bilgi gösterir.
+- **Hata zinciri/döngü (Düzeltme 5):** dağıtım döngüsü adım listesiyle sınırlı (sabit adım sayısı), Modül 3 try-catch ile sarılı, `pipeline.runAnalysisPipeline` zaten aşama izolasyonlu (skor/ayak/plan hataları `stageErrors`), kupon planı doğrulanmadan dönmez.
+- **ÖLÇÜLEN TAKAS (dürüst, 290 arşiv havuzu, kazanan gizli, 1,25 TL):**
+
+  | bütçe | 4/6+ v260 (monoton değil) | 4/6+ v261 (KURAL A+B) | 6/6 v260 → v261 | ort. kolon |
+  |---|---|---|---|---|
+  | 80 TL | %41,4 | %36,2 | 7 → 7 | 61 → 50 |
+  | 120 TL | %43,8 | %39,7 | 10 → 8 | 94 → 81 |
+  | 300 TL | %55,2 | %47,9 | 12 → 11 | 232 → 198 |
+  | 600 TL | %61,4 | %53,1 | 18 → 13 | 462 → 386 |
+  | 1200 TL | %67,6 | %56,9 | 24 → 14 | 922 → 750 |
+
+  Yani **monotonluk + kaos banko yasağı 4/6+ için ~4–10 puan maliyetlidir**; karşılığında bütçe artışı at düşürmüyor (360 → 0 ihlal), kart etiketi kuponla çelişmiyor ve plan deterministik. Monotonluk zorunlu olduğu için bütçeyi tam doldurmayan (bir sonraki kapsam adımı bütçeyi aşan) planlar kabul edildi; atlama (skip) tabanlı doldurma denendi ve **monotonluğu bozduğu için** (403 ihlal) reddedildi.
+- **Doğrulama:** `npm test` **982 test (981 pass, 1 skip)**, `npm run verify:engine` **6/6 PASS**, `npm run build` **0 hata** (122 dosya sözdizimi, 49 index script, 60 ön önbellek girdisi, sürüm/rozet/AGENTS tutarlı, motor determinizm + KURAL A/B), `npm run smoke`, golden 2/2, `lock:verify` yeşil, dondurulmuş çekirdek yeşil. `lib/frozen-manifest.json` yeni modülleri kapsar.
+- **Değişen sözleşmeler (gerekçeli):** güvenli tabanın altındaki bütçe artık korumalı plan üretmez (ekonomik/yüksek risk yolu); `singleFloorOf` ikinci argüman (`chaos`) alır; `planProtected` `chaosFlags`/`chaosLegs`/`bankoLegs` döner; `verifyPlan` KURAL B'yi reddeder. Golden/live-coupon sayaçları bilinçli güncellendi (600 TL `[6,6,1,3,2,2]` → `[3,3,2,4,2,3]`, 432 kolon/540 TL aynı).
 
 ## Denetim notu (2026-12-14): golden/smoke canlı kupon planlayıcısını doğrulamıyor
 - **Uçtan uca denetim (v259 tabanı) tümüyle yeşil:** 930 test (929 pass, 1 skip), smoke PASS, golden 2/2, `lock:verify` 132 dosya, dondurulmuş çekirdek 11/11 hash birebir, `model:gate` model top-1 %30,03 / piyasa %30,27 (p=0,83) · top-3 %61,49 / %63,0 (p=0,15), arşiv dosyası `complete:true` (1.341/1.349), sürüm/cache/rozet/AGENTS/930 tutarlı, SW ön önbellek 44/44 index script, 0 yinelenen id, 8 API fonksiyonu (≤12), rewrite'lar çözülüyor. Canlı kupon yolu (coupon-protection) fikstürde deterministik, kolon×birim=tutar, bütçe içi, doğrulama OK, tabanlar (1900m dahil) korunuyor, bütçeyle monoton.
