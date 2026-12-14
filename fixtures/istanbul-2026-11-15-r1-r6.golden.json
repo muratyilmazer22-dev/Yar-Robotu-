@@ -21,16 +21,16 @@
     "budget": 600,
     "unit": 1.25,
     "counts": [
+      6,
+      6,
+      1,
       3,
-      3,
-      4,
       2,
-      2,
-      3
+      2
     ],
     "columns": 432,
     "total": 540,
-    "sixLegProbability": 0.044559590399999995,
+    "sixLegProbability": 0.077154840576,
     "budgetCoverageLimited": false
   },
   "scores": [
@@ -92,7 +92,8 @@
   "notes": [
     "v249: startStall bültendeki St sütunundan doldurulduğu için kapı sinyali kupon sırasına girdi; sayaçlar 2-3-4-5-2-2 → 2-2-4-5-2-3, kolon 480, TL 600.",
     "v251: altın test artık ÜRETİM yolunu (bağlam özellikli) doğruluyor; sayaçlar [2,2,4,5,2,3] → [3,3,4,2,2,3], kazanan sırası 7 → 8.",
-    "v252: restFit yönü ölçüme göre düzeltildi (28 gün zirve varsayımı kaldırıldı; ≤15 gün 0,96x · 31-60 1,08x). İlk-3 [2,3,5] → [2,3,5], kazanan sırası 8 → 8, sayaç [3,3,4,2,2,3] → [3,3,4,2,2,3]."
+    "v252: restFit yönü ölçüme göre düzeltildi (28 gün zirve varsayımı kaldırıldı; ≤15 gün 0,96x · 31-60 1,08x). İlk-3 [2,3,5] → [2,3,5], kazanan sırası 8 → 8, sayaç [3,3,4,2,2,3] → [3,3,4,2,2,3].",
+    "2026-12-14 (denetim): runAnalysisPipeline artık CANLI kupon planlayıcısını (coupon-protection planProtected) kullanır; altın snapshot kullanıcının bastığı kuponu doğrular. Sayaç [3,3,4,2,2,3] → [6,6,1,3,2,2] (432 kolon / 540 TL aynı), 6/6 %4,46 → %7,72. Puanlama ve kazanan sırası değişmedi."
   ],
   "context": "fixtures/istanbul-2026-11-15-r1-r6.context.json (gerçek arşivden, yarış tarihinden önceki startlarla)"
 }
