@@ -43,11 +43,8 @@
     textarea,input,select,.results-context-select{width:100%;border:1px solid #31435b;background:#0b1525;color:var(--text);border-radius:9px;padding:10px 11px;outline:none}
     textarea:focus,input:focus,select:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px #68a9ff22}
     textarea{min-height:170px;resize:vertical}
-    .compact-textarea{min-height:90px}
     .controls{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-top:12px}
     .control small{display:block;color:var(--muted);font-size:11px;margin:0 0 4px}
-    .checkbox-control{display:flex;align-items:center;gap:8px}
-    .checkbox-control input{width:auto;flex:none}
     .btn{border:0;border-radius:9px;padding:10px 15px;background:var(--accent);color:#081426;font-weight:750}
     .btn:hover{filter:brightness(1.08)}
     .btn.secondary{background:#20324a;color:#e4edf8;border:1px solid #31435b}
@@ -60,10 +57,7 @@
     .stat span{display:block;color:var(--muted);font-size:12px}
     .stat strong{display:block;font-size:20px;margin-top:3px}
     .race{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:14px;margin:10px 0;content-visibility:auto;contain-intrinsic-size:auto 420px}
-    .race-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}
-    .race-head h3{font-size:14px;margin:0}
-    .pill{border-radius:99px;padding:3px 9px;background:#213654;color:#bddaff;font-size:11px}
-    .table-wrap,.table-scroll{overflow:auto}
+    .table-scroll{overflow:auto}
     table{width:100%;border-collapse:collapse;font-size:13px}
     th,td{text-align:left;padding:8px;border-bottom:1px solid #23334a;white-space:nowrap}
     th{font-size:11px;color:var(--muted);font-weight:600}
@@ -101,8 +95,8 @@
     .coupon-total{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;font-size:14px}
     .coupon-total strong{white-space:nowrap}
     .coupon-total span{color:var(--muted);font-size:12px}
-    .coupon-details,.coupon-notes,.coupon-leg-detail{margin-top:10px}
-    .coupon-details summary,.coupon-notes summary,.coupon-leg-detail summary{cursor:pointer;color:var(--accent);font-weight:650;font-size:12px}
+    .coupon-notes,.coupon-leg-detail{margin-top:10px}
+    .coupon-notes summary,.coupon-leg-detail summary{cursor:pointer;color:var(--accent);font-weight:650;font-size:12px}
     .coupon-notes{border-top:1px solid var(--line);padding-top:8px}
     .coupon-leg-reason{display:block;margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
     .coupon-leg-summary{color:var(--green)}
@@ -115,10 +109,6 @@
     .coupon-record:first-child{border-top:0}
     .coupon-record h3{margin:0 0 4px;font-size:14px}
     .coupon-record p{margin:4px 0;color:var(--muted);font-size:13px}
-    .coupon-net{font-weight:700;color:var(--green)}
-    .coupon-net.negative{color:var(--red)}
-    .leg-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
-    .leg-result-grid label{font-size:11px;color:var(--muted)}
     .analysis-details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
     .analysis-details summary{cursor:pointer;color:var(--accent);font-weight:700}
     .analysis-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
@@ -154,7 +144,6 @@
     .horse-reasoning{grid-column:2/-1;border:1px solid var(--line);border-radius:9px;background:var(--surface2);padding:9px 11px;color:var(--muted);font-size:12px}
     .horse-reasoning summary{cursor:pointer;color:var(--accent);font-weight:700}
     .horse-reasoning-body{padding-top:4px}
-    .historical-evidence{color:var(--muted);font-size:11px;line-height:1.45}
     .historical-summary{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface2)}
     .result-image-import{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
     .result-image-import>summary,.result-comparison-details>summary{cursor:pointer;color:var(--accent);font-weight:650}
@@ -163,8 +152,7 @@
     .results-context-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
     .results-textarea{min-height:180px;max-height:48vh}
     .results-entry-help{margin:0 0 14px}
-    .results-advanced-tools{margin:10px 0}
-    .results-advanced-tools>summary,.results-training-details>summary,.results-tools>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:10px 0}
+    .results-training-details>summary,.results-tools>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:10px 0}
     .results-training-details{margin-top:14px}
     .results-training-details>div{padding-top:10px}
     .results-tools-content{display:grid;gap:14px;margin-top:10px}
@@ -174,7 +162,6 @@
     .memory-section>summary{cursor:pointer;color:var(--text);font-weight:700;padding:8px 0}
     .memory-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
     .memory-actions[hidden]{display:none}
-    .firebase-auth-form{align-items:flex-end}
     .memory-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
     .memory-note-list{display:grid;gap:10px;margin-top:14px}
     .memory-note{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
@@ -200,17 +187,11 @@
     .auth-status.error{color:var(--red)}
     .backtest-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
     .backtest-controls .control{flex:1 1 140px;min-width:0}
-    .shadow-signal-attestation{display:flex;align-items:flex-start;gap:10px;margin-top:12px}
-    .shadow-signal-attestation input{width:auto;flex:0 0 auto;margin-top:4px}
-    .coupon-settings{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-    .coupon-settings .control{display:flex;flex-direction:column;gap:7px;min-width:0}
-    .coupon-settings .control>small:first-child{min-height:2.4em;display:flex;align-items:flex-end}
-    .coupon-settings .control input,.coupon-settings .control select{height:44px}
     .meter,.pre-race-check{margin:8px 0;font-size:12px;color:var(--muted)}
     .pre-race-check strong{color:var(--text)}
     .small-kurgu-best td{background:var(--surface2)}
     [aria-busy="true"]{cursor:progress}
-    @media(max-width:720px){.controls{grid-template-columns:1fr 1fr}.controls .btn{grid-column:1/-1}.coupon-settings,.results-context-controls{grid-template-columns:1fr}.bulletin-budget{grid-template-columns:1fr}}
+    @media(max-width:720px){.controls{grid-template-columns:1fr 1fr}.controls .btn{grid-column:1/-1}.results-context-controls{grid-template-columns:1fr}.bulletin-budget{grid-template-columns:1fr}}
     @media(max-width:650px){.shell{padding:14px 12px 40px}.topbar{gap:8px}.card{padding:15px}.section-nav{gap:4px;padding:5px}.section-tab{min-height:42px;padding:8px 5px;font-size:12px}stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:10px}.stat strong{font-size:17px}.results-submit-actions{position:sticky;bottom:0;z-index:5;margin:10px -15px -15px;padding:10px 15px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}.results-submit-actions .btn{width:100%;min-height:48px}.memory-actions{flex-direction:column}.memory-actions .btn{width:100%}input,select,textarea{font-size:16px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
     .race,.coupon,.coupon-record{content-visibility:auto;contain-intrinsic-size:auto 420px}
@@ -259,7 +240,7 @@
     <section class="panel" id="panel-kurgu" role="tabpanel" aria-labelledby="tab-kurgu" tabindex="0">
       <section class="card kurgu-coupons-card" aria-labelledby="kurguCouponsTitle">
         <h2 id="kurguCouponsTitle">Altılı kuponları</h2>
-        <p class="sub" id="kurguCouponsHint">Bülten sekmesindeki bütçe ve birim fiyatla hesaplanır; birinci ve ikinci altılı kuponu doğrudan burada gösterilir.</p>
+        <p class="sub">Bülten sekmesindeki bütçe ve birim fiyatla hesaplanır; birinci ve ikinci altılı kuponu doğrudan burada gösterilir.</p>
         <p class="sub coupon-mode-note" id="couponModeNote">Kupon, her koşunun model sıralaması korunarak bütçeye göre kurulur.</p>
         <p class="alert" id="rankingChangeWarning" role="status" hidden></p>
         <div id="kurguCoupons" class="kurgu-coupons" aria-live="polite"><p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p></div>
@@ -491,6 +472,6 @@
   <script src="/lib/archive-numbering.js"></script>
   <script src="/lib/pool-value.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v255</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v257</div>
 </body>
 </html>

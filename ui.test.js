@@ -302,28 +302,17 @@ test('an empty or zero budget uses a safe default instead of an unlimited coupon
 });
 
 
-test('the coupon card shows the payout range', () => {
+test('coupon payout and expected return come from the pool-value block, not a dead card label', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  assert.match(script, /function couponPayoutLabel\(coupon\)/);
-  assert.match(script, /coupon\?\.payoutRange/);
-  assert.match(script, /tutarsa tahmini ikramiye/);
-  assert.match(script, /couponPayoutLabel\(coupon\)/);
+  // The full-coupon card that once printed these inline was removed; the economics now live in
+  // the pool-value block. The old label helpers were orphaned dead code, so they must stay gone.
+  assert.doesNotMatch(script, /function couponPayoutLabel\(coupon\)/);
+  assert.doesNotMatch(script, /function couponReturnLabel\(coupon\)/);
+  assert.match(script, /function poolValueCouponLine\(/);
+  assert.match(script, /tahmini getiri \$\{value\.expectedReturn\.toFixed\(2\)\} TL/);
+  assert.match(script, /en olası kombinasyonda kolona ~\$\{formatTryAmount\(value\.payoutPerWinner\)\}/);
+  assert.match(script, /window\.RacePoolValue\.STAKE_TAKEOUT/);
   assert.doesNotMatch(script, /function featureCoverageOf\(races\)/);
-});
-
-test('the coupon payout line says when even the best case pays less than the cost', () => {
-  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  // `low` is the most popular pick winning every leg; below the coupon's own cost a 6/6 loses money.
-  assert.match(script, /const payout = `tutarsa tahmini ikramiye/);
-  assert.match(script, /low < total \? `\$\{payout\} · en iyi durumda bile maliyetin altında` : payout/);
-});
-
-test('the coupon card states the long-run expected return of its cost', () => {
-  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  assert.match(script, /function couponReturnLabel\(coupon\)/);
-  assert.match(script, /window\.CouponOptimizer\?\.STAKE_TAKEOUT/);
-  assert.match(script, /uzun vadeli beklenen getiri/);
-  assert.match(script, /couponReturnLabel\(coupon\)/);
 });
 
 test('the coupon card names the source of its 6/6 estimate', () => {
@@ -334,12 +323,13 @@ test('the coupon card names the source of its 6/6 estimate', () => {
   assert.doesNotMatch(script, /`tahmini 6\/6 %\$\{\(probability \* 100\)\.toFixed\(2\)\}`/);
 });
 
-test('the coupon card states what full coverage would cost', () => {
+test('the coupon card states what full coverage would cost, from the live coverage note', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  assert.match(script, /function couponCoverageGapLabel\(coupon\)/);
-  assert.match(script, /Tam kapsam \(her ayakta \$\{target\} at\)/);
-  assert.match(script, /window\.CouponOptimizer\?\.coverageCost\?\.\(coupon, target, total \/ columns\)/);
-  assert.match(script, /couponCoverageGapLabel\(coupon\)/);
+  // Coverage cost is rendered inline by coverageCostNote; the old couponCoverageGapLabel was
+  // orphaned dead code and must not come back.
+  assert.doesNotMatch(script, /function couponCoverageGapLabel\(coupon\)/);
+  assert.match(script, /Kapsam maliyeti \(tüm ayaklarda en az N at\)/);
+  assert.match(script, /window\.CouponOptimizer\.coverageCost\(coupon, target, unitPrice\)/);
 });
 
 test('the coupon card states whether the market is concentrated or diffuse', () => {

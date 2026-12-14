@@ -7,6 +7,14 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v257)
+- Cache: `race-analysis-shell-v257`; tests: 926.
+- **Uçtan uca kalıntı temizliği (davranış değişmedi).** `script.js` içinde yalnızca v231'de kaldırılan "tam kupon kartı" sonrası **sahipsiz kalan 5 ölü fonksiyon** silindi: `roundBudget`, `couponPickLine`, `couponPayoutLabel`, `couponReturnLabel`, `couponCoverageGapLabel`. Hiçbiri üretimde çağrılmıyordu; `ui.test.js` yalnızca kendi bildirim satırlarını pinliyordu (yanlış pozitif). Testler artık **canlı yolu** doğruluyor: ikramiye/beklenen getiri `poolValueCouponLine` (havuz bloğu), kapsam maliyeti `coverageCostNote` üzerinden; ölü fonksiyonların geri gelmemesi `doesNotMatch` ile pinli.
+- **13 ölü CSS sınıfı kaldırıldı** (index.html): `checkbox-control`, `compact-textarea`, `coupon-details`, `coupon-net`, `coupon-settings`, `firebase-auth-form`, `historical-evidence`, `leg-result-grid`, `race-head`, `results-advanced-tools`, `shadow-signal-attestation`, `pill`, `table-wrap`. Paylaşılan seçicilerde yalnız ölü kısım çıkarıldı (`table-scroll`, `coupon-notes`, `coupon-leg-detail`, `results-training-details`, `results-tools`, `results-context-controls` korundu). `difficulty-easy/hard/chaos` dinamik (`difficulty-${key}`) olduğu için **korundu**.
+- **Sahipsiz `id="kurguCouponsHint"` kaldırıldı** (hiçbir JS/CSS/test referansı yoktu).
+- **Değişmeyen:** puanlama ağırlıkları, kupon dağıtımı, kalibrasyon, dondurulmuş çekirdek (`scoring`/`parser`/`coupon-optimizer`/`pipeline`/`ekuri`/`small-kurgu`/`probability-calibration`/`harville`/`jockey-pair`/`coupon-protection`/`model-gate`), arşiv ve API sözleşmeleri. `payoutRange` çekirdekte üretilmeye devam ediyor (sözleşme verisi); yalnız istemcideki ölü tüketici kaldırıldı.
+- **Doğrulama:** 926 test (925 pass, 1 skip), smoke PASS, golden 2/2, `lock:verify` yeşil. Cache `race-analysis-shell-v257` (istemci varlığı değişti: script.js, index.html, service-worker.js).
+
 ## Current state (v256)
 - Cache: `race-analysis-shell-v255` (istemci varlığı değişmedi); tests: 928.
 - **"Model piyasayı geçmiyor" sorusu kapatıldı — ölçümle, kapıyla ve dondurmayla.** Yeni `scripts/model-gate.js` (`npm run model:gate`) arşivi üretim modülleriyle puanlar ve model ile piyasayı **eşleşmiş** olarak kıyaslar (McNemar kesin binom).

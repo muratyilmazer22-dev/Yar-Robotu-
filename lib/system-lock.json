@@ -24,7 +24,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "96bf986922befd592925f99a05ccdf054847ec31eb0729815d93111a194d06e7",
+    "index.html": "beec59fbbc8b6278cf5e552fd827000666f74effd4013763d17706036fe99607",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -115,7 +115,7 @@
     "parser.js": "c90db9502d5793fc6cc760d3142f539291b9060bee2084f68b21788d138965c2",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "6c16b53b465e14c740d207e6a96cb4ead9620ec36142c6ff2de8f86f37117fca",
-    "script.js": "a96a96f539481ff90f1327dc5398c816c54b76e08c8400480885fd5ccd523c31",
+    "script.js": "acd41963f2e255808066623145aee5d072a3412f9078a60212d7737f8440c01f",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -131,7 +131,7 @@
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "176efe942c7345063ababdcfdb28b86db1b93858d8c528abd40496bf58c7e4ba",
+    "service-worker.js": "976131c8e4e61085ae207b83592549e4f466023e8b5ba25b7df849e2ce2e43dc",
     "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
   },
   "approvals": [
@@ -2773,6 +2773,27 @@
       "approvedBy": "kullanıcı",
       "date": "2026-12-14",
       "reason": "v256: model-vs-market ölçüm kapısı (scripts/model-gate.js + npm run model:gate + CI adımı) eklendi; çekirdek dondurmaya alındı. 1.262 koşuda model top-1 %30,03 / piyasa %30,27 (p=0,83), top-3 %61,49 / %63,00 (p=0,15) — model piyasayı geçmiyor; harman ve piyasa-only sıra da kanıt vermedi. Ağırlık, kalibrasyon, kupon değişmedi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "beec59fbbc8b6278cf5e552fd827000666f74effd4013763d17706036fe99607",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v257 residue cleanup: script.js'ten 5 olu fonksiyon (roundBudget, couponPickLine, couponPayoutLabel, couponReturnLabel, couponCoverageGapLabel), index.html'den 13 olu CSS sinifi ve sahipsiz kurguCouponsHint id kaldirildi; service-worker cache v257"
+    },
+    {
+      "file": "script.js",
+      "sha256": "acd41963f2e255808066623145aee5d072a3412f9078a60212d7737f8440c01f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v257 residue cleanup: script.js'ten 5 olu fonksiyon (roundBudget, couponPickLine, couponPayoutLabel, couponReturnLabel, couponCoverageGapLabel), index.html'den 13 olu CSS sinifi ve sahipsiz kurguCouponsHint id kaldirildi; service-worker cache v257"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "976131c8e4e61085ae207b83592549e4f466023e8b5ba25b7df849e2ce2e43dc",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v257 residue cleanup: script.js'ten 5 olu fonksiyon (roundBudget, couponPickLine, couponPayoutLabel, couponReturnLabel, couponCoverageGapLabel), index.html'den 13 olu CSS sinifi ve sahipsiz kurguCouponsHint id kaldirildi; service-worker cache v257"
     }
   ]
 }

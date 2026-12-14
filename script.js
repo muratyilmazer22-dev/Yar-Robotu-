@@ -2627,21 +2627,6 @@ function parseBudgetAmount(value) {
   if (!text) return null;
   return parseNumber(text.includes(",") ? text : text.replace(/\.(?=\d{3}(\D|$))/g, ""));
 }
-function roundBudget(value) {
-  return Math.round(value * 100) / 100;
-}
-function couponPickLine(coupon) {
-  return (coupon.picks || []).map((pick) => {
-    const units = (pick.ranked || []).slice(0, Math.max(1, Number(pick.count) || 1));
-    const labels = units.map((unit) => {
-      const numbers = [...new Set([unit.number, ...(Array.isArray(unit.members) ? unit.members.map((member) => member.number) : [])]
-        .map((number) => Number(number))
-        .filter((number) => Number.isSafeInteger(number) && number > 0))];
-      return numbers.length ? numbers.map((number) => `#${number}`).join("+") : "?";
-    });
-    return `${pick.no}: ${labels.join(" ")}`;
-  }).join(" · ");
-}
 function kurguRecommendation(context, unit) {
   if (!context || context.error || !Array.isArray(context.poolPlan) || !context.poolPlan.length) return null;
   const pools = context.poolPlan.map(({ start, ordinal }) => {
@@ -2711,45 +2696,11 @@ function formatTryAmount(value) {
   if (value >= 1e6) return `${(value / 1e6).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} mn TL`;
   return `${Math.round(value).toLocaleString("tr-TR")} TL`;
 }
-function couponPayoutLabel(coupon) {
-  const range = coupon?.payoutRange;
-  const takeout = Number(window.CouponOptimizer?.STAKE_TAKEOUT);
-  const columns = Number(coupon?.columns);
-  const total = Number(coupon?.total);
-  if (!range || !(takeout > 0 && takeout < 1) || !(columns > 0) || !(total > 0)) return "";
-  const unit = total / columns;
-  const low = unit * (1 - takeout) / Number(range.best);
-  const high = unit * (1 - takeout) / Number(range.worst);
-  if (!(low > 0) || !(high > 0) || high < low) return "";
-  const payout = `tutarsa tahmini ikramiye ${formatTryAmount(low)}–${formatTryAmount(high)}`;
-  // `low` is the payout when the most popular pick wins every leg. If even that is below the
-  // coupon's own cost, a 6/6 loses money and the range alone reads like a profit.
-  return low < total ? `${payout} · en iyi durumda bile maliyetin altında` : payout;
-}
-function couponReturnLabel(coupon) {
-  const takeout = Number(window.CouponOptimizer?.STAKE_TAKEOUT);
-  if (!Number.isFinite(takeout) || takeout <= 0 || takeout >= 1) return "";
-  const cost = Number(coupon?.total);
-  if (!Number.isFinite(cost) || cost <= 0) return "";
-  const expected = cost * (1 - takeout);
-  return `uzun vadeli beklenen getiri ~${expected.toFixed(2)} TL (maliyetin %${((1 - takeout) * 100).toFixed(1)}'i)`;
-}
 function couponPoolConfidenceLabel(coupon) {
   const picks = Array.isArray(coupon?.picks) ? coupon.picks : [];
   if (picks.length !== 6) return "";
   const legs = picks.map((pick) => pick?.ranked || []);
   return window.RacePoolConfidence?.label?.(legs, coupon?.total) || "";
-}
-function couponCoverageGapLabel(coupon) {
-  const counts = Array.isArray(coupon?.counts) ? coupon.counts.map((value) => Number(value) || 0) : [];
-  const columns = Number(coupon?.columns);
-  const total = Number(coupon?.total);
-  if (counts.length !== 6 || !(columns > 0) || !(total > 0)) return "";
-  const target = 5;
-  if (counts.every((count) => count >= target)) return "";
-  const cost = window.CouponOptimizer?.coverageCost?.(coupon, target, total / columns);
-  if (!cost || !(cost.columns > columns)) return "";
-  return `Tam kapsam (her ayakta ${target} at): ${cost.columns.toLocaleString("tr-TR")} kolon · ${Math.round(cost.total).toLocaleString("tr-TR")} TL — bu bütçe ${columns} kolon.`;
 }
 function readRankingSnapshot() {
   try {
