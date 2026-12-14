@@ -294,10 +294,10 @@
       const sixLegPlanBlock = document.createElement('section');
       if (sixLegPlan) {
         const planTitle = document.createElement('h3');
-        planTitle.textContent = '6/6 avcısı · bütçeli geçmiş test';
+        planTitle.textContent = 'Kupon planları · bütçeli geçmiş test';
         const planNote = document.createElement('p');
         planNote.className = 'sub';
-        planNote.textContent = sixLegPlan.note || 'Dengeli ve 6/6 avcısı kupon planları aynı arşiv pool’larında karşılaştırılır. Ödeme/ROI bu testte yoktur.';
+        planNote.textContent = sixLegPlan.note || 'Canlı kupon (koruma), Dengeli ve 6/6 avcısı planları aynı arşiv havuzlarında karşılaştırılır. Ödeme/ROI bu testte yoktur.';
         const planList = document.createElement('ul');
         for (const pool of sixLegPlan.results || []) {
           const poolItem = document.createElement('li');
@@ -323,10 +323,11 @@
             }
           }
           for (const row of pool.byBudget || []) {
+            const guarded = row.guarded || {};
             const balanced = row.balanced || {};
             const hunter = row.sixHunter || {};
             const item = document.createElement('li');
-            item.textContent = `${row.budget} TL · Dengeli: 6/6 ${balanced.sixOfSix ?? 0}/${balanced.pools ?? 0}, 5/6 ${balanced.fiveOfSix ?? 0}, 4/6 ${balanced.fourOfSix ?? 0}, ort. ${balanced.averageHits ?? '—'} ayak · 6/6 avcısı: 6/6 ${hunter.sixOfSix ?? 0}/${hunter.pools ?? 0}, 5/6 ${hunter.fiveOfSix ?? 0}, 4/6 ${hunter.fourOfSix ?? 0}, ort. ${hunter.averageHits ?? '—'} ayak`;
+            item.textContent = `${row.budget} TL · Kupon koruması (canlı kupon): 6/6 ${guarded.sixOfSix ?? 0}/${guarded.pools ?? 0}, 5/6 ${guarded.fiveOfSix ?? 0}, 4/6 ${guarded.fourOfSix ?? 0}, ort. ${guarded.averageHits ?? '—'} ayak · Dengeli: 6/6 ${balanced.sixOfSix ?? 0}/${balanced.pools ?? 0}, 5/6 ${balanced.fiveOfSix ?? 0}, 4/6 ${balanced.fourOfSix ?? 0}, ort. ${balanced.averageHits ?? '—'} ayak · 6/6 avcısı: 6/6 ${hunter.sixOfSix ?? 0}/${hunter.pools ?? 0}, 5/6 ${hunter.fiveOfSix ?? 0}, 4/6 ${hunter.fourOfSix ?? 0}, ort. ${hunter.averageHits ?? '—'} ayak`;
             planList.append(item);
           }
         }
