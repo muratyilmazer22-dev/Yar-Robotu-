@@ -902,10 +902,10 @@ test('ranks single candidates and marks protected market legs as non-single', ()
 test('recommends venue-specific unit prices and falls back to TJK', () => {
   assert.deepEqual(recommendedUnitPrice('Finger Lakes · ABD'), { price: 1.75, label: "Finger Lakes 4'lü Ganyan" });
   assert.deepEqual(recommendedUnitPrice('San Isidro · Arjantin'), { price: 1.00, label: "San Isidro 6'lı Ganyan" });
-  assert.deepEqual(recommendedUnitPrice('İstanbul · Türkiye'), { price: 1.25, label: "TJK 6'lı Ganyan" });
-  assert.deepEqual(recommendedUnitPrice('İstanbul'), { price: 1.25, label: "TJK 6'lı Ganyan" });
-  assert.deepEqual(recommendedUnitPrice('ŞANLIURFA'), { price: 1.25, label: "TJK 6'lı Ganyan" });
-  assert.deepEqual(recommendedUnitPrice('Bilinmeyen Hipodrom'), { price: 1.25, label: "TJK 6'lı Ganyan (varsayılan)" });
+  assert.deepEqual(recommendedUnitPrice('İstanbul · Türkiye'), { price: 1.25, label: "TJK Yerli 6'lı Ganyan (otomatik algılandı)" });
+  assert.deepEqual(recommendedUnitPrice('İstanbul'), { price: 1.25, label: "TJK Yerli 6'lı Ganyan (otomatik algılandı)" });
+  assert.deepEqual(recommendedUnitPrice('ŞANLIURFA'), { price: 1.25, label: "TJK Yerli 6'lı Ganyan (otomatik algılandı)" });
+  assert.deepEqual(recommendedUnitPrice('Bilinmeyen Hipodrom'), { price: 1.25, label: "TJK Yerli 6'lı Ganyan (varsayılan)" });
   assert.equal(isRecommendedUnitPrice('San Isidro · Arjantin', '1.00'), true);
   assert.equal(isRecommendedUnitPrice('San Isidro · Arjantin', '1,00'), true);
   assert.equal(isRecommendedUnitPrice('San Isidro · Arjantin', '1.25'), false);
@@ -915,9 +915,9 @@ test('recommends venue-specific unit prices and falls back to TJK', () => {
 });
 
 test('a foreign meeting uses a 1.00 TL column so 64 TL buys 64 columns', () => {
-  assert.deepEqual(recommendedUnitPrice('Gulfstream Park · ABD', { foreign: true }), { price: 1.00, label: "Yabancı 6'lı Ganyan" });
-  assert.deepEqual(recommendedUnitPrice('Deauville · Fransa', { foreign: true }), { price: 1.00, label: "Yabancı 6'lı Ganyan" });
-  assert.deepEqual(recommendedUnitPrice('Bilinmeyen Hipodrom', { foreign: true }), { price: 1.00, label: "Yabancı 6'lı Ganyan" });
+  assert.deepEqual(recommendedUnitPrice('Gulfstream Park · ABD', { foreign: true }), { price: 1.00, label: "TJK Yabancı 6'lı Ganyan (otomatik algılandı)" });
+  assert.deepEqual(recommendedUnitPrice('Deauville · Fransa', { foreign: true }), { price: 1.00, label: "TJK Yabancı 6'lı Ganyan (otomatik algılandı)" });
+  assert.deepEqual(recommendedUnitPrice('Bilinmeyen Hipodrom', { foreign: true }), { price: 1.00, label: "TJK Yabancı 6'lı Ganyan (otomatik algılandı)" });
   // A named foreign pool keeps its own price even when the venue is foreign.
   assert.deepEqual(recommendedUnitPrice('Finger Lakes · ABD', { foreign: true }), { price: 1.75, label: "Finger Lakes 4'lü Ganyan" });
   assert.equal(isRecommendedUnitPrice('Gulfstream Park · ABD', '1.00', { foreign: true }), true);

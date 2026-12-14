@@ -73,9 +73,49 @@ assert.equal(flags.isEnabled('liveDosageMerge'), true);
 assert.equal(boundary.guard('smoke', () => 'ok'), 'ok');
 assert.equal(boundary.guard('smoke-error', () => { throw new Error('boom'); }, 'safe'), 'safe');
 
+// Birim fiyat: yerli kart 1.25 TL, yabancı kart 1.00 TL. İki kartta da analiz, kupon ve bütçe
+// dağılımı aynı motorla çalışır; birim fiyat yalnızca parayı değiştirir.
+const optimizer = require('../lib/coupon-optimizer');
+const domesticMeta = parser.parseBulletinMetadata(fixture);
+const domesticUnit = optimizer.recommendedUnitPrice(
+  [domesticMeta.city, domesticMeta.country].filter(Boolean).join(' · '),
+  { foreign: false }
+);
+assert.equal(domesticUnit.price, 1.25, 'yerli kart birim fiyatı 1.25 TL olmalı');
+
+const foreignFixture = (() => {
+  const lines = ['Gulfstream Park 14.12.2026'];
+  for (let race = 1; race <= 6; race += 1) {
+    lines.push(`${race}. Race 14.00 Allowance, 3yo, 1600 Dirt`);
+    lines.push('N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | Gny | AGF | St');
+    for (let horse = 1; horse <= 8; horse += 1) {
+      lines.push(`${horse} | TEST HORSE ${race}-${horse} | 3y | ${52 + horse} | J OCKEY ${horse} | ${90 - horse * 5} | 123456 | ${(3 + horse).toFixed(2)} | ${14 - horse} | ${horse}`);
+    }
+    lines.push('');
+  }
+  return lines.join('\n');
+})();
+const foreignDetailed = parser.parseRacesDetailed(foreignFixture);
+assert.equal(foreignDetailed.races.length, 6, 'yabancı kart 6 koşu okunmalı');
+const foreignMeta = parser.parseBulletinMetadata(foreignFixture);
+assert.equal(foreignMeta.countryCode, 'US');
+assert.equal(foreignMeta.city, 'Gulfstream Park');
+const foreignUnit = optimizer.recommendedUnitPrice(
+  [foreignMeta.city, foreignMeta.country].filter(Boolean).join(' · '),
+  { foreign: true }
+);
+assert.equal(foreignUnit.price, 1.00, 'yabancı kart birim fiyatı 1.00 TL olmalı');
+const foreignRun = pipeline.runAnalysisPipeline(foreignFixture, { budget: 96, unit: 1.00, historicalSignals: {} });
+assert.equal(foreignRun.ok, true, foreignRun.error || 'yabancı kupon kurulamadı');
+assert.ok(Math.abs(foreignRun.plan.columns * 1.00 - foreignRun.plan.total) < 0.011, 'yabancı kolon x birim = tutar');
+assert.ok(foreignRun.plan.total <= 96 + 1e-9, 'yabancı kupon bütçeyi aşmamalı');
+assertClean(foreignRun.rankings, 'foreign-rankings');
+assertClean(foreignRun.plan, 'foreign-plan');
+
 console.log('E2E SMOKE: PASS');
 console.log(`Bülten: ${detailed.races.length} koşu / ${detailed.races.reduce((n, r) => n + r.horses.length, 0)} at · uyarı ${detailed.warnings.length} · bloklayan ${(detailed.blockingWarnings || []).length}`);
 console.log(`Hedef: 3. Koşu · ${detailed.races[2].horses.length} at · gerçek kazanan #${golden.target.winner} ${golden.target.winnerName} · model sırası ${golden.target.winnerRank}`);
 console.log(`Kupon: ${run.plan.columns} kolon · ${run.plan.total} TL · 6/6 %${(run.plan.sixLegProbability * 100).toFixed(4)} · bütçe kapsamı ${run.plan.budgetCoverageLimited ? 'daraltıldı' : 'tam'}`);
 console.log(`Canlı dosaj birleşimi: ${merged.dosageDistanceFit} · Sadler's Wells ${sadler.componentCoverage} · tempo vekili ${proxy.label}`);
+console.log(`Yabancı kart: ${foreignMeta.city} · ${foreignRun.plan.columns} kolon · ${foreignRun.plan.total} TL (birim ${foreignUnit.price.toFixed(2)} TL)`);
 console.log('NaN: 0 · undefined: 0 · bloklayıcı uyarı: 0');

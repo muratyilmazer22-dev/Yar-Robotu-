@@ -2518,13 +2518,26 @@ function getPoolLabel(poolKey) {
 function updateUnitPriceHint({ apply = false, venueText = "", foreign = false } = {}) {
   const input = $("birimInput");
   const hint = $("birimFiyatOneri");
-  if (!input || !window.CouponOptimizer?.recommendedUnitPrice) return;
-  const recommended = window.CouponOptimizer.recommendedUnitPrice(venueText, { foreign });
+  if (!input) return;
+  // The hint is advisory: a parser or module failure must never stop typing or analysis.
+  const detected = window.RaceErrorBoundary?.guard
+    ? window.RaceErrorBoundary.guard("unit-price", () => window.CouponOptimizer?.recommendedUnitPrice?.(venueText, { foreign }), null)
+    : window.CouponOptimizer?.recommendedUnitPrice?.(venueText, { foreign });
+  const recommended = detected && Number.isFinite(Number(detected.price))
+    ? detected
+    : { price: 1.25, label: "TJK Yerli 6'lı Ganyan (varsayılan)" };
   if (hint) hint.textContent = `Önerilen birim: ${recommended.price.toFixed(2)} TL · ${recommended.label}`;
   if (apply && input.dataset.auto !== "false") {
     input.value = recommended.price.toFixed(2);
     input.dataset.auto = "true";
   }
+}
+
+// A manual unit price survives typing, but a new bulletin (paste or clear) re-enables
+// detection so a domestic card cannot keep a foreign 1.00 TL price (or the reverse).
+function resetUnitPriceAuto() {
+  const input = $("birimInput");
+  if (input) input.dataset.auto = "true";
 }
 
 function setVenueNotice(text, isError = false) {
@@ -2553,11 +2566,14 @@ function venueDetectionFor(text, metadata) {
   const record = { key, candidates, city: "", hits: 0, total: 0, runnerUp: null, pending: null };
   venueDetection = record;
   if (candidates.length < 2) return record;
+  const date = metadata?.date || "";
+  if (!date) return record;
+  // Parsing every runner is the expensive part of a paste, so it runs only when the header
+  // really lists several candidate tracks and the card carries a date to query workouts with.
   const horseNames = (window.RaceParser?.parseRacesDetailed?.(text)?.races || [])
     .flatMap((race) => (race.horses || []).map((horse) => horse.name))
     .filter(Boolean);
-  const date = metadata?.date || "";
-  if (!horseNames.length || !date) return record;
+  if (!horseNames.length) return record;
   record.pending = (async () => {
     const workoutsByCity = {};
     await Promise.all(candidates.map(async (city) => {
@@ -2577,12 +2593,39 @@ function venueDetectionFor(text, metadata) {
   return record;
 }
 
-function syncVenueFromBulletin(text) {
-  if (!window.RaceParser?.parseBulletinMetadata) return;
+let venueMetadataCache = { key: "", metadata: null, venues: [] };
+function venueMetadataFor(text) {
+  const key = bulletinFingerprint(text);
+  if (venueMetadataCache.key === key) return venueMetadataCache;
   const metadata = window.RaceParser.parseBulletinMetadata(text);
   const venues = window.RaceParser.parseBulletinVenues?.(text) || [];
+  venueMetadataCache = { key, metadata, venues };
+  return venueMetadataCache;
+}
+
+// The parser's country code is authoritative. When it is missing, a header whose candidate
+// tracks are all foreign is still a foreign card; a mixed (Karma) header is not.
+function venueIsForeign(metadata, venues) {
+  const code = String(metadata?.countryCode || "").toLocaleUpperCase("tr-TR");
+  if (code) return code !== "TR";
+  const list = Array.isArray(venues) ? venues.filter((venue) => venue?.countryCode) : [];
+  if (!list.length) return false;
+  return list.every((venue) => String(venue.countryCode).toLocaleUpperCase("tr-TR") !== "TR");
+}
+
+function syncVenueFromBulletin(text) {
+  if (!window.RaceParser?.parseBulletinMetadata) return;
+  let metadata;
+  let venues;
+  try {
+    ({ metadata, venues } = venueMetadataFor(text));
+  } catch {
+    setVenueNotice("Hipodrom otomatik algılanamadı; analiz hipodrom etiketi olmadan başlar.", true);
+    updateUnitPriceHint({ apply: true, venueText: "", foreign: false });
+    return;
+  }
   const venueText = [metadata.city, metadata.country].filter(Boolean).join(" · ");
-  const foreign = Boolean(metadata.countryCode && String(metadata.countryCode).toLocaleUpperCase("tr-TR") !== "TR");
+  const foreign = venueIsForeign(metadata, venues);
   if (metadata.city) {
     setVenueNotice(`${venueText} otomatik algılandı.`);
     updateUnitPriceHint({ apply: true, venueText, foreign });
@@ -4575,8 +4618,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     clearTimeout(venueDetectTimer);
     venueDetectTimer = window.setTimeout(() => syncVenueFromBulletin($("hamBultenInput")?.value || ""), delay);
   };
+  let previousBulletinText = $("hamBultenInput")?.value || "";
   $("hamBultenInput")?.addEventListener("input", () => {
     const bulletinText = $("hamBultenInput").value;
+    // Typing the first character of a new bulletin is a new card: detection takes over again.
+    if (!previousBulletinText.trim() && bulletinText.trim()) resetUnitPriceAuto();
+    previousBulletinText = bulletinText;
     saveBulletinDraft("program", { text: bulletinText });
     scheduleVenueDetection(300);
   });
@@ -4592,26 +4639,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     void analyze();
   };
   $("hamBultenInput")?.addEventListener("paste", () => {
+    // A pasted card replaces the previous one, so a manual price from the old card must not
+    // survive: domestic 1.25 TL and foreign 1.00 TL are detected again for this bulletin.
+    resetUnitPriceAuto();
     scheduleVenueDetection(0);
     clearTimeout(autoAnalyzeTimer);
     autoAnalyzeTimer = window.setTimeout(tryAutoAnalyze, 600);
   });
   syncVenueFromBulletin($("hamBultenInput")?.value || "");
-  const invalidateAnalyzedCoupon = () => {
-    analysisSnapshot = null;
-    lastAnalyzedBulletin = "";
-    lastCoupons = {};
-    lastAnalysis = [];
-    lastParsedRaces = [];
-    lastRankingChangeWarning = "";
+  let invalidateTimer = null;
+  const renderInvalidatedBulletin = () => {
     renderRankingChangeWarning();
-    analysisRenderToken += 1;
-    analysisReasoningCache.clear();
-    analysisTableCache.clear();
     $("kosuSonucAlani")?.replaceChildren();
     $("bultenOnizleme")?.replaceChildren();
     renderKurguCoupons();
-      $("dogrulamaRaporuAlani")?.replaceChildren();
+    $("dogrulamaRaporuAlani")?.replaceChildren();
     const bulletinStatus = $("bultenUyariAlani");
     const hasDraftText = Boolean($("hamBultenInput")?.value.trim());
     if (hasDraftText) {
@@ -4622,7 +4664,31 @@ document.addEventListener("DOMContentLoaded", async () => {
       bulletinStatus.replaceChildren();
     }
   };
-  $("hamBultenInput")?.addEventListener("input", invalidateAnalyzedCoupon);
+  const invalidateAnalyzedCoupon = ({ immediate = false } = {}) => {
+    const hadAnalysis = Boolean(lastAnalyzedBulletin || lastAnalysis.length || Object.keys(lastCoupons || {}).length);
+    analysisSnapshot = null;
+    lastAnalyzedBulletin = "";
+    lastCoupons = {};
+    lastPoolCoupons = {};
+    lastAnalysis = [];
+    lastParsedRaces = [];
+    lastRankingChangeWarning = "";
+    analysisRenderToken += 1;
+    analysisReasoningCache.clear();
+    analysisTableCache.clear();
+    poolValueInputs = {};
+    singleEvidenceCache = null;
+    // Nothing was rendered from a previous bulletin, so a keystroke must not rebuild the
+    // coupon/analysis DOM (that was the per-character re-render that made pasting feel slow).
+    if (!hadAnalysis) return;
+    clearTimeout(invalidateTimer);
+    if (immediate) {
+      renderInvalidatedBulletin();
+    } else {
+      invalidateTimer = window.setTimeout(renderInvalidatedBulletin, 120);
+    }
+  };
+  $("hamBultenInput")?.addEventListener("input", () => invalidateAnalyzedCoupon());
   let couponRecalcTimer;
   const refreshKurgu = () => {
     if (!lastAnalyzedBulletin || !lastAnalysis.length) return;
@@ -4664,9 +4730,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("analyzeButton")?.addEventListener("click", () => void analyze());
   $("clearButton")?.addEventListener("click", () => {
     $("hamBultenInput").value = "";
-    saveBulletinDraft("program", { text: "" });
+    previousBulletinText = "";
+    // A cleared bulletin is a fresh start: detection is active again and the price returns to
+    // the domestic default instead of keeping the last card's value.
+    resetUnitPriceAuto();
+    venueDetection = { key: "", candidates: [], city: "", hits: 0, total: 0, runnerUp: null, pending: null };
+    venueMetadataCache = { key: "", metadata: null, venues: [] };
+    updateUnitPriceHint({ apply: true, venueText: "", foreign: false });
+    setVenueNotice("");
     $("bultenUyariAlani").innerHTML = "";
-    invalidateAnalyzedCoupon();
+    state.bulletins = state.bulletins.filter((item) => item.id !== "draft-program");
+    clearTimeout(bulletinSaveTimer);
+    void saveState({ updateViews: false });
+    invalidateAnalyzedCoupon({ immediate: true });
   });
   $("chooseResultsImageButton")?.addEventListener("click", () => $("resultsImageInput")?.click());
   $("resultsImageInput")?.addEventListener("change", async (event) => {
