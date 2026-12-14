@@ -143,7 +143,7 @@
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "service-worker.js": "5c9c6a8ac96fba523ec17ce6c833330c7f243313ed4909ba63629d576eb3aa35",
-    "vercel.json": "d499392b91b75fb5b7b97baabf36e0e6a8bf7986fb1f636fbe37f8be29eb91a3"
+    "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
     {
@@ -3064,6 +3064,13 @@
       "approvedBy": "kullanici",
       "date": "2026-12-14",
       "reason": "v261 muhur: build kapisi frozen-manifest hash + AI_RULES denetimi, Vercel guard; AI_RULES.md eklendi"
+    },
+    {
+      "file": "vercel.json",
+      "sha256": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v261 deploy: vercel.json outputDirectory=. (statik kok cikti; Vercel build adimi cikti dizini ariyordu)"
     }
   ]
 }

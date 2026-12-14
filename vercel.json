@@ -15,6 +15,7 @@
       "maxDuration": 30
     }
   },
+  "outputDirectory": ".",
   "crons": [
     {
       "path": "/api/cron-prepare",
