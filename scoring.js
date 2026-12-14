@@ -30,8 +30,6 @@
     keys.push(`${broad}|${band}`, broad);
     return [...new Set(keys)];
   }
-
-  const MARKET_SHARE_CAP = 0.3;
   // On the 1,251 fully priced archive races the single-race odds rank the favourite better than
   // AGF (33.25% vs 30.30%, McNemar +72/-35 p<0.001), so the market feature is odds-heavy. AGF
   // keeps a share because it also carries the coupon-pool preference the odds do not.
@@ -40,14 +38,19 @@
   // Relative points, normalized once so the published weights are real shares of the score.
   // A second, near-identical "bulletin" weight set used to live here; it was never reached
   // because every caller passes explicit weights, so tuning it changed nothing in production.
-  const BASE_WEIGHT_POINTS = { rating: 22, form: 19, market: 17, pedigree: 7, dosageDistanceFit: 4, groupFit: 4.5, classHistory: 7, timeFit: 6, rivalFit: 2.5, venueFit: 4.5, weatherFit: 2.5, trackFit: 3.5, jockeyFit: 2.5, jockeyPairFit: 3, distanceFit: 2, restFit: 1.5, weightFit: 1.5, tackFit: 1.5, speed: 3.5, workoutFit: 2.5, marketMovementFit: 1, bestTimeFit: 0 };
+  // Piyasa agirligi mevcut agirliklarin en fazla %30'u olabilir (eski dinamik agirlik
+  // makinesinin HER ZAMAN uygulanan kismi). v262: uzak-vade/son-dakika modlari kaldirildi,
+  // tavan korundu ki puanlama degismesin.
+  const MARKET_SHARE_CAP = 0.3;
+
+  const BASE_WEIGHT_POINTS = { rating: 22, form: 19, market: 17, pedigree: 7, dosageDistanceFit: 4, groupFit: 4.5, classHistory: 7, timeFit: 6, rivalFit: 2.5, venueFit: 4.5, weatherFit: 2.5, trackFit: 3.5, jockeyFit: 2.5, jockeyPairFit: 3, distanceFit: 2, restFit: 1.5, weightFit: 1.5, tackFit: 1.5, speed: 3.5, workoutFit: 2.5, marketMovementFit: 1 };
   const BASE_WEIGHT_TOTAL = Object.values(BASE_WEIGHT_POINTS).reduce((sum, value) => sum + value, 0);
   const BASE_WEIGHTS = Object.fromEntries(Object.entries(BASE_WEIGHT_POINTS).map(([key, value]) => [key, value / BASE_WEIGHT_TOTAL]));
   const FEATURE_LABELS = {
     rating: "HP", form: "Son form", market: "AGF/oran", pedigree: "Pedigri kalitesi", dosageDistanceFit: "Dosaj mesafe uyumu", groupFit: "Grup gücü",
     classHistory: "Sınıf kalitesi", timeFit: "Geçmiş derece", rivalFit: "Rakip geçmişi", venueFit: "Hipodrom",
-    weatherFit: "Hava", trackFit: "Pist", jockeyFit: "Jokey/antrenör", jockeyPairFit: "At-jokey uyumu", jockeyVenueFit: "Jokey × hipodrom (deneme)", distanceFit: "Geçmiş mesafe",
-    restFit: "Dinlenme aralığı", weightFit: "Sıklet", tackFit: "Takı geçmişi", speed: "Temel hız", bestTimeFit: "En iyi derece", workoutFit: "İdman", marketMovementFit: "Anlık piyasa hareketi"
+    weatherFit: "Hava", trackFit: "Pist", jockeyFit: "Jokey/antrenör", jockeyPairFit: "At-jokey uyumu", distanceFit: "Geçmiş mesafe",
+    restFit: "Dinlenme aralığı", weightFit: "Sıklet", tackFit: "Takı geçmişi", speed: "Temel hız", workoutFit: "İdman", marketMovementFit: "Anlık piyasa hareketi"
   };
 
   // Dinlenme sinyali. Ölçüm (1.349 koşu, kazanma katı): ≤15 gün 0,96x · 16-30 0,97x ·
@@ -89,8 +92,7 @@
   function brierScore(races, weights) {
     if (!races?.length) return Infinity;
     return races.reduce((total, race) => {
-      const pace = detectPaceScenario(race, race.horses);
-      const probabilities = raceWinProbabilities(race.horses, weights, pace);
+      const probabilities = raceWinProbabilities(race.horses, weights);
       const winner = horseNumber({ number: race.winner });
       return total + probabilities.reduce((sum, probability, index) => sum + (probability - (horseNumber(race.horses[index]) === winner ? 1 : 0)) ** 2, 0);
     }, 0) / races.length;
@@ -148,87 +150,6 @@
     return exponentials.map((value) => value / total);
   }
 
-  function minutesUntilPost(race, now = new Date()) {
-    if (race?.minutesToPost !== null && race?.minutesToPost !== undefined && race?.minutesToPost !== '' && Number.isFinite(Number(race.minutesToPost))) return Number(race.minutesToPost);
-    const date = String(race?.date || race?.raceDate || '').slice(0, 10);
-    const time = String(race?.postTime || race?.startTime || race?.raceTime || race?.time || '').match(/^(\d{1,2}):(\d{2})/);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !time) return null;
-    const hour = Number(time[1]);
-    const minute = Number(time[2]);
-    if (hour > 23 || minute > 59) return null;
-    return (new Date(`${date}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00+03:00`).getTime() - new Date(now).getTime()) / 60000;
-  }
-
-  function normalizeDynamicWeights(weights, featuresByHorse, minutesToPostValue) {
-    const adjusted = { ...weights };
-    const available = new Set(featuresByHorse.flatMap((features) => Object.keys(features).filter((key) => Number.isFinite(features[key]))));
-    const applyShare = (keys, targetShare) => {
-      const activeKeys = keys.filter((key) => available.has(key) && Number(adjusted[key]) > 0);
-      const otherKeys = Object.keys(adjusted).filter((key) => !activeKeys.includes(key) && available.has(key) && Number(adjusted[key]) > 0);
-      const activeTotal = activeKeys.reduce((sum, key) => sum + Number(adjusted[key]), 0);
-      const otherTotal = otherKeys.reduce((sum, key) => sum + Number(adjusted[key]), 0);
-      if (!activeTotal || !otherTotal) return false;
-      for (const key of activeKeys) adjusted[key] = targetShare * Number(adjusted[key]) / activeTotal;
-      for (const key of otherKeys) adjusted[key] = (1 - targetShare) * Number(adjusted[key]) / otherTotal;
-      return true;
-    };
-    let mode = 'normal';
-    if (minutesToPostValue !== null && minutesToPostValue > 240) {
-      if (applyShare(['pedigree', 'workoutFit', 'timeFit'], 0.8)) mode = 'uzak-vade';
-    } else if (minutesToPostValue !== null && minutesToPostValue >= 0 && minutesToPostValue < 15) {
-      if (applyShare(['market', 'marketMovementFit'], MARKET_SHARE_CAP)) mode = 'son-dakika';
-    }
-    const marketKeys = ['market', 'marketMovementFit'].filter((key) => available.has(key) && Number(adjusted[key]) > 0);
-    const totalAdjusted = Object.keys(adjusted).filter((key) => available.has(key)).reduce((sum, key) => sum + Math.max(0, Number(adjusted[key]) || 0), 0);
-    const marketTotal = marketKeys.reduce((sum, key) => sum + Number(adjusted[key]), 0);
-    if (totalAdjusted > marketTotal && marketTotal / totalAdjusted > MARKET_SHARE_CAP) {
-      const factor = MARKET_SHARE_CAP * (totalAdjusted - marketTotal) / ((1 - MARKET_SHARE_CAP) * marketTotal);
-      for (const key of marketKeys) adjusted[key] *= factor;
-    }
-    return { weights: adjusted, mode };
-  }
-
-  // A tempo bonus may only fire when the running styles are real data, not a guess.
-  const MIN_STYLE_COVERAGE = 0.6;
-  const MIN_STYLE_CONFIDENCE = 0.6;
-  const STYLE_PATTERNS = [
-    ['front', /^(önde|lider|kaçak|front|pace|lead|leader|early speed)$/i],
-    ['presser', /^(takip|takipçi|ön grup|on grup|stalker|presser|press)$/i],
-    ['closer', /^(sprinter|sprint|bekleyen|bekleme|closer|geriden)$/i]
-  ];
-
-  function detectPaceScenario(race, horses) {
-    const field = Array.isArray(horses) ? horses : [];
-    const styleOf = (horse) => {
-      if (horse.isFrontRunner === true || horse.frontRunner === true) return 'front';
-      if (horse.isSprinter === true) return 'closer';
-      const raw = String(horse.runningStyle || horse.style || horse.runningType || '').trim();
-      const match = STYLE_PATTERNS.find(([, pattern]) => pattern.test(raw));
-      return match ? match[0] : null;
-    };
-    const confidenceOf = (horse) => {
-      const value = Number(horse.styleConfidence);
-      return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 1;
-    };
-    const styled = field
-      .map((horse) => ({ horse, style: styleOf(horse) }))
-      .filter((entry) => entry.style && confidenceOf(entry.horse) >= MIN_STYLE_CONFIDENCE);
-    const coverage = field.length ? styled.length / field.length : 0;
-    const frontCount = styled.filter((entry) => entry.style === 'front').length;
-    const requested = String(race?.paceScenario || '').toLocaleLowerCase('tr-TR');
-    const scenario = /denge|balanced/.test(requested) || coverage < MIN_STYLE_COVERAGE
-      ? 'balanced'
-      : frontCount >= 2 ? 'high' : 'low';
-    return {
-      scenario,
-      frontCount,
-      coverage,
-      bonusHorseNumbers: styled
-        .filter((entry) => (scenario === 'high' ? entry.style === 'closer' : scenario === 'low' ? entry.style === 'front' : false))
-        .map((entry) => entry.horse.number)
-    };
-  }
-
   function normalCdf(value) {
     const sign = value < 0 ? -1 : 1;
     const absolute = Math.abs(value) / Math.sqrt(2);
@@ -250,15 +171,39 @@
     return probabilities.map((probability) => (1 - factor) * probability + factor * uniform);
   }
 
-  function theoreticalWinProbabilities(horses, weights, pace = { bonusHorseNumbers: [] }, intervals = 1200) {
+  function capMarketShare(weights, featuresByHorse) {
+
+    const adjusted = { ...weights };
+
+    const available = new Set(featuresByHorse.flatMap((features) => Object.keys(features).filter((key) => Number.isFinite(features[key]))));
+
+    const marketKeys = ['market', 'marketMovementFit'].filter((key) => available.has(key) && Number(adjusted[key]) > 0);
+
+    const totalAdjusted = Object.keys(adjusted).filter((key) => available.has(key)).reduce((sum, key) => sum + Math.max(0, Number(adjusted[key]) || 0), 0);
+
+    const marketTotal = marketKeys.reduce((sum, key) => sum + Number(adjusted[key]), 0);
+
+    if (totalAdjusted > marketTotal && marketTotal / totalAdjusted > MARKET_SHARE_CAP) {
+
+      const factor = MARKET_SHARE_CAP * (totalAdjusted - marketTotal) / ((1 - MARKET_SHARE_CAP) * marketTotal);
+
+      for (const key of marketKeys) adjusted[key] *= factor;
+
+    }
+
+    return adjusted;
+
+  }
+
+
+  function theoreticalWinProbabilities(horses, weights, intervals = 1200) {
     if (!horses.length) return [];
     if (horses.length === 1) return [1];
     const requestedIntervals = Math.max(2, Math.min(10000, Math.floor(Number(intervals) || 1200)));
     const intervalCount = requestedIntervals % 2 === 0 ? requestedIntervals : requestedIntervals + 1;
-    const bonusNumbers = new Set(pace.bonusHorseNumbers || []);
     const distributions = horses.map((horse) => {
       const base = weightedFeatureScore(horse.features, weights, weights, horse.marketAgreement).score;
-      const mean = Math.max(0, Math.min(100, base + (bonusNumbers.has(horse.number) ? base * 0.05 : 0)));
+      const mean = Math.max(0, Math.min(100, base));
       const coverage = Number(horse.coverage) || 0;
       return { mean, deviation: 7 + (100 - coverage) * 0.08 };
     });
@@ -290,14 +235,14 @@
   // coverage-derived deviation and uniform shrink. Coverage must be re-derived for the weight
   // set being scored; a stored value can come from a different weight set and would otherwise
   // bias every comparison. Stored coverage is only a fallback when features are unavailable.
-  function raceWinProbabilities(horses, weights, pace = { bonusHorseNumbers: [] }) {
+  function raceWinProbabilities(horses, weights) {
     const prepared = (Array.isArray(horses) ? horses : []).map((horse) => {
       const stored = Number(horse?.coverage);
       const derived = weightedFeatureScore(horse?.features, weights, weights, horse?.marketAgreement).coverage;
       const coverage = derived > 0 ? Math.round(derived) : Number.isFinite(stored) && stored > 0 ? stored : 0;
       return { ...horse, coverage };
     });
-    return theoreticalWinProbabilities(prepared, weights, pace);
+    return theoreticalWinProbabilities(prepared, weights);
   }
 
   function marketMovementScore(horse) {
@@ -352,19 +297,6 @@
     return { level, label, gap, coverage, leader };
   }
 
-  function parseBestTimeSeconds(value) {
-    const text = String(value ?? '').trim();
-    if (!text) return null;
-    const match = text.match(/^(\d{1,2})[.:](\d{1,2})[.:](\d{1,2})$/);
-    if (!match) return null;
-    const minutes = Number(match[1]);
-    const seconds = Number(match[2]);
-    const hundredths = Number(match[3]);
-    if (seconds >= 60 || hundredths >= 100) return null;
-    const total = minutes * 60 + seconds + hundredths / 100;
-    return total > 0 ? total : null;
-  }
-
   function scoreRaceWithWeights(race, weights, profileScoreFn, sireProfileScoreFn) {
     const active = (Array.isArray(race?.horses) ? race.horses : []).filter((horse) => !horse.scratched).map((horse) => ({
       ...horse,
@@ -389,9 +321,6 @@
     const speeds = active.map((horse) => Number(horse.basicSpeed ?? horse.speedRating ?? horse.speed)).filter(Number.isFinite);
     const minimumSpeed = speeds.length ? Math.min(...speeds) : null;
     const maximumSpeed = speeds.length ? Math.max(...speeds) : null;
-    const bestTimeSeconds = active.map((horse) => parseBestTimeSeconds(horse.bestTime)).filter((value) => value !== null);
-    const minimumBestTime = bestTimeSeconds.length ? Math.min(...bestTimeSeconds) : null;
-    const maximumBestTime = bestTimeSeconds.length ? Math.max(...bestTimeSeconds) : null;
     const weightsInKg = active.map((horse) => Number(horse.weight ?? horse.assignedWeight)).filter((value) => Number.isFinite(value) && value > 0).sort((a, b) => a - b);
     const middleWeight = weightsInKg.length ? weightsInKg[Math.floor(weightsInKg.length / 2)] : null;
     const validOdds = active.map((horse) => horse.odds).filter((odds) => odds > 0);
@@ -422,12 +351,6 @@
         speed: Number.isFinite(Number(horse.basicSpeed ?? horse.speedRating ?? horse.speed)) && minimumSpeed !== null
           ? maximumSpeed === minimumSpeed ? 50 : 50 + (Number(horse.basicSpeed ?? horse.speedRating ?? horse.speed) - minimumSpeed) / (maximumSpeed - minimumSpeed) * 50
           : null,
-        bestTimeFit: (() => {
-          const seconds = parseBestTimeSeconds(horse.bestTime);
-          if (seconds === null || minimumBestTime === null || maximumBestTime === null) return null;
-          if (maximumBestTime === minimumBestTime) return 50;
-          return Math.round((100 - (seconds - minimumBestTime) / (maximumBestTime - minimumBestTime) * 100) * 10) / 10;
-        })(),
         form: recent.length
           ? recent.reduce((sum, place) => sum + (10 - place), 0) / recent.length * 10
           : learnedForm,
@@ -444,7 +367,6 @@
         trackFit: horse.trackFit !== null && horse.trackFit !== undefined && Number.isFinite(Number(horse.trackFit)) ? Number(horse.trackFit) : null,
         jockeyFit: horse.jockeyFit !== null && horse.jockeyFit !== undefined && Number.isFinite(Number(horse.jockeyFit)) ? Number(horse.jockeyFit) : null,
         jockeyPairFit: horse.jockeyPairFit !== null && horse.jockeyPairFit !== undefined && Number.isFinite(Number(horse.jockeyPairFit)) ? Number(horse.jockeyPairFit) : null,
-        jockeyVenueFit: horse.jockeyVenueFit !== null && horse.jockeyVenueFit !== undefined && Number.isFinite(Number(horse.jockeyVenueFit)) ? Number(horse.jockeyVenueFit) : null,
         distanceFit: horse.distanceFit !== null && horse.distanceFit !== undefined && Number.isFinite(Number(horse.distanceFit)) ? Number(horse.distanceFit) : null,
         dosageDistanceFit: horse.dosageDistanceFit !== null && horse.dosageDistanceFit !== undefined && Number.isFinite(Number(horse.dosageDistanceFit)) ? Number(horse.dosageDistanceFit) : null,
         // Gün sayısı bültendeki KGS'den (daysSinceLastRace) ya da arşiv bağlamından (restDays)
@@ -510,7 +432,6 @@
       agf: round(features.market),
       hp: round(features.rating),
       form: round(features.form),
-      bestTime: round(features.bestTimeFit),
       originTrack: originValues.length ? round(originValues.reduce((sum, value) => sum + value, 0) / originValues.length) : null,
       total: round(horse.score)
     };
@@ -524,16 +445,12 @@
     const savedWeights = { ...(options.modelWeights || {}), ...contextualWeights };
     const initialWeights = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, savedWeights[key] ?? BASE_WEIGHTS[key]]));
     const initialScored = scoreRaceWithWeights(race, initialWeights, options.profileScore, options.sireProfileScore);
-  const minutesToPost = options.disableDynamicWeights
-  ? null
-  : options.minutesToPost !== null && options.minutesToPost !== undefined && options.minutesToPost !== '' && Number.isFinite(Number(options.minutesToPost))
-    ? Number(options.minutesToPost)
-    : minutesUntilPost(race, options.now || new Date());
-    const dynamic = normalizeDynamicWeights(initialWeights, initialScored.map((horse) => horse.features), minutesToPost);
-    const weights = dynamic.weights;
-    const scored = scoreRaceWithWeights(race, weights, options.profileScore, options.sireProfileScore);
-    const pace = detectPaceScenario(race, scored);
-    const theoretical = theoreticalWinProbabilities(scored, weights, pace);
+  // v262: dinamik agirlik (uzak-vade/son-dakika) ve tempo bonusu kaldirildi. Ikisi de
+        // hicbir uretim yolunda veri bulamiyordu (parser runningStyle uretmiyor; kartta post saati
+        // yok). Agirliklar BASE_WEIGHTS'tir; skor ve olasilik ayni kalir.
+        const weights = capMarketShare(initialWeights, initialScored.map((horse) => horse.features));
+        const scored = scoreRaceWithWeights(race, weights, options.profileScore, options.sireProfileScore);
+        const theoretical = theoreticalWinProbabilities(scored, weights);
     const rankForScenario = (scenarioWeights) => new Map([...scored]
       .sort((a, b) => (weightedFeatureScore(b.features, scenarioWeights, scenarioWeights, b.marketAgreement).score
         - weightedFeatureScore(a.features, scenarioWeights, scenarioWeights, a.marketAgreement).score)
@@ -591,8 +508,6 @@
         marketLift,
         modelShare: theoretical[index],
         theoreticalProbability: theoretical[index],
-        paceScenario: pace.scenario,
-        dynamicWeightMode: dynamic.mode,
         countryContextAvailable: hasCountryContext,
         breakdown: buildScoreBreakdown(horse),
         reasoning: {
@@ -611,9 +526,6 @@
           marketRank,
           marketLift,
           rankShift,
-          paceScenario: pace.scenario,
-          frontRunnerCount: pace.frontCount,
-          dynamicWeightMode: dynamic.mode
         }
       };
     }).sort(compareRankedHorses);
@@ -621,7 +533,7 @@
 
   function analyzeBulletinRace(race, historicalSignals = [], options = {}) {
     const source = race && typeof race === 'object' ? race : {};
-    const bulletinFields = ['no', 'date', 'city', 'country', 'countryCode', 'venueConfig', 'courseConfig', 'trackConfiguration', 'time', 'distance', 'surface', 'type', 'raceType', 'raceCategory', 'title', 'breed', 'weather', 'trackCondition', 'surfaceChange', 'paceScenario'];
+    const bulletinFields = ['no', 'date', 'city', 'country', 'countryCode', 'venueConfig', 'courseConfig', 'trackConfiguration', 'time', 'distance', 'surface', 'type', 'raceType', 'raceCategory', 'title', 'breed', 'weather', 'trackCondition', 'surfaceChange'];
     const bulletinRace = Object.fromEntries(bulletinFields.filter((key) => source[key] !== undefined).map((key) => [key, source[key]]));
     bulletinRace.horses = (Array.isArray(source.horses) ? source.horses : []).map((horse, index) => {
       const runner = horse && typeof horse === 'object' ? horse : {};
@@ -634,7 +546,7 @@
         safeRunner.startStall = runner.programStartNumber;
       }
       const history = historicalSignals[index] && typeof historicalSignals[index] === 'object' ? historicalSignals[index] : {};
-      const signalFields = ['pedigreeFit', 'dosageDistanceFit', 'groupFit', 'classHistoryScore', 'formScore', 'timePace', 'rivalFit', 'venueFit', 'weatherFit', 'trackFit', 'jockeyFit', 'jockeyPairFit', 'jockeyVenueFit', 'distanceFit', 'daysSinceLastRace', 'restDays', 'restFit', 'weightFit', 'tackFit', 'workoutFit', 'speed', 'basicSpeed', 'speedRating', 'startStall', 'owner', 'jockey', 'trainer', 'tack', 'age', 'sex', 'weightExtra', 's20'];
+      const signalFields = ['pedigreeFit', 'dosageDistanceFit', 'groupFit', 'classHistoryScore', 'formScore', 'timePace', 'rivalFit', 'venueFit', 'weatherFit', 'trackFit', 'jockeyFit', 'jockeyPairFit', 'distanceFit', 'daysSinceLastRace', 'restDays', 'restFit', 'weightFit', 'tackFit', 'workoutFit', 'speed', 'basicSpeed', 'speedRating', 'startStall', 'owner', 'jockey', 'trainer', 'tack', 'age', 'sex', 'weightExtra', 's20'];
       for (const key of signalFields) {
         const value = history[key];
         if (value !== null && value !== undefined && Number.isFinite(Number(value))) safeRunner[key] = Number(value);
@@ -644,13 +556,12 @@
     return analyzeRace(bulletinRace, {
       modelWeights: options.modelWeights || BASE_WEIGHTS,
       contextWeights: options.contextWeights || {},
-      disableDynamicWeights: true,
       profileScore: () => null,
       sireProfileScore: options.sireProfileScore
     })
       .map((horse) => ({ ...horse, features: { ...horse.features, analystFit: null } }));
   }
 
-  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, restFitScore, FEATURE_LABELS, PROBABILITY_SHRINK, MIN_STYLE_COVERAGE, MIN_STYLE_CONFIDENCE, MARKET_AGF_WEIGHT, MARKET_ODDS_WEIGHT, calibrateProbabilities, distanceBand, raceContextKeys, minutesUntilPost, normalizeDynamicWeights, detectPaceScenario, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, horseNumber, projectWeights, brierScore, rankForWeights, sortByMarketRank, leaderConfidence, analyzeRace, analyzeBulletinRace };
+  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, restFitScore, FEATURE_LABELS, PROBABILITY_SHRINK, MARKET_AGF_WEIGHT, MARKET_ODDS_WEIGHT, calibrateProbabilities, distanceBand, raceContextKeys, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, horseNumber, projectWeights, brierScore, rankForWeights, sortByMarketRank, leaderConfidence, analyzeRace, analyzeBulletinRace };
 
 });

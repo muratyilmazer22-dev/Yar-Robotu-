@@ -8,7 +8,7 @@
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
 ## Current state (v261)
-- Cache: `race-analysis-shell-v261`; tests: 982.
+- Cache: `race-analysis-shell-v262`; tests: 965.
 - **A'dan Z'ye kurtarma (2026-12-14). Kök neden: kolon dağıtımı bütçeye göre MONOTON DEĞİLDİ.** `lib/coupon-protection.js` `optimizeCounts` her aday genişlemeyi **o anki toplam kolona** göre puanlıyordu (`nextColumns - columns` böleninde). Bu yüzden genişleme sırası bütçeye bağlıydı ve **bütçe artarken bir ayaktan at düşebiliyordu**: gerçek kartta 1. ayak 200 TL'de 8 at, 300 TL'de 6, 400 TL'de 8, 600 TL'de 6; 290 arşiv havuzunda 360 kez sayaç düştü. Kullanıcının gördüğü "tutarsız/kafayı yemiş" davranış buydu.
 - **İkinci çelişki: "Kaos ayak" etiketi ile kupon.** `classifyRaceDifficulty` düzleştirilmiş olasılıklarda neredeyse her ayağı "Kaos ayak" ilan ediyordu; kupon ise o ayaklara tek at (banko) yazıyordu. Yani kart "kaos" derken kupon "çözüldü" diyordu.
 - **Düzeltme 1 (KURAL A, monotonluk):** adım listesi bütçeden bağımsız hale getirildi — öncelik `log(cov(k+1)/cov(k)) / log((k+1)/k)` (göreli kolon maliyeti başına kapsam kazancı) — ve liste sabit sırada tüketilip **bütçeye sığmayan ilk adımda duruluyor**. Atlama (skip) yapılmadığı için büyük bütçe küçük bütçenin önekini (prefix) genişletir: sayaçlar bütçeye göre bileşen bileşen **monoton**. `verify-engine.test.js` SENARYO 2 bunu 100→500 TL ve 60→1200 TL merdiveninde pinler.

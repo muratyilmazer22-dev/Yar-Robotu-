@@ -18,7 +18,7 @@ test('model training window uses the latest 365 days without deleting older arch
 test('weight projection keeps disabled features at zero and still normalizes', () => {
   const projected = projectWeights({ ...BASE_WEIGHTS, bestTimeFit: 1, speed: 0 });
 
-  assert.equal(projected.bestTimeFit, 0);
+  assert.equal(projected.bestTimeFit, undefined);
   assert.equal(projected.speed, 0);
   assert.ok(projected.rating > 0);
   assert.ok(Math.abs(Object.values(projected).reduce((sum, value) => sum + value, 0) - 1) < 1e-12);

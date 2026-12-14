@@ -219,7 +219,6 @@ test('bulletin-only analysis ignores archive, learned, and unlisted signals', ()
   });
 
   assert.deepEqual(withExternalSignals, original);
-  assert.ok(original.every((horse) => horse.dynamicWeightMode === 'normal'));
   assert.ok(original.every((horse) => horse.features.pedigree === null));
   assert.ok(original.every((horse) => horse.features.classHistory === null));
 });
@@ -540,59 +539,6 @@ test('foreign races disclose when no validated country-specific context model is
   assert.equal(withRegionalContext[0].countryContextAvailable, true);
 });
 
-test('dynamic weights prioritize pedigree, workouts, and historic time more than four hours before post', () => {
-  const { BASE_WEIGHTS, normalizeDynamicWeights } = require('./scoring');
-  const features = [
-    { pedigree: 80, workoutFit: 75, timeFit: 70, rating: 60, market: 50 },
-    { pedigree: 40, workoutFit: 45, timeFit: 50, rating: 60, market: 50 }
-  ];
-  const result = normalizeDynamicWeights(BASE_WEIGHTS, features, 241);
-  const focusShare = ['pedigree', 'workoutFit', 'timeFit'].reduce((sum, key) => sum + result.weights[key], 0);
-
-  assert.equal(result.mode, 'uzak-vade');
-  assert.ok(Math.abs(focusShare - 0.8) < 1e-12);
-});
-
-test('last-minute dynamic weights cap available influence at 30% for to market signals', () => {
-  const { BASE_WEIGHTS, normalizeDynamicWeights } = require('./scoring');
-  const features = [
-    { market: 80, marketMovementFit: 75, rating: 60, form: 60 },
-    { market: 40, marketMovementFit: 45, rating: 60, form: 60 }
-  ];
-  const result = normalizeDynamicWeights(BASE_WEIGHTS, features, 14);
-  const marketShare = result.weights.market + result.weights.marketMovementFit;
-
-  assert.equal(result.mode, 'son-dakika');
-  assert.ok(Math.abs(marketShare - 0.3) < 1e-12);
-});
-
-test('pace scenarios identify leaders and apply the analytical pace adjustment', () => {
-  const { BASE_WEIGHTS, detectPaceScenario, theoreticalWinProbabilities } = require('./scoring');
-  const horses = [
-    { number: 1, isFrontRunner: true, features: { rating: 60 }, coverage: 100 },
-    { number: 2, isFrontRunner: true, features: { rating: 60 }, coverage: 100 },
-    { number: 3, isSprinter: true, features: { rating: 60 }, coverage: 100 }
-  ];
-  const pace = detectPaceScenario({}, horses);
-  const probabilities = theoreticalWinProbabilities(horses, BASE_WEIGHTS, pace);
-
-  assert.equal(pace.scenario, 'high');
-  assert.deepEqual(pace.bonusHorseNumbers, [3]);
-  assert.ok(probabilities[2] > probabilities[0]);
-  assert.ok(Math.abs(probabilities.reduce((sum, probability) => sum + probability, 0) - 1) < 1e-12);
-});
-
-test('pace bonus stays empty without declared running style', () => {
-  const { detectPaceScenario } = require('./scoring');
-  const pace = detectPaceScenario({}, [
-    { number: 1, features: { rating: 60 } },
-    { number: 2, features: { rating: 60 } }
-  ]);
-
-  assert.equal(pace.scenario, 'balanced');
-  assert.deepEqual(pace.bonusHorseNumbers, []);
-});
-
 test('analytical probabilities are finite, normalized, ranked, and need no simulation output', () => {
   const ranked = analyzeRace({
     horses: [
@@ -639,16 +585,8 @@ test('analysis returns calibrated-language-safe primary probabilities and determ
   assert.ok(Math.abs(ranked.reduce((sum, horse) => sum + horse.modelShare, 0) - 1) < 1e-12);
   assert.ok(ranked.every((horse) => horse.modelShare === horse.theoreticalProbability));
   assert.ok(ranked.every((horse) => horse.reasoning.summary.includes('tarihsel olarak kalibre edilmiş')));
-  assert.equal(ranked[0].dynamicWeightMode, 'son-dakika');
   assert.ok(ranked[0].reasoning.evidence.some((item) => item.includes('kg sıklet')));
   assert.deepEqual(ranked.map((horse) => [horse.number, horse.modelShare]), repeated.map((horse) => [horse.number, horse.modelShare]));
-});
-
-test('race post time is calculated relative to Turkey time and invalid input stays unknown', () => {
-  const { minutesUntilPost } = require('./scoring');
-
-  assert.equal(minutesUntilPost({ date: '2026-06-01', postTime: '16:00' }, new Date('2026-06-01T12:00:00.000Z')), 60);
-  assert.equal(minutesUntilPost({ date: 'bad-date', postTime: '16:00' }), null);
 });
 
 test('probability calibration shrinks overconfident leaders toward the field baseline', () => {
@@ -815,53 +753,6 @@ test('probability integration converges as the interval count grows', () => {
   });
 });
 
-test('normalizes the best time within the race and keeps it disabled by default', () => {
-  const { BASE_WEIGHTS, analyzeRace, analyzeBulletinRace } = require('./scoring');
-  const race = {
-    no: 7, date: '2026-12-05', city: 'İstanbul', countryCode: 'TR', distance: 1400, surface: 'Sentetik',
-    horses: [
-      { number: 1, name: 'SLOW', hp: 40, agf: 20, form: '1', weight: 56, bestTime: '1:26.19' },
-      { number: 2, name: 'NO TIME', hp: 40, agf: 20, form: '1', weight: 56, bestTime: '0:00.00' },
-      { number: 3, name: 'FAST', hp: 40, agf: 20, form: '1', weight: 56, bestTime: '1:25.19' }
-    ]
-  };
-
-  assert.equal(BASE_WEIGHTS.bestTimeFit, 0);
-
-  const bulletin = analyzeBulletinRace(race);
-  const byName = Object.fromEntries(bulletin.map((horse) => [horse.name, horse]));
-  assert.equal(byName.FAST.features.bestTimeFit, 100);
-  assert.equal(byName.SLOW.features.bestTimeFit, 0);
-  assert.equal(byName['NO TIME'].features.bestTimeFit, null);
-
-  const neutral = analyzeRace(race, { modelWeights: { ...BASE_WEIGHTS }, disableDynamicWeights: true, profileScore: () => null });
-  const neutralWithoutBestTime = analyzeRace({ ...race, horses: race.horses.map((horse) => ({ ...horse, bestTime: undefined })) }, { modelWeights: { ...BASE_WEIGHTS }, disableDynamicWeights: true, profileScore: () => null });
-  assert.deepEqual(neutral.map((horse) => horse.name), neutralWithoutBestTime.map((horse) => horse.name));
-
-  const weighted = analyzeRace(race, { modelWeights: { ...BASE_WEIGHTS, bestTimeFit: 0.3 }, disableDynamicWeights: true, profileScore: () => null });
-  assert.equal(weighted[0].name, 'FAST');
-});
-
-test('a horse without a best time is not penalized when the feature has weight', () => {
-  const { BASE_WEIGHTS, analyzeRace } = require('./scoring');
-  const race = {
-    no: 7, date: '2026-12-05', city: 'İstanbul', countryCode: 'TR', distance: 1400, surface: 'Sentetik',
-    horses: [
-      { number: 1, name: 'NO TIME', hp: 40, agf: 20, form: '1', weight: 56, bestTime: '0:00.00' },
-      { number: 2, name: 'SLOW', hp: 40, agf: 20, form: '1', weight: 56, bestTime: '1:26.19' },
-      { number: 3, name: 'FAST', hp: 40, agf: 20, form: '1', weight: 56, bestTime: '1:25.19' }
-    ]
-  };
-  const scored = analyzeRace(race, { modelWeights: { ...BASE_WEIGHTS, bestTimeFit: 0.3 }, disableDynamicWeights: true, profileScore: () => null });
-  const byName = Object.fromEntries(scored.map((horse) => [horse.name, horse]));
-
-  assert.equal(byName['NO TIME'].features.bestTimeFit, null);
-  assert.equal(byName.SLOW.features.bestTimeFit, 0);
-  assert.equal(byName.FAST.features.bestTimeFit, 100);
-  assert.ok(byName['NO TIME'].score > byName.SLOW.score, 'a missing time must not be treated as a slow time');
-  assert.equal(scored[0].name, 'FAST');
-});
-
 test('market-first display order follows market rank, not the model score', () => {
   const horses = [
     { number: 10, score: 70.1, marketRank: 3 },
@@ -946,8 +837,8 @@ test('bulletin analysis carries workout, speed, pace and identity fields into th
   assert.equal(fast.s20, 20);
   assert.equal(fast.workoutTime, '1.02.15');
   assert.equal(fast.bestTime, '1.30.45');
-  assert.equal(fast.paceScenario, 'low');
-  assert.equal(fast.reasoning.frontRunnerCount, 1);
+  // v262: tempo senaryosu kaldirildi; stil verisi hicbir uretim yolunda yok.
+  assert.equal(fast.paceScenario, undefined);
 });
 
 test('missing HP, time and track stay null instead of being scored as zero', () => {

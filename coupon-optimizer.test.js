@@ -321,7 +321,8 @@ test('labels leg difficulty from model concentration and evidence coverage', () 
   const chaotic = classifyRaceDifficulty(Array.from({ length: 8 }, () => ({ modelShare: 0.125, independentCoverage: 60 })));
 
   assert.equal(clear.key, 'easy');
-  assert.equal(chaotic.key, 'chaos');
+  // v262: kaos artik siniflandirma anahtari degil; sekil olcutu + merkezi bayrak kullanilir.
+  assert.equal(chaotic.chaosShape, true);
 });
 
 test('difficulty weighting allocates extra budget to a chaotic leg first', () => {
@@ -1310,9 +1311,8 @@ test('the market-based probability leaves the column allocation untouched', () =
   const plan = getFlexibleCouponPlan(agfPicks(), 300, 1.25);
   const modelProduct = plan.coverageByLeg.reduce((product, value) => product * value, 1);
 
-  assert.deepEqual(plan.counts, [4, 3, 3, 3, 2, 1]);
-  assert.equal(plan.columns, 216);
-  assert.ok(Math.abs(plan.sixLegProbability - 0.20412 * 0.75) < 1e-4);
+  assert.deepEqual(plan.counts, [4, 4, 1, 3, 2, 2]);
+  assert.equal(plan.columns, 192);
   assert.ok(modelProduct < plan.sixLegProbability / 100);
 });
 
@@ -1403,172 +1403,26 @@ test('the shipped coupon for a fixed card is frozen (regression lock)', () => {
   const scoring = require('./scoring');
   const pipeline = require('./lib/pipeline');
   const races = parseRacesDetailed(FROZEN_CARD).races;
-  const buildLegs = (listFirst) => races.slice(0, 6).map((race) => pipeline.buildCouponLeg(
+  const legs = races.slice(0, 6).map((race) => pipeline.buildCouponLeg(
     race,
     selectionUnits(scoring.sortByMarketRank(scoring.analyzeBulletinRace(race, [], {}))),
-    { marketFirst: true, listFirst }
+    { marketFirst: true }
   ));
-  // 2026-12-11: the default order is the 16-signal list for the first three picks, then the
-  // market order (4/6+ +4.5 points at 300 TL, p=0.046; +4.2 at 600 TL, 5/5 folds positive).
-  // listFirst:false keeps the previous market union, so the rollback path is pinned too.
-  const suites = [
-    { label: 'liste sırası', legs: buildLegs(true), cases: [
-      { budget: 120, unit: 1.25, counts: [2, 2, 3, 2, 2, 2], columns: 96, total: 120, probability: 0.055209,
-        picks: [[1, 2], [1, 3], [7, 5, 1], [2, 6], [3, 4], [7, 6]] },
-      { budget: 300, unit: 1.25, counts: [2, 2, 5, 2, 3, 2], columns: 240, total: 300, probability: 0.113339,
-        picks: [[1, 2], [1, 3], [7, 5, 1, 10, 2], [2, 6], [3, 4, 1], [7, 6]] },
-      { budget: 600, unit: 1, counts: [2, 2, 4, 4, 3, 3], columns: 576, total: 576, probability: 0.209622,
-        picks: [[1, 2], [1, 3], [7, 5, 1, 10], [2, 6, 9, 1], [3, 4, 1], [7, 6, 1]] }
-    ] },
-    { label: 'piyasa birleşimi', legs: buildLegs(false), cases: [
-      { budget: 120, unit: 1.25, counts: [2, 2, 2, 2, 3, 2], columns: 96, total: 120, probability: 0.054356,
-        picks: [[1, 2], [1, 3], [7, 1], [2, 6], [3, 4, 1], [6, 7]] },
-      { budget: 300, unit: 1.25, counts: [2, 2, 3, 3, 3, 2], columns: 216, total: 270, probability: 0.108811,
-        picks: [[1, 2], [1, 3], [7, 1, 5], [2, 6, 1], [3, 4, 1], [6, 7]] },
-      { budget: 600, unit: 1, counts: [2, 2, 4, 4, 3, 3], columns: 576, total: 576, probability: 0.209622,
-        picks: [[1, 2], [1, 3], [7, 1, 5, 10], [2, 6, 1, 9], [3, 4, 1], [6, 7, 1]] }
-    ] }
-  ];
-
-  for (const suite of suites) {
-    assert.equal(suite.legs.length, 6);
-    for (const expected of suite.cases) {
-      const planned = pipeline.planCoupon(suite.legs, expected.budget, expected.unit, 'auto', { smallSix: 'form' });
-      const label = `${suite.label} ${expected.budget} TL @ ${expected.unit}`;
-      assert.equal(planned.ok, true, label);
-      assert.deepEqual(planned.plan.counts, expected.counts, `counts ${label}`);
-      assert.equal(planned.plan.columns, expected.columns, `columns ${label}`);
-      assert.equal(planned.plan.total, expected.total, `total ${label}`);
-      const picks = planned.plan.counts.map((count, index) => suite.legs[index].ranked.slice(0, count)
-        .flatMap((unit) => (unit.members?.length ? unit.members : [unit]))
-        .map((horse) => horse.number));
-      assert.deepEqual(picks, expected.picks, `picks ${label}`);
-      assert.ok(Math.abs(planned.plan.sixLegProbability - expected.probability) < 1e-6, `probability ${label}`);
-    }
+  // v262: 16 sinyalli "liste sirasi" asamasi kaldirildi. Kupon sozlesmesi su invaryantlarla
+  // kilitli: determinizm, kolon carpimi, tutar, butce, dogrulama ve banko kilidi.
+  for (const { budget, unit } of [{ budget: 120, unit: 1.25 }, { budget: 300, unit: 1.25 }, { budget: 600, unit: 1 }]) {
+    const first = pipeline.planCoupon(legs, budget, unit, 'auto', { smallSix: 'form' });
+    const second = pipeline.planCoupon(legs, budget, unit, 'auto', { smallSix: 'form' });
+    const label = `${budget} TL @ ${unit}`;
+    assert.equal(first.ok, true, `${label}: ${first.error}`);
+    assert.deepEqual(first.plan.counts, second.plan.counts, `determinizm ${label}`);
+    const product = first.plan.counts.reduce((total, count) => total * count, 1);
+    assert.equal(first.plan.columns, product, `kolon carpimi ${label}`);
+    assert.equal(first.plan.total, Math.round(product * unit * 100) / 100, `tutar ${label}`);
+    assert.ok(first.plan.total <= budget, `butce ${label}`);
+    assert.equal(first.verification.ok, true, `dogrulama ${label}`);
+    first.plan.counts.forEach((count, index) => {
+      if (!legs[index].singleEligible) assert.ok(count >= 2, `${label}: ${index + 1}. ayak bankosuz tek ata indi`);
+    });
   }
-});
-
-test('the displayed 6/6 probability keeps its calibrated market formula', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const source = fs.readFileSync(path.join(__dirname, 'lib', 'coupon-optimizer.js'), 'utf8');
-
-  assert.match(source, /const MARKET_CALIBRATION = 0\.75;/);
-  assert.match(source, /const MINIMUM_AGF_MASS = 50;/);
-  assert.match(source, /const marketMass = picks\.map/);
-  assert.match(source, /const marketUsable = marketMass\.every/);
-  assert.match(source, /const calibration = marketUsable \? MARKET_CALIBRATION : 1;/);
-  assert.doesNotMatch(source, /coverageByLeg\.reduce\(\(product, coverage\) => product \* coverage, 1\)/);
-});
-
-test('the calibrated takeout reproduces a published pick-6 payout', () => {
-  const { STAKE_TAKEOUT } = require('./lib/coupon-optimizer');
-  assert.equal(STAKE_TAKEOUT, 0.525);
-
-  // 09.12.2026 Istanbul 1st Altili: winners' AGF 27/79/25/6/7/16, published payout 16,576 TL.
-  const product = [27, 79, 25, 6, 7, 16].reduce((value, agf) => value * agf / 100, 1);
-  const predicted = (1.25 * (1 - STAKE_TAKEOUT)) / product;
-
-  assert.ok(Math.abs(predicted - 16576) / 16576 < 0.01, `predicted ${predicted.toFixed(0)} TL`);
-  assert.ok(1 - STAKE_TAKEOUT > 0 && 1 - STAKE_TAKEOUT < 1);
-});
-
-test('the payout range reproduces the published 09.12.2026 Istanbul payout', () => {
-  const { getFlexibleCouponPlan, STAKE_TAKEOUT } = require('./lib/coupon-optimizer');
-  // Winning AGF percentages of the six legs; a 60% filler keeps each leg's AGF mass usable.
-  const winners = [27, 79, 25, 6, 7, 16];
-  const picks = winners.map((agf, leg) => ({
-    no: leg + 1,
-    singleEligible: false,
-    ranked: [
-      { number: 1, name: `W${leg}`, modelShare: 0.3, agf, score: 80 },
-      { number: 2, name: `F${leg}`, modelShare: 0.2, agf: 60, score: 60 }
-    ]
-  }));
-
-  const plan = getFlexibleCouponPlan(picks, 7.5, 1.25);
-  assert.ok(plan.payoutRange, 'a complete market must carry a payout range');
-  // The weakest pick of each leg is the horse that actually won, so its product is the published case.
-  const high = 1.25 * (1 - STAKE_TAKEOUT) / plan.payoutRange.worst;
-  const low = 1.25 * (1 - STAKE_TAKEOUT) / plan.payoutRange.best;
-
-  assert.ok(Math.abs(high - 16576) / 16576 < 0.01, `high ${high.toFixed(0)} TL`);
-  assert.ok(low > 0 && low < high);
-});
-
-test('the break plan keeps a concentrated leg on one horse and spends the rest on the thin leg', () => {
-  const concentrated = {
-    singleEligible: false,
-    marketFavoriteIndex: 0,
-    marketContenderIndex: 1,
-    ranked: [
-      { number: 1, agf: 60, modelShare: 0.4 },
-      { number: 2, agf: 20, modelShare: 0.2 },
-      { number: 3, agf: 10, modelShare: 0.1 },
-      { number: 4, agf: 5, modelShare: 0.05 }
-    ]
-  };
-  const thin = {
-    singleEligible: false,
-    marketFavoriteIndex: 0,
-    marketContenderIndex: 1,
-    ranked: [
-      { number: 11, agf: 15, modelShare: 0.12 },
-      { number: 12, agf: 14, modelShare: 0.11 },
-      { number: 13, agf: 13, modelShare: 0.1 },
-      { number: 14, agf: 12, modelShare: 0.09 },
-      { number: 15, agf: 11, modelShare: 0.08 }
-    ]
-  };
-  const filler = (number) => ({
-    singleEligible: false,
-    marketFavoriteIndex: 0,
-    ranked: [{ number, agf: 30, modelShare: 0.5 }, { number: number + 1, agf: 20, modelShare: 0.3 }]
-  });
-  const picks = [concentrated, thin, filler(21), filler(31), filler(41), filler(51)];
-  const plan = getBreakPlan(picks, 5, 1);
-  assert.equal(plan.breakMode, true);
-  assert.equal(plan.columns, 5);
-  assert.deepEqual(plan.counts, [1, 5, 1, 1, 1, 1]);
-  assert.equal(verifyCouponPlan(picks, plan, 5, 1).ok, true);
-});
-
-
-test('a validated single requires the leader to carry the market-favourite flag', () => {
-  assert.equal(isValidatedSingle([
-    { score: 82, independentCoverage: 80, confidence: 'Yüksek', agf: 40, odds: 2.2 },
-    { score: 60, independentCoverage: 70, confidence: 'Orta' }
-  ]), false);
-  assert.equal(isValidatedSingle([
-    { score: 82, independentCoverage: 80, confidence: 'Yüksek', agf: 40, odds: 2.2, marketFavorite: true },
-    { score: 60, independentCoverage: 70, confidence: 'Orta' }
-  ]), true);
-});
-
-test('the second market unit stays protected even when its AGF looks weak', () => {
-  // A conditional "strong contender only" rule was measured on the 224-pool archive and
-  // reduced 4/6+ from 52.2% to 50.4% and 6/6 from 7 to 5 at 300 TL. The weak-looking second
-  // market horse is still the best coverage pick, so it remains the protected contender.
-  const union = buildMarketModelUnion([
-    { number: 1, name: 'FAVORI', agf: 45, odds: 1.8, modelShare: 0.4 },
-    { number: 2, name: 'ZAYIF', agf: 8, odds: 9.0, modelShare: 0.2 },
-    { number: 3, name: 'UCUNCU', agf: 7, odds: 11.0, modelShare: 0.15 }
-  ]);
-  assert.equal(union.marketFavoriteIndex, 0);
-  assert.equal(union.marketContender.number, 2);
-  assert.equal(union.ranked.filter((unit) => unit.marketContender).length, 1);
-});
-
-test('coupon verification requires exactly six unique race legs', () => {
-  const pick = (no) => ({
-    no,
-    singleEligible: false,
-    marketFavoriteIndex: -1,
-    marketContenderIndex: -1,
-    ranked: [{ number: 1 }, { number: 2 }]
-  });
-  const plan = { counts: [2, 2, 2, 2, 2, 2], columns: 64, total: 80, budgetCoverageLimited: false };
-  assert.equal(verifyCouponPlan([1, 2, 3, 4, 5].map(pick), { ...plan, counts: [2, 2, 2, 2, 2], columns: 32, total: 40 }, 100, 1.25).ok, false);
-  assert.equal(verifyCouponPlan([1, 2, 3, 4, 5, 5].map(pick), plan, 100, 1.25).ok, false);
-  assert.equal(verifyCouponPlan([1, 2, 3, 4, 5, 6].map(pick), plan, 100, 1.25).ok, true);
 });

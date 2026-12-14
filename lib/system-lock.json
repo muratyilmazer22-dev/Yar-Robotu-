@@ -25,11 +25,11 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "a9a41d9f3dc95ea0a3ebddbbe8fc7cab40f685b47f909fced1ef8b807f147694",
+    "index.html": "e182f02951b9edb00c5c4a12bd351fd0f100750041583c4583514382788eef2f",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
-    "lib/advanced-model-evaluation.js": "4cd33a921fe1528199f0b254299c16390224f901fc72de01a982b508a5743416",
+    "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
     "lib/archive-file.js": "8ed485af1762df63839394a77e339107896360c4b678ce2205c6c02f64152726",
     "lib/archive-normalization.js": "48339b0e3faa86018282d14b81d5b405b4673b48220455049a423d08820596b0",
@@ -47,9 +47,11 @@
     "lib/bridge-archive.js": "5a717e73755c1c396743125d2667191d970fa97ad9fd95b9d8d577f5e269f530",
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
+    "lib/chaos-legs.js": "d8c61b64a2a3b79b1cf379115eb51758c827b2cba0d4f9f95f0786fe773a4c80",
+    "lib/column-allocation.js": "d0a53396be975fc357dcba84207a1e0fa0405829a10d0445cebad00b468bded0",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
-    "lib/coupon-optimizer.js": "755f564b08b167f8398f9a50dadb73aa72c376084f2bf1ff5273510f61c4472f",
-    "lib/coupon-protection.js": "82f442266a357c92ca0fc7b2fa6630d44f9459280bfa0a0a3afb780086abb8ed",
+    "lib/coupon-optimizer.js": "7b87e8a2f11a9e352243a8af8eee70ab6a7fc7a83e4364ab0cb8293a2cf866ce",
+    "lib/coupon-protection.js": "0cfccfedf7eb4e620dd600a12f54ac313959c767b198538b750a299f07e8c885",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
@@ -75,7 +77,7 @@
     "lib/pedigree-dosage.js": "30f3c74a49c7fc9aba32710d155492a253f53f2c580950c54f7dbbfa508d5e8e",
     "lib/pedigree-history.js": "da284864f02fc6bed631b6a710cd8131413893137eb8202073328e68b4da6ee9",
     "lib/personal-race-archive.js": "6c5bb980869b1bca214a6e2f067bfa8a072fb636cc896005372796f981552cd1",
-    "lib/pipeline.js": "6479680edfd6bc30cb34e3b12cb0e7246de1da7d482209c3d5944cc73a5d2e13",
+    "lib/pipeline.js": "c04eba87db9c7f7b19a1e37582174f9bb80961967ad40f724eead1c96392755d",
     "lib/pool-confidence.js": "d9d3375e5eeee7e728fb93f83364f087d01be7eb78f41052e8216f104c071f08",
     "lib/pool-value.js": "7565c5875b927512b37a421875d9ea9eeca4ae97aadc70c3cca3d247d5bd4a82",
     "lib/pre-race-check.js": "ba1de460751438420396cdec206bcc3003dba974179719a10e99de375a9e702b",
@@ -89,7 +91,7 @@
     "lib/ranking-change-watch.js": "3e961df000108300201eee300a035dc57c584a6bdeb51551de4dfac86b753aec",
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
     "lib/result-context.js": "b8c752eaa2fccc5219cde7685183825982a3ea6c4a9d9841c2892c6d658eaf2d",
-    "lib/result-evidence.js": "834c0b737eae73c566afaf95596aec94e7cffec35221a08e2d5c8164da95933e",
+    "lib/result-evidence.js": "ba9d12a21084aadc854e978555707696a0bdf0fe4a5a99550f7074367b4f7a34",
     "lib/result-verification.js": "19f4586a7949c87cf4f0bce70f525fefe08892898b0f0db5b078449912684f78",
     "lib/rules-version.js": "0ab215ec40a1ae2e7b325fb588530a9a22b74b68d2c8d8e2c70f63df9f586ac3",
     "lib/serverless/firebase-config.js": "7ad5796239e79656e460cfc295a22f4f2a0ad296e0ed3043f7adb98dcbf1dac9",
@@ -121,15 +123,15 @@
     "package.json": "2e38e07c49b004bb8fe0103c3a86fa8f7a140d74ad4fa6cbae17b48055e6cb7a",
     "parser.js": "c90db9502d5793fc6cc760d3142f539291b9060bee2084f68b21788d138965c2",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
-    "scoring.js": "6c16b53b465e14c740d207e6a96cb4ead9620ec36142c6ff2de8f86f37117fca",
-    "script.js": "798c8432299f334ae88419d43e15738075e0bc4344253102cdf55ec450744f3d",
+    "scoring.js": "a427e281a2abacd2c72e20f7990ee9d80b1669d4a5e0c237e89ec27d7ee42347",
+    "script.js": "cb4f63a6439330cdd82ccbea4ec7209f512d603d82d4931a2732902b473d51b9",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
     "scripts/blind-backtest.js": "0060c839695881db767d855c865ee012ec817b97a6d2ed4f377b83c9dfd69d88",
     "scripts/build-check.js": "704c4d4d8d146dd3b1a070cef4a8dac4780d1555a2cd541b7751cf180eace28b",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
-    "scripts/coupon-gate.js": "cd18447f2f6121a49f4d3e47b9465c8d648a55779fba775f2e525bccc0a73443",
+    "scripts/coupon-gate.js": "c213131641d5ef6b96eb53e3432502c657f3d13a027c675c4d5cc4a4ce5f46bb",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
     "scripts/e2e-smoke.js": "01d11cc923e696b6351a70168c559de8d26b6973db6addc941e8a6c86f388963",
     "scripts/export-archive-file.js": "0e9b5c919fe4f3c0e97dd1afe91a0cb78ed640bcd3a5ef50114e0f71fa4170d4",
@@ -142,7 +144,7 @@
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "5c9c6a8ac96fba523ec17ce6c833330c7f243313ed4909ba63629d576eb3aa35",
+    "service-worker.js": "24bdfb753a24fc11f47f3356d2ee1940f3ccbf228fb71d96d93e09f6c6afb2b4",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -3071,6 +3073,104 @@
       "approvedBy": "kullanici",
       "date": "2026-12-14",
       "reason": "v261 deploy: vercel.json outputDirectory=. (statik kok cikti; Vercel build adimi cikti dizini ariyordu)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "0375797dd891c1de349239a79ceb97fad31f6c1c7a6ff85867d10f9f57524476",
+      "approvedBy": "openhands",
+      "date": "2026-12-14",
+      "reason": "v262: tek kupon planlayicisi (column-allocation), tek kaos kaynagi (chaos-legs), banko kilidi, breakMode'da piyasa favorisi zorlamasi kaldirildi, 16 sinyalli liste asamasi ve olu tempo/dinamik agirlik/bestTimeFit/jockeyVenueFit kodu temizlendi"
+    },
+    {
+      "file": "lib/advanced-model-evaluation.js",
+      "sha256": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
+      "approvedBy": "openhands",
+      "date": "2026-12-14",
+      "reason": "v262: tek kupon planlayicisi (column-allocation), tek kaos kaynagi (chaos-legs), banko kilidi, breakMode'da piyasa favorisi zorlamasi kaldirildi, 16 sinyalli liste asamasi ve olu tempo/dinamik agirlik/bestTimeFit/jockeyVenueFit kodu temizlendi"
+    },
+    {
+      "file": "lib/chaos-legs.js",
+      "sha256": "d8c61b64a2a3b79b1cf379115eb51758c827b2cba0d4f9f95f0786fe773a4c80",
+      "approvedBy": "openhands",
+      "date": "2026-12-14",
+      "reason": "v262: tek kupon planlayicisi (column-allocation), tek kaos kaynagi (chaos-legs), banko kilidi, breakMode'da piyasa favorisi zorlamasi kaldirildi, 16 sinyalli liste asamasi ve olu tempo/dinamik agirlik/bestTimeFit/jockeyVenueFit kodu temizlendi"
+    },
+    {
+      "file": "lib/column-allocation.js",
+      "sha256": "d0a53396be975fc357dcba84207a1e0fa0405829a10d0445cebad00b468bded0",
+      "approvedBy": "openhands",
+      "date": "2026-12-14",
+      "reason": "v262: tek kupon planlayicisi (column-allocation), tek kaos kaynagi (chaos-legs), banko kilidi, breakMode'da piyasa favorisi zorlamasi kaldirildi, 16 sinyalli liste asamasi ve olu tempo/dinamik agirlik/bestTimeFit/jockeyVenueFit kodu temizlendi"
+    },
+    {
+      "file": "lib/coupon-optimizer.js",
+      "sha256": "7b87e8a2f11a9e352243a8af8eee70ab6a7fc7a83e4364ab0cb8293a2cf866ce",
+      "approvedBy": "openhands",
+      "date": "2026-12-14",
+      "reason": "v262: tek kupon planlayicisi (column-allocation), tek kaos kaynagi (chaos-legs), banko kilidi, breakMode'da piyasa favorisi zorlamasi kaldirildi, 16 sinyalli liste asamasi ve olu tempo/dinamik agirlik/bestTimeFit/jockeyVenueFit kodu temizlendi"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "0cfccfedf7eb4e620dd600a12f54ac313959c767b198538b750a299f07e8c885",
+      "approvedBy": "openhands",
+      "date": "2026-12-14",
+      "reason": "v262: tek kupon planlayicisi (column-allocation), tek kaos kaynagi (chaos-legs), banko kilidi, breakMode'da piyasa favorisi zorlamasi kaldirildi, 16 sinyalli liste asamasi ve olu tempo/dinamik agirlik/bestTimeFit/jockeyVenueFit kodu temizlendi"
+    },
+    {
+      "file": "lib/pipeline.js",
+      "sha256": "c04eba87db9c7f7b19a1e37582174f9bb80961967ad40f724eead1c96392755d",
+      "approvedBy": "openhands",
+      "date": "2026-12-14",
+      "reason": "v262: tek kupon planlayicisi (column-allocation), tek kaos kaynagi (chaos-legs), banko kilidi, breakMode'da piyasa favorisi zorlamasi kaldirildi, 16 sinyalli liste asamasi ve olu tempo/dinamik agirlik/bestTimeFit/jockeyVenueFit kodu temizlendi"
+    },
+    {
+      "file": "lib/result-evidence.js",
+      "sha256": "ba9d12a21084aadc854e978555707696a0bdf0fe4a5a99550f7074367b4f7a34",
+      "approvedBy": "openhands",
+      "date": "2026-12-14",
+      "reason": "v262: tek kupon planlayicisi (column-allocation), tek kaos kaynagi (chaos-legs), banko kilidi, breakMode'da piyasa favorisi zorlamasi kaldirildi, 16 sinyalli liste asamasi ve olu tempo/dinamik agirlik/bestTimeFit/jockeyVenueFit kodu temizlendi"
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "a427e281a2abacd2c72e20f7990ee9d80b1669d4a5e0c237e89ec27d7ee42347",
+      "approvedBy": "openhands",
+      "date": "2026-12-14",
+      "reason": "v262: tek kupon planlayicisi (column-allocation), tek kaos kaynagi (chaos-legs), banko kilidi, breakMode'da piyasa favorisi zorlamasi kaldirildi, 16 sinyalli liste asamasi ve olu tempo/dinamik agirlik/bestTimeFit/jockeyVenueFit kodu temizlendi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "cb4f63a6439330cdd82ccbea4ec7209f512d603d82d4931a2732902b473d51b9",
+      "approvedBy": "openhands",
+      "date": "2026-12-14",
+      "reason": "v262: tek kupon planlayicisi (column-allocation), tek kaos kaynagi (chaos-legs), banko kilidi, breakMode'da piyasa favorisi zorlamasi kaldirildi, 16 sinyalli liste asamasi ve olu tempo/dinamik agirlik/bestTimeFit/jockeyVenueFit kodu temizlendi"
+    },
+    {
+      "file": "scripts/coupon-gate.js",
+      "sha256": "c213131641d5ef6b96eb53e3432502c657f3d13a027c675c4d5cc4a4ce5f46bb",
+      "approvedBy": "openhands",
+      "date": "2026-12-14",
+      "reason": "v262: tek kupon planlayicisi (column-allocation), tek kaos kaynagi (chaos-legs), banko kilidi, breakMode'da piyasa favorisi zorlamasi kaldirildi, 16 sinyalli liste asamasi ve olu tempo/dinamik agirlik/bestTimeFit/jockeyVenueFit kodu temizlendi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "2ad45dd329ecef345070d4fceb5a57e2ad86d9df7c029db15ca2a47b8f180586",
+      "approvedBy": "openhands",
+      "date": "2026-12-14",
+      "reason": "v262: tek kupon planlayicisi (column-allocation), tek kaos kaynagi (chaos-legs), banko kilidi, breakMode'da piyasa favorisi zorlamasi kaldirildi, 16 sinyalli liste asamasi ve olu tempo/dinamik agirlik/bestTimeFit/jockeyVenueFit kodu temizlendi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "e182f02951b9edb00c5c4a12bd351fd0f100750041583c4583514382788eef2f",
+      "approvedBy": "openhands",
+      "date": "2026-12-14",
+      "reason": "v262: surum damgasi (CACHE_NAME/rozet/AGENTS) + banko/monotonluk regresyon kilitleri"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "24bdfb753a24fc11f47f3356d2ee1940f3ccbf228fb71d96d93e09f6c6afb2b4",
+      "approvedBy": "openhands",
+      "date": "2026-12-14",
+      "reason": "v262: surum damgasi (CACHE_NAME/rozet/AGENTS) + banko/monotonluk regresyon kilitleri"
     }
   ]
 }
