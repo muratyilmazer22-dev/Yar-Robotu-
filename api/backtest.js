@@ -1,6 +1,7 @@
 const { and, desc, eq, gte, lte, not } = require('drizzle-orm');
 const { raceHistory, robotMemory } = require('../lib/db/schema');
 const { MODEL_KEY, MODEL_VERSION } = require('../lib/model-version');
+const rulesVersion = require('../lib/rules-version');
 const { analyzeRace, BASE_WEIGHTS, PROBABILITY_SHRINK, raceWinProbabilities } = require('../scoring');
 const { archiveFormScore, createArchiveIndexes, buildScoringRace } = require('../lib/archive-scoring');
 const { getWinnerRank, getWinnerRankBucket, summarizeWinnerRankContexts } = require('../lib/backtest-metrics');
@@ -402,6 +403,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       archiveDataQuality,
       model: 'deterministic-baseline-v1',
+      rulesVersion: rulesVersion.describeRulesVersion(),
       from,
       to,
       scope,
