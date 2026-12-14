@@ -13,7 +13,9 @@
     :root{color-scheme:dark;--bg:#0b1220;--surface:#111c2e;--surface2:#16243a;--line:#26364e;--text:#edf3fb;--muted:#9aabc1;--accent:#68a9ff;--green:#35c793;--amber:#f3b84f;--red:#f07474}
     *{box-sizing:border-box}
     [hidden]{display:none!important}
-    body{margin:0;background:radial-gradient(ellipse at 15% 0%,#142745 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+    html{overscroll-behavior-y:none;scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    html,body{overflow-x:clip}
+    body{margin:0;background:radial-gradient(ellipse at 15% 0%,#142745 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}
     button,input,textarea,select{font:inherit}
     button{cursor:pointer}
     a{color:var(--accent)}
@@ -27,7 +29,7 @@
     .status{padding:6px 11px;border:1px solid #285947;border-radius:99px;color:#8de5c0;background:#102b27;font-size:12px;white-space:nowrap}
     .status.error{border-color:#69393e;background:#321d24;color:#ffc2c2}
     .intro{margin:0 0 16px;color:var(--muted);max-width:720px;font-size:14px}
-    .section-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:sticky;top:0;z-index:10;margin:0 0 16px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 4px 14px #03091455}
+    .section-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:sticky;top:0;z-index:10;margin:0 0 16px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 4px 14px #03091455;transform:translateZ(0);backface-visibility:hidden;will-change:transform}
     .section-tab{min-height:44px;padding:9px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font-weight:650;font-size:13px}
     .section-tab:hover:not([aria-selected="true"]){background:var(--surface2);color:var(--text)}
     .section-tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#07111f}
@@ -56,8 +58,8 @@
     .stat{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:12px}
     .stat span{display:block;color:var(--muted);font-size:12px}
     .stat strong{display:block;font-size:20px;margin-top:3px}
-    .race{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:14px;margin:10px 0;content-visibility:auto;contain-intrinsic-size:auto 420px}
-    .table-scroll{overflow:auto}
+    .race{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:14px;margin:10px 0;contain:layout}
+    .table-scroll{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;contain:paint}
     table{width:100%;border-collapse:collapse;font-size:13px}
     th,td{text-align:left;padding:8px;border-bottom:1px solid #23334a;white-space:nowrap}
     th{font-size:11px;color:var(--muted);font-weight:600}
@@ -105,7 +107,7 @@
     .pool-value-controls{margin:8px 0}
     .pool-value-line{margin:8px 0 0;font-size:12px;line-height:1.6;font-variant-numeric:tabular-nums}
     .pool-value-positive{color:#7ee0a2}
-    .coupon-record{border-top:1px solid var(--line);padding:14px 0;content-visibility:auto;contain-intrinsic-size:auto 420px}
+    .coupon-record{border-top:1px solid var(--line);padding:14px 0;contain:layout}
     .coupon-record:first-child{border-top:0}
     .coupon-record h3{margin:0 0 4px;font-size:14px}
     .coupon-record p{margin:4px 0;color:var(--muted);font-size:13px}
@@ -192,10 +194,16 @@
     .small-kurgu-best td{background:var(--surface2)}
     [aria-busy="true"]{cursor:progress}
     @media(max-width:720px){.controls{grid-template-columns:1fr 1fr}.controls .btn{grid-column:1/-1}.results-context-controls{grid-template-columns:1fr}.bulletin-budget{grid-template-columns:1fr}}
-    @media(max-width:650px){.shell{padding:14px 12px 40px}.topbar{gap:8px}.card{padding:15px}.section-nav{gap:4px;padding:5px}.section-tab{min-height:42px;padding:8px 5px;font-size:12px}stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:10px}.stat strong{font-size:17px}.results-submit-actions{position:sticky;bottom:0;z-index:5;margin:10px -15px -15px;padding:10px 15px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}.results-submit-actions .btn{width:100%;min-height:48px}.memory-actions{flex-direction:column}.memory-actions .btn{width:100%}input,select,textarea{font-size:16px}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
-    .race,.coupon,.coupon-record,.coupon-detail,.kurgu-pool{content-visibility:auto;contain-intrinsic-size:auto 420px}
-    .table-scroll{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+    @media(max-width:650px){.shell{padding:14px 12px 56px}.topbar{gap:8px}.card{padding:15px}.section-nav{gap:4px;padding:5px}.section-tab{min-height:42px;padding:8px 5px;font-size:12px}stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:10px}.stat strong{font-size:17px}.results-submit-actions{position:sticky;bottom:0;z-index:5;margin:10px -15px -15px;padding:10px 15px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}.results-submit-actions .btn{width:100%;min-height:48px}.memory-actions{flex-direction:column}.memory-actions .btn{width:100%}input,select,textarea{font-size:16px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+    /* Long lists are painted in one pass: deferred card painting skipped content while the
+       user scrolled fast, which showed blank cards and changed the scroll height (rubber band). */
+    .race,.coupon,.coupon-record,.coupon-detail,.kurgu-pool{contain:layout}
+    .analysis-table-wrap{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+    button,.btn,.section-tab{touch-action:manipulation}
+    /* Lightweight busy indicator: fixed 3px bar, no layout shift, visible only while analyzing. */
+    body:has(#analyzeButton[aria-busy="true"])::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:60;background:linear-gradient(90deg,transparent,var(--accent),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:yr-progress 1.1s linear infinite;pointer-events:none}
+    @keyframes yr-progress{0%{background-position:-40% 0}100%{background-position:140% 0}}
   </style>
 </head>
 <body>
@@ -480,6 +488,6 @@
   <script src="/lib/archive-numbering.js"></script>
   <script src="/lib/pool-value.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v264</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v265</div>
 </body>
 </html>

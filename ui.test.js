@@ -35,7 +35,9 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   const pipelineSource = fs.readFileSync(require('node:path').join(__dirname, 'lib', 'pipeline.js'), 'utf8');
 
   assert.match(script, /async function renderAnalysis/);
-  assert.match(script, /insertAdjacentHTML\("beforeend", buildRaceMarkup/);
+  // The list is built first and written in one mutation so scrolling does not jump mid-render.
+  assert.match(script, /markup\.push\(buildRaceMarkup\(race, repeatedJockeyCount\)\)/);
+  assert.match(script, /insertAdjacentHTML\("beforeend", markup\.join\(""\)\)/);
   assert.match(script, /data-reasoning-body/);
   assert.match(script, /loadReasoningDetails/);
   assert.match(script, /data-analysis-table-body/);
@@ -158,7 +160,11 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /analysisInProgress = false;/);
   assert.match(script, /window\.ResultContext\.inferPredictionContext/);
   assert.match(script, /venueTrusted/);
-  assert.match(html, /content-visibility:auto/);
+  // Scroll stability: no rubber-band overscroll, no skipped painting, dynamic viewport height.
+  assert.match(html, /overscroll-behavior-y:none/);
+  assert.match(html, /min-height:100dvh/);
+  assert.match(html, /html,body\{overflow-x:clip\}/);
+  assert.doesNotMatch(html, /content-visibility:auto/);
 });
 
 test('main app links to the Kurgu Studio and its assets are present', () => {
@@ -654,6 +660,12 @@ test('typing a bulletin does not rebuild the coupon DOM on every keystroke', () 
   assert.ok(detection.indexOf('const date = metadata?.date') < detection.indexOf('parseRacesDetailed'),
     'the cheap date check must come before the full bulletin parse');
   const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
-  assert.match(html, /\.coupon-detail,\.kurgu-pool\{content-visibility:auto/);
+  assert.match(html, /\.race,\.coupon,\.coupon-record,\.coupon-detail,\.kurgu-pool\{contain:layout\}/);
   assert.match(html, /-webkit-overflow-scrolling:touch/);
+  // Nested scrollers must not hand the scroll back to the page (that was the rubber-band feel).
+  assert.match(html, /\.table-scroll\{overflow:auto;overscroll-behavior:contain/);
+  // Any future scroll handler must stay passive so it cannot block the main thread mid-scroll.
+  for (const match of script.matchAll(/addEventListener\(\s*["'](scroll|touchmove|wheel)["']\s*,\s*([^)]*)\)/g)) {
+    assert.match(match[2], /passive:\s*true/, `${match[1]} listener must be registered with { passive: true }`);
+  }
 });

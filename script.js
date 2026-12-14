@@ -2205,7 +2205,6 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
     showMessage($("bultenUyariAlani"), "Analiz sonuç alanı bulunamadı; sayfayı yenileyip yeniden deneyin.", "error");
     return;
   }
-  const repeatedJockeyCount = window.RaceRelations.repeatedJockeysAcrossLegs(races);
   const renderToken = ++analysisRenderToken;
   analysisReasoningCache.clear();
   analysisReasoningSequence = 0;
@@ -2214,16 +2213,27 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
   target.innerHTML = "";
   target.setAttribute("aria-busy", "true");
   try {
+    let repeatedJockeyCount = 0;
+    try {
+      repeatedJockeyCount = window.RaceRelations.repeatedJockeysAcrossLegs(races);
+    } catch (error) {
+      console.error("Jockey relation render failed:", error);
+    }
+    const markup = [];
     for (const race of races) {
       if (renderToken !== analysisRenderToken) return;
       try {
-        target.insertAdjacentHTML("beforeend", buildRaceMarkup(race, repeatedJockeyCount));
+        markup.push(buildRaceMarkup(race, repeatedJockeyCount));
       } catch (error) {
         console.error("Race render failed:", race?.no, error);
-        target.insertAdjacentHTML("beforeend", `<article class="race"><p class="alert error">${escapeHtml(String(race?.no || "—"))}. koşu görüntülenemedi; diğer koşular etkilenmedi.</p></article>`);
+        markup.push(`<article class="race"><p class="alert error">${escapeHtml(String(race?.no || "—"))}. koşu görüntülenemedi; diğer koşular etkilenmedi.</p></article>`);
       }
-      await yieldToBrowser();
     }
+    // Let the busy state paint, then write the whole list in one DOM mutation. Inserting each
+    // race one by one reflowed the growing list and moved the scroll position under the user.
+    await yieldToBrowser();
+    if (renderToken !== analysisRenderToken) return;
+    target.insertAdjacentHTML("beforeend", markup.join(""));
   } finally {
     if (renderToken === analysisRenderToken) target.removeAttribute("aria-busy");
   }
@@ -2831,6 +2841,16 @@ function updateRankingChangeWarning(races, date, city) {
   renderRankingChangeWarning();
 }
 function renderKurguCoupons() {
+  // A broken coupon view must never take the scoring screen down with it.
+  try {
+    renderKurguCouponsSafe();
+  } catch (error) {
+    console.error("Coupon render failed:", error);
+    const target = $("kurguCoupons");
+    if (target) target.innerHTML = `<div class="alert error">Kupon görünümü oluşturulamadı; analiz sonuçları korunuyor. Sayfayı yenileyip yeniden deneyin.</div>`;
+  }
+}
+function renderKurguCouponsSafe() {
   const target = $("kurguCoupons");
   if (!target) return;
   renderRankingChangeWarning();

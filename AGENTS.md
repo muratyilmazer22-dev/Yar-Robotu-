@@ -7,6 +7,20 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v265)
+- Cache: `race-analysis-shell-v265`; tests: 982.
+- **Yalnızca arayüz katmanı değişti: kaydırma esnemesi/boş ekran düzeltildi. Puanlama, ağırlıklar, parser, birim fiyat otomatiği ve kupon matematiği değişmedi; dondurulmuş çekirdek hash'lerinin hiçbiri güncellenmedi.**
+- **Kök neden: `content-visibility:auto` + `contain-intrinsic-size`.** `.race`, `.coupon-record`, `.coupon-detail`, `.kurgu-pool` kartları hızlı kaydırmada boyanmayı atlıyordu (boş/beyaz kart) ve tahmini yükseklik değiştiği için belge yüksekliği oynuyordu (lastik/sakız esnemesi). `index.html` bu kuralları kaldırdı; kartlar `contain:layout` ile izole edildi, iç içe kaydırıcı `.table-scroll` `overscroll-behavior:contain` + `contain:paint` aldı.
+- **Viewport ve taşma:** `html{overscroll-behavior-y:none}` (pull-to-refresh/lastik kapalı), `body{overscroll-behavior-y:contain;min-height:100vh;min-height:100dvh}` (adres çubuğu açılınca zıplama yok), `html,body{overflow-x:clip}` (yatay/çapraz kayma yok), `scrollbar-gutter:stable` (masaüstünde kaydırma çubuğu çıkınca düzen kayması yok).
+- **GPU/katman:** sticky `.section-nav` `transform:translateZ(0);backface-visibility:hidden;will-change:transform` ile kendi katmanında (titreme yok). `.build-badge` `position:fixed` olduğu için `.shell`'e transform **verilmedi** (fixed rozet kaymasın).
+- **Toplu DOM yazımı:** `script.js` `renderAnalysis` artık tüm koşu HTML'ini dizide kurup **tek** `insertAdjacentHTML` ile yazıyor; önce her koşu ayrı eklenip liste büyürken yeniden akıtılıyordu (kaydırma konumu kullanıcının altından kayıyordu). Koşu başına hata yakalama korunuyor; `repeatedJockeysAcrossLegs` hatası da yakalanıyor.
+- **Hata izolasyonu:** `renderKurguCoupons` artık `try-catch` sarmalı; kupon görünümü çökse bile analiz ekranı ve puanlama ayakta kalır ve Kurgu'da tek satır hata gösterilir.
+- **Yükleniyor göstergesi:** analiz sürerken (`#analyzeButton[aria-busy="true"]`) üstte **fixed 3px ilerleme çubuğu** (`body:has(...)::before`, düzen kayması yok); buton metni zaten `Koşular analiz ediliyor… N/M` yazıyor. Dokunmatik butonlarda `touch-action:manipulation`, `-webkit-tap-highlight-color:transparent`; mobil alt boşluk 56px (sabit sürüm rozeti içeriği örtmesin).
+- **Kaydırma dinleyicisi yok:** üretim JS'inde `scroll`/`touchmove`/`wheel` dinleyicisi **hiç yok** (ana iş parçacığı kaydırmada kilitlenmiyor). `ui.test.js` gelecekte eklenen her scroll/touchmove/wheel dinleyicisinin `{ passive: true }` olmasını zorunlu kılıyor.
+- **Regresyon testleri:** `ui.test.js` içinde eski `content-visibility:auto` pinleri, yeni sözleşmeyle değiştirildi: tek DOM yazımı (`markup.push(...)` + `insertAdjacentHTML("beforeend", markup.join(""))`), `overscroll-behavior-y:none`, `min-height:100dvh`, `overflow-x:clip`, `.race,…{contain:layout}`, `.table-scroll{overflow:auto;overscroll-behavior:contain`, passive dinleyici kapısı.
+- **Doğrulama:** `npm test` **982 test (981 pass, 1 skip)** · `npm run build` **0 hata** (124 dosya sözdizimi, 51 index script, 62 ön önbellek, sürüm/rozet/AGENTS v265, 18 dosya dondurulmuş çekirdek birebir) · `npm run smoke` **PASS** (yerli **432 kolon / 540 TL**, yabancı Gulfstream **96 kolon / 96 TL @ 1.00 TL**) · `npm run verify:engine` **6/6** · golden **2/2** · `npm run lock:verify` yeşil (**145 dosya / 446 onay**).
+- **Chromium (CDP) doğrulaması:** masaüstü ve mobil (390×844) gerçek sayfada 6 koşuluk fikstür yapıştırıldı: **yerli birim 1.25 TL**, **yabancı birim 1.00 TL** (ikisi de `data-auto="true"`), 6 koşu + kupon üretildi. 30 kaydırma örneğinde `scrollHeight` **sabit** (Kurgu 1785 · Analiz 35383 · Bülten 2591), aktif panelde **0 sıfır yükseklikli kart**, **yatay taşma yok**, `contentVisibility:"visible"`, `contain:"layout"`, **CONSOLE-ERRORS: 0**, **EXCEPTIONS: 0** (yalnızca statik sunucuda beklenen `/api/*` 404 ağ kayıtları).
+
 ## Current state (v264)
 - Cache: `race-analysis-shell-v264`; tests: 982.
 - **v263 denetiminde bulunan 2 kopukluk kapatıldı; puanlama, ağırlıklar, kupon matematiği ve 6/6 değişmedi.**
