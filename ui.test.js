@@ -244,7 +244,7 @@ test('the Kurgu tab waits for the analysis before rendering coupons', () => {
   // A completed analysis always lands on Kurgu; the score table is a manual check.
   assert.match(script, /setTab\("kurgu"\);\s*\}\s*\n\nfunction softmaxScores/);
   assert.doesNotMatch(script, /setTab\(couponReady \?/);
-  assert.match(script, /clearButton[\s\S]*?invalidateAnalyzedCoupon\(\)/);
+  assert.match(script, /clearButton[\s\S]*?invalidateAnalyzedCoupon\(\{ immediate: true \}\)/);
 });
 
 test('the tab order is Bülten, Kurgu, Analiz, Sonuç in the nav and the panel DOM', () => {
@@ -611,4 +611,49 @@ test("the market-order flag survives selectionUnits so the order note can render
   const at = source.indexOf("function buildRaceMarkup");
   const body = source.slice(at, at + 2000);
   assert.match(body, /ranked\.marketFirst = analysisSnapshot\?\.activeModel\?\.source !== "shared-validated"/);
+});
+
+test('the unit price is detected on paste and reset on paste and clear', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  // The hint must print the exact domestic/foreign strings the task specifies.
+  assert.match(script, /`Önerilen birim: \$\{recommended\.price\.toFixed\(2\)\} TL · \$\{recommended\.label\}`/);
+  assert.match(script, /function resetUnitPriceAuto\(\)/);
+  // A pasted card re-enables detection before the venue is read.
+  const paste = script.slice(script.indexOf('addEventListener("paste", () => {'));
+  assert.ok(paste.indexOf('resetUnitPriceAuto();') > -1 && paste.indexOf('resetUnitPriceAuto();') < paste.indexOf('scheduleVenueDetection(0);'),
+    'the paste handler must reset the manual override before detecting the venue');
+  // Clearing the bulletin resets detection, the venue cache and the stored draft.
+  const clear = script.slice(script.indexOf('$("clearButton")?.addEventListener'));
+  assert.match(clear, /resetUnitPriceAuto\(\);/);
+  assert.match(clear, /venueDetection = \{ key: "", candidates: \[\]/);
+  assert.match(clear, /venueMetadataCache = \{ key: "", metadata: null, venues: \[\] \}/);
+  assert.match(clear, /updateUnitPriceHint\(\{ apply: true, venueText: "", foreign: false \}\)/);
+  assert.match(clear, /state\.bulletins = state\.bulletins\.filter\(\(item\) => item\.id !== "draft-program"\)/);
+  assert.match(clear, /invalidateAnalyzedCoupon\(\{ immediate: true \}\)/);
+});
+
+test('the unit price hint cannot break the app and the venue metadata is memoized', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  // A parser/module failure keeps the safe 1.25 TL default instead of throwing.
+  assert.match(script, /window\.RaceErrorBoundary\.guard\("unit-price"/);
+  assert.match(script, /price: 1\.25, label: "TJK Yerli 6'lı Ganyan \(varsayılan\)"/);
+  assert.match(script, /function venueMetadataFor\(text\) \{[\s\S]*?venueMetadataCache\.key === key/);
+  assert.match(script, /function venueIsForeign\(metadata, venues\)/);
+  assert.match(script, /Hipodrom otomatik algılanamadı; analiz hipodrom etiketi olmadan başlar\./);
+});
+
+test('typing a bulletin does not rebuild the coupon DOM on every keystroke', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  // The invalidation now skips rendering when nothing was analyzed and debounces the rest.
+  assert.match(script, /const hadAnalysis = Boolean\(lastAnalyzedBulletin \|\| lastAnalysis\.length \|\| Object\.keys\(lastCoupons \|\| \{\}\)\.length\)/);
+  assert.match(script, /if \(!hadAnalysis\) return;/);
+  assert.match(script, /invalidateTimer = window\.setTimeout\(renderInvalidatedBulletin, 120\)/);
+  assert.match(script, /const renderInvalidatedBulletin = \(\) => \{/);
+  // The multi-venue horse-name parse only runs when a date exists (it used to run first).
+  const detection = script.slice(script.indexOf('function venueDetectionFor'));
+  assert.ok(detection.indexOf('const date = metadata?.date') < detection.indexOf('parseRacesDetailed'),
+    'the cheap date check must come before the full bulletin parse');
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  assert.match(html, /\.coupon-detail,\.kurgu-pool\{content-visibility:auto/);
+  assert.match(html, /-webkit-overflow-scrolling:touch/);
 });

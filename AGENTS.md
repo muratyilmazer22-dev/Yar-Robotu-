@@ -3,9 +3,18 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 982 tests). `npm run verify:engine` (6 senaryo) · `npm run build` (statik kapı).
+- Tests: `npm test` (Node test runner; 978 tests). `npm run verify:engine` (6 senaryo) · `npm run build` (statik kapı).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v263)
+- Cache: `race-analysis-shell-v263`; tests: 978.
+- **Otomatik yerli/yabancı kolon birim fiyatı onarıldı (1.25 / 1.00 TL).** `lib/coupon-optimizer.js` `recommendedUnitPrice` artık iki değeri de kesin döndürür ve etiketler: yerli **"TJK Yerli 6'lı Ganyan (otomatik algılandı)"** = **1.25 TL**, yabancı **"TJK Yabancı 6'lı Ganyan (otomatik algılandı)"** = **1.00 TL**. Ülke kodu gelmese bile hipodrom/ülke metni ASCII-katlanmış listeden okunur (Gulfstream, Kempton, Chantilly, Kenilworth, Meydan, Sha Tin, San Isidro, Palermo, Hipódromo Chile …); bilinmeyen hipodrom güvenli 1.25 TL varsayılanında kalır. `parser.js` yabancı hipodrom tablosuna Kempton Park, Sandown, Doncaster, Ayr, Goodwood, Haydock, San Isidro, Palermo, Hipódromo Chile, Club Hípico ve AR/CL ülkelerini ekledi; **puanlama ağırlığı, kupon dağıtımı, kalibrasyon ve 6/6 matematiği değişmedi** (birim fiyat yalnızca parayı değiştirir, seçimler aynı — `lib/unit-price-detection.test.js` pinler).
+- **Manuel override korunur, yeni bülten/“Bülteni temizle” otomatik algılamayı sıfırlar.** `dataset.auto = "false"` yalnız kullanıcı alanı elle değiştirdiğinde yazılır; `paste` ve temizleme `resetUnitPriceAuto()` çağırır. Temizleme ayrıca hipodrom kaydını, metadata önbelleğini, kupon/analiz DOM'unu, `analysisReasoningCache`/`analysisTableCache`/`poolValueInputs`/`singleEvidenceCache` ve `draft-program` kaydını temizler.
+- **UI hızlandırma (davranış değişmedi).** `invalidateAnalyzedCoupon` artık analiz yokken hiç render etmez (`hadAnalysis` guard) ve render'ı 120 ms debounce eder; önce her tuş vuruşu kupon/analiz DOM'unu yeniden kuruyordu. Hipodrom metadata'sı bülten parmak izine göre memoize edilir (`venueMetadataFor`), çok-hipodromlu kartta at isimlerini okuyan tam bülten parse'ı artık **tarih kontrolünden sonra** çalışır. CSS: `.coupon-detail`, `.kurgu-pool` `content-visibility:auto`; `.table-scroll` dokunmatik kaydırma (`-webkit-overflow-scrolling:touch`, `overscroll-behavior-x:contain`).
+- **Hata sınırı.** Birim fiyat ipucu `window.RaceErrorBoundary.guard("unit-price", …)` ile korunur; parser/modül hatası ipucunu güvenli 1.25 TL varsayılanına düşürür ve analizi durdurmaz. `syncVenueFromBulletin` metadata okumasını try-catch içine alır.
+- **Regresyon testleri:** `lib/unit-price-detection.test.js` 10 test (10 yerli hipodrom → 1.25, 14 yabancı hipodrom → 1.00, gerçek kartta 1.25/1.00 uçtan uca, aynı kolon sınırında birebir aynı dağıtım, kolon × birim = tutar, bütçe içi) · `ui.test.js` +3 test (ipucu metni, paste/temizle sıfırlama, debounce/memoize/CSS) · `scripts/e2e-smoke.js` artık **Gulfstream Park yabancı kartını** da parse eder, 1.00 TL ile kupon kurar ve kolon × birim = tutar / bütçe içi doğrular.
+- **Doğrulama:** `npm test` **978 test (977 pass, 1 skip)**, `npm run smoke` PASS (yerli 432 kolon/540 TL + yabancı kart), `npm run build` 0 hata, `npm run lock:verify` yeşil, `npm run verify:engine` 6/6. `lib/frozen-manifest.json` parser.js + coupon-optimizer.js hash'leri bilinçli güncellendi (gerekçe notta).
 
 ## Current state (v261)
 - Cache: `race-analysis-shell-v262`; tests: 965.
