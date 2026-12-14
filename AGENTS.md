@@ -7,6 +7,16 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v256)
+- Cache: `race-analysis-shell-v255` (istemci varlığı değişmedi); tests: 928.
+- **"Model piyasayı geçmiyor" sorusu kapatıldı — ölçümle, kapıyla ve dondurmayla.** Yeni `scripts/model-gate.js` (`npm run model:gate`) arşivi üretim modülleriyle puanlar ve model ile piyasayı **eşleşmiş** olarak kıyaslar (McNemar kesin binom).
+- **Sonuç (1.262 tam piyasalı koşu, onarılmış arşiv):** model top-1 **%30,03** · piyasa **%30,27** (eşleşmiş +43/+46, **p=0,83**) · model top-3 **%61,49** · piyasa **%63,00** (+70/+89, **p=0,15**). Yani fark **gürültü**, model piyasayı geçmiyor.
+- **Harman da geçmiyor (eğitim 1.010 / test 252, kesim 2026-11-18).** Log-uzayda `(1−w)·log(model) + w·log(piyasa)`: w=0,2 → test 28,97/59,13 · w=0,35 → 30,16/61,11 · w=0,5 → 30,16/60,32 · w=0,65–0,9 → **30,95/60,71** · piyasa (w=1) **30,95/60,32**. Hiçbir w test yarısında piyasayı geçmiyor; eğitimdeki top-3 (~%63,7) testte ~%60'a düşüyor (genelleşme yok).
+- **Kupon sırası: piyasa-only marjinal iyi, anlamlı değil.** Kapsam (n=1.262): K=1 30,3/30,3/30,0 · K=2 49,4/49,4/47,1 · K=3 **63,0 / 62,3** /61,5 · K=4 73,4/72,9/70,9 · K=6 86,8/86,7/85,3 (piyasa/birleşim/model). Piyasa-only her K'da 0,5–0,7 puan önde ama SH ≈1,5 → **kanıtsız politika değişikliği yapılmadı**; kupon sırası, kolon dağıtımı ve ağırlıklar değişmedi.
+- **Neden düzeltilemez (bu veriyle):** modelin fiilen kullandığı sinyaller **piyasa + HP + jokey + sıklet + türetilmiş form**; KGS/En İyi D./form/s20 arşivde **0** (TJK program sayfası geçmişe dönük yayınlanmıyor). Benter tipi iki adımlı koşullu logit ve 1.300 ağırlık kombinasyonu daha önce ölçüldü (AGENTS v207/v226) — hepsi piyasa seviyesinde kalıyor. Gerçek kaldıraç **veri**: `tjk_program_snapshots` biriktikçe KGS/best-time/form ile `bestTimeFit` ve `restFit` ilk kez doğrulanabilir olacak.
+- **Kapı kalıcı hale getirildi:** `scripts/model-gate.js` **çekirdek dondurmaya** eklendi (`lib/frozen-manifest.json`), yani ölçüm zayıflatılamaz; `health-check` workflow'una **"Measure the model against the market"** adımı eklendi, her push/PR'da çalışır. `lib/model-gate.test.js` 2 test (rapor şekli + McNemar).
+- **Doğrulama:** 928 test (927 pass, 1 skip), smoke PASS, golden 2/2, kilit yeşil; canlı `v255` serviste, arşiv 1.341/1.349 `complete`, backtest dosyadan 200.
+
 ## Current state (v255)
 - Cache: `race-analysis-shell-v255`; tests: 926.
 - **Yarış öncesi değişiklik uyarısı yanlış pozitif üretiyordu; kapatıldı.** Tarihi okunamayan bir yapıştırma **bugünün tarihiyle** kaydediliyor; iki farklı kart aynı gün/hipodrom kaydına düştüğü için "jokey değişti / sıralama değişti" uyarısı **başka kartın atlarıyla** üretiliyordu (canlıda görüldü: 14.11 Ankara kartında 05.11 kartının jokeyi E.AKTUĞ bildirildi).

@@ -13,7 +13,8 @@
     "backtest:blind": "node scripts/blind-backtest.js",
     "test:golden": "node --test lib/golden-istanbul-2026-11-15.test.js",
     "backfill:program": "node scripts/backfill-program-fields.js",
-    "validate:signals": "node scripts/validate-signals.js"
+    "validate:signals": "node scripts/validate-signals.js",
+    "model:gate": "node scripts/model-gate.js"
   },
   "engines": {
     "node": ">=22"

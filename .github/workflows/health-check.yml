@@ -35,3 +35,5 @@ jobs:
         run: npm run lock:verify
       - name: Verify the golden bulletin end to end
         run: npm run test:golden
+      - name: Measure the model against the market
+        run: npm run model:gate
