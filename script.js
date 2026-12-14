@@ -1676,10 +1676,20 @@ function renderBulletinPreview(parsed) {
     return `<p class="race-title">${cell(race.no)}. koşu · ${race.horses.length} at</p><div class="table-scroll"><table><thead><tr><th>At No</th><th>At Adı</th><th>Sıklet</th><th>HP</th><th>s20</th><th>Son 6</th><th>AGF</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join("");
   const more = races.length > shown.length ? `<p class="sub">İlk ${shown.length} koşu gösteriliyor; toplam ${races.length} koşu.</p>` : "";
-  area.innerHTML = `<section class="card bulletin-preview" aria-labelledby="bulletinPreviewTitle"><h3 id="bulletinPreviewTitle">Okunan bülten · görsel kontrol</h3><p class="sub">${races.length} koşu · ${total} at. Sütunların doğru yere oturduğunu kontrol edin; boş hücreler bültende olmayan alanlardır.</p>${tables}${more}</section>`;
+  const removed = Array.isArray(parsed?.scratchedRemoved) ? parsed.scratchedRemoved : [];
+  const scratchLine = removed.length
+    ? `<p class="hint">(Koşmaz) işaretli ${removed.length} at analiz ve kupon havuzundan çıkarıldı: ${removed.slice(0, 4).map((entry) => `#${entry.number ?? "?"} ${escapeHtml(entry.name)}`).join(" · ")}${removed.length > 4 ? " · …" : ""}</p>`
+    : "";
+  area.innerHTML = `<section class="card bulletin-preview" aria-labelledby="bulletinPreviewTitle"><h3 id="bulletinPreviewTitle">Okunan bülten · görsel kontrol</h3><p class="sub">${races.length} koşu · ${total} at. Sütunların doğru yere oturduğunu kontrol edin; boş hücreler bültende olmayan alanlardır.</p>${scratchLine}${tables}${more}</section>`;
 }
 function parseRaces(text, options = {}) {
-  const detailed = window.RaceParser.parseRacesDetailed(text, options);
+  let parseText = text;
+  try {
+    parseText = window.RaceForeignRace?.mergeAgfContinuationLines?.(text) || text;
+  } catch (error) {
+    console.error("Foreign AGF continuation cleanup failed:", error);
+  }
+  const detailed = window.RaceParser.parseRacesDetailed(parseText, options);
   const races = detailed.races.map((race) => {
     const raceType = normalize(race.raceType || "");
     const type = window.RaceClassHistory.classTypeLabel(race.raceType || race.raceCategory || race.title || "");
@@ -2089,7 +2099,9 @@ function intelligenceMarkup(race, ranked) {
       fieldSize: Array.isArray(race.horses) ? race.horses.length : 0,
       date: race.date,
       distance: race.distance,
-      surface: race.surface
+      surface: race.surface,
+      text: lastAnalyzedBulletin || "",
+      allRaces: lastParsedRaces
     });
     const lines = [];
     const lowAll = intel.lowStarts || [];
@@ -2119,6 +2131,30 @@ function intelligenceMarkup(race, ranked) {
     const drawNotes = (intel.draws || []).filter((entry) => entry.note).slice(0, 4);
     if (drawNotes.length) {
       lines.push(`<p class="hint intel-line"><strong>Kulvar:</strong> ${drawNotes.map((entry) => `#${entry.number ?? "?"} ${escapeHtml(entry.note)}`).join(" · ")}</p>`);
+    }
+    const weightDraw = intel.drawWeight;
+    const weightBadges = (weightDraw?.horses || []).filter((entry) => entry.badges?.length).slice(0, 4);
+    if (weightBadges.length) {
+      const fieldNote = weightDraw?.fieldAverage !== null && weightDraw?.fieldAverage !== undefined
+        ? ` (saha ort. ${Number(weightDraw.fieldAverage).toFixed(1)} kg · ${weightDraw.distance || "?"} m çarpan ${weightDraw.distanceFactor})`
+        : "";
+      lines.push(`<p class="hint intel-line"><strong>Kulvar + kilo:</strong> ${weightBadges.map((entry) => `#${entry.number ?? "?"} ${escapeHtml(entry.name)} ${entry.badges.map((badge) => `<span class="intel-badge ${badge.tone === "warn" ? "warn" : "good"}">${escapeHtml(badge.label)}</span>`).join(" ")}`).join(" · ")}${fieldNote}</p>`);
+    }
+    const foreign = intel.foreign;
+    if (foreign?.claiming?.isClaiming) {
+      const prize = foreign.claiming.prize || {};
+      const prizeText = Number.isFinite(Number(prize.amount))
+        ? ` · ikramiye ${Number(prize.amount).toLocaleString("tr-TR")} ${prize.currency || ""}`.trim()
+        : "";
+      lines.push(`<p class="hint intel-line"><strong>Satış koşusu:</strong> sınıf düşüşü sinyali${escapeHtml(prizeText)}. <span class="intel-badge warn">Tek/banko önerilmez</span> — satış koşuları sürprize açıktır, kapsamı koruyun.</p>`);
+    }
+    const foreignSignals = (foreign?.signals || []).flatMap((entry) => (entry.signals || []).map((signal) => ({ entry, signal }))).slice(0, 5);
+    if (foreignSignals.length) {
+      lines.push(`<p class="hint intel-line"><strong>Yabancı yarış sinyali:</strong> ${foreignSignals.map(({ entry, signal }) => `#${entry.number ?? "?"} ${escapeHtml(entry.name)} <span class="intel-badge ${signal.points < 0 ? "warn" : "good"}">${escapeHtml(signal.label)}</span>${signal.note ? ` (${escapeHtml(signal.note)})` : ""}`).join(" · ")}</p>`);
+    }
+    const jockeyChoices = foreign?.jockeyChoices || [];
+    if (jockeyChoices.length) {
+      lines.push(`<p class="hint intel-line"><strong>Jokey / ahır tercihi:</strong> ${jockeyChoices.slice(0, 3).map((choice) => `#${intelligenceHorseNumber(choice.horse) ?? "?"} ${escapeHtml(choice.horse?.name || "")} (${escapeHtml(choice.note || "")})`).join(" · ")}</p>`);
     }
     const lineage = (intel.bloodline || []).map((entry) => {
       const parts = [];
@@ -2341,7 +2377,15 @@ function couponLegsForRaces(races) {
     return { ...fallback, protectionFallback: true, protectionFallbackReason: "Koruma modülü yüklenemedi." };
   });
 }
-function buildCoupon(races, budget, unit, mode = "auto") {
+function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0) {
+  if (poolOrdinal && window.RaceForeignRace?.applyPoolAgf) {
+    try {
+      const changed = window.RaceForeignRace.applyPoolAgf(races, poolOrdinal);
+      if (changed) races.forEach((race) => scoreCache.delete(race));
+    } catch (error) {
+      console.error("Foreign AGF pool mapping failed:", error);
+    }
+  }
   const audit = window.BulletinQuality.auditCouponPool(races);
   if (!audit.ok) {
     if (audit.code === "finished-race" || audit.code === "race-in-progress") {
@@ -2700,12 +2744,23 @@ function venueDetectionFor(text, metadata) {
 }
 
 let venueMetadataCache = { key: "", metadata: null, venues: [] };
+function metadataWithActiveTrack(text, metadata, venues) {
+  const active = window.RaceActiveTrack?.resolve?.(text, { venues }) || null;
+  if (!active?.city) return metadata;
+  // The parser already resolves a single unambiguous venue. The active block only overrides it
+  // when the page lists several meetings (the menu trap) or when the venue was not in the parser
+  // list at all (e.g. a foreign track not in FOREIGN_VENUES).
+  if (venues.length > 1 || !metadata.city || metadata.countryCode !== active.countryCode) {
+    return { ...metadata, city: active.city, country: active.country, countryCode: active.countryCode, activeTrack: active.source };
+  }
+  return metadata;
+}
 function venueMetadataFor(text) {
   const key = bulletinFingerprint(text);
   if (venueMetadataCache.key === key) return venueMetadataCache;
   const metadata = window.RaceParser.parseBulletinMetadata(text);
   const venues = window.RaceParser.parseBulletinVenues?.(text) || [];
-  venueMetadataCache = { key, metadata, venues };
+  venueMetadataCache = { key, metadata: metadataWithActiveTrack(text, metadata, venues), venues };
   return venueMetadataCache;
 }
 
@@ -2784,9 +2839,9 @@ function couponContext() {
   if (parsed.blockingWarnings.length) {
     return { error: `Bülten tam okunmadığı için altılı oluşturulmadı. ${parsed.blockingWarnings.join(" ")}` };
   }
-  const metadata = window.RaceParser.parseBulletinMetadata(input);
-  const venue = resolveVenue(metadata, input);
   const venueCandidates = window.RaceParser.parseBulletinVenues?.(input) || [];
+  const metadata = metadataWithActiveTrack(input, window.RaceParser.parseBulletinMetadata(input), venueCandidates);
+  const venue = resolveVenue(metadata, input);
   const venueAmbiguous = !venue.city && !parsed.races[0]?.city && venueCandidates.length > 1;
   const city = String(venue.city || parsed.races[0]?.city || "").slice(0, 80);
   const date = metadata.date || parsed.races[0]?.date || currentLocalDate();
@@ -2981,7 +3036,7 @@ function renderKurguCouponsSafe() {
       return `<section class="kurgu-pool"><h3>${escapeHtml(title)}</h3><p class="muted">Bu altılı için altı açık koşu tamamlanmadı; kupon üretilmedi.</p></section>`;
     }
     const effectiveBudget = hasUserBudget ? userBudget : DEFAULT_COUPON_BUDGET;
-    const coupon = buildCoupon(pool.legs, effectiveBudget, unit);
+    const coupon = buildCoupon(pool.legs, effectiveBudget, unit, "auto", pool.ordinal);
     lastCoupons[pool.poolKey] = coupon;
     lastPoolCoupons[pool.poolKey] = { user: coupon };
     const defaultBudgetNote = hasUserBudget ? "" : `<p class="hint">Bütçe girilmedi; varsayılan ${DEFAULT_COUPON_BUDGET.toFixed(2)} TL ile hesaplandı. Bülten sekmesinden kendi bütçenizi girebilirsiniz.</p>`;
@@ -3078,15 +3133,21 @@ async function runAnalysis(onProgress) {
   // scoring context is built with the right venue, then carry on without it if it is slow.
   const pendingVenue = venueDetection.key === bulletinFingerprint(input) ? venueDetection.pending : null;
   if (pendingVenue) await Promise.race([pendingVenue.catch(() => null), new Promise((resolve) => setTimeout(resolve, 2500))]);
-  const metadata = window.RaceParser.parseBulletinMetadata(input);
-  const venue = resolveVenue(metadata, input);
   const venueCandidates = window.RaceParser.parseBulletinVenues?.(input) || [];
+  const metadata = metadataWithActiveTrack(input, window.RaceParser.parseBulletinMetadata(input), venueCandidates);
+  const venue = resolveVenue(metadata, input);
   const venueAmbiguous = !venue.city && venueCandidates.length > 1;
   const couponCity = String(venue.city || "").slice(0, 80);
   const bulletinDate = metadata.date || "";
   const couponDate = bulletinDate || currentLocalDate();
   const archivedBulletin = archiveBulletin("program", { text: input, date: couponDate, city: couponCity, budget: $("butceInput")?.value || "", unit: $("birimInput")?.value || "" });
   const parsed = parseRaces(input);
+  try {
+    const scratchCleanup = window.RaceForeignRace?.applyScratches?.(parsed.races);
+    if (scratchCleanup?.removed?.length) parsed.scratchedRemoved = scratchCleanup.removed;
+  } catch (error) {
+    console.error("Foreign scratch cleanup failed:", error);
+  }
   if (!parsed.races.length) {
     state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? { ...item, analysisStatus: "parse-failed", analyzedAt: new Date().toISOString(), updatedAt: new Date().toISOString() } : item);
     const saved = await saveState();

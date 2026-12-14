@@ -674,7 +674,7 @@ test('the intelligence layer is loaded, isolated and rendered behind a guard', (
   const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   const sw = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
-  const modules = ['support', 'draw', 'start-class', 'coupling', 'connections', 'bloodline', 'surprise', 'index'];
+  const modules = ['support', 'draw', 'start-class', 'coupling', 'connections', 'bloodline', 'surprise', 'drawWeightAnalyzer', 'foreignRaceAnalyzer', 'index'];
   for (const name of modules) {
     assert.match(html, new RegExp(`<script src="/lib/intelligence/${name}\\.js"></script>`), `${name}.js yüklenmeli`);
     assert.match(sw, new RegExp(`\\./lib/intelligence/${name}\\.js`), `${name}.js ön önbellekte olmalı`);
@@ -693,4 +693,17 @@ test('the intelligence layer is loaded, isolated and rendered behind a guard', (
   assert.match(script, /hasFormColumn: \/son\\s\*6\/i\.test\(lastAnalyzedBulletin \|\| ""\)/);
   assert.match(html, /\.intel-note\{/);
   assert.match(html, /\.intel-badge\{/);
+  assert.match(html, /\.intel-badge\.good\{/);
+  assert.match(html, /\.intel-badge\.warn\{/);
+  assert.match(html, /<script src="\/lib\/active-track\.js"><\/script>/);
+  assert.match(sw, /"\.\/lib\/active-track\.js"/);
+  assert.match(script, /function metadataWithActiveTrack\(text, metadata, venues\)/);
+  assert.match(script, /window\.RaceActiveTrack\?\.resolve\?\.\(text, \{ venues \}\)/);
+  assert.match(script, /window\.RaceForeignRace\?\.applyScratches\?\.\(parsed\.races\)/);
+  assert.match(script, /window\.RaceForeignRace\?\.applyPoolAgf/);
+  assert.match(script, /buildCoupon\(pool\.legs, effectiveBudget, unit, "auto", pool\.ordinal\)/);
+  assert.match(script, /Kulvar \+ kilo:/);
+  assert.match(script, /Yabancı yarış sinyali:/);
+  assert.match(script, /Satış koşusu:/);
+  assert.match(script, /Tek\/banko önerilmez/);
 });
