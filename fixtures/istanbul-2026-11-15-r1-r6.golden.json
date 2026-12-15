@@ -30,63 +30,63 @@
     ],
     "columns": 432,
     "total": 540,
-    "sixLegProbability": 0.0617580288,
+    "sixLegProbability": 0.06175802879999999,
     "budgetCoverageLimited": false
   },
   "scores": [
     {
       "number": 2,
       "name": "DON ÇİÇİ",
-      "score": 64.3,
-      "share": 0.18058781904
+      "score": 61.3,
+      "share": 0.172516003747
     },
     {
       "number": 3,
       "name": "BEST LINE",
-      "score": 63.3,
-      "share": 0.167383126178
+      "score": 59.6,
+      "share": 0.153647819723
     },
     {
       "number": 5,
       "name": "DRAGON PRIME",
-      "score": 52.3,
-      "share": 0.106298699876
-    },
-    {
-      "number": 4,
-      "name": "MACAPA",
-      "score": 49.5,
-      "share": 0.09892000133
+      "score": 50.8,
+      "share": 0.106332424628
     },
     {
       "number": 1,
       "name": "RECHARGE MY HEART",
-      "score": 45.3,
-      "share": 0.095085547545
+      "score": 48,
+      "share": 0.102654049136
+    },
+    {
+      "number": 4,
+      "name": "MACAPA",
+      "score": 48.8,
+      "share": 0.100517213037
     },
     {
       "number": 7,
       "name": "BÜYÜK ATTİLA",
-      "score": 45.9,
-      "share": 0.092270232925
+      "score": 46.4,
+      "share": 0.095070286616
     },
     {
       "number": 8,
       "name": "MIO ZIO",
-      "score": 38.4,
-      "share": 0.087509389689
+      "score": 42.7,
+      "share": 0.092179797557
     },
     {
       "number": 9,
       "name": "ALWAYS HARD",
-      "score": 40.5,
-      "share": 0.087001648886
+      "score": 42.8,
+      "share": 0.089813402021
     },
     {
       "number": 6,
       "name": "OĞLUM DORA",
-      "score": 36.1,
-      "share": 0.084943534532
+      "score": 40.1,
+      "share": 0.087269003536
     }
   ],
   "notes": [
@@ -94,7 +94,8 @@
     "v251: altın test artık ÜRETİM yolunu (bağlam özellikli) doğruluyor; sayaçlar [2,2,4,5,2,3] → [3,3,4,2,2,3], kazanan sırası 7 → 8.",
     "v252: restFit yönü ölçüme göre düzeltildi (28 gün zirve varsayımı kaldırıldı; ≤15 gün 0,96x · 31-60 1,08x). İlk-3 [2,3,5] → [2,3,5], kazanan sırası 8 → 8, sayaç [3,3,4,2,2,3] → [3,3,4,2,2,3].",
     "2026-12-14 (denetim): runAnalysisPipeline artık CANLI kupon planlayıcısını (coupon-protection planProtected) kullanır; altın snapshot kullanıcının bastığı kuponu doğrular. Sayaç [3,3,4,2,2,3] → [6,6,1,3,2,2] (432 kolon / 540 TL aynı), 6/6 %4,46 → %7,72. Puanlama ve kazanan sırası değişmedi.",
-    "2026-12-14 (v261): kolon dağıtımı MONOTON hale getirildi (büyük bütçe küçük bütçedeki atı düşürmez) ve kaos/sürpriz ayaklara banko yasağı (KURAL B) eklendi. Sayaç [6,6,1,3,2,2] → [3,3,2,4,2,3]; kolon 432 / TL 540 aynı, 6/6 %7,72 → %6,18. Puanlama ve kazanan sırası değişmedi."
+    "2026-12-14 (v261): kolon dağıtımı MONOTON hale getirildi (büyük bütçe küçük bütçedeki atı düşürmez) ve kaos/sürpriz ayaklara banko yasağı (KURAL B) eklendi. Sayaç [6,6,1,3,2,2] → [3,3,2,4,2,3]; kolon 432 / TL 540 aynı, 6/6 %7,72 → %6,18. Puanlama ve kazanan sırası değişmedi.",
+    "2026-12-14 (v271): ana omurga 70/30 kalibrasyonu; s20Fit ve drawFit eklendi, agirliklar yeniden dagitildi. Kazanan sirasi 8, ilk-3 [2,3,5], sayac [3,3,2,4,2,3] ayni, puanlar guncellendi."
   ],
   "context": "fixtures/istanbul-2026-11-15-r1-r6.context.json (gerçek arşivden, yarış tarihinden önceki startlarla)"
 }

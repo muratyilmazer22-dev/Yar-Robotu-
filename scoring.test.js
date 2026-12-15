@@ -350,16 +350,19 @@ test('venue, weather, and track history signals influence scores when matched da
 });
 
 test('bulletin KGS fills the rest signal when archive history is unavailable', () => {
-  const race = { distance: 1400, horses: [{ number: 1, daysSinceLastRace: 28 }, { number: 2, daysSinceLastRace: 90 }, { number: 3 }] };
+  const race = { distance: 1400, horses: [{ number: 1, daysSinceLastRace: 28 }, { number: 2, daysSinceLastRace: 90, s20: 18 }, { number: 3 }, { number: 4, daysSinceLastRace: 90 }] };
   const ranked = analyzeRace(race);
   const rested = ranked.find((horse) => horse.number === 1);
-  const longLayoff = ranked.find((horse) => horse.number === 2);
+  const readyReturn = ranked.find((horse) => horse.number === 2);
   const unknown = ranked.find((horse) => horse.number === 3);
+  const unprepared = ranked.find((horse) => horse.number === 4);
 
-  // Ölçülmüş eğim: 28 gün 50 (nötr), 90 gün 59,3 (uzun ara hafif olumlu).
+  // 28 gün 50 (nötr); 90 gün + s20 18 = hazır dönüş; 90 gün + s20 boş = hazırlıksız risk.
   assert.equal(rested.features.restFit, 50);
-  assert.equal(longLayoff.features.restFit, restFitScore(90));
-  assert.ok(longLayoff.features.restFit > rested.features.restFit, 'uzun ara kısa aradan düşük puan almamalı');
+  assert.equal(readyReturn.features.restFit, 65);
+  assert.ok(readyReturn.features.restFit > rested.features.restFit, 'hazır uzun ara kısa aradan düşük puan almamalı');
+  assert.equal(unprepared.features.restFit, 35);
+  assert.ok(unprepared.features.restFit < rested.features.restFit, 'hazırlıksız uzun ara ceza almalı');
   assert.equal(unknown.features.restFit, null);
 });
 
@@ -883,9 +886,11 @@ test('restFit follows the measured direction: a long layoff no longer scores bel
   // Ölçüm: ≤15 gün 0,96x · 16-30 0,97x · 31-60 1,08x · 61-120 1,07x. Eski formül 28 günü zirve
   // sayıp uzun arayı cezalandırıyordu (AUC 0,493). Yön artık veriyle aynı.
   assert.equal(restFitScore(28), 50);
-  assert.ok(restFitScore(90) > restFitScore(28));
+  assert.equal(restFitScore(90), 35, 'hazırlıksız uzun ara risk puanı');
+  assert.equal(restFitScore(90, { s20: 18 }), 65, 'hazır dönüş puanı');
+  assert.ok(restFitScore(90, { s20: 18 }) > restFitScore(28));
   assert.ok(restFitScore(28) > restFitScore(7));
-  assert.equal(restFitScore(300), restFitScore(120), '120 günden sonra düzleşir');
+  assert.equal(restFitScore(300, { s20: 18 }), restFitScore(120, { s20: 18 }), '120 günden sonra düzleşir');
   assert.equal(restFitScore(null), null);
   assert.equal(restFitScore(-5), null);
 
@@ -895,11 +900,36 @@ test('restFit follows the measured direction: a long layoff no longer scores bel
     surface: 'Kum',
     horses: [
       { number: 1, name: 'KISA', hp: 60, agf: 20, odds: 5, weight: 57, daysSinceLastRace: 7 },
-      { number: 2, name: 'UZUN', hp: 60, agf: 20, odds: 5, weight: 57, daysSinceLastRace: 90 },
-      { number: 3, name: 'ARSIV', hp: 60, agf: 20, odds: 5, weight: 57, restDays: 90 }
+      { number: 2, name: 'UZUN', hp: 60, agf: 20, odds: 5, weight: 57, daysSinceLastRace: 90, s20: 18 },
+      { number: 3, name: 'ARSIV', hp: 60, agf: 20, odds: 5, weight: 57, restDays: 90, s20: 18 }
     ]
   }, [], {});
   const byNumber = new Map(scored.map((horse) => [horse.number, horse]));
   assert.ok(byNumber.get(2).features.restFit > byNumber.get(1).features.restFit);
   assert.equal(byNumber.get(3).features.restFit, byNumber.get(2).features.restFit, 'arşiv restDays ile bülten KGS aynı sonucu vermeli');
+});
+
+
+test('s20Fit and drawFit are real field-relative features; missing values stay null', () => {
+  const race = { distance: 1300, horses: [
+    { number: 1, name: 'İÇ', programStartNumber: 1, tack: [], s20: 20, hp: 50, weight: 56, agf: 20 },
+    { number: 2, name: 'DIŞ', programStartNumber: 12, tack: ['DS'], s20: 10, hp: 50, weight: 56, agf: 20 }
+  ] };
+  const ranked = analyzeRace(race);
+  const by = new Map(ranked.map((horse) => [horse.number, horse]));
+  assert.ok(by.get(1).features.drawFit > by.get(2).features.drawFit);
+  assert.ok(by.get(1).features.s20Fit > by.get(2).features.s20Fit);
+  const missing = analyzeRace({ distance: 1300, horses: [{ number: 1, name: 'X', hp: 50 }] });
+  assert.equal(missing[0].features.s20Fit, null);
+  assert.equal(missing[0].features.drawFit, null);
+});
+
+test('weightFit uses the total weight including the apprentice extra', () => {
+  const race = { distance: 1400, horses: [
+    { number: 1, name: 'A', weight: 53, weightExtra: 1.5, agf: 20 },
+    { number: 2, name: 'B', weight: 60, weightExtra: 0, agf: 20 }
+  ] };
+  const by = new Map(analyzeRace(race).map((horse) => [horse.number, horse]));
+  assert.ok(by.get(1).features.weightFit > by.get(2).features.weightFit);
+  assert.equal(by.get(1).features.weightFit, 63.75);
 });

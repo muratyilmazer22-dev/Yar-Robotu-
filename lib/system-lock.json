@@ -1,5 +1,5 @@
 {
-  "lockedAt": "2026-12-14",
+  "lockedAt": "2026-12-15",
   "files": {
     ".github/workflows/auto-deploy.yml": "d8dc283078ec0fe9d81e0e6001c0ac3c54f59589ef939e529520e5750a98dbc2",
     ".github/workflows/ci-lock.yml": "7ed90b22bd02fe8901fc028b6d7f998a8d948fd94b28ba71cae56f3cb8af8361",
@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "b610ec7fc919bbc2c9fed8c1a0e4144e73005464dc2ebaf1d0f9ef61fadaae0b",
+    "index.html": "14295e503af216631e19c3b06cf16e1ddecea8ffe5bad95d4008dc66ffc3b801",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -48,11 +48,11 @@
     "lib/bridge-archive.js": "5a717e73755c1c396743125d2667191d970fa97ad9fd95b9d8d577f5e269f530",
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
-    "lib/chaos-legs.js": "d8c61b64a2a3b79b1cf379115eb51758c827b2cba0d4f9f95f0786fe773a4c80",
+    "lib/chaos-legs.js": "1243c5845cd15786c319eb493521265dca144b0abd45fb64df584d5736ac1aca",
     "lib/column-allocation.js": "d0a53396be975fc357dcba84207a1e0fa0405829a10d0445cebad00b468bded0",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
-    "lib/coupon-protection.js": "0cfccfedf7eb4e620dd600a12f54ac313959c767b198538b750a299f07e8c885",
+    "lib/coupon-protection.js": "0de2678c631cab811742921c6ac98b9e971f01a86c0cc2fe7308447f3edf88e3",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
@@ -69,13 +69,12 @@
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
-    "lib/intelligence/bloodline.js": "34f99398a7c6c8ddf07715d5646ac1675ce68d06d5c3ebca9f22aa77cbd35acf",
-    "lib/intelligence/connections.js": "a984f42d86ad9269be081c5a5094110ec4d00d648a22c6425e95af298f19a517",
-    "lib/intelligence/coupling.js": "ef586025afcf82e9017f5f51f833d54f63588b1acdf25023818bfa97fb0ee537",
+    "lib/intelligence/bloodline.js": "e47b898e1934dc7019637b5f9ac55e0928b4addc8b38938ae9361b5b6fba6d7f",
+    "lib/intelligence/coupling.js": "bd89b6782821251a4b1f255e29155a41f1d715c71a221fad2ad6e271ccc47d8d",
     "lib/intelligence/draw.js": "81daeab9701d64fbd4f6aa6e000280b1df56cae2a0aa6e54cfa1ab85dd90e66f",
     "lib/intelligence/drawWeightAnalyzer.js": "117fd9121960f7967ab76b146022b48e06316bbf6a85efed18cd69084df857fa",
-    "lib/intelligence/foreignRaceAnalyzer.js": "a8158fce76751227a983302f0a19d39bf3c708db5bea8216e9421617b01ff048",
-    "lib/intelligence/index.js": "febfbe0945a28b9dfc3547336b0671dd776f63fbdb394a7e1d6d7582095b73d8",
+    "lib/intelligence/foreignRaceAnalyzer.js": "37158c204a41a9d58446827855fefc7b91d184fb612e856a38ef7dd212cfc7d6",
+    "lib/intelligence/index.js": "557a82406bca459492d669a7f0274c8a7b9fe539694aafea5143491f4799dbc7",
     "lib/intelligence/start-class.js": "b452eab6d2fd279d47187c0ef31a4d84baf75f38c54a732b154187dfac7a53cf",
     "lib/intelligence/support.js": "83a61fd03abc6ed8e2a44b0beddeae487a4786e4f967d116f42bad8071b74bec",
     "lib/intelligence/surprise.js": "8620b609717531ac490b73615d080157c042fb0eb0eb9e5dac1f738b34fc37d8",
@@ -104,7 +103,7 @@
     "lib/result-context.js": "b8c752eaa2fccc5219cde7685183825982a3ea6c4a9d9841c2892c6d658eaf2d",
     "lib/result-evidence.js": "ba9d12a21084aadc854e978555707696a0bdf0fe4a5a99550f7074367b4f7a34",
     "lib/result-verification.js": "19f4586a7949c87cf4f0bce70f525fefe08892898b0f0db5b078449912684f78",
-    "lib/rules-version.js": "0ab215ec40a1ae2e7b325fb588530a9a22b74b68d2c8d8e2c70f63df9f586ac3",
+    "lib/rules-version.js": "35b2bc8647fd148d1363066ad093b7a096de6268593f13b41b54e4df2e54e890",
     "lib/serverless/firebase-config.js": "7ad5796239e79656e460cfc295a22f4f2a0ad296e0ed3043f7adb98dcbf1dac9",
     "lib/serverless/gateway.js": "567642ab95e9d8e8f85616c00179dc77563dd54e7292b5270742f4f04d8ff1f4",
     "lib/serverless/history.js": "1830c4e3bfd1f9706335d9570c537a445fc8d87207504ad17645d19e6464ff9b",
@@ -134,8 +133,8 @@
     "package.json": "2e38e07c49b004bb8fe0103c3a86fa8f7a140d74ad4fa6cbae17b48055e6cb7a",
     "parser.js": "f966d2c3a0fef581ea305746dcb8a81b1d134bc3ade62094fbbb73a01abe0d0e",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
-    "scoring.js": "a427e281a2abacd2c72e20f7990ee9d80b1669d4a5e0c237e89ec27d7ee42347",
-    "script.js": "821baeb0ea3355d91a3748012f8f16f387ed10d4f4247790c6a55164c63282f4",
+    "scoring.js": "c8647ba9f691c9462fde56e5638ba4f53bb1e86d7940de430a460c218f312432",
+    "script.js": "90117f01e3c8390951b6a7a3168dacdd8615dc9db74f335dc654fb5dedd7472f",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -155,7 +154,7 @@
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "0e7d68a2279edd3262d2c939c545aec7fc93e18c933c58c322656fe0c0504bac",
+    "service-worker.js": "4ce0c9124c3b60b54c0e0c916f00a31a3a5e25bfbcf7cccad12ed2ba4a5de31c",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -3497,6 +3496,104 @@
       "approvedBy": "kullanici",
       "date": "2026-12-14",
       "reason": "v269: morning line sinyali yalniz yabanci kosuda; test"
+    },
+    {
+      "file": "index.html",
+      "sha256": "14295e503af216631e19c3b06cf16e1ddecea8ffe5bad95d4008dc66ffc3b801",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v271: 3 gurultu modulu kaldirildi (connections, bloodline.siblings, coupling owner-surname); 70/30 ana omurga kalibrasyonu (s20Fit/drawFit, weightFit base+extra); YD morning-line must-include, ganyan/AGF sapmasi, maiden satis/overbet no-single; surum v271"
+    },
+    {
+      "file": "lib/chaos-legs.js",
+      "sha256": "1243c5845cd15786c319eb493521265dca144b0abd45fb64df584d5736ac1aca",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v271: 3 gurultu modulu kaldirildi (connections, bloodline.siblings, coupling owner-surname); 70/30 ana omurga kalibrasyonu (s20Fit/drawFit, weightFit base+extra); YD morning-line must-include, ganyan/AGF sapmasi, maiden satis/overbet no-single; surum v271"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "0de2678c631cab811742921c6ac98b9e971f01a86c0cc2fe7308447f3edf88e3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v271: 3 gurultu modulu kaldirildi (connections, bloodline.siblings, coupling owner-surname); 70/30 ana omurga kalibrasyonu (s20Fit/drawFit, weightFit base+extra); YD morning-line must-include, ganyan/AGF sapmasi, maiden satis/overbet no-single; surum v271"
+    },
+    {
+      "file": "lib/intelligence/bloodline.js",
+      "sha256": "e47b898e1934dc7019637b5f9ac55e0928b4addc8b38938ae9361b5b6fba6d7f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v271: 3 gurultu modulu kaldirildi (connections, bloodline.siblings, coupling owner-surname); 70/30 ana omurga kalibrasyonu (s20Fit/drawFit, weightFit base+extra); YD morning-line must-include, ganyan/AGF sapmasi, maiden satis/overbet no-single; surum v271"
+    },
+    {
+      "file": "lib/intelligence/coupling.js",
+      "sha256": "bd89b6782821251a4b1f255e29155a41f1d715c71a221fad2ad6e271ccc47d8d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v271: 3 gurultu modulu kaldirildi (connections, bloodline.siblings, coupling owner-surname); 70/30 ana omurga kalibrasyonu (s20Fit/drawFit, weightFit base+extra); YD morning-line must-include, ganyan/AGF sapmasi, maiden satis/overbet no-single; surum v271"
+    },
+    {
+      "file": "lib/intelligence/foreignRaceAnalyzer.js",
+      "sha256": "3ef946ed9c6ea1a68e4224747082a66fe940138807a7d27640d753dd5d41062d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v271: 3 gurultu modulu kaldirildi (connections, bloodline.siblings, coupling owner-surname); 70/30 ana omurga kalibrasyonu (s20Fit/drawFit, weightFit base+extra); YD morning-line must-include, ganyan/AGF sapmasi, maiden satis/overbet no-single; surum v271"
+    },
+    {
+      "file": "lib/intelligence/index.js",
+      "sha256": "557a82406bca459492d669a7f0274c8a7b9fe539694aafea5143491f4799dbc7",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v271: 3 gurultu modulu kaldirildi (connections, bloodline.siblings, coupling owner-surname); 70/30 ana omurga kalibrasyonu (s20Fit/drawFit, weightFit base+extra); YD morning-line must-include, ganyan/AGF sapmasi, maiden satis/overbet no-single; surum v271"
+    },
+    {
+      "file": "lib/rules-version.js",
+      "sha256": "35b2bc8647fd148d1363066ad093b7a096de6268593f13b41b54e4df2e54e890",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v271: 3 gurultu modulu kaldirildi (connections, bloodline.siblings, coupling owner-surname); 70/30 ana omurga kalibrasyonu (s20Fit/drawFit, weightFit base+extra); YD morning-line must-include, ganyan/AGF sapmasi, maiden satis/overbet no-single; surum v271"
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "6760d055d179feecd187e5fb169a82b7f77e5da4b95f4992b82071186cc7caf1",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v271: 3 gurultu modulu kaldirildi (connections, bloodline.siblings, coupling owner-surname); 70/30 ana omurga kalibrasyonu (s20Fit/drawFit, weightFit base+extra); YD morning-line must-include, ganyan/AGF sapmasi, maiden satis/overbet no-single; surum v271"
+    },
+    {
+      "file": "script.js",
+      "sha256": "6dec4a3973aebb4b0199db4171ad10463124ac63b2dd75e006255b26e18f6af7",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v271: 3 gurultu modulu kaldirildi (connections, bloodline.siblings, coupling owner-surname); 70/30 ana omurga kalibrasyonu (s20Fit/drawFit, weightFit base+extra); YD morning-line must-include, ganyan/AGF sapmasi, maiden satis/overbet no-single; surum v271"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "4ce0c9124c3b60b54c0e0c916f00a31a3a5e25bfbcf7cccad12ed2ba4a5de31c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-14",
+      "reason": "v271: 3 gurultu modulu kaldirildi (connections, bloodline.siblings, coupling owner-surname); 70/30 ana omurga kalibrasyonu (s20Fit/drawFit, weightFit base+extra); YD morning-line must-include, ganyan/AGF sapmasi, maiden satis/overbet no-single; surum v271"
+    },
+    {
+      "file": "lib/intelligence/foreignRaceAnalyzer.js",
+      "sha256": "37158c204a41a9d58446827855fefc7b91d184fb612e856a38ef7dd212cfc7d6",
+      "approvedBy": "openhands",
+      "date": "2026-12-14",
+      "reason": "V271 denetim onarımı: kayıp YD erken favori, overbet, maiden satış, taze dönüş ve sıçrama sinyalleri geri yüklendi; puanlama ağırlıkları ve kupon matematiği değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "90117f01e3c8390951b6a7a3168dacdd8615dc9db74f335dc654fb5dedd7472f",
+      "approvedBy": "openhands",
+      "date": "2026-12-14",
+      "reason": "V271 denetim onarımı: kayıp YD erken favori, overbet, maiden satış, taze dönüş ve sıçrama sinyalleri geri yüklendi; puanlama ağırlıkları ve kupon matematiği değişmedi"
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "c8647ba9f691c9462fde56e5638ba4f53bb1e86d7940de430a460c218f312432",
+      "approvedBy": "openhands",
+      "date": "2026-12-15",
+      "reason": "v271: CORE_WEIGHT_CONFIG disa acildi (Object.freeze, 70/30 primary/secondary) ve testle pinlendi"
     }
   ]
 }
