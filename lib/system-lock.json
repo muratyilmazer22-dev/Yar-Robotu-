@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "a7464bf9bd552feffacfb8aea0d58b5c3eca9623a0f920cf2dbeb9a6b429350d",
+    "index.html": "fec0bab548b05710ecc870bb8506c14cbe444c7f3fa97aedd466390a9897f1af",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -135,7 +135,7 @@
     "parser.js": "f966d2c3a0fef581ea305746dcb8a81b1d134bc3ade62094fbbb73a01abe0d0e",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "6cbf8e19f3853580f8f5a751c3b2b1a8afdc538fdf404e39b04c2c5608859787",
-    "script.js": "22304e1d3a44a0a1e1c37c0125949bdfd764c1c98a3d6ff37e925370be0571b9",
+    "script.js": "30e5ec0388af8687c3967bf39ba0f06e94ed9eaf93a7e45935e6125188397124",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -154,10 +154,10 @@
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
-    "scripts/ui-browser-health.js": "b4c375a5e610812ec6a4afc9cc81846d88395922d5159dfa0db1b152a4b446d3",
-    "scripts/ui-health-check.js": "9e49cf1fe250a397034504e2dc66d1d6bf6571ea8608f9672ee8789bc84f5358",
+    "scripts/ui-browser-health.js": "0e9e38a8efc1e8d93d94442a3327964226d8fd7881e29689219827c724b460cf",
+    "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "0561ad2b35024e10491fc9172205397c34465399d9dd2912c4c2cfb162018b03",
+    "service-worker.js": "6a6228b3b7fae4e24860bab95f6a8f2e62b8cba06009afd55bd4804a68874c15",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -3758,6 +3758,41 @@
       "approvedBy": "kullanici",
       "date": "2026-12-15",
       "reason": "V275 UI performans ve saglik kapisi: CSS layout/paint containment, scroll-padding, buton geri bildirimi, analiz sirasinda kupon DOM guard'i, ui:health ve ui:browser-health betikleri, CI adimlari, surum v275. Puanlama/kupon/birim fiyat/veri yolu degismedi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "fec0bab548b05710ecc870bb8506c14cbe444c7f3fa97aedd466390a9897f1af",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "V276 acilis takilma duzeltmesi: DOMContentLoaded artik IndexedDB restore icin 1800 ms beklemiyor; localStorage ile aninda boyama, restoreState arka planda, GPU transform bootProgress ve adim metinleri. ui:health 25 ve ui:browser-health 25 (yavas IndexedDB + hard refresh) eklendi. Puanlama/kupon/birim fiyat/veri yolu degismedi."
+    },
+    {
+      "file": "script.js",
+      "sha256": "30e5ec0388af8687c3967bf39ba0f06e94ed9eaf93a7e45935e6125188397124",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "V276 acilis takilma duzeltmesi: DOMContentLoaded artik IndexedDB restore icin 1800 ms beklemiyor; localStorage ile aninda boyama, restoreState arka planda, GPU transform bootProgress ve adim metinleri. ui:health 25 ve ui:browser-health 25 (yavas IndexedDB + hard refresh) eklendi. Puanlama/kupon/birim fiyat/veri yolu degismedi."
+    },
+    {
+      "file": "scripts/ui-browser-health.js",
+      "sha256": "0e9e38a8efc1e8d93d94442a3327964226d8fd7881e29689219827c724b460cf",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "V276 acilis takilma duzeltmesi: DOMContentLoaded artik IndexedDB restore icin 1800 ms beklemiyor; localStorage ile aninda boyama, restoreState arka planda, GPU transform bootProgress ve adim metinleri. ui:health 25 ve ui:browser-health 25 (yavas IndexedDB + hard refresh) eklendi. Puanlama/kupon/birim fiyat/veri yolu degismedi."
+    },
+    {
+      "file": "scripts/ui-health-check.js",
+      "sha256": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "V276 acilis takilma duzeltmesi: DOMContentLoaded artik IndexedDB restore icin 1800 ms beklemiyor; localStorage ile aninda boyama, restoreState arka planda, GPU transform bootProgress ve adim metinleri. ui:health 25 ve ui:browser-health 25 (yavas IndexedDB + hard refresh) eklendi. Puanlama/kupon/birim fiyat/veri yolu degismedi."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "6a6228b3b7fae4e24860bab95f6a8f2e62b8cba06009afd55bd4804a68874c15",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "V276 acilis takilma duzeltmesi: DOMContentLoaded artik IndexedDB restore icin 1800 ms beklemiyor; localStorage ile aninda boyama, restoreState arka planda, GPU transform bootProgress ve adim metinleri. ui:health 25 ve ui:browser-health 25 (yavas IndexedDB + hard refresh) eklendi. Puanlama/kupon/birim fiyat/veri yolu degismedi."
     }
   ]
 }

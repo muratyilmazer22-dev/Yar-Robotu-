@@ -151,7 +151,7 @@ async function main() {
     await cdp.send('Log.enable');
     await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
       source: `
-        window.__yrCls = 0; window.__yrClsEntries = []; window.__yrLong = [];
+        window.__bootStart = performance.now(); window.__yrCls = 0; window.__yrClsEntries = []; window.__yrLong = [];
         try { new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) { window.__yrCls += e.value; window.__yrClsEntries.push({ value: e.value, sources: (e.sources || []).map((s) => ({ node: s.node?.nodeName || '', previousRect: s.previousRect, currentRect: s.currentRect })) }); } }).observe({ type: 'layout-shift', buffered: true }); } catch {}
         try { new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__yrLong.push(e.duration); }).observe({ type: 'longtask', buffered: true }); } catch {}
       `
@@ -228,7 +228,20 @@ async function main() {
     };
 
     const base = `http://127.0.0.1:${port}`;
+    const bootState = () => evalJs(`(() => { const shell = document.querySelector('.shell'); const status = document.getElementById('appStatus'); const progress = document.getElementById('bootProgress'); const now = performance.now(); return { inert: shell?.hasAttribute('inert'), status: status?.textContent || '', progress: progress?.getAttribute('aria-valuenow') || '', handlerMs: Math.round(((window.__bootInertAt || now) - (window.__bootHandlerStart || now)) * 10) / 10, navMs: Math.round((now - (window.__bootStart || now)) * 10) / 10 }; })()`);
+    const slowIdb = await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `try { const proto = IDBFactory.prototype; const originalOpen = proto.open; proto.open = function (name, ...args) { if (name === 'race-analysis-memory') return { onsuccess: null, onerror: null, onupgradeneeded: null, result: null }; return originalOpen.call(this, name, ...args); }; } catch {}`
+    });
+    await navigate(`${base}/index.html?boot=slow-idb`);
+    const slowBoot = await bootState();
+    assert('slow IndexedDB cannot keep the shell inert', slowBoot.inert === false, `status=${slowBoot.status} · handler=${slowBoot.handlerMs} ms`);
+    assert('slow IndexedDB boot finishes under 800 ms after handler start', slowBoot.handlerMs < 800, `handler=${slowBoot.handlerMs} ms · nav=${slowBoot.navMs} ms`);
+    assert('boot status is never left at Başlatılıyor/Hazırlanıyor', !/Başlatılıyor|Hazırlanıyor/i.test(slowBoot.status), slowBoot.status);
+    await cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: slowIdb.identifier });
     await navigate(`${base}/index.html`);
+    const normalBoot = await bootState();
+    assert('hard refresh opens the UI under 800 ms after handler start', normalBoot.inert === false && normalBoot.handlerMs < 800, `handler=${normalBoot.handlerMs} ms · nav=${normalBoot.navMs} ms · ${normalBoot.status}`);
+    assert('boot progress reaches 100 and fades', normalBoot.progress === '100' && (await evalJs(`document.getElementById('bootProgress')?.classList.contains('done')`)) === true, `progress=${normalBoot.progress}`);
     const initialCls = await evalJs(`window.__yrCls || 0`);
     assert('initial layout shift stays below the 0.02 CLS budget', initialCls < 0.02, `CLS=${initialCls.toFixed(4)}`);
     await evalJs(`window.__yrCls = 0`);

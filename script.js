@@ -1,4 +1,5 @@
 (() => {
+  window.__appBootStart = performance.now();
   const backtestButton = document.getElementById('backtestButton');
   const backtestStartInput = document.getElementById('backtestFrom');
   const backtestEndInput = document.getElementById('backtestTo');
@@ -719,6 +720,16 @@ let lastDatabaseSyncSucceeded = null;
   let bulletinSaveTimer = null;
   let databaseSyncChain = Promise.resolve();
 const $ = (id) => document.getElementById(id);
+function setBootStep(label, percent) {
+  const status = $("appStatus");
+  if (status && label) status.textContent = label;
+  const progress = $("bootProgress");
+  if (!progress) return;
+  const value = Math.max(0, Math.min(100, Number(percent) || 0));
+  progress.setAttribute("aria-valuenow", String(Math.round(value)));
+  progress.style.setProperty("--boot-progress", String(value / 100));
+  progress.classList.toggle("done", value >= 100);
+}
 // Keep the shell inert only while the stored memory is restored. A watchdog guarantees the UI
 // can never stay permanently unresponsive if startup throws before the restore completes.
 const shellElement = document.querySelector(".shell");
@@ -4794,6 +4805,7 @@ function resetHistory() {
   showMessage($("ogrenmeLogAlani"), "Öğrenme geçmişi varsayılanlara döndürüldü.", "success");
 }
 document.addEventListener("DOMContentLoaded", async () => {
+  window.__bootHandlerStart = performance.now();
   const installButton = $("installAppBtn");
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
@@ -4812,33 +4824,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (archiveSignalControls) {
     [$("refreshArchiveBtn"), $("archiveStatus")].filter(Boolean).forEach((element) => archiveSignalControls.append(element));
   }
+  // Boot must never wait for IndexedDB. The compact localStorage copy is synchronous and is
+  // enough to paint the interface; the richer IndexedDB state is merged in the background.
+  setBootStep("● Yerel hafıza okunuyor…", 20);
   let restoreFailed = false;
-  let restoreTimeout;
-  let restorePromise;
   try {
-    restorePromise = restoreState();
-    const restoreResult = await Promise.race([
-      restorePromise.then((restoredState) => ({ restoredState })),
-      new Promise((resolve) => {
-        restoreTimeout = window.setTimeout(() => resolve({ timedOut: true }), 1800);
-      })
-    ]);
-    if (restoreResult.timedOut) {
-      state = loadLegacyState();
-      const revisionAtFallback = localStateRevision;
-      void restorePromise
-        .then((restoredState) => applyLateStartupRestore(restoredState, revisionAtFallback))
-        .catch(() => {});
-      restoreFailed = true;
-    } else {
-      state = restoreResult.restoredState;
-    }
-  } catch {
     state = loadLegacyState();
+  } catch {
+    state = normalizeState(null);
     restoreFailed = true;
-  } finally {
-    window.clearTimeout(restoreTimeout);
   }
+  setBootStep("● Arayüz hazırlanıyor…", 40);
   initializeMemoryNotes();
   if (stateRepairNotice) {
     const noticeTarget = $("bultenUyariAlani");
@@ -5131,11 +5127,39 @@ document.addEventListener("DOMContentLoaded", async () => {
   rebuildHistoricalIndexes();
   updateMemory();
   renderTrainingReport();
-  const appStatus = $("appStatus");
-  if (appStatus) appStatus.textContent = restoreFailed ? "● Yerel yedek kullanılıyor" : "● Hazır";
-  if (restoreFailed && appStatus) appStatus.title = "Ana hafıza yüklenemedi; tarayıcı yedeğiyle devam ediliyor.";
+  setBootStep("● Hazır", 100);
+  if (restoreFailed) {
+    const appStatus = $("appStatus");
+    if (appStatus) {
+      appStatus.textContent = "● Yerel yedek kullanılıyor";
+      appStatus.title = "Ana hafıza yüklenemedi; tarayıcı yedeğiyle devam ediliyor.";
+    }
+  }
   initializeMemoryBroadcastChannel();
   document.querySelector(".shell")?.removeAttribute("inert");
+  window.__bootInertAt = performance.now();
+  // IndexedDB restore continues after the first interactive paint. A 3 s status update makes a
+  // slow disk visible without ever blocking the interface; the late merge preserves local edits.
+  const revisionAtFallback = localStateRevision;
+  let restoreSettled = false;
+  const restoreStatusTimer = window.setTimeout(() => {
+    if (!restoreSettled) setBootStep("● Yerel hafıza · arka plan eşitleniyor", 70);
+  }, 3000);
+  void restoreState().then((restoredState) => {
+    restoreSettled = true;
+    window.clearTimeout(restoreStatusTimer);
+    if (restoredState) applyLateStartupRestore(restoredState, revisionAtFallback);
+    setBootStep("● Hazır", 100);
+  }).catch(() => {
+    restoreSettled = true;
+    window.clearTimeout(restoreStatusTimer);
+    const appStatus = $("appStatus");
+    if (appStatus) {
+      appStatus.textContent = "● Yerel yedek kullanılıyor";
+      appStatus.title = "Ana hafıza yüklenemedi; tarayıcı yedeğiyle devam ediliyor.";
+    }
+    setBootStep("", 100);
+  });
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     const alreadyControlled = Boolean(navigator.serviceWorker.controller);
     if (alreadyControlled) {

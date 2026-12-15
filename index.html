@@ -74,6 +74,9 @@
     .alert.error{border-color:#69393e;background:#321d24;color:#ffc2c2}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     .build-badge{position:fixed;right:10px;bottom:10px;z-index:40;padding:3px 10px;border:1px solid #35537b;border-radius:999px;background:#0c192aee;color:#9dcaff;font-size:11px;font-weight:650;pointer-events:none;box-shadow:0 4px 14px #03091466}
+    .boot-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:70;pointer-events:none;background:#68a9ff22;transform:translateZ(0);opacity:1;transition:opacity .25s ease}
+    .boot-progress>span{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(var(--boot-progress,.08));background:linear-gradient(90deg,#68a9ff,#35c793);will-change:transform;transition:transform .3s ease}
+    .boot-progress.done{opacity:0}
     .bulletin-budget{margin-top:14px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px;align-items:end}
     .bulletin-budget-hint{font-size:12px;line-height:1.45;margin:4px 0 0}
     .bulletin-budget-hint:empty{display:none}
@@ -217,6 +220,7 @@
   </style>
 </head>
 <body>
+  <div id="bootProgress" class="boot-progress" role="progressbar" aria-label="Uygulama hazırlanıyor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8"><span></span></div>
   <main class="shell">
     <header class="topbar">
       <div class="brand"><div class="mark" aria-hidden="true">YR</div><div><p class="eyebrow">Yarış Robotu</p><h1>Analiz ve Kurgu</h1></div></div>
@@ -509,6 +513,6 @@
   <script src="/lib/archive-numbering.js"></script>
   <script src="/lib/pool-value.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v275</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v276</div>
 </body>
 </html>

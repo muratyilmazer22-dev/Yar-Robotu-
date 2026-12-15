@@ -7,6 +7,16 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v276)
+- Cache: `race-analysis-shell-v276`; tests: 1048 (1047 pass, 1 skip).
+- **Açılış "Hazırlanıyor..." takılması çözüldü; puanlama, kupon, birim fiyat ve veri yolu değişmedi.**
+- **Kök neden:** `DOMContentLoaded` işleyicisi `restoreState()` (IndexedDB açma/okuma) için **1800 ms** bekliyordu; `.shell` bu süre boyunca `inert` kalıyordu. IndexedDB yavaş/askıda kalırsa kullanıcı yaklaşık **2 s** boyunca "Başlatılıyor/Hazırlanıyor" görüyor ve arayüz kilitli kalıyordu.
+- **Düzeltme:** Açılış artık yalnızca senkron `localStorage` kopyasını okur (`state = loadLegacyState()`); IndexedDB geri yüklemesi ilk boyamadan **sonra** `void restoreState().then(...)` ile arka planda çalışır. `applyLateStartupRestore` yerel değişiklikleri korur. 3 s'de yalnızca durum satırı "arka plan eşitleniyor" olur; arayüz hiç beklemez.
+- **Gösterge:** `#bootProgress` 3 px GPU hızlandırmalı çubuk (`transform:scaleX`, `opacity`); adım metinleri "Yerel hafıza okunuyor…", "Arayüz hazırlanıyor…", "Hazır". `aria-valuenow` güncellenir, bitince `.done` ile `opacity:0`.
+- **Ölçüm (Chromium 390×844):** Yavaş/askıda IndexedDB simülasyonunda eski production **2033 ms** (1800 ms timeout + init) → yeni **37,3 ms** işleyici (nav 1104 ms); normal hard refresh **10,3 ms** işleyici. `handlerMs < 800` testle pinli.
+- **Sağlık kapıları:** `npm run ui:health` **25/25** (boot statik sözleşmesi dahil), `npm run ui:health:browser` **25/25** (yavaş IndexedDB + normal hard refresh + gerçek tıklama). 0 konsol hatası, 0 istisna, 0 başarısız istek; ilk CLS **0,0033**, kullanıcı CLS **0,0000**, ~16,7 ms/frame.
+- **Doğrulama:** `npm test` **1048 test (1047 pass, 1 skip)**, `npm run build` 0 hata, `npm run smoke` PASS (432 kolon / 540 TL; yabancı 96/96 @ 1.00 TL), golden 2/2, `npm run verify:engine` 6/6, `npm run lock:verify` yeşil (**158 dosya / 519 onay**).
+
 ## Current state (v275)
 - Cache: `race-analysis-shell-v275`; tests: 1047 (1046 pass, 1 skip).
 - **UI-only hızlandırma (puanlama, kupon, birim fiyat ve veri yolu değişmedi).** `index.html`: `scroll-padding-top:76px` (sticky menü altında çapa kayması yok), `.race` `contain:layout paint`, `.analysis-table-wrap` ve `.bulletin-preview` kendi yatay kaydırıcısı + `contain:paint`; `.btn` aktif basma geri bildirimi; `100dvh`, `overflow-x:clip`, `overscroll-behavior` korunuyor.

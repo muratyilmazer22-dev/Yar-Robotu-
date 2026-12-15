@@ -76,6 +76,16 @@ check('analysis renders in one DOM write and coupon refresh cannot run mid-analy
   assert(/insertAdjacentHTML\("beforeend", markup\.join\(""\)\)/.test(script), 'single insert missing');
   assert(/const refreshKurgu = \(\) => \{\n    if \(analysisInProgress\) return;/.test(script), 'coupon refresh guard missing');
 });
+check('boot paints from localStorage and restores IndexedDB in the background', () => {
+  assert(/setBootStep\("● Yerel hafıza okunuyor…", 20\)/.test(script), 'local state boot step missing');
+  assert(/state = loadLegacyState\(\);/.test(script), 'localStorage state must be read synchronously');
+  assert(/void restoreState\(\)\.then/.test(script), 'IndexedDB restore must run after first paint');
+  assert(!/await Promise\.race\(\[\s*restorePromise/.test(script), 'boot must not await IndexedDB');
+  assert(/window\.__bootHandlerStart/.test(script), 'boot handler timing marker missing');
+  assert(/window\.__bootInertAt/.test(script), 'boot inert timing marker missing');
+  assert(/id="bootProgress"/.test(html), 'boot progress element missing');
+  assert(/\.boot-progress>span\{[^}]*transform:scaleX\(var\(--boot-progress/.test(html), 'boot progress must animate transform, not layout');
+});
 check('no production scroll/touch/wheel listener is left unpinned', () => {
   const listeners = [...script.matchAll(/addEventListener\(\s*["'](scroll|touchmove|wheel)["']/g)];
   for (const match of listeners) {
