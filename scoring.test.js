@@ -298,7 +298,7 @@ test('unknown race distance does not fabricate pedigree fit from a speed/stamina
   assert.ok(ranked.every((horse) => horse.features.pedigree === null));
 });
 
-test('zero in the recent form history is retained as a worst-place result', () => {
+test('zero in the recent form history means no start and is not scored as tenth', () => {
   const modelWeights = Object.fromEntries(Object.keys(require('./scoring').BASE_WEIGHTS).map((name) => [name, name === 'form' ? 1 : 0]));
   const ranked = analyzeRace({
     horses: [
@@ -308,13 +308,13 @@ test('zero in the recent form history is retained as a worst-place result', () =
   }, { modelWeights });
 
   assert.equal(ranked[0].number, 2);
-  assert.equal(ranked.find((horse) => horse.number === 1).features.form, 0);
+  assert.equal(ranked.find((horse) => horse.number === 1).features.form, null);
   assert.equal(ranked.find((horse) => horse.number === 2).features.form, 90);
 });
 
-test('a zero inside otherwise numeric form is not discarded from the average', () => {
+test('a zero inside otherwise numeric form is ignored, not averaged as tenth', () => {
   const ranked = analyzeRace({ horses: [{ number: 1, last6: '655008' }, { number: 2, last6: '555555' }] });
-  assert.ok(Math.abs(ranked.find((horse) => horse.number === 1).features.form - 26.6667) < 0.001);
+  assert.ok(Math.abs(ranked.find((horse) => horse.number === 1).features.form - 40) < 0.001);
 });
 
 test('historical race-time performance influences ranking when available', () => {
@@ -932,4 +932,46 @@ test('weightFit uses the total weight including the apprentice extra', () => {
   const by = new Map(analyzeRace(race).map((horse) => [horse.number, horse]));
   assert.ok(by.get(1).features.weightFit > by.get(2).features.weightFit);
   assert.equal(by.get(1).features.weightFit, 63.75);
+});
+
+test('weightFit gives the current card weight priority over a stale historical context value', () => {
+  const modelWeights = Object.fromEntries(Object.keys(require('./scoring').BASE_WEIGHTS).map((name) => [name, name === 'weightFit' ? 1 : 0]));
+  const ranked = analyzeRace({
+    horses: [
+      { number: 1, weight: 54, weightFit: 90 },
+      { number: 2, weight: 54 },
+      { number: 3, weight: 60 }
+    ]
+  }, { modelWeights });
+  const first = ranked.find((horse) => horse.number === 1);
+  assert.ok(first.features.weightFit > 50, 'current weight should pull toward the field median');
+  assert.ok(first.features.weightFit < 90, 'historical context must not dominate the current card weight');
+});
+
+test('family, hidden-coupling and sibling signals add a bounded positive core bonus', () => {
+  const modelWeights = Object.fromEntries(Object.keys(require('./scoring').BASE_WEIGHTS).map((name) => [name, 0]));
+  const ranked = analyzeRace({
+    horses: [
+      { number: 1, familyFit: 85, couplingFit: 80, siblingFit: 100 },
+      { number: 2 }
+    ]
+  }, { modelWeights });
+  const first = ranked.find((horse) => horse.number === 1);
+  assert.ok(first.relationshipBonus > 0);
+  assert.ok(first.relationshipBonus <= 3);
+  assert.ok(first.score > ranked.find((horse) => horse.number === 2).score);
+});
+
+test('a debut horse with a real fallback base is not locked at 50', () => {
+  const modelWeights = Object.fromEntries(Object.keys(require('./scoring').BASE_WEIGHTS).map((name) => [name, 0]));
+  const ranked = analyzeRace({
+    horses: [
+      { number: 1, startStarts: 0, startFallbackScore: 70 },
+      { number: 2, startStarts: 0, startFallbackScore: 50 }
+    ]
+  }, { modelWeights });
+  const first = ranked.find((horse) => horse.number === 1);
+  const second = ranked.find((horse) => horse.number === 2);
+  assert.ok(first.debutBaseBonus > 0);
+  assert.ok(first.score > second.score);
 });

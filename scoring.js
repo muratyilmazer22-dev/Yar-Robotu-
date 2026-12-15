@@ -83,7 +83,7 @@
     classHistory: "Sınıf kalitesi", timeFit: "Geçmiş derece", rivalFit: "Rakip geçmişi", venueFit: "Hipodrom",
     weatherFit: "Hava", trackFit: "Pist", jockeyFit: "Jokey/antrenör", jockeyPairFit: "At-jokey uyumu", distanceFit: "Geçmiş mesafe",
     restFit: "Dinlenme aralığı", weightFit: "Sıklet", tackFit: "Takı geçmişi", speed: "Temel hız", workoutFit: "İdman", marketMovementFit: "Anlık piyasa hareketi",
-    s20Fit: "s20 idman", drawFit: "Kulvar (St/DS)"
+    s20Fit: "s20 idman", drawFit: "Kulvar (St/DS)", familyFit: "Aile/ekip bağı", couplingFit: "Gizli eküri", siblingFit: "Kardeşlik"
   };
 
   // Dinlenme sinyali. Ölçüm (1.349 koşu, kazanma katı): ≤15 gün 0,96x · 16-30 0,97x ·
@@ -149,6 +149,69 @@
     return Number.isSafeInteger(value) && value > 0 ? value : null;
   }
 
+  // TJK form dizisinde "0" koşmadı/start almadı demektir; 10. sıra değildir. Yalnız 1-9
+  // bitirişleri forma girer, böylece 0 hem form puanını aşağı çekmez hem start sayılmaz.
+  function formPlaces(value) {
+    if (value === null || value === undefined || value === '') return [];
+    return String(value).replace(/[^0-9]/g, '').slice(0, 6).split('')
+      .map(Number)
+      .filter((place) => place >= 1 && place <= 9);
+  }
+
+  function formStartCount(value) {
+    return formPlaces(value).length;
+  }
+
+  function clampScore(value) {
+    return Math.max(0, Math.min(100, value));
+  }
+
+  // Aile/ekip, gizli eküri ve kardeşlik sinyalleri ayrı bir "ilişki" katmanıdır: 23 çekirdek
+  // ağırlığa dokunmaz, sınırlı bir üst sınırla (en fazla +3,0 puan) nihai puana eklenir.
+  function relationshipBonus(horse) {
+    const sibling = Number(horse?.siblingFit);
+    const coupling = Number(horse?.couplingFit);
+    const family = Number(horse?.familyFit);
+    let bonus = 0;
+    if (Number.isFinite(sibling)) bonus += Math.max(0, Math.min(100, sibling)) / 100 * 1.5;
+    if (Number.isFinite(coupling)) bonus += Math.max(0, Math.min(100, coupling)) / 100 * 1.0;
+    if (Number.isFinite(family)) bonus += Math.max(0, Math.min(100, family)) / 100 * 0.75;
+    return Math.min(3, bonus);
+  }
+
+  // İlk start / az start atı yalnız drawFit + weightFit ile 50'de kilitlememek için
+  // startClass fallback'i (varsa) veya mevcut s20/pedigri/piyasa özelliklerinden türetilen
+  // taban, sınırlı bir pozitif katkı olarak eklenir (en fazla +4,0 puan).
+  function startFallbackFromFeatures(features) {
+    const components = [
+      ['market', 0.28],
+      ['pedigree', 0.34],
+      ['s20Fit', 0.25],
+      ['jockeyFit', 0.10],
+      ['drawFit', 0.08]
+    ];
+    let weighted = 0;
+    let total = 0;
+    for (const [key, weight] of components) {
+      const value = Number(features?.[key]);
+      if (!Number.isFinite(value)) continue;
+      weighted += value * weight;
+      total += weight;
+    }
+    return total > 0 ? weighted / total : null;
+  }
+
+  function debutBaseBonus(horse, features) {
+    const starts = Number(horse?.startStarts);
+    if (!Number.isSafeInteger(starts) || starts < 0 || starts > 2) return 0;
+    const fallback = Number.isFinite(Number(horse?.startFallbackScore))
+      ? Number(horse.startFallbackScore)
+      : startFallbackFromFeatures(features);
+    if (!Number.isFinite(fallback)) return 0;
+    const gap = Math.max(0, fallback - 50);
+    return Math.min(4, gap * (starts === 0 ? 0.35 : 0.25));
+  }
+
   function projectWeights(weights) {
     const positive = Object.fromEntries(Object.keys(BASE_WEIGHTS).map((key) => [key, BASE_WEIGHTS[key] > 0 ? Math.max(0, Number(weights?.[key]) || 0) : 0]));
     const total = Object.values(positive).reduce((sum, weight) => sum + weight, 0);
@@ -209,7 +272,9 @@
   }
 
   function softmaxScores(horses, weights) {
-    const scores = horses.map((horse) => weightedFeatureScore(horse.features, weights, weights, horse.marketAgreement).score);
+    const scores = horses.map((horse) => Number.isFinite(horse?.adjustedScore)
+      ? horse.adjustedScore
+      : weightedFeatureScore(horse.features, weights, weights, horse.marketAgreement).score);
     const logits = scores.map((score) => score / 12.5);
     const maximum = Math.max(...logits);
     const exponentials = logits.map((value) => Math.exp(value - maximum));
@@ -269,7 +334,9 @@
     const requestedIntervals = Math.max(2, Math.min(10000, Math.floor(Number(intervals) || 1200)));
     const intervalCount = requestedIntervals % 2 === 0 ? requestedIntervals : requestedIntervals + 1;
     const distributions = horses.map((horse) => {
-      const base = weightedFeatureScore(horse.features, weights, weights, horse.marketAgreement).score;
+      const base = Number.isFinite(horse?.adjustedScore)
+        ? horse.adjustedScore
+        : weightedFeatureScore(horse.features, weights, weights, horse.marketAgreement).score;
       const mean = Math.max(0, Math.min(100, base));
       const coverage = Number(horse.coverage) || 0;
       return { mean, deviation: 7 + (100 - coverage) * 0.08 };
@@ -409,7 +476,7 @@
     const favoriteOdds = Math.min(...validOdds);
     const totalWeight = Object.values(weights).reduce((sum, weight) => sum + weight, 0) || 1;
     const ranked = active.map((horse) => {
-      const recent = horse.last6 ? String(horse.last6).replace(/[^0-9]/g, '').slice(0, 6).split('').map(Number).filter((value) => value >= 0 && value <= 9).map((place) => place === 0 ? 10 : place) : [];
+      const recent = formPlaces(horse.last6);
       const getProfileScore = profileScoreFn || (() => null);
       const sire = horse.sire ? getProfileScore(horse.sire, race.distance) : null;
       const dam = horse.dam ? getProfileScore(horse.dam, race.distance) : null;
@@ -468,11 +535,16 @@
             ? Number(horse.restFit)
             : null;
         })(),
-        weightFit: horse.weightFit !== null && horse.weightFit !== undefined && Number.isFinite(Number(horse.weightFit))
-          ? Number(horse.weightFit)
-          : middleWeight !== null && weightTotal !== null
+        weightFit: (() => {
+          const current = middleWeight !== null && weightTotal !== null
             ? Math.max(35, Math.min(65, 50 + (middleWeight - weightTotal) * 2.5))
-            : null,
+            : null;
+          const context = horse.weightFit !== null && horse.weightFit !== undefined && Number.isFinite(Number(horse.weightFit))
+            ? Number(horse.weightFit)
+            : null;
+          if (current !== null && context !== null) return Math.round((current * 0.85 + context * 0.15) * 10) / 10;
+          return current ?? context;
+        })(),
         workoutFit: [horse.workoutFit, horse.trainingFit, horse.idmanScore].find((value) => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))) !== undefined
           ? Number([horse.workoutFit, horse.trainingFit, horse.idmanScore].find((value) => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))))
           : null,
@@ -482,6 +554,9 @@
         tackFit: horse.tackFit !== null && horse.tackFit !== undefined && Number.isFinite(Number(horse.tackFit)) ? Number(horse.tackFit) : null
       };
       const scoreResult = weightedFeatureScore(features, weights, weights, marketAgreement);
+      const relationship = relationshipBonus(horse);
+      const debutBase = debutBaseBonus(horse, features);
+      const adjustedScore = clampScore(scoreResult.score + relationship + debutBase);
       const independentKeys = Object.keys(weights).filter((key) => key !== "market" && Number.isFinite(features[key]) && Number(weights[key]) > 0);
       const independentWeight = independentKeys.reduce((sum, key) => sum + Number(weights[key]), 0);
       const performanceScore = independentWeight ? independentKeys.reduce((sum, key) => sum + features[key] * Number(weights[key]), 0) / independentWeight : null;
@@ -496,7 +571,7 @@
           : "Düşük";
       if (marketConflict) confidence = confidence === "Yüksek" ? "Orta" : "Düşük";
       const rawScore = scoreResult.rawScore;
-      const score = scoreResult.score;
+      const score = adjustedScore;
       const signal = independentKeys.length < 2 || independentCoverage < 35 || coverage < 40 || performanceScore === null || features.market === null
         ? "Veri yetersiz"
         : performanceScore - features.market >= 12
@@ -504,7 +579,7 @@
           : features.market - performanceScore >= 15
             ? "Favori riski"
             : "Sinyaller uyumlu";
-      return { ...horse, score: Math.round(score * 10) / 10, rawScore: Math.round(rawScore * 10) / 10, features, pedigreeSource, performanceScore, marketScore: features.market, marketAgreement, marketConflict, missingSignals, coverage, independentCoverage, confidence, signal };
+      return { ...horse, score: Math.round(score * 10) / 10, adjustedScore: Math.round(adjustedScore * 10) / 10, rawScore: Math.round(rawScore * 10) / 10, relationshipBonus: Math.round(relationship * 10) / 10, debutBaseBonus: Math.round(debutBase * 10) / 10, features, pedigreeSource, performanceScore, marketScore: features.market, marketAgreement, marketConflict, missingSignals, coverage, independentCoverage, confidence, signal };
     });
     const shares = softmaxScores(ranked, weights);
     return ranked
@@ -634,7 +709,7 @@
         safeRunner.startStall = runner.programStartNumber;
       }
       const history = historicalSignals[index] && typeof historicalSignals[index] === 'object' ? historicalSignals[index] : {};
-      const signalFields = ['pedigreeFit', 'dosageDistanceFit', 'groupFit', 'classHistoryScore', 'formScore', 'timePace', 'rivalFit', 'venueFit', 'weatherFit', 'trackFit', 'jockeyFit', 'jockeyPairFit', 'distanceFit', 'daysSinceLastRace', 'restDays', 'restFit', 'weightFit', 'tackFit', 'workoutFit', 'speed', 'basicSpeed', 'speedRating', 'startStall', 'owner', 'jockey', 'trainer', 'tack', 'age', 'sex', 'weightExtra', 's20'];
+      const signalFields = ['pedigreeFit', 'dosageDistanceFit', 'groupFit', 'classHistoryScore', 'formScore', 'timePace', 'rivalFit', 'venueFit', 'weatherFit', 'trackFit', 'jockeyFit', 'jockeyPairFit', 'distanceFit', 'daysSinceLastRace', 'restDays', 'restFit', 'weightFit', 'tackFit', 'workoutFit', 'speed', 'basicSpeed', 'speedRating', 'startStall', 'owner', 'jockey', 'trainer', 'tack', 'age', 'sex', 'weightExtra', 's20', 'startFallbackScore', 'startStarts', 'familyFit', 'couplingFit', 'siblingFit'];
       for (const key of signalFields) {
         const value = history[key];
         if (value !== null && value !== undefined && Number.isFinite(Number(value))) safeRunner[key] = Number(value);

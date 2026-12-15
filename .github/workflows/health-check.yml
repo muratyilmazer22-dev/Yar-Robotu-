@@ -35,6 +35,8 @@ jobs:
         run: npm run lock:verify
       - name: Verify the golden bulletin end to end
         run: npm run test:golden
+      - name: Run UI health check
+        run: npm run ui:health
       - name: Measure the model against the market
         run: npm run model:gate
       - name: Gate coupon changes on out-of-sample evidence

@@ -4,9 +4,9 @@
     ".github/workflows/auto-deploy.yml": "d8dc283078ec0fe9d81e0e6001c0ac3c54f59589ef939e529520e5750a98dbc2",
     ".github/workflows/ci-lock.yml": "7ed90b22bd02fe8901fc028b6d7f998a8d948fd94b28ba71cae56f3cb8af8361",
     ".github/workflows/gate-summary.yml": "246ca2d5a5deb69b24169de39587ff7afca2a10a0aa36d78b5e1a42d57f3ed40",
-    ".github/workflows/health-check.yml": "db19af2e1043cbd25b1e2108fe91d85aa49b736caaaa757a97616e8bd54636b6",
+    ".github/workflows/health-check.yml": "2afb7e4662676f34957e4b9f021c61e3faf244d141e25fc3fe8ca4ef464add17",
     ".github/workflows/import-tjk.yml": "be91a710d7359249d9660f407888c24dd9da7470351a28e55e0123b49a247464",
-    ".github/workflows/test.yml": "9383d6cc0fb78bd0ceeac01d741cfd6f13438cdb8e948b5e5527177d90d4c821",
+    ".github/workflows/test.yml": "ba10a675e247e13ec939205c608cc0a277200fb12e889a356846cae46d3a86bc",
     "api/backtest.js": "c8ea4ea571c9744805235c5e31d084c5e2988209cfad574b407e4a29437e465f",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "384003dee91c1f92a6889270d6ab737388af8c98ff1fc37d751efa52f42357f9",
+    "index.html": "a7464bf9bd552feffacfb8aea0d58b5c3eca9623a0f920cf2dbeb9a6b429350d",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -52,7 +52,7 @@
     "lib/column-allocation.js": "d0a53396be975fc357dcba84207a1e0fa0405829a10d0445cebad00b468bded0",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
-    "lib/coupon-protection.js": "0de2678c631cab811742921c6ac98b9e971f01a86c0cc2fe7308447f3edf88e3",
+    "lib/coupon-protection.js": "75f91104daf2ce29fa25b1791576d46a69e4405af267c3e5d54e8584d58d33c0",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
@@ -69,14 +69,14 @@
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
-    "lib/intelligence/bloodline.js": "e47b898e1934dc7019637b5f9ac55e0928b4addc8b38938ae9361b5b6fba6d7f",
-    "lib/intelligence/coupling.js": "bd89b6782821251a4b1f255e29155a41f1d715c71a221fad2ad6e271ccc47d8d",
-    "lib/intelligence/domesticRaceAnalyzer.js": "d0924b735dab0ee2ffe195c7dccc5ba12670eaa718d6d7b73ac4aeb9c3e3512f",
+    "lib/intelligence/bloodline.js": "f1035d002fc996358dfe89331e90c1478bdd31edcabe1888958b8e7d8e167e9c",
+    "lib/intelligence/coupling.js": "87793942fbb30d9060c1b5cb97252a7ba5216dc2920067c152f4e4ef1b15f723",
+    "lib/intelligence/domesticRaceAnalyzer.js": "07d980a5f59745a32cff8dbbd2d9a722ef04331132001fc8f6c218abd2d2a181",
     "lib/intelligence/draw.js": "81daeab9701d64fbd4f6aa6e000280b1df56cae2a0aa6e54cfa1ab85dd90e66f",
-    "lib/intelligence/drawWeightAnalyzer.js": "117fd9121960f7967ab76b146022b48e06316bbf6a85efed18cd69084df857fa",
+    "lib/intelligence/drawWeightAnalyzer.js": "a60614830c1f2154d89bf7983f4f2584a869d38c4845ce13c1763ee62b53c9b8",
     "lib/intelligence/foreignRaceAnalyzer.js": "a397d8dc612d439ac14959e3195d68e890f65c6116f01b8c3228689463a9974d",
-    "lib/intelligence/index.js": "6af21193d676002e752200d8f59482d8d0558dbb94ec17d56e5627aaa12dbc2f",
-    "lib/intelligence/start-class.js": "b452eab6d2fd279d47187c0ef31a4d84baf75f38c54a732b154187dfac7a53cf",
+    "lib/intelligence/index.js": "3b3afc892ce9bb47a48ac80e948352e4a3c0b41c5409ebcbc83c0673bd27a284",
+    "lib/intelligence/start-class.js": "25e0f4a926a1e8bfdb68793121611f04fae7a85591a4e4414495a63070184a00",
     "lib/intelligence/support.js": "83a61fd03abc6ed8e2a44b0beddeae487a4786e4f967d116f42bad8071b74bec",
     "lib/intelligence/surprise.js": "8620b609717531ac490b73615d080157c042fb0eb0eb9e5dac1f738b34fc37d8",
     "lib/jockey-pair.js": "920a4f5d8e66821ca3cc3a399c532b8cb9e954f95daff5f05ab29cc11dbd6d10",
@@ -131,11 +131,11 @@
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
-    "package.json": "2e38e07c49b004bb8fe0103c3a86fa8f7a140d74ad4fa6cbae17b48055e6cb7a",
+    "package.json": "c090719bb658ad09d12862e00a15a0dcf1015307f3efec600d7c3537c16e91fb",
     "parser.js": "f966d2c3a0fef581ea305746dcb8a81b1d134bc3ade62094fbbb73a01abe0d0e",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
-    "scoring.js": "c8647ba9f691c9462fde56e5638ba4f53bb1e86d7940de430a460c218f312432",
-    "script.js": "91e534534c9fe7a97773cb9c9c4165f184b3a3a8a7eee5d7ca877fa042f07bf2",
+    "scoring.js": "6cbf8e19f3853580f8f5a751c3b2b1a8afdc538fdf404e39b04c2c5608859787",
+    "script.js": "22304e1d3a44a0a1e1c37c0125949bdfd764c1c98a3d6ff37e925370be0571b9",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -154,8 +154,10 @@
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
+    "scripts/ui-browser-health.js": "b4c375a5e610812ec6a4afc9cc81846d88395922d5159dfa0db1b152a4b446d3",
+    "scripts/ui-health-check.js": "9e49cf1fe250a397034504e2dc66d1d6bf6571ea8608f9672ee8789bc84f5358",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "068f76ccb8becdae920d78b0b6a84d2af16cca243219841f054b7bddee2df7d6",
+    "service-worker.js": "0561ad2b35024e10491fc9172205397c34465399d9dd2912c4c2cfb162018b03",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -3623,6 +3625,139 @@
       "approvedBy": "openhands",
       "date": "2026-12-15",
       "reason": "v273: V271 gurultu modulleri kaldirildi + v272 yerli kosu turu kurallari birlestirildi; scoring/YD/chaos/coupon koruma ve surum v273"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "75f91104daf2ce29fa25b1791576d46a69e4405af267c3e5d54e8584d58d33c0",
+      "approvedBy": "openhands",
+      "date": "2026-12-15",
+      "reason": "V274 denetim duzeltmeleri: form 0 start sayilmaz, weightFit guncel siklet, aile/ekuri/kardeslik sinirli cekirdek katkisi, ilk-start fallback, genel satis kosusu ve uzun ara tek-at yasagi, aktif hipodrom parse asamasi, rozet etiketleri."
+    },
+    {
+      "file": "lib/intelligence/bloodline.js",
+      "sha256": "f1035d002fc996358dfe89331e90c1478bdd31edcabe1888958b8e7d8e167e9c",
+      "approvedBy": "openhands",
+      "date": "2026-12-15",
+      "reason": "V274 denetim duzeltmeleri: form 0 start sayilmaz, weightFit guncel siklet, aile/ekuri/kardeslik sinirli cekirdek katkisi, ilk-start fallback, genel satis kosusu ve uzun ara tek-at yasagi, aktif hipodrom parse asamasi, rozet etiketleri."
+    },
+    {
+      "file": "lib/intelligence/coupling.js",
+      "sha256": "87793942fbb30d9060c1b5cb97252a7ba5216dc2920067c152f4e4ef1b15f723",
+      "approvedBy": "openhands",
+      "date": "2026-12-15",
+      "reason": "V274 denetim duzeltmeleri: form 0 start sayilmaz, weightFit guncel siklet, aile/ekuri/kardeslik sinirli cekirdek katkisi, ilk-start fallback, genel satis kosusu ve uzun ara tek-at yasagi, aktif hipodrom parse asamasi, rozet etiketleri."
+    },
+    {
+      "file": "lib/intelligence/domesticRaceAnalyzer.js",
+      "sha256": "07d980a5f59745a32cff8dbbd2d9a722ef04331132001fc8f6c218abd2d2a181",
+      "approvedBy": "openhands",
+      "date": "2026-12-15",
+      "reason": "V274 denetim duzeltmeleri: form 0 start sayilmaz, weightFit guncel siklet, aile/ekuri/kardeslik sinirli cekirdek katkisi, ilk-start fallback, genel satis kosusu ve uzun ara tek-at yasagi, aktif hipodrom parse asamasi, rozet etiketleri."
+    },
+    {
+      "file": "lib/intelligence/drawWeightAnalyzer.js",
+      "sha256": "a60614830c1f2154d89bf7983f4f2584a869d38c4845ce13c1763ee62b53c9b8",
+      "approvedBy": "openhands",
+      "date": "2026-12-15",
+      "reason": "V274 denetim duzeltmeleri: form 0 start sayilmaz, weightFit guncel siklet, aile/ekuri/kardeslik sinirli cekirdek katkisi, ilk-start fallback, genel satis kosusu ve uzun ara tek-at yasagi, aktif hipodrom parse asamasi, rozet etiketleri."
+    },
+    {
+      "file": "lib/intelligence/index.js",
+      "sha256": "3b3afc892ce9bb47a48ac80e948352e4a3c0b41c5409ebcbc83c0673bd27a284",
+      "approvedBy": "openhands",
+      "date": "2026-12-15",
+      "reason": "V274 denetim duzeltmeleri: form 0 start sayilmaz, weightFit guncel siklet, aile/ekuri/kardeslik sinirli cekirdek katkisi, ilk-start fallback, genel satis kosusu ve uzun ara tek-at yasagi, aktif hipodrom parse asamasi, rozet etiketleri."
+    },
+    {
+      "file": "lib/intelligence/start-class.js",
+      "sha256": "25e0f4a926a1e8bfdb68793121611f04fae7a85591a4e4414495a63070184a00",
+      "approvedBy": "openhands",
+      "date": "2026-12-15",
+      "reason": "V274 denetim duzeltmeleri: form 0 start sayilmaz, weightFit guncel siklet, aile/ekuri/kardeslik sinirli cekirdek katkisi, ilk-start fallback, genel satis kosusu ve uzun ara tek-at yasagi, aktif hipodrom parse asamasi, rozet etiketleri."
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "6cbf8e19f3853580f8f5a751c3b2b1a8afdc538fdf404e39b04c2c5608859787",
+      "approvedBy": "openhands",
+      "date": "2026-12-15",
+      "reason": "V274 denetim duzeltmeleri: form 0 start sayilmaz, weightFit guncel siklet, aile/ekuri/kardeslik sinirli cekirdek katkisi, ilk-start fallback, genel satis kosusu ve uzun ara tek-at yasagi, aktif hipodrom parse asamasi, rozet etiketleri."
+    },
+    {
+      "file": "script.js",
+      "sha256": "3600407064ba89e83e2ad2aecbe067cbbff8d69f370c21b2398c13b7abf8254c",
+      "approvedBy": "openhands",
+      "date": "2026-12-15",
+      "reason": "V274 denetim duzeltmeleri: form 0 start sayilmaz, weightFit guncel siklet, aile/ekuri/kardeslik sinirli cekirdek katkisi, ilk-start fallback, genel satis kosusu ve uzun ara tek-at yasagi, aktif hipodrom parse asamasi, rozet etiketleri."
+    },
+    {
+      "file": "index.html",
+      "sha256": "3954b00350ccb7dfac3c8fb8ae491834308752867176f0a06c8b3f731e569235",
+      "approvedBy": "openhands",
+      "date": "2026-12-15",
+      "reason": "V274 surum/cache rozeti v274 ve AGENTS v274 kaydi."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "bfdb10bdfbd1d3616bfe14d45f418810d601e0e634adf6d747bb569cbf0551e6",
+      "approvedBy": "openhands",
+      "date": "2026-12-15",
+      "reason": "V274 surum/cache rozeti v274 ve AGENTS v274 kaydi."
+    },
+    {
+      "file": ".github/workflows/health-check.yml",
+      "sha256": "2afb7e4662676f34957e4b9f021c61e3faf244d141e25fc3fe8ca4ef464add17",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "V275 UI performans ve saglik kapisi: CSS layout/paint containment, scroll-padding, buton geri bildirimi, analiz sirasinda kupon DOM guard'i, ui:health ve ui:browser-health betikleri, CI adimlari, surum v275. Puanlama/kupon/birim fiyat/veri yolu degismedi."
+    },
+    {
+      "file": ".github/workflows/test.yml",
+      "sha256": "ba10a675e247e13ec939205c608cc0a277200fb12e889a356846cae46d3a86bc",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "V275 UI performans ve saglik kapisi: CSS layout/paint containment, scroll-padding, buton geri bildirimi, analiz sirasinda kupon DOM guard'i, ui:health ve ui:browser-health betikleri, CI adimlari, surum v275. Puanlama/kupon/birim fiyat/veri yolu degismedi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "a7464bf9bd552feffacfb8aea0d58b5c3eca9623a0f920cf2dbeb9a6b429350d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "V275 UI performans ve saglik kapisi: CSS layout/paint containment, scroll-padding, buton geri bildirimi, analiz sirasinda kupon DOM guard'i, ui:health ve ui:browser-health betikleri, CI adimlari, surum v275. Puanlama/kupon/birim fiyat/veri yolu degismedi."
+    },
+    {
+      "file": "package.json",
+      "sha256": "c090719bb658ad09d12862e00a15a0dcf1015307f3efec600d7c3537c16e91fb",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "V275 UI performans ve saglik kapisi: CSS layout/paint containment, scroll-padding, buton geri bildirimi, analiz sirasinda kupon DOM guard'i, ui:health ve ui:browser-health betikleri, CI adimlari, surum v275. Puanlama/kupon/birim fiyat/veri yolu degismedi."
+    },
+    {
+      "file": "script.js",
+      "sha256": "22304e1d3a44a0a1e1c37c0125949bdfd764c1c98a3d6ff37e925370be0571b9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "V275 UI performans ve saglik kapisi: CSS layout/paint containment, scroll-padding, buton geri bildirimi, analiz sirasinda kupon DOM guard'i, ui:health ve ui:browser-health betikleri, CI adimlari, surum v275. Puanlama/kupon/birim fiyat/veri yolu degismedi."
+    },
+    {
+      "file": "scripts/ui-browser-health.js",
+      "sha256": "b4c375a5e610812ec6a4afc9cc81846d88395922d5159dfa0db1b152a4b446d3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "V275 UI performans ve saglik kapisi: CSS layout/paint containment, scroll-padding, buton geri bildirimi, analiz sirasinda kupon DOM guard'i, ui:health ve ui:browser-health betikleri, CI adimlari, surum v275. Puanlama/kupon/birim fiyat/veri yolu degismedi."
+    },
+    {
+      "file": "scripts/ui-health-check.js",
+      "sha256": "9e49cf1fe250a397034504e2dc66d1d6bf6571ea8608f9672ee8789bc84f5358",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "V275 UI performans ve saglik kapisi: CSS layout/paint containment, scroll-padding, buton geri bildirimi, analiz sirasinda kupon DOM guard'i, ui:health ve ui:browser-health betikleri, CI adimlari, surum v275. Puanlama/kupon/birim fiyat/veri yolu degismedi."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "0561ad2b35024e10491fc9172205397c34465399d9dd2912c4c2cfb162018b03",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "V275 UI performans ve saglik kapisi: CSS layout/paint containment, scroll-padding, buton geri bildirimi, analiz sirasinda kupon DOM guard'i, ui:health ve ui:browser-health betikleri, CI adimlari, surum v275. Puanlama/kupon/birim fiyat/veri yolu degismedi."
     }
   ]
 }

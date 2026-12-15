@@ -1,0 +1,316 @@
+#!/usr/bin/env node
+/*
+ * Browser-level UI health gate. Uses the Chromium already present in the sandbox and speaks CDP
+ * over the native WebSocket client (Node 22), so it adds no runtime dependency.
+ *
+ * It serves the app locally with deterministic API stubs, pastes the real domestic and foreign
+ * fixtures, checks unit price, coupon safety, console/network errors, horizontal overflow,
+ * scroll-height stability, layout shift and frame pacing.
+ */
+const fs = require('fs');
+const http = require('http');
+const path = require('path');
+const { spawn } = require('child_process');
+
+const root = path.join(__dirname, '..');
+const chromium = process.env.CHROMIUM_PATH || 'chromium';
+const failures = [];
+const report = { checks: [], consoleErrors: [], networkFailures: [], exceptions: [] };
+
+function fail(name, detail) {
+  failures.push({ name, detail });
+  console.error(`✗ ${name}: ${detail}`);
+}
+function pass(name, detail) {
+  report.checks.push({ name, ok: true, detail });
+  console.log(`✓ ${name}${detail ? ` · ${detail}` : ''}`);
+}
+function assert(name, condition, detail) {
+  if (condition) pass(name, detail);
+  else fail(name, detail);
+}
+
+function contentType(file) {
+  const ext = path.extname(file).toLowerCase();
+  return {
+    '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
+    '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml'
+  }[ext] || 'application/octet-stream';
+}
+
+function apiResponse(pathname) {
+  if (pathname === '/api/firebase-config') return { apiKey: '', authDomain: '', projectId: '', appId: '' };
+  if (pathname === '/api/race-history') return { rows: [], total: 0, scope: 'domestic', sources: { file: { quality: 'empty' } } };
+  if (pathname === '/api/history') return { total: 0, scopeCounts: { domestic: 0, foreign: 0 }, quality: 'empty' };
+  if (pathname === '/api/model-memory') return { source: 'file', automaticModel: null, analysisEligibleRaces: 0, raceCount: 0 };
+  if (pathname === '/api/workouts') return { rows: [] };
+  if (pathname === '/api/user-memory') return { memory: null };
+  if (pathname === '/api/fiction-documents') return { documents: [] };
+  if (pathname === '/api/backtest') return { ok: true, evaluatedRaces: 0 };
+  return {};
+}
+
+function startServer() {
+  return new Promise((resolve) => {
+    const server = http.createServer((req, res) => {
+      const url = new URL(req.url, 'http://127.0.0.1');
+      if (url.pathname.startsWith('/api/')) {
+        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+        res.end(JSON.stringify(apiResponse(url.pathname)));
+        return;
+      }
+      if (url.pathname === '/favicon.ico') {
+        res.writeHead(204); res.end(); return;
+      }
+      const relative = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname).replace(/^\/+/, '');
+      const file = path.resolve(root, relative);
+      if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+        res.writeHead(404, { 'content-type': 'text/plain' }); res.end('not found'); return;
+      }
+      res.writeHead(200, { 'content-type': contentType(file), 'cache-control': 'no-store' });
+      fs.createReadStream(file).pipe(res);
+    });
+    server.listen(0, '127.0.0.1', () => resolve({ server, port: server.address().port }));
+  });
+}
+
+function waitForDevtools(port, timeoutMs = 15000) {
+  const started = Date.now();
+  return new Promise((resolve, reject) => {
+    const tick = async () => {
+      try {
+        const response = await fetch(`http://127.0.0.1:${port}/json/list`);
+        if (response.ok) {
+          const targets = await response.json();
+          const page = targets.find((target) => target.type === 'page');
+          if (page?.webSocketDebuggerUrl) return resolve(page.webSocketDebuggerUrl);
+        }
+      } catch { /* Chrome is still starting. */ }
+      if (Date.now() - started > timeoutMs) return reject(new Error('Chromium DevTools did not start'));
+      setTimeout(tick, 100);
+    };
+    tick();
+  });
+}
+
+class CDP {
+  constructor(url) {
+    this.url = url;
+    this.id = 0;
+    this.pending = new Map();
+    this.events = [];
+  }
+  async connect() {
+    this.ws = new WebSocket(this.url);
+    await new Promise((resolve, reject) => {
+      this.ws.addEventListener('open', resolve, { once: true });
+      this.ws.addEventListener('error', reject, { once: true });
+    });
+    this.ws.addEventListener('message', (event) => {
+      const message = JSON.parse(String(event.data));
+      if (message.id) {
+        const pending = this.pending.get(message.id);
+        if (!pending) return;
+        this.pending.delete(message.id);
+        if (message.error) pending.reject(new Error(message.error.message));
+        else pending.resolve(message.result);
+        return;
+      }
+      this.events.push(message);
+    });
+  }
+  send(method, params = {}) {
+    const id = ++this.id;
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject });
+      this.ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
+  close() { try { this.ws.close(); } catch { /* noop */ } }
+}
+
+async function main() {
+  const { server, port } = await startServer();
+  const chromePort = 9300 + Math.floor(Math.random() * 500);
+  const userDataDir = fs.mkdtempSync('/tmp/yr-ui-health-');
+  const chrome = spawn(chromium, [
+    '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
+    '--hide-scrollbars', `--remote-debugging-port=${chromePort}`, `--user-data-dir=${userDataDir}`,
+    '--window-size=390,844', 'about:blank'
+  ], { stdio: ['ignore', 'ignore', 'ignore'] });
+
+  let cdp;
+  try {
+    const wsUrl = await waitForDevtools(chromePort);
+    cdp = new CDP(wsUrl);
+    await cdp.connect();
+    await cdp.send('Page.enable');
+    await cdp.send('Runtime.enable');
+    await cdp.send('Network.enable');
+    await cdp.send('Log.enable');
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `
+        window.__yrCls = 0; window.__yrClsEntries = []; window.__yrLong = [];
+        try { new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) { window.__yrCls += e.value; window.__yrClsEntries.push({ value: e.value, sources: (e.sources || []).map((s) => ({ node: s.node?.nodeName || '', previousRect: s.previousRect, currentRect: s.currentRect })) }); } }).observe({ type: 'layout-shift', buffered: true }); } catch {}
+        try { new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__yrLong.push(e.duration); }).observe({ type: 'longtask', buffered: true }); } catch {}
+      `
+    });
+
+    const consoleErrors = report.consoleErrors;
+    const networkFailures = report.networkFailures;
+    const exceptions = report.exceptions;
+    cdp.ws.addEventListener('message', (event) => {
+      const message = JSON.parse(String(event.data));
+      if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') {
+        consoleErrors.push(message.params.args.map((arg) => arg.value || arg.description || '').join(' ').slice(0, 400));
+      }
+      if (message.method === 'Runtime.exceptionThrown') {
+        exceptions.push(message.params.exceptionDetails?.exception?.description || message.params.exceptionDetails?.text || 'exception');
+      }
+      if (message.method === 'Network.loadingFailed') {
+        networkFailures.push(`${message.params.errorText || 'failed'} ${message.params.requestId}`);
+      }
+      if (message.method === 'Network.responseReceived' && message.params.response.status >= 400) {
+        networkFailures.push(`HTTP ${message.params.response.status} ${message.params.response.url}`);
+      }
+    });
+
+    const evalJs = async (expression) => {
+      const result = await cdp.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+      if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
+      return result.result?.value;
+    };
+
+    const navigate = async (url) => {
+      const loaded = new Promise((resolve) => {
+        const timer = setTimeout(() => resolve(false), 20000);
+        const onEvent = (event) => {
+          const message = JSON.parse(String(event.data));
+          if (message.method === 'Page.loadEventFired') { clearTimeout(timer); resolve(true); }
+        };
+        cdp.ws.addEventListener('message', onEvent);
+      });
+      await cdp.send('Page.navigate', { url });
+      const ok = await loaded;
+      if (!ok) throw new Error('page load timed out');
+      await new Promise((resolve) => setTimeout(resolve, 800));
+    };
+
+    const clickElement = async (selector) => {
+      const point = await evalJs(`(() => { const element = document.querySelector(${JSON.stringify(selector)}); if (!element) return null; element.scrollIntoView({ block: 'center' }); const rect = element.getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }; })()`);
+      if (!point) throw new Error(`element not found: ${selector}`);
+      await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'left', clickCount: 1 });
+      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x, y: point.y, button: 'left', clickCount: 1 });
+    };
+
+    const setBulletin = async (text) => {
+      const encoded = JSON.stringify(text);
+      await clickElement('#tab-bulten');
+      await evalJs(`(() => { const input = document.getElementById('hamBultenInput'); input.value = ${encoded}; input.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+      await clickElement('#analyzeButton');
+    };
+
+    const waitForAnalysis = async () => {
+      return evalJs(`(async () => {
+        const started = performance.now();
+        for (let i = 0; i < 240; i += 1) {
+          const button = document.getElementById('analyzeButton');
+          const target = document.getElementById('kurguCoupons');
+          const text = target?.textContent || '';
+          if (button && !button.disabled && /altılı|kolon|kupon/i.test(text)) {
+            return { ok: true, ms: Math.round(performance.now() - started), text: text.slice(0, 240) };
+          }
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        return { ok: false, ms: Math.round(performance.now() - started), text: document.getElementById('kurguCoupons')?.textContent?.slice(0, 240) || '' };
+      })()`);
+    };
+
+    const base = `http://127.0.0.1:${port}`;
+    await navigate(`${base}/index.html`);
+    const initialCls = await evalJs(`window.__yrCls || 0`);
+    assert('initial layout shift stays below the 0.02 CLS budget', initialCls < 0.02, `CLS=${initialCls.toFixed(4)}`);
+    await evalJs(`window.__yrCls = 0`);
+    assert('app booted with parser and scoring modules', await evalJs(`Boolean(window.RaceParser && window.RaceScoring && window.CouponOptimizer)`), 'RaceParser/RaceScoring/CouponOptimizer present');
+
+    const bursa = fs.readFileSync(path.join(root, 'fixtures/bursa-2026-12-14-excerpt.txt'), 'utf8');
+    await setBulletin(bursa);
+    const domesticRun = await waitForAnalysis();
+    assert('domestic bulletin completes without blocking', domesticRun.ok, `${domesticRun.ms} ms · ${domesticRun.text}`);
+    const domesticUnit = await evalJs(`document.getElementById('birimInput')?.value`);
+    assert('domestic unit price is 1.25 TL', Number(domesticUnit) === 1.25, `value=${domesticUnit}`);
+    const domesticBody = await evalJs(`document.body.innerText`);
+    assert('domestic coupon contains no NaN/undefined', !/NaN|undefined/.test(domesticBody), 'no NaN/undefined in rendered text');
+    assert('domestic race cards rendered', (await evalJs(`document.querySelectorAll('.race').length`)) > 0, 'race cards > 0');
+
+    const scroll = await evalJs(`(async () => {
+      const doc = document.documentElement;
+      const before = doc.scrollHeight;
+      window.scrollTo(0, before);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const after = doc.scrollHeight;
+      const frames = [];
+      let last = performance.now();
+      for (let i = 0; i < 30; i += 1) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        const now = performance.now(); frames.push(now - last); last = now;
+      }
+      window.scrollTo(0, 0);
+      return { before, after, scrollWidth: doc.scrollWidth, clientWidth: doc.clientWidth, frames };
+    })()`);
+    assert('scroll height stays stable while scrolling', Math.abs(scroll.after - scroll.before) <= 2, `${scroll.before} -> ${scroll.after}`);
+    assert('no horizontal page overflow on mobile', scroll.scrollWidth <= scroll.clientWidth + 1, `${scroll.scrollWidth}/${scroll.clientWidth}`);
+    const averageFrame = scroll.frames.reduce((sum, value) => sum + value, 0) / scroll.frames.length;
+    assert('scroll frame pacing stays near 60 FPS', averageFrame <= 25, `${averageFrame.toFixed(1)} ms/frame`);
+
+    const fullDomestic = fs.readFileSync(path.join(root, 'fixtures/istanbul-2026-11-15-r1-r6.txt'), 'utf8');
+    await setBulletin(fullDomestic);
+    const fullRun = await waitForAnalysis();
+    assert('six-race domestic card builds a coupon', fullRun.ok && /kolon/i.test(fullRun.text), `${fullRun.ms} ms · ${fullRun.text}`);
+
+    await clickElement('#tab-bulten');
+    await evalJs(`(() => { const input = document.getElementById('butceInput'); input.focus(); input.select(); return true; })()`);
+    await cdp.send('Input.insertText', { text: '300' });
+    const budget = await evalJs(`(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      const text = document.getElementById('kurguCoupons')?.textContent || '';
+      return { text: text.slice(0, 300), hasColumns: /kolon/i.test(text), hasNaN: /NaN|undefined/.test(text) };
+    })()`);
+    assert('budget change rebuilds the coupon without NaN', budget.hasColumns && !budget.hasNaN, budget.text);
+
+    await clickElement('#clearButton');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const zia = fs.readFileSync(path.join(root, 'fixtures/zia-park-2026-12-14-excerpt.txt'), 'utf8');
+    await setBulletin(zia);
+    const foreignRun = await waitForAnalysis();
+    assert('foreign bulletin completes without blocking', foreignRun.ok, `${foreignRun.ms} ms · ${foreignRun.text}`);
+    const foreignUnit = await evalJs(`document.getElementById('birimInput')?.value`);
+    assert('foreign unit price is 1.00 TL', Number(foreignUnit) === 1, `value=${foreignUnit}`);
+    const foreignBody = await evalJs(`document.getElementById('bultenOnizleme')?.textContent || document.body.innerText`);
+    assert('foreign preview reports (Koşmaz) removal', /çıkarıldı/i.test(foreignBody), 'removal note present');
+    assert('foreign coupon contains no NaN/undefined', !/NaN|undefined/.test(foreignBody), 'no NaN/undefined in rendered text');
+
+    const perf = await evalJs(`({ cls: window.__yrCls || 0, longTasks: window.__yrLong || [] })`);
+    const longest = perf.longTasks.length ? Math.max(...perf.longTasks) : 0;
+    assert('user-driven layout shift stays below the 0.02 CLS budget', perf.cls < 0.02, `CLS=${perf.cls.toFixed(4)}`);
+    assert('no long task blocks the UI for more than 700 ms', longest < 700, `longest=${longest.toFixed(0)} ms`);
+
+    assert('zero browser console errors', consoleErrors.length === 0, consoleErrors.join(' | ') || '0');
+    assert('zero unhandled browser exceptions', exceptions.length === 0, exceptions.join(' | ') || '0');
+    assert('zero failed network requests', networkFailures.length === 0, networkFailures.join(' | ') || '0');
+
+    console.log(`\nUI BROWSER HEALTH: ${failures.length === 0 ? 'PASS' : 'FAIL'} · ${report.checks.length} checks · ${failures.length} failure(s)`);
+    if (process.argv.includes('--json')) console.log(JSON.stringify({ ...report, failures }, null, 2));
+  } finally {
+    cdp?.close();
+    chrome.kill('SIGTERM');
+    server.close();
+  }
+  process.exit(failures.length === 0 ? 0 : 1);
+}
+
+main().catch((error) => {
+  console.error(`UI BROWSER HEALTH: FAIL · ${error.message}`);
+  process.exit(1);
+});
