@@ -2152,6 +2152,28 @@ function intelligenceMarkup(race, ranked) {
     if (jockeyChoices.length) {
       lines.push(`<p class="hint intel-line"><strong>Jokey / ahır tercihi:</strong> ${jockeyChoices.slice(0, 3).map((choice) => `#${intelligenceHorseNumber(choice.horse) ?? "?"} ${escapeHtml(choice.horse?.name || "")} (${escapeHtml(choice.note || "")})`).join(" · ")}</p>`);
     }
+    const domestic = intel.domestic;
+    if (domestic?.isDomestic) {
+      const type = domestic.raceType || {};
+      const badges = [];
+      if (domestic.chaos) badges.push('<span class="intel-badge warn">Kaos / Yayma Ayağı</span>');
+      if (domestic.bankoCandidates?.length) {
+        badges.push(`<span class="intel-badge good">Banko adayı: ${domestic.bankoCandidates.map((entry) => `#${entry.number ?? "?"} ${escapeHtml(entry.name)}`).join(", ")}</span>`);
+      } else if (!domestic.chaos && type.allowSingle) {
+        badges.push('<span class="intel-badge">Tek adayı olabilir</span>');
+      }
+      const breed = domestic.breed?.label ? ` · ${escapeHtml(domestic.breed.label)}` : "";
+      const track = domestic.track?.label ? ` · ${escapeHtml(domestic.track.label)}` : "";
+      const wet = domestic.wetTrack ? ' · <span class="intel-badge warn">Islak pist</span>' : "";
+      lines.push(`<p class="hint intel-line"><strong>Yerli koşu türü:</strong> ${escapeHtml(type.label || "—")} — ${escapeHtml(type.note || "")}${breed}${track}${wet} ${badges.join(" ")}</p>`);
+      const dynamics = (domestic.horses || []).filter((entry) => entry.signals?.length).slice(0, 4);
+      if (dynamics.length) {
+        lines.push(`<p class="hint intel-line"><strong>Yerli dinamik:</strong> ${dynamics.map((entry) => `#${entry.number ?? "?"} ${escapeHtml(entry.name)} ${entry.signals.map((signal) => `<span class="intel-badge ${signal.tone === "warn" ? "warn" : signal.tone === "good" ? "good" : ""}">${escapeHtml(signal.label)}</span>${signal.note ? ` (${escapeHtml(signal.note)})` : ""}`).join(" ")}`).join(" · ")}</p>`);
+      }
+      if (domestic.ekuriGroups?.length) {
+        lines.push(`<p class="hint intel-line"><strong>Resmi eküri:</strong> ${domestic.ekuriGroups.map((group) => escapeHtml(group.note)).join(" · ")}</p>`);
+      }
+    }
     const lineage = (intel.bloodline || []).map((entry) => {
       const parts = [];
       if (Number.isFinite(intelligenceNumber(entry.sire?.score))) parts.push(`baba ${Number(entry.sire.score).toFixed(1)}`);

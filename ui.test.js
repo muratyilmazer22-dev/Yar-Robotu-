@@ -674,7 +674,7 @@ test('the intelligence layer is loaded, isolated and rendered behind a guard', (
   const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   const sw = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
-  const modules = ['support', 'draw', 'start-class', 'coupling', 'bloodline', 'surprise', 'drawWeightAnalyzer', 'foreignRaceAnalyzer', 'index'];
+  const modules = ['support', 'draw', 'start-class', 'coupling', 'bloodline', 'surprise', 'drawWeightAnalyzer', 'foreignRaceAnalyzer', 'domesticRaceAnalyzer', 'index'];
   for (const name of modules) {
     assert.match(html, new RegExp(`<script src="/lib/intelligence/${name}\\.js"></script>`), `${name}.js yüklenmeli`);
     assert.match(sw, new RegExp(`\\./lib/intelligence/${name}\\.js`), `${name}.js ön önbellekte olmalı`);
@@ -713,4 +713,8 @@ test('the intelligence layer is loaded, isolated and rendered behind a guard', (
   assert.match(script, /Yabancı yarış sinyali:/);
   assert.match(script, /Satış koşusu:/);
   assert.match(script, /Tek\/banko önerilmez/);
+  assert.match(script, /const domestic = intel\.domestic/);
+  assert.match(script, /Yerli koşu türü:/);
+  assert.match(script, /Yerli dinamik:/);
+  assert.match(script, /Resmi eküri:/);
 });
