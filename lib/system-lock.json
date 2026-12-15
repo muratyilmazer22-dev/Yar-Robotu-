@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "fec0bab548b05710ecc870bb8506c14cbe444c7f3fa97aedd466390a9897f1af",
+    "index.html": "c8870b316480a638c16fec97c413c17388440a172c1f79b94f8531d547f0fbbf",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -65,7 +65,7 @@
     "lib/engine/normalize.js": "85e3f3e866660f7d44767f71f292d62d60d4a80e5ddbc830e1a490ec8d821364",
     "lib/engine/scoring-robot.js": "b8f07c5a6cdc34ca16c3cfe1a997ec5ea803d42cfdafcabb3bc73c0ff5f374ff",
     "lib/error-boundary.js": "1cb5e3dc584d010494340031301b73dfa3de4cd6ec1253e5af8c8b4782ff6fa5",
-    "lib/feature-flags.js": "8b245e2135832dfa87d6e31226ce85153d9e29ed0873809177ffe6eb7899722c",
+    "lib/feature-flags.js": "0a0916e2db96d581926a6b936d51afb770e3b95578dff1e9b1438847ab39418b",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
@@ -81,6 +81,7 @@
     "lib/intelligence/surprise.js": "8620b609717531ac490b73615d080157c042fb0eb0eb9e5dac1f738b34fc37d8",
     "lib/jockey-pair.js": "920a4f5d8e66821ca3cc3a399c532b8cb9e954f95daff5f05ab29cc11dbd6d10",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
+    "lib/maiden-protection.js": "083bfd6f1bec097938959ab7bd8bc6d309ebcf748f706524d09fd9d4c5051d01",
     "lib/memory-compact.js": "c7717069516fefea1d65362e6de7036c4b1f33c216b57e58052a358f931f32fc",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "74c0ef1145499953f8fb80c95294dc2cd77a83f329dfbcc72c53b4107d1c360b",
@@ -135,7 +136,7 @@
     "parser.js": "f966d2c3a0fef581ea305746dcb8a81b1d134bc3ade62094fbbb73a01abe0d0e",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "6cbf8e19f3853580f8f5a751c3b2b1a8afdc538fdf404e39b04c2c5608859787",
-    "script.js": "30e5ec0388af8687c3967bf39ba0f06e94ed9eaf93a7e45935e6125188397124",
+    "script.js": "26d8cafd7e72ece283e4ef21883681f29d942a44fa02d7982650f7292a94e932",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -157,7 +158,7 @@
     "scripts/ui-browser-health.js": "0e9e38a8efc1e8d93d94442a3327964226d8fd7881e29689219827c724b460cf",
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "6a6228b3b7fae4e24860bab95f6a8f2e62b8cba06009afd55bd4804a68874c15",
+    "service-worker.js": "d05fa696428c506a2987726af8c34f624f46659fe7e4fc956fe6008ec4b75b40",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -3793,6 +3794,41 @@
       "approvedBy": "kullanici",
       "date": "2026-12-15",
       "reason": "V276 acilis takilma duzeltmesi: DOMContentLoaded artik IndexedDB restore icin 1800 ms beklemiyor; localStorage ile aninda boyama, restoreState arka planda, GPU transform bootProgress ve adim metinleri. ui:health 25 ve ui:browser-health 25 (yavas IndexedDB + hard refresh) eklendi. Puanlama/kupon/birim fiyat/veri yolu degismedi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "c8870b316480a638c16fec97c413c17388440a172c1f79b94f8531d547f0fbbf",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "v277 maiden/KGS/elit eküri koruma katmanı: yeni lib/maiden-protection.js, script.js kablolaması, index.html rozet/script/CSS, service-worker v277, feature-flags maidenProtection"
+    },
+    {
+      "file": "lib/feature-flags.js",
+      "sha256": "0a0916e2db96d581926a6b936d51afb770e3b95578dff1e9b1438847ab39418b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "v277 maiden/KGS/elit eküri koruma katmanı: yeni lib/maiden-protection.js, script.js kablolaması, index.html rozet/script/CSS, service-worker v277, feature-flags maidenProtection"
+    },
+    {
+      "file": "lib/maiden-protection.js",
+      "sha256": "083bfd6f1bec097938959ab7bd8bc6d309ebcf748f706524d09fd9d4c5051d01",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "v277 maiden/KGS/elit eküri koruma katmanı: yeni lib/maiden-protection.js, script.js kablolaması, index.html rozet/script/CSS, service-worker v277, feature-flags maidenProtection"
+    },
+    {
+      "file": "script.js",
+      "sha256": "26d8cafd7e72ece283e4ef21883681f29d942a44fa02d7982650f7292a94e932",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "v277 maiden/KGS/elit eküri koruma katmanı: yeni lib/maiden-protection.js, script.js kablolaması, index.html rozet/script/CSS, service-worker v277, feature-flags maidenProtection"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "d05fa696428c506a2987726af8c34f624f46659fe7e4fc956fe6008ec4b75b40",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "v277 maiden/KGS/elit eküri koruma katmanı: yeni lib/maiden-protection.js, script.js kablolaması, index.html rozet/script/CSS, service-worker v277, feature-flags maidenProtection"
     }
   ]
 }

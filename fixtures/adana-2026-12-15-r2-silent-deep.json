@@ -1,0 +1,106 @@
+{
+  "_note": "15.12.2026 Adana 2. Koşu koruma testi. Gerçek veri yalnızca #10 SILENT DEEP satırıdır: KGS 181, s20 19, AGF %7, HP ve En İyi Derece boş, 2 yaş, Maiden, startsız. Sandbox TJK kartını çekemedi (HTTP 429); diğer dokuz at ve 1/3/4/5/6. koşular kuralı uçtan uca çalıştırmak için temsili doldurulmuştur. Uydurma sonuç yoktur; puanlama yalnızca bülten alanlarını okur.",
+  "date": "2026-12-15",
+  "city": "Adana",
+  "races": [
+    {
+      "no": 1,
+      "distance": 1400,
+      "surface": "Kum",
+      "type": "Handikap",
+      "horses": [
+        { "number": 1, "name": "F1H1", "age": 3, "hp": 60, "agf": 30, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 2, "name": "F1H2", "age": 3, "hp": 56, "agf": 22, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 3, "name": "F1H3", "age": 3, "hp": 52, "agf": 12, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 4, "name": "F1H4", "age": 3, "hp": 48, "agf": 10, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 5, "name": "F1H5", "age": 3, "hp": 44, "agf": 8, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 6, "name": "F1H6", "age": 3, "hp": 40, "agf": 7, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 7, "name": "F1H7", "age": 3, "hp": 36, "agf": 6, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 8, "name": "F1H8", "age": 3, "hp": 32, "agf": 5, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 }
+      ]
+    },
+    {
+      "no": 2,
+      "distance": 1400,
+      "surface": "Kum",
+      "type": "Maiden",
+      "raceType": "Maiden",
+      "horses": [
+        { "number": 1, "name": "ALPHA", "age": 3, "hp": 44, "agf": 22, "form": "21", "bestTime": "1.24.10", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 60, "weight": 56 },
+        { "number": 2, "name": "BRAVO", "age": 3, "hp": 41, "agf": 17, "form": "32", "bestTime": "1.24.40", "s20": 13, "daysSinceLastRace": 25, "pedigreeFit": 55, "weight": 56 },
+        { "number": 3, "name": "CHARLIE", "age": 2, "hp": 39, "agf": 14, "form": "4", "bestTime": "1.25.00", "s20": 15, "daysSinceLastRace": 30, "pedigreeFit": 50, "weight": 55 },
+        { "number": 4, "name": "DELTA", "age": 3, "hp": 38, "agf": 12, "form": "53", "bestTime": "1.25.20", "s20": 12, "daysSinceLastRace": 18, "pedigreeFit": 45, "weight": 56 },
+        { "number": 5, "name": "ECHO", "age": 2, "hp": 36, "agf": 10, "form": "6", "bestTime": "1.25.50", "s20": 16, "daysSinceLastRace": 22, "pedigreeFit": 40, "weight": 54 },
+        { "number": 6, "name": "FOXTROT", "age": 3, "hp": 35, "agf": 6, "form": "65", "bestTime": "1.25.80", "s20": 11, "daysSinceLastRace": 40, "pedigreeFit": 35, "weight": 56 },
+        { "number": 7, "name": "GOLF", "age": 2, "hp": 33, "agf": 5, "form": "", "bestTime": "", "s20": 10, "daysSinceLastRace": 200, "pedigreeFit": 30, "weight": 54 },
+        { "number": 8, "name": "HOTEL", "age": 3, "hp": 32, "agf": 4, "form": "75", "bestTime": "1.26.10", "s20": 9, "daysSinceLastRace": 28, "pedigreeFit": 25, "weight": 56 },
+        { "number": 9, "name": "INDIA", "age": 2, "hp": 30, "agf": 3, "form": "", "bestTime": "", "s20": 8, "daysSinceLastRace": 150, "pedigreeFit": 20, "weight": 54 },
+        { "number": 10, "name": "SILENT DEEP", "age": 2, "hp": null, "agf": 7, "form": "", "bestTime": "", "s20": 19, "daysSinceLastRace": 181, "pedigreeFit": 12, "weight": 54, "owner": "TEMEL SAHİP", "trainer": "TEMEL ANTRENÖR" }
+      ]
+    },
+    {
+      "no": 3,
+      "distance": 1400,
+      "surface": "Kum",
+      "type": "Handikap",
+      "horses": [
+        { "number": 1, "name": "F3H1", "age": 3, "hp": 60, "agf": 30, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 2, "name": "F3H2", "age": 3, "hp": 56, "agf": 22, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 3, "name": "F3H3", "age": 3, "hp": 52, "agf": 12, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 4, "name": "F3H4", "age": 3, "hp": 48, "agf": 10, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 5, "name": "F3H5", "age": 3, "hp": 44, "agf": 8, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 6, "name": "F3H6", "age": 3, "hp": 40, "agf": 7, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 7, "name": "F3H7", "age": 3, "hp": 36, "agf": 6, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 8, "name": "F3H8", "age": 3, "hp": 32, "agf": 5, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 }
+      ]
+    },
+    {
+      "no": 4,
+      "distance": 1400,
+      "surface": "Kum",
+      "type": "Handikap",
+      "horses": [
+        { "number": 1, "name": "F4H1", "age": 3, "hp": 60, "agf": 30, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 2, "name": "F4H2", "age": 3, "hp": 56, "agf": 22, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 3, "name": "F4H3", "age": 3, "hp": 52, "agf": 12, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 4, "name": "F4H4", "age": 3, "hp": 48, "agf": 10, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 5, "name": "F4H5", "age": 3, "hp": 44, "agf": 8, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 6, "name": "F4H6", "age": 3, "hp": 40, "agf": 7, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 7, "name": "F4H7", "age": 3, "hp": 36, "agf": 6, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 8, "name": "F4H8", "age": 3, "hp": 32, "agf": 5, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 }
+      ]
+    },
+    {
+      "no": 5,
+      "distance": 1400,
+      "surface": "Kum",
+      "type": "Handikap",
+      "horses": [
+        { "number": 1, "name": "F5H1", "age": 3, "hp": 60, "agf": 30, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 2, "name": "F5H2", "age": 3, "hp": 56, "agf": 22, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 3, "name": "F5H3", "age": 3, "hp": 52, "agf": 12, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 4, "name": "F5H4", "age": 3, "hp": 48, "agf": 10, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 5, "name": "F5H5", "age": 3, "hp": 44, "agf": 8, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 6, "name": "F5H6", "age": 3, "hp": 40, "agf": 7, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 7, "name": "F5H7", "age": 3, "hp": 36, "agf": 6, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 8, "name": "F5H8", "age": 3, "hp": 32, "agf": 5, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 }
+      ]
+    },
+    {
+      "no": 6,
+      "distance": 1400,
+      "surface": "Kum",
+      "type": "Handikap",
+      "horses": [
+        { "number": 1, "name": "F6H1", "age": 3, "hp": 60, "agf": 30, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 2, "name": "F6H2", "age": 3, "hp": 56, "agf": 22, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 3, "name": "F6H3", "age": 3, "hp": 52, "agf": 12, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 4, "name": "F6H4", "age": 3, "hp": 48, "agf": 10, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 5, "name": "F6H5", "age": 3, "hp": 44, "agf": 8, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 6, "name": "F6H6", "age": 3, "hp": 40, "agf": 7, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 7, "name": "F6H7", "age": 3, "hp": 36, "agf": 6, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 },
+        { "number": 8, "name": "F6H8", "age": 3, "hp": 32, "agf": 5, "form": "123", "bestTime": "1.23.00", "s20": 14, "daysSinceLastRace": 20, "pedigreeFit": 50, "weight": 56 }
+      ]
+    }
+  ]
+}

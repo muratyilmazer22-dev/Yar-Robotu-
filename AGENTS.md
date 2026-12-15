@@ -7,6 +7,21 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v277)
+- Cache: `race-analysis-shell-v277`; tests: 1061 (1054 pass, 1 skip).
+- **Maiden / uzun ara (KGS) / elit eküri koruma katmanı eklendi (izole, çekirdek dışı).** Yeni `lib/maiden-protection.js` (`window.RaceMaidenProtection`), `lib/feature-flags.js` `maidenProtection` bayrağı (varsayılan açık), `RaceErrorBoundary.guard` sarmalı. `scoring.js`, `parser.js`, `lib/coupon-protection.js`, `lib/pipeline.js`, `lib/coupon-optimizer.js`, `lib/engine/*` ve `lib/frozen-manifest.json` **değişmedi**; 1.25 TL yerli / 1.00 TL yabancı birim fiyatları ve bütçe monotonluğu (KURAL A/B) korunur.
+- **Kurallar (hepsi sınırlı, deterministik, ağsız):**
+  1. **Maiden/Şartlı 1 nötr taban:** HP veya En İyi Derece boşsa at puanı koşu ortalamasının **%85'inin** altına düşürülmez (ceza yok).
+  2. **KGS hafifletme:** 2-3 yaş + KGS >= 120 + s20 >= 18 ise dinlenme cezasının **%70'i** silinir; ceza yoksa (çekirdek zaten "hazır" diyorsa) sınırlı **+1,5** hazırlık teyidi.
+  3. **Elit eküri + kan hattı:** sahip/antrenör elit listede (Serdal Adalı, Fedai Kahraman, Moz.Org.Tar.Hay., Vefa İbrahim Aracı) **ve** pedigri ilk 3'te ise **+6**.
+  4. **Piyasa-model uyumsuzluğu:** AGF ilk 6 ve AGF >= %5 ama model ilk 5 dışında ise **+2** ve "Sürpriz / Kapatma Adayı" etiketi; `marketConflict` bayrağı kaldırılır.
+  5. **Maiden kaos ayağı:** Maiden'de 2+ at startsız veya KGS > 120 ise ayak **tek ata indirilemez** (`noSingle`); AGF ilk 6 + s20 >= 18 at `mustInclude` ile model #1'in arkasına alınır, böylece "+1 at" kapsamı oluşur.
+  Toplam pozitif bonus en fazla **+10,5**; skor değişmezse `modelShare` ve sıra **bayt-eşit** kalır (`enabled:false` aynı diziyi döndürür).
+- **SILENT DEEP doğrulaması (15.12.2026 Adana 2. Koşu).** Gerçek at verisi: KGS 181, s20 19, AGF %7, HP/En İyi Derece boş, 2 yaş Maiden. Koruma öncesi kupon #10'u **kapsamıyordu** (maiden ayağı 5 at); koruma sonrası ayak **6 ata** çıktı ve **#10 SILENT DEEP kupona girdi** (300 TL, 1.25 TL). Tam TJK kartı sandbox'tan çekilemedi (HTTP 429); diğer dokuz at ve 5 dolgu koşusu temsilîdir, uydurma sonuç yoktur (`fixtures/adana-2026-12-15-r2-silent-deep.json`).
+- **Golden kart (bülten-only) etkisi:** 62 atın 7'sinde skor değişti (6 sürpriz, 1 nötr taban); 300 ve 600 TL plan sayaçları/seçimleri **birebir aynı** kaldı. Canlı kartta bağlam özellikleri eklendiğinde de sıra korunur.
+- **Testler:** `lib/maiden-protection.test.js` 13 test (maiden tespiti, nötr taban, %70 KGS hafifletme, hazırlık bonusu, elit +6, sürpriz etiketi, kaos tek-at yasağı, determinizm/no-op, KURAL A merdiveni, SILENT DEEP uçtan uca, kablolama). Toplam **1061 test (1054 pass, 1 skip)**.
+- **Kilit:** `lib/system-lock.json` yeni dosya ve `script.js`/`index.html`/`service-worker.js`/`lib/feature-flags.js` için onay kaydıyla güncellendi. `lib/frozen-manifest.json` **dokunulmadı**.
+
 ## Current state (v276)
 - Cache: `race-analysis-shell-v276`; tests: 1048 (1047 pass, 1 skip).
 - **Açılış "Hazırlanıyor..." takılması çözüldü; puanlama, kupon, birim fiyat ve veri yolu değişmedi.**
