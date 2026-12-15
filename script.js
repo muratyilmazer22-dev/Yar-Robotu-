@@ -1690,6 +1690,7 @@ function parseRaces(text, options = {}) {
     console.error("Foreign AGF continuation cleanup failed:", error);
   }
   const detailed = window.RaceParser.parseRacesDetailed(parseText, options);
+  const activeVenue = options.venue || null;
   const races = detailed.races.map((race) => {
     const raceType = normalize(race.raceType || "");
     const type = window.RaceClassHistory.classTypeLabel(race.raceType || race.raceCategory || race.title || "");
@@ -1703,6 +1704,9 @@ function parseRaces(text, options = {}) {
     const placed = horses.filter((horse) => Number.isInteger(horse.place) && horse.place > 0);
     return {
       ...race,
+      city: activeVenue?.city || race.city,
+      country: activeVenue?.country || race.country,
+      countryCode: activeVenue?.countryCode || race.countryCode,
       type,
       raceTypeCategory: window.RaceClassHistory.raceTypeCategory(race.raceType || race.title || ""),
       horses,
@@ -1722,6 +1726,56 @@ function parseRaces(text, options = {}) {
   ])];
   return { races, warnings, blockingWarnings };
 }
+function raceRelationshipSignals(race) {
+  const horses = Array.isArray(race?.horses) ? race.horses.filter((horse) => horse && !horse.scratched) : [];
+  const keyOf = (horse) => {
+    const number = Number(horse?.number ?? horse?.horseNumber ?? horse?.no);
+    return `${Number.isSafeInteger(number) ? number : ""}|${normalize(horse?.name || "")}`;
+  };
+  const family = new Map();
+  const coupling = new Map();
+  const sibling = new Map();
+  const surnameOf = (person) => window.RaceIntelSupport?.surname?.(person) || null;
+  const allRaces = Array.isArray(lastParsedRaces) && lastParsedRaces.length ? lastParsedRaces : [race];
+  let siblingResult = null;
+  try {
+    siblingResult = window.RaceIntelBloodline?.siblings?.(race, { allRaces }) || null;
+  } catch (error) {
+    console.error("Sibling analysis failed:", error);
+  }
+  const siblingByKey = new Map((siblingResult?.horses || []).map((entry) => {
+    const number = Number(entry?.number);
+    return [`${Number.isSafeInteger(number) ? number : ""}|${normalize(entry?.name || "")}`, Number(entry?.score)];
+  }));
+  let groups = [];
+  try {
+    groups = window.RaceIntelCoupling?.hiddenCouplings?.(race) || [];
+  } catch (error) {
+    console.error("Coupling analysis failed:", error);
+  }
+  const couplingByKey = new Map();
+  for (const group of groups) {
+    const score = group.type === "trainer" ? 80 : group.type === "owner" ? 70 : 65;
+    for (const horse of group.horses || []) {
+      const key = keyOf(horse);
+      couplingByKey.set(key, Math.max(couplingByKey.get(key) || 0, score));
+    }
+  }
+  for (const horse of horses) {
+    const key = keyOf(horse);
+    const ownerSurname = surnameOf(horse.owner);
+    const trainerSurname = surnameOf(horse.trainer);
+    const jockeySurname = surnameOf(horse.jockey);
+    let familyScore = null;
+    if (ownerSurname && trainerSurname && ownerSurname === trainerSurname) familyScore = Math.max(familyScore || 0, 85);
+    if (ownerSurname && jockeySurname && ownerSurname === jockeySurname) familyScore = Math.max(familyScore || 0, 75);
+    if (trainerSurname && jockeySurname && trainerSurname === jockeySurname) familyScore = Math.max(familyScore || 0, 75);
+    family.set(key, familyScore);
+    coupling.set(key, couplingByKey.get(key) || null);
+    sibling.set(key, Number.isFinite(siblingByKey.get(key)) ? siblingByKey.get(key) : null);
+  }
+  return { family, coupling, sibling };
+}
 function scoreRace(race, options = {}) {
   const cached = scoreCache.get(race);
   if (cached) return cached;
@@ -1735,6 +1789,11 @@ function scoreRace(race, options = {}) {
   const sireIndex = snapshot?.sireProfileIndex || sireProfileIndex;
   const cutoff = String(race.date || race.raceDate || new Date().toISOString().slice(0, 10)).slice(0, 10);
   const horses = Array.isArray(race.horses) ? race.horses : [];
+  const relationship = raceRelationshipSignals(race);
+  const agfValues = horses.map((horse) => Number(horse?.agf)).filter((value) => Number.isFinite(value) && value > 0);
+  const maxAgf = agfValues.length ? Math.max(...agfValues) : null;
+  const hasFormColumn = /son\s*6/i.test(lastAnalyzedBulletin || "");
+  const s20Field = window.RaceIntelSupport?.fieldValueStats?.(horses, "s20") || null;
   const horseDetailKey = (horse) => {
     const number = Number(horse?.number ?? horse?.horseNumber ?? horse?.no);
     const name = normalize(horse?.name || "");
@@ -1789,6 +1848,19 @@ function scoreRace(race, options = {}) {
           startStall: horse.startStall
         }
       }), null) || null;
+    const relationshipKey = `${Number.isSafeInteger(Number(horse.number ?? horse.horseNumber ?? horse.no)) ? Number(horse.number ?? horse.horseNumber ?? horse.no) : ""}|${normalize(horse.name || "")}`;
+    const drawScore = window.RaceIntelDraw?.analyzeDraw?.(horse, { fieldSize: horses.length, distance: race.distance })?.score ?? null;
+    const marketScore = maxAgf !== null && Number(horse.agf) > 0 ? Number(horse.agf) / maxAgf * 100 : null;
+    const startInfo = window.RaceIntelStart?.classify?.(horse, {
+      hasFormColumn,
+      marketScore,
+      pedigreeScore: combinedPedigreeFit,
+      jockeyScore: context.jockeyFit,
+      trainerScore: context.jockeyFit,
+      drawScore,
+      teamScore: relationship.family.get(relationshipKey) ?? null,
+      s20Field
+    }) || null;
     horseHistoryDetails.set(horseDetailKey(horse), {
       classMovement,
       timedStarts: Number(context.timedStarts) || 0,
@@ -1808,7 +1880,12 @@ function scoreRace(race, options = {}) {
       venueFit: context.venueFit, weatherFit: context.weatherFit, trackFit: context.trackFit,
       jockeyFit: context.jockeyFit, jockeyPairFit: jockeyPair?.fitScore ?? pair?.score ?? null,
       distanceFit: context.distanceFit, daysSinceLastRace: context.restDays,
-      weightFit: context.weightFit, tackFit: context.tackFit, timePace: context.timePace
+      weightFit: context.weightFit, tackFit: context.tackFit, timePace: context.timePace,
+      startStarts: startInfo?.starts ?? null,
+      startFallbackScore: startInfo?.fallback?.score ?? null,
+      familyFit: relationship.family.get(relationshipKey) ?? null,
+      couplingFit: relationship.coupling.get(relationshipKey) ?? null,
+      siblingFit: relationship.sibling.get(relationshipKey) ?? null
     };
   });
   const activeModel = snapshot?.activeModel || window.RaceModelSelection.resolveActiveModel({
@@ -2089,22 +2166,25 @@ function intelligenceMarkup(race, ranked) {
     const low = lowAll.slice(0, 4);
     const lowMore = lowAll.length > low.length ? ` · +${lowAll.length - low.length} at daha` : "";
     if (low.length) {
-      lines.push(`<p class="hint intel-line"><strong>İlk start / az yarışlı:</strong> ${low.map((entry) => {
+      lines.push(`<p class="hint intel-line"><strong>İlk start / az yarışlı (Rozet / Kupon Sinyali):</strong> ${low.map((entry) => {
         const score = entry.fallback?.score === null || entry.fallback?.score === undefined ? null : Number(entry.fallback.score);
         const coverage = Number(entry.fallback?.coverage) || 0;
         const sources = (entry.fallback?.components || []).slice(0, 3).map((component) => escapeHtml(component.label)).join(", ");
-        const scoreText = Number.isFinite(score) ? ` · zeka puanı ${score.toFixed(1)} (kapsam %${coverage}${sources ? `: ${sources}` : ""})` : " · zeka puanı için yeterli veri yok";
+        const scoreText = Number.isFinite(score) ? ` · rozet/kupon sinyali ${score.toFixed(1)} (kapsam %${coverage}${sources ? `: ${sources}` : ""})` : " · rozet/kupon sinyali için yeterli veri yok";
         return `#${intelligenceHorseNumber(entry) ?? "?"} ${escapeHtml(entry.name || "isimsiz at")} <span class="intel-badge">${escapeHtml(entry.label)}</span>${scoreText}`;
-      }).join(" · ")}${lowMore}. <span class="muted">Bu puan yalnızca mevcut orijin, idman, jokey/ekip ve kulvar verisinden üretilir; çekirdek sıralamayı değiştirmez.</span></p>`);
+      }).join(" · ")}${lowMore}. <span class="muted">Bu bir rozet/kupon sinyalidir; yalnızca mevcut orijin, idman, jokey/ekip ve kulvar verisinden üretilir. Çekirdek puana katkısı ayrı ve sınırlıdır.</span></p>`);
     }
     if (intel.surprise?.length) {
-      lines.push(`<p class="hint intel-line"><strong>Sürpriz adayı:</strong> ${intel.surprise.map((entry) => {
+      lines.push(`<p class="hint intel-line"><strong>Sürpriz adayı (Rozet / Kupon Sinyali):</strong> ${intel.surprise.map((entry) => {
         const agf = entry.agf === null ? "AGF yok" : `AGF %${entry.agf}`;
         return `#${entry.number ?? "?"} ${escapeHtml(entry.name)} (${agf}) — ${entry.reasons.map((reason) => escapeHtml(reason.label) + (reason.detail ? `: ${escapeHtml(reason.detail)}` : "")).join(", ")} · güç ${entry.strength}/100 · katsayı ${entry.coefficient}`;
       }).join(" · ")}</p>`);
     }
     if (intel.coupling?.length) {
       lines.push(`<p class="hint intel-line"><strong>Gizli eküri:</strong> ${intel.coupling.slice(0, 3).map((group) => `${escapeHtml(group.label)} → ${group.horses.map((horse) => `#${horse.number ?? "?"}`).join(", ")}`).join(" · ")}</p>`);
+    }
+    if (intel.siblings?.pairs?.length) {
+      lines.push(`<p class="hint intel-line"><strong>Kardeşlik (Rozet / Kupon Sinyali):</strong> ${intel.siblings.pairs.slice(0, 4).map((pair) => `#${pair.number ?? "?"} ${escapeHtml(pair.name)} ${pair.type === "full" ? "öz kardeş" : "yarı kardeş"} → ${pair.siblings.map((sibling) => `#${sibling.number ?? "?"} ${escapeHtml(sibling.name)}${sibling.raceNo ? ` (${sibling.raceNo}. koşu)` : ""}`).join(", ")}`).join(" · ")}</p>`);
     }
     const drawNotes = (intel.draws || []).filter((entry) => entry.note).slice(0, 4);
     if (drawNotes.length) {
@@ -2116,7 +2196,7 @@ function intelligenceMarkup(race, ranked) {
       const fieldNote = weightDraw?.fieldAverage !== null && weightDraw?.fieldAverage !== undefined
         ? ` (saha ort. ${Number(weightDraw.fieldAverage).toFixed(1)} kg · ${weightDraw.distance || "?"} m çarpan ${weightDraw.distanceFactor})`
         : "";
-      lines.push(`<p class="hint intel-line"><strong>Kulvar + kilo:</strong> ${weightBadges.map((entry) => `#${entry.number ?? "?"} ${escapeHtml(entry.name)} ${entry.badges.map((badge) => `<span class="intel-badge ${badge.tone === "warn" ? "warn" : "good"}">${escapeHtml(badge.label)}</span>`).join(" ")}`).join(" · ")}${fieldNote}</p>`);
+      lines.push(`<p class="hint intel-line"><strong>Kulvar + kilo (Rozet / Kupon Sinyali):</strong> ${weightBadges.map((entry) => `#${entry.number ?? "?"} ${escapeHtml(entry.name)} ${entry.badges.map((badge) => `<span class="intel-badge ${badge.tone === "warn" ? "warn" : "good"}">${escapeHtml(badge.label)}</span>`).join(" ")}`).join(" · ")}${fieldNote}</p>`);
     }
     const foreign = intel.foreign;
     if (foreign?.claiming?.isClaiming) {
@@ -2128,7 +2208,7 @@ function intelligenceMarkup(race, ranked) {
     }
     const foreignSignals = (foreign?.signals || []).flatMap((entry) => (entry.signals || []).map((signal) => ({ entry, signal }))).slice(0, 5);
     if (foreignSignals.length) {
-      lines.push(`<p class="hint intel-line"><strong>Yabancı yarış sinyali:</strong> ${foreignSignals.map(({ entry, signal }) => `#${entry.number ?? "?"} ${escapeHtml(entry.name)} <span class="intel-badge ${signal.points < 0 ? "warn" : "good"}">${escapeHtml(signal.label)}</span>${signal.note ? ` (${escapeHtml(signal.note)})` : ""}`).join(" · ")}</p>`);
+      lines.push(`<p class="hint intel-line"><strong>Yabancı yarış sinyali (Rozet / Kupon Sinyali):</strong> ${foreignSignals.map(({ entry, signal }) => `#${entry.number ?? "?"} ${escapeHtml(entry.name)} <span class="intel-badge ${signal.points < 0 ? "warn" : "good"}">${escapeHtml(signal.label)}</span>${signal.note ? ` (${escapeHtml(signal.note)})` : ""}`).join(" · ")}</p>`);
     }
     if (foreign?.maidenClaiming?.isMaidenClaiming) {
       lines.push(`<p class="hint intel-line"><strong>Maiden satış koşusu:</strong> ${escapeHtml(foreign.maidenClaiming.label)}. <span class="intel-badge warn">Tek/banko önerilmez</span> — çifte kaos ayağı, kapsamı koruyun.</p>`);
@@ -2165,7 +2245,7 @@ function intelligenceMarkup(race, ranked) {
       const breed = domestic.breed?.label ? ` · ${escapeHtml(domestic.breed.label)}` : "";
       const track = domestic.track?.label ? ` · ${escapeHtml(domestic.track.label)}` : "";
       const wet = domestic.wetTrack ? ' · <span class="intel-badge warn">Islak pist</span>' : "";
-      lines.push(`<p class="hint intel-line"><strong>Yerli koşu türü:</strong> ${escapeHtml(type.label || "—")} — ${escapeHtml(type.note || "")}${breed}${track}${wet} ${badges.join(" ")}</p>`);
+      lines.push(`<p class="hint intel-line"><strong>Yerli koşu türü (Rozet / Kupon Sinyali):</strong> ${escapeHtml(type.label || "—")} — ${escapeHtml(type.note || "")}${breed}${track}${wet} ${badges.join(" ")}</p>`);
       const dynamics = (domestic.horses || []).filter((entry) => entry.signals?.length).slice(0, 4);
       if (dynamics.length) {
         lines.push(`<p class="hint intel-line"><strong>Yerli dinamik:</strong> ${dynamics.map((entry) => `#${entry.number ?? "?"} ${escapeHtml(entry.name)} ${entry.signals.map((signal) => `<span class="intel-badge ${signal.tone === "warn" ? "warn" : signal.tone === "good" ? "good" : ""}">${escapeHtml(signal.label)}</span>${signal.note ? ` (${escapeHtml(signal.note)})` : ""}`).join(" ")}`).join(" · ")}</p>`);
@@ -2216,7 +2296,7 @@ function jockeyPairDetailMarkup(horse) {
 }
 function analysisTableMarkup(ranked) {
   const marketFirstNote = ranked.marketFirst
-    ? `<p class="hint">Paylaşılan model doğrulanmadığı için bu tablo <strong>piyasa (AGF/oran) sırasına</strong> göre dizildi. "PUAN" sütunu modelin ikincil görüşüdür; tek başına sıralama kanıtı değildir.</p>`
+    ? `<p class="hint">Paylaşılan model doğrulanmadığı için bu tablo <strong>piyasa (AGF/oran) sırasına</strong> göre dizildi. "MODEL PUANI" sütunu modelin ikincil görüşüdür; tek başına sıralama kanıtı değildir.</p>`
     : "";
   const leaderConfidence = window.RaceScoring.leaderConfidence(ranked);
   const confidenceNote = leaderConfidence.leader
@@ -2255,7 +2335,7 @@ function analysisTableMarkup(ranked) {
   const visibleFeatures = featureColumns.filter((column) => ranked.some((horse) => column.available
     ? column.available(horse)
     : horse.features && horse.features[column.key] !== null && horse.features[column.key] !== undefined));
-  const headers = ["Sıra", "At no", "At adı", "Jokey", "Jokey-At", "Genel", "Model %", "İkili %", ...visibleFeatures.map((column) => column.label), "HP", "AGF", "Oran", "Son 6"];
+  const headers = [ranked.marketFirst ? "Piyasa Sırası (AGF)" : "Model Sırası", "At no", "At adı", "Jokey", "Jokey-At", "Model Puanı", "Model %", "İkili %", ...visibleFeatures.map((column) => column.label), "HP", "AGF", "Oran", "Son 6"];
   const rawProbabilities = ranked.map((horse) => Number(horse.theoreticalProbability));
   const calibratedProbabilities = window.RaceProbabilityCalibration?.calibrate?.(rawProbabilities) || rawProbabilities;
   const secondPlaceProbabilities = window.RaceHarville?.secondPlace?.(calibratedProbabilities) || [];
@@ -2333,9 +2413,9 @@ function buildRaceMarkup(race, repeatedJockeyCount) {
       metricTable = `<details class="analysis-details" data-analysis-table-key="${analysisTableKey}"><summary>Detaylı analiz tablosu</summary><div data-analysis-table-body></div></details>`;
     }
     const orderNote = ranked.marketFirst
-      ? `<p class="hint order-note">Liste <strong>piyasa (AGF/oran) sırasına</strong> göre dizilir; yanındaki "PUAN" modelin ikincil görüşüdür, bu yüzden puanlar yukarıdan aşağıya her zaman azalmaz. Kupon ise model sırasını kullanır.</p>`
+      ? `<p class="hint order-note">Liste <strong>piyasa (AGF/oran) sırasına</strong> göre dizilir; yanındaki "MODEL PUANI" modelin ikincil görüşüdür, bu yüzden puanlar yukarıdan aşağıya her zaman azalmaz. Kupon ise model sırasını kullanır.</p>`
       : "";
-    return `<article class="race">${heading}<p class="hint">${singleNote}</p>${orderNote}${startRiskNote}${potentialNote}${intelligenceNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small class="horse-jockey">Jokey: <strong>${escapeHtml(horse.jockey || "—")}</strong> ${jockeyPairBadge(horse)}</small><small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${Number.isFinite(horse.features?.classHistory) ? horse.features.classHistory.toFixed(1) : "—"} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${Number.isFinite(horse.features?.pedigree) ? `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}` : "verisi yok"}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>PUAN</small>${Number.isFinite(horse.score) ? horse.score.toFixed(1) : "—"}</span><small class="horse-meta">${horse.agf === null ? "AGF yok" : `AGF %${horse.agf}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small>${startExperienceBadge(horse)}</div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
+    return `<article class="race">${heading}<p class="hint">${singleNote}</p>${orderNote}${startRiskNote}${potentialNote}${intelligenceNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small class="horse-jockey">Jokey: <strong>${escapeHtml(horse.jockey || "—")}</strong> ${jockeyPairBadge(horse)}</small><small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${Number.isFinite(horse.features?.classHistory) ? horse.features.classHistory.toFixed(1) : "—"} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${Number.isFinite(horse.features?.pedigree) ? `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}` : "verisi yok"}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>MODEL PUANI</small>${Number.isFinite(horse.score) ? horse.score.toFixed(1) : "—"}</span><small class="horse-meta">${horse.agf === null ? "AGF yok" : `AGF %${horse.agf}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small>${startExperienceBadge(horse)}</div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
 }
 function yieldToBrowser() {
   return new Promise((resolve) => window.setTimeout(resolve, 0));
@@ -3157,7 +3237,7 @@ async function runAnalysis(onProgress) {
   const bulletinDate = metadata.date || "";
   const couponDate = bulletinDate || currentLocalDate();
   const archivedBulletin = archiveBulletin("program", { text: input, date: couponDate, city: couponCity, budget: $("butceInput")?.value || "", unit: $("birimInput")?.value || "" });
-  const parsed = parseRaces(input);
+  const parsed = parseRaces(input, { venue });
   try {
     const scratchCleanup = window.RaceForeignRace?.applyScratches?.(parsed.races);
     if (scratchCleanup?.removed?.length) parsed.scratchedRemoved = scratchCleanup.removed;
@@ -3201,9 +3281,19 @@ async function runAnalysis(onProgress) {
   window.RaceForeignRace?.markMorningLine?.(parsed.races);
   for (const race of parsed.races) {
     const field = Array.isArray(race.horses) ? race.horses : [];
+    try {
+      race.foreignClaiming = window.RaceForeignRace?.claimingInfo?.(race, input) || null;
+    } catch (error) {
+      console.error("Claiming analysis failed:", error);
+    }
     for (const horse of field) {
       const risk = window.RaceForeignRace?.overbetRisk?.(horse, field);
       if (risk) horse.overbetRisk = risk;
+      const longBreak = window.RaceForeignRace?.longBreakSignal?.(horse, field);
+      if (longBreak) {
+        horse.longBreakSignal = longBreak;
+        if (longBreak.preventSingle === true) horse.preventSingle = true;
+      }
     }
   }
   lastParsedRaces = parsed.races;
@@ -4892,6 +4982,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("hamBultenInput")?.addEventListener("input", () => invalidateAnalyzedCoupon());
   let couponRecalcTimer;
   const refreshKurgu = () => {
+    if (analysisInProgress) return;
     if (!lastAnalyzedBulletin || !lastAnalysis.length) return;
     renderKurguCoupons();
   };

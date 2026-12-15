@@ -3,9 +3,29 @@
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.
-- Tests: `npm test` (Node test runner; 1031 tests). `npm run verify:engine` (6 senaryo) · `npm run build` (statik kapı).
+- Tests: `npm test` (Node test runner; 1047 tests). `npm run verify:engine` (6 senaryo) · `npm run build` (statik kapı).
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
+
+## Current state (v275)
+- Cache: `race-analysis-shell-v275`; tests: 1047 (1046 pass, 1 skip).
+- **UI-only hızlandırma (puanlama, kupon, birim fiyat ve veri yolu değişmedi).** `index.html`: `scroll-padding-top:76px` (sticky menü altında çapa kayması yok), `.race` `contain:layout paint`, `.analysis-table-wrap` ve `.bulletin-preview` kendi yatay kaydırıcısı + `contain:paint`; `.btn` aktif basma geri bildirimi; `100dvh`, `overflow-x:clip`, `overscroll-behavior` korunuyor.
+- **Render:** `script.js` `renderAnalysis` tek `insertAdjacentHTML` yazımını koruyor; bütçe/birim yeniden hesaplaması analiz sürerken artık DOM'a yazmıyor (`refreshKurgu` → `analysisInProgress` guard). `analyze()` butonu zaten `disabled` + `aria-busy`; çift tıklama korunuyor.
+- **Otomatik sağlık kapısı:** yeni `scripts/ui-health-check.js` (`npm run ui:health`) 24 kontrol: CSS layout sözleşmesi, tek DOM yazımı, pasif dinleyici yokluğu, yerli **1.25 TL**, yabancı **1.00 TL**, Bursa drawWeight (ZENG iç/hafif; AYDINEFESİ/OĞUL dış/ağır), 1900 m sıklet, 1400 m KÜÇÜK HASO/MESTAN, Zia aktif pist + `(Koşmaz)` 3 at + çift AGF + KISS must-include + HONOR uzun ara + satış koşusu, golden plan `[3,3,2,4,2,3]` / 432 kolon / 540 TL. `test.yml` ve `health-check.yml` içinde çalışır.
+- **Tarayıcı sağlık kapısı:** `scripts/ui-browser-health.js` (`npm run ui:health:browser`, Chromium CDP) 20 kontrol: gerçek tıklama, 390×844, yerli/yabancı bülten, birim fiyat, bütçe 300 TL kupon, `(Koşmaz)` notu, yatay taşma yok, `scrollHeight` sabit, ~16,7 ms/frame, ilk CLS **0,0044** (bütçe 0,02), kullanıcı kaynaklı CLS **0,0000**, 0 konsol hatası, 0 istisna, 0 başarısız istek.
+- **Doğrulama:** `npm test` **1047 test (1046 pass, 1 skip)**, `npm run ui:health` **24/24**, `npm run ui:health:browser` **20/20**, `npm run build` 0 hata, `npm run smoke` PASS, `npm run lock:verify` yeşil (**158 dosya / 514 onay**), golden **2/2**, `npm run verify:engine` **6/6**.
+
+## Current state (v274)
+- Cache: `race-analysis-shell-v274`; tests: 1047 (1046 pass, 1 skip).
+- **V274 = V273 denetim raporunun eksiksiz entegrasyonu.** 23 çalışan çekirdek özellik, `(Koşmaz)` temizliği, çift AGF katlama, Zia birim fiyatı **1.00 TL** ve Bursa iç/dış kulvar + hafif/ağır sıklet kuralları korundu; yalnız denetimde bulunan mantık kopuklukları kapatıldı.
+- **Form `0` artık start/10. sıra değil.** `scoring.js` `formPlaces` ve `lib/intelligence/start-class.js` `careerStarts` yalnız **1-9** bitirişlerini sayar; `000000` formlu at form puanı almaz, `form: null` kalır ve ilk-start sayılır. Önce `0`, 10. sıra gibi 0 puan alıyordu.
+- **`weightFit` güncel bültendeki sıkleti önceler.** Eski `horse.weightFit` bağlam değeri tek başına kullanılmıyor; güncel `base+extra` toplamından hesaplanan değer **%85**, geçmiş bağlam **%15** harmanlanır. Ölçüm: ZENG 53+1.50=54.5 kg / St 1 → Kulvar + Kilo Avantajı; AYDINEFESİ 60 kg / 14DS ve OĞUL ÇINAR 59.5 kg / 13DS → Dış Kulvar + Ağır Sıklet Riski; MESTAN 52+2.00=54 kg / 13 → Dış Kulvar Cezası; KÜÇÜK HASO 46 kg / St 2 → Kulvar + Kilo Avantajı.
+- **Aile / gizli eküri / kardeşlik çekirdeğe sınırlı pozitif katkı olarak bağlandı.** `bloodline.siblings` (aynı baba+anne = öz kardeş, yalnız biri = yarı kardeş; **bültendeki tüm koşular** taranır), `coupling.hiddenCouplings` (aynı antrenör/sahip + **sahip soyadı**), `script.js` `raceRelationshipSignals` (sahip-antrenör-jokey soyadı eşleşmesi). Katkı `scoring.relationshipBonus` ile **en fazla +3.0 puan**; 23 ağırlık değişmedi. `SEYFİ ALTIN` / `FER.ALTIN` aile eşleşmesi, `T.ÇEKİCİ` gizli ekürisi ve `GÖKTÜRK BEY` ↔ `KOÇİNOĞLU` öz kardeşliği gerçek veriyle test edildi.
+- **İlk start / az start atı 50'de kilitlenmiyor.** `script.js` her at için `startFallbackScore` ve `startStarts` üretir; `scoring.debutBaseBonus` 0-2 startlı ata fallback tabanının 50 üstünü **en fazla +4.0 puan** olarak ekler. Fallback yoksa uydurma puan yok; eksik veri null kalır.
+- **Genel satış koşusu ve hazırlıksız uzun ara tek-at yasağı.** `lib/coupon-protection.js` `noSingle` artık yalnız maiden-claiming değil **her claiming/satış** (`race.foreignClaiming.isClaiming/avoidSingle`) ve **KGS>=90 hazırlıksız** (`preventSingle`) için de çalışır; `overbetRisk` null olsa bile banko engellenir. Plan tabanı en az 2 at.
+- **Aktif hipodrom parse aşamasında kilitlendi.** `parseRaces(text, { venue })` aktif pisti (`city/country/countryCode`) daha parse çıktısında race nesnesine yazar; `runAnalysis` `venue` geçirir. Böylece üst menüde Bursa yazsa da Zia Park kartı **1.00 TL** ve doğru ülke ile başlar.
+- **Rozet / kupon sinyali etiketleri.** İlk start, sürpriz, gizli eküri, kulvar+kilo, yabancı yarış, yerli koşu türü satırları **(Rozet / Kupon Sinyali)** olarak etiketlendi; kart ve tabloda `PUAN` yerine **MODEL PUANI**, tablo sırası **Piyasa Sırası (AGF)** yazar. `drawWeight` ve `domesticRaceAnalyzer` eşikleri senkron: hafif `<=53` veya saha medyanının 1 kg altı, ağır `>=59` veya ek kilo `>=3`; dış kulvar cezası ağır olmasa da rozet üretir.
+- **Doğrulama.** `npm test` **1047 test (1046 pass, 1 skip)** · `npm run build` 0 hata · `npm run smoke` PASS · golden **2/2** · `npm run verify:engine` **6/6** · `npm run lock:verify` yeşil (**156 dosya / 506 onay**). Golden plan **`[3,3,2,4,2,3]` / 432 kolon / 540 TL** korundu; yalnız model payları `weightFit` harmanı nedeniyle yenilendi. Frozen manifest `scoring.js` + `lib/coupon-protection.js` hash'leri onaylı güncellendi.
 
 ## Current state (v273)
 - Cache: `race-analysis-shell-v273`; tests: 1041 (1040 pass, 1 skip).

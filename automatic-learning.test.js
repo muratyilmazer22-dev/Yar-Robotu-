@@ -56,14 +56,14 @@ test('archive training refuses races with missing or invalid finishing positions
   assert.equal(raceToTrainingExample(row), null);
 });
 
-test('archive training retains zero finish codes so poor recent form stays poor', () => {
+test('archive training treats zero finish codes as no start, not as tenth', () => {
   const example = raceToTrainingExample({
     raceDate: '2026-11-20',
     program: { runners: [{ no: 1, name: 'FORM ZERO', form: '000000', analystFit: 99 }, { no: 2, name: 'FORM ONE', form: '111111', analystFit: 1 }] },
     results: { runners: [{ no: 1, finishPosition: 2 }, { no: 2, finishPosition: 1 }] }
   });
 
-  assert.equal(example.horses.find((horse) => horse.number === 1).features.form, 0);
+  assert.equal(example.horses.find((horse) => horse.number === 1).features.form, null);
   assert.equal(example.horses.find((horse) => horse.number === 2).features.form, 90);
   assert.equal(Object.hasOwn(example.horses[0].features, 'analystFit'), false);
 });

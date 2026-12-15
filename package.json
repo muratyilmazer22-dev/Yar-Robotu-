@@ -19,7 +19,9 @@
     "coupon:gate": "node scripts/coupon-gate.js",
     "signal:gate": "node scripts/signal-gate.js",
     "gate:summary": "node scripts/gate-summary.js",
-    "verify:engine": "node --test verify-engine.test.js"
+    "verify:engine": "node --test verify-engine.test.js",
+    "ui:health": "node scripts/ui-health-check.js",
+    "ui:health:browser": "node scripts/ui-browser-health.js"
   },
   "engines": {
     "node": ">=22"

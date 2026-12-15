@@ -243,7 +243,7 @@ test('the Kurgu tab waits for the analysis before rendering coupons', () => {
   assert.match(script, /if \(!lastAnalysis\.length\) \{\s*target\.innerHTML = `<p class="muted">Bültendeki koşuların tamamı koşulmuş ya da açık koşu bulunamadı/);
   assert.doesNotMatch(script, /openFullCoupon/);
   assert.match(script, /formatCoupon\(coupon, title\)/);
-  assert.match(script, /const refreshKurgu = \(\) => \{\s*if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) return;/);
+  assert.match(script, /const refreshKurgu = \(\) => \{\s*if \(analysisInProgress\) return;\s*if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) return;/);
   assert.match(script, /const tryAutoAnalyze = \(\) => \{/);
   assert.match(script, /addEventListener\("paste", \(\) => \{[\s\S]*?setTimeout\(tryAutoAnalyze, 600\)/);
   assert.match(script, /tryAutoAnalyze[\s\S]*?void analyze\(\)/);
@@ -655,12 +655,16 @@ test('typing a bulletin does not rebuild the coupon DOM on every keystroke', () 
   assert.match(script, /if \(!hadAnalysis\) return;/);
   assert.match(script, /invalidateTimer = window\.setTimeout\(renderInvalidatedBulletin, 120\)/);
   assert.match(script, /const renderInvalidatedBulletin = \(\) => \{/);
+  assert.match(script, /const refreshKurgu = \(\) => \{\n    if \(analysisInProgress\) return;/);
   // The multi-venue horse-name parse only runs when a date exists (it used to run first).
   const detection = script.slice(script.indexOf('function venueDetectionFor'));
   assert.ok(detection.indexOf('const date = metadata?.date') < detection.indexOf('parseRacesDetailed'),
     'the cheap date check must come before the full bulletin parse');
   const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
-  assert.match(html, /\.race,\.coupon,\.coupon-record,\.coupon-detail,\.kurgu-pool\{contain:layout\}/);
+  assert.match(html, /\.race\{contain:layout paint\}/);
+  assert.match(html, /\.coupon,\.coupon-record,\.coupon-detail,\.kurgu-pool\{contain:layout\}/);
+  assert.match(html, /scroll-padding-top:76px/);
+  assert.match(html, /\.btn:active:not\(:disabled\)\{transform:translateY\(1px\)/);
   assert.match(html, /-webkit-overflow-scrolling:touch/);
   // Nested scrollers must not hand the scroll back to the page (that was the rubber-band feel).
   assert.match(html, /\.table-scroll\{overflow:auto;overscroll-behavior:contain/);
@@ -709,12 +713,12 @@ test('the intelligence layer is loaded, isolated and rendered behind a guard', (
   assert.match(script, /window\.RaceForeignRace\?\.applyScratches\?\.\(parsed\.races\)/);
   assert.match(script, /window\.RaceForeignRace\?\.applyPoolAgf/);
   assert.match(script, /buildCoupon\(pool\.legs, effectiveBudget, unit, "auto", pool\.ordinal\)/);
-  assert.match(script, /Kulvar \+ kilo:/);
-  assert.match(script, /Yabancı yarış sinyali:/);
+  assert.match(script, /Kulvar \+ kilo/);
+  assert.match(script, /Yabancı yarış sinyali/);
   assert.match(script, /Satış koşusu:/);
   assert.match(script, /Tek\/banko önerilmez/);
   assert.match(script, /const domestic = intel\.domestic/);
-  assert.match(script, /Yerli koşu türü:/);
+  assert.match(script, /Yerli koşu türü/);
   assert.match(script, /Yerli dinamik:/);
   assert.match(script, /Resmi eküri:/);
 });
