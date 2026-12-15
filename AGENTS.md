@@ -7,6 +7,16 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v278)
+- Cache: `race-analysis-shell-v278`; tests: 1076 (1075 pass, 1 skip).
+- **v278 = bülten parser korumaları + pediatri/kan hattı + maiden/KGS/elit eküri entegrasyonu.** Çekirdek puanlama ağırlıkları, kupon dağıtımı, 6/6 matematiği, 1.25 TL yerli / 1.00 TL yabancı birim fiyatı ve bütçe monotonluğu (KURAL A/B) **değişmedi**; yalnız izole koruma katmanı ve girdi temizliği eklendi.
+- **Parser korumaları (davranış zaten doğruydu, testle pinlendi).** `SIR AT (4) t` → `SIR AT` (DB eşleşmesi temiz adla); `55+2.00` → `weight 55` + `weightExtra 2`, puanlamada **57.00 kg** (55+2 = 57 aynı `weightFit`); çift AGF satırı `%30(1) %34(1)` → `agfValues [30,34]`, `agf 34`, `agfPrevious 30`, satır kaymıyor; `(Koşmaz)` eküri üyesi kalan atın eküri avantajını iptal ediyor (`selectionUnits` tek üye → `isCoupled:false`, `ekuriGroups` 0).
+- **Yaş/ırk/yağış.** `ŞARTLI 3/DHÖW/Dişi` → `Şartlı 3 · Arap · Dişi`; `SATIŞ 1` → `Satış 1` (tek at yasak); `Kum: Nemli` ve `YAĞIŞLI` → `wetTrack:true` (WET_CONDITIONS'a YAGISLI/YAGMURLU/SAGANAK eklendi).
+- **Genç aygır koruması.** Yeni `lib/pedigree-guard.js`: aygırın yerel yavru sayısı **<15** ise aygır hattı atılmaz, dam/dam-sire hattı ağırlıkları yeniden normalize edilir; dam hattı da yoksa `null` → mevcut dosaj/profil yolu. `lib/archive-scoring.js` ve canlı `script.js` aynı guard'ı kullanır.
+- **Kanıtlanmış anne hattı +5.** Anadan kardeş **HP ≥ 65** veya **Grup/KV/Listed ilk 3** ise `damLineProven` işaretlenir; `lib/maiden-protection.js` sınırlı **+5** ekler (toplam pozitif bonus tavanı 10,5 → 15,5). Kanıt yoksa ek yok.
+- **Kilit/dondurma.** `scoring.js`, `parser.js`, `lib/coupon-optimizer.js`, `lib/pipeline.js` hash'leri **değişmedi**. Yeni `lib/pedigree-guard.js` + testleri, `script.js`, `index.html`, `service-worker.js`, `lib/archive-scoring.js`, `lib/intelligence/bloodline.js`, `lib/intelligence/domesticRaceAnalyzer.js`, `lib/maiden-protection.js` onaylı kilit kaydıyla güncellendi.
+- **Doğrulama.** `npm test` **1076 test (1075 pass, 1 skip)**, `npm run build` 0 hata, `npm run verify:engine` 6/6, `npm run lock:verify` yeşil, golden 2/2. SILENT DEEP fikstürü: model sırası 6→5, kupon ayağı 5→6 at, `kgsReady/surprise/maidenChaos` uygulandı.
+
 ## Current state (v277)
 - Cache: `race-analysis-shell-v277`; tests: 1061 (1054 pass, 1 skip).
 - **Maiden / uzun ara (KGS) / elit eküri koruma katmanı eklendi (izole, çekirdek dışı).** Yeni `lib/maiden-protection.js` (`window.RaceMaidenProtection`), `lib/feature-flags.js` `maidenProtection` bayrağı (varsayılan açık), `RaceErrorBoundary.guard` sarmalı. `scoring.js`, `parser.js`, `lib/coupon-protection.js`, `lib/pipeline.js`, `lib/coupon-optimizer.js`, `lib/engine/*` ve `lib/frozen-manifest.json` **değişmedi**; 1.25 TL yerli / 1.00 TL yabancı birim fiyatları ve bütçe monotonluğu (KURAL A/B) korunur.

@@ -386,6 +386,7 @@ let classHistoryArchive = new Map();
 let raceRelationArchive = new Map();
 let jockeyPairArchive = new Map();
 let pedigreeHistoryArchive = new Map();
+let pedigreeDamIndex = new Map();
 let pedigreeDosageIndex = new Map();
   let raceContextArchive = new Map();
   let analysisSnapshot = null;
@@ -407,6 +408,7 @@ let pedigreeDosageIndex = new Map();
     jockeyPairArchive = window.RaceJockeyPair?.createIndex(archive) || new Map();
     raceContextArchive = window.RaceContextPerformance.createIndex(archive);
     pedigreeHistoryArchive = window.RacePedigreeHistory.createIndex(archive);
+    pedigreeDamIndex = window.RacePedigreeGuard?.createDamLineIndex(archive) || new Map();
     pedigreeDosageIndex = window.RacePedigreeDosage?.createIndex(state.memoryNotes, sireProfileDatabase) || new Map();
     personalArchiveRaceCount = personalRows.length;
     const runners = archive.flatMap((row) => Array.isArray(row.program?.runners) ? row.program.runners : []);
@@ -426,6 +428,7 @@ let pedigreeDosageIndex = new Map();
       raceRelationArchive,
       jockeyPairArchive,
       pedigreeHistoryArchive,
+      pedigreeDamIndex,
       pedigreeDosageIndex,
       sireProfileIndex,
       activeModel: window.RaceModelSelection.resolveActiveModel({
@@ -1682,8 +1685,13 @@ function renderBulletinPreview(parsed) {
   const total = races.reduce((sum, race) => sum + race.horses.length, 0);
   const shown = races.slice(0, 3);
   const cell = (value) => (value === null || value === undefined || value === "" ? "–" : escapeHtml(String(value)));
+  const weightTotal = (horse) => {
+    const base = Number(horse?.weight);
+    const extra = Number(horse?.weightExtra || 0);
+    return Number.isFinite(base) ? (base + (Number.isFinite(extra) ? extra : 0)).toFixed(1) : horse?.weight;
+  };
   const tables = shown.map((race) => {
-    const rows = race.horses.map((horse) => `<tr><td>${cell(horse.horseNumber ?? horse.bulletinRowNumber ?? horse.no)}</td><td>${cell(horse.name)}</td><td>${cell(horse.weight)}</td><td>${cell(horse.handicapPoints)}</td><td>${cell(horse.s20)}</td><td>${cell(horse.form)}</td><td>${cell(horse.agf)}</td></tr>`).join("");
+    const rows = race.horses.map((horse) => `<tr><td>${cell(horse.horseNumber ?? horse.bulletinRowNumber ?? horse.no)}</td><td>${cell(horse.name)}</td><td>${cell(weightTotal(horse))}</td><td>${cell(horse.handicapPoints)}</td><td>${cell(horse.s20)}</td><td>${cell(horse.form)}</td><td>${cell(horse.agf)}</td></tr>`).join("");
     return `<p class="race-title">${cell(race.no)}. koşu · ${race.horses.length} at</p><div class="table-scroll"><table><thead><tr><th>At No</th><th>At Adı</th><th>Sıklet</th><th>HP</th><th>s20</th><th>Son 6</th><th>AGF</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join("");
   const more = races.length > shown.length ? `<p class="sub">İlk ${shown.length} koşu gösteriliyor; toplam ${races.length} koşu.</p>` : "";
@@ -1746,6 +1754,7 @@ function raceRelationshipSignals(race) {
   const family = new Map();
   const coupling = new Map();
   const sibling = new Map();
+  const damLine = new Map();
   const surnameOf = (person) => window.RaceIntelSupport?.surname?.(person) || null;
   const allRaces = Array.isArray(lastParsedRaces) && lastParsedRaces.length ? lastParsedRaces : [race];
   let siblingResult = null;
@@ -1758,12 +1767,22 @@ function raceRelationshipSignals(race) {
     const number = Number(entry?.number);
     return [`${Number.isSafeInteger(number) ? number : ""}|${normalize(entry?.name || "")}`, Number(entry?.score)];
   }));
+  const damLineByKey = new Map((siblingResult?.horses || []).map((entry) => {
+    const number = Number(entry?.number);
+    return [`${Number.isSafeInteger(number) ? number : ""}|${normalize(entry?.name || "")}`, entry?.provenDamLine === true];
+  }));
   let groups = [];
   try {
     groups = window.RaceIntelCoupling?.hiddenCouplings?.(race) || [];
   } catch (error) {
     console.error("Coupling analysis failed:", error);
   }
+  // (Koşmaz) bir eküri üyesi varsa kalan ata eküri avantajı yazılmaz; resmi eküri grubu
+  // tek aktif üyeye düşer ve `selectionUnits` onu tek seçim sayar.
+  const scratchedCouplingGroups = new Set((Array.isArray(race?.horses) ? race.horses : [])
+    .filter((horse) => horse?.scratched)
+    .map((horse) => String(horse.couplingGroup || '').trim())
+    .filter(Boolean));
   const couplingByKey = new Map();
   for (const group of groups) {
     const score = group.type === "trainer" ? 80 : group.type === "owner" ? 70 : 65;
@@ -1782,10 +1801,11 @@ function raceRelationshipSignals(race) {
     if (ownerSurname && jockeySurname && ownerSurname === jockeySurname) familyScore = Math.max(familyScore || 0, 75);
     if (trainerSurname && jockeySurname && trainerSurname === jockeySurname) familyScore = Math.max(familyScore || 0, 75);
     family.set(key, familyScore);
-    coupling.set(key, couplingByKey.get(key) || null);
+    coupling.set(key, scratchedCouplingGroups.has(String(horse.couplingGroup || '').trim()) ? null : couplingByKey.get(key) || null);
     sibling.set(key, Number.isFinite(siblingByKey.get(key)) ? siblingByKey.get(key) : null);
+    damLine.set(key, damLineByKey.get(key) === true ? true : null);
   }
-  return { family, coupling, sibling };
+  return { family, coupling, sibling, damLine };
 }
 function scoreRace(race, options = {}) {
   const cached = scoreCache.get(race);
@@ -1796,6 +1816,7 @@ function scoreRace(race, options = {}) {
   const relationArchive = snapshot?.raceRelationArchive || raceRelationArchive;
   const jockeyPairIndex = snapshot?.jockeyPairArchive || jockeyPairArchive;
   const pedigreeArchive = snapshot?.pedigreeHistoryArchive || pedigreeHistoryArchive;
+  const damArchive = snapshot?.pedigreeDamIndex || pedigreeDamIndex;
   const dosageIndex = snapshot?.pedigreeDosageIndex || pedigreeDosageIndex;
   const sireIndex = snapshot?.sireProfileIndex || sireProfileIndex;
   const cutoff = String(race.date || race.raceDate || new Date().toISOString().slice(0, 10)).slice(0, 10);
@@ -1830,7 +1851,9 @@ function scoreRace(race, options = {}) {
     const rivalFit = window.RaceRelations.scoreAgainstField(race, horse, relationArchive, cutoff);
     const pair = window.RaceRelations.scoreHorseJockeyPair(relationArchive, horse, race.raceType || race.type, cutoff);
     const jockeyPair = window.RaceJockeyPair?.record(jockeyPairIndex, horse, cutoff) || null;
-    const pedigreeFit = window.RacePedigreeHistory.scoreForHorse(pedigreeArchive, horse, race, cutoff);
+    const pedigreeGuard = window.RacePedigreeGuard?.youngSireScore(window.RacePedigreeHistory, pedigreeArchive, horse, race, cutoff) || null;
+    const pedigreeFit = pedigreeGuard?.score ?? null;
+    const damLine = window.RacePedigreeGuard?.damLineProven(damArchive, horse, cutoff) || { proven: false, sibling: null };
     const pedigreeDosage = featureFlags.pedigreeChef === false
       ? null
       : window.RaceErrorBoundary?.guard("pedigreeChef", () => window.RacePedigreeDosage?.evaluateHorse(dosageIndex, horse, race) || null, null) || null;
@@ -1880,6 +1903,10 @@ function scoreRace(race, options = {}) {
       headToHead,
       historicalStarts: Number(context.historicalStarts) || 0,
       pedigreeArchiveFit: pedigreeFit,
+      pedigreeSireSkipped: Boolean(pedigreeGuard?.sireSkipped),
+      pedigreeSireProgeny: pedigreeGuard?.sireProgeny ?? null,
+      damLineProven: Boolean(damLine?.proven || relationship.damLine?.get(relationshipKey) === true),
+      damLineSibling: damLine?.sibling || null,
       pedigreeDosage,
       jockeyPair,
       liveAnalysis,
@@ -2150,6 +2177,7 @@ function maidenProtectionBadge(horse) {
   if (protection.neutralBase) labels.push(`nötr taban ${protection.neutralBase}`);
   if (protection.kgsRelief) labels.push(`uzun ara hafifletme +${protection.kgsRelief}`);
   if (protection.eliteBonus) labels.push(`elit eküri +${protection.eliteBonus}`);
+  if (protection.damLineBonus) labels.push(`anne hattı +${protection.damLineBonus}`);
   if (protection.maidenChaosPriority) labels.push("maiden kaos önceliği");
   if (!labels.length) return "";
   return `<small class="maiden-protection-badge" title="Koruyucu katsayı: çekirdek ağırlıklar değişmez">${labels.map(escapeHtml).join(" · ")}</small>`;
@@ -2454,7 +2482,7 @@ function buildRaceMarkup(race, repeatedJockeyCount) {
     const orderNote = ranked.marketFirst
       ? `<p class="hint order-note">Liste <strong>piyasa (AGF/oran) sırasına</strong> göre dizilir; yanındaki "MODEL PUANI" modelin ikincil görüşüdür, bu yüzden puanlar yukarıdan aşağıya her zaman azalmaz. Kupon ise model sırasını kullanır.</p>`
       : "";
-    return `<article class="race">${heading}<p class="hint">${singleNote}</p>${orderNote}${startRiskNote}${maidenProtectionNote}${potentialNote}${intelligenceNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small class="horse-jockey">Jokey: <strong>${escapeHtml(horse.jockey || "—")}</strong> ${jockeyPairBadge(horse)}</small><small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${Number.isFinite(horse.features?.classHistory) ? horse.features.classHistory.toFixed(1) : "—"} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${Number.isFinite(horse.features?.pedigree) ? `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}` : "verisi yok"}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>MODEL PUANI</small>${Number.isFinite(horse.score) ? horse.score.toFixed(1) : "—"}</span><small class="horse-meta">${horse.agf === null ? "AGF yok" : `AGF %${horse.agf}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small>${startExperienceBadge(horse)}${maidenProtectionBadge(horse)}</div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
+    return `<article class="race">${heading}<p class="hint">${singleNote}</p>${orderNote}${startRiskNote}${maidenProtectionNote}${potentialNote}${intelligenceNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small class="horse-jockey">Jokey: <strong>${escapeHtml(horse.jockey || "—")}</strong> ${jockeyPairBadge(horse)}</small><small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${Number.isFinite(horse.features?.classHistory) ? horse.features.classHistory.toFixed(1) : "—"} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${Number.isFinite(horse.features?.pedigree) ? `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}` : "verisi yok"}${horse.pedigreeSireSkipped ? " · genç aygır (<15 yavru), dam hattı kullanıldı" : ""}${horse.damLineProven ? ` · kanıtlanmış anne hattı${horse.damLineSibling?.name ? ` (${escapeHtml(horse.damLineSibling.name)})` : ""}` : ""}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>MODEL PUANI</small>${Number.isFinite(horse.score) ? horse.score.toFixed(1) : "—"}</span><small class="horse-meta">${horse.agf === null ? "AGF yok" : `AGF %${horse.agf}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small>${startExperienceBadge(horse)}${maidenProtectionBadge(horse)}</div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
 }
 function yieldToBrowser() {
   return new Promise((resolve) => window.setTimeout(resolve, 0));
