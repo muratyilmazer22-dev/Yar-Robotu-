@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "c8870b316480a638c16fec97c413c17388440a172c1f79b94f8531d547f0fbbf",
+    "index.html": "d0b383c14d75be0e4f2d94722957cc5b0caad98980b331a8db7cee8ff6e30138",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -40,7 +40,7 @@
     "lib/archive-quality.js": "23936a266846e446d0ad2a5ac9cc61378baadd6f201ea31fae2c7764e28ba3f2",
     "lib/archive-repair-db.js": "b6b5841447f7c24ef5b78c54b4b2e30445db52ea531ff4c0cfae8d1488f79948",
     "lib/archive-repair.js": "2abb1a6d6d9e98efb0f63e05b3e7b415e054f5ba95ead2103a7026d58fc2c33b",
-    "lib/archive-scoring.js": "5a5a0d19133246a39f4bc8ad47f2f28d2f042d7a99a7121726f312ddddbdecdd",
+    "lib/archive-scoring.js": "d180bdc47e72fa20dda0306b4af9688af6dfc37c34d40c5e29a65b12b2ec4783",
     "lib/archive-validation.js": "6d34efa33d2732b1fa7354133dc2a664b5c4a6a1d8bd387637a130e1eab3e841",
     "lib/automatic-learning.js": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
     "lib/backtest-economics.js": "2e88862fff45cbc9a4c5e363e0960b2c09e9a52bb38d94ce8451ff848d143103",
@@ -69,9 +69,9 @@
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
-    "lib/intelligence/bloodline.js": "f1035d002fc996358dfe89331e90c1478bdd31edcabe1888958b8e7d8e167e9c",
+    "lib/intelligence/bloodline.js": "afff7fa4fc62fa5c3592edd4615b05ad2865e1760bd5c11ffd35c7aaec32f607",
     "lib/intelligence/coupling.js": "87793942fbb30d9060c1b5cb97252a7ba5216dc2920067c152f4e4ef1b15f723",
-    "lib/intelligence/domesticRaceAnalyzer.js": "07d980a5f59745a32cff8dbbd2d9a722ef04331132001fc8f6c218abd2d2a181",
+    "lib/intelligence/domesticRaceAnalyzer.js": "0d20eb63c1ba1bfd97dc881e08f243fca80976412066228ccedf6cc8a7f25dbb",
     "lib/intelligence/draw.js": "81daeab9701d64fbd4f6aa6e000280b1df56cae2a0aa6e54cfa1ab85dd90e66f",
     "lib/intelligence/drawWeightAnalyzer.js": "a60614830c1f2154d89bf7983f4f2584a869d38c4845ce13c1763ee62b53c9b8",
     "lib/intelligence/foreignRaceAnalyzer.js": "a397d8dc612d439ac14959e3195d68e890f65c6116f01b8c3228689463a9974d",
@@ -81,12 +81,13 @@
     "lib/intelligence/surprise.js": "8620b609717531ac490b73615d080157c042fb0eb0eb9e5dac1f738b34fc37d8",
     "lib/jockey-pair.js": "920a4f5d8e66821ca3cc3a399c532b8cb9e954f95daff5f05ab29cc11dbd6d10",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
-    "lib/maiden-protection.js": "083bfd6f1bec097938959ab7bd8bc6d309ebcf748f706524d09fd9d4c5051d01",
+    "lib/maiden-protection.js": "31fa4e9e50cde408eef3024f5779d23010c69f87b7b6570a109580fd794e1830",
     "lib/memory-compact.js": "c7717069516fefea1d65362e6de7036c4b1f33c216b57e58052a358f931f32fc",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "74c0ef1145499953f8fb80c95294dc2cd77a83f329dfbcc72c53b4107d1c360b",
     "lib/model-version.js": "ac792e235970cb39f0e18bb7c06b0f7a0c5f2164ef809dba7d23e7d0ba39355f",
     "lib/pedigree-dosage.js": "30f3c74a49c7fc9aba32710d155492a253f53f2c580950c54f7dbbfa508d5e8e",
+    "lib/pedigree-guard.js": "e0d85fa98b75187cd643d0a3f15db9978fda963b1f64cc92ca15e710ad042788",
     "lib/pedigree-history.js": "337a7df01aa1f93985a508989bb3e16dda1fe2b043bd2185c97d415c078c4c08",
     "lib/personal-race-archive.js": "6c5bb980869b1bca214a6e2f067bfa8a072fb636cc896005372796f981552cd1",
     "lib/pipeline.js": "c04eba87db9c7f7b19a1e37582174f9bb80961967ad40f724eead1c96392755d",
@@ -136,7 +137,7 @@
     "parser.js": "f966d2c3a0fef581ea305746dcb8a81b1d134bc3ade62094fbbb73a01abe0d0e",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "6cbf8e19f3853580f8f5a751c3b2b1a8afdc538fdf404e39b04c2c5608859787",
-    "script.js": "26d8cafd7e72ece283e4ef21883681f29d942a44fa02d7982650f7292a94e932",
+    "script.js": "089b3e7b81b0d8dd3a0ff08d1bcb3e941fb495128f098aa77b6cc7d90aaef492",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -158,7 +159,7 @@
     "scripts/ui-browser-health.js": "0e9e38a8efc1e8d93d94442a3327964226d8fd7881e29689219827c724b460cf",
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "d05fa696428c506a2987726af8c34f624f46659fe7e4fc956fe6008ec4b75b40",
+    "service-worker.js": "e94ee277fe89fd7519c7c14550a39fdf563e6ef7c433ea674749d78fe44e3f35",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -3829,6 +3830,69 @@
       "approvedBy": "kullanici",
       "date": "2026-12-15",
       "reason": "v277 maiden/KGS/elit eküri koruma katmanı: yeni lib/maiden-protection.js, script.js kablolaması, index.html rozet/script/CSS, service-worker v277, feature-flags maidenProtection"
+    },
+    {
+      "file": "index.html",
+      "sha256": "d0b383c14d75be0e4f2d94722957cc5b0caad98980b331a8db7cee8ff6e30138",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "v278 bülten parser korumaları + genç aygır/anne hattı guard + maiden KGS/elit eküri entegrasyonu; çekirdek hashleri değişmedi"
+    },
+    {
+      "file": "lib/archive-scoring.js",
+      "sha256": "d180bdc47e72fa20dda0306b4af9688af6dfc37c34d40c5e29a65b12b2ec4783",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "v278 bülten parser korumaları + genç aygır/anne hattı guard + maiden KGS/elit eküri entegrasyonu; çekirdek hashleri değişmedi"
+    },
+    {
+      "file": "lib/intelligence/bloodline.js",
+      "sha256": "0649c639fbaebdbc0c8710a0b6315e52eb9df17a539561cf0e1344e90c6bb16c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "v278 bülten parser korumaları + genç aygır/anne hattı guard + maiden KGS/elit eküri entegrasyonu; çekirdek hashleri değişmedi"
+    },
+    {
+      "file": "lib/intelligence/domesticRaceAnalyzer.js",
+      "sha256": "0d20eb63c1ba1bfd97dc881e08f243fca80976412066228ccedf6cc8a7f25dbb",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "v278 bülten parser korumaları + genç aygır/anne hattı guard + maiden KGS/elit eküri entegrasyonu; çekirdek hashleri değişmedi"
+    },
+    {
+      "file": "lib/maiden-protection.js",
+      "sha256": "31fa4e9e50cde408eef3024f5779d23010c69f87b7b6570a109580fd794e1830",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "v278 bülten parser korumaları + genç aygır/anne hattı guard + maiden KGS/elit eküri entegrasyonu; çekirdek hashleri değişmedi"
+    },
+    {
+      "file": "lib/pedigree-guard.js",
+      "sha256": "e0d85fa98b75187cd643d0a3f15db9978fda963b1f64cc92ca15e710ad042788",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "v278 bülten parser korumaları + genç aygır/anne hattı guard + maiden KGS/elit eküri entegrasyonu; çekirdek hashleri değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "089b3e7b81b0d8dd3a0ff08d1bcb3e941fb495128f098aa77b6cc7d90aaef492",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "v278 bülten parser korumaları + genç aygır/anne hattı guard + maiden KGS/elit eküri entegrasyonu; çekirdek hashleri değişmedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "e94ee277fe89fd7519c7c14550a39fdf563e6ef7c433ea674749d78fe44e3f35",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "v278 bülten parser korumaları + genç aygır/anne hattı guard + maiden KGS/elit eküri entegrasyonu; çekirdek hashleri değişmedi"
+    },
+    {
+      "file": "lib/intelligence/bloodline.js",
+      "sha256": "afff7fa4fc62fa5c3592edd4615b05ad2865e1760bd5c11ffd35c7aaec32f607",
+      "approvedBy": "kullanici",
+      "date": "2026-12-15",
+      "reason": "v278 kan hattı guard: form galibiyet tespiti ve kanıtlanmış anne hattı testi"
     }
   ]
 }
