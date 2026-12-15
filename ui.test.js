@@ -674,6 +674,20 @@ test('typing a bulletin does not rebuild the coupon DOM on every keystroke', () 
   }
 });
 
+test('boot never waits for IndexedDB and uses a transform-only progress bar', () => {
+  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  assert.match(script, /state = loadLegacyState\(\);/);
+  assert.match(script, /void restoreState\(\)\.then/);
+  assert.doesNotMatch(script, /await Promise\.race\(\[\s*restorePromise/);
+  assert.match(script, /setBootStep\("● Yerel hafıza okunuyor…", 20\)/);
+  assert.match(script, /window\.__bootHandlerStart/);
+  assert.match(script, /window\.__bootInertAt/);
+  assert.match(html, /id="bootProgress"/);
+  assert.match(html, /\.boot-progress>span\{[^}]*transform:scaleX\(var\(--boot-progress/);
+  assert.match(html, /\.boot-progress\.done\{opacity:0\}/);
+});
+
 test('the intelligence layer is loaded, isolated and rendered behind a guard', () => {
   const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
