@@ -674,22 +674,29 @@ test('the intelligence layer is loaded, isolated and rendered behind a guard', (
   const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   const sw = fs.readFileSync(require('node:path').join(__dirname, 'service-worker.js'), 'utf8');
-  const modules = ['support', 'draw', 'start-class', 'coupling', 'connections', 'bloodline', 'surprise', 'drawWeightAnalyzer', 'foreignRaceAnalyzer', 'domesticRaceAnalyzer', 'index'];
+  const modules = ['support', 'draw', 'start-class', 'coupling', 'bloodline', 'surprise', 'drawWeightAnalyzer', 'foreignRaceAnalyzer', 'domesticRaceAnalyzer', 'index'];
   for (const name of modules) {
     assert.match(html, new RegExp(`<script src="/lib/intelligence/${name}\\.js"></script>`), `${name}.js yüklenmeli`);
     assert.match(sw, new RegExp(`\\./lib/intelligence/${name}\\.js`), `${name}.js ön önbellekte olmalı`);
   }
+  assert.doesNotMatch(html, /connections\.js/, 'kaldırılan soyadı modülü yüklenmemeli');
+  assert.doesNotMatch(sw, /connections\.js/, 'kaldırılan soyadı modülü ön önbellekte olmamalı');
+  assert.doesNotMatch(script, /intelligenceBulletinMarkup|Aile\/ekip bağı|Aynı soyadlı jokeyler|Kan hattı \(bültende\)/);
+  assert.doesNotMatch(script, /RaceIntel\.siblings|modules\.connections/);
+  assert.match(script, /markMorningLine/);
+  assert.match(script, /overbetRisk/);
+  assert.match(script, /Maiden satış koşusu/);
+  assert.match(script, /Sahte favori \/ overbet/);
+  assert.match(script, /Taze dönüş/);
+  assert.match(script, /Gelişim \/ sıçrama adayı/);
   const supportAt = html.indexOf('/lib/intelligence/support.js');
   const indexAt = html.indexOf('/lib/intelligence/index.js');
   const scriptAt = html.indexOf('/script.js');
   assert.ok(supportAt > 0 && supportAt < indexAt && indexAt < scriptAt, 'modül sırası support → index → script olmalı');
   // Both render hooks are isolated: a module failure must not break scoring or the coupon screen.
   assert.match(script, /function intelligenceMarkup\(race, ranked\) \{[\s\S]*?try \{/);
-  assert.match(script, /function intelligenceBulletinMarkup\(races\) \{[\s\S]*?try \{/);
   assert.match(script, /console\.error\("Race intelligence render failed:", error\)/);
-  assert.match(script, /console\.error\("Bulletin intelligence render failed:", error\)/);
   assert.match(script, /const intelligenceNote = intelligenceMarkup\(race, ranked\)/);
-  assert.match(script, /const bulletinIntelligence = intelligenceBulletinMarkup\(races\)/);
   assert.match(script, /hasFormColumn: \/son\\s\*6\/i\.test\(lastAnalyzedBulletin \|\| ""\)/);
   assert.match(html, /\.intel-note\{/);
   assert.match(html, /\.intel-badge\{/);

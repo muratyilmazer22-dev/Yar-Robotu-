@@ -43,24 +43,91 @@
   // tavan korundu ki puanlama degismesin.
   const MARKET_SHARE_CAP = 0.3;
 
-  const BASE_WEIGHT_POINTS = { rating: 22, form: 19, market: 17, pedigree: 7, dosageDistanceFit: 4, groupFit: 4.5, classHistory: 7, timeFit: 6, rivalFit: 2.5, venueFit: 4.5, weatherFit: 2.5, trackFit: 3.5, jockeyFit: 2.5, jockeyPairFit: 3, distanceFit: 2, restFit: 1.5, weightFit: 1.5, tackFit: 1.5, speed: 3.5, workoutFit: 2.5, marketMovementFit: 1 };
+  const CORE_WEIGHT_CONFIG = Object.freeze({
+    version: 1,
+    primary: Object.freeze({
+      rating: 16,
+      classHistory: 7,
+      groupFit: 3,
+      form: 10,
+      s20Fit: 4,
+      timeFit: 10,
+      distanceFit: 6,
+      trackFit: 4,
+      weightFit: 6,
+      drawFit: 4
+    }),
+    secondary: Object.freeze({
+      market: 10,
+      jockeyFit: 4,
+      jockeyPairFit: 3,
+      pedigree: 5,
+      dosageDistanceFit: 2,
+      rivalFit: 1,
+      venueFit: 1,
+      weatherFit: 0.5,
+      restFit: 0.5,
+      tackFit: 1,
+      speed: 0.5,
+      workoutFit: 1,
+      marketMovementFit: 0.5
+    }),
+    total: 100
+  });
+
+  const BASE_WEIGHT_POINTS = { ...CORE_WEIGHT_CONFIG.primary, ...CORE_WEIGHT_CONFIG.secondary };
   const BASE_WEIGHT_TOTAL = Object.values(BASE_WEIGHT_POINTS).reduce((sum, value) => sum + value, 0);
   const BASE_WEIGHTS = Object.fromEntries(Object.entries(BASE_WEIGHT_POINTS).map(([key, value]) => [key, value / BASE_WEIGHT_TOTAL]));
   const FEATURE_LABELS = {
     rating: "HP", form: "Son form", market: "AGF/oran", pedigree: "Pedigri kalitesi", dosageDistanceFit: "Dosaj mesafe uyumu", groupFit: "Grup gücü",
     classHistory: "Sınıf kalitesi", timeFit: "Geçmiş derece", rivalFit: "Rakip geçmişi", venueFit: "Hipodrom",
     weatherFit: "Hava", trackFit: "Pist", jockeyFit: "Jokey/antrenör", jockeyPairFit: "At-jokey uyumu", distanceFit: "Geçmiş mesafe",
-    restFit: "Dinlenme aralığı", weightFit: "Sıklet", tackFit: "Takı geçmişi", speed: "Temel hız", workoutFit: "İdman", marketMovementFit: "Anlık piyasa hareketi"
+    restFit: "Dinlenme aralığı", weightFit: "Sıklet", tackFit: "Takı geçmişi", speed: "Temel hız", workoutFit: "İdman", marketMovementFit: "Anlık piyasa hareketi",
+    s20Fit: "s20 idman", drawFit: "Kulvar (St/DS)"
   };
 
   // Dinlenme sinyali. Ölçüm (1.349 koşu, kazanma katı): ≤15 gün 0,96x · 16-30 0,97x ·
   // 31-60 1,08x · 61-120 1,07x. Eski formül 28 günü zirve sayıyordu; veri tersini söylüyor
   // (AUC 0,493) ve uzun arayı cezalandırıyordu. Eğim bu katlardan türetildi, 120 günde düzleşir.
-  function restFitScore(days) {
+  function restFitScore(days, options = {}) {
     if (days === null || days === undefined || days === '') return null;
     const value = Number(days);
     if (!Number.isFinite(value) || value < 0) return null;
+    if (value >= 90) {
+      const s20 = Number(options.s20);
+      const hp = Number(options.hp);
+      const hpMedian = Number(options.hpMedian);
+      const ready = (Number.isFinite(s20) && s20 >= 16)
+        || (Number.isFinite(hp) && Number.isFinite(hpMedian) && hp >= hpMedian + 5);
+      if (ready) return 65;
+      if (!Number.isFinite(s20) || s20 < 13) return 35;
+      return 50;
+    }
     return Math.max(35, Math.min(70, 50 + (Math.min(value, 120) - 28) * 0.15));
+  }
+
+  function s20FitScore(value, min, max) {
+    if (value === null || value === undefined || value === '') return null;
+    const s20 = Number(value);
+    if (!Number.isFinite(s20)) return null;
+    if (!Number.isFinite(min) || !Number.isFinite(max) || max <= min) return 50;
+    return Math.max(0, Math.min(100, 50 + (s20 - min) / (max - min) * 50));
+  }
+
+  function drawFitScore(horse, distance, fieldSize) {
+    const raw = horse?.programStartNumber ?? horse?.startStall ?? horse?.start;
+    const match = String(raw ?? '').match(/\d{1,2}/);
+    const start = match ? Number(match[0]) : null;
+    if (!Number.isSafeInteger(start) || start <= 0) return null;
+    const short = Number(distance) > 0 && Number(distance) <= 1600;
+    const tack = Array.isArray(horse?.tack) ? horse.tack.map((code) => String(code).toUpperCase()) : [];
+    const ds = tack.includes('DS') || /DS/i.test(String(raw ?? ''));
+    let score = 50;
+    if (start <= 4) score += short ? 12 : 6;
+    else if (start >= 10) score -= short ? 12 : 6;
+    if (ds) score -= 8;
+    if (Number(fieldSize) >= 12 && start >= 10) score -= 4;
+    return Math.max(0, Math.min(100, score));
   }
 
   function weightedFeatureScore(features, weights, referenceWeights = weights, marketAgreement = null) {
@@ -317,11 +384,26 @@
       ? timePaces.length % 2 ? timePaces[middlePace] : (timePaces[middlePace - 1] + timePaces[middlePace]) / 2
       : null;
     const maxHp = Math.max(1, ...active.map((horse) => horse.hp || 0));
+    const hpValues = active.map((horse) => horse.hp)
+      .filter((value) => value !== null && value !== undefined && value !== '')
+      .map(Number).filter(Number.isFinite).sort((a, b) => a - b);
+    const hpMedian = hpValues.length
+      ? (hpValues.length % 2 ? hpValues[(hpValues.length - 1) / 2] : (hpValues[hpValues.length / 2 - 1] + hpValues[hpValues.length / 2]) / 2)
+      : null;
+    const s20Values = active.map((horse) => horse.s20)
+      .filter((value) => value !== null && value !== undefined && value !== '')
+      .map(Number).filter(Number.isFinite);
+    const minS20 = s20Values.length ? Math.min(...s20Values) : null;
+    const maxS20 = s20Values.length ? Math.max(...s20Values) : null;
     const maxAgf = Math.max(1, ...active.map((horse) => horse.agf || 0));
     const speeds = active.map((horse) => Number(horse.basicSpeed ?? horse.speedRating ?? horse.speed)).filter(Number.isFinite);
     const minimumSpeed = speeds.length ? Math.min(...speeds) : null;
     const maximumSpeed = speeds.length ? Math.max(...speeds) : null;
-    const weightsInKg = active.map((horse) => Number(horse.weight ?? horse.assignedWeight)).filter((value) => Number.isFinite(value) && value > 0).sort((a, b) => a - b);
+    const weightsInKg = active.map((horse) => {
+      const base = Number(horse.weight ?? horse.assignedWeight);
+      const extra = Number(horse.weightExtra || 0);
+      return Number.isFinite(base) ? base + (Number.isFinite(extra) ? extra : 0) : null;
+    }).filter((value) => Number.isFinite(value) && value > 0).sort((a, b) => a - b);
     const middleWeight = weightsInKg.length ? weightsInKg[Math.floor(weightsInKg.length / 2)] : null;
     const validOdds = active.map((horse) => horse.odds).filter((odds) => odds > 0);
     const favoriteOdds = Math.min(...validOdds);
@@ -334,6 +416,10 @@
       const damSire = horse.damSire ? getProfileScore(horse.damSire, race.distance) : null;
       const learnedPedigree = horse.pedigreeFit !== null && horse.pedigreeFit !== undefined && Number.isFinite(Number(horse.pedigreeFit)) ? Number(horse.pedigreeFit) : null;
       const learnedForm = horse.formScore !== null && horse.formScore !== undefined && Number.isFinite(Number(horse.formScore)) ? Number(horse.formScore) : null;
+      const rawWeight = horse.weight ?? horse.assignedWeight;
+      const weightBase = rawWeight === null || rawWeight === undefined || rawWeight === '' ? null : Number(rawWeight);
+      const weightExtra = Number(horse.weightExtra || 0);
+      const weightTotal = Number.isFinite(weightBase) ? weightBase + (Number.isFinite(weightExtra) ? weightExtra : 0) : null;
       const sireDatabaseRaw = typeof sireProfileScoreFn === "function" ? sireProfileScoreFn(horse, race) : null;
       const sireDatabaseValue = sireDatabaseRaw === null || sireDatabaseRaw === undefined || sireDatabaseRaw === "" ? null : Number(sireDatabaseRaw);
       const sireDatabasePedigree = Number.isFinite(sireDatabaseValue) ? sireDatabaseValue : null;
@@ -354,6 +440,8 @@
         form: recent.length
           ? recent.reduce((sum, place) => sum + (10 - place), 0) / recent.length * 10
           : learnedForm,
+        s20Fit: s20FitScore(horse.s20, minS20, maxS20),
+        drawFit: drawFitScore(horse, race?.distance, active.length),
         market,
         pedigree: learnedPedigree ?? sireDatabasePedigree ?? profilePedigree,
         groupFit: horse.groupFit !== null && horse.groupFit !== undefined && Number.isFinite(Number(horse.groupFit)) ? Number(horse.groupFit) : null,
@@ -375,15 +463,15 @@
           const days = [horse.daysSinceLastRace, horse.restDays]
             .find((value) => value !== null && value !== undefined && value !== ''
               && Number.isFinite(Number(value)) && Number(value) >= 0);
-          if (days !== undefined) return restFitScore(days);
+          if (days !== undefined) return restFitScore(days, { s20: horse.s20, hp: horse.hp, hpMedian });
           return horse.restFit !== null && horse.restFit !== undefined && Number.isFinite(Number(horse.restFit))
             ? Number(horse.restFit)
             : null;
         })(),
         weightFit: horse.weightFit !== null && horse.weightFit !== undefined && Number.isFinite(Number(horse.weightFit))
           ? Number(horse.weightFit)
-          : middleWeight !== null && Number.isFinite(Number(horse.weight ?? horse.assignedWeight))
-            ? Math.max(35, Math.min(65, 50 + (middleWeight - Number(horse.weight ?? horse.assignedWeight)) * 2.5))
+          : middleWeight !== null && weightTotal !== null
+            ? Math.max(35, Math.min(65, 50 + (middleWeight - weightTotal) * 2.5))
             : null,
         workoutFit: [horse.workoutFit, horse.trainingFit, horse.idmanScore].find((value) => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))) !== undefined
           ? Number([horse.workoutFit, horse.trainingFit, horse.idmanScore].find((value) => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))))
@@ -562,6 +650,6 @@
       .map((horse) => ({ ...horse, features: { ...horse.features, analystFit: null } }));
   }
 
-  return { BASE_WEIGHTS, BASE_WEIGHT_POINTS, restFitScore, FEATURE_LABELS, PROBABILITY_SHRINK, MARKET_AGF_WEIGHT, MARKET_ODDS_WEIGHT, calibrateProbabilities, distanceBand, raceContextKeys, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, horseNumber, projectWeights, brierScore, rankForWeights, sortByMarketRank, leaderConfidence, analyzeRace, analyzeBulletinRace };
+  return { CORE_WEIGHT_CONFIG, BASE_WEIGHTS, BASE_WEIGHT_POINTS, restFitScore, FEATURE_LABELS, PROBABILITY_SHRINK, MARKET_AGF_WEIGHT, MARKET_ODDS_WEIGHT, calibrateProbabilities, distanceBand, raceContextKeys, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, horseNumber, projectWeights, brierScore, rankForWeights, sortByMarketRank, leaderConfidence, analyzeRace, analyzeBulletinRace };
 
 });

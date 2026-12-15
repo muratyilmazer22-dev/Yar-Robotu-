@@ -2069,25 +2069,6 @@ function intelligenceHorseNumber(value) {
   const number = Number(value?.horseNumber ?? value?.number ?? value?.no);
   return Number.isSafeInteger(number) && number > 0 ? number : null;
 }
-function intelligenceBulletinMarkup(races) {
-  if (!window.RaceIntel || !Array.isArray(races) || !races.length) return "";
-  try {
-    const siblings = window.RaceIntel.siblings(races);
-    const pairs = window.RaceIntel.modules.connections.bulletinSurnamePairs(races);
-    const lines = [];
-    if (siblings.length) {
-      lines.push(`<p class="hint intel-line"><strong>Kan hattı (bültende):</strong> ${siblings.slice(0, 4).map((group) => `${escapeHtml(group.label)}: ${group.horses.map((horse) => `#${horse.number ?? "?"} ${escapeHtml(horse.name)} (${horse.raceNo}. koşu)`).join(" ~ ")}`).join(" · ")}</p>`);
-    }
-    if (pairs.length) {
-      lines.push(`<p class="hint intel-line"><strong>Aynı soyadlı jokeyler:</strong> ${pairs.slice(0, 3).map((pair) => `${escapeHtml(pair.surname)}: ${pair.jockeys.map(escapeHtml).join(", ")}`).join(" · ")}</p>`);
-    }
-    if (!lines.length) return "";
-    return `<details class="analysis-note intel-note" open><summary>Zeka istihbaratı · bülten geneli</summary>${lines.join("")}</details>`;
-  } catch (error) {
-    console.error("Bulletin intelligence render failed:", error);
-    return "";
-  }
-}
 function intelligenceMarkup(race, ranked) {
   if (!window.RaceIntel || !race) return "";
   try {
@@ -2125,9 +2106,6 @@ function intelligenceMarkup(race, ranked) {
     if (intel.coupling?.length) {
       lines.push(`<p class="hint intel-line"><strong>Gizli eküri:</strong> ${intel.coupling.slice(0, 3).map((group) => `${escapeHtml(group.label)} → ${group.horses.map((horse) => `#${horse.number ?? "?"}`).join(", ")}`).join(" · ")}</p>`);
     }
-    if (intel.connections?.length) {
-      lines.push(`<p class="hint intel-line"><strong>Aile/ekip bağı (soyadı):</strong> ${intel.connections.slice(0, 4).map((match) => `#${match.horse.number ?? "?"} ${escapeHtml(match.horse.name)} — ${escapeHtml(match.type)} ${escapeHtml(match.left)} ~ ${escapeHtml(match.right)} (${escapeHtml(match.surname)})`).join(" · ")}</p>`);
-    }
     const drawNotes = (intel.draws || []).filter((entry) => entry.note).slice(0, 4);
     if (drawNotes.length) {
       lines.push(`<p class="hint intel-line"><strong>Kulvar:</strong> ${drawNotes.map((entry) => `#${entry.number ?? "?"} ${escapeHtml(entry.note)}`).join(" · ")}</p>`);
@@ -2151,6 +2129,24 @@ function intelligenceMarkup(race, ranked) {
     const foreignSignals = (foreign?.signals || []).flatMap((entry) => (entry.signals || []).map((signal) => ({ entry, signal }))).slice(0, 5);
     if (foreignSignals.length) {
       lines.push(`<p class="hint intel-line"><strong>Yabancı yarış sinyali:</strong> ${foreignSignals.map(({ entry, signal }) => `#${entry.number ?? "?"} ${escapeHtml(entry.name)} <span class="intel-badge ${signal.points < 0 ? "warn" : "good"}">${escapeHtml(signal.label)}</span>${signal.note ? ` (${escapeHtml(signal.note)})` : ""}`).join(" · ")}</p>`);
+    }
+    if (foreign?.maidenClaiming?.isMaidenClaiming) {
+      lines.push(`<p class="hint intel-line"><strong>Maiden satış koşusu:</strong> ${escapeHtml(foreign.maidenClaiming.label)}. <span class="intel-badge warn">Tek/banko önerilmez</span> — çifte kaos ayağı, kapsamı koruyun.</p>`);
+    }
+    const overbets = foreign?.overbets || [];
+    if (overbets.length) {
+      lines.push(`<p class="hint intel-line"><strong>Sahte favori / overbet:</strong> ${overbets.slice(0, 4).map((entry) => `#${entry.number ?? "?"} ${escapeHtml(entry.name)} <span class="intel-badge warn">${escapeHtml(entry.risk?.label || entry.risk?.risk || "")}</span>${entry.risk?.note ? ` (${escapeHtml(entry.risk.note)})` : ""}`).join(" · ")}</p>`);
+    }
+    const longBreaks = foreign?.longBreaks || [];
+    const freshReturns = foreign?.freshReturns || [];
+    if (longBreaks.length || freshReturns.length) {
+      const longText = longBreaks.slice(0, 3).map((entry) => `#${entry.number ?? "?"} ${escapeHtml(entry.name)} <span class="intel-badge warn">Uzun Ara Riski</span>`).join(" · ");
+      const freshText = freshReturns.slice(0, 3).map((entry) => `#${entry.number ?? "?"} ${escapeHtml(entry.name)} <span class="intel-badge good">Hazır Dönüş</span>`).join(" · ");
+      lines.push(`<p class="hint intel-line"><strong>Taze dönüş:</strong> ${[longText, freshText].filter(Boolean).join(" · ")}</p>`);
+    }
+    const jumpCandidates = foreign?.jumpCandidates || [];
+    if (jumpCandidates.length) {
+      lines.push(`<p class="hint intel-line"><strong>Gelişim / sıçrama adayı:</strong> ${jumpCandidates.slice(0, 4).map((entry) => `#${entry.number ?? "?"} ${escapeHtml(entry.name)}${entry.signal?.note ? ` (${escapeHtml(entry.signal.note)})` : ""}`).join(" · ")}</p>`);
     }
     const jockeyChoices = foreign?.jockeyChoices || [];
     if (jockeyChoices.length) {
@@ -2365,8 +2361,6 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
       console.error("Jockey relation render failed:", error);
     }
     const markup = [];
-    const bulletinIntelligence = intelligenceBulletinMarkup(races);
-    if (bulletinIntelligence) markup.push(bulletinIntelligence);
     for (const race of races) {
       if (renderToken !== analysisRenderToken) return;
       try {
@@ -3204,6 +3198,14 @@ async function runAnalysis(onProgress) {
     if (venue.country) race.country = venue.country;
     if (venue.countryCode) race.countryCode = venue.countryCode;
   });
+  window.RaceForeignRace?.markMorningLine?.(parsed.races);
+  for (const race of parsed.races) {
+    const field = Array.isArray(race.horses) ? race.horses : [];
+    for (const horse of field) {
+      const risk = window.RaceForeignRace?.overbetRisk?.(horse, field);
+      if (risk) horse.overbetRisk = risk;
+    }
+  }
   lastParsedRaces = parsed.races;
   await enrichWithWorkouts(parsed.races, couponDate, couponCity, venueIsForeign({ countryCode: venue.countryCode }, []));
   const previousProgram = previousProgramFor(couponDate, couponCity, archivedBulletin.id);
