@@ -7,6 +7,15 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v282)
+- Cache: `race-analysis-shell-v282`; tests: 1115 (1114 pass, 1 skip).
+- **v282 = bütçe doldurma düzeltmesi (tek izole değişiklik: `lib/column-allocation.js` önceliği).** Kolon dağıtım adımının önceliği `log(kapsam kazancı)/log((k+1)/k)` → **`log(kapsam kazancı) × k`** oldu. Eski öncelik yalnızca GÖRELİ kolon maliyetini görüyordu; bu yüzden bir ayağa 2. atı eklemek (×1,5) ile zaten 3 atlık ayağa 4. atı eklemek (×1,33) neredeyse eşit puan alıyor, sıralamada 2→3 öne geçiyor ve bütçe 96 kolona yetse bile plan **72 kolonda (90 TL)** duruyordu (120 TL'de 30 TL boşta). `k` çarpanı MUTLAK kolon maliyetini (ek kolon ≈ toplam/k) dengeler: yüksek `k` = daha ucuz ek kolon; ucuz adım (3→4) pahalıdan (2→3) önce değerlendirilir ve bütçe en verimli kolona kadar dolar. **Ölçüm (6 ayaklı test kartı, floors [1,2,3,3,2,2]):** 120 TL / 1.25 TL → **72 kolon (90 TL) → 96 kolon (120.00 TL)** `[1,2,4,3,2,2]`; bütçe aşılmaz; monotonluk **0 ihlal** (72→500 kolon merdiveni).
+- **KURAL A/B korunur.** Adım listesi hâlâ bütçeden bağımsız ve sığmayan İLK adımda durulur (atlama yok); sadece SIRA değişti, bu yüzden "büyük bütçe küçük bütçenin önekini genişletir" garantisi bozulmaz. Atlama (skip) tabanlı doldurma 290 arşiv havuzunda monotonluğu bozduğu için bilinçli olarak YAPILMADI.
+- **Gerçek kart etkisi (İstanbul 2026-11-15, canlı yol):** 80/90/100/120/…/600 TL planları **birebir aynı** (golden `[3,3,2,4,2,3]` · 432 kolon / 540 TL değişmedi). Arşiv (290 havuz): 120 TL'de aynı hit oranları, `fullPools` 210 → 212; 300/600 TL'de ±0,7 puan içinde (gürültü). Yani düzeltme, bütçenin gerçekten sıkıştığı banko/geniş karışımı kartlarda doluyor; tipik kartlarda dağıtım korunuyor.
+- **Arayüz.** Kupon kartı başlığı artık bütçe kullanım oranını gösterir: `96 kolon · 120.00 TL` + `120.00 TL / 120.00 TL · bütçenin %100'ü`. Sürüm rozeti **v282**.
+- **Kilit/dondurma.** `lib/column-allocation.js` çekirdek dondurmada; hash onaylı güncellendi. `lib/coupon-protection.js`, `scoring.js`, `parser.js`, `lib/ekuri.js`, `lib/pipeline.js` **değişmedi**.
+- **Testler.** Yeni `lib/column-allocation.test.js` 6 test (120 TL→96 kolon, bütçe aşımı yok, monotonluk, birim fiyat, determinizm, adım listesi bütçeden bağımsız). Toplam **1115 test (1114 pass, 1 skip)**.
+
 ## Current state (v281)
 - Cache: `race-analysis-shell-v281`; tests: 1109 (1108 pass, 1 skip).
 - **v281 = eküri tekilleştirme kilidinin tamamlanması: üçlü gruplar + `(Koşmaz)` temsilci.** v280'in "grupta tek at" kilidi korunuyor; ek olarak (a) **3+ atlı eküri gruplarında** da yalnızca en güçlü üye kupona girer, (b) grubun en yüksek puanlı atı **`(Koşmaz)`** ise o at elenir ve grubun **koşan** en yüksek puanlı üyesi temsilci olur, (c) tüm üyeleri koşmaz olan grup tamamen düşer.

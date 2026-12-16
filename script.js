@@ -2867,7 +2867,11 @@ function formatCoupon(coupon, poolTitle) {
     : `Bütçe üst sınırı içinde model önerisi. Eküri grubu tek seçim sayılır; gerçek bahis yapılmaz.`;
   const detailNotes = `<p class="coupon-intro">Kupon, bütçe tam kapsamı karşılamadığında kapsam daraltılır ve tek-at seçimleri doğrulanmış/güvenli kabul edilmez. 0 bütçe tam kapsamlı öneri üretir.</p>${protectionNote}${protectionFallbackNote}${narrowedNote}${lastPreRaceCheck}${autoModeNote}${marketCoverageNote}${poolQualityNote}${startRiskNote}${wildcardNote}${budgetForCoverageNote}${coverageCostNote}${expectationNote}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}${excludedNote}`;
   const extraSuggestions = `${smallKurguMarkup(coupon)}${sixHunter ? "" : singleRecommendationsMarkup(coupon)}`;
-  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${coupon.budget > 0 ? `Bütçe üst sınırı ${coupon.budget.toFixed(2)} TL` : "Bütçe sınırı yok"} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}</header>${economyNote}${longshotNote}${warning}<ol class="coupon-legs">${legs}</ol><details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${detailNotes}${extraSuggestions}</details></article>`;
+  // v282: bütçe kullanım oranını net göster (ör. "96 kolon · 120.00 TL / 120.00 TL · bütçenin %100'ü").
+  const budgetUsage = coupon.budget > 0
+    ? `${coupon.total.toFixed(2)} TL / ${coupon.budget.toFixed(2)} TL · bütçenin %${Math.round((coupon.total / coupon.budget) * 100)}'i`
+    : "Bütçe sınırı yok";
+  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${budgetUsage} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}</header>${economyNote}${longshotNote}${warning}<ol class="coupon-legs">${legs}</ol><details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${detailNotes}${extraSuggestions}</details></article>`;
 }
 const POOL_KEYS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const POOL_ORDINALS = ["Birinci", "İkinci", "Üçüncü", "Dördüncü", "Beşinci", "Altıncı"];

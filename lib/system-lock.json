@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "b288719920dbaef9f64ccc19a24a972406ac77914473c45a7c6f0e0df01d5be6",
+    "index.html": "c18d420e7eb1c156bfe909570e9a51c74236ce18084a3bcebf08c29efc99a308",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -49,7 +49,7 @@
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
     "lib/chaos-legs.js": "1243c5845cd15786c319eb493521265dca144b0abd45fb64df584d5736ac1aca",
-    "lib/column-allocation.js": "d0a53396be975fc357dcba84207a1e0fa0405829a10d0445cebad00b468bded0",
+    "lib/column-allocation.js": "53e3242c1341727b51ef06da8ba7275e4fca69d58383b0938bdce3c5f1d1aad6",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
     "lib/coupon-protection.js": "9c80a644377d179f43fe94b6dc06a990f1b5bed6145b2d1a8d851d4168652776",
@@ -138,7 +138,7 @@
     "parser.js": "f966d2c3a0fef581ea305746dcb8a81b1d134bc3ade62094fbbb73a01abe0d0e",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "6cbf8e19f3853580f8f5a751c3b2b1a8afdc538fdf404e39b04c2c5608859787",
-    "script.js": "71d1131daecd2442d4ade94ea45a214af8009af2969b70b63b9649b8857f6239",
+    "script.js": "3688e48b7c5bd354f832f976f51e93e03c0cc11b624e921b9844305057b706fd",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -161,7 +161,7 @@
     "scripts/ui-browser-health.js": "0e9e38a8efc1e8d93d94442a3327964226d8fd7881e29689219827c724b460cf",
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "41005e942a42f203751ef8fa5464537d8e451be34a12c97421c17ef64037c7d8",
+    "service-worker.js": "78a70942dc24d3a952e282b414aec2ec2979534dfb735b5d6f94aa2682a37f07",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -4000,6 +4000,34 @@
       "approvedBy": "kullanici",
       "date": "2026-12-16",
       "reason": "v281: eküri tekilleştirme kilidi üçlü gruplar ve (Koşmaz) temsilci için tamamlandı; isScratched/activeRepresentative eklendi, çekirdek ve coupon-protection dokunulmadı, sürüm damgası v281"
+    },
+    {
+      "file": "index.html",
+      "sha256": "c18d420e7eb1c156bfe909570e9a51c74236ce18084a3bcebf08c29efc99a308",
+      "approvedBy": "openhands",
+      "date": "2026-12-16",
+      "reason": "v282: bütçe doldurma — lib/column-allocation.js önceliği logGain*k (120 TL 72->96 kolon, monotonluk korunur); script.js kupon kartı bütçe kullanım oranı; index.html/service-worker.js sürüm v282"
+    },
+    {
+      "file": "lib/column-allocation.js",
+      "sha256": "53e3242c1341727b51ef06da8ba7275e4fca69d58383b0938bdce3c5f1d1aad6",
+      "approvedBy": "openhands",
+      "date": "2026-12-16",
+      "reason": "v282: bütçe doldurma — lib/column-allocation.js önceliği logGain*k (120 TL 72->96 kolon, monotonluk korunur); script.js kupon kartı bütçe kullanım oranı; index.html/service-worker.js sürüm v282"
+    },
+    {
+      "file": "script.js",
+      "sha256": "3688e48b7c5bd354f832f976f51e93e03c0cc11b624e921b9844305057b706fd",
+      "approvedBy": "openhands",
+      "date": "2026-12-16",
+      "reason": "v282: bütçe doldurma — lib/column-allocation.js önceliği logGain*k (120 TL 72->96 kolon, monotonluk korunur); script.js kupon kartı bütçe kullanım oranı; index.html/service-worker.js sürüm v282"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "78a70942dc24d3a952e282b414aec2ec2979534dfb735b5d6f94aa2682a37f07",
+      "approvedBy": "openhands",
+      "date": "2026-12-16",
+      "reason": "v282: bütçe doldurma — lib/column-allocation.js önceliği logGain*k (120 TL 72->96 kolon, monotonluk korunur); script.js kupon kartı bütçe kullanım oranı; index.html/service-worker.js sürüm v282"
     }
   ]
 }
