@@ -7,6 +7,14 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v281)
+- Cache: `race-analysis-shell-v281`; tests: 1109 (1108 pass, 1 skip).
+- **v281 = eküri tekilleştirme kilidinin tamamlanması: üçlü gruplar + `(Koşmaz)` temsilci.** v280'in "grupta tek at" kilidi korunuyor; ek olarak (a) **3+ atlı eküri gruplarında** da yalnızca en güçlü üye kupona girer, (b) grubun en yüksek puanlı atı **`(Koşmaz)`** ise o at elenir ve grubun **koşan** en yüksek puanlı üyesi temsilci olur, (c) tüm üyeleri koşmaz olan grup tamamen düşer.
+- **Uygulama (izole, çekirdek dışı).** `lib/race-edge-protection.js` içine `isScratched`, `activeRepresentative` ve güncellenmiş `dedupeUnits` eklendi; `protectLeg` birleşik birimin temsilcisini koşan üyeye çevirir (`ekuriScratchedMembers`, `ekuriDedupe.skipped[].reason = scratched | scratched-representative | duplicate-group`). `raceEdgeProtection:false` / `enabled:false` iken girdi **bayt-eşit** döner; hata `RaceErrorBoundary.guard` ile yutulur ve önceki leg kullanılır. **Frozen çekirdek (18 dosya) ve `lib/coupon-protection.js` dokunulmadı.**
+- **Testler.** `lib/ekuri-dedupe.test.js` **15** test: Senaryo A (1. seçilir, 2. atlanır, hak 3. ata), **Senaryo B** (koşmaz lider → koşan kardeş), üçlü grup (tek seçim + sıradaki at), tamamı koşmaz grup, birleşik birimde temsilci devri, yabancı kart, determinizm, `enabled:false` ve birleşik AGF bonusunun korunması.
+- **Doğrulama.** `npm test` **1109 test (1108 pass, 1 skip)**, `test:golden` 2/2 (`[3,3,2,4,2,3]` · 432 kolon / 540 TL), `smoke` PASS, `verify:engine` 6/6, `build` 0 hata, `ui:health` 25/25, `lock:verify` yeşil (162 dosya). Yerli **1.25 TL** / yabancı **1.00 TL** ve bütçe monotonluğu (KURAL A/B) değişmedi.
+- **Sürüm notu.** `v280` etiketi zaten yayınlanmıştı (önceki teslim); service worker önbelleği istemci varlıklarını cache-first servis ettiği için yeni katman **v281** olarak yayınlandı (rozet = `CACHE_NAME`, `release-guards` testi bunu zorunlu kılar).
+
 ## Current state (v280)
 - Cache: `race-analysis-shell-v280`; tests: 1104 (1103 pass, 1 skip).
 - **v280 = eküri tekilleştirme kilidi (Kural 6).** Bir ayakta aynı eküri grubundan **yalnızca en yüksek puanlı birim** kupona girer; gruptaki diğer birim(ler) atlanır ve yerlerine sıradaki farklı at(lar) geçer (ayak at sayısı ve bütçe kurgusu korunur). `race-edge-protection.js` içindeki birleşik AGF güç artışı **aynen korundu**: ekürinin en güçlü atı üst sıralara tırmanmaya devam eder.
