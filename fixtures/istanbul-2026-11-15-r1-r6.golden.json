@@ -1,6 +1,6 @@
 {
   "source": "fixtures/istanbul-2026-11-15-r1-r6.txt",
-  "note": "16.11.2026 Istanbul kartı arşivde yok; 15.11.2026 İstanbul gerçek kartı kullanıldı. 16.11.2026 Pazartesi TJK kartı yok.",
+  "note": "16.11.2026 Istanbul kartı arşivde yok; 15.11.2026 İstanbul gerçek kartı kullanıldı. 16.11.2026 Pazartesi TJK kartı yok. v292: gürültü temizliği (ağırlığı 0 olan 9 ölçüt) sonrası model payları yenilendi; plan ve ilk-5 sırası değişmedi.",
   "races": 6,
   "horses": 62,
   "warnings": 0,
@@ -37,56 +37,56 @@
     {
       "number": 2,
       "name": "DON ÇİÇİ",
-      "score": 61.3,
-      "share": 0.172540000075
+      "score": 62.2,
+      "share": 0.179707688052
     },
     {
       "number": 3,
       "name": "BEST LINE",
-      "score": 59.6,
-      "share": 0.153839940348
+      "score": 60.3,
+      "share": 0.157719248948
     },
     {
       "number": 5,
       "name": "DRAGON PRIME",
-      "score": 50.8,
-      "share": 0.106234698553
+      "score": 50.9,
+      "share": 0.104737126144
     },
     {
       "number": 1,
       "name": "RECHARGE MY HEART",
-      "score": 48,
-      "share": 0.102631321348
+      "score": 47.9,
+      "share": 0.101292653992
     },
     {
       "number": 4,
       "name": "MACAPA",
-      "score": 48.8,
-      "share": 0.100411301521
+      "score": 48.7,
+      "share": 0.098327938079
     },
     {
       "number": 7,
       "name": "BÜYÜK ATTİLA",
-      "score": 46.4,
-      "share": 0.095100044239
+      "score": 46.1,
+      "share": 0.093073385003
     },
     {
       "number": 8,
       "name": "MIO ZIO",
-      "score": 42.7,
-      "share": 0.092186723428
+      "score": 42.1,
+      "share": 0.090719698069
     },
     {
       "number": 9,
       "name": "ALWAYS HARD",
-      "score": 42.8,
-      "share": 0.08977267137
+      "score": 42.3,
+      "share": 0.088369037044
     },
     {
       "number": 6,
       "name": "OĞLUM DORA",
-      "score": 40.1,
-      "share": 0.087283299117
+      "score": 39.3,
+      "share": 0.08605322467
     }
   ],
   "notes": [

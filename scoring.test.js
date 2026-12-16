@@ -350,19 +350,31 @@ test('venue, weather, and track history signals influence scores when matched da
 });
 
 test('bulletin KGS fills the rest signal when archive history is unavailable', () => {
-  const race = { distance: 1400, horses: [{ number: 1, daysSinceLastRace: 28 }, { number: 2, daysSinceLastRace: 90, s20: 18 }, { number: 3 }, { number: 4, daysSinceLastRace: 90 }] };
+  const race = {
+    distance: 1400,
+    horses: [
+      { number: 1, daysSinceLastRace: 28 },
+      { number: 2, daysSinceLastRace: 90, s20: 18 },
+      { number: 3 },
+      { number: 4, daysSinceLastRace: 90, s20: 10 },
+      { number: 5, daysSinceLastRace: 90 }
+    ]
+  };
   const ranked = analyzeRace(race);
   const rested = ranked.find((horse) => horse.number === 1);
   const readyReturn = ranked.find((horse) => horse.number === 2);
   const unknown = ranked.find((horse) => horse.number === 3);
   const unprepared = ranked.find((horse) => horse.number === 4);
+  const unknownS20 = ranked.find((horse) => horse.number === 5);
 
-  // 28 gün 50 (nötr); 90 gün + s20 18 = hazır dönüş; 90 gün + s20 boş = hazırlıksız risk.
+  // 28 gün 50 (nötr); 90 gün + s20 18 = hazır dönüş; 90 gün + ölçülmüş s20 10 = hazırlıksız.
   assert.equal(rested.features.restFit, 50);
   assert.equal(readyReturn.features.restFit, 65);
   assert.ok(readyReturn.features.restFit > rested.features.restFit, 'hazır uzun ara kısa aradan düşük puan almamalı');
   assert.equal(unprepared.features.restFit, 35);
   assert.ok(unprepared.features.restFit < rested.features.restFit, 'hazırlıksız uzun ara ceza almalı');
+  // v292: s20 bilinmiyorsa ceza yok — eksik veri ceza değildir.
+  assert.equal(unknownS20.features.restFit, 50, 's20 yoksa nötr 50');
   assert.equal(unknown.features.restFit, null);
 });
 
@@ -886,7 +898,10 @@ test('restFit follows the measured direction: a long layoff no longer scores bel
   // Ölçüm: ≤15 gün 0,96x · 16-30 0,97x · 31-60 1,08x · 61-120 1,07x. Eski formül 28 günü zirve
   // sayıp uzun arayı cezalandırıyordu (AUC 0,493). Yön artık veriyle aynı.
   assert.equal(restFitScore(28), 50);
-  assert.equal(restFitScore(90), 35, 'hazırlıksız uzun ara risk puanı');
+  // v292: s20 bültende YOKKEN ceza verilmez (eksik veri ceza değildir); ceza yalnız ölçülmüş
+  // ve < 13 olan s20 için geçerli.
+  assert.equal(restFitScore(90), 50, 's20 bilinmiyorsa nötr');
+  assert.equal(restFitScore(90, { s20: 10 }), 35, 'hazırlıksız (ölçülmüş s20 < 13) uzun ara risk puanı');
   assert.equal(restFitScore(90, { s20: 18 }), 65, 'hazır dönüş puanı');
   assert.ok(restFitScore(90, { s20: 18 }) > restFitScore(28));
   assert.ok(restFitScore(28) > restFitScore(7));

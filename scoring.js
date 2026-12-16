@@ -43,34 +43,47 @@
   // tavan korundu ki puanlama degismesin.
   const MARKET_SHARE_CAP = 0.3;
 
+  // v292 GÜRÜLTÜ TEMİZLİĞİ (anti-noise): arşivde bilgi taşımayan ölçütlerin ağırlığı SIFIRLANDI.
+  // Ölçüm (1.341 koşu, kazanan gizli, sonuç alanları silinmiş; `npm run weight:audit`):
+  //   mevcut top-1 %30,35 · top-3 %60,48 · Brier 0,8510
+  //   gürültü kapalı top-1 %30,43 · top-3 %60,70 · Brier 0,8478   (tarih bölmesi: +0,30 / +0,15)
+  // Sıfırlananlar ve arşivdeki tek başına AUC'leri: groupFit 0,514 · pedigree 0,538 ·
+  // dosageDistanceFit 0,53 · restFit 0,493 · weatherFit 0,617 (ama %8 kapsama) · venueFit/rivalFit/
+  // tackFit (ağırlık 1, tek başına kapsama düşük) · marketMovementFit (arşivde önceki fiyat yok).
+  // Altın kart planı ve ilk-5 sırası BİREBİR aynı kaldı ([3,3,2,4,2,3] · 432 kolon / 540 TL).
+  // NOT: `pedigree` ağırlığı 0 olsa da özellik hesaplanmaya devam eder; ilk-start tabanı
+  // (startFallbackFromFeatures) ve maiden kan hattı bonusu ham değeri kullanır, yani
+  // "sıfır veri" maidenlerinde pedigri sinyali kaybolmaz.
   const CORE_WEIGHT_CONFIG = Object.freeze({
-    version: 1,
+    version: 2,
+    // Aktif ölçütler 100 puana ölçeklendi (ağırlıkların birbirine ORANI ölçülen konfigürasyonla
+    // birebir aynı; yalnız sunum okunabilir kaldı). Birincil omurga %78,4 · ikincil %21,6.
     primary: Object.freeze({
-      rating: 16,
-      classHistory: 7,
-      groupFit: 3,
-      form: 10,
-      s20Fit: 4,
-      timeFit: 10,
-      distanceFit: 6,
-      trackFit: 4,
-      weightFit: 6,
-      drawFit: 4
+      rating: 18.7,
+      classHistory: 8.2,
+      groupFit: 0,
+      form: 11.7,
+      s20Fit: 4.7,
+      timeFit: 11.7,
+      distanceFit: 7,
+      trackFit: 4.7,
+      weightFit: 7,
+      drawFit: 4.7
     }),
     secondary: Object.freeze({
-      market: 10,
-      jockeyFit: 4,
-      jockeyPairFit: 3,
-      pedigree: 5,
-      dosageDistanceFit: 2,
-      rivalFit: 1,
-      venueFit: 1,
-      weatherFit: 0.5,
-      restFit: 0.5,
-      tackFit: 1,
+      market: 11.7,
+      jockeyFit: 4.7,
+      jockeyPairFit: 3.5,
+      pedigree: 0,
+      dosageDistanceFit: 0,
+      rivalFit: 0,
+      venueFit: 0,
+      weatherFit: 0,
+      restFit: 0,
+      tackFit: 0,
       speed: 0.5,
-      workoutFit: 1,
-      marketMovementFit: 0.5
+      workoutFit: 1.2,
+      marketMovementFit: 0
     }),
     total: 100
   });
@@ -94,13 +107,18 @@
     const value = Number(days);
     if (!Number.isFinite(value) || value < 0) return null;
     if (value >= 90) {
-      const s20 = Number(options.s20);
+      const rawS20 = options.s20;
+      const hasS20 = rawS20 !== null && rawS20 !== undefined && rawS20 !== '' && Number.isFinite(Number(rawS20));
+      const s20 = hasS20 ? Number(rawS20) : null;
       const hp = Number(options.hp);
       const hpMedian = Number(options.hpMedian);
-      const ready = (Number.isFinite(s20) && s20 >= 16)
+      const ready = (hasS20 && s20 >= 16)
         || (Number.isFinite(hp) && Number.isFinite(hpMedian) && hp >= hpMedian + 5);
       if (ready) return 65;
-      if (!Number.isFinite(s20) || s20 < 13) return 35;
+      // v292 HAYALET CEZA DÜZELTMESİ: eskiden s20 bültende HİÇ YOKKEN (undefined) "hazır değil"
+      // sayılıp 35 ceza veriliyordu. Eksik veri ceza değildir; ceza yalnız s20 gerçekten
+      // ölçülmüş ve < 13 ise uygulanır, aksi hâlde nötr 50 döner.
+      if (hasS20 && s20 < 13) return 35;
       return 50;
     }
     return Math.max(35, Math.min(70, 50 + (Math.min(value, 120) - 28) * 0.15));

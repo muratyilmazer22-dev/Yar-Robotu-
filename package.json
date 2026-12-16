@@ -22,7 +22,8 @@
     "verify:engine": "node --test verify-engine.test.js",
     "v290:health": "node scripts/v290-health-check.js",
     "ui:health": "node scripts/ui-health-check.js",
-    "ui:health:browser": "node scripts/ui-browser-health.js"
+    "ui:health:browser": "node scripts/ui-browser-health.js",
+    "weight:audit": "node scripts/domestic-weight-audit.js"
   },
   "engines": {
     "node": ">=22"

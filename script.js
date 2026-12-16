@@ -2863,8 +2863,17 @@ function formatCoupon(coupon, poolTitle) {
   const thinPicks = Array.isArray(coupon.picks) ? coupon.picks.filter((pick) => pick?.thinDataMode) : [];
   const bankoPicks = thinPicks.filter((pick) => pick?.bankoCandidate);
   const riskPicks = thinPicks.filter((pick) => pick?.riskLeg);
+  const maidenPicks = thinPicks.filter((pick) => pick?.thinProfile === "maiden");
+  const foreignPicks = thinPicks.filter((pick) => pick?.thinProfile !== "maiden");
+  const fallbackNoteParts = [];
+  if (foreignPicks.length) {
+    fallbackNoteParts.push(`Veri eksik modu (${foreignPicks.length}/${coupon.picks.length} ayak): yalnız AGF + Ganyan + Son 6 + jokey/antrenör + sıklet kullanılıyor, diğer ölçütler kapatıldı.`);
+  }
+  if (maidenPicks.length) {
+    fallbackNoteParts.push(`Maiden veri koruması (${maidenPicks.length}/${coupon.picks.length} ayak): HP/derece boş olduğu için puan galop + pedigri + AGF ağırlıklı.`);
+  }
   const dataFallbackNote = thinPicks.length
-    ? `<p class="coupon-auto-mode">Veri eksik modu (${thinPicks.length}/${coupon.picks.length} ayak): derece/idman/HP kapalı, puan AGF + Ganyan + Son 6 + jokey/antrenör ağırlıklı. AGF ilk 2 atı korunuyor${bankoPicks.length ? `; banko adayı ${bankoPicks.map((pick) => `${pick.no}. koşu`).join(", ")} ayağına fazla at yazılmadı` : ""}${riskPicks.length ? `; ekstra at hakları yüksek riskli ${riskPicks.map((pick) => `${pick.no}. koşu`).join(", ")} ayaklarına aktarıldı` : ""}.</p>`
+    ? `<p class="coupon-auto-mode">${fallbackNoteParts.join(" ")} AGF ilk 2 atı korunuyor${bankoPicks.length ? `; banko adayı ${bankoPicks.map((pick) => `${pick.no}. koşu`).join(", ")} ayağına fazla at yazılmadı` : ""}${riskPicks.length ? `; ekstra at hakları yüksek riskli ${riskPicks.map((pick) => `${pick.no}. koşu`).join(", ")} ayaklarına aktarıldı` : ""}.</p>`
     : "";
   const warning = coupon.budgetExceeded
     ? `<div class="alert">Hesaplanan kupon bütçe üst sınırını aşıyor (${coupon.total.toFixed(2)} TL / ${coupon.budget.toFixed(2)} TL). Bu kupon bütçeye uygun değildir.</div>`
@@ -2917,9 +2926,9 @@ function formatCoupon(coupon, poolTitle) {
     const legKey = banko ? "banko" : (pick.difficulty?.key || "unknown");
     // v291 veri eksik modu: banko adayı ayağa fazla at yazılmaz, ekstra at yüksek riskli ayağa gider.
     const legFlags = [
-      pick.bankoCandidate ? `<span class="intel-badge good" title="AGF lideri %45 ve üzeri: bu ayağa 3'ten fazla at yazılmaz">Banko adayı${Number.isFinite(Number(pick.bankoCandidateShare)) ? ` · AGF %${Number(pick.bankoCandidateShare).toFixed(0)}` : ""}</span>` : "",
+      pick.bankoCandidate ? `<span class="intel-badge good" title="${escapeHtml(pick.bankoCandidateReason || "AGF lideri %45 ve üzeri veya açık ara puan farkı: bu ayağa 3'ten fazla at yazılmaz")}">Banko adayı${Number.isFinite(Number(pick.bankoCandidateShare)) && Number(pick.bankoCandidateShare) > 0 ? ` · AGF %${Number(pick.bankoCandidateShare).toFixed(0)}` : ""}</span>` : "",
       pick.riskLeg ? `<span class="intel-badge warn" title="${escapeHtml(pick.riskLegReason || "Satış/handikap veya ilk-4 AGF %12-26 bandı")}: ekstra at hakları buraya aktarılır">Yüksek riskli ayak</span>` : "",
-      pick.thinDataMode ? `<span class="intel-badge" title="Derece/idman/HP eksik: puan AGF + Ganyan + Son 6 + jokey/antrenör ağırlıklı">Veri eksik modu</span>` : ""
+      pick.thinDataMode ? `<span class="intel-badge" title="${pick.thinProfile === "maiden" ? "HP/derece boş: puan galop + pedigri + AGF ağırlıklı" : "Derece/idman/HP eksik: yalnız AGF + Ganyan + Son 6 + jokey/antrenör + sıklet"}">${pick.thinProfile === "maiden" ? "Maiden veri koruması" : "Veri eksik modu"}</span>` : ""
     ].filter(Boolean).join(" ");
     return `<li class="coupon-leg"><strong>${legIndex + 1}. Ayak - Koşu ${pick.no} · <span class="difficulty-label difficulty-${escapeHtml(legKey)}">${escapeHtml(legLabel)}</span>${legFlags ? ` ${legFlags}` : ""}</strong><div class="coupon-horses">${labels}</div><details class="coupon-leg-detail"><summary>Ayak gerekçesi</summary><p class="coupon-leg-reason">${escapeHtml(window.CouponOptimizer.describeLegSelection(pick))}</p></details></li>`;
   }).join("");

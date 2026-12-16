@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "5c51f2d0991d7419e8011d006553254dde08d12a1da68943d3c42f66fdcc3bbc",
+    "index.html": "d30f6025f09fb277ff5b421411c7a4cb3b9256fe4b6dd097ebb50ade3b90a6cb",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -55,7 +55,7 @@
     "lib/coupon-protection.js": "e537744466bfb2ce2358075995c4f2ad6a21b25d8b05d725f71b999587900c16",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
-    "lib/data-fallback.js": "3ded79ca17f27fcb20dcc7d554321a16d861fea31cc5210d5b386d0c051dbb8e",
+    "lib/data-fallback.js": "e5bf0f26c2ecc23e8d2b589b24722e36e70e84ced9c07162696c55bb5d9a261f",
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
     "lib/db/index.js": "555bacac4f4e069b77c4803f9c9aa2f3727b327ba2dc5e78be402a94a3ef3e7d",
     "lib/db/schema.js": "0b0c36c63ddedaf1c6b70a0d118e2112a4ea4d18c4493b410a264c72591277b6",
@@ -82,7 +82,7 @@
     "lib/intelligence/surprise.js": "8620b609717531ac490b73615d080157c042fb0eb0eb9e5dac1f738b34fc37d8",
     "lib/jockey-pair.js": "920a4f5d8e66821ca3cc3a399c532b8cb9e954f95daff5f05ab29cc11dbd6d10",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
-    "lib/maiden-protection.js": "31fa4e9e50cde408eef3024f5779d23010c69f87b7b6570a109580fd794e1830",
+    "lib/maiden-protection.js": "c813259deba4990cc773554d146ce0403206e49066aec5068d738ff8bd75117c",
     "lib/memory-compact.js": "c7717069516fefea1d65362e6de7036c4b1f33c216b57e58052a358f931f32fc",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "74c0ef1145499953f8fb80c95294dc2cd77a83f329dfbcc72c53b4107d1c360b",
@@ -101,14 +101,14 @@
     "lib/program-snapshot.js": "279501a3b826fc655dbc1f0a08dba440b3175d7a022aad25fcf9dd1f78dd2d44",
     "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
-    "lib/race-edge-protection.js": "f76fdff452b49e7b97d3df9a22bfbcfcd5bbfc29380938e00055d3f33dd71911",
+    "lib/race-edge-protection.js": "87f7d867cc5971205527a576c171c529ed3ddfe84eb2268471f5e7d977c1ad3e",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
     "lib/ranking-change-watch.js": "3e961df000108300201eee300a035dc57c584a6bdeb51551de4dfac86b753aec",
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
     "lib/result-context.js": "b8c752eaa2fccc5219cde7685183825982a3ea6c4a9d9841c2892c6d658eaf2d",
     "lib/result-evidence.js": "ba9d12a21084aadc854e978555707696a0bdf0fe4a5a99550f7074367b4f7a34",
     "lib/result-verification.js": "19f4586a7949c87cf4f0bce70f525fefe08892898b0f0db5b078449912684f78",
-    "lib/rules-version.js": "35b2bc8647fd148d1363066ad093b7a096de6268593f13b41b54e4df2e54e890",
+    "lib/rules-version.js": "e3177b3a22e7cf8db046f0bc888ccffcc009b6b7c5a52aae15cc5a0fc79fcc6a",
     "lib/serverless/firebase-config.js": "7ad5796239e79656e460cfc295a22f4f2a0ad296e0ed3043f7adb98dcbf1dac9",
     "lib/serverless/gateway.js": "567642ab95e9d8e8f85616c00179dc77563dd54e7292b5270742f4f04d8ff1f4",
     "lib/serverless/history.js": "1830c4e3bfd1f9706335d9570c537a445fc8d87207504ad17645d19e6464ff9b",
@@ -137,11 +137,11 @@
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
-    "package.json": "a2d3098a85f3b6513527ffe947824e5095767cd40e2eeb551cbdbbe10f0a8aa4",
+    "package.json": "32d41e1b8ba6353bcb974b859a0fd03b53d1399f599a736570b82a7f11a8fcdb",
     "parser.js": "c172e00a613bbcc2a23be5ff4fa22a5994eb08c21341ade01b18df3004334710",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
-    "scoring.js": "6cbf8e19f3853580f8f5a751c3b2b1a8afdc538fdf404e39b04c2c5608859787",
-    "script.js": "fd4e8e121ce523070d65e2a3cbd4a39de28d4be42ccda7f432c2de434f790093",
+    "scoring.js": "c1937455cbe7ad9d930db9939353853de2aedf1581967e9b2da43f7d541100a6",
+    "script.js": "af73c291a126889f1b354149fd9d41ee10f461628d0b5e4018520d5ab1bb708c",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -150,6 +150,7 @@
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/coupon-gate.js": "c213131641d5ef6b96eb53e3432502c657f3d13a027c675c4d5cc4a4ce5f46bb",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
+    "scripts/domestic-weight-audit.js": "7bc371425c0a43916331bb7764cb7afac0fb7d9837fd6cde5d187c1fa0f13d77",
     "scripts/e2e-smoke.js": "cb0b2e2787228a1370681dedfd027f9d442ad338446f2a19094ea91aab2a3718",
     "scripts/edge-simulation.js": "09b36ae4b234cf90efef8764ef58fae1429e0942fdc77213e0b4eedc88c73684",
     "scripts/export-archive-file.js": "0e9b5c919fe4f3c0e97dd1afe91a0cb78ed640bcd3a5ef50114e0f71fa4170d4",
@@ -165,7 +166,7 @@
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/v290-health-check.js": "0f5f51eb8ba2fe15100fe258923f787a0d90c7082df3195055e9bbcdfc7c621a",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "1de4f717dc837515b8aa52b668852b49c63626be0040a02b90d6f6b68623b265",
+    "service-worker.js": "d25fc93a50cc188d6cc67d144cff23677b3a1035dfc0d17aae2e743f76f23e73",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -4256,6 +4257,76 @@
       "approvedBy": "kullanici",
       "date": "2026-12-16",
       "reason": "v291: data-fallback olu AGF pay yardimcisi kaldirildi; AGENTS v291 notu."
+    },
+    {
+      "file": "index.html",
+      "sha256": "d30f6025f09fb277ff5b421411c7a4cb3b9256fe4b6dd097ebb50ade3b90a6cb",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v292: gurultu temizligi (9 olcut agirligi 0 + 100 puan olcegi), restFit hayalet ceza duzeltmesi, olu dinlenme-relief kollarinin kaldirilmasi, veri eksik profilleri (foreign/maiden), banko adayina puan farki kosulu, yeni weight:audit scripti ve v292 surum damgasi."
+    },
+    {
+      "file": "lib/data-fallback.js",
+      "sha256": "e5bf0f26c2ecc23e8d2b589b24722e36e70e84ced9c07162696c55bb5d9a261f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v292: gurultu temizligi (9 olcut agirligi 0 + 100 puan olcegi), restFit hayalet ceza duzeltmesi, olu dinlenme-relief kollarinin kaldirilmasi, veri eksik profilleri (foreign/maiden), banko adayina puan farki kosulu, yeni weight:audit scripti ve v292 surum damgasi."
+    },
+    {
+      "file": "lib/maiden-protection.js",
+      "sha256": "c813259deba4990cc773554d146ce0403206e49066aec5068d738ff8bd75117c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v292: gurultu temizligi (9 olcut agirligi 0 + 100 puan olcegi), restFit hayalet ceza duzeltmesi, olu dinlenme-relief kollarinin kaldirilmasi, veri eksik profilleri (foreign/maiden), banko adayina puan farki kosulu, yeni weight:audit scripti ve v292 surum damgasi."
+    },
+    {
+      "file": "lib/race-edge-protection.js",
+      "sha256": "87f7d867cc5971205527a576c171c529ed3ddfe84eb2268471f5e7d977c1ad3e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v292: gurultu temizligi (9 olcut agirligi 0 + 100 puan olcegi), restFit hayalet ceza duzeltmesi, olu dinlenme-relief kollarinin kaldirilmasi, veri eksik profilleri (foreign/maiden), banko adayina puan farki kosulu, yeni weight:audit scripti ve v292 surum damgasi."
+    },
+    {
+      "file": "lib/rules-version.js",
+      "sha256": "e3177b3a22e7cf8db046f0bc888ccffcc009b6b7c5a52aae15cc5a0fc79fcc6a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v292: gurultu temizligi (9 olcut agirligi 0 + 100 puan olcegi), restFit hayalet ceza duzeltmesi, olu dinlenme-relief kollarinin kaldirilmasi, veri eksik profilleri (foreign/maiden), banko adayina puan farki kosulu, yeni weight:audit scripti ve v292 surum damgasi."
+    },
+    {
+      "file": "package.json",
+      "sha256": "32d41e1b8ba6353bcb974b859a0fd03b53d1399f599a736570b82a7f11a8fcdb",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v292: gurultu temizligi (9 olcut agirligi 0 + 100 puan olcegi), restFit hayalet ceza duzeltmesi, olu dinlenme-relief kollarinin kaldirilmasi, veri eksik profilleri (foreign/maiden), banko adayina puan farki kosulu, yeni weight:audit scripti ve v292 surum damgasi."
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "c1937455cbe7ad9d930db9939353853de2aedf1581967e9b2da43f7d541100a6",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v292: gurultu temizligi (9 olcut agirligi 0 + 100 puan olcegi), restFit hayalet ceza duzeltmesi, olu dinlenme-relief kollarinin kaldirilmasi, veri eksik profilleri (foreign/maiden), banko adayina puan farki kosulu, yeni weight:audit scripti ve v292 surum damgasi."
+    },
+    {
+      "file": "script.js",
+      "sha256": "af73c291a126889f1b354149fd9d41ee10f461628d0b5e4018520d5ab1bb708c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v292: gurultu temizligi (9 olcut agirligi 0 + 100 puan olcegi), restFit hayalet ceza duzeltmesi, olu dinlenme-relief kollarinin kaldirilmasi, veri eksik profilleri (foreign/maiden), banko adayina puan farki kosulu, yeni weight:audit scripti ve v292 surum damgasi."
+    },
+    {
+      "file": "scripts/domestic-weight-audit.js",
+      "sha256": "7bc371425c0a43916331bb7764cb7afac0fb7d9837fd6cde5d187c1fa0f13d77",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v292: gurultu temizligi (9 olcut agirligi 0 + 100 puan olcegi), restFit hayalet ceza duzeltmesi, olu dinlenme-relief kollarinin kaldirilmasi, veri eksik profilleri (foreign/maiden), banko adayina puan farki kosulu, yeni weight:audit scripti ve v292 surum damgasi."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "d25fc93a50cc188d6cc67d144cff23677b3a1035dfc0d17aae2e743f76f23e73",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v292: gurultu temizligi (9 olcut agirligi 0 + 100 puan olcegi), restFit hayalet ceza duzeltmesi, olu dinlenme-relief kollarinin kaldirilmasi, veri eksik profilleri (foreign/maiden), banko adayina puan farki kosulu, yeni weight:audit scripti ve v292 surum damgasi."
     }
   ]
 }
