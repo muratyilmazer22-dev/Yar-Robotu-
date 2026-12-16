@@ -1,0 +1,81 @@
+1. Koşu --:-- Handikap 15 , 4 ve Yukarı İngilizler, 1400 Kum
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | Gny | AGF | St | KGS | s20 | En İyi D.
+1 | BOĞAZİÇİ RÜZGARI | 4y a e | 58 | H.ÇİZİK | 62 | 2131 | 3.4 | 26 | 1 | 18 | 16 | 1.24.10
+2 | KIYI YILDIZI | 5y k a | 56 | A.SÖZEN | 58 | 1242 | 4.6 | 18 | 4 | 25 | 15 | 1.24.80
+3 | MARMARA GÜCÜ | 4y d e | 55 | E.AKTUĞ | 54 | 5313 | 6.2 | 13 | 7 | 33 | 14 | 1.25.20
+4 | SARAY BAHÇESİ | 6y a g | 54.5 | M.KAYA | 51 | 2245 | 8.9 | 9 | 9 | 41 | 13 | 1.25.90
+5 | EMİRGAN ESİNTİSİ | 4y k e | 53 | Ö.YILDIRIM | 48 | 3642 | 11.4 | 7 | 3 | 12 | 14 | 1.26.10
+6 | BEBEK KOYU | 5y a e | 52.5 | A.KURŞUN | 45 | 4153 | 14.2 | 5 | 6 | 55 | 12 | 1.26.60
+7 | İSTİNYE GECESİ | 4y k g | 52 | G.ÖZÇELİK | 43 | 1524 | 18.6 | 4 | 11 | 29 | 12 | 1.27.00
+8 | TARABYA FENERİ | 7y a e | 51.5 | B.AKÇAY | 40 | 5361 | 22.5 | 3 | 2 | 47 | 11 | 1.27.40
+9 | ORTAKÖY ALEVİ | 4y d e | 51 | E.BOZDAĞ | 38 | 2436 | 27.9 | 2 | 8 | 21 | 11 | 1.27.90
+10 | KANLICA YELİ | 5y k e | 50.5 | A.ASLAN | 36 | 6512 | 33.4 | 2 | 10 | 38 | 10 | 1.28.30
+11 | YENİKÖY RÜZGARI | 4y a e | 50 | R.KETME APApranti | 34 | 4623 | 41 | 1 | 5 | 60 | 10 | 1.28.80
+
+2. Koşu --:-- ŞARTLI 3 , 3 Yaşlı İngilizler, 1600 Kum
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | Gny | AGF | St | KGS | s20 | En İyi D.
+2 | MODA KAPTANI | 3y a e | 57 | H.KARATAŞ | 66 | 1123 | 2.9 | 28 | 2 | 20 | 17 | 1.39.10
+5 | FENERBAHÇE ATEŞİ | 3y k e | 56 | A.SÖZEN | 60 | 2134 | 4.1 | 19 | 5 | 15 | 16 | 1.39.70
+1 | CADDEBOSTAN | 3y a e | 55 | E.AKTUĞ | 56 | 1321 | 5.8 | 14 | 1 | 27 | 15 | 1.40.20
+7 | SUADİYE HATIRA | 3y d e | 54.5 | M.KAYA | 52 | 2413 | 7.6 | 10 | 8 | 34 | 14 | 1.40.80
+3 | GÖZTEPE FIRTINASI | 3y a g | 54 | Ö.YILDIRIM | 49 | 3142 | 9.9 | 8 | 4 | 19 | 14 | 1.41.10
+8 | BOSTANCI UMUT | 3y k e | 53 | A.KURŞUN | 46 | 4231 | 12.7 | 6 | 9 | 44 | 13 | 1.41.60
+4 | KADIKÖY SİSİ | 3y a e | 52.5 | B.AKÇAY | 43 | 1342 | 16.4 | 4 | 3 | 31 | 12 | 1.42.00
+6 | HASANPAŞA RÜZGARI | 3y d e | 52 | G.ÖZÇELİK | 41 | 2413 | 20.8 | 3 | 7 | 52 | 12 | 1.42.40
+9 | SELAMİÇEŞME YELİ | 3y a e | 51.5 | E.BOZDAĞ | 38 | 3524 | 26.1 | 2 | 6 | 26 | 11 | 1.42.90
+10 | ACIBADEM ESİNTİSİ | 3y k e | 51 | A.ASLAN | 35 | 5132 | 32.7 | 1 | 10 | 41 | 11 | 1.43.40
+
+3. Koşu --:-- Handikap 16 , 4 ve Yukarı Araplar, 1900 Kum
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | Gny | AGF | St | KGS | s20 | En İyi D.
+3 | URFA KARTALI | 5y a e | 57.5 | H.ÇİZİK | 70 | 1213 | 3.1 | 24 | 3 | 22 | 17 | 2.03.20
+8 | HARRAN GÜCÜ | 4y k e | 56 | A.SÖZEN | 64 | 2124 | 4.4 | 17 | 8 | 17 | 16 | 2.03.90
+1 | GÖBEKLİTEPE YELİ | 6y a g | 55 | E.AKTUĞ | 59 | 1331 | 6.1 | 13 | 1 | 30 | 15 | 2.04.50
+5 | BALIKLIGÖL FIRTINASI | 5y d e | 54.5 | M.KAYA | 55 | 2413 | 8.3 | 10 | 5 | 36 | 14 | 2.05.00
+7 | TEKTEK DAĞI | 4y a e | 54 | Ö.YILDIRIM | 51 | 3124 | 10.8 | 8 | 7 | 24 | 14 | 2.05.50
+2 | KARACADAĞ RÜZGARI | 5y k e | 53 | A.KURŞUN | 48 | 4231 | 13.9 | 6 | 2 | 48 | 13 | 2.06.00
+9 | CEYLANPINAR ESİNTİSİ | 4y a e | 52.5 | B.AKÇAY | 45 | 1342 | 17.6 | 5 | 9 | 33 | 12 | 2.06.60
+4 | SİVEREK YILDIZI | 7y k g | 52 | G.ÖZÇELİK | 42 | 2413 | 22 | 4 | 4 | 58 | 12 | 2.07.10
+10 | VİRANŞEHİR GECESİ | 5y a e | 51.5 | E.BOZDAĞ | 39 | 3524 | 28.4 | 3 | 10 | 27 | 11 | 2.07.70
+6 | HALFETİ KAPTANI | 4y d e | 51 | A.ASLAN | 36 | 5132 | 35.2 | 2 | 6 | 45 | 10 | 2.08.30
+11 | BOZOVA RÜZGARI | 6y a e | 50.5 | R.KETME APApranti | 33 | 4613 | 44.7 | 1 | 11 | 63 | 10 | 2.08.90
+
+4. Koşu --:-- ŞARTLI 4 , 3 ve Yukarı İngilizler, 1400 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | Gny | AGF | St | KGS | s20 | En İyi D.
+6 | YEŞİLKÖY FIRTINASI | 4y a e | 58 | H.KARATAŞ | 68 | 1112 | 2.6 | 27 | 6 | 14 | 17 | 1.22.90
+2 | ATATÜRK ORMANI | 3y k e | 57 | A.SÖZEN | 62 | 2131 | 3.8 | 20 | 2 | 19 | 16 | 1.23.50
+9 | FLORYA SAHİLİ | 5y d e | 56 | E.AKTUĞ | 57 | 1324 | 5.5 | 15 | 9 | 28 | 15 | 1.24.10
+1 | BAKIRKÖY RÜZGARI | 4y a g | 55 | M.KAYA | 53 | 2413 | 7.2 | 11 | 1 | 35 | 14 | 1.24.70
+7 | ZEYTİNBURNU YELİ | 6y k e | 54 | Ö.YILDIRIM | 50 | 3142 | 9.6 | 8 | 7 | 23 | 14 | 1.25.20
+3 | MERTER ESİNTİSİ | 3y a e | 53 | A.KURŞUN | 47 | 4231 | 12.4 | 6 | 3 | 50 | 13 | 1.25.80
+5 | KAZLIÇEŞME GECESİ | 5y d e | 52.5 | B.AKÇAY | 44 | 1342 | 16.1 | 5 | 5 | 31 | 12 | 1.26.30
+10 | BAHÇELİEVLER RÜZGARI | 4y a e | 52 | G.ÖZÇELİK | 41 | 2413 | 20.5 | 4 | 10 | 40 | 12 | 1.26.90
+4 | GÜNGÖREN FIRTINASI | 7y k g | 51.5 | E.BOZDAĞ | 38 | 3524 | 25.9 | 3 | 4 | 55 | 11 | 1.27.40
+8 | ESENLER YELİ | 3y a e | 51 | A.ASLAN | 35 | 5132 | 33 | 1 | 8 | 22 | 11 | 1.28.00
+
+5. Koşu --:-- Handikap 14 , 4 ve Yukarı İngilizler, 2000 Kum
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | Gny | AGF | St | KGS | s20 | En İyi D.
+1 | BEYKOZ SİSİ | 5y a e | 57 | H.ÇİZİK | 60 | 2134 | 6.5 | 9 | 1 | 26 | 15 | 2.09.10
+2 | ÇENGELKÖY RÜZGARI | 4y k e | 56.5 | A.SÖZEN | 59 | 1324 | 6.8 | 9 | 2 | 31 | 15 | 2.09.40
+3 | ANADOLU HİSARI | 6y d g | 56 | E.AKTUĞ | 58 | 2413 | 7.1 | 9 | 3 | 18 | 14 | 2.09.70
+4 | KAVACIK YELİ | 4y a e | 55.5 | M.KAYA | 57 | 3142 | 7.5 | 8 | 4 | 44 | 14 | 2.10.00
+5 | RİVA KAPTANI | 5y k e | 55 | Ö.YILDIRIM | 56 | 4231 | 8 | 8 | 5 | 37 | 14 | 2.10.30
+6 | ŞİLE FIRTINASI | 7y a e | 54.5 | A.KURŞUN | 55 | 1342 | 8.6 | 8 | 6 | 23 | 13 | 2.10.60
+7 | AĞVA GECESİ | 4y d e | 54 | B.AKÇAY | 54 | 2413 | 9.4 | 8 | 7 | 52 | 13 | 2.10.90
+8 | KARTAL ESİNTİSİ | 5y a g | 53.5 | G.ÖZÇELİK | 53 | 3524 | 10.5 | 7 | 8 | 29 | 13 | 2.11.20
+9 | PENDİK YILDIZI | 4y k e | 53 | E.BOZDAĞ | 52 | 5132 | 11.9 | 7 | 9 | 40 | 12 | 2.11.50
+10 | TUZLA RÜZGARI | 6y a e | 52.5 | A.ASLAN | 51 | 4613 | 13.8 | 6 | 10 | 61 | 12 | 2.11.80
+11 | GEBZE FENERİ | 5y d e | 52 | R.KETME APApranti | 50 | 1342 | 16.4 | 6 | 11 | 33 | 12 | 2.12.10
+12 | DARICA YELİ | 4y a e | 51.5 | A.YILDIZ | 49 | 2413 | 20 | 5 | 12 | 47 | 11 | 2.12.40
+
+6. Koşu --:-- Maiden , 3 Yaşlı İngilizler, 1200 Kum
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | Gny | AGF | St | KGS | s20 | En İyi D.
+4 | SARIYER UMUT | 3y a e | 57 | H.ÇİZİK | 48 | 2 | 3.2 | 25 | 4 | 12 | 16 | 1.13.20
+1 | ZEKERİYAKÖY | 3y k e | 57 | A.SÖZEN | 44 | 3 | 4.9 | 18 | 1 | 22 | 15 | 1.13.90
+7 | AYAZAĞA GECESİ | 3y d e | 55 | E.AKTUĞ | 40 | 4 | 6.7 | 14 | 7 | 30 | 14 | 1.14.50
+2 | MASLAK RÜZGARI | 3y a e | 57 | M.KAYA | 38 | 5 | 9.1 | 10 | 2 | 17 | 14 | 1.15.00
+9 | LEVENT YILDIZI | 3y k e | 55 | Ö.YILDIRIM | 36 | 6 | 12.3 | 8 | 9 | 41 | 13 | 1.15.50
+3 | ETİLER ESİNTİSİ | 3y d e | 57 | A.KURŞUN | 34 | 7 | 15.9 | 6 | 3 | 26 | 12 | 1.16.00
+5 | ULUS KAPTANI | 3y a e | 57 | B.AKÇAY | 32 | 8 | 20.2 | 5 | 5 | 49 | 12 | 1.16.50
+8 | KURUÇEŞME YELİ | 3y k e | 55 | G.ÖZÇELİK | 30 | 9 | 26 | 4 | 8 | 35 | 11 | 1.17.00
+6 | ORTAKÖY FIRTINASI | 3y a e | 57 | E.BOZDAĞ | 28 | 0 | 33.5 | 3 | 6 | 54 | 11 | 1.17.50
+10 | BEBEK UMUT | 3y d e | 55 | A.ASLAN | 26 | 0 | 42 | 2 | 10 | 28 | 10 | 1.18.00

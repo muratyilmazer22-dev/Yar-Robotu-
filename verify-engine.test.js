@@ -110,7 +110,13 @@ test('KURAL B · kaos/sürpriz ayağa tek at yazılmaz (kart etiketi ile kupon a
   assert.equal(planned.audit.ruleB.ok, true, JSON.stringify(planned.audit.ruleB));
   planned.plan.counts.forEach((count, index) => {
     const chaos = planned.plan.chaosFlags[index];
-    assert.equal(Boolean(chaos), picks[index].difficulty.key === 'chaos', `${index + 1}. ayak etiketi kuponla çelişiyor`);
+    const key = picks[index].difficulty.key;
+    // v290 ETİKET <-> AT SAYISI KİLİDİ: etiket ile yazılan at sayısı asla çelişmez.
+    // "Kaos ayak" yalnızca >=4 atta görünür; 2-3 atlı kaos-flag'li ayak "Zorlu/Daha net" etiketi alır.
+    if (key === 'chaos') assert.ok(count >= 4, `${index + 1}. ayak "Kaos ayak" ama ${count} at`);
+    if (key === 'banko') assert.equal(count, 1, `${index + 1}. ayak "Banko ayak" ama ${count} at`);
+    if (key === 'easy') assert.ok(count >= 2 && count <= 3, `${index + 1}. ayak "Daha net ayak" ${count} at`);
+    if (key === 'hard') assert.ok(count >= 3 && count <= 4, `${index + 1}. ayak "Zorlu ayak" ${count} at`);
     if (chaos) assert.ok(count >= 2, `${index + 1}. kaos ayağı tek at`);
   });
 });

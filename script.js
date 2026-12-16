@@ -1959,11 +1959,17 @@ function scoreRace(race, options = {}) {
   const edgeProtectedRanked = window.RaceFeatureFlags && window.RaceFeatureFlags.isEnabled("raceEdgeProtection") === false
     ? protectedRanked
     : window.RaceErrorBoundary?.guard("raceEdgeProtection", () => window.RaceEdgeProtection?.protectRanking(race, protectedRanked, { weights: activeModel.modelWeights || BASE_WEIGHTS }) || protectedRanked, protectedRanked) || protectedRanked;
+  // v290 kilit ve zeka katmanı (değer bonusu, sahte favori cezası, tempo çakışması). İzole ve
+  // deterministik; hiçbir kural tetiklenmezse sıralama bayt-eşit kalır. Modül hata verirse önceki
+  // sıralama AYNEN kullanılır.
+  const v290Ranked = window.RaceV290Locks?.protectRanking
+    ? window.RaceErrorBoundary?.guard("v290Scoring", () => window.RaceV290Locks.protectRanking(race, edgeProtectedRanked, { weights: activeModel.modelWeights || BASE_WEIGHTS }) || edgeProtectedRanked, edgeProtectedRanked) || edgeProtectedRanked
+    : edgeProtectedRanked;
   const tempoProxy = featureFlags.tempoProxy === false
     ? null
     : window.RaceErrorBoundary?.guard("tempoProxy", () => window.RaceTempoProxy?.tempoProxy?.(ranked) || null, null) || null;
-  edgeProtectedRanked.forEach((horse) => { horse.tempoProxy = tempoProxy; });
-  const displayRanked = activeModel.source === "shared-validated" ? edgeProtectedRanked : window.RaceScoring.sortByMarketRank(edgeProtectedRanked);
+  v290Ranked.forEach((horse) => { horse.tempoProxy = tempoProxy; });
+  const displayRanked = activeModel.source === "shared-validated" ? v290Ranked : window.RaceScoring.sortByMarketRank(v290Ranked);
   if (activeModel.source !== "shared-validated") displayRanked.marketFirst = true;
   scoreCache.set(race, displayRanked);
   return displayRanked;

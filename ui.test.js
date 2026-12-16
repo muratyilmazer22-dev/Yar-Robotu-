@@ -757,15 +757,15 @@ test('the edge protection layer is visible, isolated and loaded before script.js
   assert.match(script, /\$\{edgeProtectionBadge\(horse\)\}/);
 });
 
-test('the coupon card shows the budget usage ratio and the version badge is v282', () => {
+test('the coupon card shows the budget usage ratio and the version badge is v290', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const script = fs.readFileSync(path.join(__dirname, 'script.js'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   const worker = fs.readFileSync(path.join(__dirname, 'service-worker.js'), 'utf8');
-  // v282: bütçe kullanım oranı kupon kartında net gösterilir.
+  // v290: bütçe kullanım oranı kupon kartında net gösterilir.
   assert.match(script, /bütçenin %\$\{Math\.round\(\(coupon\.total \/ coupon\.budget\) \* 100\)\}'i/);
   assert.match(script, /const budgetUsage = coupon\.budget > 0/);
-  assert.match(worker, /race-analysis-shell-v282/);
-  assert.match(html, /Sürüm v282/);
+  assert.match(worker, /race-analysis-shell-v290/);
+  assert.match(html, /Sürüm v290/);
 });

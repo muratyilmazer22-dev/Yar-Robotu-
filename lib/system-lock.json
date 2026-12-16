@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "c18d420e7eb1c156bfe909570e9a51c74236ce18084a3bcebf08c29efc99a308",
+    "index.html": "171232cbf4c91d49006e3349f5add18cbd1fbf4ec32e3d9dc756d29e7bdafde4",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -52,7 +52,7 @@
     "lib/column-allocation.js": "53e3242c1341727b51ef06da8ba7275e4fca69d58383b0938bdce3c5f1d1aad6",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
-    "lib/coupon-protection.js": "9c80a644377d179f43fe94b6dc06a990f1b5bed6145b2d1a8d851d4168652776",
+    "lib/coupon-protection.js": "e5c5076a7a906057dbf2e2e8e9b5cc878d9f8123f6e85d7d2fd3b9a1811468c5",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
@@ -90,7 +90,7 @@
     "lib/pedigree-guard.js": "e0d85fa98b75187cd643d0a3f15db9978fda963b1f64cc92ca15e710ad042788",
     "lib/pedigree-history.js": "337a7df01aa1f93985a508989bb3e16dda1fe2b043bd2185c97d415c078c4c08",
     "lib/personal-race-archive.js": "6c5bb980869b1bca214a6e2f067bfa8a072fb636cc896005372796f981552cd1",
-    "lib/pipeline.js": "e7d3603299ba98ba6293960601f43fd738089d441e164891bff54e16522e4cae",
+    "lib/pipeline.js": "02d81716fb4199cb1def6cfe2ded9c499dbcd7952d8de5314746fa1aa41ffc94",
     "lib/pool-confidence.js": "d9d3375e5eeee7e728fb93f83364f087d01be7eb78f41052e8216f104c071f08",
     "lib/pool-value.js": "7565c5875b927512b37a421875d9ea9eeca4ae97aadc70c3cca3d247d5bd4a82",
     "lib/pre-race-check.js": "ba1de460751438420396cdec206bcc3003dba974179719a10e99de375a9e702b",
@@ -128,6 +128,7 @@
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
     "lib/tjk-csv.js": "316551ab591b5f9f5a36c0dea4282401ce868b0e546e757ac4ca13f8ff920aef",
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
+    "lib/v290-locks.js": "e2ada0e3a6fec17b3e90962d38465f44bb00ef76895bd469bb6fc6f72d03d210",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
     "lib/walk-forward-store.js": "d05daa283cb28b477bacd7c03b3260ab636d5a639f9bad37643defeee179b3f4",
@@ -138,7 +139,7 @@
     "parser.js": "f966d2c3a0fef581ea305746dcb8a81b1d134bc3ade62094fbbb73a01abe0d0e",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "6cbf8e19f3853580f8f5a751c3b2b1a8afdc538fdf404e39b04c2c5608859787",
-    "script.js": "3688e48b7c5bd354f832f976f51e93e03c0cc11b624e921b9844305057b706fd",
+    "script.js": "8075b59fc7847b976b53c1288caf0363d23bd2f1d9acb191f3af40eed25da3a7",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -161,7 +162,7 @@
     "scripts/ui-browser-health.js": "0e9e38a8efc1e8d93d94442a3327964226d8fd7881e29689219827c724b460cf",
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "78a70942dc24d3a952e282b414aec2ec2979534dfb735b5d6f94aa2682a37f07",
+    "service-worker.js": "19429defe440637ced983ccea7c833f7fffaf46bdcbb40291cbe1a7b1bd218a7",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -4028,6 +4029,48 @@
       "approvedBy": "openhands",
       "date": "2026-12-16",
       "reason": "v282: bütçe doldurma — lib/column-allocation.js önceliği logGain*k (120 TL 72->96 kolon, monotonluk korunur); script.js kupon kartı bütçe kullanım oranı; index.html/service-worker.js sürüm v282"
+    },
+    {
+      "file": "index.html",
+      "sha256": "171232cbf4c91d49006e3349f5add18cbd1fbf4ec32e3d9dc756d29e7bdafde4",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v290: banko guven esigi + etiket<->at sayisi kilidi + Deger/Sahte Favori + tempo cakismasi (lib/v290-locks.js yeni; coupon-protection, pipeline, script.js, index.html, service-worker.js, AGENTS.md, ui.test.js, verify-engine.test.js guncel; altin kart bayt-esit, plan 432/540)"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "e5c5076a7a906057dbf2e2e8e9b5cc878d9f8123f6e85d7d2fd3b9a1811468c5",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v290: banko guven esigi + etiket<->at sayisi kilidi + Deger/Sahte Favori + tempo cakismasi (lib/v290-locks.js yeni; coupon-protection, pipeline, script.js, index.html, service-worker.js, AGENTS.md, ui.test.js, verify-engine.test.js guncel; altin kart bayt-esit, plan 432/540)"
+    },
+    {
+      "file": "lib/pipeline.js",
+      "sha256": "02d81716fb4199cb1def6cfe2ded9c499dbcd7952d8de5314746fa1aa41ffc94",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v290: banko guven esigi + etiket<->at sayisi kilidi + Deger/Sahte Favori + tempo cakismasi (lib/v290-locks.js yeni; coupon-protection, pipeline, script.js, index.html, service-worker.js, AGENTS.md, ui.test.js, verify-engine.test.js guncel; altin kart bayt-esit, plan 432/540)"
+    },
+    {
+      "file": "lib/v290-locks.js",
+      "sha256": "e2ada0e3a6fec17b3e90962d38465f44bb00ef76895bd469bb6fc6f72d03d210",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v290: banko guven esigi + etiket<->at sayisi kilidi + Deger/Sahte Favori + tempo cakismasi (lib/v290-locks.js yeni; coupon-protection, pipeline, script.js, index.html, service-worker.js, AGENTS.md, ui.test.js, verify-engine.test.js guncel; altin kart bayt-esit, plan 432/540)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "8075b59fc7847b976b53c1288caf0363d23bd2f1d9acb191f3af40eed25da3a7",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v290: banko guven esigi + etiket<->at sayisi kilidi + Deger/Sahte Favori + tempo cakismasi (lib/v290-locks.js yeni; coupon-protection, pipeline, script.js, index.html, service-worker.js, AGENTS.md, ui.test.js, verify-engine.test.js guncel; altin kart bayt-esit, plan 432/540)"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "19429defe440637ced983ccea7c833f7fffaf46bdcbb40291cbe1a7b1bd218a7",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v290: banko guven esigi + etiket<->at sayisi kilidi + Deger/Sahte Favori + tempo cakismasi (lib/v290-locks.js yeni; coupon-protection, pipeline, script.js, index.html, service-worker.js, AGENTS.md, ui.test.js, verify-engine.test.js guncel; altin kart bayt-esit, plan 432/540)"
     }
   ]
 }
