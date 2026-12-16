@@ -736,3 +736,23 @@ test('the intelligence layer is loaded, isolated and rendered behind a guard', (
   assert.match(script, /Yerli dinamik:/);
   assert.match(script, /Resmi eküri:/);
 });
+
+test('the edge protection layer is visible, isolated and loaded before script.js', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(path.join(__dirname, 'script.js'), 'utf8');
+  const worker = fs.readFileSync(path.join(__dirname, 'service-worker.js'), 'utf8');
+  assert.match(html, /<script src="\/lib\/race-edge-protection\.js"><\/script>/);
+  assert.ok(html.indexOf('/lib/race-edge-protection.js') < html.indexOf('/script.js'), 'modül script.js\'ten önce yüklenmeli');
+  assert.match(worker, /"\.\/lib\/race-edge-protection\.js"/);
+  assert.match(html, /\.edge-protection\{/);
+  assert.match(html, /\.edge-protection-badge\{/);
+  assert.match(script, /const edgeProtectedRanked = window\.RaceFeatureFlags && window\.RaceFeatureFlags\.isEnabled\("raceEdgeProtection"\) === false/);
+  assert.match(script, /window\.RaceErrorBoundary\?\.guard\("raceEdgeProtection", \(\) => window\.RaceEdgeProtection\?\.protectRanking/);
+  assert.match(script, /window\.RaceErrorBoundary\?\.guard\("raceEdgeProtectionLeg", \(\) => window\.RaceEdgeProtection\?\.protectLeg/);
+  assert.match(script, /window\.RaceErrorBoundary\?\.guard\("raceEdgeProtectionPicks", \(\) => window\.RaceEdgeProtection\.applyToPicks/);
+  assert.match(script, /const edgeProtectionNote = edgeProtectionMarkup\(ranked\)/);
+  assert.match(script, /\$\{edgeProtectionNote\}/);
+  assert.match(script, /\$\{edgeProtectionBadge\(horse\)\}/);
+});
