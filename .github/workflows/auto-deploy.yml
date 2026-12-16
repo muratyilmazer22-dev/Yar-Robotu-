@@ -40,6 +40,9 @@ jobs:
       - name: Run end-to-end smoke test
         run: npm run smoke
 
+      - name: Run v290 health gates (price/plan/end-to-end, 6 engines)
+        run: npm run v290:health
+
       - name: Verify system lock
         run: npm run lock:verify
 
