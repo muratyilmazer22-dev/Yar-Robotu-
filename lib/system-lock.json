@@ -162,7 +162,7 @@
     "scripts/ui-browser-health.js": "0e9e38a8efc1e8d93d94442a3327964226d8fd7881e29689219827c724b460cf",
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "19429defe440637ced983ccea7c833f7fffaf46bdcbb40291cbe1a7b1bd218a7",
+    "service-worker.js": "fab98e590f6d8037faadd66da9ab8648a9046c56fe1b6fa5bdbc8ffd7ec8f250",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -4092,6 +4092,13 @@
       "approvedBy": "kullanici",
       "date": "2026-12-16",
       "reason": "v290 protokol sertlestirme: cikti/kosmaz atlar scoreRace+buildLeg+v290'de suzulur (puan/banko/kupon disi); dusuk butcede kaos>=4 uyarisi arayuze eklendi (sistem kilitlenmez, ekonomik kurgu uretilir); maiden/tay NaN guvenligi ve valueRatio payda guard testle pinlendi; frozen coupon-protection hash guncel"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "fab98e590f6d8037faadd66da9ab8648a9046c56fe1b6fa5bdbc8ffd7ec8f250",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v290 sertlestirme: service-worker.js baytlari degistirildi (ayni CACHE_NAME v290) ki donen istemciler yeni script.js/coupon-protection.js/v290-locks.js varliklarini cache:reload ile yeniden onbellege alsin"
     }
   ]
 }
