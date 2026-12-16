@@ -132,6 +132,10 @@
     .intel-badge{display:inline-block;padding:1px 6px;border-radius:10px;background:#68a9ff22;color:var(--accent);font-size:11px;font-weight:650}
     .intel-badge.good{background:#4ade8022;color:#15803d}
     .intel-badge.warn{background:#f59e0b26;color:#b45309}
+    .v290-badges{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+    .v290-badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:650;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+    .v290-badge.good{background:#4ade8022;color:#15803d}
+    .v290-badge.warn{background:#f59e0b26;color:#b45309}
     .intel-strong{color:var(--amber);font-weight:650}
     .horse{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--line)}
     .horse:last-child{border-bottom:0}
@@ -471,6 +475,7 @@
   <script src="/lib/chaos-legs.js"></script>
   <script src="/lib/column-allocation.js"></script>
   <script src="/lib/v290-locks.js"></script>
+  <script src="/lib/v290-orchestrator.js"></script>
   <script src="/lib/coupon-optimizer.js"></script>
   <script src="/lib/ekuri.js"></script>
   <script src="/lib/workout.js"></script>

@@ -33,3 +33,5 @@ jobs:
         run: npm run smoke
       - name: Verify system lock
         run: npm run lock:verify
+      - name: Run build gate (frozen core + determinism + version)
+        run: npm run build
