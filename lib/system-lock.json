@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "eaf6b933b2b58319ad4d8d90b4402931faecc35a7dcbb4679dd6e5895c53436d",
+    "index.html": "5c51f2d0991d7419e8011d006553254dde08d12a1da68943d3c42f66fdcc3bbc",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -49,12 +49,13 @@
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
     "lib/chaos-legs.js": "1243c5845cd15786c319eb493521265dca144b0abd45fb64df584d5736ac1aca",
-    "lib/column-allocation.js": "53e3242c1341727b51ef06da8ba7275e4fca69d58383b0938bdce3c5f1d1aad6",
+    "lib/column-allocation.js": "b9757b663e2ef49a908d12c90056d60eca4b4358fa681dc2fa5f502ff8ea7a3d",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
     "lib/coupon-protection.js": "e537744466bfb2ce2358075995c4f2ad6a21b25d8b05d725f71b999587900c16",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
+    "lib/data-fallback.js": "3ded79ca17f27fcb20dcc7d554321a16d861fea31cc5210d5b386d0c051dbb8e",
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
     "lib/db/index.js": "555bacac4f4e069b77c4803f9c9aa2f3727b327ba2dc5e78be402a94a3ef3e7d",
     "lib/db/schema.js": "0b0c36c63ddedaf1c6b70a0d118e2112a4ea4d18c4493b410a264c72591277b6",
@@ -100,7 +101,7 @@
     "lib/program-snapshot.js": "279501a3b826fc655dbc1f0a08dba440b3175d7a022aad25fcf9dd1f78dd2d44",
     "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
-    "lib/race-edge-protection.js": "d1363384df4e0167e4f6f4c7b154e98e74a12eef797a274ad285c7c9f6c3aca7",
+    "lib/race-edge-protection.js": "f76fdff452b49e7b97d3df9a22bfbcfcd5bbfc29380938e00055d3f33dd71911",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
     "lib/ranking-change-watch.js": "3e961df000108300201eee300a035dc57c584a6bdeb51551de4dfac86b753aec",
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
@@ -137,10 +138,10 @@
     "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
     "package.json": "a2d3098a85f3b6513527ffe947824e5095767cd40e2eeb551cbdbbe10f0a8aa4",
-    "parser.js": "f966d2c3a0fef581ea305746dcb8a81b1d134bc3ade62094fbbb73a01abe0d0e",
+    "parser.js": "c172e00a613bbcc2a23be5ff4fa22a5994eb08c21341ade01b18df3004334710",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "6cbf8e19f3853580f8f5a751c3b2b1a8afdc538fdf404e39b04c2c5608859787",
-    "script.js": "a3da76c67e249f0196d1f5fb5daf5963b041426d53978fdc8a28a0fdbb765977",
+    "script.js": "fd4e8e121ce523070d65e2a3cbd4a39de28d4be42ccda7f432c2de434f790093",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -164,7 +165,7 @@
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/v290-health-check.js": "0f5f51eb8ba2fe15100fe258923f787a0d90c7082df3195055e9bbcdfc7c621a",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "ae5f102ce968237478a310ad597efd43cfad9b0dbe475cb624428f597984dc65",
+    "service-worker.js": "1de4f717dc837515b8aa52b668852b49c63626be0040a02b90d6f6b68623b265",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -4199,6 +4200,62 @@
       "approvedBy": "openhands",
       "date": "2026-12-16",
       "reason": "v290 audit hardening: pipeline pool-wide legsToPicks fix, script.js localStorage v290 migration, orchestrator engine accessor, v290 health gate + CI wiring, SW re-precache comment"
+    },
+    {
+      "file": "index.html",
+      "sha256": "5c51f2d0991d7419e8011d006553254dde08d12a1da68943d3c42f66fdcc3bbc",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v291: veri eksik (yabanci/para birimi) korumasi — AGF ilk-2 capasi, jokey/antrenor agirligi, banko adayi/riskli ayak butce dagitimi. Yerli veri dolu kart degismedi (altin 432/540)."
+    },
+    {
+      "file": "lib/column-allocation.js",
+      "sha256": "b9757b663e2ef49a908d12c90056d60eca4b4358fa681dc2fa5f502ff8ea7a3d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v291: veri eksik (yabanci/para birimi) korumasi — AGF ilk-2 capasi, jokey/antrenor agirligi, banko adayi/riskli ayak butce dagitimi. Yerli veri dolu kart degismedi (altin 432/540)."
+    },
+    {
+      "file": "lib/data-fallback.js",
+      "sha256": "c5db1574dbab60dca7bbd1b7fcfcfabeb77a2bcedc3cbac8a4d68008e3e67a11",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v291: veri eksik (yabanci/para birimi) korumasi — AGF ilk-2 capasi, jokey/antrenor agirligi, banko adayi/riskli ayak butce dagitimi. Yerli veri dolu kart degismedi (altin 432/540)."
+    },
+    {
+      "file": "lib/race-edge-protection.js",
+      "sha256": "f76fdff452b49e7b97d3df9a22bfbcfcd5bbfc29380938e00055d3f33dd71911",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v291: veri eksik (yabanci/para birimi) korumasi — AGF ilk-2 capasi, jokey/antrenor agirligi, banko adayi/riskli ayak butce dagitimi. Yerli veri dolu kart degismedi (altin 432/540)."
+    },
+    {
+      "file": "parser.js",
+      "sha256": "c172e00a613bbcc2a23be5ff4fa22a5994eb08c21341ade01b18df3004334710",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v291: veri eksik (yabanci/para birimi) korumasi — AGF ilk-2 capasi, jokey/antrenor agirligi, banko adayi/riskli ayak butce dagitimi. Yerli veri dolu kart degismedi (altin 432/540)."
+    },
+    {
+      "file": "script.js",
+      "sha256": "fd4e8e121ce523070d65e2a3cbd4a39de28d4be42ccda7f432c2de434f790093",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v291: veri eksik (yabanci/para birimi) korumasi — AGF ilk-2 capasi, jokey/antrenor agirligi, banko adayi/riskli ayak butce dagitimi. Yerli veri dolu kart degismedi (altin 432/540)."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "1de4f717dc837515b8aa52b668852b49c63626be0040a02b90d6f6b68623b265",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v291: veri eksik (yabanci/para birimi) korumasi — AGF ilk-2 capasi, jokey/antrenor agirligi, banko adayi/riskli ayak butce dagitimi. Yerli veri dolu kart degismedi (altin 432/540)."
+    },
+    {
+      "file": "lib/data-fallback.js",
+      "sha256": "3ded79ca17f27fcb20dcc7d554321a16d861fea31cc5210d5b386d0c051dbb8e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v291: data-fallback olu AGF pay yardimcisi kaldirildi; AGENTS v291 notu."
     }
   ]
 }

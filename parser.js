@@ -695,6 +695,25 @@
     return { date, city, country: countryName, countryCode: country?.code || '', venueConfig: explicitCourseConfig };
   }
 
+  // Bültenin para birimi: yabancı kartların "İkramiye: 24.000 $" satırı ülke kodu okunamasa
+  // bile kartın yurt dışı olduğunu gösterir (veri eksik modu için güvenli ikinci sinyal).
+  function detectBulletinCurrency(text) {
+    const folded = fold(text);
+    const prize = folded.match(/(?:ikramiye|odul|prize)[\s\S]{0,400}/)?.[0] || '';
+    const scan = (section) => (/\$/.test(section) ? '$'
+      : /£/.test(section) ? '£'
+        : /€/.test(section) ? '€'
+          : /(?:₺|\btl\b)/.test(section) ? 'TL'
+            : /\d[\d.,]*\s*t(?=\s*\d)/.test(section) ? 'TL' : '');
+    const fromPrize = scan(prize);
+    if (fromPrize) return fromPrize;
+    // İkramiye satırı yoksa yalnızca döviz işaretlerine bakılır (TL varsayılanı uydurulmaz).
+    if (/\$/.test(text)) return '$';
+    if (/£/.test(text)) return '£';
+    if (/€/.test(text)) return '€';
+    return '';
+  }
+
   function parseRaceConditions(text) {
     const lines = String(text || '').replace(/\u00a0/g, ' ').split(/\r?\n/).map(fold);
     const weatherMatch = lines.map((line) => line.match(/(?:hava durumu|hava)\s*[:：-]\s*(parcali bulutlu|az bulutlu|gunesli|acik|bulutlu|kapali|yagmurlu|saganak|sisli|ruzgarli|karli|kar yagisli)/)).find(Boolean);
@@ -1294,12 +1313,14 @@
         horse.couplingGroup = unlabelledEkuri.length === 2 ? 'TEXT_EKURI' : '';
       }
     }
+    const bulletinCurrency = detectBulletinCurrency(text);
     for (const race of races) {
       race.date = metadata.date;
       race.city = metadata.city;
       race.country = metadata.country;
       race.countryCode = metadata.countryCode;
       race.venueConfig = metadata.venueConfig;
+      race.currency = bulletinCurrency;
     }
     const parsedRaces = races.filter((race) => race.horses.length > 0);
     const parsedNumbers = new Set(parsedRaces.map((race) => race.no));
@@ -1365,5 +1386,5 @@
     return parseRacesDetailed(text, options).races;
   }
 
-  return { parseRaces, parseRacesDetailed, parseRaceConditions, parseBulletinMetadata, parseBulletinVenues, parseTack, parseMargin, parseOdds, parseRaceDistanceSurface, COUNTRIES, FOREIGN_VENUES };
+  return { parseRaces, parseRacesDetailed, parseRaceConditions, parseBulletinMetadata, parseBulletinVenues, parseTack, parseMargin, parseOdds, parseRaceDistanceSurface, detectBulletinCurrency, COUNTRIES, FOREIGN_VENUES };
 });
