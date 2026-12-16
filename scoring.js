@@ -718,7 +718,12 @@
     const bulletinRace = Object.fromEntries(bulletinFields.filter((key) => source[key] !== undefined).map((key) => [key, source[key]]));
     bulletinRace.horses = (Array.isArray(source.horses) ? source.horses : []).map((horse, index) => {
       const runner = horse && typeof horse === 'object' ? horse : {};
-      const fields = ['number', 'horseNumber', 'no', 'name', 'sire', 'dam', 'damSire', 'origin', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'agfPrevious', 'agfValues', 'odds', 'oddsPrevious', 'weight', 'weightExtra', 'timePace', 'daysSinceLastRace', 'restDays', 'bestTime', 's20', 'age', 'sex', 'couplingGroup', 'startStall', 'owner', 'jockey', 'trainer', 'tack', 'scratched', 'speed', 'basicSpeed', 'speedRating', 'workoutFit', 'workout', 'workoutTime', 'workoutSignal', 'runningStyle', 'style', 'runningType', 'styleConfidence'];
+      const fields = ['number', 'horseNumber', 'no', 'name', 'sire', 'dam', 'damSire', 'origin', 'hp', 'handicapPoints', 'form', 'last6', 'agf', 'agfPrevious', 'agfValues', 'odds', 'oddsPrevious', 'weight', 'weightExtra', 'timePace', 'daysSinceLastRace', 'restDays', 'bestTime', 's20', 'age', 'sex', 'couplingGroup', 'startStall', 'owner', 'jockey', 'trainer', 'tack', 'scratched', 'speed', 'basicSpeed', 'speedRating', 'workoutFit', 'workout', 'workoutTime', 'workoutSignal', 'runningStyle', 'style', 'runningType', 'styleConfidence',
+        // v300: KORUMA BAYRAKLARI BEYAZ LİSTEDE. Önce `mustInclude` bu listede olmadığı için
+        // `foreignRaceAnalyzer.markMorningLine` (YD morning-line) ve koruma katmanlarının yazdığı
+        // işaret puanlama çıkışında siliniyordu; `coupon-protection.promoteRequired` korunacak atı
+        // hiç göremiyor, `singleFloorOf` da tek-at yasağını okuyamıyordu.
+        'mustInclude', 'parentheticalHorseNumber', 'preventSingle', 'longBreakSignal', 'overbetRisk', 'firstTimeTrack', 'agfPool', 'marketFavorite', 'marketContender', 'isCoupled', 'ekuriNote'];
       const safeRunner = Object.fromEntries(fields.filter((key) => runner[key] !== undefined).map((key) => [key, runner[key]]));
       // Bültende kapı numarası "St" sütununda `programStartNumber` olarak durur; model ise
       // `startStall` okur. Eşleme yoksa yapıştırılan kartta kapı sinyali sessizce ölü kalıyordu

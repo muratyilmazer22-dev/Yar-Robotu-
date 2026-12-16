@@ -87,6 +87,41 @@
     return Boolean(name) && !/^(?:%?\s*\d+(?:[.,]\d+)?\s*%?|[-–—]+)$/.test(name);
   }
 
+
+  // v300 BAŞLIKSIZ SATIR İSTATİSTİKLERİ.
+  // Başlıksız (sekme/pipe ile yapıştırılmış) satırın sırası şudur:
+  //   N · At İsmi · Yaş · Orijin · Sıklet · Jokey · Sahip · Antrenör · St · HP · Son 6 · KGS · s20 · İdm · Gny · AGF
+  // Eski kod Son 6'yı `/^\d{3,6}$/` ile arıyordu; 2 haneli "18" bu desene uymadığı için hem Son 6 hem de
+  // ardından gelen KGS sessizce düşüyordu. Artık Gny/AGF hücresinden geriye doğru kısa tam sayı koşusu
+  // (St · HP · Son 6 · KGS · s20) okunur: St = koşu[0], HP = koşu[1], Son 6 = koşu[2], KGS = koşu[3].
+  // İdm derecesi (1.02.15) ve "-" yer tutucuları koşuyu bozmaz; boş s20 hücresi atlanır.
+  const HEADERLESS_STAT = /^\d{1,6}$/;
+  const WORKOUT_TIME = /^\d{1,2}[.:]\d{2}[.:]\d{2}$/;
+  function headerlessStatRun(cells) {
+    const list = Array.isArray(cells) ? cells : [];
+    // Çapa AGF hücresidir: sıklet ("59,5") de ondalık göründüğü için Gny'yi ondan ayırmak gerekir.
+    const stopIndex = list.findIndex((cell) => /%/.test(String(cell ?? '')));
+    const stop = stopIndex > 0 ? stopIndex : list.length;
+    const run = [];
+    for (let index = stop - 1; index >= 0; index -= 1) {
+      const cell = String(list[index] ?? '').trim();
+      if (!cell) continue;
+      if (HEADERLESS_STAT.test(cell)) { run.unshift(cell); continue; }
+      if (/^\d{1,2}\s*DS$/i.test(cell)) { run.unshift(cell.replace(/\D/g, '')); continue; }
+      // Gny (ondalık oran) ve İdm derecesi koşunun parçası değildir; "-" yer tutucusu da atlanır.
+      if (/^\d{1,3}[.,]\d{1,2}$/.test(cell)) continue;
+      if (WORKOUT_TIME.test(cell) || /^[-–—]+$/.test(cell)) continue;
+      break;
+    }
+    // Tam TJK sırası (St · HP · Son 6 · KGS · s20) ancak 4+ hücre varsa güvenilir. Daha kısa
+    // koşularda sıra belirsizdir (sıklet/HP/Son 6 birbirine karışır), bu yüzden çağıran eski
+    // 3-6 haneli Son 6 aramasını kullanır ve uydurma alan yazılmaz.
+    if (run.length >= 4) {
+      return { start: run[0], hp: run[1], form: run[2], kgs: run[3], s20: run[4] ?? null };
+    }
+    return { start: null, hp: null, form: '', kgs: null, s20: null };
+  }
+
   // A wrapped row can leave only value cells on a line of their own (odds, AGF, HP, time).
   // Such a line is a continuation fragment, never a horse row.
   const VALUE_FRAGMENT_CELL = /^(?:%?\s*\d+(?:[.,:]\d+)*(?:\(\d+\))?\s*%?(?:\s*\+\s*\d+(?:[.,]\d+)?)?|[-–—]+)?$/;
@@ -1255,7 +1290,14 @@
       }
 
       const horseMatch = rowName.match(/\((\d{1,2})\)/);
-      horseNumber = current.status === 'finished' ? null : horseMatch ? Number(horseMatch[1]) : legacyNo;
+      // v300: satırın ilk hücresi gerçek program numarasıdır (N). Adın sonundaki parantez kapı/ÜGD
+      // numarasıdır ve N varken program numarası sanılmaz; N yoksa parantez yedek kalır.
+      const hasProgramNumber = Number.isSafeInteger(legacyNo) && legacyNo > 0;
+      horseNumber = current.status === 'finished'
+        ? null
+        : hasProgramNumber
+          ? legacyNo
+          : horseMatch ? Number(horseMatch[1]) : null;
       if (current.status === 'finished' && horseMatch && !Number.isFinite(assumedRank)) assumedRank = Number(horseMatch[1]);
       if (current.status !== 'finished') assumedRank = null;
       const rawName = cleanRunnerName(stripTackNotes(rowName));
@@ -1268,7 +1310,10 @@
       const agfText = cells.find((cell) => /%\s*\d/.test(cell)) || '';
       const agfMatch = agfText.match(/%\s*(\d+(?:[.,]\d+)?)/);
       const age = cells.find((cell) => /^\d+y\s+[a-z]\s+[a-z]$/i.test(cell)) || '';
-      const form = cells.find((cell) => /^\d{3,6}$/.test(cell)) || '';
+      // v300: Son 6 / KGS / HP / St / s20 tek bir kısa tam sayı koşusundan okunur (2 haneli "18" dahil).
+      // Koşu kısa/başka düzenliyse eski 3-6 haneli arama korunur (uydurma alan yazılmaz).
+      const stats = headerlessStatRun(cells);
+      const form = stats.form || (cells.find((cell) => /^\d{3,6}$/.test(cell)) || '');
       const jockey = '';
       current.horses.push({
         no: horseNumber,
@@ -1282,8 +1327,10 @@
         age,
         weight,
         weightExtra: parseWeightExtra(cells.find((cell) => /^\d{2}(?:[.,]\d)?(?:\s*\+\s*\d+(?:[.,]\d+)?)?/.test(cell))),
-        handicapPoints: null,
-        programStartNumber: null,
+        handicapPoints: stats.hp === null || stats.hp === undefined ? null : parseNumber(stats.hp),
+        programStartNumber: stats.start === null || stats.start === undefined ? null : parseNumber(stats.start),
+        daysSinceLastRace: stats.kgs === null || stats.kgs === undefined ? null : parseNumber(stats.kgs),
+        s20: stats.s20 === null || stats.s20 === undefined ? null : parseNumber(stats.s20),
         jockey,
         trainer: '',
         form,

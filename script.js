@@ -716,6 +716,9 @@ let lastAnalysis = [];
 const DEFAULT_COUPON_BUDGET = 80;
 let lastCoupons = {};
 let lastAnalyzedBulletin = "";
+// v300: son analiz edilen bülten yabancı mı? Hipodrom başlığı olmayan kartta ülke kodu boş kalır;
+// kupon koruması (banko yok / Gny ağırlığı) bu bayrakla yabancı modda çalışır.
+let bulletinIsForeign = false;
 let lastParsedRaces = [];
 let lastPreRaceCheck = "";
 let lastRankingChangeWarning = "";
@@ -2613,7 +2616,10 @@ function couponLegsForRaces(races) {
   return races.map((race) => {
     const ranked = window.RaceEkuri.selectionUnits(scoreRace(race, { snapshot: analysisSnapshot }));
     const countryCode = String(race.countryCode || race.country || "").toLocaleUpperCase("tr-TR");
-    const foreignContext = Boolean(countryCode && !["TR", "TÜRKİYE", "TURKIYE", "TURKEY"].includes(countryCode));
+    // v300: hipodromsuz yabancı kartta ülke kodu boş kalır; bülten satırları yabancıysa koruma
+    // katmanı yabancı modda çalışır (banko yok, Gny ağırlığı).
+    const foreignContext = Boolean(countryCode && !["TR", "TÜRKİYE", "TURKIYE", "TURKEY"].includes(countryCode))
+      || (!countryCode && bulletinIsForeign);
     const options = { foreignContext, marketFirst };
     const guardMaiden = (leg) => (window.RaceFeatureFlags && window.RaceFeatureFlags.isEnabled("maidenProtection") === false
       ? leg
@@ -2693,6 +2699,22 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0) {
     } else {
       return { error: planned.error };
     }
+  }
+  // v300 — WILDCARD'LAR KORUMALI PLANDA AKTİF. `applyFormWildcard` (Sinyaller uyumlu form atı) ve
+  // `applySurpriseWildcard` (Sürpriz adayı) yalnız kalan bütçeyi kullanır ve plan doğrulamadan
+  // geçmezse uygulanmaz; böylece taban/kaos kuralları (KURAL B) bozulmaz.
+  // Doğrulama `lib/coupon-protection.verifyPlan` ile yapılır (kupon kompozisyonu script.js'e taşınmaz).
+  if (!planned.economy && window.CouponOptimizer?.applyFormWildcard && window.RaceCouponProtection?.verifyPlan) {
+    const applyWildcard = (current, apply) => {
+      if (!current?.ok) return current;
+      const candidate = window.RaceErrorBoundary?.guard?.("couponWildcard", () => apply(current.plan), null)
+        ?? apply(current.plan);
+      if (!candidate) return current;
+      const verified = window.RaceErrorBoundary?.guard?.("couponWildcardVerify", () => window.RaceCouponProtection.verifyPlan(picks, candidate), null);
+      return verified?.ok ? { ...current, plan: candidate } : current;
+    };
+    planned = applyWildcard(planned, (plan) => window.CouponOptimizer.applyFormWildcard(picks, plan, budget, unit, true));
+    planned = applyWildcard(planned, (plan) => window.CouponOptimizer.applySurpriseWildcard(picks, plan, budget, unit, { enabled: true, count: surpriseCount }));
   }
   const { plan, selectedMode, modeReason, modeSelection } = planned;
   const columns = plan.columns;
@@ -2961,10 +2983,13 @@ function updateUnitPriceHint({ apply = false, venueText = "", foreign = false, r
   // When the parser resolves no venue, the bulletin text still names the meeting, so it is the
   // fallback source. The optimizer ignores it for a domestic card (a Turkish course name wins).
   const hintText = String(venueText || "").trim() || String(rawText || "").slice(0, 4000);
+  // v300: fiyat `config/rules.json` → unitPrices; yabancılık kararı parser ülke kodu, başlık metni
+  // ve (yeni) bülten satırlarındaki ülke kodları / döviz işaretinden gelir. Hipodrom başlığı
+  // yapıştırılmasa bile "(ARG)" satırları kartı Yabancı (1,00 TL) yapar.
   // The hint is advisory: a parser or module failure must never stop typing or analysis.
   const detected = window.RaceErrorBoundary?.guard
-    ? window.RaceErrorBoundary.guard("unit-price", () => window.CouponOptimizer?.recommendedUnitPrice?.(hintText, { foreign }), null)
-    : window.CouponOptimizer?.recommendedUnitPrice?.(hintText, { foreign });
+    ? window.RaceErrorBoundary.guard("unit-price", () => window.RaceUnitPrice?.resolveUnitPrice?.({ venueText: hintText, rawText, foreign }), null)
+    : window.RaceUnitPrice?.resolveUnitPrice?.({ venueText: hintText, rawText, foreign });
   const recommended = detected && Number.isFinite(Number(detected.price))
     ? detected
     : { price: 1.25, label: "TJK Yerli 6'lı Ganyan (varsayılan)" };
@@ -3074,11 +3099,12 @@ function syncVenueFromBulletin(text) {
     ({ metadata, venues } = venueMetadataFor(text));
   } catch {
     setVenueNotice("Hipodrom otomatik algılanamadı; analiz hipodrom etiketi olmadan başlar.", true);
-    updateUnitPriceHint({ apply: true, venueText: "", foreign: false, rawText: text });
+    updateUnitPriceHint({ apply: true, venueText: "", foreign: Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(text)), rawText: text });
     return;
   }
   const venueText = [metadata.city, metadata.country].filter(Boolean).join(" · ");
-  const foreign = venueIsForeign(metadata, venues);
+  // v300: hipodrom başlığı yoksa kart satırlardaki ülke kodlarından (ARG/USA/…) tanınır.
+  const foreign = venueIsForeign(metadata, venues) || Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(text));
   if (metadata.city) {
     setVenueNotice(`${venueText} otomatik algılandı.`);
     updateUnitPriceHint({ apply: true, venueText, foreign, rawText: text });
@@ -3428,6 +3454,8 @@ async function runAnalysis(onProgress) {
   const venueCandidates = window.RaceParser.parseBulletinVenues?.(input) || [];
   const metadata = metadataWithActiveTrack(input, window.RaceParser.parseBulletinMetadata(input), venueCandidates);
   const venue = resolveVenue(metadata, input);
+  bulletinIsForeign = venueIsForeign(metadata, venueCandidates)
+    || (!venue.city && Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(input)));
   const venueAmbiguous = !venue.city && venueCandidates.length > 1;
   const couponCity = String(venue.city || "").slice(0, 80);
   const bulletinDate = metadata.date || "";

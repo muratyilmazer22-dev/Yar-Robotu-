@@ -1698,10 +1698,19 @@ test('at numarası kapı numarasından alınırsa kupon bloklanır', () => {
   assert.equal(dropped.races.length, 0);
   assert.match(dropped.warnings.join(' '), /okunabilir at satırı bulunamadı/);
 
-  // Başlık hiç yoksa numara parantezden (kapı numarası) alınır: bloklayıcı uyarı çıkar.
+  // v300: başlık hiç yoksa bile satırın ilk hücresi gerçek program numarasıdır (N). Adın sonundaki
+  // parantez kapı numarası olarak kalır ve kupon BLOKLANMAZ; 2 haneli Son 6 ("18") ve KGS de düşmez.
   const headerless = parseRacesDetailed([...base, ...rows].join('\n'));
-  assert.deepEqual(headerless.races[0].horses.map((horse) => horse.no), [7, 1, 8]);
-  assert.match(headerless.warnings.join(' '), /at numarası sütunu \(N\) okunamadı/);
+  assert.deepEqual(headerless.races[0].horses.map((horse) => horse.no), [1, 2, 3]);
+  assert.deepEqual(headerless.races[0].horses.map((horse) => horse.parentheticalHorseNumber), [7, 1, 8]);
+  assert.deepEqual(headerless.warnings, []);
+  // Bu satır 11 hücreli (St · HP · Son 6): tam TJK koşusu olmadığı için yalnız Son 6 okunur.
+  assert.equal(headerless.races[0].horses[0].form, '605551');
+
+  // N sütunu gerçekten yoksa (satır adla başlıyor) numara parantezden alınır ve kupon bloklanır.
+  const withoutNumberColumn = parseRacesDetailed([...base, ...rows.map((row) => row.split('\t').slice(1).join('\t'))].join('\n'));
+  assert.deepEqual(withoutNumberColumn.races[0].horses.map((horse) => horse.no), [7, 1, 8]);
+  assert.match(withoutNumberColumn.warnings.join(' '), /at numarası sütunu \(N\) okunamadı/);
 });
 
 test('reads s20 and owner by header, and keeps s20 null when the column is missing', () => {

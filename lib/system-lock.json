@@ -6,6 +6,7 @@
     ".github/workflows/gate-summary.yml": "246ca2d5a5deb69b24169de39587ff7afca2a10a0aa36d78b5e1a42d57f3ed40",
     ".github/workflows/health-check.yml": "2afb7e4662676f34957e4b9f021c61e3faf244d141e25fc3fe8ca4ef464add17",
     ".github/workflows/import-tjk.yml": "be91a710d7359249d9660f407888c24dd9da7470351a28e55e0123b49a247464",
+    ".github/workflows/regression-lock.yml": "9eb7e33501c9e71bbbaaf27e5661f8f4efb3182df2f1fdac45c4196960fcdc51",
     ".github/workflows/test.yml": "ba10a675e247e13ec939205c608cc0a277200fb12e889a356846cae46d3a86bc",
     "api/backtest.js": "c8ea4ea571c9744805235c5e31d084c5e2988209cfad574b407e4a29437e465f",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
@@ -17,6 +18,7 @@
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
     "aygir_veritabani.json": "0ec9de5663a83ef9ea40bec5988601fae7d6f1953e40add9563747c6cbdfb28a",
     "class-history.js": "b8ed4be39373a5316809af1f2b90ea6871c931cd5523472b8fede139486a75e2",
+    "config/rules.json": "394dbc7ced8bb31e1daad1ce9f82119795ed96e26a8578571b2b66c6d9efff65",
     "db/migrations/20261204_bulletin_fiction_documents.sql": "6ad11fb50d6bb57e92bc2ad23e2f52ae9d88c5bcd3cda2ee0fa303f37b481283",
     "db/migrations/20261207_core_tables.sql": "a1d46f108dfbb00d59d2a9f9a1f1cd409fe8eb3938402eca053d82c620efde8f",
     "db/migrations/20261211_program_snapshots.sql": "2d3a85c0cc42a8081b2972a2f798da0d2c09fc410d137b7f1ee7842c89d2958e",
@@ -25,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "5ca09544d4798ae9e589b920324d43f9265f2632deeba99298363663737ea68b",
+    "index.html": "04cc7e975ab8fce2cd6e8fe185ac1f3048dd6face62d07b0317bdf28c9c9cb07",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -49,7 +51,7 @@
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
     "lib/chaos-legs.js": "1243c5845cd15786c319eb493521265dca144b0abd45fb64df584d5736ac1aca",
-    "lib/column-allocation.js": "b9757b663e2ef49a908d12c90056d60eca4b4358fa681dc2fa5f502ff8ea7a3d",
+    "lib/column-allocation.js": "b56bc351e36bed822beb3d37521516d5a9d3aa8657274bcaac1d679fd1b4072d",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
     "lib/coupon-protection.js": "e537744466bfb2ce2358075995c4f2ad6a21b25d8b05d725f71b999587900c16",
@@ -75,14 +77,14 @@
     "lib/intelligence/domesticRaceAnalyzer.js": "0d20eb63c1ba1bfd97dc881e08f243fca80976412066228ccedf6cc8a7f25dbb",
     "lib/intelligence/draw.js": "81daeab9701d64fbd4f6aa6e000280b1df56cae2a0aa6e54cfa1ab85dd90e66f",
     "lib/intelligence/drawWeightAnalyzer.js": "a60614830c1f2154d89bf7983f4f2584a869d38c4845ce13c1763ee62b53c9b8",
-    "lib/intelligence/foreignRaceAnalyzer.js": "a397d8dc612d439ac14959e3195d68e890f65c6116f01b8c3228689463a9974d",
+    "lib/intelligence/foreignRaceAnalyzer.js": "e35211b580e7c97219d6ee41a423f0c007d48a7835d43658d4c0c41c1d9a5e47",
     "lib/intelligence/index.js": "3b3afc892ce9bb47a48ac80e948352e4a3c0b41c5409ebcbc83c0673bd27a284",
-    "lib/intelligence/start-class.js": "25e0f4a926a1e8bfdb68793121611f04fae7a85591a4e4414495a63070184a00",
+    "lib/intelligence/start-class.js": "b90ba26ba24b27569c5ae8d35b21dc0b423df040d145e1fb7b7e460d3f737cc5",
     "lib/intelligence/support.js": "83a61fd03abc6ed8e2a44b0beddeae487a4786e4f967d116f42bad8071b74bec",
     "lib/intelligence/surprise.js": "8620b609717531ac490b73615d080157c042fb0eb0eb9e5dac1f738b34fc37d8",
     "lib/jockey-pair.js": "920a4f5d8e66821ca3cc3a399c532b8cb9e954f95daff5f05ab29cc11dbd6d10",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
-    "lib/maiden-protection.js": "c813259deba4990cc773554d146ce0403206e49066aec5068d738ff8bd75117c",
+    "lib/maiden-protection.js": "c72c4d4931f397e7f0440bcea4e8582261f0910ccc2a3386aa1b222858e25450",
     "lib/memory-compact.js": "c7717069516fefea1d65362e6de7036c4b1f33c216b57e58052a358f931f32fc",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "74c0ef1145499953f8fb80c95294dc2cd77a83f329dfbcc72c53b4107d1c360b",
@@ -108,6 +110,7 @@
     "lib/result-context.js": "b8c752eaa2fccc5219cde7685183825982a3ea6c4a9d9841c2892c6d658eaf2d",
     "lib/result-evidence.js": "ba9d12a21084aadc854e978555707696a0bdf0fe4a5a99550f7074367b4f7a34",
     "lib/result-verification.js": "19f4586a7949c87cf4f0bce70f525fefe08892898b0f0db5b078449912684f78",
+    "lib/rules-config.js": "4a7ff5d561a4e0d1923dce8cf855d666a8d2092338cf085da25050078d754f5c",
     "lib/rules-version.js": "e3177b3a22e7cf8db046f0bc888ccffcc009b6b7c5a52aae15cc5a0fc79fcc6a",
     "lib/serverless/firebase-config.js": "7ad5796239e79656e460cfc295a22f4f2a0ad296e0ed3043f7adb98dcbf1dac9",
     "lib/serverless/gateway.js": "567642ab95e9d8e8f85616c00179dc77563dd54e7292b5270742f4f04d8ff1f4",
@@ -121,14 +124,15 @@
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
     "lib/six-leg-plan-backtest.js": "d88aad3f01c5b210c7d87a23796f0cb74966881490dbb5465996a1dcad8383c7",
     "lib/small-kurgu.js": "5460616c3f0243a6be0ac9fe39a72909702a2495d46e2a71ae4b5fc7ed40caa5",
-    "lib/start-experience.js": "e98cd5611f490e59201e0e0b6b0b3634a4fef945bc3838979f533ac8ce7ad493",
+    "lib/start-experience.js": "c23c8d4e200e81d427a8c7b7e99da09bb372d2cea574d91a1d79d9f8eea378b8",
     "lib/state-schema.js": "f222515253a79272a697ed4ba542275e0c99e33bbb48af0c54181572455098d2",
     "lib/statistics.js": "25285eb8ee91a662aa651a271e67e9d227e7cc0175eaae1f13be1360d7ab9b64",
-    "lib/system-lock.js": "e72c049029464103a18497678f5bbc584b994f2948457da26e237090f20b4f3c",
+    "lib/system-lock.js": "6f2c01eed5900d7138adcce9a181082464252ca4b06fe61e90e8fbff6e93eddf",
     "lib/tempo-proxy.js": "d2bd24fb8e6cdf2f7b54faccbe7c74ecdf5d663710edfb0a1c57af922a181250",
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
     "lib/tjk-csv.js": "316551ab591b5f9f5a36c0dea4282401ce868b0e546e757ac4ca13f8ff920aef",
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
+    "lib/unit-price.js": "93b0761c548d103491c73f362097e1a396cedc68a1afb4df54020500b217aa4e",
     "lib/v290-locks.js": "0caa00959fd6c20503fe3bea1ab8da30e1a4dcdd6b4edcf0ad0f36d4801e497a",
     "lib/v290-orchestrator.js": "7435255eacedb4d54fffde10e1f6003b8317e9305c81c253639a4da64932fb8e",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
@@ -137,11 +141,11 @@
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
-    "package.json": "32d41e1b8ba6353bcb974b859a0fd03b53d1399f599a736570b82a7f11a8fcdb",
-    "parser.js": "c172e00a613bbcc2a23be5ff4fa22a5994eb08c21341ade01b18df3004334710",
+    "package.json": "ec80f20b0ed895c2af30ad2573666607241485cdff79a6e1bc73c8a0c1aa6124",
+    "parser.js": "eba876a09bfe5cedf43a14d8246c597f9ef9631f7574171acc10152bd6f7f5c3",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
-    "scoring.js": "c1937455cbe7ad9d930db9939353853de2aedf1581967e9b2da43f7d541100a6",
-    "script.js": "af73c291a126889f1b354149fd9d41ee10f461628d0b5e4018520d5ab1bb708c",
+    "scoring.js": "7e97205b05546cd7cb380f773dbb6f056d9ede75a3e7be7525acc903fa05914b",
+    "script.js": "5d8df5b6e80876e98c3b2c7773022a30e88587a9504a1d81ecd95d012f3bf4d3",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -162,11 +166,12 @@
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
+    "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
     "scripts/ui-browser-health.js": "0e9e38a8efc1e8d93d94442a3327964226d8fd7881e29689219827c724b460cf",
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/v290-health-check.js": "0f5f51eb8ba2fe15100fe258923f787a0d90c7082df3195055e9bbcdfc7c621a",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "cc98c2f63083afe2ea07ee9b9b0e1ca63d03a341de16165519b7e1ca30b76fb0",
+    "service-worker.js": "e1630840aa894a1131668523ae532abae27d483107842cd3f59624b76639dda8",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -4348,6 +4353,132 @@
       "approvedBy": "kullanici",
       "date": "2026-12-16",
       "reason": "v293: denetim duzeltmesi (thinProfile -> leg bayragi) + surum/cache v293."
+    },
+    {
+      "file": ".github/workflows/regression-lock.yml",
+      "sha256": "9eb7e33501c9e71bbbaaf27e5661f8f4efb3182df2f1fdac45c4196960fcdc51",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: merkezi kural kitabi (config/rules.json + lib/rules-config.js) ve 6 hata duzeltmesi (scoring beyaz liste, parser basliksiz satir, column-allocation cok gecisli tuketim, tek start sayaci, az kosulu koruma, wildcard+yabanci kart algilama) + regresyon kilidi"
+    },
+    {
+      "file": "config/rules.json",
+      "sha256": "394dbc7ced8bb31e1daad1ce9f82119795ed96e26a8578571b2b66c6d9efff65",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: merkezi kural kitabi (config/rules.json + lib/rules-config.js) ve 6 hata duzeltmesi (scoring beyaz liste, parser basliksiz satir, column-allocation cok gecisli tuketim, tek start sayaci, az kosulu koruma, wildcard+yabanci kart algilama) + regresyon kilidi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "04cc7e975ab8fce2cd6e8fe185ac1f3048dd6face62d07b0317bdf28c9c9cb07",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: merkezi kural kitabi (config/rules.json + lib/rules-config.js) ve 6 hata duzeltmesi (scoring beyaz liste, parser basliksiz satir, column-allocation cok gecisli tuketim, tek start sayaci, az kosulu koruma, wildcard+yabanci kart algilama) + regresyon kilidi"
+    },
+    {
+      "file": "lib/column-allocation.js",
+      "sha256": "b56bc351e36bed822beb3d37521516d5a9d3aa8657274bcaac1d679fd1b4072d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: merkezi kural kitabi (config/rules.json + lib/rules-config.js) ve 6 hata duzeltmesi (scoring beyaz liste, parser basliksiz satir, column-allocation cok gecisli tuketim, tek start sayaci, az kosulu koruma, wildcard+yabanci kart algilama) + regresyon kilidi"
+    },
+    {
+      "file": "lib/intelligence/foreignRaceAnalyzer.js",
+      "sha256": "e35211b580e7c97219d6ee41a423f0c007d48a7835d43658d4c0c41c1d9a5e47",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: merkezi kural kitabi (config/rules.json + lib/rules-config.js) ve 6 hata duzeltmesi (scoring beyaz liste, parser basliksiz satir, column-allocation cok gecisli tuketim, tek start sayaci, az kosulu koruma, wildcard+yabanci kart algilama) + regresyon kilidi"
+    },
+    {
+      "file": "lib/intelligence/start-class.js",
+      "sha256": "b90ba26ba24b27569c5ae8d35b21dc0b423df040d145e1fb7b7e460d3f737cc5",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: merkezi kural kitabi (config/rules.json + lib/rules-config.js) ve 6 hata duzeltmesi (scoring beyaz liste, parser basliksiz satir, column-allocation cok gecisli tuketim, tek start sayaci, az kosulu koruma, wildcard+yabanci kart algilama) + regresyon kilidi"
+    },
+    {
+      "file": "lib/maiden-protection.js",
+      "sha256": "c72c4d4931f397e7f0440bcea4e8582261f0910ccc2a3386aa1b222858e25450",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: merkezi kural kitabi (config/rules.json + lib/rules-config.js) ve 6 hata duzeltmesi (scoring beyaz liste, parser basliksiz satir, column-allocation cok gecisli tuketim, tek start sayaci, az kosulu koruma, wildcard+yabanci kart algilama) + regresyon kilidi"
+    },
+    {
+      "file": "lib/rules-config.js",
+      "sha256": "4a7ff5d561a4e0d1923dce8cf855d666a8d2092338cf085da25050078d754f5c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: merkezi kural kitabi (config/rules.json + lib/rules-config.js) ve 6 hata duzeltmesi (scoring beyaz liste, parser basliksiz satir, column-allocation cok gecisli tuketim, tek start sayaci, az kosulu koruma, wildcard+yabanci kart algilama) + regresyon kilidi"
+    },
+    {
+      "file": "lib/start-experience.js",
+      "sha256": "c23c8d4e200e81d427a8c7b7e99da09bb372d2cea574d91a1d79d9f8eea378b8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: merkezi kural kitabi (config/rules.json + lib/rules-config.js) ve 6 hata duzeltmesi (scoring beyaz liste, parser basliksiz satir, column-allocation cok gecisli tuketim, tek start sayaci, az kosulu koruma, wildcard+yabanci kart algilama) + regresyon kilidi"
+    },
+    {
+      "file": "lib/system-lock.js",
+      "sha256": "6f2c01eed5900d7138adcce9a181082464252ca4b06fe61e90e8fbff6e93eddf",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: merkezi kural kitabi (config/rules.json + lib/rules-config.js) ve 6 hata duzeltmesi (scoring beyaz liste, parser basliksiz satir, column-allocation cok gecisli tuketim, tek start sayaci, az kosulu koruma, wildcard+yabanci kart algilama) + regresyon kilidi"
+    },
+    {
+      "file": "lib/unit-price.js",
+      "sha256": "93b0761c548d103491c73f362097e1a396cedc68a1afb4df54020500b217aa4e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: merkezi kural kitabi (config/rules.json + lib/rules-config.js) ve 6 hata duzeltmesi (scoring beyaz liste, parser basliksiz satir, column-allocation cok gecisli tuketim, tek start sayaci, az kosulu koruma, wildcard+yabanci kart algilama) + regresyon kilidi"
+    },
+    {
+      "file": "package.json",
+      "sha256": "ec80f20b0ed895c2af30ad2573666607241485cdff79a6e1bc73c8a0c1aa6124",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: merkezi kural kitabi (config/rules.json + lib/rules-config.js) ve 6 hata duzeltmesi (scoring beyaz liste, parser basliksiz satir, column-allocation cok gecisli tuketim, tek start sayaci, az kosulu koruma, wildcard+yabanci kart algilama) + regresyon kilidi"
+    },
+    {
+      "file": "parser.js",
+      "sha256": "eba876a09bfe5cedf43a14d8246c597f9ef9631f7574171acc10152bd6f7f5c3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: merkezi kural kitabi (config/rules.json + lib/rules-config.js) ve 6 hata duzeltmesi (scoring beyaz liste, parser basliksiz satir, column-allocation cok gecisli tuketim, tek start sayaci, az kosulu koruma, wildcard+yabanci kart algilama) + regresyon kilidi"
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "7e97205b05546cd7cb380f773dbb6f056d9ede75a3e7be7525acc903fa05914b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: merkezi kural kitabi (config/rules.json + lib/rules-config.js) ve 6 hata duzeltmesi (scoring beyaz liste, parser basliksiz satir, column-allocation cok gecisli tuketim, tek start sayaci, az kosulu koruma, wildcard+yabanci kart algilama) + regresyon kilidi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "a6df6d5b6b2ffc85ff24a6abc07a8f93d99e7bcaca6934a934b6beddd9945cde",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: merkezi kural kitabi (config/rules.json + lib/rules-config.js) ve 6 hata duzeltmesi (scoring beyaz liste, parser basliksiz satir, column-allocation cok gecisli tuketim, tek start sayaci, az kosulu koruma, wildcard+yabanci kart algilama) + regresyon kilidi"
+    },
+    {
+      "file": "scripts/sync-rules.js",
+      "sha256": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: merkezi kural kitabi (config/rules.json + lib/rules-config.js) ve 6 hata duzeltmesi (scoring beyaz liste, parser basliksiz satir, column-allocation cok gecisli tuketim, tek start sayaci, az kosulu koruma, wildcard+yabanci kart algilama) + regresyon kilidi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "e1630840aa894a1131668523ae532abae27d483107842cd3f59624b76639dda8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: merkezi kural kitabi (config/rules.json + lib/rules-config.js) ve 6 hata duzeltmesi (scoring beyaz liste, parser basliksiz satir, column-allocation cok gecisli tuketim, tek start sayaci, az kosulu koruma, wildcard+yabanci kart algilama) + regresyon kilidi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "5d8df5b6e80876e98c3b2c7773022a30e88587a9504a1d81ecd95d012f3bf4d3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v300: wildcard dogrulamasi verifyPlan'a devredildi (mimari kapi), birim fiyat ipucu RaceUnitPrice.resolveUnitPrice uzerinden okunur, surum/badge v300"
     }
   ]
 }
