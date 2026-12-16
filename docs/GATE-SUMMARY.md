@@ -2,10 +2,10 @@
 
 Bu dosya `npm run gate:summary` tarafından üretilir. Arşiv büyüdükçe (yeni `data/archive-domestic.json.gz`) zamanlanmış iş yeniden çalışır ve yalnızca ölçümler değişince yeni bir geçmiş satırı ekler. Elle düzenlemeyin.
 
-- Üretildi: 2026-12-16T00:50:45.653Z
+- Üretildi: 2026-12-16T15:42:59.406Z
 - Arşiv: 1349 satır · 1349 puanlanan koşu · 290 havuz · 2026-09-06 → 2026-12-06
-- Parmak izi: `aa402b19fb2f8a0e`
-- Özet: model piyasayı geçmiyor · canlı 5/6+ tüm arşiv %17.34 · test %14.89 · kupon değişikliği gerekçesiz · sinyal kapsamı hazır 0/3
+- Parmak izi: `3a5d8173009daffc`
+- Özet: model piyasayı geçmiyor · canlı 5/6+ tüm arşiv %17.71 · test %15.6 · kupon değişikliği gerekçesiz · sinyal kapsamı hazır 0/3
 
 ## Model vs piyasa
 
@@ -20,12 +20,12 @@ Eşleşmiş McNemar: top-1 p=0.762 · top-3 p=0.0215 · hüküm: **model piyasay
 
 | Politika | Tüm arşiv 4/6+ · 5/6+ · 6/6 | Test 4/6+ · 5/6+ · 6/6 |
 | --- | --- | --- |
-| live | 47.6% · 17.34% · 3.32% | 42.55% · 14.89% · 3.55% |
-| union | 46.33% · 20.08% · 4.25% | 39.57% · 17.27% · 4.32% |
-| market | 46.48% · 19.92% · 3.91% | 38.97% · 16.18% · 3.68% |
-| break | 48.28% · 20.34% · 3.79% | 41.83% · 18.3% · 3.92% |
+| live | 47.23% · 17.71% · 3.32% | 43.97% · 15.6% · 3.55% |
+| union | 45.17% · 19.31% · 4.25% | 39.57% · 17.27% · 4.32% |
+| market | 45.7% · 18.75% · 3.91% | 38.97% · 16.91% · 3.68% |
+| break | 47.24% · 18.97% · 3.45% | 41.83% · 18.3% · 3.92% |
 
-Eşleşmiş test: union-vs-live 5/6+ p=1 · market-vs-live p=1 · break-vs-live p=0.5811
+Eşleşmiş test: union-vs-live 5/6+ p=1 · market-vs-live p=1 · break-vs-live p=0.7905
 
 Kupon adayı: **hazır değil (in-sample fark dış örnekleme taşınmıyor)** · gizleme doğrulandı
 
@@ -41,5 +41,6 @@ Kupon adayı: **hazır değil (in-sample fark dış örnekleme taşınmıyor)** 
 
 | Tarih | Satır | Havuz | Model top-3 | Piyasa top-3 | Canlı 5/6+ | Test canlı 5/6+ | Aday |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-16 | 1349 | 290 | 60.54% | 63% | 17.71% | 15.6% | hayır |
 | 2026-12-16 | 1349 | 290 | 60.54% | 63% | 17.34% | 14.89% | hayır |
 | 2026-12-14 | 1349 | 290 | 61.49% | 63% | 20.34% | 17.65% | hayır |
