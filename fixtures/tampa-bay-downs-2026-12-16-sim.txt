@@ -1,0 +1,88 @@
+Bursa (6. Y.G.) İstanbul (7. Y.G.) Tampa Bay Downs ABD (YD 8) Gulfstream Park ABD (YD 9)
+Tampa Bay Downs ABD 16.12.2026 Çarşamba
+1. Koşu 19.15 Maiden, 3yo, 1200 Dirt
+İkramiye: 24.000 $
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | SUNSET PILOT (USA) | 3y | 55 | J.CASTELLANO | | 4532 | 21 | 6,80 | %12(3) | 1
+2 | GULF BREEZE BOY (USA) | 3y | 55 | S.BRIDGMOHAN | | 6325 | 34 | 9,40 | %8(5) | 2
+3 | MARINA GRACE (USA) | 3y | 54 | A.GALLARDO | | 3246 | 18 | 8,10 | %10(4) | 3
+4 | NIGHT SHIFT SAL (USA) | 3y | 55 | W.VASQUEZ | | 5463 | 47 | 14,20 | %6(6) | 4
+5 | DUELA DENT (USA) | 3y | 54 | S.CAMACHO | | 2143 | 26 | 3,20 | %25(2) | 5
+6 | TAMPA TWISTER (USA) | 3y | 55 | D.CENTENO | | 6654 | 58 | 22,50 | %4(8) | 6
+7 | COASTAL EMPRESS (USA) | 3y | 54 | A.ARROYO | | 1342 | 12 | 10,60 | %9(5) | 7
+8 | WICKED LEGACY (USA) | 3y | 55 | S.SPIRY | | 3124 | 29 | 2,90 | %26(1) | 8
+
+2. Koşu 19.45 Claiming, 4yo+, 1400 Dirt
+İkramiye: 18.000 $
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | RIVER OF GOLD (USA) | 4y | 56 | J.CASTELLANO | | 4521 | 24 | 9,10 | %9(2) | 1
+2 | SANDY COVE KID (USA) | 5y | 55 | A.GALLARDO | | 5342 | 31 | 11,80 | %7(4) | 2
+3 | LUCKY LOUISVILLE (USA) | 4y | 55 | W.VASQUEZ | | 6253 | 19 | 13,40 | %6(5) | 3
+4 | BOURBON STREET (USA) | 6y | 55 | D.CENTENO | | 3425 | 41 | 16,20 | %5(6) | 4
+5 | DEBT CEILING (USA) | 5y | 56 | S.SPIRY | | 1123 | 16 | 1,70 | %61(1) | 5
+6 | CLEARWATER CAT (USA) | 4y | 55 | A.ARROYO | | 4632 | 27 | 12,70 | %4(7) | 6
+7 | PALM HARBOR GAL (USA) | 4y | 54 | S.CAMACHO | | 3514 | 35 | 18,90 | %3(8) | 7
+8 | BRANDON BULLET (USA) | 6y | 55 | S.BRIDGMOHAN | | 5564 | 52 | 24,60 | %2(9) | 8
+9 | CLEARWATER PRIDE (USA) | 5y | 55 | A.ARROYO | | 6645 | 44 | 28,30 | %2(9) | 9
+10 | TAMPA TIDE (USA) | 4y | 54 | D.CENTENO | | 4646 | 61 | 33,10 | %1(10) | 10
+
+3. Koşu 20.15 Maiden Claiming, 3yo, 1600 Dirt
+İkramiye: 16.000 $
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | SAINT PETERSBURG (USA) | 3y | 55 | S.SPIRY | | 2435 | 22 | 5,60 | %16(2) | 1
+2 | DUNEDIN DREAM (USA) | 3y | 54 | A.GALLARDO | | 4253 | 30 | 7,20 | %12(4) | 2
+3 | BRANDON BAY (USA) | 3y | 55 | J.CASTELLANO | | 3342 | 15 | 4,80 | %18(1) | 3
+4 | TARPON SPRINGS (USA) | 3y | 54 | S.CAMACHO | | 5462 | 37 | 9,90 | %9(5) | 4
+5 | CLEARWATER RUN (USA) | 3y | 55 | W.VASQUEZ | | 6534 | 48 | 12,60 | %7(6) | 5
+6 | HYDE PARK FLYER (USA) | 3y | 55 | D.CENTENO | | 4653 | 26 | 15,40 | %6(7) | 6
+7 | YBOR CITY GIRL (USA) | 3y | 54 | A.ARROYO | | 3546 | 33 | 18,20 | %5(8) | 7
+8 | SUNSHINE STATE (USA) | 3y | 55 | S.BRIDGMOHAN | | 5645 | 54 | 22,80 | %4(9) | 8
+9 | PINELLAS PASS (USA) | 3y | 54 | S.CAMACHO | | 6454 | 41 | 26,30 | %3(10) | 9
+10 | RACCOON RIVER (USA) | 3y | 55 | A.GALLARDO | | 4564 | 63 | 31,70 | %2(11) | 10
+
+4. Koşu 20.45 Allowance Optional Claiming, 4yo+, 1700 Dirt
+İkramiye: 32.000 $
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | BRADENTON BELLE (USA) | 4y | 55 | A.GALLARDO | | 2134 | 20 | 4,20 | %21(1) | 1
+2 | SARASOTA STAR (USA) | 5y | 55 | S.SPIRY | | 3241 | 28 | 6,10 | %15(2) | 2
+3 | GULFPORT GLORY (USA) | 4y | 56 | J.CASTELLANO | | 4325 | 17 | 7,80 | %12(3) | 3
+4 | MANATEE MOON (USA) | 5y | 54 | S.CAMACHO | | 5432 | 36 | 9,60 | %10(4) | 4
+5 | ANNA MARIA ISLE (USA) | 4y | 54 | A.ARROYO | | 2543 | 45 | 11,40 | %8(5) | 5
+6 | TAMPA HEIGHTS (USA) | 6y | 55 | W.VASQUEZ | | 3654 | 25 | 13,90 | %7(6) | 6
+7 | LONGBOAT KEY (USA) | 4y | 55 | D.CENTENO | | 4265 | 52 | 16,70 | %6(7) | 7
+8 | ST PETE SURF (USA) | 5y | 55 | S.BRIDGMOHAN | | 5364 | 39 | 19,80 | %5(8) | 8
+9 | BRADENTON BREEZE (USA) | 4y | 54 | A.GALLARDO | | 6453 | 58 | 23,60 | %4(9) | 9
+10 | PINELLAS SUNCOAST (USA) | 6y | 55 | A.ARROYO | | 4565 | 66 | 27,90 | %3(10) | 10
+11 | DESOTO DANCER (USA) | 5y | 55 | S.SPIRY | | 5646 | 71 | 34,50 | %2(11) | 11
+12 | MYAKKA RIVER (USA) | 4y | 54 | S.CAMACHO | | 6554 | 47 | 38,20 | %1(12) | 12
+
+5. Koşu 21.15 Handicap, 3yo+, 1600 Turf
+İkramiye: 28.000 $
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | TURF PARADISE (USA) | 4y | 55 | J.CASTELLANO | | 1234 | 23 | 3,90 | %22(1) | 1
+2 | BERMUDA GRASS (USA) | 5y | 55 | S.SPIRY | | 2341 | 32 | 5,70 | %16(2) | 2
+3 | SODA BAY STAR (USA) | 4y | 54 | A.GALLARDO | | 3423 | 19 | 7,40 | %12(3) | 3
+4 | CYPRESS GARDENS (USA) | 6y | 55 | W.VASQUEZ | | 4235 | 44 | 10,10 | %9(4) | 4
+5 | BAHIA BEACH BELLE (USA) | 4y | 54 | S.CAMACHO | | 2534 | 27 | 12,30 | %8(5) | 5
+6 | CLEARWATER CLASSIC (USA) | 5y | 55 | D.CENTENO | | 3645 | 38 | 15,20 | %6(6) | 6
+7 | LUTZ LEGEND (USA) | 4y | 55 | A.ARROYO | | 4356 | 51 | 18,40 | %5(7) | 7
+8 | SEFFNER SPIRIT (USA) | 6y | 55 | S.BRIDGMOHAN | | 5463 | 29 | 21,90 | %4(8) | 8
+9 | PLANT CITY PRIDE (USA) | 5y | 54 | A.GALLARDO | | 6542 | 56 | 25,70 | %3(9) | 9
+10 | ZEPHYRHILLS ZIP (USA) | 4y | 55 | S.CAMACHO | | 4656 | 63 | 29,80 | %2(10) | 10
+11 | WESLEY CHAPEL WIND (USA) | 5y | 55 | D.CENTENO | | 5664 | 74 | 36,40 | %1(11) | 11
+
+6. Koşu 21.45 Starter Allowance, 3yo+, 1200 Dirt
+İkramiye: 20.000 $
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | DAVIS ISLANDS (USA) | 4y | 55 | A.GALLARDO | | 2135 | 21 | 4,60 | %19(1) | 1
+2 | RUSKIN RUNNER (USA) | 5y | 55 | S.SPIRY | | 3242 | 33 | 6,90 | %14(2) | 2
+3 | APOLLO BEACH BOY (USA) | 4y | 55 | J.CASTELLANO | | 4324 | 18 | 8,70 | %11(3) | 3
+4 | GIBSONTON GAL (USA) | 5y | 54 | S.CAMACHO | | 5433 | 46 | 10,80 | %9(4) | 4
+5 | THONOTOSASSA (USA) | 4y | 55 | W.VASQUEZ | | 2544 | 25 | 13,60 | %7(5) | 5
+6 | ODESSA OUTLAW (USA) | 6y | 55 | D.CENTENO | | 3655 | 37 | 16,90 | %6(6) | 6
+7 | WIMAUMA WIND (USA) | 4y | 54 | A.ARROYO | | 4266 | 49 | 19,70 | %5(7) | 7
+8 | VALRICO VICTORY (USA) | 5y | 55 | S.BRIDGMOHAN | | 5365 | 28 | 22,30 | %4(8) | 8
+9 | SEFFNER SUNRISE (USA) | 4y | 54 | A.GALLARDO | | 6456 | 57 | 26,80 | %3(9) | 9
+10 | PLANT CITY FLYER (USA) | 6y | 55 | S.CAMACHO | | 4566 | 68 | 31,20 | %2(10) | 10
+11 | BRANDON BELLE (USA) | 5y | 54 | D.CENTENO | | 5647 | 72 | 35,60 | %1(11) | 11
+12 | TAMPA TERRACE (USA) | 4y | 55 | S.SPIRY | | 6565 | 55 | 39,40 | %1(12) | 12

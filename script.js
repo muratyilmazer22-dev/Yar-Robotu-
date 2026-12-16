@@ -2252,9 +2252,11 @@ function edgeProtectionMarkup(ranked) {
   if (!infos.length) return "";
   const count = (predicate) => infos.filter(predicate).length;
   const labels = [];
-  if (infos.some((info) => info.foreignMode)) labels.push("Yabancı yarış puanlama modu: HP, derece ve galop ağırlıkları kapalı; puan Erken Bahis (Gny), AGF, kilo ve Son 6'ya dağıtıldı");
-  const marketFloor = count((info) => info.marketFloor);
-  if (marketFloor) labels.push(`${marketFloor} Gny favorisi ilk iki sıraya çekildi`);
+  const thinData = infos.some((info) => info.thinData);
+  if (thinData) labels.push("Veri eksik modu: HP/derece/idman kapalı; puan AGF + Ganyan + Son 6 + jokey/antrenör ağırlıklı");
+  else if (infos.some((info) => info.foreignMode)) labels.push("Yabancı yarış puanlama modu: HP, derece ve galop ağırlıkları kapalı; puan Erken Bahis (Gny), AGF, kilo ve Son 6'ya dağıtıldı");
+  const anchored = count((info) => info.anchoredAgf || info.marketFloor);
+  if (anchored) labels.push(`${anchored} AGF favorisi model sıralamasının ilk basamaklarına çekildi (veri eksikliği elemesi engellendi)`);
   const ekuri = count((info) => info.ekuriBonus);
   if (ekuri) labels.push(`${ekuri} ata birleşik eküri AGF gücü eklendi`);
   const habit = count((info) => info.winHabitBonus);
@@ -2857,6 +2859,13 @@ function formatCoupon(coupon, poolTitle) {
   const chaosBudgetNote = chaosShort && (coupon.economy || coupon.budgetCoverageLimited || (Number(coupon.budget) > 0 && coupon.total >= Number(coupon.budget) - 1e-9))
     ? `<div class="alert">Seçilen bütçe tüm kaos ayakları 4 atla kapatmak için yetersiz, maksimum kapsama göre optimize edildi.</div>`
     : "";
+  // v291: veri eksik (yurt dışı) kartlarda AGF ilk-2 koruması ve akıllı ayak dağıtımı görünür olsun.
+  const thinPicks = Array.isArray(coupon.picks) ? coupon.picks.filter((pick) => pick?.thinDataMode) : [];
+  const bankoPicks = thinPicks.filter((pick) => pick?.bankoCandidate);
+  const riskPicks = thinPicks.filter((pick) => pick?.riskLeg);
+  const dataFallbackNote = thinPicks.length
+    ? `<p class="coupon-auto-mode">Veri eksik modu (${thinPicks.length}/${coupon.picks.length} ayak): derece/idman/HP kapalı, puan AGF + Ganyan + Son 6 + jokey/antrenör ağırlıklı. AGF ilk 2 atı korunuyor${bankoPicks.length ? `; banko adayı ${bankoPicks.map((pick) => `${pick.no}. koşu`).join(", ")} ayağına fazla at yazılmadı` : ""}${riskPicks.length ? `; ekstra at hakları yüksek riskli ${riskPicks.map((pick) => `${pick.no}. koşu`).join(", ")} ayaklarına aktarıldı` : ""}.</p>`
+    : "";
   const warning = coupon.budgetExceeded
     ? `<div class="alert">Hesaplanan kupon bütçe üst sınırını aşıyor (${coupon.total.toFixed(2)} TL / ${coupon.budget.toFixed(2)} TL). Bu kupon bütçeye uygun değildir.</div>`
     : sixHunter
@@ -2906,7 +2915,13 @@ function formatCoupon(coupon, poolTitle) {
     const banko = Number(pick.count) === 1 && (pick.ranked?.length || 0) > 1;
     const legLabel = banko ? "Banko ayak (tek at)" : (pick.difficulty?.label || "Belirsiz");
     const legKey = banko ? "banko" : (pick.difficulty?.key || "unknown");
-    return `<li class="coupon-leg"><strong>${legIndex + 1}. Ayak - Koşu ${pick.no} · <span class="difficulty-label difficulty-${escapeHtml(legKey)}">${escapeHtml(legLabel)}</span></strong><div class="coupon-horses">${labels}</div><details class="coupon-leg-detail"><summary>Ayak gerekçesi</summary><p class="coupon-leg-reason">${escapeHtml(window.CouponOptimizer.describeLegSelection(pick))}</p></details></li>`;
+    // v291 veri eksik modu: banko adayı ayağa fazla at yazılmaz, ekstra at yüksek riskli ayağa gider.
+    const legFlags = [
+      pick.bankoCandidate ? `<span class="intel-badge good" title="AGF lideri %45 ve üzeri: bu ayağa 3'ten fazla at yazılmaz">Banko adayı${Number.isFinite(Number(pick.bankoCandidateShare)) ? ` · AGF %${Number(pick.bankoCandidateShare).toFixed(0)}` : ""}</span>` : "",
+      pick.riskLeg ? `<span class="intel-badge warn" title="${escapeHtml(pick.riskLegReason || "Satış/handikap veya ilk-4 AGF %12-26 bandı")}: ekstra at hakları buraya aktarılır">Yüksek riskli ayak</span>` : "",
+      pick.thinDataMode ? `<span class="intel-badge" title="Derece/idman/HP eksik: puan AGF + Ganyan + Son 6 + jokey/antrenör ağırlıklı">Veri eksik modu</span>` : ""
+    ].filter(Boolean).join(" ");
+    return `<li class="coupon-leg"><strong>${legIndex + 1}. Ayak - Koşu ${pick.no} · <span class="difficulty-label difficulty-${escapeHtml(legKey)}">${escapeHtml(legLabel)}</span>${legFlags ? ` ${legFlags}` : ""}</strong><div class="coupon-horses">${labels}</div><details class="coupon-leg-detail"><summary>Ayak gerekçesi</summary><p class="coupon-leg-reason">${escapeHtml(window.CouponOptimizer.describeLegSelection(pick))}</p></details></li>`;
   }).join("");
   const couponIntro = sixHunter
     ? `6/6 avcısı · piyasa favorilerine banko, kaotik ayaklara geniş seçim. ${couponProbabilityLabel(coupon, sixHunterProbability) || "Tahmini 6/6 —"}; kazanç garantisi değildir.`
@@ -2917,7 +2932,7 @@ function formatCoupon(coupon, poolTitle) {
   const budgetUsage = coupon.budget > 0
     ? `${coupon.total.toFixed(2)} TL / ${coupon.budget.toFixed(2)} TL · bütçenin %${Math.round((coupon.total / coupon.budget) * 100)}'i`
     : "Bütçe sınırı yok";
-  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${budgetUsage} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}</header>${economyNote}${longshotNote}${warning}${chaosBudgetNote}<ol class="coupon-legs">${legs}</ol><details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${detailNotes}${extraSuggestions}</details></article>`;
+  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${budgetUsage} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}${dataFallbackNote}</header>${economyNote}${longshotNote}${warning}${chaosBudgetNote}<ol class="coupon-legs">${legs}</ol><details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${detailNotes}${extraSuggestions}</details></article>`;
 }
 const POOL_KEYS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const POOL_ORDINALS = ["Birinci", "İkinci", "Üçüncü", "Dördüncü", "Beşinci", "Altıncı"];
