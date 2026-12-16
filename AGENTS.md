@@ -1,5 +1,14 @@
 # Yarış Robotu — working notes
 
+## Current state (v290 audit hardening, 2026-12-16)
+- Cache: `race-analysis-shell-v290`; tests: **1142 (1141 pass, 1 skip)**; lock: 165 files / 576 approvals; frozen core 18 files.
+- **Gerçek denetim hatası düzeltildi (test yolu).** `lib/pipeline.js` `runAnalysisPipeline` picks'i **her ayak için `legsToPicks([leg])`** ile üretiyordu; `chaosFlagsFor` tek ayağı görüp **HER ayağı kaos** ve `singleEligible=false` yapıyordu. Sonuç: altın/smoke/backtest yolu gerçek banko/kaos kurallarını hiç sınamıyordu. Artık picks **tüm havuz için tek çağrıda** (`legsToPicks(legs)` + `edge.applyToPicks(legs, picks)`) üretilir; canlı yol (`script.js` → `coupon-protection.legsToPicks(openLegs)`) ile birebir aynı. Altın plan değişmedi (432 kolon / 540 TL); yalnız `chaosLeg`/`singleEligible` doğru.
+- **localStorage v290 migration eklendi.** `script.js` `APP_VERSION="v290"` + `TRANSIENT_STATE_KEYS`; eski sürümden gelen yalnız **türetilmiş** alanlar (arşiv sayaçları, contextReports, lastCouponSelfAudit) sıfırlanır; `predictions/outcomes/coupons/bulletins/memoryNotes/modelWeights` **korunur**; kartta tek satır bilgi gösterilir.
+- **Orkestratör güçlendirildi.** `lib/v290-orchestrator.js` artık `engine(id)` (6 motorun dosya/fonksiyon haritası) ve `summarizeRace(ranked)` (tempo + kısa rozetler) sunar; `applyScoring` delege kalır.
+- **Yeni sağlık kapısı.** `scripts/v290-health-check.js` (`npm run v290:health`): (1) yerli 72 kolon=90.00 TL / yabancı 72 kolon=72.00 TL, (2) hiçbir "Kaos ayak" <4 at almaz, puan farkı <12 iken banko yazılmaz, bütçe aşılmaz, kolon×birim=tutar, KURAL A monoton, (3) uçtan uca 6 motor → kupon doğrulaması, NaN yok, determinist. `lib/v290-health.test.js` 4 test. `ci-lock.yml` ve `auto-deploy.yml` bu kapıyı + `verify:engine` çalıştırır; kırmızıysa birleştirme/deploy durur.
+- **Kaos-4 tabanı bilinçli olarak ZORLANMADI.** Denedim: sabit kaos tabanı 4 ya KURAL A'yı bozuyor (300→400 TL'de bir ayak 3→2 düştü) ya da 80–300 TL planlarını (72 kolon=90 TL sağlık kontrolü) imkânsız kılıyordu. Bu yüzden kanıtlanmış **etiket↔at sayısı kilidi** korunur: "Kaos ayak" etiketi yalnız ≥4 atta görünür, böylece sağlık kontrolü #3 sağlanır ve monotonluk/küçük bütçe bozulmaz.
+- **Doğrulama:** `npm test` 1142 (1141 pass, 1 skip) · `npm run smoke` PASS (432/540) · `npm run verify:engine` 6/6 · `npm run v290:health` TÜM KAPILAR YEŞİL · `npm run build` 0 hata · `npm run ui:health` 25/25 · `npm run ui:health:browser` 25/25 (0 konsol hatası/istisna/başarısız istek, bütçe 80→300 TL kuponu yeniden kuruyor) · `npm run lock:verify` yeşil.
+
 ## Stack and commands
 - Node 22, vanilla JS UMD modules, Vercel serverless API, PostgreSQL/Neon, Firebase.
 - Local dev: `vercel dev --listen 8080`.

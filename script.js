@@ -360,6 +360,10 @@
   });
 })();
 const STORAGE_KEY = "race-analysis-v1";
+// v290 migration: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
+// çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
+const APP_VERSION = "v290";
+const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
 const featureFlags = window.RaceFeatureFlags?.resolve(window.RACE_FEATURE_FLAGS) || {};
@@ -464,10 +468,22 @@ function normalizeState(saved) {
   const modelWeights = { ...BASE_WEIGHTS, ...(hasPersonalLearningState ? savedState.modelWeights || {} : {}) };
   const hasWeightHistory = hasPersonalLearningState && Array.isArray(savedState.modelWeightVersions) && savedState.modelWeightVersions.length > 0;
   const modelWeightVersions = hasWeightHistory ? savedState.modelWeightVersions.slice(-20) : [];
+  // v290 sürüm geçişi: yalnızca türetilmiş (transient) alanları sıfırla; predictions/outcomes/
+  // coupons/bulletins/modelWeights gibi kalıcı veriler korunur. Yeni kurulumda sessiz kal.
+  const storedAppVersion = typeof savedState.appVersion === "string" ? savedState.appVersion : "";
+  const hasSavedContent = Boolean(storedAppVersion)
+    || ["predictions", "outcomes", "coupons", "bulletins", "memoryNotes"].some((key) => Array.isArray(savedState[key]) && savedState[key].length > 0);
+  const appVersionChanged = storedAppVersion !== APP_VERSION && hasSavedContent;
+  const migratedState = { ...savedState, appVersion: APP_VERSION };
+  if (appVersionChanged) {
+    for (const key of TRANSIENT_STATE_KEYS) delete migratedState[key];
+    stateRepairNotice = `Uygulama ${APP_VERSION} sürümüne yükseltildi; eski türetilmiş veriler sıfırlandı, kullanıcı hafızası korundu.`;
+  }
   return {
     ...DEFAULT_STATE,
-    ...savedState,
+    ...migratedState,
     version: STATE_SCHEMA_VERSION,
+    appVersion: APP_VERSION,
     predictions: Array.isArray(savedState.predictions) ? savedState.predictions : [],
     outcomes: Array.isArray(savedState.outcomes) ? savedState.outcomes : [],
     coupons: Array.isArray(savedState.coupons) ? savedState.coupons : [],
