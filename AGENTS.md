@@ -7,6 +7,15 @@
 - Production: https://yaris-robotu.vercel.app
 - Sandbox: https://work-1-ibjhdsybqhjloinq.prod-runtime.all-hands.dev/
 
+## Current state (v280)
+- Cache: `race-analysis-shell-v280`; tests: 1104 (1103 pass, 1 skip).
+- **v280 = eküri tekilleştirme kilidi (Kural 6).** Bir ayakta aynı eküri grubundan **yalnızca en yüksek puanlı birim** kupona girer; gruptaki diğer birim(ler) atlanır ve yerlerine sıradaki farklı at(lar) geçer (ayak at sayısı ve bütçe kurgusu korunur). `race-edge-protection.js` içindeki birleşik AGF güç artışı **aynen korundu**: ekürinin en güçlü atı üst sıralara tırmanmaya devam eder.
+- **Nerede uygulanır.** `protectLeg` (kenar katmanı) `leg.ranked` birimlerini `dedupeUnits` ile süzer; hem canlı yol (`script.js` → `coupon-protection.buildLeg` → `protectLeg`) hem orkestratör (`lib/pipeline.js`) aynı fonksiyonu çağırır. `selectionUnits` resmî eküriyi zaten tek birime indirdiği için canlıda çoğu ayakta **no-op**'tur; kilit, birim birleştirmesinin atlandığı yolları (ham at listesi, yeni çağıran, gelecekteki regresyon) kapatır. Grup anahtarı `RaceEkuri.normalizeGroup` ile tek kaynaktan üretilir (Türkçe katlama + noktalama temizliği).
+- **Bayrak/geri alma.** `raceEdgeProtection:false` veya `enabled:false` iken `dedupeUnits` girdiyi **aynen** döndürür; `protectLeg` de leg'i değiştirmeden bırakır. Hata durumunda `RaceErrorBoundary.guard` önceki leg'i kullanır.
+- **Ölçüm (gerçek kartlar, üretim yolu).** Adana 8. Koşu SEVDA MEVSİMİ + ASIL OĞUL (eküri %15) ve Zia Park 1. Koşu WAREISTHELUTE + NOGAL (%23) birleşik birim olarak **tek seçim** kalır; kupon sayaçları, kolonlar ve bütçe değişmez. Sentetik regresyon: 1. ve 2. sıradaki iki eküri atından yalnız 1.'si seçilir, 2. atlanır, 2. hak 3. sıradaki farklı ata gider.
+- **Doğrulama.** `npm test` **1104 test (1103 pass, 1 skip)**, `lib/ekuri-dedupe.test.js` **10** test (normalize grup anahtarı, 1→3 atlama, planlanan kuponun hiçbir ayağında çift eküri olmaması, yabancı kart, determinizm, `enabled:false`, birleşik AGF bonusunun korunması), `test:golden` 2/2 (plan `[3,3,2,4,2,3]` · 432 kolon / 540 TL), `smoke` PASS, `verify:engine` 6/6, `build` 0 hata, `ui:health` 25/25, `lock:verify` yeşil. Altın kartta eküri olmadığı için çıktı **birebir aynı**.
+- **Değişmeyen:** puanlama ağırlıkları, kalibrasyon, kupon kolon dağıtımı, 6/6 matematiği, yerli **1.25 TL** / yabancı **1.00 TL** birim fiyatı ve bütçe monotonluğu (KURAL A/B). Frozen manifest hash'leri değişmedi (yalnız `lib/race-edge-protection.js` gövdesi ve sürüm damgası).
+
 ## Current state (v279)
 - Cache: `race-analysis-shell-v279`; tests: 1093 (1092 pass, 1 skip).
 - **v279 = yerli & yabancı yarış kenar koruması (`lib/race-edge-protection.js`).** Çekirdek puanlama ağırlıkları, kalibrasyon, kupon kolon dağıtımı, 6/6 matematiği, yerli **1.25 TL** / yabancı **1.00 TL** birim fiyatı ve bütçe monotonluğu (KURAL A/B) **değişmedi**. Yeni katman izole, deterministik ve `raceEdgeProtection:false` iken bayt-eşittir; altın kart ve smoke birebir aynı (432 kolon / 540 TL, 6/6 %6.1758).

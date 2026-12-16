@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "26335982b934ebe48b08a00029d2f29ac24c0a085bd4b3255b2d7054a40b01cc",
+    "index.html": "da3b030cc156e50d39b19abf107948ab1a08367e468b62a033f791eb322b258c",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -100,7 +100,7 @@
     "lib/program-snapshot.js": "279501a3b826fc655dbc1f0a08dba440b3175d7a022aad25fcf9dd1f78dd2d44",
     "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
-    "lib/race-edge-protection.js": "d842d1f023b2766a47b0719d4d74b9b28931727e28cc0312561026c168a42930",
+    "lib/race-edge-protection.js": "98b6420a450e853eecd77c1cc5416dd511d4c02045d59c44b8543a4dc31c8688",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
     "lib/ranking-change-watch.js": "3e961df000108300201eee300a035dc57c584a6bdeb51551de4dfac86b753aec",
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
@@ -161,7 +161,7 @@
     "scripts/ui-browser-health.js": "0e9e38a8efc1e8d93d94442a3327964226d8fd7881e29689219827c724b460cf",
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "71f0d4dc1ca96e639d981d676cf984b5c6de09d061d09ecd702640384d52a448",
+    "service-worker.js": "63f006fa2d3faa663dacdf5e88aa81cf94bf5328a40e6cc7851fc52e228052dc",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -3958,6 +3958,27 @@
       "approvedBy": "kullanici",
       "date": "2026-12-16",
       "reason": "v279: kenar koruması rozet/özet satırı at bazındaki kayıtlardan yeniden kurulur (piyasa sırası dizi özetini düşürüyor); davranış değişmedi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "da3b030cc156e50d39b19abf107948ab1a08367e468b62a033f791eb322b258c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v280: eküri tekilleştirme kilidi (Kural 6) race-edge-protection.protectLeg içinde dedupeUnits ile uygulandı; bayrak kapalıyken girdi aynen döner, altın kart ve birim fiyatlar değişmedi; sürüm damgası v280"
+    },
+    {
+      "file": "lib/race-edge-protection.js",
+      "sha256": "98b6420a450e853eecd77c1cc5416dd511d4c02045d59c44b8543a4dc31c8688",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v280: eküri tekilleştirme kilidi (Kural 6) race-edge-protection.protectLeg içinde dedupeUnits ile uygulandı; bayrak kapalıyken girdi aynen döner, altın kart ve birim fiyatlar değişmedi; sürüm damgası v280"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "63f006fa2d3faa663dacdf5e88aa81cf94bf5328a40e6cc7851fc52e228052dc",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v280: eküri tekilleştirme kilidi (Kural 6) race-edge-protection.protectLeg içinde dedupeUnits ile uygulandı; bayrak kapalıyken girdi aynen döner, altın kart ve birim fiyatlar değişmedi; sürüm damgası v280"
     }
   ]
 }
