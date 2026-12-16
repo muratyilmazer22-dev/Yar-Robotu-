@@ -1820,7 +1820,8 @@ function scoreRace(race, options = {}) {
   const dosageIndex = snapshot?.pedigreeDosageIndex || pedigreeDosageIndex;
   const sireIndex = snapshot?.sireProfileIndex || sireProfileIndex;
   const cutoff = String(race.date || race.raceDate || new Date().toISOString().slice(0, 10)).slice(0, 10);
-  const horses = Array.isArray(race.horses) ? race.horses : [];
+  // Çıktı / Koşmaz atlar en başta süzülür: puanlanmaz, banko olmaz, kupona girmez.
+  const horses = Array.isArray(race.horses) ? race.horses.filter((horse) => horse && horse.scratched !== true) : [];
   const relationship = raceRelationshipSignals(race);
   const agfValues = horses.map((horse) => Number(horse?.agf)).filter((value) => Number.isFinite(value) && value > 0);
   const maxAgf = agfValues.length ? Math.max(...agfValues) : null;
@@ -2817,6 +2818,12 @@ function formatCoupon(coupon, poolTitle) {
   const narrowedNote = coupon.budgetNarrowed && !coupon.budgetExceeded && !coupon.budgetCoverageLimited && !sixHunter
     ? `<div class="alert">Bütçe üst sınırına uymak için bazı ayaklarda daha az at seçildi; seçim sayısı tam kapsamın altında.</div>`
     : "";
+  // v290: bütçe kaos ayakları 4 atla kapatmaya yetmediğinde sistemi kilitlemez; en güvenli
+  // sığan kurguyu kurar ve bunu açıkça söyler (Adım 5 / deadlock koruması).
+  const chaosShort = Array.isArray(coupon.picks) && coupon.picks.some((pick) => pick && pick.chaosLeg === true && Number(pick.count) < 4);
+  const chaosBudgetNote = chaosShort && (coupon.economy || coupon.budgetCoverageLimited || (Number(coupon.budget) > 0 && coupon.total >= Number(coupon.budget) - 1e-9))
+    ? `<div class="alert">Seçilen bütçe tüm kaos ayakları 4 atla kapatmak için yetersiz, maksimum kapsama göre optimize edildi.</div>`
+    : "";
   const warning = coupon.budgetExceeded
     ? `<div class="alert">Hesaplanan kupon bütçe üst sınırını aşıyor (${coupon.total.toFixed(2)} TL / ${coupon.budget.toFixed(2)} TL). Bu kupon bütçeye uygun değildir.</div>`
     : sixHunter
@@ -2877,7 +2884,7 @@ function formatCoupon(coupon, poolTitle) {
   const budgetUsage = coupon.budget > 0
     ? `${coupon.total.toFixed(2)} TL / ${coupon.budget.toFixed(2)} TL · bütçenin %${Math.round((coupon.total / coupon.budget) * 100)}'i`
     : "Bütçe sınırı yok";
-  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${budgetUsage} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}</header>${economyNote}${longshotNote}${warning}<ol class="coupon-legs">${legs}</ol><details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${detailNotes}${extraSuggestions}</details></article>`;
+  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${budgetUsage} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}</header>${economyNote}${longshotNote}${warning}${chaosBudgetNote}<ol class="coupon-legs">${legs}</ol><details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${detailNotes}${extraSuggestions}</details></article>`;
 }
 const POOL_KEYS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const POOL_ORDINALS = ["Birinci", "İkinci", "Üçüncü", "Dördüncü", "Beşinci", "Altıncı"];

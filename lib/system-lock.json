@@ -52,7 +52,7 @@
     "lib/column-allocation.js": "53e3242c1341727b51ef06da8ba7275e4fca69d58383b0938bdce3c5f1d1aad6",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
-    "lib/coupon-protection.js": "e5c5076a7a906057dbf2e2e8e9b5cc878d9f8123f6e85d7d2fd3b9a1811468c5",
+    "lib/coupon-protection.js": "e537744466bfb2ce2358075995c4f2ad6a21b25d8b05d725f71b999587900c16",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
@@ -128,7 +128,7 @@
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
     "lib/tjk-csv.js": "316551ab591b5f9f5a36c0dea4282401ce868b0e546e757ac4ca13f8ff920aef",
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
-    "lib/v290-locks.js": "e2ada0e3a6fec17b3e90962d38465f44bb00ef76895bd469bb6fc6f72d03d210",
+    "lib/v290-locks.js": "c2897df8a058d18d284e509c2f1daf793cb103a2aa67597062205eec05953078",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
     "lib/walk-forward-store.js": "d05daa283cb28b477bacd7c03b3260ab636d5a639f9bad37643defeee179b3f4",
@@ -139,7 +139,7 @@
     "parser.js": "f966d2c3a0fef581ea305746dcb8a81b1d134bc3ade62094fbbb73a01abe0d0e",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "6cbf8e19f3853580f8f5a751c3b2b1a8afdc538fdf404e39b04c2c5608859787",
-    "script.js": "8075b59fc7847b976b53c1288caf0363d23bd2f1d9acb191f3af40eed25da3a7",
+    "script.js": "30943f68635778e7e44de80c8d50dbc8c1768531dc794769450e05abde323ddf",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -4071,6 +4071,27 @@
       "approvedBy": "kullanici",
       "date": "2026-12-16",
       "reason": "v290: banko guven esigi + etiket<->at sayisi kilidi + Deger/Sahte Favori + tempo cakismasi (lib/v290-locks.js yeni; coupon-protection, pipeline, script.js, index.html, service-worker.js, AGENTS.md, ui.test.js, verify-engine.test.js guncel; altin kart bayt-esit, plan 432/540)"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "e537744466bfb2ce2358075995c4f2ad6a21b25d8b05d725f71b999587900c16",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v290 protokol sertlestirme: cikti/kosmaz atlar scoreRace+buildLeg+v290'de suzulur (puan/banko/kupon disi); dusuk butcede kaos>=4 uyarisi arayuze eklendi (sistem kilitlenmez, ekonomik kurgu uretilir); maiden/tay NaN guvenligi ve valueRatio payda guard testle pinlendi; frozen coupon-protection hash guncel"
+    },
+    {
+      "file": "lib/v290-locks.js",
+      "sha256": "c2897df8a058d18d284e509c2f1daf793cb103a2aa67597062205eec05953078",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v290 protokol sertlestirme: cikti/kosmaz atlar scoreRace+buildLeg+v290'de suzulur (puan/banko/kupon disi); dusuk butcede kaos>=4 uyarisi arayuze eklendi (sistem kilitlenmez, ekonomik kurgu uretilir); maiden/tay NaN guvenligi ve valueRatio payda guard testle pinlendi; frozen coupon-protection hash guncel"
+    },
+    {
+      "file": "script.js",
+      "sha256": "30943f68635778e7e44de80c8d50dbc8c1768531dc794769450e05abde323ddf",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v290 protokol sertlestirme: cikti/kosmaz atlar scoreRace+buildLeg+v290'de suzulur (puan/banko/kupon disi); dusuk butcede kaos>=4 uyarisi arayuze eklendi (sistem kilitlenmez, ekonomik kurgu uretilir); maiden/tay NaN guvenligi ve valueRatio payda guard testle pinlendi; frozen coupon-protection hash guncel"
     }
   ]
 }
