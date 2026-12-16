@@ -1,5 +1,5 @@
 {
-  "lockedAt": "2026-12-15",
+  "lockedAt": "2026-12-16",
   "files": {
     ".github/workflows/auto-deploy.yml": "d8dc283078ec0fe9d81e0e6001c0ac3c54f59589ef939e529520e5750a98dbc2",
     ".github/workflows/ci-lock.yml": "7ed90b22bd02fe8901fc028b6d7f998a8d948fd94b28ba71cae56f3cb8af8361",
@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "d0b383c14d75be0e4f2d94722957cc5b0caad98980b331a8db7cee8ff6e30138",
+    "index.html": "26335982b934ebe48b08a00029d2f29ac24c0a085bd4b3255b2d7054a40b01cc",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -52,7 +52,7 @@
     "lib/column-allocation.js": "d0a53396be975fc357dcba84207a1e0fa0405829a10d0445cebad00b468bded0",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
-    "lib/coupon-protection.js": "75f91104daf2ce29fa25b1791576d46a69e4405af267c3e5d54e8584d58d33c0",
+    "lib/coupon-protection.js": "9c80a644377d179f43fe94b6dc06a990f1b5bed6145b2d1a8d851d4168652776",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
@@ -65,7 +65,7 @@
     "lib/engine/normalize.js": "85e3f3e866660f7d44767f71f292d62d60d4a80e5ddbc830e1a490ec8d821364",
     "lib/engine/scoring-robot.js": "b8f07c5a6cdc34ca16c3cfe1a997ec5ea803d42cfdafcabb3bc73c0ff5f374ff",
     "lib/error-boundary.js": "1cb5e3dc584d010494340031301b73dfa3de4cd6ec1253e5af8c8b4782ff6fa5",
-    "lib/feature-flags.js": "0a0916e2db96d581926a6b936d51afb770e3b95578dff1e9b1438847ab39418b",
+    "lib/feature-flags.js": "c4a09363896b8823ea239f969de9dfff944ae34f23ff61d80ec79e4190506835",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
@@ -90,7 +90,7 @@
     "lib/pedigree-guard.js": "e0d85fa98b75187cd643d0a3f15db9978fda963b1f64cc92ca15e710ad042788",
     "lib/pedigree-history.js": "337a7df01aa1f93985a508989bb3e16dda1fe2b043bd2185c97d415c078c4c08",
     "lib/personal-race-archive.js": "6c5bb980869b1bca214a6e2f067bfa8a072fb636cc896005372796f981552cd1",
-    "lib/pipeline.js": "c04eba87db9c7f7b19a1e37582174f9bb80961967ad40f724eead1c96392755d",
+    "lib/pipeline.js": "e7d3603299ba98ba6293960601f43fd738089d441e164891bff54e16522e4cae",
     "lib/pool-confidence.js": "d9d3375e5eeee7e728fb93f83364f087d01be7eb78f41052e8216f104c071f08",
     "lib/pool-value.js": "7565c5875b927512b37a421875d9ea9eeca4ae97aadc70c3cca3d247d5bd4a82",
     "lib/pre-race-check.js": "ba1de460751438420396cdec206bcc3003dba974179719a10e99de375a9e702b",
@@ -100,6 +100,7 @@
     "lib/program-snapshot.js": "279501a3b826fc655dbc1f0a08dba440b3175d7a022aad25fcf9dd1f78dd2d44",
     "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
+    "lib/race-edge-protection.js": "d842d1f023b2766a47b0719d4d74b9b28931727e28cc0312561026c168a42930",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
     "lib/ranking-change-watch.js": "3e961df000108300201eee300a035dc57c584a6bdeb51551de4dfac86b753aec",
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
@@ -137,7 +138,7 @@
     "parser.js": "f966d2c3a0fef581ea305746dcb8a81b1d134bc3ade62094fbbb73a01abe0d0e",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "6cbf8e19f3853580f8f5a751c3b2b1a8afdc538fdf404e39b04c2c5608859787",
-    "script.js": "089b3e7b81b0d8dd3a0ff08d1bcb3e941fb495128f098aa77b6cc7d90aaef492",
+    "script.js": "71d1131daecd2442d4ade94ea45a214af8009af2969b70b63b9649b8857f6239",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -147,6 +148,7 @@
     "scripts/coupon-gate.js": "c213131641d5ef6b96eb53e3432502c657f3d13a027c675c4d5cc4a4ce5f46bb",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
     "scripts/e2e-smoke.js": "cb0b2e2787228a1370681dedfd027f9d442ad338446f2a19094ea91aab2a3718",
+    "scripts/edge-simulation.js": "09b36ae4b234cf90efef8764ef58fae1429e0942fdc77213e0b4eedc88c73684",
     "scripts/export-archive-file.js": "0e9b5c919fe4f3c0e97dd1afe91a0cb78ed640bcd3a5ef50114e0f71fa4170d4",
     "scripts/gate-summary.js": "81447ddaa4dc90dbd07b480a29804878d40bdcc94883d6c1f9883b972f20d919",
     "scripts/import-foreign-bulletins.js": "7a49908c774aa024c1a88606a51630d3230e43a85e30cc84e14d5c89a5a8050f",
@@ -159,7 +161,7 @@
     "scripts/ui-browser-health.js": "0e9e38a8efc1e8d93d94442a3327964226d8fd7881e29689219827c724b460cf",
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "e94ee277fe89fd7519c7c14550a39fdf563e6ef7c433ea674749d78fe44e3f35",
+    "service-worker.js": "71f0d4dc1ca96e639d981d676cf984b5c6de09d061d09ecd702640384d52a448",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -3893,6 +3895,69 @@
       "approvedBy": "kullanici",
       "date": "2026-12-15",
       "reason": "v278 kan hattı guard: form galibiyet tespiti ve kanıtlanmış anne hattı testi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "26335982b934ebe48b08a00029d2f29ac24c0a085bd4b3255b2d7054a40b01cc",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v279: yerli/yabancı kenar koruması (yabancı Gny modu, eküri birleşik AGF, kazanma alışkanlığı, 1-2 startlı ağır favori freni, maiden/KGS pedigri) izole modül olarak eklendi; pipeline ve kupon tabanı eklemeli güncellendi, birim fiyat/bütçe/6-6 değişmedi"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "9c80a644377d179f43fe94b6dc06a990f1b5bed6145b2d1a8d851d4168652776",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v279: yerli/yabancı kenar koruması (yabancı Gny modu, eküri birleşik AGF, kazanma alışkanlığı, 1-2 startlı ağır favori freni, maiden/KGS pedigri) izole modül olarak eklendi; pipeline ve kupon tabanı eklemeli güncellendi, birim fiyat/bütçe/6-6 değişmedi"
+    },
+    {
+      "file": "lib/feature-flags.js",
+      "sha256": "c4a09363896b8823ea239f969de9dfff944ae34f23ff61d80ec79e4190506835",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v279: yerli/yabancı kenar koruması (yabancı Gny modu, eküri birleşik AGF, kazanma alışkanlığı, 1-2 startlı ağır favori freni, maiden/KGS pedigri) izole modül olarak eklendi; pipeline ve kupon tabanı eklemeli güncellendi, birim fiyat/bütçe/6-6 değişmedi"
+    },
+    {
+      "file": "lib/pipeline.js",
+      "sha256": "e7d3603299ba98ba6293960601f43fd738089d441e164891bff54e16522e4cae",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v279: yerli/yabancı kenar koruması (yabancı Gny modu, eküri birleşik AGF, kazanma alışkanlığı, 1-2 startlı ağır favori freni, maiden/KGS pedigri) izole modül olarak eklendi; pipeline ve kupon tabanı eklemeli güncellendi, birim fiyat/bütçe/6-6 değişmedi"
+    },
+    {
+      "file": "lib/race-edge-protection.js",
+      "sha256": "d842d1f023b2766a47b0719d4d74b9b28931727e28cc0312561026c168a42930",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v279: yerli/yabancı kenar koruması (yabancı Gny modu, eküri birleşik AGF, kazanma alışkanlığı, 1-2 startlı ağır favori freni, maiden/KGS pedigri) izole modül olarak eklendi; pipeline ve kupon tabanı eklemeli güncellendi, birim fiyat/bütçe/6-6 değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "a48062002c9ce29aed56605b0a6a7268bae5e94cf6ec96379517b4a46ab7e61b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v279: yerli/yabancı kenar koruması (yabancı Gny modu, eküri birleşik AGF, kazanma alışkanlığı, 1-2 startlı ağır favori freni, maiden/KGS pedigri) izole modül olarak eklendi; pipeline ve kupon tabanı eklemeli güncellendi, birim fiyat/bütçe/6-6 değişmedi"
+    },
+    {
+      "file": "scripts/edge-simulation.js",
+      "sha256": "09b36ae4b234cf90efef8764ef58fae1429e0942fdc77213e0b4eedc88c73684",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v279: yerli/yabancı kenar koruması (yabancı Gny modu, eküri birleşik AGF, kazanma alışkanlığı, 1-2 startlı ağır favori freni, maiden/KGS pedigri) izole modül olarak eklendi; pipeline ve kupon tabanı eklemeli güncellendi, birim fiyat/bütçe/6-6 değişmedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "71f0d4dc1ca96e639d981d676cf984b5c6de09d061d09ecd702640384d52a448",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v279: yerli/yabancı kenar koruması (yabancı Gny modu, eküri birleşik AGF, kazanma alışkanlığı, 1-2 startlı ağır favori freni, maiden/KGS pedigri) izole modül olarak eklendi; pipeline ve kupon tabanı eklemeli güncellendi, birim fiyat/bütçe/6-6 değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "71d1131daecd2442d4ade94ea45a214af8009af2969b70b63b9649b8857f6239",
+      "approvedBy": "kullanici",
+      "date": "2026-12-16",
+      "reason": "v279: kenar koruması rozet/özet satırı at bazındaki kayıtlardan yeniden kurulur (piyasa sırası dizi özetini düşürüyor); davranış değişmedi"
     }
   ]
 }
