@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "ae86a9cdd5fa53dd457e77ecf60e446456ec9df03ea98928e3527df965938792",
+    "index.html": "f4f1a8d1b3d11712a3d1ee90e28403a8e71f009e4082703138e217072f11f8d4",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -50,7 +50,7 @@
     "lib/bridge-archive.js": "5a717e73755c1c396743125d2667191d970fa97ad9fd95b9d8d577f5e269f530",
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
-    "lib/bulletin-status.js": "74207840cabfbdfb976f232f237e763cc051a78f10907511d89ee1c34c13c85d",
+    "lib/bulletin-status.js": "830e227165e52e2f24d904ed6dfaf08298cb746f84e91e3ca22e124fd21c300c",
     "lib/chaos-legs.js": "1243c5845cd15786c319eb493521265dca144b0abd45fb64df584d5736ac1aca",
     "lib/column-allocation.js": "e677db85f8f8be8e905cd24e45f4e156e4123a5f0e0a50329c46fd4bbe3b22ab",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
@@ -62,7 +62,7 @@
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
     "lib/db/index.js": "555bacac4f4e069b77c4803f9c9aa2f3727b327ba2dc5e78be402a94a3ef3e7d",
     "lib/db/schema.js": "0b0c36c63ddedaf1c6b70a0d118e2112a4ea4d18c4493b410a264c72591277b6",
-    "lib/distance-time-estimate.js": "eb64a755f53badbce3ac16cf1a0dde96d93e3137e7ec6ff1e309fd3e67bcff1a",
+    "lib/distance-time-estimate.js": "2f82edbd56e7bbab78ea7a1f670292652c4d5cfe3da96a6d5ee69fb1a5445f20",
     "lib/dosage-live.js": "098df2103380796c4146d0396a5fcbc343bb0102f2d3fdc01606926945d7dca1",
     "lib/ekuri.js": "0dc2e76c718b976ebb8e2f271f34b7fb92b141330320a9a4bcbdb515a67bfe4d",
     "lib/engine/coupon-budget-robot.js": "3735637849e448c21043cbec91bd40661f26d6d09a13f0303f64e5c12c7c8449",
@@ -103,6 +103,7 @@
     "lib/probability-calibration.js": "37de888e4b249df0c8f1a046940359ea45c1406b2bacf1aa4dbe98abcf7096e4",
     "lib/program-fields.js": "f34443dec993b8ce4b1f60d16e4f6e8910182efefcea8eaf1e255b9909936edd",
     "lib/program-snapshot.js": "279501a3b826fc655dbc1f0a08dba440b3175d7a022aad25fcf9dd1f78dd2d44",
+    "lib/race-commentary.js": "3ef0ef935b89bb52e6fa305579d560f53c1250c5c18e43a615f26b8c488277a9",
     "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
     "lib/race-edge-protection.js": "7e2714e9fa9478ef619d8b500cc61e8822310ea1e3016450b36c6bea3b2e8024",
@@ -140,7 +141,7 @@
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
     "lib/walk-forward-store.js": "d05daa283cb28b477bacd7c03b3260ab636d5a639f9bad37643defeee179b3f4",
-    "lib/workout-bulletin.js": "36c58840b57ba06c3e996e7257ec8edcad1554215eecda56539bc5d94ad7abab",
+    "lib/workout-bulletin.js": "f55770a625ec6cc985fd32322197fb841d73f2aff20f7a1a5d067365ad624efb",
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
@@ -148,7 +149,7 @@
     "parser.js": "82d1ab556dd9a4a481a601045149a6852c1bd2ab5d04f35c1de7177e292669da",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a7a3472c39e2c60e51649e186d4fc94b31ffe5fe7baffef062a7d4f10e68f25c",
-    "script.js": "5828abde7ae96e377e930d8d050d5c78e828bb27d81ae0688aae002e59cbb0f0",
+    "script.js": "604ef5a730e5da2b65bb633f6353a3a6cc62eac85ac32d0e25618b3869ebc81d",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -174,7 +175,7 @@
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "06223b6ca6270750eb223d68bc81de75495bed4e9db6cb46e7e90755f2bf54ba",
+    "service-worker.js": "cf28292eb0cb010142cc619b98d966e8b33f9150b90d18d7cb4bc136106fa2aa",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -4811,6 +4812,76 @@
       "approvedBy": "kullanici",
       "date": "2026-12-17",
       "reason": "v302: tek kutuda altlı-üstlü TJK İdman + Standart Bülten onarımı; + İdman Yapıştır butonu kaldırıldı, sıra bağımsız ayırma/şerit/performans"
+    },
+    {
+      "file": "index.html",
+      "sha256": "f4f1a8d1b3d11712a3d1ee90e28403a8e71f009e4082703138e217072f11f8d4",
+      "approvedBy": "openhands",
+      "date": "2026-12-17",
+      "reason": "v303: deterministik Akıllı Yarış Yorumlayıcı (lib/race-commentary.js), Kurgu/Analiz yorum panelleri ve Yorumlu Kopyala; puanlama/kupon/frozen çekirdek değişmedi"
+    },
+    {
+      "file": "lib/bulletin-status.js",
+      "sha256": "830e227165e52e2f24d904ed6dfaf08298cb746f84e91e3ca22e124fd21c300c",
+      "approvedBy": "openhands",
+      "date": "2026-12-17",
+      "reason": "v303: deterministik Akıllı Yarış Yorumlayıcı (lib/race-commentary.js), Kurgu/Analiz yorum panelleri ve Yorumlu Kopyala; puanlama/kupon/frozen çekirdek değişmedi"
+    },
+    {
+      "file": "lib/distance-time-estimate.js",
+      "sha256": "2f82edbd56e7bbab78ea7a1f670292652c4d5cfe3da96a6d5ee69fb1a5445f20",
+      "approvedBy": "openhands",
+      "date": "2026-12-17",
+      "reason": "v303: deterministik Akıllı Yarış Yorumlayıcı (lib/race-commentary.js), Kurgu/Analiz yorum panelleri ve Yorumlu Kopyala; puanlama/kupon/frozen çekirdek değişmedi"
+    },
+    {
+      "file": "lib/race-commentary.js",
+      "sha256": "e1d71922af2837c3fa458554af5482804663284b8aff639f6ad72ec5df36b6bb",
+      "approvedBy": "openhands",
+      "date": "2026-12-17",
+      "reason": "v303: deterministik Akıllı Yarış Yorumlayıcı (lib/race-commentary.js), Kurgu/Analiz yorum panelleri ve Yorumlu Kopyala; puanlama/kupon/frozen çekirdek değişmedi"
+    },
+    {
+      "file": "lib/workout-bulletin.js",
+      "sha256": "f55770a625ec6cc985fd32322197fb841d73f2aff20f7a1a5d067365ad624efb",
+      "approvedBy": "openhands",
+      "date": "2026-12-17",
+      "reason": "v303: deterministik Akıllı Yarış Yorumlayıcı (lib/race-commentary.js), Kurgu/Analiz yorum panelleri ve Yorumlu Kopyala; puanlama/kupon/frozen çekirdek değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "75a2d70e817388205208fd82eb8c2d6e44243c4cf2f4c0c33b76b28bdd25f8e7",
+      "approvedBy": "openhands",
+      "date": "2026-12-17",
+      "reason": "v303: deterministik Akıllı Yarış Yorumlayıcı (lib/race-commentary.js), Kurgu/Analiz yorum panelleri ve Yorumlu Kopyala; puanlama/kupon/frozen çekirdek değişmedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "cf28292eb0cb010142cc619b98d966e8b33f9150b90d18d7cb4bc136106fa2aa",
+      "approvedBy": "openhands",
+      "date": "2026-12-17",
+      "reason": "v303: deterministik Akıllı Yarış Yorumlayıcı (lib/race-commentary.js), Kurgu/Analiz yorum panelleri ve Yorumlu Kopyala; puanlama/kupon/frozen çekirdek değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "dfc48c979d07f01f4ce20db1f56e4017f8f4c0cfa82846a3021a2e6b4ef828d3",
+      "approvedBy": "openhands",
+      "date": "2026-12-17",
+      "reason": "v303: Yorumlu Kopyala panoya kopyalama yedeği (clipboard reddedilirse execCommand) ve yorum testi"
+    },
+    {
+      "file": "lib/race-commentary.js",
+      "sha256": "3ef0ef935b89bb52e6fa305579d560f53c1250c5c18e43a615f26b8c488277a9",
+      "approvedBy": "openhands",
+      "date": "2026-12-17",
+      "reason": "v303: yorum gövdesini başlıktan ayır (UI tekrarını kaldır), Yorumlu Kopyala yedeği; puanlama/kupon değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "604ef5a730e5da2b65bb633f6353a3a6cc62eac85ac32d0e25618b3869ebc81d",
+      "approvedBy": "openhands",
+      "date": "2026-12-17",
+      "reason": "v303: yorum gövdesini başlıktan ayır (UI tekrarını kaldır), Yorumlu Kopyala yedeği; puanlama/kupon değişmedi"
     }
   ]
 }

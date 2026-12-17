@@ -83,7 +83,7 @@
     .bulletin-budget{margin-top:14px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px;align-items:end}
     .bulletin-budget-hint{font-size:12px;line-height:1.45;margin:4px 0 0}
     .bulletin-budget-hint:empty{display:none}
-    /* v302 · tek ekran: canlı doğrulama şeridi + altlı-üstlü idman/bülten */
+    /* v303 · tek ekran: canlı doğrulama şeridi + altlı-üstlü idman/bülten */
     .bulletin-status-strip{margin:8px 0 0;min-width:0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);font-size:12px;line-height:1.4;color:var(--text)}
     .bulletin-status-strip:empty{display:none}
     .bulletin-status-strip .strip-ok{color:var(--green)}
@@ -119,6 +119,20 @@
     .coupon-notes{border-top:1px solid var(--line);padding-top:8px}
     .coupon-leg-reason{display:block;margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
     .coupon-leg-summary{color:var(--green)}
+    .race-commentary,.coupon-commentary{margin:10px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
+    .race-commentary summary,.coupon-commentary summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:12px}
+    .race-commentary p,.coupon-commentary p{margin:6px 0;font-size:12px;line-height:1.5}
+    .commentary-horses{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}
+    .commentary-horse{padding:6px 8px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 7px 7px 0}
+    .commentary-horse strong{display:block;font-size:12px}
+    .commentary-role{display:inline-block;margin-left:6px;font-size:10px;color:var(--muted);font-weight:600}
+    .commentary-horse p{margin:3px 0 0;font-size:11.5px;color:var(--text)}
+    .commentary-notes{color:var(--muted);font-size:11px}
+    .coupon-commentary{margin:10px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+    .coupon-commentary .commentary-leg{margin:8px 0;padding:7px 8px;border-left:3px solid var(--accent);background:var(--surface2);border-radius:0 8px 8px 0}
+    .commentary-tools{display:flex;justify-content:flex-end;margin:6px 0 0}
+    .btn-small{padding:5px 9px;font-size:11px;min-height:0}
+    @media(max-width:650px){.commentary-horse p{font-size:11px}.coupon-commentary{padding:7px}}
     .pool-value{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--surface2)}
     .pool-value>summary{cursor:pointer;font-weight:700;font-size:13px}
     .pool-value-controls{margin:8px 0}
@@ -497,6 +511,7 @@
   <script src="/lib/workout-bulletin.js"></script>
   <script src="/lib/distance-time-estimate.js"></script>
   <script src="/lib/bulletin-status.js"></script>
+  <script src="/lib/race-commentary.js"></script>
   <script src="/lib/pipeline.js"></script>
   <script src="/lib/coupon-protection.js"></script>
   <script src="/lib/state-schema.js"></script>
@@ -546,6 +561,6 @@
   <script src="/lib/race-edge-protection.js"></script>
   <script src="/lib/unit-price.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v302</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v303</div>
 </body>
 </html>
