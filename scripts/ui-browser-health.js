@@ -369,6 +369,47 @@ async function main() {
     assert('user-driven layout shift stays below the 0.02 CLS budget', perf.cls < 0.02, `CLS=${perf.cls.toFixed(4)}`);
     assert('no long task blocks the UI for more than 700 ms', longest < 700, `longest=${longest.toFixed(0)} ms`);
 
+    // v309: 8 robot dökümü, motor anahtarı ve çapraz kupon sigortası gerçek DOM'da görünmeli.
+    const domesticAgain = fs.readFileSync(path.join(root, 'fixtures/istanbul-2026-11-15-r1-r6.txt'), 'utf8');
+    await setBulletin(domesticAgain);
+    await waitForAnalysis();
+    const v309Dom = await evalJs(`(() => {
+      const analysis = document.getElementById('kosuSonucAlani')?.textContent || '';
+      const drawers = document.querySelectorAll('#kosuSonucAlani .v309-drawer').length;
+      const badges = document.querySelectorAll('#kosuSonucAlani .v309-badge').length;
+      const strategy = document.querySelectorAll('#kosuSonucAlani .v309-strategy').length;
+      return { drawers, badges, strategy, hasOrchestrator: /Baş Orkestratör/.test(analysis), engine: window.RaceV309?.VERSION || null };
+    })()`);
+    assert('v309 robot dump renders per horse in an accordion', v309Dom.drawers > 0 && v309Dom.hasOrchestrator && v309Dom.engine === 'v309.1',
+      `drawers=${v309Dom.drawers} · badges=${v309Dom.badges} · strategy=${v309Dom.strategy} · engine=${v309Dom.engine}`);
+    assert('v309 badges stay capped at two per horse row', await evalJs(`Array.from(document.querySelectorAll('#kosuSonucAlani .horse')).every((row) => row.querySelectorAll('.v309-badge').length <= 2)`),
+      `badges=${v309Dom.badges}`);
+
+    const switchBack = await evalJs(`(async () => {
+      const before = document.querySelectorAll('#kosuSonucAlani .v309-drawer').length;
+      document.getElementById('engineV308').click();
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      const v308 = document.querySelectorAll('#kosuSonucAlani .v309-drawer').length;
+      document.getElementById('engineV309').click();
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      const v309 = document.querySelectorAll('#kosuSonucAlani .v309-drawer').length;
+      return { before, v308, v309, pressed: document.getElementById('engineV309')?.getAttribute('aria-pressed') };
+    })()`);
+    assert('engine switch turns the v309 layer off and back on', switchBack.before > 0 && switchBack.v308 === 0 && switchBack.v309 > 0 && switchBack.pressed === 'true',
+      `${switchBack.before} -> ${switchBack.v308} -> ${switchBack.v309}`);
+
+    // İki havuzlu kart: çapraz kupon sigortası iki altılının ortak ayaklarını raporlamalı.
+    const twoPools = fs.readFileSync(path.join(root, 'fixtures/tjk-all-select-v302.txt'), 'utf8');
+    await setBulletin(twoPools);
+    await waitForAnalysis();
+    const insurance = await evalJs(`(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      const card = document.querySelector('#kurguCoupons .kurgu-pool.insurance');
+      return { present: Boolean(card), text: (card?.textContent || '').slice(0, 200), pools: document.querySelectorAll('#kurguCoupons .kurgu-pool').length };
+    })()`);
+    assert('cross-coupon insurance is reported for two altılı pools', insurance.present && /Çapraz Kupon Sigortası/.test(insurance.text),
+      `pools=${insurance.pools} · ${insurance.text}`);
+
     assert('zero browser console errors', consoleErrors.length === 0, consoleErrors.join(' | ') || '0');
     assert('zero unhandled browser exceptions', exceptions.length === 0, exceptions.join(' | ') || '0');
     assert('zero failed network requests', networkFailures.length === 0, networkFailures.join(' | ') || '0');
