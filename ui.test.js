@@ -871,7 +871,7 @@ test('v303 final: analysis starts without waiting for the archive and caps banko
   assert.match(bankoCap, /const MAX_BANKO_LEGS = 2/);
   assert.match(bankoCap, /slice\(0, MAX_BANKO_LEGS\)/);
   assert.match(script, /window\.RaceBankoCap\.cap\(picks\)/);
-  assert.match(script, /Arşiv arka planda hazırlanıyor; analiz başlıyor/);
+  assert.match(script, /Arşiv arka planda hazırlanacak; analiz başlıyor/);
   assert.doesNotMatch(script, /archiveTimedOut|Geçmiş analiz verisi hazırlanıyor/);
   assert.match(script, /if \(!workoutText\) \{\s*await enrichWithWorkouts/);
   assert.match(commentary, /function raceTimeOf/);

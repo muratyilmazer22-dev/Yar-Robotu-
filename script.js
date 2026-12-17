@@ -3595,16 +3595,18 @@ async function analyze() {
   button.textContent = "Bülten okunuyor…";
   analysisInProgress = true;
   try {
-    if ($("hamBultenInput")?.value.trim() && !archiveCacheLoaded) {
-      // v303 hız garantisi: arşiv/model senkronu analizi BEKLETMEZ. Arşiv arka planda hazırlanır;
-      // bu analiz mevcut (varsa önbellek) bağlamla hemen kurulur, sonraki analizler taze arşivi kullanır.
-      button.textContent = "Arşiv arka planda hazırlanıyor; analiz başlıyor…";
-      const archiveSync = requestHistoricalArchiveSync({ force: archiveSyncAttempted, deferOutcomes: true });
-      void Promise.resolve(archiveSync).catch(() => false);
-    }
+    const needsArchiveSync = Boolean($("hamBultenInput")?.value.trim()) && !archiveCacheLoaded;
+    // v303 hız garantisi: arşiv/model senkronu analizden ÖNCE başlatılmaz; aksi hâlde ilk
+    // analizde ağ + 1.349 satırlık indeks kurulumu yarışır. Analiz bittikten sonra arka planda
+    // hazırlanır; sonraki analizler taze arşivi kullanır.
+    if (needsArchiveSync) button.textContent = "Arşiv arka planda hazırlanacak; analiz başlıyor…";
     await runAnalysis((completed, total) => {
       button.textContent = `Koşular analiz ediliyor… ${completed}/${total}`;
     });
+    if (needsArchiveSync) {
+      const archiveSync = requestHistoricalArchiveSync({ force: archiveSyncAttempted, deferOutcomes: true });
+      void Promise.resolve(archiveSync).catch(() => false);
+    }
   } catch (error) {
     setTab("bulten");
     showMessage($("bultenUyariAlani"), error?.message || "Analiz tamamlanamadı. Girdi ve bağlantıyı kontrol edip tekrar deneyin.", "error");

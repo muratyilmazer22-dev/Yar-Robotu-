@@ -150,7 +150,7 @@
     "parser.js": "82d1ab556dd9a4a481a601045149a6852c1bd2ab5d04f35c1de7177e292669da",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a7a3472c39e2c60e51649e186d4fc94b31ffe5fe7baffef062a7d4f10e68f25c",
-    "script.js": "ba62af176a498fcbac827391796c21b0c83bed3c6d898527938d0e2c31129cc2",
+    "script.js": "6c1c3a780b9eac9e13faa496c0d38faadd3eec3c96c0668249bf284e8f0e84e0",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -4918,6 +4918,13 @@
       "approvedBy": "kullanici",
       "date": "2026-12-17",
       "reason": "v303 final: en fazla 2 banko (yeni lib/banko-cap.js), arşiv beklemesiz hızlı analiz, idman varsa API atlaması, yerli/yabancı yorum saat/hipodrom/ekip kanıtı"
+    },
+    {
+      "file": "script.js",
+      "sha256": "6c1c3a780b9eac9e13faa496c0d38faadd3eec3c96c0668249bf284e8f0e84e0",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v303 final follow-up: arşiv senkronu analiz sonrasına alındı (ilk analiz <1s); UI test mesajı güncellendi"
     }
   ]
 }
