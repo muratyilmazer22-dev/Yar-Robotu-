@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "bb51921ae48d93080942fbe2abe2d1aa1dc6c7bb6bce8c4607b11dda3c12823f",
+    "index.html": "c46f45e5179742dca2b94ebbe6d4a72640823c7695eed4e4be43103b01955c35",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -104,10 +104,11 @@
     "lib/probability-calibration.js": "37de888e4b249df0c8f1a046940359ea45c1406b2bacf1aa4dbe98abcf7096e4",
     "lib/program-fields.js": "f34443dec993b8ce4b1f60d16e4f6e8910182efefcea8eaf1e255b9909936edd",
     "lib/program-snapshot.js": "279501a3b826fc655dbc1f0a08dba440b3175d7a022aad25fcf9dd1f78dd2d44",
-    "lib/race-commentary.js": "f5ed4f110f5d2c73cb96977d182a84b3ce9ea56a9e655e187e6e33a43ddc7625",
+    "lib/race-class-dynamics.js": "66936f8224c8d0113545ff5b2807f370f3bd92f5716aa1be4a89a56ce49ed19c",
+    "lib/race-commentary.js": "d15e06b54609cd5a9fb3e095fa387b21db9dfb78a74ef2300b5443fdd289efb9",
     "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
-    "lib/race-edge-protection.js": "7df00f69abc7df4240bd3437516efb9c34c1eaab923c11e04fb0cc7f47fef3aa",
+    "lib/race-edge-protection.js": "8e409cf7277ae6100b23fdc3230d56dd2087ee50676306713a8caa53ebc9f753",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
     "lib/ranking-change-watch.js": "3e961df000108300201eee300a035dc57c584a6bdeb51551de4dfac86b753aec",
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
@@ -176,7 +177,7 @@
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "46330744abb8ee039466a476e7ce25e26071e616f0cf3719fd6a3d1a0a29fa9a",
+    "service-worker.js": "3392bbb4798e4ca521da71f9b8e6d862f10ff965f1fbf0bd939ac85090a4a0f0",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -4995,6 +4996,48 @@
       "approvedBy": "kullanici",
       "date": "2026-12-17",
       "reason": "v304 idman jokeyi = yaris jokeyi uyumu: workout-bulletin jokey eslestirme, race-edge sinirli bonus, race-commentary somut kanit, surum v304"
+    },
+    {
+      "file": "index.html",
+      "sha256": "c46f45e5179742dca2b94ebbe6d4a72640823c7695eed4e4be43103b01955c35",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v304 kosu sinifi dinamik motoru: race-class-dynamics, kademeli idman-jokey bonusu, sinif stratejisi/uyari, KURAL A korunur"
+    },
+    {
+      "file": "lib/race-class-dynamics.js",
+      "sha256": "b7e3f9bfd9632cf9609d320f8035a07fe9566976ef42f28425c96f88d0a947ec",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v304 kosu sinifi dinamik motoru: race-class-dynamics, kademeli idman-jokey bonusu, sinif stratejisi/uyari, KURAL A korunur"
+    },
+    {
+      "file": "lib/race-commentary.js",
+      "sha256": "d15e06b54609cd5a9fb3e095fa387b21db9dfb78a74ef2300b5443fdd289efb9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v304 kosu sinifi dinamik motoru: race-class-dynamics, kademeli idman-jokey bonusu, sinif stratejisi/uyari, KURAL A korunur"
+    },
+    {
+      "file": "lib/race-edge-protection.js",
+      "sha256": "8e409cf7277ae6100b23fdc3230d56dd2087ee50676306713a8caa53ebc9f753",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v304 kosu sinifi dinamik motoru: race-class-dynamics, kademeli idman-jokey bonusu, sinif stratejisi/uyari, KURAL A korunur"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "3392bbb4798e4ca521da71f9b8e6d862f10ff965f1fbf0bd939ac85090a4a0f0",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v304 kosu sinifi dinamik motoru: race-class-dynamics, kademeli idman-jokey bonusu, sinif stratejisi/uyari, KURAL A korunur"
+    },
+    {
+      "file": "lib/race-class-dynamics.js",
+      "sha256": "66936f8224c8d0113545ff5b2807f370f3bd92f5716aa1be4a89a56ce49ed19c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v304 sinif motoru: hafif siklet favori referansi ve sinif profili son hali"
     }
   ]
 }
