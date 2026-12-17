@@ -799,3 +799,67 @@ test('the coupon card reports the unused budget and the opt-in full-fill toggle 
   // Varsayılan koruma notu hâlâ yazılı (KURAL A kapanmıyor).
   assert.match(html, /KURAL A/);
 });
+
+test('v301: single-screen workout entry, live status strip and unlimited bulletin textarea', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(path.join(__dirname, 'script.js'), 'utf8');
+  const worker = fs.readFileSync(path.join(__dirname, 'service-worker.js'), 'utf8');
+  // Tek ekran: bülten kartında TEK metin kutusu var; idman için ikinci büyük kutu YOK.
+  const bulletinCard = html.match(/<div class="card bulletin-card">[\s\S]*?<\/section>/)?.[0] || '';
+  assert.equal((bulletinCard.match(/<textarea/g) || []).length, 1, 'the bulletin card must keep a single textarea');
+  // Karakter sınırı yok (limitsiz; 500.000 karakterlik iki bülten kırpılmaz).
+  assert.doesNotMatch(bulletinCard, /<textarea[^>]*maxlength=/, 'the bulletin textarea must not truncate input');
+  assert.match(html, /id="bultenDogrulamaSeridi"[^>]*class="bulletin-status-strip"[^>]*role="status"/);
+  assert.match(html, /id="pasteWorkoutButton"[^>]*>\+ İdman Yapıştır</);
+  // Buton panodan okur ve açık ayırıcıyla bültenin sonuna ekler; pano reddedilirse kullanıcıya yol gösterir.
+  assert.match(script, /pasteWorkoutButton"\)\?\.addEventListener\("click", async \(\) =>/);
+  assert.match(script, /navigator\.clipboard\?\.readText\?\.\(\)/);
+  assert.match(script, /window\.RaceWorkoutBulletin\?\.MARKER/);
+  assert.match(script, /Panoya erişilemedi/);
+  // Canlı doğrulama şeridi: koşu/at sayısı, idman eşleşmesi ve yarım kopyalama uyarısı.
+  assert.match(script, /function updateBulletinStatusStrip/);
+  assert.match(script, /function scheduleBulletinStatus/);
+  assert.match(script, /Bülten: \$\{inspection\.raceCount\} Koşu \(\$\{inspection\.horseCount\} At\)/);
+  assert.match(script, /İdman: \$\{workout\.races\}\/\$\{workout\.totalRaces\} koşu · \$\{workout\.horses\} at eşleşti/);
+  assert.match(script, /inspection\.truncations/);
+  assert.match(script, /inspection\.workoutMissing/);
+  // Yeni modüller yüklenir ve ön önbelleğe alınır (index sırası script.js'ten önce).
+  for (const file of ['lib/workout-bulletin.js', 'lib/distance-time-estimate.js', 'lib/bulletin-status.js']) {
+    assert.ok(html.indexOf(`<script src="/${file}">`) > -1 && html.indexOf(`<script src="/${file}">`) < html.indexOf('<script src="/script.js"'), `${file} must load before script.js`);
+    assert.ok(worker.includes(`./${file}`), `${file} must be precached`);
+  }
+});
+
+test('v301: workout and missing-time layers are additive and never bypass the guards', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const script = fs.readFileSync(path.join(__dirname, 'script.js'), 'utf8');
+  // İdman katmanı v290'dan SONRA, kupon/eküri yolundan ÖNCE çalışır ve hata sınırıyla sarılır.
+  assert.match(script, /const workoutRanked = window\.RaceFeatureFlags\?\.isEnabled\?\.\("workoutBoost"\) === false/);
+  assert.match(script, /guard\("workoutBoost", \(\) => window\.RaceWorkoutBulletin\?\.protectRanking/);
+  assert.match(script, /guard\("missingTimeEstimate", \(\) => window\.RaceDistanceEstimate\?\.protectRanking/);
+  assert.match(script, /const displayRanked = activeModel\.source === "shared-validated" \? estimateRanked/);
+  // Yapıştırılan idman ayrıştırmadan önce ayrılır; parser idman satırlarını at saymaz.
+  assert.match(script, /window\.RaceWorkoutBulletin\?\.splitWorkout\?\.\(input\)/);
+  assert.match(script, /const parsed = parseRaces\(bulletinText, \{ venue \}\)/);
+  assert.match(script, /window\.RaceWorkoutBulletin\?\.attachToRaces\(parsed\.races, workoutText/);
+  assert.match(script, /window\.RaceDistanceEstimate\?\.attachToRaces\(parsed\.races/);
+  assert.match(script, /findHorseStarts\?\.\(raceContextArchive, name, couponDate\)/);
+  // Rozetler yalnız gösterim; puan zaten v301 katmanında.
+  assert.match(script, /function v301Badge\(horse\)/);
+  assert.match(script, /\$\{v301Badge\(horse\)\}/);
+});
+
+test('v301: partial 1–5 race mode is reported instead of a coupon error', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const script = fs.readFileSync(path.join(__dirname, 'script.js'), 'utf8');
+  assert.match(script, /const parsedRaceCount = Array\.isArray\(lastParsedRaces\) \? lastParsedRaces\.length : 0/);
+  assert.match(script, /if \(parsedRaceCount > 0 && parsedRaceCount <= 5\)/);
+  assert.match(script, /Kısmi Program Modu \(\$\{parsedRaceCount\} Koşu Analiz Edildi\)/);
+  assert.match(script, /class="kurgu-pool partial-mode"/);
+  // 6+ koşuda normal Altılı motoru çalışmaya devam eder (erken dönüş yalnız 1–5 için).
+  assert.match(script, /const recommendation = kurguRecommendation\(context, unit\)/);
+});

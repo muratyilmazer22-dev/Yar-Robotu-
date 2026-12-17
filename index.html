@@ -83,6 +83,18 @@
     .bulletin-budget{margin-top:14px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px;align-items:end}
     .bulletin-budget-hint{font-size:12px;line-height:1.45;margin:4px 0 0}
     .bulletin-budget-hint:empty{display:none}
+    /* v301 · tek ekran: canlı doğrulama şeridi + kompakt idman butonu */
+    .bulletin-status-row{display:flex;gap:8px;align-items:stretch;margin:8px 0 0}
+    .bulletin-status-strip{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);font-size:12px;line-height:1.4;color:var(--text)}
+    .bulletin-status-strip:empty{display:none}
+    .bulletin-status-strip .strip-ok{color:var(--green)}
+    .bulletin-status-strip .strip-warn{color:#ffb648;font-weight:700}
+    .bulletin-status-strip .strip-info{color:var(--muted)}
+    .bulletin-status-strip[data-state="error"]{border-color:#69393e;background:#321d24}
+    .btn-compact{padding:7px 10px;font-size:12px;white-space:nowrap;align-self:center;min-height:0}
+    .partial-mode{border-color:#66552f;background:#2a2416}
+    .partial-mode h3{color:#ffe3a1}
+    @media(max-width:650px){.bulletin-status-row{flex-direction:column;align-items:stretch}.btn-compact{align-self:flex-start}}
     .bulletin-preview{margin-top:12px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;contain:paint}
     .bulletin-preview table{font-size:12px}
     .bulletin-preview th,.bulletin-preview td{padding:4px 6px}
@@ -256,6 +268,10 @@
         <p class="sub">Tam bülten metnini yapıştırın. Tarih, hipodrom, koşular ve at bilgileri bültenden okunur; belirsiz alan uydurulmaz.</p>
         <label class="field-label" for="hamBultenInput">Yarış bülteni</label>
         <textarea id="hamBultenInput" placeholder="TJK CSV programını (noktalı virgüllü) veya tarih, hipodrom, koşu başlıkları ve at listesini buraya yapıştırın." spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+        <div class="bulletin-status-row">
+          <div id="bultenDogrulamaSeridi" class="bulletin-status-strip" role="status" aria-live="polite" data-state="empty">Bülten bekleniyor…</div>
+          <button class="btn secondary btn-compact" id="pasteWorkoutButton" type="button" aria-label="Panodaki idman verisini bültenin sonuna ekle" title="Panodaki idman (galop) tablosunu bültenin sonuna --- IDMAN_VERISI --- ayırıcısıyla ekler">+ İdman Yapıştır</button>
+        </div>
         <div id="bultenOnizleme"></div>
         <div class="bulletin-budget">
           <label class="control" for="butceInput"><small>Kupon bütçesi (TL)</small><input id="butceInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 80"></label>
@@ -484,6 +500,9 @@
   <script src="/lib/coupon-optimizer.js"></script>
   <script src="/lib/ekuri.js"></script>
   <script src="/lib/workout.js"></script>
+  <script src="/lib/workout-bulletin.js"></script>
+  <script src="/lib/distance-time-estimate.js"></script>
+  <script src="/lib/bulletin-status.js"></script>
   <script src="/lib/pipeline.js"></script>
   <script src="/lib/coupon-protection.js"></script>
   <script src="/lib/state-schema.js"></script>
