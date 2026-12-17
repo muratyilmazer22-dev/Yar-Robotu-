@@ -1,3 +1,12 @@
+## Current state (v306 — uçtan uca sağlık, artık/çakışma temizliği ve canlı E2E, 2026-12-17)
+- Cache: `race-analysis-shell-v306`; rozet **v306**; tests: **1284 (1283 pass, 1 skip)**; lock: **179 dosya / 708 onay**; frozen core **18 dosya hash birebir**.
+- **Çakışma temizliği:** kanıtlanmış anne hattı (`damLineProven`) zaten `lib/maiden-protection.js` içinde +5 alıyor; v306 `lib/pedigree-signals.js` aynı kanıtı ikinci kez puanlamıyor (dam proven ise yeni katkı 0, yorum kanıtı korunur). `race-edge-protection` tüm bonusları tek `MAX_BONUS=8` tavanında toplar; yeni test bunu pinler.
+- **Yabancı sızdırmazlığı:** `pedigreeSignals` yabancı kartta yerli arşivden hiç puan/ceza üretmez (aynı adlı at eşleşmesi kanıt taşımaz).
+- **Artık temizliği:** `+ İdman Yapıştır` butonu/`pasteWorkoutButton` yok (v302 testi), geçici dosya/backup/log yok; `tmp/archive-before-import.json` workflow girdisi olduğu için bilinçli korunur.
+- **SW:** activate, yeni cache `APP_FILES` kadar tamamsa eski `race-analysis-shell-*` nesillerini siler; `clients.claim()` vardır; v306 statik testi eklendi.
+- **Sızdırmazlık:** arşiv sorguları `date < race.date`; `race-context`, `pedigree-guard`, `pedigree-signals` testleri gelecek tarihi dışlar.
+- **Kapılar:** `lock:verify`, `npm test`, `build`, `coupon:gate`, `verify:engine`, `ui:health`, `ui:health:browser` yeşil; canlı E2E 375/1280 ve 180 TL bülten/yabancı/yorum kontrolleri ayrıca raporlandı.
+
 ## Current state (v305 — Pedigrî/Nick/anne hattı/jokey-at gerçeklik denetimi + eksik sinyaller, 2026-12-17)
 - Cache: `race-analysis-shell-v305`; rozet **v305**; tests: **1280 (1279 pass, 1 skip)**; lock: **179 dosya / 702 onay**; frozen core **18 dosya hash birebir** (scoring.js, parser.js, coupon-protection.js, column-allocation.js ve diğerleri değişmedi).
 - **ADIM 1 — gerçeklik denetimi (1.349 koşu / 14.298 at, sızdırmaz):** Baba 14.298/14.298, anne 12.556, kısrak babası **1.742** (%12,2); `pedigree-history` soy puanı **8.701** at; `damLineProven` **1.436**; jokey-at geçmişi **3.448** at (1.813'ü ilk-3); aynı programda 2+ atlı aygır **868 koşu**. Dosage: `matched` **0/14.298** çünkü statik `aygir_veritabani.json` yalnız 1 Chef-de-Race (Sadler's Wells) taşıyor; eşleşmeyen atlarda `di/cd` **tahmini 1,5 / 0,3** döner, `pedigreeScore` null'dır (0/NaN değil). `pedigree`, `dosageDistanceFit` ağırlıkları v292'den beri **0**; bu yüzden bunlar sıralamayı değiştirmez.
