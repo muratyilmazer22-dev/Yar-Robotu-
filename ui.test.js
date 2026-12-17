@@ -776,8 +776,8 @@ test('the coupon card shows the budget usage ratio and the version badge matches
   // v290: bütçe kullanım oranı kupon kartında net gösterilir; v293 veri eksik modu rozetleri ekler; v300 sürümü.
   assert.match(script, /bütçenin %\$\{Math\.round\(\(coupon\.total \/ coupon\.budget\) \* 100\)\}'i/);
   assert.match(script, /const budgetUsage = coupon\.budget > 0/);
-  assert.match(worker, /race-analysis-shell-v307/);
-  assert.match(html, /Sürüm v307/);
+  assert.match(worker, /race-analysis-shell-v308/);
+  assert.match(html, /Sürüm v308/);
 });
 
 test('the service worker removes older shell caches after the new cache is complete', () => {
