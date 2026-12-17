@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "49636b0c426de63b63e7ffb5586d2d06bdd72f440ede1686baf0fa85c8e7632a",
+    "index.html": "ea40e433c658b293185104a87156eb53d25456147b7a921d976c5662c76c8208",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -138,7 +138,7 @@
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
     "lib/tjk-csv.js": "316551ab591b5f9f5a36c0dea4282401ce868b0e546e757ac4ca13f8ff920aef",
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
-    "lib/unit-price.js": "bda3def6cd5f19334b027845e5b825c512531c8078370778f7b19f28569ca3d8",
+    "lib/unit-price.js": "e94b5e8ae166d502b720a967f6e388cb6da61b0ac4d107469100960b5721780a",
     "lib/v290-locks.js": "a2b7bd238a34f98e2b1979a4e0dda36667ebfa4809120eb00d3c76f56da9ed1c",
     "lib/v290-orchestrator.js": "7435255eacedb4d54fffde10e1f6003b8317e9305c81c253639a4da64932fb8e",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
@@ -152,7 +152,7 @@
     "parser.js": "2a58ec2cf3a65b7d91de27985112ba429ddcd85fe8ec7bc0af6fdab44229d56e",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a7a3472c39e2c60e51649e186d4fc94b31ffe5fe7baffef062a7d4f10e68f25c",
-    "script.js": "734fadc8871678e985571aef438efc35e2e0459df720c037b0672366551f5f3a",
+    "script.js": "d3dcab20a90e81e9c6ffad17f49924b4f73151ab3c403d7de24755c602c0f5e2",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -178,7 +178,7 @@
     "scripts/ui-health-check.js": "8a4be142e7aae61c90cbfd9bf7c9e861bfce0d62c7708c673c30c8d7bd29aa21",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "fd5c847c51239f3719e2cc73e5f74282a3653c05d483a686a80aa614f5660af6",
+    "service-worker.js": "20ef0066467140d1a02796dc5f586b9d7d71dd19fea61341806db133b3582379",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -5214,6 +5214,34 @@
       "approvedBy": "kullanici",
       "date": "2026-12-17",
       "reason": "v307: script.js canli yolda toplam yan sinyal tavanini (RaceEdgeProtection.capSideSignals) uygular ve gosterim sirasini bu ciktiya baglar; ui.test.js v301 kablolama pinleri guncellendi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "ea40e433c658b293185104a87156eb53d25456147b7a921d976c5662c76c8208",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v308: yerli/yabancı birim fiyat büyük-harf onarımı (İZMİR gibi BÜYÜK pist adları 1,25 TL) + sürüm hizası"
+    },
+    {
+      "file": "lib/unit-price.js",
+      "sha256": "e94b5e8ae166d502b720a967f6e388cb6da61b0ac4d107469100960b5721780a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v308: yerli/yabancı birim fiyat büyük-harf onarımı (İZMİR gibi BÜYÜK pist adları 1,25 TL) + sürüm hizası"
+    },
+    {
+      "file": "script.js",
+      "sha256": "d3dcab20a90e81e9c6ffad17f49924b4f73151ab3c403d7de24755c602c0f5e2",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v308: yerli/yabancı birim fiyat büyük-harf onarımı (İZMİR gibi BÜYÜK pist adları 1,25 TL) + sürüm hizası"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "20ef0066467140d1a02796dc5f586b9d7d71dd19fea61341806db133b3582379",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v308: yerli/yabancı birim fiyat büyük-harf onarımı (İZMİR gibi BÜYÜK pist adları 1,25 TL) + sürüm hizası"
     }
   ]
 }
