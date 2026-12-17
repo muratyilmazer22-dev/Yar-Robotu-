@@ -17,6 +17,7 @@ const parser = require('../parser');
 const pipeline = require('../lib/pipeline');
 const coupon = require('../lib/coupon-optimizer');
 const v290 = require('../lib/v290-locks');
+const protection = require('../lib/coupon-protection');
 const orchestrator = require('../lib/v290-orchestrator');
 
 const root = path.join(__dirname, '..');
@@ -86,7 +87,12 @@ function checkPlanConsistency() {
           assert.ok(count >= 4, `${testCase.name} ${budget} TL ${legIndex + 1}. ayak "Kaos ayak" ama ${count} at`);
         }
         if (count === 1 && pick.ranked.length > 1) {
-          assert.equal(v290.bankoConditions(run.races[legIndex], pick).ok, true, `${testCase.name} ${budget} TL ${legIndex + 1}. ayak doğrulanmamış banko`);
+          // Tek at meşruiyeti: v290 doğrulaması VEYA banko kilidi. Kilit bayrağı körü körüne
+          // kabul edilmez: kanıt (piyasa lideri >= %45 veya model farkı >= 25) yeniden hesaplanır.
+          const lockEvidence = protection.bankoLockOf(pick);
+          const validated = v290.bankoConditions(run.races[legIndex], pick).ok
+            || (pick.bankoLocked === true && lockEvidence.locked === true);
+          assert.equal(validated, true, `${testCase.name} ${budget} TL ${legIndex + 1}. ayak doğrulanmamış banko`);
         }
       });
       if (previous) {

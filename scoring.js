@@ -103,15 +103,17 @@
   // 31-60 1,08x · 61-120 1,07x. Eski formül 28 günü zirve sayıyordu; veri tersini söylüyor
   // (AUC 0,493) ve uzun arayı cezalandırıyordu. Eğim bu katlardan türetildi, 120 günde düzleşir.
   function restFitScore(days, options = {}) {
+    // Savunma: `null` ikinci argüman varsayılanı atlar ve `options.s20` okunurken patlardı.
+    const opts = options && typeof options === 'object' ? options : {};
     if (days === null || days === undefined || days === '') return null;
     const value = Number(days);
     if (!Number.isFinite(value) || value < 0) return null;
     if (value >= 90) {
-      const rawS20 = options.s20;
+      const rawS20 = opts.s20;
       const hasS20 = rawS20 !== null && rawS20 !== undefined && rawS20 !== '' && Number.isFinite(Number(rawS20));
       const s20 = hasS20 ? Number(rawS20) : null;
-      const hp = Number(options.hp);
-      const hpMedian = Number(options.hpMedian);
+      const hp = Number(opts.hp);
+      const hpMedian = Number(opts.hpMedian);
       const ready = (hasS20 && s20 >= 16)
         || (Number.isFinite(hp) && Number.isFinite(hpMedian) && hp >= hpMedian + 5);
       if (ready) return 65;

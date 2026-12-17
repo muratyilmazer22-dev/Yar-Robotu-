@@ -767,7 +767,7 @@ test('the edge protection layer is visible, isolated and loaded before script.js
   assert.match(script, /\$\{edgeProtectionBadge\(horse\)\}/);
 });
 
-test('the coupon card shows the budget usage ratio and the version badge is v293', () => {
+test('the coupon card shows the budget usage ratio and the version badge matches the cache', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const script = fs.readFileSync(path.join(__dirname, 'script.js'), 'utf8');
@@ -776,8 +776,8 @@ test('the coupon card shows the budget usage ratio and the version badge is v293
   // v290: bütçe kullanım oranı kupon kartında net gösterilir; v293 veri eksik modu rozetleri ekler; v300 sürümü.
   assert.match(script, /bütçenin %\$\{Math\.round\(\(coupon\.total \/ coupon\.budget\) \* 100\)\}'i/);
   assert.match(script, /const budgetUsage = coupon\.budget > 0/);
-  assert.match(worker, /race-analysis-shell-v300/);
-  assert.match(html, /Sürüm v300/);
+  assert.match(worker, /race-analysis-shell-v301/);
+  assert.match(html, /Sürüm v301/);
 });
 
 test('the coupon card reports the unused budget and the opt-in full-fill toggle exists', () => {

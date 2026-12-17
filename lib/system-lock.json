@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "a804decf172869b2db5132a947d8d6a9c44b996bef173e49f86b127857702bb4",
+    "index.html": "2a278d2e2f05541538523dbd191d47bf5d0bf486c6b81ad51e2b1b36ffebd319",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -51,10 +51,10 @@
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
     "lib/chaos-legs.js": "1243c5845cd15786c319eb493521265dca144b0abd45fb64df584d5736ac1aca",
-    "lib/column-allocation.js": "f388c9c69d04feff8916fd06bde10ae32408cd622f170d61fa9242b984ab4ad3",
+    "lib/column-allocation.js": "e677db85f8f8be8e905cd24e45f4e156e4123a5f0e0a50329c46fd4bbe3b22ab",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
-    "lib/coupon-protection.js": "531f277b6093136b4591b8cd42fdb5cfc65d4b3cf3eff13c24a81e17c6d5f6bc",
+    "lib/coupon-protection.js": "78d32b87609bb9d6da0b85e70aefbd35714c103488232a06fd3a9fbd91b7faf8",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/data-fallback.js": "e5bf0f26c2ecc23e8d2b589b24722e36e70e84ced9c07162696c55bb5d9a261f",
@@ -144,8 +144,8 @@
     "package.json": "ec80f20b0ed895c2af30ad2573666607241485cdff79a6e1bc73c8a0c1aa6124",
     "parser.js": "82d1ab556dd9a4a481a601045149a6852c1bd2ab5d04f35c1de7177e292669da",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
-    "scoring.js": "7e97205b05546cd7cb380f773dbb6f056d9ede75a3e7be7525acc903fa05914b",
-    "script.js": "c61e28507134e147b684f218fa945879dc1a4eedface2ea5cfca4d88c555b265",
+    "scoring.js": "a7a3472c39e2c60e51649e186d4fc94b31ffe5fe7baffef062a7d4f10e68f25c",
+    "script.js": "dfb5b6756317b6b4ef75b060180d836a348fa74321a0de3ef41f921f96b064ce",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -169,9 +169,9 @@
     "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
     "scripts/ui-browser-health.js": "2f2a22665bbc4bf3d88ac88072240522da35bdaf9bfb69021939c409242d70a1",
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
-    "scripts/v290-health-check.js": "0f5f51eb8ba2fe15100fe258923f787a0d90c7082df3195055e9bbcdfc7c621a",
+    "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "bcdfa1f27d9418965a12609bc79f03e45ba488e62963657c172d14366110cbef",
+    "service-worker.js": "0ec10d2197dac9fa490d9629e4e3f138a97313ebf589a2a5f04483036391ee8e",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -4605,6 +4605,55 @@
       "approvedBy": "kullanici",
       "date": "2026-12-17",
       "reason": "Yerli/yabancı birim fiyat otomatik algılama onarımı: menü satırı fiyat kararına girmez, döviz/TL ikramiyesi kesin sinyal, karışık ithal orijin ((USA)+(IRE)) yerli kartı yabancı yapmaz; elle fiyat kilidi karta bağlandı ve tarife etiketi (Yerli/Yabancı - Otomatik) açık yazılıyor"
+    },
+    {
+      "file": "lib/column-allocation.js",
+      "sha256": "e677db85f8f8be8e905cd24e45f4e156e4123a5f0e0a50329c46fd4bbe3b22ab",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "ADIM 3: banko kilidi (piyasa lideri >= %45 veya model farki >= 25) + zorlu ayaga yuklen (RISK_PRIORITY 1.5 -> 2.5, tabanlar degismedi). Olcum 290 havuz: 4/6+ 45,0->47,1 / 5/6+ 17,7->19,6 / 6/6 2,6->4,4 (test 40,4->43,8 / 17,0->18,1 / 2,8->4,9). KURAL A 0 ihlal (60-3000 TL merdiven, 2 kart), KURAL B korunuyor. Ayrica scoring.restFitScore null ikinci argumanda patlamiyor (savunma)."
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "78d32b87609bb9d6da0b85e70aefbd35714c103488232a06fd3a9fbd91b7faf8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "ADIM 3: banko kilidi (piyasa lideri >= %45 veya model farki >= 25) + zorlu ayaga yuklen (RISK_PRIORITY 1.5 -> 2.5, tabanlar degismedi). Olcum 290 havuz: 4/6+ 45,0->47,1 / 5/6+ 17,7->19,6 / 6/6 2,6->4,4 (test 40,4->43,8 / 17,0->18,1 / 2,8->4,9). KURAL A 0 ihlal (60-3000 TL merdiven, 2 kart), KURAL B korunuyor. Ayrica scoring.restFitScore null ikinci argumanda patlamiyor (savunma)."
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "a7a3472c39e2c60e51649e186d4fc94b31ffe5fe7baffef062a7d4f10e68f25c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "ADIM 3: banko kilidi (piyasa lideri >= %45 veya model farki >= 25) + zorlu ayaga yuklen (RISK_PRIORITY 1.5 -> 2.5, tabanlar degismedi). Olcum 290 havuz: 4/6+ 45,0->47,1 / 5/6+ 17,7->19,6 / 6/6 2,6->4,4 (test 40,4->43,8 / 17,0->18,1 / 2,8->4,9). KURAL A 0 ihlal (60-3000 TL merdiven, 2 kart), KURAL B korunuyor. Ayrica scoring.restFitScore null ikinci argumanda patlamiyor (savunma)."
+    },
+    {
+      "file": "scripts/v290-health-check.js",
+      "sha256": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "ADIM 3: banko kilidi (piyasa lideri >= %45 veya model farki >= 25) + zorlu ayaga yuklen (RISK_PRIORITY 1.5 -> 2.5, tabanlar degismedi). Olcum 290 havuz: 4/6+ 45,0->47,1 / 5/6+ 17,7->19,6 / 6/6 2,6->4,4 (test 40,4->43,8 / 17,0->18,1 / 2,8->4,9). KURAL A 0 ihlal (60-3000 TL merdiven, 2 kart), KURAL B korunuyor. Ayrica scoring.restFitScore null ikinci argumanda patlamiyor (savunma)."
+    },
+    {
+      "file": "index.html",
+      "sha256": "2a278d2e2f05541538523dbd191d47bf5d0bf486c6b81ad51e2b1b36ffebd319",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v301 surum artisi: service-worker CACHE_NAME v301, index.html rozet v301, script.js APP_VERSION v301 (istemci varliklari degisti). Kupon dagitimi banko kilidi + RISK_PRIORITY 2.5 ile guncellendi."
+    },
+    {
+      "file": "script.js",
+      "sha256": "dfb5b6756317b6b4ef75b060180d836a348fa74321a0de3ef41f921f96b064ce",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v301 surum artisi: service-worker CACHE_NAME v301, index.html rozet v301, script.js APP_VERSION v301 (istemci varliklari degisti). Kupon dagitimi banko kilidi + RISK_PRIORITY 2.5 ile guncellendi."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "0ec10d2197dac9fa490d9629e4e3f138a97313ebf589a2a5f04483036391ee8e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v301 surum artisi: service-worker CACHE_NAME v301, index.html rozet v301, script.js APP_VERSION v301 (istemci varliklari degisti). Kupon dagitimi banko kilidi + RISK_PRIORITY 2.5 ile guncellendi."
     }
   ]
 }
