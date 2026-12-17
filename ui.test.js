@@ -862,6 +862,22 @@ test('v303: deterministic race commentary is wired into analysis and coupon card
   assert.match(html, /\.commentary-horse/);
 });
 
+test('v303 final: analysis starts without waiting for the archive and caps banko legs at two', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const script = fs.readFileSync(path.join(__dirname, 'script.js'), 'utf8');
+  const bankoCap = fs.readFileSync(path.join(__dirname, 'lib/banko-cap.js'), 'utf8');
+  const commentary = fs.readFileSync(path.join(__dirname, 'lib/race-commentary.js'), 'utf8');
+  assert.match(bankoCap, /const MAX_BANKO_LEGS = 2/);
+  assert.match(bankoCap, /slice\(0, MAX_BANKO_LEGS\)/);
+  assert.match(script, /window\.RaceBankoCap\.cap\(picks\)/);
+  assert.match(script, /Arşiv arka planda hazırlanıyor; analiz başlıyor/);
+  assert.doesNotMatch(script, /archiveTimedOut|Geçmiş analiz verisi hazırlanıyor/);
+  assert.match(script, /if \(!workoutText\) \{\s*await enrichWithWorkouts/);
+  assert.match(commentary, /function raceTimeOf/);
+  assert.match(commentary, /Yabancı bültede idman\/HP yoksa uydurma yok/);
+});
+
 test('v301: workout and missing-time layers are additive and never bypass the guards', () => {
   const fs = require('node:fs');
   const path = require('node:path');

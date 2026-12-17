@@ -2828,6 +2828,10 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0) {
   if (window.RaceFeatureFlags?.isEnabled?.("raceEdgeProtection") !== false && window.RaceEdgeProtection?.applyToPicks) {
     picks = window.RaceErrorBoundary?.guard("raceEdgeProtectionPicks", () => window.RaceEdgeProtection.applyToPicks(openLegs, picks), picks) || picks;
   }
+  // v303 final: en fazla iki banko; üçüncü kilit zorlu ayağa döner (çekirdek hash değişmez).
+  if (window.RaceBankoCap?.cap) {
+    picks = window.RaceErrorBoundary?.guard("bankoCap", () => window.RaceBankoCap.cap(picks), picks) || picks;
+  }
   const smallSixMode = document.getElementById("smallSixMode")?.value || "form";
   const surpriseCount = smallSixMode === "form+surprise4" ? 4 : 2;
   // P0-1: opt-in "Bütçeyi tam doldur" anahtarı (varsayılan KAPALI ⇒ KURAL A korunur).
@@ -3592,13 +3596,11 @@ async function analyze() {
   analysisInProgress = true;
   try {
     if ($("hamBultenInput")?.value.trim() && !archiveCacheLoaded) {
-      button.textContent = "Geçmiş analiz verisi hazırlanıyor…";
+      // v303 hız garantisi: arşiv/model senkronu analizi BEKLETMEZ. Arşiv arka planda hazırlanır;
+      // bu analiz mevcut (varsa önbellek) bağlamla hemen kurulur, sonraki analizler taze arşivi kullanır.
+      button.textContent = "Arşiv arka planda hazırlanıyor; analiz başlıyor…";
       const archiveSync = requestHistoricalArchiveSync({ force: archiveSyncAttempted, deferOutcomes: true });
-      const archiveTimedOut = await Promise.race([
-        archiveSync.then(() => false),
-        new Promise((resolve) => window.setTimeout(() => resolve(true), 2500))
-      ]);
-      if (archiveTimedOut) button.textContent = "Arşiv arka planda hazırlanıyor; analiz başlıyor…";
+      void Promise.resolve(archiveSync).catch(() => false);
     }
     await runAnalysis((completed, total) => {
       button.textContent = `Koşular analiz ediliyor… ${completed}/${total}`;
@@ -3750,7 +3752,11 @@ async function runAnalysis(onProgress) {
     }
   }
   lastParsedRaces = parsed.races;
-  await enrichWithWorkouts(parsed.races, couponDate, couponCity, venueIsForeign({ countryCode: venue.countryCode }, []));
+  // v303 hız: yapıştırılan İdman bloğu varsa TJK idman API'sini bekleme; aynı veri zaten
+  // attachToRaces ile bağlanıyor. API yalnız idman bloğu yokken opsiyonel zenginleştirme yapar.
+  if (!workoutText) {
+    await enrichWithWorkouts(parsed.races, couponDate, couponCity, venueIsForeign({ countryCode: venue.countryCode }, []));
+  }
   // v301: yapıştırılan idman bloğu (varsa) ve eksik derece tahmini. Yabancı bültende ikisi de
   // no-op; böylece v300 davranışı korunur. Hatalar analizi durdurmaz.
   const foreignCard = bulletinIsForeign || venueIsForeign({ countryCode: venue.countryCode }, []);
