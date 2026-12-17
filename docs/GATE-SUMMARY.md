@@ -2,10 +2,10 @@
 
 Bu dosya `npm run gate:summary` tarafından üretilir. Arşiv büyüdükçe (yeni `data/archive-domestic.json.gz`) zamanlanmış iş yeniden çalışır ve yalnızca ölçümler değişince yeni bir geçmiş satırı ekler. Elle düzenlemeyin.
 
-- Üretildi: 2026-12-17T07:59:23.936Z
+- Üretildi: 2026-12-17T11:20:46.223Z
 - Arşiv: 1349 satır · 1349 puanlanan koşu · 290 havuz · 2026-09-06 → 2026-12-06
-- Parmak izi: `d6f0cac65801d03a`
-- Özet: model piyasayı geçmiyor · canlı 5/6+ tüm arşiv %17.71 · test %17.02 · kupon değişikliği gerekçesiz · sinyal kapsamı hazır 0/3
+- Parmak izi: `d6371c4a3a04faf7`
+- Özet: model piyasayı geçmiyor · canlı 5/6+ tüm arşiv %19.57 · test %18.06 · kupon değişikliği gerekçesiz · sinyal kapsamı hazır 0/3
 
 ## Model vs piyasa
 
@@ -20,7 +20,7 @@ Eşleşmiş McNemar: top-1 p=0.6137 · top-3 p=0.0614 · hüküm: **model piyasa
 
 | Politika | Tüm arşiv 4/6+ · 5/6+ · 6/6 | Test 4/6+ · 5/6+ · 6/6 |
 | --- | --- | --- |
-| live | 45.02% · 17.71% · 2.58% | 40.43% · 17.02% · 2.84% |
+| live | 47.1% · 19.57% · 4.35% | 43.75% · 18.06% · 4.86% |
 | union | 45.38% · 18.85% · 3.85% | 39.57% · 16.55% · 3.6% |
 | market | 45.7% · 18.75% · 3.91% | 38.97% · 16.91% · 3.68% |
 | break | 46.9% · 18.62% · 3.1% | 41.18% · 18.3% · 3.27% |
@@ -41,6 +41,7 @@ Kupon adayı: **hazır değil (in-sample fark dış örnekleme taşınmıyor)** 
 
 | Tarih | Satır | Havuz | Model top-3 | Piyasa top-3 | Canlı 5/6+ | Test canlı 5/6+ | Aday |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-17 | 1349 | 290 | 61.01% | 63% | 19.57% | 18.06% | hayır |
 | 2026-12-17 | 1349 | 290 | 61.01% | 63% | 17.71% | 17.02% | hayır |
 | 2026-12-17 | 1349 | 290 | 61.01% | 63% | 18.59% | 15.83% | hayır |
 | 2026-12-16 | 1349 | 290 | 60.54% | 63% | 17.71% | 15.6% | hayır |
