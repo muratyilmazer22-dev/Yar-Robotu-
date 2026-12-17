@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v304";
+const APP_VERSION = "v305";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -393,6 +393,7 @@ let jockeyPairArchive = new Map();
 let pedigreeHistoryArchive = new Map();
 let pedigreeDamIndex = new Map();
 let pedigreeDosageIndex = new Map();
+let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
   let raceContextArchive = new Map();
   let analysisSnapshot = null;
   let syncedRaceHistoryRows = [];
@@ -415,6 +416,7 @@ let pedigreeDosageIndex = new Map();
     pedigreeHistoryArchive = window.RacePedigreeHistory.createIndex(archive);
     pedigreeDamIndex = window.RacePedigreeGuard?.createDamLineIndex(archive) || new Map();
     pedigreeDosageIndex = window.RacePedigreeDosage?.createIndex(state.memoryNotes, sireProfileDatabase) || new Map();
+    pedigreeSignalIndex = window.RacePedigreeSignals?.createIndex(archive) || { nick: new Map(), dam: new Map() };
     personalArchiveRaceCount = personalRows.length;
     const runners = archive.flatMap((row) => Array.isArray(row.program?.runners) ? row.program.runners : []);
     const pedigreeRows = runners.filter((runner) => String(runner.sire || runner.damSire || runner.dam || "").trim()).length;
@@ -435,6 +437,7 @@ let pedigreeDosageIndex = new Map();
       pedigreeHistoryArchive,
       pedigreeDamIndex,
       pedigreeDosageIndex,
+      pedigreeSignalIndex,
       sireProfileIndex,
       activeModel: window.RaceModelSelection.resolveActiveModel({
         sharedModel: sharedAutomaticModel,
@@ -1945,6 +1948,7 @@ function scoreRace(race, options = {}) {
   const pedigreeArchive = snapshot?.pedigreeHistoryArchive || pedigreeHistoryArchive;
   const damArchive = snapshot?.pedigreeDamIndex || pedigreeDamIndex;
   const dosageIndex = snapshot?.pedigreeDosageIndex || pedigreeDosageIndex;
+  const pedigreeSignalIdx = snapshot?.pedigreeSignalIndex || pedigreeSignalIndex;
   const sireIndex = snapshot?.sireProfileIndex || sireProfileIndex;
   const cutoff = String(race.date || race.raceDate || new Date().toISOString().slice(0, 10)).slice(0, 10);
   // Çıktı / Koşmaz atlar en başta süzülür: puanlanmaz, banko olmaz, kupona girmez.
@@ -1979,6 +1983,7 @@ function scoreRace(race, options = {}) {
     const rivalFit = window.RaceRelations.scoreAgainstField(race, horse, relationArchive, cutoff);
     const pair = window.RaceRelations.scoreHorseJockeyPair(relationArchive, horse, race.raceType || race.type, cutoff);
     const jockeyPair = window.RaceJockeyPair?.record(jockeyPairIndex, horse, cutoff) || null;
+    const pedigreeSignals = window.RacePedigreeSignals?.signalsFor(race, horse, { index: pedigreeSignalIdx, cutoff }) || null;
     const pedigreeGuard = window.RacePedigreeGuard?.youngSireScore(window.RacePedigreeHistory, pedigreeArchive, horse, race, cutoff) || null;
     const pedigreeFit = pedigreeGuard?.score ?? null;
     const damLine = window.RacePedigreeGuard?.damLineProven(damArchive, horse, cutoff) || { proven: false, sibling: null };
@@ -2037,6 +2042,8 @@ function scoreRace(race, options = {}) {
       damLineSibling: damLine?.sibling || null,
       pedigreeDosage,
       jockeyPair,
+      pedigreeSignals,
+      jockeyHorseHistoryMatch: Boolean(jockeyPair && !jockeyPair.firstTime && jockeyPair.topThree > 0),
       liveAnalysis,
       combinedPedigreeFit
     });
