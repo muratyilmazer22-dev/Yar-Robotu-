@@ -244,7 +244,7 @@ test('the Kurgu tab waits for the analysis before rendering coupons', () => {
   assert.match(script, /function renderKurguCoupons\(\) \{[\s\S]*?if \(!lastAnalyzedBulletin\) \{/);
   assert.match(script, /if \(!lastAnalysis\.length\) \{\s*target\.innerHTML = `<p class="muted">Bültendeki koşuların tamamı koşulmuş ya da açık koşu bulunamadı/);
   assert.doesNotMatch(script, /openFullCoupon/);
-  assert.match(script, /formatCoupon\(coupon, title\)/);
+  assert.match(script, /formatCoupon\(coupon, title, pool\.legs\)/);
   assert.match(script, /const refreshKurgu = \(\) => \{\s*if \(analysisInProgress\) return;\s*if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) return;/);
   assert.match(script, /const tryAutoAnalyze = \(\) => \{/);
   assert.match(script, /addEventListener\("paste", \(\) => \{[\s\S]*?setTimeout\(tryAutoAnalyze, 600\)/);
@@ -294,7 +294,7 @@ test('the simplified UI keeps budget and unit on Bülten and two coupons per Alt
   assert.match(script, /function kurguRecommendation/);
   assert.match(script, /function renderKurguCoupons/);
   assert.match(script, /Benim bütçem/);
-  assert.match(script, /formatCoupon\(coupon, title\)/);
+  assert.match(script, /formatCoupon\(coupon, title, pool\.legs\)/);
   assert.match(script, /kurguRecommendation\(context, unit\)/);
   assert.doesNotMatch(script, /openFullCoupon|Tam kuponu aç|data-coupon-pool|Yarış Robotu önerisi|robotCapped|robotBudget/);
   // A 1.00 TL foreign column must fit the requested 64 columns into 64 TL.
@@ -609,7 +609,7 @@ test("the horse list explains that the visible order is the market order, not th
   assert.match(source, /const orderNote = ranked\.marketFirst/);
   assert.match(source, /piyasa \(AGF\/oran\) sırasına<\/strong> göre dizilir/);
   assert.match(source, /Kupon ise model sırasını kullanır/);
-  assert.match(source, /\$\{orderNote\}\$\{startRiskNote\}/);
+  assert.match(source, /\$\{orderNote\}\$\{commentaryNote\}\$\{startRiskNote\}/);
 });
 
 test("the market-order flag survives selectionUnits so the order note can render", () => {
@@ -776,8 +776,8 @@ test('the coupon card shows the budget usage ratio and the version badge matches
   // v290: bütçe kullanım oranı kupon kartında net gösterilir; v293 veri eksik modu rozetleri ekler; v300 sürümü.
   assert.match(script, /bütçenin %\$\{Math\.round\(\(coupon\.total \/ coupon\.budget\) \* 100\)\}'i/);
   assert.match(script, /const budgetUsage = coupon\.budget > 0/);
-  assert.match(worker, /race-analysis-shell-v302/);
-  assert.match(html, /Sürüm v302/);
+  assert.match(worker, /race-analysis-shell-v303/);
+  assert.match(html, /Sürüm v303/);
 });
 
 test('the coupon card reports the unused budget and the opt-in full-fill toggle exists', () => {
@@ -825,10 +825,41 @@ test('v302: single-box stacked workout entry, live status strip and unlimited bu
   assert.match(script, /inspection\.truncations/);
   assert.match(script, /inspection\.workoutMissing/);
   // Yeni modüller yüklenir ve ön önbelleğe alınır (index sırası script.js'ten önce).
-  for (const file of ['lib/workout-bulletin.js', 'lib/distance-time-estimate.js', 'lib/bulletin-status.js']) {
+  for (const file of ['lib/workout-bulletin.js', 'lib/distance-time-estimate.js', 'lib/bulletin-status.js', 'lib/race-commentary.js']) {
     assert.ok(html.indexOf(`<script src="/${file}">`) > -1 && html.indexOf(`<script src="/${file}">`) < html.indexOf('<script src="/script.js"'), `${file} must load before script.js`);
     assert.ok(worker.includes(`./${file}`), `${file} must be precached`);
   }
+});
+
+test('v303: deterministic race commentary is wired into analysis and coupon cards', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const script = fs.readFileSync(path.join(__dirname, 'script.js'), 'utf8');
+  const worker = fs.readFileSync(path.join(__dirname, 'service-worker.js'), 'utf8');
+  const module = fs.readFileSync(path.join(__dirname, 'lib/race-commentary.js'), 'utf8');
+  // Modül script.js'ten önce yüklenir ve ön önbelleğe alınır.
+  assert.ok(html.indexOf('<script src="/lib/race-commentary.js">') > -1 && html.indexOf('<script src="/lib/race-commentary.js">') < html.indexOf('<script src="/script.js"'), 'race-commentary must load before script.js');
+  assert.ok(worker.includes('./lib/race-commentary.js'));
+  // Koşu ve kupon yorumu görüntü katmanıdır; deterministik ve ağsızdır.
+  assert.match(module, /const VERSION = 'v303\.0'/);
+  assert.match(module, /function raceSummary/);
+  assert.match(module, /function couponCommentary/);
+  assert.doesNotMatch(module, /Math\.random|fetch\(|https?:\/\//);
+  assert.match(script, /function raceCommentaryMarkup/);
+  assert.match(script, /function couponCommentaryMarkup/);
+  assert.match(script, /window\.RaceCommentary\?\.raceSummary\?\./);
+  assert.match(script, /window\.RaceCommentary\?\.couponCommentary\?\./);
+  assert.match(script, /const commentaryNote = raceCommentaryMarkup\(race, ranked\)/);
+  assert.match(script, /\$\{commentaryNote\}/);
+  assert.match(script, /formatCoupon\(coupon, title, pool\.legs\)/);
+  assert.match(script, /data-copy-commentary/);
+  assert.match(script, /Yorumlu Kopyala/);
+  assert.match(script, /commentaryTexts\.get/);
+  // Mobil uyumlu görünüm ve açılır panel sınıfları.
+  assert.match(html, /\.race-commentary/);
+  assert.match(html, /\.coupon-commentary/);
+  assert.match(html, /\.commentary-horse/);
 });
 
 test('v301: workout and missing-time layers are additive and never bypass the guards', () => {
