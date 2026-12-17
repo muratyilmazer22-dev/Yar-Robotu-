@@ -132,7 +132,7 @@
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
     "lib/tjk-csv.js": "316551ab591b5f9f5a36c0dea4282401ce868b0e546e757ac4ca13f8ff920aef",
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
-    "lib/unit-price.js": "193dbd74265a03ef80fd44dcb120c555cda5e98d42b677a657e868fc28de0bbd",
+    "lib/unit-price.js": "bda3def6cd5f19334b027845e5b825c512531c8078370778f7b19f28569ca3d8",
     "lib/v290-locks.js": "a2b7bd238a34f98e2b1979a4e0dda36667ebfa4809120eb00d3c76f56da9ed1c",
     "lib/v290-orchestrator.js": "7435255eacedb4d54fffde10e1f6003b8317e9305c81c253639a4da64932fb8e",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
@@ -145,7 +145,7 @@
     "parser.js": "82d1ab556dd9a4a481a601045149a6852c1bd2ab5d04f35c1de7177e292669da",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "7e97205b05546cd7cb380f773dbb6f056d9ede75a3e7be7525acc903fa05914b",
-    "script.js": "4141d957951fae77eb3013d64d81e54c7cdc2893e83618ec0ee19eaf1e9445c3",
+    "script.js": "c61e28507134e147b684f218fa945879dc1a4eedface2ea5cfca4d88c555b265",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -167,7 +167,7 @@
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
-    "scripts/ui-browser-health.js": "077063d7e5a40dd0d93b19ce8c40d5e8d1b3dc5750443e0868727da94a897a35",
+    "scripts/ui-browser-health.js": "2f2a22665bbc4bf3d88ac88072240522da35bdaf9bfb69021939c409242d70a1",
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/v290-health-check.js": "0f5f51eb8ba2fe15100fe258923f787a0d90c7082df3195055e9bbcdfc7c621a",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
@@ -4584,6 +4584,27 @@
       "approvedBy": "kullanici",
       "date": "2026-12-17",
       "reason": "FAZ 2 P0 onarımı: tek dağıtıcı (pipeline→coupon-protection), deterministik modelShare sırası, bütçe şeffaflığı (unusedBudget/nextStep) ve opsiyonel tam dolgu anahtarı (varsayılan kapalı); gate/UI karşılıkları"
+    },
+    {
+      "file": "lib/unit-price.js",
+      "sha256": "bda3def6cd5f19334b027845e5b825c512531c8078370778f7b19f28569ca3d8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "Yerli/yabancı birim fiyat otomatik algılama onarımı: menü satırı fiyat kararına girmez, döviz/TL ikramiyesi kesin sinyal, karışık ithal orijin ((USA)+(IRE)) yerli kartı yabancı yapmaz; elle fiyat kilidi karta bağlandı ve tarife etiketi (Yerli/Yabancı - Otomatik) açık yazılıyor"
+    },
+    {
+      "file": "script.js",
+      "sha256": "c61e28507134e147b684f218fa945879dc1a4eedface2ea5cfca4d88c555b265",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "Yerli/yabancı birim fiyat otomatik algılama onarımı: menü satırı fiyat kararına girmez, döviz/TL ikramiyesi kesin sinyal, karışık ithal orijin ((USA)+(IRE)) yerli kartı yabancı yapmaz; elle fiyat kilidi karta bağlandı ve tarife etiketi (Yerli/Yabancı - Otomatik) açık yazılıyor"
+    },
+    {
+      "file": "scripts/ui-browser-health.js",
+      "sha256": "2f2a22665bbc4bf3d88ac88072240522da35bdaf9bfb69021939c409242d70a1",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "Yerli/yabancı birim fiyat otomatik algılama onarımı: menü satırı fiyat kararına girmez, döviz/TL ikramiyesi kesin sinyal, karışık ithal orijin ((USA)+(IRE)) yerli kartı yabancı yapmaz; elle fiyat kilidi karta bağlandı ve tarife etiketi (Yerli/Yabancı - Otomatik) açık yazılıyor"
     }
   ]
 }

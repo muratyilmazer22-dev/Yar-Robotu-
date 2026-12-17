@@ -1,5 +1,21 @@
 # Yarış Robotu — working notes
 
+## Current state (v300 · FAZ 3 onarım: yerli/yabancı birim fiyat otomatik algılama, 2026-12-17)
+- Cache: `race-analysis-shell-v300`; rozet **v300**; tests: **1196 (1195 pass, 1 skip)**; kilit **172 dosya / 633 onay**; frozen core 18 dosya.
+- **Ölçülen iki gerçek hata (para hatası sınıfı).**
+  1. **Yabancı kart 1,25 TL'de kalıyordu.** `looksForeignBulletin` önce tüm metinde `DOMESTIC_MARKER` arıyordu; TJK kopyasının ilk satırı **tüm günün pistlerini basan menüdür** (`Bursa (6. Y.G.) … Zia Park ABD (YD 8)`) ve içindeki "Bursa/İstanbul" kartı yerli sayıyordu. Yabancı kart yalnız `foreignVenueHeader` (pist adı satırı) yakalarsa 1,00 TL oluyordu.
+  2. **Yerli kart 1,00 TL'ye düşüyordu.** "≥2 ülke kodu → yabancı" kuralı, **ithal aygır orijinleri** taşıyan yerli kartta (`(USA)` + `(IRE)`) yanlış tetikleniyordu (64 kolon 64 TL yerine 80 TL olması gerekirken).
+- **Yeni karar sırası (`lib/unit-price.js` v1.1.0, tek kaynak).**
+  1. `$ / £ / €` → **yabancı** (yabancı bültenin ikramiyesi dövizle basılır; kesin).
+  2. **MENÜ DIŞI** satırlarda yerli pist adı **veya** TL ikramiyesi (`İkramiye: … t`, `₺`, `TL`) → **yerli** (kesin).
+  3. Menü dışı bir **pist adı satırı** yabancı pisti gösteriyor → **yabancı** (`lib/active-track.js` `venueFromLine` ülke ekiyle + optimizer pist listesi).
+  4. Son çare ülke kodları: **baskın ülke payı ≥ %60** ise yabancı. San Isidro 19×`(ARG)`+1×`(USA)` = %95 → yabancı; yerli kartta `(USA)`+`(IRE)` = %50 → yerli.
+  Menü satırı (`(6. Y.G.)` / `(YD 8)`) artık fiyat kararına **hiç** girmiyor; tablo satırları (≥2 ayırıcı) pist adı sayılmıyor.
+- **Arayüz garantisi (`script.js`).** Elle yazılan birim fiyat artık **karta bağlı**: kilit `venue|ilk koşu satırı` kimliğine yazılır (`manualUnitCardKey`), **yeni bülten** (paste, sürükle-bırak, programatik yapıştırma — `paste` olayı gerekmez) kimliği değiştirdiği için otomatik algılama devralır; aynı bültendeki küçük düzeltmede kullanıcının değeri korunur. `resetUnitPriceAuto()` (paste + "Bülteni temizle") kilidi ve kimliği sıfırlar. İpucu metni tarifeyi açık yazar: **`Önerilen birim: 1.00 TL · Yabancı - Otomatik · TJK Yabancı 6'lı Ganyan (otomatik algılandı)`** / `1.25 TL · Yerli - Otomatik · …`.
+- **Kanıt (tarayıcı, 390×844, 32/32 PASS).** Yerli Bursa → **1,25 TL**; yabancı Zia Park → **1,00 TL** + "Yabancı - Otomatik"; **"temizle"ye basmadan** yabancıdan yeriye geçiş → **1,25 TL** ("Yerli - Otomatik"); elle `2.00` yazıldıktan sonra yeni yabancı kart → **1,00 TL** (bayat kilit kırıldı); 0 konsol hatası/istisna/başarısız istek.
+- **Regresyon testleri (yeni 3).** `tests/regression-lock.test.js`: **TEST 1c** (menü + toplantı satırı / menü + kart / döviz / tanınan pist / `Randwick (AUS)` → 1,00; aynı menü + Bursa → 1,25), **TEST 1d** (karışık ithal orijin `(USA)+(IRE)` → 1,25; TL ikramiyesi → 1,25; tümü `(ARG)` → 1,00), **TEST 1e** (yerli→yabancı→yerli→yabancı dizisinde fiyat her adımda otomatik değişir). `ui.test.js` ipucu metnini ve kart-kimliği kilidini pinler.
+- **Değişmeyen (kanıt):** altın kart **432 kolon / 540 TL / 6/6 %6.1758**, smoke PASS (yabancı 96/96 @ 1,00 TL), `verify:engine` 6/6, `test:golden` 2/2, `v290:health` tüm kapılar yeşil, `ui:health` 25/25, `coupon:gate` **live 45,02 / 17,71 / 2,58** (FAZ 2 ile birebir aynı — birim fiyat düzeltmesi kupon matematiğine dokunmadı), `build` 0 hata, `lock:verify` 172 dosya. KURAL A, bütçe şeffaflığı, tam dolgu anahtarı, tek dağıtıcı ve `modelShare` sırası **değişmedi**.
+
 ## Current state (v300 · FAZ 2 onarım: bütçe şeffaflığı + opsiyonel tam dolgu + tek dağıtıcı + sıra tutarlılığı, 2026-12-17)
 - Cache: `race-analysis-shell-v300`; rozet **v300**; tests: **1193 (1192 pass, 1 skip)**; kilit **172 dosya / 630 onay**; frozen core 18 dosya.
 - **P0-1 BÜTÇE ŞEFFAFLIĞI.** `lib/column-allocation.js` `allocate` artık `nextStep` döndürür (KURAL A yürüyüşünün **durduğu** adım: hangi ayak, kaç attan kaça, kaç kolon, kaç TL); `lib/coupon-protection.js` plana `unusedBudget` + `nextStep` yazar ve `script.js` kupon kartına tek satır basar. Örnek (tarayıcı ölçümü, 300 TL): `216 kolon · 270.00 TL · 270.00 TL / 300.00 TL · bütçenin %90'i` + **`Kullanılmayan: 30.00 TL · bir sonraki adım 360.00 TL (5. ayak 2→3)`**. Yani "bütçeyi neden tam kullanmadı" sorusu artık kartta cevaplı; sayı `total + unused === budget` değişmezini tutar (testli).

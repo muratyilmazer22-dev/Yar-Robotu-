@@ -3007,6 +3007,15 @@ function getPoolLabel(poolKey) {
   const numberedPool = /^pool(\d+)$/.exec(poolKey);
   return numberedPool ? `Altılı ${numberedPool[1]}` : "Altılı";
 }
+// Elle yazılan birim fiyat KARTA bağlıdır: kilit, fiyatın yazıldığı bültenin kimliğine
+// (`venue|ilk koşu satırı`) işaretlenir. Yeni bülten yapıştırıldığında kimlik değişir ve otomatik
+// algılama devralır; aynı bültende küçük bir düzeltme yapıldığında kullanıcının değeri korunur.
+let lastCardKey = "";
+let manualUnitCardKey = "";
+function unitPriceCardKey(venueText, rawText) {
+  const firstRace = String(rawText || "").split(/\r?\n/).find((line) => /^\s*\d{1,2}\.\s*(?:Koşu|Kosu|Race)\b/i.test(line)) || "";
+  return `${String(venueText || "").trim()}|${firstRace.trim().slice(0, 48)}`;
+}
 function updateUnitPriceHint({ apply = false, venueText = "", foreign = false, rawText = "" } = {}) {
   const input = $("birimInput");
   const hint = $("birimFiyatOneri");
@@ -3024,8 +3033,13 @@ function updateUnitPriceHint({ apply = false, venueText = "", foreign = false, r
   const recommended = detected && Number.isFinite(Number(detected.price))
     ? detected
     : { price: 1.25, label: "TJK Yerli 6'lı Ganyan (varsayılan)" };
-  if (hint) hint.textContent = `Önerilen birim: ${recommended.price.toFixed(2)} TL · ${recommended.label}`;
-  if (apply && input.dataset.auto !== "false") {
+  const kindLabel = recommended.foreign ? "Yabancı - Otomatik" : "Yerli - Otomatik";
+  if (hint) hint.textContent = `Önerilen birim: ${recommended.price.toFixed(2)} TL · ${kindLabel} · ${recommended.label}`;
+  lastCardKey = unitPriceCardKey(venueText || hintText, rawText);
+  const current = String(input.value ?? "").trim();
+  // Kilit yalnız elle yazıldığı KART için geçerlidir; kart kimliği değişince otomatik devralır.
+  const manual = input.dataset.auto === "false" && current !== "" && manualUnitCardKey === lastCardKey;
+  if (apply && !manual) {
     input.value = recommended.price.toFixed(2);
     input.dataset.auto = "true";
   }
@@ -3036,6 +3050,9 @@ function updateUnitPriceHint({ apply = false, venueText = "", foreign = false, r
 function resetUnitPriceAuto() {
   const input = $("birimInput");
   if (input) input.dataset.auto = "true";
+  // Yeni bülten / temizleme: elle fiyat kilidi ve kart kimliği sıfırlanır.
+  manualUnitCardKey = "";
+  lastCardKey = "";
 }
 
 function setVenueNotice(text, isError = false) {
@@ -5234,6 +5251,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("birimInput")?.addEventListener("input", () => {
     $("birimInput").dataset.auto = "false";
+    // Kilidi bu bültene bağla: başka bir kart yapıştırılınca otomatik algılama geri gelir.
+    manualUnitCardKey = lastCardKey;
     saveBulletinDraft("program", { text: $("hamBultenInput").value, unit: $("birimInput").value });
     clearTimeout(couponRecalcTimer);
     couponRecalcTimer = setTimeout(refreshKurgu, 400);

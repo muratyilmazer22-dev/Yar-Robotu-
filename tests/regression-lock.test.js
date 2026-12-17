@@ -11,6 +11,8 @@
 // ============================================================================
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const parser = require('../parser.js');
 const scoring = require('../scoring.js');
@@ -114,6 +116,74 @@ test('TEST 1b · başlıksız kartta TEK (USA) işareti kartı yabancı yapmaz (
   // Pist adı satırı (tablo satırı değil) de yabancı sayılır.
   const venueHeader = unitPrice.resolveUnitPrice({ rawText: 'Gulfstream Park 16.12.2026\n1. Koşu 20.00\n1 | A | 3y | 56' });
   assert.equal(venueHeader.price, rules.unitPrices.foreign);
+});
+
+test('TEST 1c · yabancı bülten YERLİ MENÜ ile gelirse de 1.00 TL (menü satırı fiyat kararına girmez)', () => {
+  // Gerçek TJK kopyası: ilk satır tüm günün pistlerini basan menüdür ("Bursa (6. Y.G.) … Zia Park ABD (YD 8)").
+  // Menüdeki yerli pist adı KARTIN pisti değildir; önce bu satır yüzünden kart 1,25 TL'de kalıyordu.
+  const menuLine = 'Bursa (6. Y.G.) Şanlıurfa (7. Y.G.) Zia Park ABD (YD 8) Gulfstream Park ABD (YD 9)';
+  const meeting = 'Zia Park ABD 14.12.2026 Pazar';
+  const body = [
+    '1. Koşu 19.00 Maiden, 3yo, 1200 Dirt',
+    'N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St',
+    '1 | HONOR THE GIANTS (USA) | 4y | 55 | | | | 294 | | | 4',
+    '2 | KISS FOR LULU (USA) | 3y | 54 | | 65 | 234 | | 29,55 | %4(4) | 5'
+  ].join('\n');
+
+  // (a) menü + toplantı satırı (en yaygın kopya)
+  assert.equal(unitPrice.resolveUnitPrice({ rawText: `${menuLine}\n${meeting}\n${body}` }).price, rules.unitPrices.foreign);
+  // (b) menü var, toplantı satırı YOK (kullanıcı yalnız kartı kopyaladı)
+  assert.equal(unitPrice.resolveUnitPrice({ rawText: `${menuLine}\n${body}` }).price, rules.unitPrices.foreign);
+  // (c) menü var, ikramiye satırı dövizle
+  assert.equal(unitPrice.resolveUnitPrice({ rawText: `${menuLine}\n${meeting}\nİkramiye: 19.845 $\n${body}` }).price, rules.unitPrices.foreign);
+  // (d) ülke eki olmayan ama tanınan yabancı pist adı (menü dışı satır)
+  assert.equal(unitPrice.resolveUnitPrice({ rawText: `${menuLine}\nGulfstream Park 16.12.2026\n${body}` }).price, rules.unitPrices.foreign);
+  // (e) ülke kodu parantezle: "Randwick (AUS)"
+  assert.equal(unitPrice.resolveUnitPrice({ rawText: `${menuLine}\nRandwick (AUS) 14.12.2026\n${body}` }).price, rules.unitPrices.foreign);
+  // (f) aynı menü + YERLİ kart → 1,25 TL (menü dışı satırda Bursa var)
+  assert.equal(unitPrice.resolveUnitPrice({ rawText: `${menuLine}\nBursa 14.12.2026 Pazar\n${body}` }).price, rules.unitPrices.domestic);
+});
+
+test('TEST 1d · yerli kartta KARIŞIK ithal orijinler ((USA)+(IRE)) kartı yabancı YAPMAZ (1.25 TL)', () => {
+  // Ölçülen gerçek hata: başlıksız yerli kartta iki farklı orijin ülkesi (ithal aygırlar) vardı ve
+  // kart 1,00 TL'ye düşüyordu (64 kolon 64 TL yerine 80 TL olması gerekiyordu).
+  const mixed = [
+    '1. Koşu 14.00 Handikap 15, 1900 Kum',
+    'N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | Gny | AGF | St',
+    '1 | ERSELEFE | 4y k a | 59,5 | E.AKPINAR | 53 | 605551 | 3,70 | %6(2) | 1',
+    '2 | KARAÜZÜM (USA) - MENDERES / ONURKAAN | 5y d k | 57 | M.KAYA | 41 | 3214 | 8,10 | %4(7) | 2',
+    '3 | GÖKSU (IRE) - DAMLATAŞ / ŞAHBAZ | 4y k e | 55 | A.ÇELİK | 38 | 5321 | 12,40 | %3(9) | 3'
+  ].join('\n');
+  const result = unitPrice.resolveUnitPrice({ rawText: mixed });
+  assert.equal(result.price, rules.unitPrices.domestic, 'karışık orijin ülkesi yerli fiyatta kalmalı');
+  assert.equal(result.foreign, false);
+  // TL ikramiyesi olan kart da kesin yerli (döviz yok).
+  assert.equal(
+    unitPrice.resolveUnitPrice({ rawText: `${mixed}\nİkramiye: 1.)545.000 t2.)218.000 t` }).price,
+    rules.unitPrices.domestic
+  );
+  // Buna karşılık TEK ülkeden gelen atlar (tümü "(ARG)") yabancı kalır (başlıksız yabancı kart).
+  assert.equal(unitPrice.resolveUnitPrice({ rawText: sanIsidroText() }).price, rules.unitPrices.foreign);
+});
+
+test('TEST 1e · yerli → yabancı → yerli geçişinde birim fiyat her seferinde otomatik değişir', () => {
+  const istanbul = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'istanbul-2026-11-15-r1-r6.txt'), 'utf8');
+  const zia = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'zia-park-2026-12-14-excerpt.txt'), 'utf8');
+  const sequence = [
+    { text: istanbul, price: rules.unitPrices.domestic },
+    { text: zia, price: rules.unitPrices.foreign },
+    { text: istanbul, price: rules.unitPrices.domestic },
+    { text: zia, price: rules.unitPrices.foreign }
+  ];
+  for (const step of sequence) {
+    const metadata = parser.parseBulletinMetadata(step.text) || {};
+    const venues = parser.parseBulletinVenues(step.text) || [];
+    const venueText = [metadata.city, metadata.country].filter(Boolean).join(' · ');
+    const foreign = (metadata.countryCode && String(metadata.countryCode).toUpperCase() !== 'TR')
+      || unitPrice.looksForeignBulletin(step.text);
+    const resolved = unitPrice.resolveUnitPrice({ venueText, rawText: step.text, foreign });
+    assert.equal(resolved.price, step.price, `${venueText || 'başlıksız'} kartı ${step.price} TL olmalı`);
+  }
 });
 
 test('TEST 2 · yabancı parser: "3 AMAIA MASK (ARG)(1)" → form "18", 2 start (başlıklı ve başlıksız)', () => {

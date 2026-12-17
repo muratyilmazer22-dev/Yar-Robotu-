@@ -623,8 +623,16 @@ test("the market-order flag survives selectionUnits so the order note can render
 
 test('the unit price is detected on paste and reset on paste and clear', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  // The hint must print the exact domestic/foreign strings the task specifies.
-  assert.match(script, /`Önerilen birim: \$\{recommended\.price\.toFixed\(2\)\} TL · \$\{recommended\.label\}`/);
+  // The hint must name the detected tariff explicitly: "1.25 TL · Yerli - Otomatik" / "1.00 TL · Yabancı - Otomatik".
+  assert.match(script, /const kindLabel = recommended\.foreign \? "Yabancı - Otomatik" : "Yerli - Otomatik"/);
+  assert.match(script, /`Önerilen birim: \$\{recommended\.price\.toFixed\(2\)\} TL · \$\{kindLabel\} · \$\{recommended\.label\}`/);
+  // A manual price is bound to the CARD it was typed on: a new bulletin changes the card key and
+  // detection takes over (no `paste` event needed), while a small edit on the same card keeps it.
+  assert.match(script, /let manualUnitCardKey = ""/);
+  assert.match(script, /function unitPriceCardKey\(venueText, rawText\)/);
+  assert.match(script, /const manual = input\.dataset\.auto === "false" && current !== "" && manualUnitCardKey === lastCardKey/);
+  assert.match(script, /manualUnitCardKey = lastCardKey;/);
+  assert.match(script, /function resetUnitPriceAuto\(\) \{[\s\S]{0,220}manualUnitCardKey = ""/);
   assert.match(script, /function resetUnitPriceAuto\(\)/);
   // A pasted card re-enables detection before the venue is read.
   const paste = script.slice(script.indexOf('addEventListener("paste", () => {'));

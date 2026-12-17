@@ -340,6 +340,29 @@ async function main() {
     const foreignBody = await evalJs(`document.getElementById('bultenOnizleme')?.textContent || document.body.innerText`);
     assert('foreign preview reports (Koşmaz) removal', /çıkarıldı/i.test(foreignBody), 'removal note present');
     assert('foreign coupon contains no NaN/undefined', !/NaN|undefined/.test(foreignBody), 'no NaN/undefined in rendered text');
+    const foreignHint = await evalJs(`document.getElementById('birimFiyatOneri')?.textContent || ''`);
+    assert('foreign hint names the tariff as Yabancı - Otomatik', /Yabancı - Otomatik/.test(foreignHint) && /1\.00 TL/.test(foreignHint), foreignHint.slice(0, 120));
+
+    // v300 onarımı: "temizle"ye basmadan yeni bülten yapıştırmak da tarifeyi değiştirir
+    // (1,00 → 1,25) ve elle yazılmış eski bir değer yeni kartı kilitlemez.
+    await setBulletin(bursa);
+    const flipBack = await waitForAnalysis();
+    const flipBackUnit = await evalJs(`document.getElementById('birimInput')?.value`);
+    const flipBackHint = await evalJs(`document.getElementById('birimFiyatOneri')?.textContent || ''`);
+    assert('pasting a domestic card right after a foreign one switches the price back to 1.25 TL',
+      flipBack.ok && Number(flipBackUnit) === 1.25 && /Yerli - Otomatik/.test(flipBackHint), `value=${flipBackUnit} · ${flipBackHint.slice(0, 80)}`);
+
+    const manual = await evalJs(`(async () => {
+      const input = document.getElementById('birimInput');
+      input.value = '2.00';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return input.dataset.auto;
+    })()`);
+    assert('typing a custom unit price marks the field as manual', manual === 'false', `dataset.auto=${manual}`);
+    await setBulletin(zia);
+    await waitForAnalysis();
+    const afterManual = await evalJs(`document.getElementById('birimInput')?.value`);
+    assert('a new foreign card overrides the stale manual price and returns to 1.00 TL', Number(afterManual) === 1, `value=${afterManual}`);
 
     const perf = await evalJs(`({ cls: window.__yrCls || 0, longTasks: window.__yrLong || [] })`);
     const longest = perf.longTasks.length ? Math.max(...perf.longTasks) : 0;
