@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "2a278d2e2f05541538523dbd191d47bf5d0bf486c6b81ad51e2b1b36ffebd319",
+    "index.html": "d20622161c866a7948116338beb4e34c74d77698cb38d910481de631163e6add",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -50,6 +50,7 @@
     "lib/bridge-archive.js": "5a717e73755c1c396743125d2667191d970fa97ad9fd95b9d8d577f5e269f530",
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
+    "lib/bulletin-status.js": "67f158ef2885b4a672bf28017bfe63b643bf4065c620046e9976fd0a4dadf8f3",
     "lib/chaos-legs.js": "1243c5845cd15786c319eb493521265dca144b0abd45fb64df584d5736ac1aca",
     "lib/column-allocation.js": "e677db85f8f8be8e905cd24e45f4e156e4123a5f0e0a50329c46fd4bbe3b22ab",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
@@ -61,6 +62,7 @@
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
     "lib/db/index.js": "555bacac4f4e069b77c4803f9c9aa2f3727b327ba2dc5e78be402a94a3ef3e7d",
     "lib/db/schema.js": "0b0c36c63ddedaf1c6b70a0d118e2112a4ea4d18c4493b410a264c72591277b6",
+    "lib/distance-time-estimate.js": "fb1e4c7dd324d29cdd3554b22c5ee26991b0ca8c6f0bf2b03949691b2b05d108",
     "lib/dosage-live.js": "098df2103380796c4146d0396a5fcbc343bb0102f2d3fdc01606926945d7dca1",
     "lib/ekuri.js": "0dc2e76c718b976ebb8e2f271f34b7fb92b141330320a9a4bcbdb515a67bfe4d",
     "lib/engine/coupon-budget-robot.js": "3735637849e448c21043cbec91bd40661f26d6d09a13f0303f64e5c12c7c8449",
@@ -68,7 +70,7 @@
     "lib/engine/normalize.js": "85e3f3e866660f7d44767f71f292d62d60d4a80e5ddbc830e1a490ec8d821364",
     "lib/engine/scoring-robot.js": "b8f07c5a6cdc34ca16c3cfe1a997ec5ea803d42cfdafcabb3bc73c0ff5f374ff",
     "lib/error-boundary.js": "1cb5e3dc584d010494340031301b73dfa3de4cd6ec1253e5af8c8b4782ff6fa5",
-    "lib/feature-flags.js": "c4a09363896b8823ea239f969de9dfff944ae34f23ff61d80ec79e4190506835",
+    "lib/feature-flags.js": "c54823c3baf9ab268169dea6c58154436bf776ddba58d1e49a3e8c26a479808a",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
@@ -138,6 +140,7 @@
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
     "lib/walk-forward-store.js": "d05daa283cb28b477bacd7c03b3260ab636d5a639f9bad37643defeee179b3f4",
+    "lib/workout-bulletin.js": "42941308ef13fb071e8f1412b60bb505a28f180b9ef954568bd8ec22c5003230",
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
@@ -145,7 +148,7 @@
     "parser.js": "82d1ab556dd9a4a481a601045149a6852c1bd2ab5d04f35c1de7177e292669da",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a7a3472c39e2c60e51649e186d4fc94b31ffe5fe7baffef062a7d4f10e68f25c",
-    "script.js": "dfb5b6756317b6b4ef75b060180d836a348fa74321a0de3ef41f921f96b064ce",
+    "script.js": "54c09ccffe0f62e3d4611e9f5b1c07799cad31732d56ee48df68a19618877ed8",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -171,7 +174,7 @@
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "0ec10d2197dac9fa490d9629e4e3f138a97313ebf589a2a5f04483036391ee8e",
+    "service-worker.js": "595a1e1857d3c07cff93dd0be69d87b06f667cf7b062725c102722d053d00aa2",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -4654,6 +4657,118 @@
       "approvedBy": "kullanici",
       "date": "2026-12-17",
       "reason": "v301 surum artisi: service-worker CACHE_NAME v301, index.html rozet v301, script.js APP_VERSION v301 (istemci varliklari degisti). Kupon dagitimi banko kilidi + RISK_PRIORITY 2.5 ile guncellendi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "d20622161c866a7948116338beb4e34c74d77698cb38d910481de631163e6add",
+      "approvedBy": "openhands (kullanici gorevi: v301 eklemeli gelistirme)",
+      "date": "2026-12-17",
+      "reason": "v301 eklemeli gelistirme: tek ekranda yapistirilan idman (galop) verisi (lib/workout-bulletin.js), capraz mesafe/eksik derece tahmini (lib/distance-time-estimate.js), canli dogrulama seridi (lib/bulletin-status.js), kismi 1-5 kosu modu ve islev bayraklari. Mevcut v300 puanlama/kupon/birim fiyat yolu degismedi; idman veya tahmin verisi yoksa katmanlar girdiyi aynen dondurur."
+    },
+    {
+      "file": "lib/bulletin-status.js",
+      "sha256": "b6ce074f9b39404c9b027626afb241ec467b22f1402acdc02a7d2aed55f0e9a1",
+      "approvedBy": "openhands (kullanici gorevi: v301 eklemeli gelistirme)",
+      "date": "2026-12-17",
+      "reason": "v301 eklemeli gelistirme: tek ekranda yapistirilan idman (galop) verisi (lib/workout-bulletin.js), capraz mesafe/eksik derece tahmini (lib/distance-time-estimate.js), canli dogrulama seridi (lib/bulletin-status.js), kismi 1-5 kosu modu ve islev bayraklari. Mevcut v300 puanlama/kupon/birim fiyat yolu degismedi; idman veya tahmin verisi yoksa katmanlar girdiyi aynen dondurur."
+    },
+    {
+      "file": "lib/distance-time-estimate.js",
+      "sha256": "ad1cb123942d090b2d664877018c74927c45f34901b82288bc5e745fed73d429",
+      "approvedBy": "openhands (kullanici gorevi: v301 eklemeli gelistirme)",
+      "date": "2026-12-17",
+      "reason": "v301 eklemeli gelistirme: tek ekranda yapistirilan idman (galop) verisi (lib/workout-bulletin.js), capraz mesafe/eksik derece tahmini (lib/distance-time-estimate.js), canli dogrulama seridi (lib/bulletin-status.js), kismi 1-5 kosu modu ve islev bayraklari. Mevcut v300 puanlama/kupon/birim fiyat yolu degismedi; idman veya tahmin verisi yoksa katmanlar girdiyi aynen dondurur."
+    },
+    {
+      "file": "lib/feature-flags.js",
+      "sha256": "c54823c3baf9ab268169dea6c58154436bf776ddba58d1e49a3e8c26a479808a",
+      "approvedBy": "openhands (kullanici gorevi: v301 eklemeli gelistirme)",
+      "date": "2026-12-17",
+      "reason": "v301 eklemeli gelistirme: tek ekranda yapistirilan idman (galop) verisi (lib/workout-bulletin.js), capraz mesafe/eksik derece tahmini (lib/distance-time-estimate.js), canli dogrulama seridi (lib/bulletin-status.js), kismi 1-5 kosu modu ve islev bayraklari. Mevcut v300 puanlama/kupon/birim fiyat yolu degismedi; idman veya tahmin verisi yoksa katmanlar girdiyi aynen dondurur."
+    },
+    {
+      "file": "lib/workout-bulletin.js",
+      "sha256": "39aecb4327544eeded6186c0a69ed6fb69aa91070b6fcdc1c846e74a055ca841",
+      "approvedBy": "openhands (kullanici gorevi: v301 eklemeli gelistirme)",
+      "date": "2026-12-17",
+      "reason": "v301 eklemeli gelistirme: tek ekranda yapistirilan idman (galop) verisi (lib/workout-bulletin.js), capraz mesafe/eksik derece tahmini (lib/distance-time-estimate.js), canli dogrulama seridi (lib/bulletin-status.js), kismi 1-5 kosu modu ve islev bayraklari. Mevcut v300 puanlama/kupon/birim fiyat yolu degismedi; idman veya tahmin verisi yoksa katmanlar girdiyi aynen dondurur."
+    },
+    {
+      "file": "script.js",
+      "sha256": "f71bb8bbc29ab4c43ebcb4c670140b85bbf9699c8ad82f4237d40e8e76100a15",
+      "approvedBy": "openhands (kullanici gorevi: v301 eklemeli gelistirme)",
+      "date": "2026-12-17",
+      "reason": "v301 eklemeli gelistirme: tek ekranda yapistirilan idman (galop) verisi (lib/workout-bulletin.js), capraz mesafe/eksik derece tahmini (lib/distance-time-estimate.js), canli dogrulama seridi (lib/bulletin-status.js), kismi 1-5 kosu modu ve islev bayraklari. Mevcut v300 puanlama/kupon/birim fiyat yolu degismedi; idman veya tahmin verisi yoksa katmanlar girdiyi aynen dondurur."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "595a1e1857d3c07cff93dd0be69d87b06f667cf7b062725c102722d053d00aa2",
+      "approvedBy": "openhands (kullanici gorevi: v301 eklemeli gelistirme)",
+      "date": "2026-12-17",
+      "reason": "v301 eklemeli gelistirme: tek ekranda yapistirilan idman (galop) verisi (lib/workout-bulletin.js), capraz mesafe/eksik derece tahmini (lib/distance-time-estimate.js), canli dogrulama seridi (lib/bulletin-status.js), kismi 1-5 kosu modu ve islev bayraklari. Mevcut v300 puanlama/kupon/birim fiyat yolu degismedi; idman veya tahmin verisi yoksa katmanlar girdiyi aynen dondurur."
+    },
+    {
+      "file": "lib/bulletin-status.js",
+      "sha256": "c509c2c3b54f4e9fc8c28ffe523bf44d91f451bd4f12bdf930b966e6173105f6",
+      "approvedBy": "openhands (v301 eklemeli gelistirme)",
+      "date": "2026-12-17",
+      "reason": "v301: ilk at yarim kopyalama denetimi + onbellek sifirlama + onceki program idman blogunu ayirma"
+    },
+    {
+      "file": "script.js",
+      "sha256": "c6572875c0afe06e498c638b472a5b850bce5734ab3f6ca28bcf90ef89b31643",
+      "approvedBy": "openhands (v301 eklemeli gelistirme)",
+      "date": "2026-12-17",
+      "reason": "v301: ilk at yarim kopyalama denetimi + onbellek sifirlama + onceki program idman blogunu ayirma"
+    },
+    {
+      "file": "lib/bulletin-status.js",
+      "sha256": "e7d034e7767c2f1224f02378907e74861d218b5c53ff933abb11fbb4dd0a3bbb",
+      "approvedBy": "openhands (v301 eklemeli gelistirme)",
+      "date": "2026-12-17",
+      "reason": "v301: idman eslesmesi isim oncelikli (numarayla capraz kosu eslesmesi kapatildi), yarim kopyalama esigi ve kayitli bulten parse yollarinda idman blogu ayrimi"
+    },
+    {
+      "file": "lib/distance-time-estimate.js",
+      "sha256": "fb1e4c7dd324d29cdd3554b22c5ee26991b0ca8c6f0bf2b03949691b2b05d108",
+      "approvedBy": "openhands (v301 eklemeli gelistirme)",
+      "date": "2026-12-17",
+      "reason": "v301: idman eslesmesi isim oncelikli (numarayla capraz kosu eslesmesi kapatildi), yarim kopyalama esigi ve kayitli bulten parse yollarinda idman blogu ayrimi"
+    },
+    {
+      "file": "lib/workout-bulletin.js",
+      "sha256": "42941308ef13fb071e8f1412b60bb505a28f180b9ef954568bd8ec22c5003230",
+      "approvedBy": "openhands (v301 eklemeli gelistirme)",
+      "date": "2026-12-17",
+      "reason": "v301: idman eslesmesi isim oncelikli (numarayla capraz kosu eslesmesi kapatildi), yarim kopyalama esigi ve kayitli bulten parse yollarinda idman blogu ayrimi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "53b940d65e72d8a87f041cf9bc282fe6291060b3673930b814161fc6decfb421",
+      "approvedBy": "openhands (v301 eklemeli gelistirme)",
+      "date": "2026-12-17",
+      "reason": "v301: idman eslesmesi isim oncelikli (numarayla capraz kosu eslesmesi kapatildi), yarim kopyalama esigi ve kayitli bulten parse yollarinda idman blogu ayrimi"
+    },
+    {
+      "file": "lib/bulletin-status.js",
+      "sha256": "b9a50a700b37af4dcd44946932d72c44ae12be70c5e2b71410daca173f71ab9a",
+      "approvedBy": "openhands (v301 eklemeli gelistirme)",
+      "date": "2026-12-17",
+      "reason": "v301: yarim kopyalama esigi yorumu kodla hizalandi (davranis degismedi)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "54c09ccffe0f62e3d4611e9f5b1c07799cad31732d56ee48df68a19618877ed8",
+      "approvedBy": "openhands (v301 eklemeli gelistirme)",
+      "date": "2026-12-17",
+      "reason": "v301: pano idman butonu yalniz gecerli idman tablosu ve dolu bulten icin ekler (yanlis yapistirmayi engeller)"
+    },
+    {
+      "file": "lib/bulletin-status.js",
+      "sha256": "67f158ef2885b4a672bf28017bfe63b643bf4065c620046e9976fd0a4dadf8f3",
+      "approvedBy": "openhands (v301 eklemeli gelistirme)",
+      "date": "2026-12-17",
+      "reason": "v301: bulletin-status cikisinda 'blocking' yerine dogru ad 'hasTruncation' (uyari bloklamaz)"
     }
   ]
 }
