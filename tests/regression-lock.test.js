@@ -102,6 +102,20 @@ test('TEST 1 · birim fiyat: yerli kart 1.25 TL, başlıksız (ARG) yabancı kar
   assert.equal(unitPrice.resolveUnitPrice({ rawText: 'Gulfstream Park 1. Koşu 20.00 1200 Kum $ 20.000' }).price, rules.unitPrices.foreign);
 });
 
+test('TEST 1b · başlıksız kartta TEK (USA) işareti kartı yabancı yapmaz (1.25 TL)', () => {
+  // Tek orijin ülkesi yeterli değil: döviz, ≥2 ülke kodu veya bir pist adı satırı gerekir.
+  const singleToken = unitPrice.resolveUnitPrice({ rawText: '1 | HORSE ONE (USA) | 3y | 56 | J OCKEY | 55' });
+  assert.equal(singleToken.price, rules.unitPrices.domestic, 'tek (USA) yerli fiyatta kalmalı');
+  assert.equal(singleToken.foreign, false);
+  assert.match(singleToken.label, /Yerli/);
+  // İki ülke kodu artık yabancı sayılır (aynı kural, tek kaynak).
+  const twoTokens = unitPrice.resolveUnitPrice({ rawText: '1 | A (ARG) | 3y | 56\n2 | B (ARG) | 3y | 54' });
+  assert.equal(twoTokens.price, rules.unitPrices.foreign);
+  // Pist adı satırı (tablo satırı değil) de yabancı sayılır.
+  const venueHeader = unitPrice.resolveUnitPrice({ rawText: 'Gulfstream Park 16.12.2026\n1. Koşu 20.00\n1 | A | 3y | 56' });
+  assert.equal(venueHeader.price, rules.unitPrices.foreign);
+});
+
 test('TEST 2 · yabancı parser: "3 AMAIA MASK (ARG)(1)" → form "18", 2 start (başlıklı ve başlıksız)', () => {
   for (const header of [true, false]) {
     const detailed = parser.parseRacesDetailed(sanIsidroText({ header }));

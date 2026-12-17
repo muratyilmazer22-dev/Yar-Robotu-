@@ -675,6 +675,34 @@
     return labels.has(label) ? match[2].replace(/[*_`]+$/, '').trim() : '';
   }
 
+  // Hipodrom çözümü TEK KAYNAK: lib/active-track.js "1. Koşu" satırının üstündeki bloğu okur ve
+  // üst menüdeki diğer pistleri eler. Burada yalnız köprü kurulur (parser bu modülü import etmez);
+  // modül yoksa/hata verirse aşağıdaki sezgisel yol aynen korunur.
+  function resolveActiveVenue(text, venues) {
+    let track = null;
+    try {
+      if (typeof require === 'function') track = require('./lib/active-track');
+      else if (typeof globalThis !== 'undefined') track = globalThis.RaceActiveTrack;
+    } catch (error) {
+      track = null;
+    }
+    if (!track || typeof track.resolve !== 'function') return null;
+    try {
+      const active = track.resolve(text, { venues });
+      if (!active || !active.city) return null;
+      // Yalnız "toplantı satırı" kabul edilir: tarih, yıl veya ülke eki taşımalı. Aksi halde
+      // başlıkta art arda yazılmış çıplak pist adları (Karma kartı) tek pist gibi okunurdu.
+      const line = String(active.line || '');
+      const meetingLine = /\d{1,2}[./]\d{1,2}[./]\d{2,4}|\b(?:19|20)\d{2}\b|\d{1,2}[:.]\d{2}/.test(line)
+        || /\(\s*(?:\d+\.\s*Y\.?\s*G\.?|YD\s*\d+)\s*\)/i.test(line)
+        || /\((?:ARG|USA|GB|FR|BRZ|BRA|URU|CHI|SAF|AUS|IRE|GER|ITY|CAN|JPN|NZ|PER|COL|MEX|SWE|DEN|NOR|POL|CZE|HUN|TUR)\)/i.test(line)
+        || (active.countryCode && active.countryCode !== 'TR' && /\b(?:ABD|USA|İngiltere|Ingiltere|Fransa|Almanya|Kanada|Avustralya|Japonya|Arjantin|Şili|Sili|Dubai|Katar|Hong Kong|Singapur|Malezya|İtalya|Italya|İspanya|Ispanya|Hollanda|İrlanda|Irlanda|Güney Afrika|Guney Afrika)\b/i.test(line));
+      return meetingLine ? active : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
   function parseBulletinMetadata(text) {
     const lines = String(text || '').replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').split(/\r?\n/);
     const firstRaceIndex = lines.findIndex((line) => /^\s*\d{1,2}\.\s*(?:Koşu|Kosu|Race)\b/i.test(line));
@@ -692,6 +720,9 @@
       return new RegExp(`(^|[^a-z0-9])${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`).test(normalized);
     })) || null;
     const venues = parseBulletinVenues(text);
+    // Aktif pist bloğu (tek kaynak). Yalnız açık "Hipodrom:" etiketi ondan önce gelir; etiket
+    // varsa kullanıcı/ayrıştırıcı zaten kesin konuşmuştur.
+    const activeVenue = venueLine ? null : resolveActiveVenue(text, venues);
     let city = '';
     let venueCountry = null;
     if (venueLine) {
@@ -701,6 +732,9 @@
       venueCountry = turkish
         ? COUNTRIES.find((entry) => entry.code === 'TR') || null
         : foreign ? COUNTRIES.find((entry) => entry.code === foreign.countryCode) || null : null;
+    } else if (activeVenue && activeVenue.city) {
+      city = activeVenue.city;
+      venueCountry = COUNTRIES.find((entry) => entry.code === activeVenue.countryCode) || null;
     } else if (venues.length === 1) {
       city = venues[0].city;
       venueCountry = COUNTRIES.find((entry) => entry.code === venues[0].countryCode) || null;

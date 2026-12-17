@@ -23,6 +23,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Arşiv değiştiğinde (push) committed özetin de yenilenmiş olması gerekir. Bu iş yalnız
+  # push'ta koşar ve bayat özette kırmızıya döner (`--check --fail-on-stale`, exit 2).
+  # `summarize` işi paralel çalışıp özeti yeniden üretir ve commit eder; böylece sinyal
+  # kaybolmaz, düzeltme de otomatik gelir (bot commit'i [skip ci] taşır).
+  verify:
+    name: Verify the committed summary is fresh
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fail when data/gate-summary.json does not match the archive
+        run: npm run gate:summary -- --check --fail-on-stale
+
   summarize:
     name: Refresh the gate summary
     runs-on: ubuntu-latest

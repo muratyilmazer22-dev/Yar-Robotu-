@@ -12,7 +12,7 @@ puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartname
   tek başına kârlı değildir (EV ≥ 1,30: 1.407 bahis / 37 isabet → ROI −%58; kesirli Kelly −%41).
   Kupon motoru tek başına EV maksimizasyonu ile çalıştırılmaz.
 - **Sıralama gücü:** Piyasa sinyali (AGF + Ganyan) tek başına en güçlü referanstır
-  (top-1 ≈ %30–33, top-3 ≈ %62–65). 22 özellikli model (≈ %29,5 / %60,7) ve Benter
+  (top-1 ≈ %30–33, top-3 ≈ %62–65). 23 ölçütlü (14'ü ağırlıklı) model (≈ %29,5 / %60,7) ve Benter
   (≈ %28 / %60) piyasayı tek başına geçmez.
 - **Kazandıran politika:** Sistemin avantajı tek at tahmininden değil, piyasayı baz alıp
   kolonları **kırılma ayaklarına** yığan kapsam optimizasyonundan gelir.
@@ -61,37 +61,36 @@ puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartname
   "Chef eşleşmesi yok" denir. Doğrulanmış Sadler's Wells kaydı gerçek yayınlanmış ortalama
   Dosage Profile taşır (DP 7,77-3,03-14,74-0,74-0,67; DI 2,18; CD 0,59).
 
-## 3. Puanlama motoru (22 özellik)
+## 3. Puanlama motoru (23 ölçüt · 14'ü aktif ağırlıklı)
 
 ### 3.1 Temel formüller (eksik/geçersiz girdi `null`, asla 0 değil)
 - `hpScore`: `maxHP > 0` ve `hp > 0` ise `(hp / maxHP) × 100`, aksi halde `null`.
-- `formScore`: `Son 6` içindeki geçerli rakamlar (`0` → 10. sıra); geçerli rakam yoksa `null`,
-  varsa `ortalama((10 − sıra) × 10)`.
+- `formScore`: `Son 6` içindeki **1-9** bitirişleri (`0` koşmadı demektir, 10. sıra değildir ve
+  forma girmez); geçerli bitiriş yoksa `null`, varsa `ortalama((10 − sıra) × 10)`.
 - `agfScore`: `maxAGF > 0` ve `agf > 0` ise `(agf / maxAGF) × 100`, aksi halde `null`.
 - `oddsScore`: `favoriteOdds > 1` ve `atOranı > 1` ise `(favoriteOdds / atOranı) × 100`.
 - `marketScore`: ikisi varsa `agfScore × 0,35 + oddsScore × 0,65`; biri varsa o; yoksa `null`.
 - `degreeScore`: en az 2 geçerli `timePace` ve `medyanPace > 0` ise
   `clamp(50 + ((medyanPace − atPace) / medyanPace) × 400, 0, 100)`.
 - `weightScore`: en az 2 geçerli kilo varsa `clamp(50 + (medyanKilo − atKilo) × 2,5, 35, 65)`.
-- `restScore` (KGS): `gün > 0` ise `clamp(100 − |gün − 28| × 1,4, 20, 100)`; ilk start ise `null`.
-- `bestTimeFit`: en hızlıya 100, en yavaşa 0; ağırlığı `0` (yalnız gösterge).
+- `restScore` (KGS): 28 gün nötr **50**; `clamp(50 + (min(gün, 120) − 28) × 0,15, 35, 70)`
+  (ölçüm: ≤15 gün 0,96x · 31-60 gün 1,08x — uzun ara ceza değil). KGS boşsa `null`.
+  90+ gün ve hazırlık kanıtı varsa 65; s20 **ölçülmüş** ve < 13 ise 35, veri yoksa nötr 50.
+- `bestTimeFit`: v262'de ağırlıktan çıkarıldı; `En İyi D.` yalnız veri olarak saklanır (ağırlık yok).
 
-### 3.2 Ağırlık tablosu (`BASE_WEIGHT_POINTS`)
-Birincil 14 özellik (toplam 99): hp 22 · form 19 · market 17 · pedigree 7 · class 7 ·
-degree 6 · group 4,5 · hipodrom 4,5 · surface 3,5 · jockey 2,5 · distance 2 · rest 1,5 ·
-weight 1,5 · equipment 1,5.
+### 3.2 Ağırlık tablosu (`BASE_WEIGHT_POINTS`, toplam 100)
+Aktif 14 ölçüt (toplam 100): rating 18,7 · form 11,7 · market 11,7 · timeFit 11,7 · classHistory 8,2 ·
+distanceFit 7 · weightFit 7 · s20Fit 4,7 · trackFit 4,7 · drawFit 4,7 · jockeyFit 4,7 ·
+jockeyPairFit 3,5 · workoutFit 1,2 · speed 0,5.
 
-İkincil 8 özellik (toplam ≈ 1): dosage, headToHead, horseJockeyFit, pace, workout,
-marketMove, barrier, bestTimeFit (0). İkincil ağırlıklar arşiv kapsamı doğrulandıkça yalnızca
-walk-forward onayıyla güncellenir.
+Devre dışı 9 ölçüt (ağırlık **0**; arşivde bilgi taşımadığı ölçüldü, teşhis için hesaplanır):
+groupFit · pedigree · dosageDistanceFit · rivalFit · venueFit · weatherFit · restFit · tackFit ·
+marketMovementFit.
 
-> Uygulama notu: Depodaki `BASE_WEIGHT_POINTS` ölçülmüş ağırlıkları taşır; normalize edilmiş
-> paylar bu tablonun oranlarını korur. Ölçülen çekirdek 22 özellik: rating, form, market,
-> pedigree, dosageDistanceFit, groupFit, classHistory, timeFit, rivalFit, venueFit, weatherFit,
-> trackFit, jockeyFit, jockeyPairFit, distanceFit, restFit, weightFit, tackFit, speed,
-> workoutFit, marketMovementFit, bestTimeFit. `barrier` (kapı numarası) ayrı puanlanmaz; kapı
-> bilgisi gösterimde ve piyasa fiyatlamasında kullanılır. Ağırlık değişikliği walk-forward +
-> champion–challenger kapısı geçmeden yapılmaz.
+> Uygulama notu: ağırlıklar `config/rules.json` değil `scoring.js` `CORE_WEIGHT_CONFIG` içindedir;
+> normalize edilmiş paylar bu tablonun oranlarını korur. Ağırlığı 0 olan ölçütler analiz
+> tablosunda **"· ağırlıksız"** etiketiyle görünür ve model puanına katkı yapmaz. Ağırlık
+> değişikliği walk-forward + champion–challenger kapısı geçmeden yapılmaz.
 
 ### 3.3 Piyasa uyumu ve normalizasyon
 - İkisi de varsa: `marketAgreement = 100 − |agfScore − oddsScore|`,

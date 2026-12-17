@@ -360,9 +360,10 @@
   });
 })();
 const STORAGE_KEY = "race-analysis-v1";
-// v290 migration: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
+// Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
-const APP_VERSION = "v290";
+// Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
+const APP_VERSION = "v300";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -631,7 +632,8 @@ function restoreBulletinDraftInputs() {
     if (savedProgramDraft.budget) $("butceInput").value = savedProgramDraft.budget;
     if (savedProgramDraft.unit) {
       $("birimInput").value = savedProgramDraft.unit;
-      const metadata = window.RaceParser?.parseBulletinMetadata?.(savedProgramDraft.text || "") || {};
+      // Tek kaynak: parser + aktif pist bloğu (taslak geri yüklemede de menü tuzağı yok).
+      const metadata = venueMetadataFor(savedProgramDraft.text || "").metadata || {};
       const venueText = [metadata.city, metadata.country].filter(Boolean).join(" · ");
       const foreign = Boolean(metadata.countryCode && String(metadata.countryCode).toLocaleUpperCase("tr-TR") !== "TR");
       const auto = window.CouponOptimizer?.isRecommendedUnitPrice?.(venueText, savedProgramDraft.unit, { foreign }) === true;
@@ -2479,7 +2481,11 @@ function analysisTableMarkup(ranked) {
   const visibleFeatures = featureColumns.filter((column) => ranked.some((horse) => column.available
     ? column.available(horse)
     : horse.features && horse.features[column.key] !== null && horse.features[column.key] !== undefined));
-  const headers = [ranked.marketFirst ? "Piyasa Sırası (AGF)" : "Model Sırası", "At no", "At adı", "Jokey", "Jokey-At", "Model Puanı", "Model %", "İkili %", ...visibleFeatures.map((column) => column.label), "HP", "AGF", "Oran", "Son 6"];
+  // Ağırlığı 0 olan ölçütler tabloda teşhis için görünür ama model puanına katkı yapmaz;
+  // başlık bunu söylemezse kullanıcı değeri "Model Puanı"nın bileşeni sanır.
+  const weightPoints = window.RaceScoring?.BASE_WEIGHT_POINTS || {};
+  const columnLabel = (column) => (Number(weightPoints[column.key]) === 0 ? `${column.label} · ağırlıksız` : column.label);
+  const headers = [ranked.marketFirst ? "Piyasa Sırası (AGF)" : "Model Sırası", "At no", "At adı", "Jokey", "Jokey-At", "Model Puanı", "Model %", "İkili %", ...visibleFeatures.map(columnLabel), "HP", "AGF", "Oran", "Son 6"];
   const rawProbabilities = ranked.map((horse) => Number(horse.theoreticalProbability));
   const calibratedProbabilities = window.RaceProbabilityCalibration?.calibrate?.(rawProbabilities) || rawProbabilities;
   const secondPlaceProbabilities = window.RaceHarville?.secondPlace?.(calibratedProbabilities) || [];
@@ -2669,7 +2675,9 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0) {
   }
   const smallSixMode = document.getElementById("smallSixMode")?.value || "form";
   const surpriseCount = smallSixMode === "form+surprise4" ? 4 : 2;
-  const planOptions = { smallSix: smallSixMode, surpriseCount };
+  // P0-1: opt-in "Bütçeyi tam doldur" anahtarı (varsayılan KAPALI ⇒ KURAL A korunur).
+  const fullFill = document.getElementById("fullFillToggle")?.checked === true;
+  const planOptions = { smallSix: smallSixMode, surpriseCount, fullFill };
   let planned;
   if (window.RaceEngine?.coupon) {
     planned = window.RaceEngine.coupon.plan(picks, budget, unit, { ...planOptions, mode });
@@ -2727,7 +2735,7 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0) {
   }
   const longshotSingles = window.CouponOptimizer.findLongshotSingles(picks);
   const smallKurgu = window.RaceSmallKurgu?.options(picks, unit, budget) || [];
-  return { picks, columns, total: plan.total, budget: plan.referenceBudget, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: selectedMode || plan.mode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, protectionFallback: Boolean(planned.fallback || planned.protectionFallback || openLegs.some((leg) => leg.protectionFallback)), protectionFallbackReason: planned.fallbackReason || planned.protectionFallbackReason || openLegs.find((leg) => leg.protectionFallback)?.protectionFallbackReason || "", marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode, economy: Boolean(planned.economy), economyReason: planned.economyReason || "", safeMinimumColumns: planned.safeMinimumColumns || null, safeMinimumCost: planned.safeMinimumCost || null };
+  return { picks, columns, total: plan.total, budget: plan.referenceBudget, unusedBudget: Number.isFinite(plan.unusedBudget) ? plan.unusedBudget : null, nextStep: plan.nextStep || null, fullFill: Boolean(plan.fullFill), maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: selectedMode || plan.mode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, protectionFallback: Boolean(planned.fallback || planned.protectionFallback || openLegs.some((leg) => leg.protectionFallback)), protectionFallbackReason: planned.fallbackReason || planned.protectionFallbackReason || openLegs.find((leg) => leg.protectionFallback)?.protectionFallbackReason || "", marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode, economy: Boolean(planned.economy), economyReason: planned.economyReason || "", safeMinimumColumns: planned.safeMinimumColumns || null, safeMinimumCost: planned.safeMinimumCost || null };
 }
 function formatAgf(value) {
   const number = Number(value);
@@ -2878,7 +2886,9 @@ function formatCoupon(coupon, poolTitle) {
   // v290: bütçe kaos ayakları 4 atla kapatmaya yetmediğinde sistemi kilitlemez; en güvenli
   // sığan kurguyu kurar ve bunu açıkça söyler (Adım 5 / deadlock koruması).
   const chaosShort = Array.isArray(coupon.picks) && coupon.picks.some((pick) => pick && pick.chaosLeg === true && Number(pick.count) < 4);
-  const chaosBudgetNote = chaosShort && (coupon.economy || coupon.budgetCoverageLimited || (Number(coupon.budget) > 0 && coupon.total >= Number(coupon.budget) - 1e-9))
+  // Uyarı yalnızca bütçe gerçekten kısıtladığında gösterilir; normal, tam dolu planda
+  // ("bütçe bitti" tek başına) her kuponda çıkıp alarm yorgunluğu yaratıyordu.
+  const chaosBudgetNote = chaosShort && (coupon.economy || coupon.budgetCoverageLimited)
     ? `<div class="alert">Seçilen bütçe tüm kaos ayakları 4 atla kapatmak için yetersiz, maksimum kapsama göre optimize edildi.</div>`
     : "";
   // v291: veri eksik (yurt dışı) kartlarda AGF ilk-2 koruması ve akıllı ayak dağıtımı görünür olsun.
@@ -2941,11 +2951,12 @@ function formatCoupon(coupon, poolTitle) {
   const legs = coupon.picks.map((pick, legIndex) => {
     const selectedUnits = pick.ranked.slice(0, pick.count);
     const labels = selectedUnits.map((unit) => `<span class="coupon-horse">${Number.isSafeInteger(unit.number) && unit.number > 0 ? `#${unit.number}` : "No belirtilmemiş"} ${escapeHtml(unit.name)}</span>${unit.isCoupled ? `<small class="coupon-coupling-note">${unit.strongestEkuriSelection ? "Güçlü eküri önceliği · " : ""}Eküri ortağı: ${unit.members.slice(1).map((member) => `${Number.isSafeInteger(member.number) && member.number > 0 ? `#${member.number}` : "No belirtilmemiş"} ${escapeHtml(member.name)}`).join(", ")}. Eküri grubu tek seçimdir; gruptaki tüm atlar kapsanır ve ortak kazanırsa da bu seçim kazanır. Aynı ayakta sonraki bağımsız at ayrı seçim olarak eklenebilir.</small>` : ""}`).join("");
-    // Tek at kalan ayak "Kaos ayak" olarak ETİKETLENMEZ: kaos/sürpriz ayaklara banko yazılmaz
-    // (KURAL B), bu yüzden banko yalnızca kaos olmayan ayaklarda oluşur ve "Banko ayak" yazar.
-    const banko = Number(pick.count) === 1 && (pick.ranked?.length || 0) > 1;
-    const legLabel = banko ? "Banko ayak (tek at)" : (pick.difficulty?.label || "Belirsiz");
-    const legKey = banko ? "banko" : (pick.difficulty?.key || "unknown");
+    // Tek at kalan ayak "Kaos ayak" olarak ETİKETLENMEZ (KURAL B). Etiket tek kaynaktan gelir:
+    // coupon-protection.planProtected → v290.labelForCount (doğrulanmış banko / bütçe / sahadaki tek at).
+    const singleLeg = Number(pick.count) === 1 && (pick.ranked?.length || 0) > 1;
+    const legLabel = pick.difficulty?.label
+      || (singleLeg ? "Tek at" : "Belirsiz");
+    const legKey = pick.difficulty?.key || (singleLeg ? "banko" : "unknown");
     // v291 veri eksik modu: banko adayı ayağa fazla at yazılmaz, ekstra at yüksek riskli ayağa gider.
     const legFlags = [
       pick.bankoCandidate ? `<span class="intel-badge good" title="${escapeHtml(pick.bankoCandidateReason || "AGF lideri %45 ve üzeri veya açık ara puan farkı: bu ayağa 3'ten fazla at yazılmaz")}">Banko adayı${Number.isFinite(Number(pick.bankoCandidateShare)) && Number(pick.bankoCandidateShare) > 0 ? ` · AGF %${Number(pick.bankoCandidateShare).toFixed(0)}` : ""}</span>` : "",
@@ -2963,7 +2974,27 @@ function formatCoupon(coupon, poolTitle) {
   const budgetUsage = coupon.budget > 0
     ? `${coupon.total.toFixed(2)} TL / ${coupon.budget.toFixed(2)} TL · bütçenin %${Math.round((coupon.total / coupon.budget) * 100)}'i`
     : "Bütçe sınırı yok";
-  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${budgetUsage} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}${dataFallbackNote}</header>${economyNote}${longshotNote}${warning}${chaosBudgetNote}<ol class="coupon-legs">${legs}</ol><details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${detailNotes}${extraSuggestions}</details></article>`;
+  // P0-1 BÜTÇE ŞEFFAFLIĞI: kullanılmayan tutar + KURAL A yürüyüşünün durduğu adım.
+  // Örnek: "Kullanılmayan: 260.00 TL · bir sonraki adım 675.00 TL (4. ayak 4→5)".
+  const budgetFillNote = (() => {
+    if (!(coupon.budget > 0)) return "";
+    const unused = Number.isFinite(coupon.unusedBudget) ? coupon.unusedBudget : Math.max(0, Math.round((coupon.budget - coupon.total) * 100) / 100);
+    const next = coupon.nextStep;
+    if (coupon.fullFill) {
+      return `Bütçeyi tam doldur (maksimum kapsam) modu açık · kullanılmayan ${unused.toFixed(2)} TL${next ? ` · sonraki genişleme ${next.cost.toFixed(2)} TL (${next.leg}. ayak ${next.from}→${next.to})` : ""}`;
+    }
+    if (next) {
+      return `Kullanılmayan: ${unused.toFixed(2)} TL · bir sonraki adım ${next.cost.toFixed(2)} TL (${next.leg}. ayak ${next.from}→${next.to})`;
+    }
+    if (unused > 0.005) {
+      return `Kullanılmayan: ${unused.toFixed(2)} TL · tüm ayaklar tam kapsamda, genişletilecek adım kalmadı`;
+    }
+    return "Bütçe tamamen kullanıldı";
+  })();
+  const budgetFillMarkup = budgetFillNote
+    ? `<p class="coupon-intro coupon-budget-usage">${escapeHtml(budgetFillNote)}</p>`
+    : "";
+  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${budgetUsage} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}${dataFallbackNote}</header>${budgetFillMarkup}${economyNote}${longshotNote}${warning}${chaosBudgetNote}<ol class="coupon-legs">${legs}</ol><details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${detailNotes}${extraSuggestions}</details></article>`;
 }
 const POOL_KEYS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const POOL_ORDINALS = ["Birinci", "İkinci", "Üçüncü", "Dördüncü", "Beşinci", "Altıncı"];
@@ -4159,7 +4190,8 @@ async function extractResultsFromImage() {
   }
 }
 function resultVenueFromText(text) {
-  const metadata = window.RaceParser?.parseBulletinMetadata?.(String(text || "")) || {};
+  // Tek kaynak: parser + aktif pist bloğu (venueMetadataFor memoize eder).
+  const metadata = venueMetadataFor(String(text || "")).metadata || {};
   return {
     date: String(metadata.date || ""),
     city: String(metadata.city || "").trim(),
@@ -5207,6 +5239,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     couponRecalcTimer = setTimeout(refreshKurgu, 400);
   });
   $("smallSixMode")?.addEventListener("change", refreshKurgu);
+  // P0-1: "Bütçeyi tam doldur" anahtarı kuponu yeniden kurar (varsayılan kapalı).
+  $("fullFillToggle")?.addEventListener("change", refreshKurgu);
   const onPoolValueInput = (event) => {
     const input = event.target;
     if (!(input instanceof HTMLInputElement)) return;

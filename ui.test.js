@@ -90,10 +90,12 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.doesNotMatch(kurguPanel, /id="budgetLadderInput"/);
   assert.doesNotMatch(html, /id="kuponAlani"|id="couponBuilderCard"|id="couponCreateStatus"/);
   assert.match(script, /window\.RacePipeline\.planCoupon/);
-  assert.match(pipelineSource, /getSixHunterPlan/);
-  assert.match(pipelineSource, /6\/6 avcısı planı uygulanamadı; dengeli plana geçildi/);
+  // P0-2: tek dağıtıcı — pipeline artık canlı koruma planlayıcısına delege eder; eski
+  // coupon-optimizer planlayıcıları canlı akışta çağrılmaz (yalnız six-leg-plan-backtest kıyası).
+  assert.match(pipelineSource, /protection\.planCoupon\(picks, budget, unit, mode, options\)/);
+  assert.doesNotMatch(pipelineSource, /getFlexibleCouponPlan|getSixHunterPlan|getBreakPlan/);
   assert.match(script, /bütçe tam kapsamı karşılamadığında kapsam daraltılır/);
-  assert.match(pipelineSource, /selectCouponMode/);
+  assert.doesNotMatch(pipelineSource, /selectCouponMode/, 'mod seçimi canlı akıştan çıktı (tek dağıtıcı)');
   assert.match(script, /modeReason/);
   assert.match(script, /sixLegPlanEvaluation/);
   assert.match(script, /escapeHtml\(horse\.last6 \|\| "—"\)/);
@@ -768,4 +770,24 @@ test('the coupon card shows the budget usage ratio and the version badge is v293
   assert.match(script, /const budgetUsage = coupon\.budget > 0/);
   assert.match(worker, /race-analysis-shell-v300/);
   assert.match(html, /Sürüm v300/);
+});
+
+test('the coupon card reports the unused budget and the opt-in full-fill toggle exists', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const script = fs.readFileSync(path.join(__dirname, 'script.js'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  // P0-1: şeffaflık satırı "Kullanılmayan: X TL · bir sonraki adım Y TL (N. ayak a→b)".
+  assert.match(script, /Kullanılmayan: \$\{unused\.toFixed\(2\)\} TL · bir sonraki adım \$\{next\.cost\.toFixed\(2\)\} TL \(\$\{next\.leg\}\. ayak \$\{next\.from\}→\$\{next\.to\}\)/);
+  assert.match(script, /const budgetFillMarkup = budgetFillNote/);
+  assert.match(script, /\$\{budgetFillMarkup\}/);
+  assert.match(script, /unusedBudget: Number\.isFinite\(plan\.unusedBudget\) \? plan\.unusedBudget : null, nextStep: plan\.nextStep \|\| null, fullFill: Boolean\(plan\.fullFill\)/);
+  // P0-1: opt-in anahtar (varsayılan KAPALI) ve planOptions'a taşınması.
+  assert.match(html, /id="fullFillToggle" type="checkbox"/);
+  assert.match(html, /Bütçeyi tam doldur \(maksimum kapsam\)/);
+  assert.match(script, /const fullFill = document\.getElementById\("fullFillToggle"\)\?\.checked === true/);
+  assert.match(script, /const planOptions = \{ smallSix: smallSixMode, surpriseCount, fullFill \}/);
+  assert.match(script, /\$\("fullFillToggle"\)\?\.addEventListener\("change", refreshKurgu\)/);
+  // Varsayılan koruma notu hâlâ yazılı (KURAL A kapanmıyor).
+  assert.match(html, /KURAL A/);
 });

@@ -1,9 +1,9 @@
 {
-  "lockedAt": "2026-12-16",
+  "lockedAt": "2026-12-17",
   "files": {
     ".github/workflows/auto-deploy.yml": "4ca73256bfbafa06a805ab699e07f3732c50079893fa76672df002e0b4154aa0",
     ".github/workflows/ci-lock.yml": "444945630abb1d47fe2f5684a42c1ff63c6b7dfe99a9a0ba6cfba18bddf0baf6",
-    ".github/workflows/gate-summary.yml": "246ca2d5a5deb69b24169de39587ff7afca2a10a0aa36d78b5e1a42d57f3ed40",
+    ".github/workflows/gate-summary.yml": "7d6cce886abb590bce25be7a09b05f434bde757bc30693c7b6293320c7db12c6",
     ".github/workflows/health-check.yml": "2afb7e4662676f34957e4b9f021c61e3faf244d141e25fc3fe8ca4ef464add17",
     ".github/workflows/import-tjk.yml": "be91a710d7359249d9660f407888c24dd9da7470351a28e55e0123b49a247464",
     ".github/workflows/regression-lock.yml": "9eb7e33501c9e71bbbaaf27e5661f8f4efb3182df2f1fdac45c4196960fcdc51",
@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "04cc7e975ab8fce2cd6e8fe185ac1f3048dd6face62d07b0317bdf28c9c9cb07",
+    "index.html": "a804decf172869b2db5132a947d8d6a9c44b996bef173e49f86b127857702bb4",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -51,10 +51,10 @@
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
     "lib/chaos-legs.js": "1243c5845cd15786c319eb493521265dca144b0abd45fb64df584d5736ac1aca",
-    "lib/column-allocation.js": "b56bc351e36bed822beb3d37521516d5a9d3aa8657274bcaac1d679fd1b4072d",
+    "lib/column-allocation.js": "f388c9c69d04feff8916fd06bde10ae32408cd622f170d61fa9242b984ab4ad3",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
-    "lib/coupon-protection.js": "e537744466bfb2ce2358075995c4f2ad6a21b25d8b05d725f71b999587900c16",
+    "lib/coupon-protection.js": "531f277b6093136b4591b8cd42fdb5cfc65d4b3cf3eff13c24a81e17c6d5f6bc",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/data-fallback.js": "e5bf0f26c2ecc23e8d2b589b24722e36e70e84ced9c07162696c55bb5d9a261f",
@@ -93,7 +93,7 @@
     "lib/pedigree-guard.js": "e0d85fa98b75187cd643d0a3f15db9978fda963b1f64cc92ca15e710ad042788",
     "lib/pedigree-history.js": "337a7df01aa1f93985a508989bb3e16dda1fe2b043bd2185c97d415c078c4c08",
     "lib/personal-race-archive.js": "6c5bb980869b1bca214a6e2f067bfa8a072fb636cc896005372796f981552cd1",
-    "lib/pipeline.js": "3ce95358ef5fb512fc5aa369ec6d58853b9059eec77cf165efef54cf836ab72b",
+    "lib/pipeline.js": "2553dec11e91db8572309d04685df991bb0f6d4cc6272b9eeae6de976516723d",
     "lib/pool-confidence.js": "d9d3375e5eeee7e728fb93f83364f087d01be7eb78f41052e8216f104c071f08",
     "lib/pool-value.js": "7565c5875b927512b37a421875d9ea9eeca4ae97aadc70c3cca3d247d5bd4a82",
     "lib/pre-race-check.js": "ba1de460751438420396cdec206bcc3003dba974179719a10e99de375a9e702b",
@@ -132,8 +132,8 @@
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
     "lib/tjk-csv.js": "316551ab591b5f9f5a36c0dea4282401ce868b0e546e757ac4ca13f8ff920aef",
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
-    "lib/unit-price.js": "93b0761c548d103491c73f362097e1a396cedc68a1afb4df54020500b217aa4e",
-    "lib/v290-locks.js": "0caa00959fd6c20503fe3bea1ab8da30e1a4dcdd6b4edcf0ad0f36d4801e497a",
+    "lib/unit-price.js": "193dbd74265a03ef80fd44dcb120c555cda5e98d42b677a657e868fc28de0bbd",
+    "lib/v290-locks.js": "a2b7bd238a34f98e2b1979a4e0dda36667ebfa4809120eb00d3c76f56da9ed1c",
     "lib/v290-orchestrator.js": "7435255eacedb4d54fffde10e1f6003b8317e9305c81c253639a4da64932fb8e",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
@@ -142,17 +142,17 @@
     "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
     "package.json": "ec80f20b0ed895c2af30ad2573666607241485cdff79a6e1bc73c8a0c1aa6124",
-    "parser.js": "eba876a09bfe5cedf43a14d8246c597f9ef9631f7574171acc10152bd6f7f5c3",
+    "parser.js": "82d1ab556dd9a4a481a601045149a6852c1bd2ab5d04f35c1de7177e292669da",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "7e97205b05546cd7cb380f773dbb6f056d9ede75a3e7be7525acc903fa05914b",
-    "script.js": "5d8df5b6e80876e98c3b2c7773022a30e88587a9504a1d81ecd95d012f3bf4d3",
+    "script.js": "4141d957951fae77eb3013d64d81e54c7cdc2893e83618ec0ee19eaf1e9445c3",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
     "scripts/blind-backtest.js": "0060c839695881db767d855c865ee012ec817b97a6d2ed4f377b83c9dfd69d88",
     "scripts/build-check.js": "704c4d4d8d146dd3b1a070cef4a8dac4780d1555a2cd541b7751cf180eace28b",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
-    "scripts/coupon-gate.js": "c213131641d5ef6b96eb53e3432502c657f3d13a027c675c4d5cc4a4ce5f46bb",
+    "scripts/coupon-gate.js": "fb6a12e3bf73c8ca49fa218b92dd4235f9c748174b082362903d7084a035e723",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
     "scripts/domestic-weight-audit.js": "7bc371425c0a43916331bb7764cb7afac0fb7d9837fd6cde5d187c1fa0f13d77",
     "scripts/e2e-smoke.js": "cb0b2e2787228a1370681dedfd027f9d442ad338446f2a19094ea91aab2a3718",
@@ -167,11 +167,11 @@
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
-    "scripts/ui-browser-health.js": "0e9e38a8efc1e8d93d94442a3327964226d8fd7881e29689219827c724b460cf",
+    "scripts/ui-browser-health.js": "077063d7e5a40dd0d93b19ce8c40d5e8d1b3dc5750443e0868727da94a897a35",
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/v290-health-check.js": "0f5f51eb8ba2fe15100fe258923f787a0d90c7082df3195055e9bbcdfc7c621a",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "e1630840aa894a1131668523ae532abae27d483107842cd3f59624b76639dda8",
+    "service-worker.js": "bcdfa1f27d9418965a12609bc79f03e45ba488e62963657c172d14366110cbef",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -4479,6 +4479,111 @@
       "approvedBy": "kullanici",
       "date": "2026-12-16",
       "reason": "v300: wildcard dogrulamasi verifyPlan'a devredildi (mimari kapi), birim fiyat ipucu RaceUnitPrice.resolveUnitPrice uzerinden okunur, surum/badge v300"
+    },
+    {
+      "file": ".github/workflows/gate-summary.yml",
+      "sha256": "7d6cce886abb590bce25be7a09b05f434bde757bc30693c7b6293320c7db12c6",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "FAZ 1 onarım (2026-12-17): tek kaynak parser hipodrom çözümü (parser.js -> lib/active-track), etiket↔at sayısı tek kaynak (lib/v290-locks.labelForCount) ve birim fiyatta tek yabancılık kuralı (lib/unit-price.js). Sürüm hizalaması APP_VERSION v300. Kolon dağıtımı/KURAL A, puanlama ağırlıkları, kalibrasyon ve 6/6 matematiği değişmedi (altın kart 432 kolon / 540 TL)."
+    },
+    {
+      "file": "index.html",
+      "sha256": "4ac742cbe1e8fe2d04714f7799e3af73d2e1f36e01da74e6bd5511f06627e3da",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "FAZ 1 onarım (2026-12-17): tek kaynak parser hipodrom çözümü (parser.js -> lib/active-track), etiket↔at sayısı tek kaynak (lib/v290-locks.labelForCount) ve birim fiyatta tek yabancılık kuralı (lib/unit-price.js). Sürüm hizalaması APP_VERSION v300. Kolon dağıtımı/KURAL A, puanlama ağırlıkları, kalibrasyon ve 6/6 matematiği değişmedi (altın kart 432 kolon / 540 TL)."
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "1123b3fc3aee215eed865ca89d5b5bfdfa89ac4f7c9509b63a6f8974fc012a04",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "FAZ 1 onarım (2026-12-17): tek kaynak parser hipodrom çözümü (parser.js -> lib/active-track), etiket↔at sayısı tek kaynak (lib/v290-locks.labelForCount) ve birim fiyatta tek yabancılık kuralı (lib/unit-price.js). Sürüm hizalaması APP_VERSION v300. Kolon dağıtımı/KURAL A, puanlama ağırlıkları, kalibrasyon ve 6/6 matematiği değişmedi (altın kart 432 kolon / 540 TL)."
+    },
+    {
+      "file": "lib/unit-price.js",
+      "sha256": "193dbd74265a03ef80fd44dcb120c555cda5e98d42b677a657e868fc28de0bbd",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "FAZ 1 onarım (2026-12-17): tek kaynak parser hipodrom çözümü (parser.js -> lib/active-track), etiket↔at sayısı tek kaynak (lib/v290-locks.labelForCount) ve birim fiyatta tek yabancılık kuralı (lib/unit-price.js). Sürüm hizalaması APP_VERSION v300. Kolon dağıtımı/KURAL A, puanlama ağırlıkları, kalibrasyon ve 6/6 matematiği değişmedi (altın kart 432 kolon / 540 TL)."
+    },
+    {
+      "file": "lib/v290-locks.js",
+      "sha256": "a2b7bd238a34f98e2b1979a4e0dda36667ebfa4809120eb00d3c76f56da9ed1c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "FAZ 1 onarım (2026-12-17): tek kaynak parser hipodrom çözümü (parser.js -> lib/active-track), etiket↔at sayısı tek kaynak (lib/v290-locks.labelForCount) ve birim fiyatta tek yabancılık kuralı (lib/unit-price.js). Sürüm hizalaması APP_VERSION v300. Kolon dağıtımı/KURAL A, puanlama ağırlıkları, kalibrasyon ve 6/6 matematiği değişmedi (altın kart 432 kolon / 540 TL)."
+    },
+    {
+      "file": "parser.js",
+      "sha256": "82d1ab556dd9a4a481a601045149a6852c1bd2ab5d04f35c1de7177e292669da",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "FAZ 1 onarım (2026-12-17): tek kaynak parser hipodrom çözümü (parser.js -> lib/active-track), etiket↔at sayısı tek kaynak (lib/v290-locks.labelForCount) ve birim fiyatta tek yabancılık kuralı (lib/unit-price.js). Sürüm hizalaması APP_VERSION v300. Kolon dağıtımı/KURAL A, puanlama ağırlıkları, kalibrasyon ve 6/6 matematiği değişmedi (altın kart 432 kolon / 540 TL)."
+    },
+    {
+      "file": "script.js",
+      "sha256": "405483d6f46b8bb66a70b518cd9dbe3b1c5f67126665c6226f287368d0902da7",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "FAZ 1 onarım (2026-12-17): tek kaynak parser hipodrom çözümü (parser.js -> lib/active-track), etiket↔at sayısı tek kaynak (lib/v290-locks.labelForCount) ve birim fiyatta tek yabancılık kuralı (lib/unit-price.js). Sürüm hizalaması APP_VERSION v300. Kolon dağıtımı/KURAL A, puanlama ağırlıkları, kalibrasyon ve 6/6 matematiği değişmedi (altın kart 432 kolon / 540 TL)."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "bcdfa1f27d9418965a12609bc79f03e45ba488e62963657c172d14366110cbef",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "FAZ 1 onarım (2026-12-17): tek kaynak parser hipodrom çözümü (parser.js -> lib/active-track), etiket↔at sayısı tek kaynak (lib/v290-locks.labelForCount) ve birim fiyatta tek yabancılık kuralı (lib/unit-price.js). Sürüm hizalaması APP_VERSION v300. Kolon dağıtımı/KURAL A, puanlama ağırlıkları, kalibrasyon ve 6/6 matematiği değişmedi (altın kart 432 kolon / 540 TL)."
+    },
+    {
+      "file": "index.html",
+      "sha256": "a804decf172869b2db5132a947d8d6a9c44b996bef173e49f86b127857702bb4",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "FAZ 2 P0 onarımı: tek dağıtıcı (pipeline→coupon-protection), deterministik modelShare sırası, bütçe şeffaflığı (unusedBudget/nextStep) ve opsiyonel tam dolgu anahtarı (varsayılan kapalı); gate/UI karşılıkları"
+    },
+    {
+      "file": "lib/column-allocation.js",
+      "sha256": "f388c9c69d04feff8916fd06bde10ae32408cd622f170d61fa9242b984ab4ad3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "FAZ 2 P0 onarımı: tek dağıtıcı (pipeline→coupon-protection), deterministik modelShare sırası, bütçe şeffaflığı (unusedBudget/nextStep) ve opsiyonel tam dolgu anahtarı (varsayılan kapalı); gate/UI karşılıkları"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "531f277b6093136b4591b8cd42fdb5cfc65d4b3cf3eff13c24a81e17c6d5f6bc",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "FAZ 2 P0 onarımı: tek dağıtıcı (pipeline→coupon-protection), deterministik modelShare sırası, bütçe şeffaflığı (unusedBudget/nextStep) ve opsiyonel tam dolgu anahtarı (varsayılan kapalı); gate/UI karşılıkları"
+    },
+    {
+      "file": "lib/pipeline.js",
+      "sha256": "2553dec11e91db8572309d04685df991bb0f6d4cc6272b9eeae6de976516723d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "FAZ 2 P0 onarımı: tek dağıtıcı (pipeline→coupon-protection), deterministik modelShare sırası, bütçe şeffaflığı (unusedBudget/nextStep) ve opsiyonel tam dolgu anahtarı (varsayılan kapalı); gate/UI karşılıkları"
+    },
+    {
+      "file": "script.js",
+      "sha256": "4141d957951fae77eb3013d64d81e54c7cdc2893e83618ec0ee19eaf1e9445c3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "FAZ 2 P0 onarımı: tek dağıtıcı (pipeline→coupon-protection), deterministik modelShare sırası, bütçe şeffaflığı (unusedBudget/nextStep) ve opsiyonel tam dolgu anahtarı (varsayılan kapalı); gate/UI karşılıkları"
+    },
+    {
+      "file": "scripts/coupon-gate.js",
+      "sha256": "fb6a12e3bf73c8ca49fa218b92dd4235f9c748174b082362903d7084a035e723",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "FAZ 2 P0 onarımı: tek dağıtıcı (pipeline→coupon-protection), deterministik modelShare sırası, bütçe şeffaflığı (unusedBudget/nextStep) ve opsiyonel tam dolgu anahtarı (varsayılan kapalı); gate/UI karşılıkları"
+    },
+    {
+      "file": "scripts/ui-browser-health.js",
+      "sha256": "077063d7e5a40dd0d93b19ce8c40d5e8d1b3dc5750443e0868727da94a897a35",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "FAZ 2 P0 onarımı: tek dağıtıcı (pipeline→coupon-protection), deterministik modelShare sırası, bütçe şeffaflığı (unusedBudget/nextStep) ve opsiyonel tam dolgu anahtarı (varsayılan kapalı); gate/UI karşılıkları"
     }
   ]
 }

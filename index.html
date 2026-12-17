@@ -47,6 +47,9 @@
     textarea{min-height:170px;resize:vertical}
     .controls{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-top:12px}
     .control small{display:block;color:var(--muted);font-size:11px;margin:0 0 4px}
+    .checkbox-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);line-height:1.35}
+    .checkbox-row input[type=checkbox]{width:auto;flex:0 0 auto;margin:0}
+    .coupon-budget-usage{font-variant-numeric:tabular-nums}
     .btn{border:0;border-radius:9px;padding:10px 15px;background:var(--accent);color:#081426;font-weight:750}
     .btn:hover{filter:brightness(1.08)}
     .btn{transition:filter .12s ease,transform .08s ease}
@@ -279,7 +282,8 @@
       <details class="card kurgu-advanced-card">
         <summary>Gelişmiş kurgu ayarı</summary>
         <label class="control"><small>Küçük 6/6 modu</small><select id="smallSixMode"><option value="form" selected>Form wildcard (önerilen)</option><option value="form+surprise">Form + Sürpriz adayı (2)</option><option value="form+surprise4">Form + Sürpriz adayı (4)</option><option value="standard">Standart (en ucuz)</option></select></label>
-        <p class="hint">Her koşunun model sıralaması sabittir; bütçe yalnızca en alttaki atları eler, kaos ayağa tek at yazılmaz.</p>
+        <label class="control" for="fullFillToggle"><small>Bütçeyi tam doldur (maksimum kapsam)</small><span class="checkbox-row"><input id="fullFillToggle" type="checkbox" autocomplete="off"> <span>Kolonları hedef bütçeye kadar kullan; kalan boşluğu kapatmak için sığmayan adımı atla.</span></span></label>
+        <p class="hint">Varsayılan (kapalı): her koşunun model sıralaması sabittir ve bütçe artışı sayaçları tek yönlü artırır (KURAL A). Açık: “maksimum kapsam” modu, bütçeyi son kolona kadar kullanır; bu modda sayaçlar bütçeyle tek yönlü artmayabilir ve kupon kartı bunu yazar.</p>
       </details>
     </section>
 
@@ -297,7 +301,7 @@
           <summary>Sistem şartnamesi · deterministik çekirdek</summary>
           <p class="sub">Puanlama, kupon ve sıralama deterministik modüllerle çalışır; <code>Math.random</code> ve üretken AI yalnızca izole OCR adaptörü dışında kullanılmaz.</p>
           <ul class="sub">
-            <li>22 özellik; eksik veri <code>null</code> kalır, skor kapsam oranı kadar 50'ye büzüşür.</li>
+            <li>23 ölçüt (14'ü aktif ağırlıklı, 9'u devre dışı); eksik veri <code>null</code> kalır, skor kapsam oranı kadar 50'ye büzüşür.</li>
             <li>Piyasa = AGF %35 + oran %65; model walk-forward doğrulanmadıkça tablo piyasa sırasına dizilir.</li>
             <li>Kupon: kupon koruması (her ayağın model sıralaması sabit, kolonlar AGF kapsamına göre en geniş/kaos ayağa yığılır), korunan piyasa favorisi ve <code>kolon × birim = tutar ≤ bütçe</code> kontrolü.</li>
             <li>6/6 tahmini piyasa kapsamı × 0,75; ikramiye beklentisi TJK kesintisi %52,5 ile hesaplanır.</li>

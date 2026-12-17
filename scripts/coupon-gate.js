@@ -20,6 +20,8 @@ const archiveNumbering = require('../lib/archive-numbering');
 
 const POST_RACE_HORSE_FIELDS = ['time', 'margin', 'marginLengths', 'finishPosition', 'speed', 'basicSpeed', 'speedRating'];
 const POLICIES = ['live', 'union', 'market', 'break'];
+// Kıyas satırı: 'break' artık eski planlayıcıyı ölçer (canlı akış tek dağıtıcıya bağlı).
+const POLICY_LABELS = { live: 'live (canlı koruma)', union: 'union', market: 'market', break: 'break (eski planlayıcı · kıyas)' };
 
 function argValue(name, fallback = null) {
   const hit = process.argv.find((arg) => arg.startsWith(`--${name}=`));
@@ -131,6 +133,14 @@ function scoreArchive(rows) {
   return { scored, leakage, omitted };
 }
 
+// Eski planlayıcı (kıyas satırı). Canlı akışta çağrılmaz; pipeline.planCoupon artık
+// coupon-protection.planCoupon'a delege eder.
+function legacyBreakPlan(picks, budget, unit) {
+  const plan = coupon.getBreakPlan(picks, budget, unit);
+  if (!plan || plan.error) return { ok: false, error: plan?.error || 'eski planlayıcı plan üretemedi' };
+  return { ok: true, plan };
+}
+
 function collectPools(scored, budget, unit) {
   const byKey = new Map(scored.map((entry) => [`${entry.row.race_date}|${entry.row.city}|${entry.row.race_no}`, entry]));
   const pools = [];
@@ -156,7 +166,9 @@ function collectPools(scored, budget, unit) {
       live: protection.planProtected(livePicks, budget, unit, {}),
       union: protection.planProtected(unionPicks, budget, unit, {}),
       market: protection.planProtected(marketPicks, budget, unit, {}),
-      break: pipeline.planCoupon(breakPicks, budget, unit, 'auto', { breakMode: true })
+      // ESKİ PLANLAYICI (KIYAS): canlı akış artık coupon-protection.planCoupon kullanır; bu satır
+      // yalnız kıyas için eski kırılma planını ölçer (getBreakPlan doğrudan çağrılır).
+      break: legacyBreakPlan(breakPicks, budget, unit)
     };
     const picksBy = { live: livePicks, union: unionPicks, market: marketPicks, break: breakPicks };
     const outcome = { date: window.date, hits: {} };
@@ -294,14 +306,14 @@ function format(report) {
   rows.push(line('TÜM ARŞİV', '4/6+ · 5/6+ · 6/6 %'));
   for (const policy of POLICIES) {
     const s = report.all[policy];
-    rows.push(line(policy, `${s.rate4} · ${s.rate5} · ${s.rate6}`));
+    rows.push(line(POLICY_LABELS[policy] || policy, `${s.rate4} · ${s.rate5} · ${s.rate6}`));
   }
   if (report.test) {
     rows.push('');
     rows.push(line('TEST (dış örneklem)', '4/6+ · 5/6+ · 6/6 %'));
     for (const policy of POLICIES) {
       const s = report.test[policy];
-      rows.push(line(policy, `${s.rate4} · ${s.rate5} · ${s.rate6}`));
+      rows.push(line(POLICY_LABELS[policy] || policy, `${s.rate4} · ${s.rate5} · ${s.rate6}`));
     }
     const p = report.pairedTest;
     rows.push(`Eşleşmiş test: union-vs-live 5/6+ p=${p.union_vs_live_5.p} · market-vs-live 5/6+ p=${p.market_vs_live_5.p} · break-vs-live 5/6+ p=${p.break_vs_live_5.p}`);
