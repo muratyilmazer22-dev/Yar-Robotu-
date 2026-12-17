@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "378234cd57328179d8f8341bc0df33b8e53c1e3e2f8526589f937c58b51d703e",
+    "index.html": "49636b0c426de63b63e7ffb5586d2d06bdd72f440ede1686baf0fa85c8e7632a",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -47,7 +47,7 @@
     "lib/automatic-learning.js": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
     "lib/backtest-economics.js": "2e88862fff45cbc9a4c5e363e0960b2c09e9a52bb38d94ce8451ff848d143103",
     "lib/backtest-metrics.js": "1c1dbba842f21a1875aa91fc1f4116ef11d631c2e2e4e1c68687c0362c55dc90",
-    "lib/banko-cap.js": "1e488d755ebac8ccb0c82b28b9691f18014bd054359ac52579a5179ac2271c69",
+    "lib/banko-cap.js": "38548af82cca065ece06ad600f21ed241042b61debefa4ede124a7358e8f32e9",
     "lib/bridge-archive.js": "5a717e73755c1c396743125d2667191d970fa97ad9fd95b9d8d577f5e269f530",
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
@@ -56,7 +56,7 @@
     "lib/column-allocation.js": "e677db85f8f8be8e905cd24e45f4e156e4123a5f0e0a50329c46fd4bbe3b22ab",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
-    "lib/coupon-protection.js": "78d32b87609bb9d6da0b85e70aefbd35714c103488232a06fd3a9fbd91b7faf8",
+    "lib/coupon-protection.js": "9bc02870fdb1fb3b63443a1ede53e6bddee1f0c4e09cc90b44817c5648877725",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/data-fallback.js": "e5bf0f26c2ecc23e8d2b589b24722e36e70e84ced9c07162696c55bb5d9a261f",
@@ -97,7 +97,7 @@
     "lib/pedigree-history.js": "337a7df01aa1f93985a508989bb3e16dda1fe2b043bd2185c97d415c078c4c08",
     "lib/pedigree-signals.js": "cfaae42728611d55126a475a118f6f99470f568f617737a77fdd5f2b9dee6dcf",
     "lib/personal-race-archive.js": "6c5bb980869b1bca214a6e2f067bfa8a072fb636cc896005372796f981552cd1",
-    "lib/pipeline.js": "2553dec11e91db8572309d04685df991bb0f6d4cc6272b9eeae6de976516723d",
+    "lib/pipeline.js": "73202a8d67b5f53b35ca5028adc9839170178f9aa66abc94671a981b4bb50c48",
     "lib/pool-confidence.js": "d9d3375e5eeee7e728fb93f83364f087d01be7eb78f41052e8216f104c071f08",
     "lib/pool-value.js": "7565c5875b927512b37a421875d9ea9eeca4ae97aadc70c3cca3d247d5bd4a82",
     "lib/pre-race-check.js": "ba1de460751438420396cdec206bcc3003dba974179719a10e99de375a9e702b",
@@ -109,7 +109,7 @@
     "lib/race-commentary.js": "d2b2b5a5087786bb1c1c3f4f14208a8a1f66ae163c6d34d080a87071b0492190",
     "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
-    "lib/race-edge-protection.js": "b155144305ca1a95913f3e5cfed1c75697ecd3683c92497d93fb2287ad4a0b88",
+    "lib/race-edge-protection.js": "854e97688c6f903bac6cf31c22f58150dd78320c3937d895f82e29d0c94a63a7",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
     "lib/ranking-change-watch.js": "3e961df000108300201eee300a035dc57c584a6bdeb51551de4dfac86b753aec",
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
@@ -149,17 +149,17 @@
     "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
     "package.json": "ec80f20b0ed895c2af30ad2573666607241485cdff79a6e1bc73c8a0c1aa6124",
-    "parser.js": "82d1ab556dd9a4a481a601045149a6852c1bd2ab5d04f35c1de7177e292669da",
+    "parser.js": "2a58ec2cf3a65b7d91de27985112ba429ddcd85fe8ec7bc0af6fdab44229d56e",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a7a3472c39e2c60e51649e186d4fc94b31ffe5fe7baffef062a7d4f10e68f25c",
-    "script.js": "8904b18c7c232806cdb617c2f548251939231f0d5f57053f928e43900b8703b9",
+    "script.js": "734fadc8871678e985571aef438efc35e2e0459df720c037b0672366551f5f3a",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
     "scripts/blind-backtest.js": "0060c839695881db767d855c865ee012ec817b97a6d2ed4f377b83c9dfd69d88",
     "scripts/build-check.js": "704c4d4d8d146dd3b1a070cef4a8dac4780d1555a2cd541b7751cf180eace28b",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
-    "scripts/coupon-gate.js": "fb6a12e3bf73c8ca49fa218b92dd4235f9c748174b082362903d7084a035e723",
+    "scripts/coupon-gate.js": "520596251967c5d0ff2abb2ccfee611418f3c6ba44a3bbf2ed1c810dd88c0b41",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
     "scripts/domestic-weight-audit.js": "7bc371425c0a43916331bb7764cb7afac0fb7d9837fd6cde5d187c1fa0f13d77",
     "scripts/e2e-smoke.js": "cb0b2e2787228a1370681dedfd027f9d442ad338446f2a19094ea91aab2a3718",
@@ -175,10 +175,10 @@
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
     "scripts/ui-browser-health.js": "2f2a22665bbc4bf3d88ac88072240522da35bdaf9bfb69021939c409242d70a1",
-    "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
+    "scripts/ui-health-check.js": "8a4be142e7aae61c90cbfd9bf7c9e861bfce0d62c7708c673c30c8d7bd29aa21",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "5b39b1fffb1cec2831050023357c44519ef229c17b0a77b58072a0afbfa1e421",
+    "service-worker.js": "fd5c847c51239f3719e2cc73e5f74282a3653c05d483a686a80aa614f5660af6",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -5137,6 +5137,83 @@
       "approvedBy": "kullanici",
       "date": "2026-12-17",
       "reason": "v306: cift anne hatti puani kaldirildi, yabanci soy sinyali kapatildi, MAX_BONUS testi ve SW cache temizleme guard'i; surum v306"
+    },
+    {
+      "file": "index.html",
+      "sha256": "49636b0c426de63b63e7ffb5586d2d06bdd72f440ede1686baf0fa85c8e7632a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v307: bitisik kosu basligi kanonik race.type (parser), toplam yan sinyal tavani +/-4 (race-edge-protection capSideSignals + pipeline + script), banko kilidi/zorlu ayak dagitimi (coupon-protection, banko-cap pipeline), surum v307 (index/sw/script) ve kapi esikleri (coupon-gate tam kosu nesnesi, ui-health golden dagilim)"
+    },
+    {
+      "file": "lib/banko-cap.js",
+      "sha256": "38548af82cca065ece06ad600f21ed241042b61debefa4ede124a7358e8f32e9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v307: bitisik kosu basligi kanonik race.type (parser), toplam yan sinyal tavani +/-4 (race-edge-protection capSideSignals + pipeline + script), banko kilidi/zorlu ayak dagitimi (coupon-protection, banko-cap pipeline), surum v307 (index/sw/script) ve kapi esikleri (coupon-gate tam kosu nesnesi, ui-health golden dagilim)"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "9bc02870fdb1fb3b63443a1ede53e6bddee1f0c4e09cc90b44817c5648877725",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v307: bitisik kosu basligi kanonik race.type (parser), toplam yan sinyal tavani +/-4 (race-edge-protection capSideSignals + pipeline + script), banko kilidi/zorlu ayak dagitimi (coupon-protection, banko-cap pipeline), surum v307 (index/sw/script) ve kapi esikleri (coupon-gate tam kosu nesnesi, ui-health golden dagilim)"
+    },
+    {
+      "file": "lib/pipeline.js",
+      "sha256": "73202a8d67b5f53b35ca5028adc9839170178f9aa66abc94671a981b4bb50c48",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v307: bitisik kosu basligi kanonik race.type (parser), toplam yan sinyal tavani +/-4 (race-edge-protection capSideSignals + pipeline + script), banko kilidi/zorlu ayak dagitimi (coupon-protection, banko-cap pipeline), surum v307 (index/sw/script) ve kapi esikleri (coupon-gate tam kosu nesnesi, ui-health golden dagilim)"
+    },
+    {
+      "file": "lib/race-edge-protection.js",
+      "sha256": "854e97688c6f903bac6cf31c22f58150dd78320c3937d895f82e29d0c94a63a7",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v307: bitisik kosu basligi kanonik race.type (parser), toplam yan sinyal tavani +/-4 (race-edge-protection capSideSignals + pipeline + script), banko kilidi/zorlu ayak dagitimi (coupon-protection, banko-cap pipeline), surum v307 (index/sw/script) ve kapi esikleri (coupon-gate tam kosu nesnesi, ui-health golden dagilim)"
+    },
+    {
+      "file": "parser.js",
+      "sha256": "2a58ec2cf3a65b7d91de27985112ba429ddcd85fe8ec7bc0af6fdab44229d56e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v307: bitisik kosu basligi kanonik race.type (parser), toplam yan sinyal tavani +/-4 (race-edge-protection capSideSignals + pipeline + script), banko kilidi/zorlu ayak dagitimi (coupon-protection, banko-cap pipeline), surum v307 (index/sw/script) ve kapi esikleri (coupon-gate tam kosu nesnesi, ui-health golden dagilim)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "9cc658c19eb90744806bf5f9ab030d4df26790bb99f6494cf74632e530d2df3f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v307: bitisik kosu basligi kanonik race.type (parser), toplam yan sinyal tavani +/-4 (race-edge-protection capSideSignals + pipeline + script), banko kilidi/zorlu ayak dagitimi (coupon-protection, banko-cap pipeline), surum v307 (index/sw/script) ve kapi esikleri (coupon-gate tam kosu nesnesi, ui-health golden dagilim)"
+    },
+    {
+      "file": "scripts/coupon-gate.js",
+      "sha256": "520596251967c5d0ff2abb2ccfee611418f3c6ba44a3bbf2ed1c810dd88c0b41",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v307: bitisik kosu basligi kanonik race.type (parser), toplam yan sinyal tavani +/-4 (race-edge-protection capSideSignals + pipeline + script), banko kilidi/zorlu ayak dagitimi (coupon-protection, banko-cap pipeline), surum v307 (index/sw/script) ve kapi esikleri (coupon-gate tam kosu nesnesi, ui-health golden dagilim)"
+    },
+    {
+      "file": "scripts/ui-health-check.js",
+      "sha256": "8a4be142e7aae61c90cbfd9bf7c9e861bfce0d62c7708c673c30c8d7bd29aa21",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v307: bitisik kosu basligi kanonik race.type (parser), toplam yan sinyal tavani +/-4 (race-edge-protection capSideSignals + pipeline + script), banko kilidi/zorlu ayak dagitimi (coupon-protection, banko-cap pipeline), surum v307 (index/sw/script) ve kapi esikleri (coupon-gate tam kosu nesnesi, ui-health golden dagilim)"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "fd5c847c51239f3719e2cc73e5f74282a3653c05d483a686a80aa614f5660af6",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v307: bitisik kosu basligi kanonik race.type (parser), toplam yan sinyal tavani +/-4 (race-edge-protection capSideSignals + pipeline + script), banko kilidi/zorlu ayak dagitimi (coupon-protection, banko-cap pipeline), surum v307 (index/sw/script) ve kapi esikleri (coupon-gate tam kosu nesnesi, ui-health golden dagilim)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "734fadc8871678e985571aef438efc35e2e0459df720c037b0672366551f5f3a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v307: script.js canli yolda toplam yan sinyal tavanini (RaceEdgeProtection.capSideSignals) uygular ve gosterim sirasini bu ciktiya baglar; ui.test.js v301 kablolama pinleri guncellendi"
     }
   ]
 }
