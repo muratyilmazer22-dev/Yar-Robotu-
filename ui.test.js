@@ -776,8 +776,18 @@ test('the coupon card shows the budget usage ratio and the version badge matches
   // v290: bütçe kullanım oranı kupon kartında net gösterilir; v293 veri eksik modu rozetleri ekler; v300 sürümü.
   assert.match(script, /bütçenin %\$\{Math\.round\(\(coupon\.total \/ coupon\.budget\) \* 100\)\}'i/);
   assert.match(script, /const budgetUsage = coupon\.budget > 0/);
-  assert.match(worker, /race-analysis-shell-v305/);
-  assert.match(html, /Sürüm v305/);
+  assert.match(worker, /race-analysis-shell-v306/);
+  assert.match(html, /Sürüm v306/);
+});
+
+test('the service worker removes older shell caches after the new cache is complete', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const worker = fs.readFileSync(path.join(__dirname, 'service-worker.js'), 'utf8');
+  assert.match(worker, /const complete = \(await current\.keys\(\)\)\.length >= APP_FILES\.length/);
+  assert.match(worker, /key\.startsWith\("race-analysis-shell-"\)/);
+  assert.match(worker, /caches\.delete\(key\)/);
+  assert.match(worker, /self\.clients\.claim\(\)/);
 });
 
 test('the coupon card reports the unused budget and the opt-in full-fill toggle exists', () => {
@@ -842,7 +852,7 @@ test('v303: deterministic race commentary is wired into analysis and coupon card
   assert.ok(html.indexOf('<script src="/lib/race-commentary.js">') > -1 && html.indexOf('<script src="/lib/race-commentary.js">') < html.indexOf('<script src="/script.js"'), 'race-commentary must load before script.js');
   assert.ok(worker.includes('./lib/race-commentary.js'));
   // Koşu ve kupon yorumu görüntü katmanıdır; deterministik ve ağsızdır.
-  assert.match(module, /const VERSION = 'v305\.0'/);
+  assert.match(module, /const VERSION = 'v306\.0'/);
   assert.match(module, /function raceSummary/);
   assert.match(module, /function couponCommentary/);
   assert.doesNotMatch(module, /Math\.random|fetch\(|https?:\/\//);

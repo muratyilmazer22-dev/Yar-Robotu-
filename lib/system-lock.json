@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "9bdf4e832a23e7d0f41682f3202c0b112cd30e0cfabe7d16baac67eda1645c1c",
+    "index.html": "378234cd57328179d8f8341bc0df33b8e53c1e3e2f8526589f937c58b51d703e",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -95,7 +95,7 @@
     "lib/pedigree-dosage.js": "30f3c74a49c7fc9aba32710d155492a253f53f2c580950c54f7dbbfa508d5e8e",
     "lib/pedigree-guard.js": "e0d85fa98b75187cd643d0a3f15db9978fda963b1f64cc92ca15e710ad042788",
     "lib/pedigree-history.js": "337a7df01aa1f93985a508989bb3e16dda1fe2b043bd2185c97d415c078c4c08",
-    "lib/pedigree-signals.js": "9c0ed6dd5b70d22badc4122e5ec1f0806118c9f816348c848831b3b5215130a7",
+    "lib/pedigree-signals.js": "cfaae42728611d55126a475a118f6f99470f568f617737a77fdd5f2b9dee6dcf",
     "lib/personal-race-archive.js": "6c5bb980869b1bca214a6e2f067bfa8a072fb636cc896005372796f981552cd1",
     "lib/pipeline.js": "2553dec11e91db8572309d04685df991bb0f6d4cc6272b9eeae6de976516723d",
     "lib/pool-confidence.js": "d9d3375e5eeee7e728fb93f83364f087d01be7eb78f41052e8216f104c071f08",
@@ -106,10 +106,10 @@
     "lib/program-fields.js": "f34443dec993b8ce4b1f60d16e4f6e8910182efefcea8eaf1e255b9909936edd",
     "lib/program-snapshot.js": "279501a3b826fc655dbc1f0a08dba440b3175d7a022aad25fcf9dd1f78dd2d44",
     "lib/race-class-dynamics.js": "66936f8224c8d0113545ff5b2807f370f3bd92f5716aa1be4a89a56ce49ed19c",
-    "lib/race-commentary.js": "0e0cc4c859e990b69a7b8e98e661b73a0b3ca6463853346024badd704367b594",
+    "lib/race-commentary.js": "d2b2b5a5087786bb1c1c3f4f14208a8a1f66ae163c6d34d080a87071b0492190",
     "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
-    "lib/race-edge-protection.js": "4e6bd57cb2a473089c9056e0c58e14756a980a6c0218149a48c3e878a6fd0d1b",
+    "lib/race-edge-protection.js": "b155144305ca1a95913f3e5cfed1c75697ecd3683c92497d93fb2287ad4a0b88",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
     "lib/ranking-change-watch.js": "3e961df000108300201eee300a035dc57c584a6bdeb51551de4dfac86b753aec",
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
@@ -152,7 +152,7 @@
     "parser.js": "82d1ab556dd9a4a481a601045149a6852c1bd2ab5d04f35c1de7177e292669da",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a7a3472c39e2c60e51649e186d4fc94b31ffe5fe7baffef062a7d4f10e68f25c",
-    "script.js": "fb1ee74957d83e553173c87c417de79c55c0ba3177f6a4ff6570107ad7a1f0d1",
+    "script.js": "8904b18c7c232806cdb617c2f548251939231f0d5f57053f928e43900b8703b9",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -178,7 +178,7 @@
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "c8e3a0229ccdf89192739ab4f4705a322ef3e9f44b066300f0abbd480cc9d8e9",
+    "service-worker.js": "5b39b1fffb1cec2831050023357c44519ef229c17b0a77b58072a0afbfa1e421",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -5095,6 +5095,48 @@
       "approvedBy": "kullanici",
       "date": "2026-12-17",
       "reason": "v305 son hali: index v305 yorumu ve soy/jokey kanitlari"
+    },
+    {
+      "file": "index.html",
+      "sha256": "378234cd57328179d8f8341bc0df33b8e53c1e3e2f8526589f937c58b51d703e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v306: cift anne hatti puani kaldirildi, yabanci soy sinyali kapatildi, MAX_BONUS testi ve SW cache temizleme guard'i; surum v306"
+    },
+    {
+      "file": "lib/pedigree-signals.js",
+      "sha256": "cfaae42728611d55126a475a118f6f99470f568f617737a77fdd5f2b9dee6dcf",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v306: cift anne hatti puani kaldirildi, yabanci soy sinyali kapatildi, MAX_BONUS testi ve SW cache temizleme guard'i; surum v306"
+    },
+    {
+      "file": "lib/race-commentary.js",
+      "sha256": "d2b2b5a5087786bb1c1c3f4f14208a8a1f66ae163c6d34d080a87071b0492190",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v306: cift anne hatti puani kaldirildi, yabanci soy sinyali kapatildi, MAX_BONUS testi ve SW cache temizleme guard'i; surum v306"
+    },
+    {
+      "file": "lib/race-edge-protection.js",
+      "sha256": "b155144305ca1a95913f3e5cfed1c75697ecd3683c92497d93fb2287ad4a0b88",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v306: cift anne hatti puani kaldirildi, yabanci soy sinyali kapatildi, MAX_BONUS testi ve SW cache temizleme guard'i; surum v306"
+    },
+    {
+      "file": "script.js",
+      "sha256": "8904b18c7c232806cdb617c2f548251939231f0d5f57053f928e43900b8703b9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v306: cift anne hatti puani kaldirildi, yabanci soy sinyali kapatildi, MAX_BONUS testi ve SW cache temizleme guard'i; surum v306"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "5b39b1fffb1cec2831050023357c44519ef229c17b0a77b58072a0afbfa1e421",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v306: cift anne hatti puani kaldirildi, yabanci soy sinyali kapatildi, MAX_BONUS testi ve SW cache temizleme guard'i; surum v306"
     }
   ]
 }
