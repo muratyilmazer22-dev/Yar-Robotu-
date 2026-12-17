@@ -1,0 +1,6 @@
+{
+  "name": "yaris-robotu-v309-engine",
+  "private": true,
+  "type": "module",
+  "description": "İzole v309.1 sendika motoru — v308 üretim yüzeyine dokunmaz."
+}

@@ -609,7 +609,7 @@ test("the horse list explains that the visible order is the market order, not th
   assert.match(source, /const orderNote = ranked\.marketFirst/);
   assert.match(source, /piyasa \(AGF\/oran\) sırasına<\/strong> göre dizilir/);
   assert.match(source, /Kupon ise model sırasını kullanır/);
-  assert.match(source, /\$\{orderNote\}\$\{commentaryNote\}\$\{startRiskNote\}/);
+  assert.match(source, /\$\{orderNote\}\$\{commentaryNote\}\$\{v309StrategyMarkup\(ranked\)\}\$\{startRiskNote\}/);
 });
 
 test("the market-order flag survives selectionUnits so the order note can render", () => {
@@ -736,7 +736,7 @@ test('the intelligence layer is loaded, isolated and rendered behind a guard', (
   assert.match(script, /window\.RaceActiveTrack\?\.resolve\?\.\(text, \{ venues \}\)/);
   assert.match(script, /window\.RaceForeignRace\?\.applyScratches\?\.\(parsed\.races\)/);
   assert.match(script, /window\.RaceForeignRace\?\.applyPoolAgf/);
-  assert.match(script, /buildCoupon\(pool\.legs, effectiveBudget, unit, "auto", pool\.ordinal\)/);
+  assert.match(script, /buildCoupon\(pool\.legs, effectiveBudget, unit, "auto", pool\.ordinal, prepared\?\.picks \? \{ picks: prepared\.picks \} : \{\}\)/);
   assert.match(script, /Kulvar \+ kilo/);
   assert.match(script, /Yabancı yarış sinyali/);
   assert.match(script, /Satış koşusu:/);
@@ -776,8 +776,8 @@ test('the coupon card shows the budget usage ratio and the version badge matches
   // v290: bütçe kullanım oranı kupon kartında net gösterilir; v293 veri eksik modu rozetleri ekler; v300 sürümü.
   assert.match(script, /bütçenin %\$\{Math\.round\(\(coupon\.total \/ coupon\.budget\) \* 100\)\}'i/);
   assert.match(script, /const budgetUsage = coupon\.budget > 0/);
-  assert.match(worker, /race-analysis-shell-v308/);
-  assert.match(html, /Sürüm v308/);
+  assert.match(worker, /race-analysis-shell-v309/);
+  assert.match(html, /Sürüm v309/);
 });
 
 test('the service worker removes older shell caches after the new cache is complete', () => {
@@ -804,7 +804,9 @@ test('the coupon card reports the unused budget and the opt-in full-fill toggle 
   assert.match(html, /id="fullFillToggle" type="checkbox"/);
   assert.match(html, /Bütçeyi tam doldur \(maksimum kapsam\)/);
   assert.match(script, /const fullFill = document\.getElementById\("fullFillToggle"\)\?\.checked === true/);
-  assert.match(script, /const planOptions = \{ smallSix: smallSixMode, surpriseCount, fullFill \}/);
+  // v309 dolguyu devralır: anahtar v300 fillAllocate yerine DP hedefini sıkılaştırır.
+  assert.match(script, /const v309Filling = activeEngineMode\(\) === "v309" && Boolean\(window\.RaceV309\?\.fillBudget\)/);
+  assert.match(script, /const planOptions = \{ smallSix: smallSixMode, surpriseCount, fullFill: v309Filling \? false : fullFill \};/);
   assert.match(script, /\$\("fullFillToggle"\)\?\.addEventListener\("change", refreshKurgu\)/);
   // Varsayılan koruma notu hâlâ yazılı (KURAL A kapanmıyor).
   assert.match(html, /KURAL A/);
@@ -901,7 +903,8 @@ test('v301: workout and missing-time layers are additive and never bypass the gu
   // v307: yan sinyal tavanı (capSideSignals) idman/tahmin katmanlarından SONRA uygulanır ve
   // gösterim sırası bu çıktıdan üretilir.
   assert.match(script, /const cappedRanked = window\.RaceEdgeProtection\?\.capSideSignals/);
-  assert.match(script, /const displayRanked = activeModel\.source === "shared-validated" \? cappedRanked/);
+  assert.match(script, /const engineRanked = applyV309Stage\(race, cappedRanked\)/);
+  assert.match(script, /const displayRanked = activeModel\.source === "shared-validated" \? engineRanked/);
   // Yapıştırılan idman ayrıştırmadan önce ayrılır; parser idman satırlarını at saymaz.
   assert.match(script, /window\.RaceWorkoutBulletin\?\.splitWorkout\?\.\(input\)/);
   assert.match(script, /const parsed = parseRaces\(bulletinText, \{ venue, alreadySplit: true \}\)/);

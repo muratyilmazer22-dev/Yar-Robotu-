@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v308";
+const APP_VERSION = "v309";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -721,6 +721,102 @@ let lastAnalysis = [];
 const DEFAULT_COUPON_BUDGET = 80;
 let lastCoupons = {};
 let lastAnalyzedBulletin = "";
+// v309 — İZOLE SENDİKA MOTORU (8 robot + kalkan). Varsayılan aktif; tek tıkla v308'e döner.
+// STRICT MEMOIZATION: 10.000 MC simülasyonu + robotlar YALNIZCA bülten parmak izi değişince çalışır.
+// Bütçe, ayak seçimi veya sekme değişimi simülasyonu yeniden çalıştırmaz (0 ms).
+const ENGINE_MODE_KEY = "yaris-robotu:engine-mode";
+const ENGINE_LABELS = { v309: "v309 (8 Robot + Kalkan)", v308: "v308 (Klasik)" };
+let engineMode = "v309";
+let v309Memo = { key: null, results: new Map(), index: null, indexKey: null, stats: null };
+let lastInsuranceReport = null;
+function engineAvailable() {
+  return Boolean(window.RaceV309 && typeof window.RaceV309.orchestrateRace === "function");
+}
+function activeEngineMode() {
+  return engineMode === "v309" && engineAvailable() ? "v309" : "v308";
+}
+function v309Config() {
+  return window.RaceV309?.configFor?.("v309.1") || null;
+}
+function v309BulletinKey() {
+  const text = lastAnalyzedBulletin || "";
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `v309:${text.length}:${(hash >>> 0).toString(16)}:${Array.isArray(lastParsedRaces) ? lastParsedRaces.length : 0}`;
+}
+function resetV309Memo() {
+  v309Memo.key = null;
+  v309Memo.results = new Map();
+  v309Memo.stats = null;
+}
+function v309Index() {
+  const rows = Array.isArray(syncedRaceHistoryRows) ? syncedRaceHistoryRows : [];
+  const first = rows[0]?.race_date || rows[0]?.date || "";
+  const last = rows[rows.length - 1]?.race_date || rows[rows.length - 1]?.date || "";
+  const key = `${rows.length}:${first}:${last}`;
+  if (v309Memo.index && v309Memo.indexKey === key) return v309Memo.index;
+  const index = window.RaceErrorBoundary?.guard("v309Index", () => window.RaceV309.buildIndex(rows), null) ?? null;
+  v309Memo.index = index;
+  v309Memo.indexKey = key;
+  return index;
+}
+function readStoredEngineMode() {
+  try {
+    const stored = window.localStorage?.getItem(ENGINE_MODE_KEY);
+    return stored === "v308" || stored === "v309" ? stored : "v309";
+  } catch {
+    return "v309";
+  }
+}
+function syncEngineSwitch() {
+  const mode = activeEngineMode();
+  document.querySelectorAll("[data-engine]").forEach((button) => {
+    const active = button.dataset.engine === mode;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
+// Tek tıkla motor değişimi: simülasyon memoize olduğu için bülten aynıysa v309 sonuçları
+// yeniden hesaplanmaz; yalnızca sıralama/kupon yeniden çizilir.
+function setEngineMode(mode) {
+  const next = mode === "v308" ? "v308" : "v309";
+  if (!engineAvailable() && next === "v309") return;
+  engineMode = next;
+  try { window.localStorage?.setItem(ENGINE_MODE_KEY, next); } catch { /* yoksay */ }
+  syncEngineSwitch();
+  scoreCache = new WeakMap();
+  resetV309Memo();
+  if (Array.isArray(lastParsedRaces) && lastParsedRaces.length && lastAnalysis.length) {
+    void renderAnalysis(lastParsedRaces);
+    renderKurguCoupons();
+  }
+  const status = $("appStatus");
+  if (status && engineMode) status.textContent = `● Hazır · Motor ${activeEngineMode()}`;
+}
+// v309 çekirdek aşaması: v308 yığınından (çekirdek + korumalar + ±4 tavan) SONRA çalışır.
+// Hata olursa v308 sıralaması AYNEN kullanılır (non-destructive).
+function applyV309Stage(race, ranked) {
+  if (activeEngineMode() !== "v309" || !Array.isArray(ranked) || !ranked.length) return ranked;
+  if (!v309Memo.key) v309Memo.key = v309BulletinKey();
+  const memoKey = `${v309Memo.key}|${Number(race.no)}`;
+  const cached = v309Memo.results.get(memoKey);
+  if (cached) return cached;
+  const index = v309Index();
+  const config = v309Config();
+  const result = config
+    ? window.RaceErrorBoundary?.guard("v309Engine", () => window.RaceV309.orchestrateRace({ horses: ranked, race, index, config }), null) ?? null
+    : null;
+  const output = result && Array.isArray(result.horses) && result.horses.length ? result.horses : ranked;
+  if (output !== ranked) {
+    output.marketFirst = ranked.marketFirst;
+    output.v309RaceFlags = result.flags || null;
+  }
+  v309Memo.results.set(memoKey, output);
+  return output;
+}
 // v300: son analiz edilen bülten yabancı mı? Hipodrom başlığı olmayan kartta ülke kodu boş kalır;
 // kupon koruması (banko yok / Gny ağırlığı) bu bayrakla yabancı modda çalışır.
 let bulletinIsForeign = false;
@@ -2121,7 +2217,9 @@ function scoreRace(race, options = {}) {
     ? null
     : window.RaceErrorBoundary?.guard("tempoProxy", () => window.RaceTempoProxy?.tempoProxy?.(ranked) || null, null) || null;
   cappedRanked.forEach((horse) => { horse.tempoProxy = tempoProxy; });
-  const displayRanked = activeModel.source === "shared-validated" ? cappedRanked : window.RaceScoring.sortByMarketRank(cappedRanked);
+  // v309 — 8 robot + kalkan + 10.000 MC simülasyonu. Yalnızca bülten değişince çalışır (memoize).
+  const engineRanked = applyV309Stage(race, cappedRanked);
+  const displayRanked = activeModel.source === "shared-validated" ? engineRanked : window.RaceScoring.sortByMarketRank(engineRanked);
   if (activeModel.source !== "shared-validated") displayRanked.marketFirst = true;
   scoreCache.set(race, displayRanked);
   return displayRanked;
@@ -2700,6 +2798,91 @@ function couponCommentaryMarkup(coupon, races, poolTitle) {
     return "";
   }
 }
+// v309 — HAFİF MOBİL ROZETLER: satırda en fazla 2 aktif sinyal; 8 robotun tam dökümü
+// tıklanınca açılan çekmecede (accordion). Rozetler deterministik bayraklardan üretilir.
+const V309_BADGE_ORDER = [
+  ["GOLDEN_DEBUT", "GOLDEN_DEBUT", "gold"],
+  ["SOLID_FAVORITE", "SOLID", "good"],
+  ["AMBUSH_CANDIDATE", "AMBUSH", "info"],
+  ["SMART_MONEY", "SMART_MONEY", "info"],
+  ["VETO", "VETO", "warn"],
+  ["OVERLAY_VALUE", "OVERLAY", "good"],
+  ["MAIDEN_PROFILE", "MAIDEN", "neutral"],
+  ["FRONT_RUNNER", "KAÇAK", "neutral"],
+  ["CLOSER", "KAPANIŞÇI", "neutral"]
+];
+function v309Payload(horse) {
+  return horse && horse.v309 && typeof horse.v309 === "object" ? horse.v309 : null;
+}
+// Karne/otopsi için saklanan KÜÇÜK v309 yükü (tam döküm localStorage'a yazılmaz).
+function compactV309Payload(horse) {
+  const payload = v309Payload(horse);
+  if (!payload) return null;
+  return {
+    flags: Array.isArray(payload.flags) ? payload.flags.slice(0, 8) : [],
+    pModel: Number(payload.pModel) || null,
+    overlay: payload.overlay === null || payload.overlay === undefined ? null : Number(payload.overlay),
+    overlayBonus: Number(payload.overlayBonus) || 0,
+    speed: { hasData: payload.speed?.hasData === true },
+    pedigree: { provenDamLine: payload.pedigree?.provenDamLine === true },
+    ambush: { valueRank: Number(payload.ambush?.valueRank) || null },
+    pace: { closer: payload.pace?.closer === true, frontRunner: payload.pace?.frontRunner === true }
+  };
+}
+function v309Badges(horse) {
+  const payload = v309Payload(horse);
+  if (!payload || !Array.isArray(payload.flags)) return "";
+  const active = V309_BADGE_ORDER.filter(([flag]) => payload.flags.includes(flag)).slice(0, 2);
+  if (!active.length) return "";
+  return `<span class="v309-badges">${active.map(([flag, label, tone]) => `<span class="v309-badge ${tone}" title="${escapeHtml(flag)}">${escapeHtml(label)}</span>`).join("")}</span>`;
+}
+function v309Number(value, digits = 1) {
+  return Number.isFinite(Number(value)) ? Number(value).toFixed(digits) : "—";
+}
+function v309DetailMarkup(horse) {
+  const payload = v309Payload(horse);
+  if (!payload) return "";
+  const speed = payload.speed || {};
+  const pedigree = payload.pedigree || {};
+  const jockey = payload.jockey || {};
+  const ambush = payload.ambush || {};
+  const pace = payload.pace || {};
+  const layers = [
+    ["Benter softmax", `P ${v309Number(payload.pSoftmax, 3)}`],
+    ["MC simülasyonu", `P ${v309Number(payload.pSimulation, 3)}`],
+    ["Model (harman)", `P ${v309Number(payload.pModel, 3)} · pay %${v309Number((Number(payload.pModel) || 0) * 100, 1)}`],
+    ["Overlay", `${payload.overlay === null || payload.overlay === undefined ? "—" : v309Number(payload.overlay, 2)} · bonus ${v309Number(payload.overlayBonus, 2)}`],
+    ["Pist varyantı hız", speed.hasData ? `${v309Number(speed.figure, 1)} · ${escapeHtml(speed.surface || "—")} ${escapeHtml(speed.condition || "")}` : "veri yok"],
+    ["Tempo", `${pace.frontRunner ? "kaçak" : pace.closer ? "kapanışçı" : "nötr"}${Number.isFinite(Number(pace.speedTypeDelta)) ? ` · tip farkı ${v309Number(pace.speedTypeDelta, 2)}` : ""}`],
+    ["Kan hattı", `${v309Number(pedigree.lineScore, 1)}${pedigree.provenDamLine ? " · kanıtlanmış anne hattı" : ""}${pedigree.sireLayer ? ` · baba katmanı ${v309Number(pedigree.sireLayer, 1)}` : ""}`],
+    ["Jokey niyeti", `${escapeHtml(jockey.intent || "nötr")}${Number.isFinite(Number(jockey.rate)) ? ` · %${v309Number(Number(jockey.rate) * 100, 1)}` : ""}`],
+    ["Pusu robotu", ambush.hasData ? `${v309Number(ambush.score, 1)}${ambush.valueRank ? ` · aday #${ambush.valueRank}` : ""}` : "veri yok"]
+  ];
+  const flags = Array.isArray(payload.flags) && payload.flags.length ? payload.flags.join(" · ") : "bayrak yok";
+  return `<details class="v309-drawer"><summary>8 robot dökümü</summary><ul>${layers.map(([label, value]) => `<li><strong>${escapeHtml(label)}:</strong> ${value}</li>`).join("")}</ul><p class="hint">Bayraklar: ${escapeHtml(flags)} · yan sinyal tavanı ±4,0 puan. Simülasyon 10.000 çekiliş, sabit tohum.</p></details>`;
+}
+function v309StrategyMarkup(ranked) {
+  if (activeEngineMode() !== "v309") return "";
+  const units = Array.isArray(ranked) ? ranked : [];
+  const payloads = units.map(v309Payload).filter(Boolean);
+  if (!payloads.length) return "";
+  const leader = payloads[0];
+  const meltdown = units.some((unit) => unit?.v309RaceFlags?.earlyPaceMeltdown);
+  const frontCount = Number(units.find((unit) => unit?.v309RaceFlags)?.v309RaceFlags?.frontRunnerCount) || 0;
+  const golden = units.filter((unit) => v309Payload(unit)?.flags?.includes("GOLDEN_DEBUT")).map((unit) => `#${unit.number}`);
+  const ambush = units.filter((unit) => v309Payload(unit)?.flags?.includes("AMBUSH_CANDIDATE")).map((unit) => `#${unit.number}`);
+  const smart = units.filter((unit) => v309Payload(unit)?.flags?.includes("SMART_MONEY")).map((unit) => `#${unit.number}`);
+  const maiden = units.filter((unit) => v309Payload(unit)?.flags?.includes("MAIDEN_PROFILE")).length;
+  const parts = [
+    `Lider payı %${v309Number((Number(leader?.pModel) || 0) * 100, 1)}`,
+    meltdown ? `tempo erimesi VAR (${frontCount} kaçak): kaçaklara −6, kapanışçılara +5` : "tempo erimesi yok",
+    maiden ? `${maiden} at maiden profiliyle (form/derece kısık, kan hattı+jokey ağır)` : null,
+    golden.length ? `GOLDEN_DEBUT ${golden.join(", ")}` : null,
+    ambush.length ? `pusu ${ambush.slice(0, 3).join(", ")}` : null,
+    smart.length ? `smart money ${smart.slice(0, 3).join(", ")}` : null
+  ].filter(Boolean);
+  return `<p class="hint v309-strategy"><strong>Baş Orkestratör:</strong> ${escapeHtml(parts.join(" · "))}.</p>`;
+}
 function buildRaceMarkup(race, repeatedJockeyCount) {
     const contextLabels = [race.weather && `Hava: ${race.weather}`, race.trackCondition && `Pist: ${race.trackCondition}`, race.surfaceChange && `Pist değişikliği: ${race.surfaceChange}`].filter(Boolean).map(escapeHtml).join(" · ");
     const locationLabel = [race.city, race.country].filter(Boolean).join(" · ");
@@ -2759,7 +2942,7 @@ function buildRaceMarkup(race, repeatedJockeyCount) {
     const orderNote = ranked.marketFirst
       ? `<p class="hint order-note">Liste <strong>piyasa (AGF/oran) sırasına</strong> göre dizilir; yanındaki "MODEL PUANI" modelin ikincil görüşüdür, bu yüzden puanlar yukarıdan aşağıya her zaman azalmaz. Kupon ise model sırasını kullanır.</p>`
       : "";
-    return `<article class="race">${heading}<p class="hint">${singleNote}</p>${orderNote}${commentaryNote}${startRiskNote}${maidenProtectionNote}${edgeProtectionNote}${tempoNote}${potentialNote}${intelligenceNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small class="horse-jockey">Jokey: <strong>${escapeHtml(horse.jockey || "—")}</strong> ${jockeyPairBadge(horse)}</small><small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${Number.isFinite(horse.features?.classHistory) ? horse.features.classHistory.toFixed(1) : "—"} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${Number.isFinite(horse.features?.pedigree) ? `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}` : "verisi yok"}${horse.pedigreeSireSkipped ? " · genç aygır (<15 yavru), dam hattı kullanıldı" : ""}${horse.damLineProven ? ` · kanıtlanmış anne hattı${horse.damLineSibling?.name ? ` (${escapeHtml(horse.damLineSibling.name)})` : ""}` : ""}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>MODEL PUANI</small>${Number.isFinite(horse.score) ? horse.score.toFixed(1) : "—"}</span><small class="horse-meta">${horse.agf === null ? "AGF yok" : `AGF %${horse.agf}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small>${startExperienceBadge(horse)}${maidenProtectionBadge(horse)}${edgeProtectionBadge(horse)}${v290Badge(horse)}${v301Badge(horse)}</div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
+    return `<article class="race">${heading}<p class="hint">${singleNote}</p>${orderNote}${commentaryNote}${v309StrategyMarkup(ranked)}${startRiskNote}${maidenProtectionNote}${edgeProtectionNote}${tempoNote}${potentialNote}${intelligenceNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small class="horse-jockey">Jokey: <strong>${escapeHtml(horse.jockey || "—")}</strong> ${jockeyPairBadge(horse)}</small><small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${Number.isFinite(horse.features?.classHistory) ? horse.features.classHistory.toFixed(1) : "—"} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${Number.isFinite(horse.features?.pedigree) ? `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}` : "verisi yok"}${horse.pedigreeSireSkipped ? " · genç aygır (<15 yavru), dam hattı kullanıldı" : ""}${horse.damLineProven ? ` · kanıtlanmış anne hattı${horse.damLineSibling?.name ? ` (${escapeHtml(horse.damLineSibling.name)})` : ""}` : ""}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>MODEL PUANI</small>${Number.isFinite(horse.score) ? horse.score.toFixed(1) : "—"}</span><small class="horse-meta">${horse.agf === null ? "AGF yok" : `AGF %${horse.agf}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small>${startExperienceBadge(horse)}${maidenProtectionBadge(horse)}${edgeProtectionBadge(horse)}${v290Badge(horse)}${v301Badge(horse)}${v309Badges(horse)}${v309DetailMarkup(horse)}</div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
 }
 function yieldToBrowser() {
   return new Promise((resolve) => window.setTimeout(resolve, 0));
@@ -2826,7 +3009,9 @@ function couponLegsForRaces(races) {
     return guardEdge(guardMaiden({ ...fallback, protectionFallback: true, protectionFallbackReason: "Koruma modülü yüklenemedi." }));
   });
 }
-function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0) {
+// v309 — kupon ÖNCESİ seçimler (tek kaynak). Çapraz sigorta iki havuzun picks'ini birlikte
+// düzenleyebilsin diye planlamadan ayrıldı; davranış v308 ile birebir aynıdır.
+function buildCouponPicks(races, poolOrdinal = 0) {
   if (poolOrdinal && window.RaceForeignRace?.applyPoolAgf) {
     try {
       const changed = window.RaceForeignRace.applyPoolAgf(races, poolOrdinal);
@@ -2835,18 +3020,8 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0) {
       console.error("Foreign AGF pool mapping failed:", error);
     }
   }
-  const audit = window.BulletinQuality.auditCouponPool(races);
-  if (!audit.ok) {
-    if (audit.code === "finished-race" || audit.code === "race-in-progress") {
-      const analysisOnly = window.CouponOptimizer.buildAnalysisOnlyPool(races, (race) => window.RaceEkuri.selectionUnits(scoreRace(race, { snapshot: analysisSnapshot })));
-      return { incompleteStarted: true, races, analysisOnly, finishedNos: audit.finishedNos || [], inProgressNos: audit.inProgressNos || [] };
-    }
-    return { error: audit.error };
-  }
-  const marketFirst = analysisSnapshot?.activeModel?.source !== "shared-validated";
   const openLegs = couponLegsForRaces(races);
   if (openLegs.some(({ ranked }) => !ranked.length)) return { error: "Açık ayaklardan birinde koşabilir at bulunamadı." };
-  if (!Number.isFinite(unit) || unit <= 0) return { error: "Kolon birim fiyatı 0'dan büyük olmalı; Kupon ayarları bölümündeki “Kolon birim fiyatı (TL)” alanını doldurun." };
   let picks = window.RaceCouponProtection
     ? window.RaceCouponProtection.legsToPicks(openLegs)
     : window.RacePipeline.legsToPicks(openLegs);
@@ -2863,11 +3038,80 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0) {
   if (window.RaceBankoCap?.cap) {
     picks = window.RaceErrorBoundary?.guard("bankoCap", () => window.RaceBankoCap.cap(picks), picks) || picks;
   }
+  return { picks, openLegs };
+}
+// v309 — BÜTÇE KAPASİTESİ: v308 planı TABAN alınır ve YALNIZCA genişletilir.
+// Hiçbir ayak küçülmez (KURAL A), kilitli banko ayağı büyümez (LOCKED_NO_BANKO), bütçe aşılmaz.
+// Hedef bütçenin %90'ı; ulaşılamazsa en yüksek EV'li genişleme kalır.
+function applyV309BudgetFill(picks, planned, budget, unit, fillAll = false) {
+  if (activeEngineMode() !== "v309" || !window.RaceV309?.fillBudget) return planned;
+  const plan = planned?.plan;
+  const config = v309Config();
+  if (!plan || !config || planned.economy || plan.budgetExceeded) return planned;
+  const baseCounts = picks.map((pick) => Math.max(1, Number(pick.count) || 1));
+  // "Bütçeyi tam doldur" anahtarı v309'da hedefi %90'dan ~%100'e çıkarır (aynı DP, daha sıkı hedef).
+  const effectiveConfig = fillAll ? { ...config, budgetFillTarget: 0.999 } : config;
+  const filled = window.RaceErrorBoundary?.guard("v309Budget", () => window.RaceV309.fillBudget(
+    picks,
+    baseCounts,
+    budget,
+    unit,
+    (legIndex, nextCount) => Number(picks[legIndex]?.ranked?.[nextCount - 1]?.modelShare) || 0,
+    effectiveConfig
+  ), null);
+  if (!filled || filled.overBudget || filled.columns < Number(plan.columns)) return planned;
+  const calibration = Number(window.RacePoolValue?.MARKET_CALIBRATION);
+  const coverage = picks.map((pick, index) => {
+    const value = window.RaceCouponOptimizer?.marketCoverage?.(pick.ranked, filled.counts[index]);
+    return Number.isFinite(value) && value > 0 ? Math.min(1, value / 100) : null;
+  });
+  const marketUsable = coverage.every((value) => value !== null);
+  const sixLegProbability = marketUsable && Number.isFinite(calibration)
+    ? coverage.reduce((product, value) => product * value, 1) * calibration
+    : plan.sixLegProbability || null;
+  picks.forEach((pick, index) => {
+    pick.count = filled.counts[index];
+    pick.label = window.RaceV290Locks?.labelForCount?.(pick.count) || pick.label;
+    pick.excludedHorses = (pick.ranked || []).slice(pick.count).flatMap((candidate) => candidate.members || [candidate]);
+  });
+  return {
+    ...planned,
+    plan: {
+      ...plan,
+      columns: filled.columns,
+      total: filled.total,
+      unusedBudget: filled.unusedBudget,
+      sixLegProbability,
+      marketCoverageByLeg: marketUsable ? coverage.map((value) => Math.round(value * 1000) / 10) : plan.marketCoverageByLeg,
+      v309Filled: true,
+      v309FillRatio: filled.filledRatio,
+      v309Expansions: filled.expansions
+    }
+  };
+}
+function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, options = {}) {
+  const audit = window.BulletinQuality.auditCouponPool(races);
+  if (!audit.ok) {
+    if (audit.code === "finished-race" || audit.code === "race-in-progress") {
+      const analysisOnly = window.CouponOptimizer.buildAnalysisOnlyPool(races, (race) => window.RaceEkuri.selectionUnits(scoreRace(race, { snapshot: analysisSnapshot })));
+      return { incompleteStarted: true, races, analysisOnly, finishedNos: audit.finishedNos || [], inProgressNos: audit.inProgressNos || [] };
+    }
+    return { error: audit.error };
+  }
+  const marketFirst = analysisSnapshot?.activeModel?.source !== "shared-validated";
+  if (!Number.isFinite(unit) || unit <= 0) return { error: "Kolon birim fiyatı 0'dan büyük olmalı; Kupon ayarları bölümündeki “Kolon birim fiyatı (TL)” alanını doldurun." };
+  const prepared = Array.isArray(options.picks)
+    ? { picks: options.picks, openLegs: couponLegsForRaces(races) }
+    : buildCouponPicks(races, poolOrdinal);
+  if (prepared.error) return { error: prepared.error };
+  const { picks, openLegs } = prepared;
   const smallSixMode = document.getElementById("smallSixMode")?.value || "form";
   const surpriseCount = smallSixMode === "form+surprise4" ? 4 : 2;
   // P0-1: opt-in "Bütçeyi tam doldur" anahtarı (varsayılan KAPALI ⇒ KURAL A korunur).
   const fullFill = document.getElementById("fullFillToggle")?.checked === true;
-  const planOptions = { smallSix: smallSixMode, surpriseCount, fullFill };
+  // v309 motorunda dolgu DP ile yapılır (daha iyi kapsam); v300 fillAllocate devre dışı kalır.
+  const v309Filling = activeEngineMode() === "v309" && Boolean(window.RaceV309?.fillBudget);
+  const planOptions = { smallSix: smallSixMode, surpriseCount, fullFill: v309Filling ? false : fullFill };
   let planned;
   if (window.RaceEngine?.coupon) {
     planned = window.RaceEngine.coupon.plan(picks, budget, unit, { ...planOptions, mode });
@@ -2914,6 +3158,8 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0) {
     planned = applyWildcard(planned, (plan) => window.CouponOptimizer.applyFormWildcard(picks, plan, budget, unit, true));
     planned = applyWildcard(planned, (plan) => window.CouponOptimizer.applySurpriseWildcard(picks, plan, budget, unit, { enabled: true, count: surpriseCount }));
   }
+  // v309 — bütçe kapasitesi doldurması (yalnızca genişletir).
+  planned = applyV309BudgetFill(picks, planned, budget, unit, fullFill);
   const { plan, selectedMode, modeReason, modeSelection } = planned;
   const columns = plan.columns;
   const maxColumns = plan.maxColumns;
@@ -2925,7 +3171,7 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0) {
   }
   const longshotSingles = window.CouponOptimizer.findLongshotSingles(picks);
   const smallKurgu = window.RaceSmallKurgu?.options(picks, unit, budget) || [];
-  return { picks, columns, total: plan.total, budget: plan.referenceBudget, unusedBudget: Number.isFinite(plan.unusedBudget) ? plan.unusedBudget : null, nextStep: plan.nextStep || null, fullFill: Boolean(plan.fullFill), maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: selectedMode || plan.mode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, protectionFallback: Boolean(planned.fallback || planned.protectionFallback || openLegs.some((leg) => leg.protectionFallback)), protectionFallbackReason: planned.fallbackReason || planned.protectionFallbackReason || openLegs.find((leg) => leg.protectionFallback)?.protectionFallbackReason || "", marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode, economy: Boolean(planned.economy), economyReason: planned.economyReason || "", safeMinimumColumns: planned.safeMinimumColumns || null, safeMinimumCost: planned.safeMinimumCost || null };
+  return { picks, columns, total: plan.total, budget: plan.referenceBudget, unusedBudget: Number.isFinite(plan.unusedBudget) ? plan.unusedBudget : null, nextStep: plan.nextStep || null, fullFill: Boolean(plan.fullFill), v309Filled: Boolean(plan.v309Filled), v309FillRatio: Number.isFinite(Number(plan.v309FillRatio)) ? Number(plan.v309FillRatio) : null, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: selectedMode || plan.mode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, protectionFallback: Boolean(planned.fallback || planned.protectionFallback || openLegs.some((leg) => leg.protectionFallback)), protectionFallbackReason: planned.fallbackReason || planned.protectionFallbackReason || openLegs.find((leg) => leg.protectionFallback)?.protectionFallbackReason || "", marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode, economy: Boolean(planned.economy), economyReason: planned.economyReason || "", safeMinimumColumns: planned.safeMinimumColumns || null, safeMinimumCost: planned.safeMinimumCost || null };
 }
 function formatAgf(value) {
   const number = Number(value);
@@ -3153,7 +3399,7 @@ function formatCoupon(coupon, poolTitle, races = []) {
       pick.riskLeg ? `<span class="intel-badge warn" title="${escapeHtml(pick.riskLegReason || "Satış/handikap veya ilk-4 AGF %12-26 bandı")}: ekstra at hakları buraya aktarılır">Yüksek riskli ayak</span>` : "",
       pick.thinDataMode ? `<span class="intel-badge" title="${pick.thinProfile === "maiden" ? "HP/derece boş: puan galop + pedigri + AGF ağırlıklı" : "Derece/idman/HP eksik: yalnız AGF + Ganyan + Son 6 + jokey/antrenör + sıklet"}">${pick.thinProfile === "maiden" ? "Maiden veri koruması" : "Veri eksik modu"}</span>` : ""
     ].filter(Boolean).join(" ");
-    return `<li class="coupon-leg"><strong>${legIndex + 1}. Ayak - Koşu ${pick.no} · <span class="difficulty-label difficulty-${escapeHtml(legKey)}">${escapeHtml(legLabel)}</span>${legFlags ? ` ${legFlags}` : ""}</strong><div class="coupon-horses">${labels}</div><details class="coupon-leg-detail"><summary>Ayak gerekçesi</summary><p class="coupon-leg-reason">${escapeHtml(window.CouponOptimizer.describeLegSelection(pick))}</p></details></li>`;
+    return `<li class="coupon-leg"><strong>${legIndex + 1}. Ayak - Koşu ${pick.no} · <span class="difficulty-label difficulty-${escapeHtml(legKey)}">${escapeHtml(legLabel)}</span>${legFlags ? ` ${legFlags}` : ""}</strong><div class="coupon-horses">${labels}</div><details class="coupon-leg-detail"><summary>Ayak gerekçesi</summary><p class="coupon-leg-reason">${escapeHtml(window.CouponOptimizer.describeLegSelection(pick))}</p>${v309LegStrategyMarkup(pick, legIndex)}</details></li>`;
   }).join("");
   const couponIntro = sixHunter
     ? `6/6 avcısı · piyasa favorilerine banko, kaotik ayaklara geniş seçim. ${couponProbabilityLabel(coupon, sixHunterProbability) || "Tahmini 6/6 —"}; kazanç garantisi değildir.`
@@ -3544,6 +3790,46 @@ function updateRankingChangeWarning(races, date, city) {
   }
   renderRankingChangeWarning();
 }
+// v309 — Çapraz kupon sigortası kartı (ortak ayaklar + yapılan işlemler).
+// v309 — Ayağın kısa Türkçe strateji yorumu (Baş Orkestratör).
+function v309LegStrategyMarkup(pick, legIndex) {
+  if (activeEngineMode() !== "v309") return "";
+  const selected = (pick.ranked || []).slice(0, Math.max(1, Number(pick.count) || 1));
+  const payloads = selected.map(v309Payload).filter(Boolean);
+  if (!payloads.length) return "";
+  const leader = payloads[0];
+  const count = Math.max(1, Number(pick.count) || 1);
+  const solid = leader.flags?.includes("SOLID_FAVORITE");
+  const surprise = selected.filter((unit) => v309Payload(unit)?.flags?.some((flag) => flag === "AMBUSH_CANDIDATE" || flag === "SMART_MONEY")).length;
+  const veto = selected.filter((unit) => v309Payload(unit)?.flags?.includes("VETO")).length;
+  const golden = selected.filter((unit) => v309Payload(unit)?.flags?.includes("GOLDEN_DEBUT")).length;
+  const confidence = selected.reduce((sum, unit) => sum + (Number(v309Payload(unit)?.pModel) || 0), 0);
+  const parts = [
+    `${legIndex + 1}. ayakta ${count} at`,
+    `kapsam payı %${v309Number(confidence * 100, 1)}`,
+    solid ? "güçlü lider (SOLID)" : null,
+    surprise ? `${surprise} pusu/smart-money adayı` : null,
+    golden ? "GOLDEN_DEBUT var" : null,
+    veto ? `${veto} VETO (tek ata indirilmez)` : null,
+    pick.minPicks > 1 ? `taban ${pick.minPicks} at (zincir koruması)` : null
+  ].filter(Boolean);
+  return `<p class="coupon-leg-strategy"><strong>Orkestratör:</strong> ${escapeHtml(parts.join(" · "))}.</p>`;
+}
+function insuranceMarkup() {
+  const report = lastInsuranceReport;
+  if (!report) return "";
+  const rows = (report.actions || []).map((action) => {
+    const label = action.type === "chain-protect" ? "Zincir koruması"
+      : action.type === "split-surprise" ? "Sürpriz paylaşımı"
+        : action.type === "split-favorite" ? "Favori bloğu korundu" : "İşlem yok";
+    const before = (action.before || []).map((value) => `#${value}`).join(" · ") || "—";
+    const after = (action.after || []).map((value) => `#${value}`).join(" · ") || "—";
+    const confidence = Number.isFinite(action.confidence) ? `%${(action.confidence * 100).toFixed(1)}` : "—";
+    return `<tr><td>${action.leg}. koşu</td><td>${escapeHtml(label)}</td><td>${escapeHtml(before)}</td><td>${escapeHtml(after)}</td><td>${confidence}</td><td><small>${escapeHtml(action.reason)}</small></td></tr>`;
+  }).join("");
+  const shared = (report.sharedLegs || []).join(", ") || "yok";
+  return `<details class="kurgu-pool insurance" open><summary>🛡️ Çapraz Kupon Sigortası · ortak ayaklar ${escapeHtml(shared)}</summary><p class="hint">Ortak ayaklarda güven skoru %85'in altındaki bir at iki kuponda birden tek bırakılmaz. 1. Altılı favori bloğunu (model ilk 3) tutar; 2. Altılı yalnız çekirdek #1'i koruyup 2./3. sıraya en yüksek EV'li pusu/sürpriz adaylarını (AGF &lt; %15 · AMBUSH · SMART_MONEY) alır. Kolon ve bütçe sayaçları değişmez.</p>${rows ? `<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Ayak</th><th>İşlem</th><th>Önce</th><th>Sonra</th><th>Güven</th><th>Gerekçe</th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}<ul class="hint">${(report.notes || []).map((note) => `<li>${escapeHtml(note)}</li>`).join("")}</ul></details>`;
+}
 function renderKurguCoupons() {
   // A broken coupon view must never take the scoring screen down with it.
   try {
@@ -3599,16 +3885,41 @@ function renderKurguCouponsSafe() {
   }
   lastCoupons = {};
   lastPoolCoupons = {};
+  // v309 — ÇAPRAZ KUPON SİGORTASI: iki altılının ortak ayaklarında zincir koruması ve
+  // görev paylaşımı. Planlamadan ÖNCE uygulanır; kolon/bütçe sayaçları değişmez.
+  const completePools = recommendation.pools.filter((pool) => pool.complete);
+  const preparedPicks = new Map();
+  lastInsuranceReport = null;
+  if (activeEngineMode() === "v309" && window.RaceV309?.hedgeCrossCoupon && completePools.length >= 2) {
+    for (const pool of completePools) {
+      const prepared = window.RaceErrorBoundary?.guard("v309Picks", () => buildCouponPicks(pool.legs, pool.ordinal), null) ?? null;
+      if (prepared?.picks) preparedPicks.set(pool.poolKey, prepared);
+    }
+    const [firstPool, secondPool] = completePools;
+    if (preparedPicks.has(firstPool.poolKey) && preparedPicks.has(secondPool.poolKey)) {
+      const hedge = window.RaceErrorBoundary?.guard("v309Insurance", () => window.RaceV309.hedgeCrossCoupon(
+        preparedPicks.get(firstPool.poolKey).picks,
+        preparedPicks.get(secondPool.poolKey).picks,
+        { config: v309Config() }
+      ), null);
+      if (hedge) {
+        preparedPicks.get(firstPool.poolKey).picks = hedge.first;
+        preparedPicks.get(secondPool.poolKey).picks = hedge.second;
+        lastInsuranceReport = { ...hedge, firstOrdinal: firstPool.ordinal, secondOrdinal: secondPool.ordinal };
+      }
+    }
+  }
   const venueNote = context.venueAmbiguous
     ? `<p class="hint">Bültende birden fazla hipodrom var; kupon hipodrom etiketi olmadan oluşturuluyor.</p>`
     : "";
-  target.innerHTML = venueNote + recommendation.pools.map((pool) => {
+  target.innerHTML = venueNote + insuranceMarkup() + recommendation.pools.map((pool) => {
     const title = `${POOL_ORDINALS[pool.ordinal - 1] || `Altılı ${pool.ordinal}`} altılı · ${pool.start}–${pool.start + 5}. koşular`;
     if (!pool.complete) {
       return `<section class="kurgu-pool"><h3>${escapeHtml(title)}</h3><p class="muted">Bu altılı için altı açık koşu tamamlanmadı; kupon üretilmedi.</p></section>`;
     }
     const effectiveBudget = hasUserBudget ? userBudget : DEFAULT_COUPON_BUDGET;
-    const coupon = buildCoupon(pool.legs, effectiveBudget, unit, "auto", pool.ordinal);
+    const prepared = preparedPicks.get(pool.poolKey);
+    const coupon = buildCoupon(pool.legs, effectiveBudget, unit, "auto", pool.ordinal, prepared?.picks ? { picks: prepared.picks } : {});
     lastCoupons[pool.poolKey] = coupon;
     lastPoolCoupons[pool.poolKey] = { user: coupon };
     const defaultBudgetNote = hasUserBudget ? "" : `<p class="hint">Bütçe girilmedi; varsayılan ${DEFAULT_COUPON_BUDGET.toFixed(2)} TL ile hesaplandı. Bülten sekmesinden kendi bütçenizi girebilirsiniz.</p>`;
@@ -3833,7 +4144,9 @@ async function runAnalysis(onProgress) {
     type: race.type,
     distance: race.distance,
     modelVersion: MODEL_VERSION,
-    horses: results[index].map((horse) => ({ number: horse.number, name: horse.name, couplingGroup: horse.couplingGroup || "", sire: horse.sire || "", dam: horse.dam || "", damSire: horse.damSire || "", jockey: horse.jockey || "", score: horse.score, modelShare: horse.modelShare, theoreticalProbability: horse.theoreticalProbability, features: horse.features, performanceScore: horse.performanceScore, marketScore: horse.marketScore, marketAgreement: horse.marketAgreement, marketConflict: horse.marketConflict, coverage: horse.coverage, independentCoverage: horse.independentCoverage, signal: horse.signal, reasoning: horse.reasoning }))
+    engine: activeEngineMode(),
+    raceFlags: results[index][0]?.v309RaceFlags ? { earlyPaceMeltdown: Boolean(results[index][0].v309RaceFlags.earlyPaceMeltdown), frontRunnerCount: Number(results[index][0].v309RaceFlags.frontRunnerCount) || 0 } : null,
+    horses: results[index].map((horse) => ({ number: horse.number, name: horse.name, couplingGroup: horse.couplingGroup || "", sire: horse.sire || "", dam: horse.dam || "", damSire: horse.damSire || "", jockey: horse.jockey || "", score: horse.score, modelShare: horse.modelShare, theoreticalProbability: horse.theoreticalProbability, features: horse.features, performanceScore: horse.performanceScore, marketScore: horse.marketScore, marketAgreement: horse.marketAgreement, marketConflict: horse.marketConflict, coverage: horse.coverage, independentCoverage: horse.independentCoverage, signal: horse.signal, reasoning: horse.reasoning, v309: compactV309Payload(horse) }))
   }));
   updateRankingChangeWarning(lastAnalysis, couponDate, couponCity);
   state.predictions = mergePredictionHistory(state.predictions, lastAnalysis);
@@ -4565,6 +4878,41 @@ async function saveResultForCorrection(submission, message, matchingStatus = "aw
   showMessage($("ogrenmeLogAlani"), statusMessage, persistence.localSaved ? "success" : "error");
   updateMemory();
 }
+// v309 — CANLI DOĞRULUK KARNESİ + HATA OTOPSİSİ (deterministik, ağsız).
+function postRaceAuditMarkup(audit) {
+  if (!audit) return "";
+  const card = audit.scorecard || {};
+  const fmt = (value, suffix = "%") => (value === null || value === undefined ? "—" : `${value}${suffix}`);
+  const delta = (value) => (value === null || value === undefined ? "" : ` (${value >= 0 ? "+" : ""}${value})`);
+  const couponRows = (card.coupon || []).map((item) => `<tr><td>${escapeHtml(item.pool)}</td><td>${item.hits}/${item.legs}</td><td>${item.hit6 ? "6/6 ✓" : "—"}</td><td>${item.columns === null ? "—" : item.columns}</td><td>${item.total === null ? "—" : `${item.total.toFixed(2)} TL`}</td></tr>`).join("");
+  const failures = (audit.failures || []).map((failure) => {
+    const robots = (failure.robots || []).map((robot) => `<li><strong>${escapeHtml(robot.label)}:</strong> ${escapeHtml(robot.verdict)}</li>`).join("");
+    return `<details class="audit-failure ${failure.severity}" open><summary>${failure.code === "SOLID_FAVORITE_LOST" ? "🎯" : failure.code === "SURPRISE_OUTSIDE_COUPON" ? "💥" : "🕳️"} ${escapeHtml(failure.title)}</summary><p class="hint">${escapeHtml(failure.detail)}</p><ul class="hint">${robots}</ul></details>`;
+  }).join("");
+  const notes = (audit.notes || []).length ? `<ul class="hint">${audit.notes.map((note) => `<li>${escapeHtml(note)}</li>`).join("")}</ul>` : "";
+  return `<section class="card audit-card"><h3>Doğruluk Karnesi ve Hata Otopsisi${audit.date ? ` · ${escapeHtml(audit.date)}` : ""}${audit.city ? ` · ${escapeHtml(audit.city)}` : ""}</h3>
+    <p class="sub">${audit.races} koşu karşılaştırıldı. Metrikler kayıtlı tahminin model sırasıyla gerçek kazananlardan deterministik olarak hesaplanır.</p>
+    <div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Top-1</th><th>Top-3</th><th>Top-5</th><th>Kupon tutma</th></tr></thead><tbody><tr><td><strong>${fmt(card.top1)}</strong>${delta(audit.delta?.top1)}</td><td><strong>${fmt(card.top3)}</strong>${delta(audit.delta?.top3)}</td><td>${fmt(card.top5)}</td><td>${fmt(card.couponHitRate)}</td></tr></tbody></table></div>
+    <p class="hint"><strong>1.349 koşuluk kör referans bandı:</strong> Top-1 %${audit.reference.top1} · Top-3 %${audit.reference.top3} · 96 TL 6/6 %${audit.reference.hit6At96} · 180 TL 6/6 %${audit.reference.hit6At180}. Fark, bu kartın örneklemine göredir; tek gün referans bandı kanıtlamaz.</p>
+    ${couponRows ? `<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Kupon</th><th>Ayak</th><th>6/6</th><th>Kolon</th><th>Tutar</th></tr></thead><tbody>${couponRows}</tbody></table></div>` : `<p class="hint">Bu tarih/hipodrom için kayıtlı kupon yok.</p>`}
+    ${failures ? `<h4>Hata Otopsisi (${audit.failures.length})</h4>${failures}` : `<p class="hint">Kayıtlı hata yok: model ilk-3'ü kapsadı ve kupon dışı sürpriz kazanan görülmedi.</p>`}
+    ${notes}
+  </section>`;
+}
+function renderPostRaceAudit(audit) {
+  const target = $("postRaceAudit");
+  if (!target) return;
+  target.innerHTML = postRaceAuditMarkup(audit);
+}
+function runPostRaceAudit({ rankings, results, coupons, date, city }) {
+  if (!window.RaceV309?.auditPostRace) return null;
+  const audit = window.RaceErrorBoundary?.guard("postRaceAudit", () => window.RaceV309.auditPostRace({ rankings, results, coupons, date, city }), null) ?? null;
+  if (audit) {
+    state.lastPostRaceAudit = { ...audit, generatedAt: new Date().toISOString() };
+    renderPostRaceAudit(audit);
+  }
+  return audit;
+}
 async function compareResults() {
   const target = $("ogrenmeLogAlani");
   const resultText = $("sonucluBultenInput").value.trim();
@@ -4739,6 +5087,14 @@ async function compareResults() {
     : null;
   const couponSelfAuditMarkup = couponSelfAudit ? window.RaceCouponSelfAudit.formatMarkup(couponSelfAudit) : "";
   if (couponSelfAudit) state.lastCouponSelfAudit = couponSelfAudit.summary;
+  // v309 — karne + otopsi: kayıtlı tahmin sırası, gerçek kazananlar ve bu günün kuponları.
+  runPostRaceAudit({
+    rankings: latestRankings.map((prediction) => ({ no: prediction.no, horses: prediction.horses, raceFlags: prediction.raceFlags || null })),
+    results: winnerRows,
+    coupons: state.coupons.filter((coupon) => coupon.date === resultDate && normalize(coupon.city || "") === resultCity),
+    date: resultDate,
+    city: resolvedCity
+  });
   const timestamp = new Date().toISOString();
   const outcomes = [];
   let racesWithoutWinner = 0;
@@ -5584,6 +5940,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("manualCouponForm")?.addEventListener("submit", addManualCoupon);
   $("analyzeButton")?.addEventListener("click", () => void analyze());
+  // v309 motor anahtarı (varsayılan v309; seçim cihazda saklanır).
+  engineMode = readStoredEngineMode();
+  syncEngineSwitch();
+  document.querySelectorAll("[data-engine]").forEach((button) => {
+    button.addEventListener("click", () => setEngineMode(button.dataset.engine));
+  });
+  if (engineMode === "v309" && !engineAvailable()) {
+    engineMode = "v308";
+    syncEngineSwitch();
+  }
   $("clearButton")?.addEventListener("click", () => {
     $("hamBultenInput").value = "";
     previousBulletinText = "";

@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "ea40e433c658b293185104a87156eb53d25456147b7a921d976c5662c76c8208",
+    "index.html": "4dfa773a114765d0b6a29c6809182bd7fae80e5151df870f502feb1904d82f6c",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -141,6 +141,7 @@
     "lib/unit-price.js": "e94b5e8ae166d502b720a967f6e388cb6da61b0ac4d107469100960b5721780a",
     "lib/v290-locks.js": "a2b7bd238a34f98e2b1979a4e0dda36667ebfa4809120eb00d3c76f56da9ed1c",
     "lib/v290-orchestrator.js": "7435255eacedb4d54fffde10e1f6003b8317e9305c81c253639a4da64932fb8e",
+    "lib/v309-engine.js": "a5c4783994a15a264141f01f269df68c2e42f46b443dd43b704e2f60303a2bca",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
     "lib/walk-forward-store.js": "d05daa283cb28b477bacd7c03b3260ab636d5a639f9bad37643defeee179b3f4",
@@ -152,12 +153,13 @@
     "parser.js": "2a58ec2cf3a65b7d91de27985112ba429ddcd85fe8ec7bc0af6fdab44229d56e",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a7a3472c39e2c60e51649e186d4fc94b31ffe5fe7baffef062a7d4f10e68f25c",
-    "script.js": "d3dcab20a90e81e9c6ffad17f49924b4f73151ab3c403d7de24755c602c0f5e2",
+    "script.js": "ea8b0de731f393c6a901240365c44beef21030842ef59a2e698e8ed5be34faad",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
     "scripts/blind-backtest.js": "0060c839695881db767d855c865ee012ec817b97a6d2ed4f377b83c9dfd69d88",
     "scripts/build-check.js": "704c4d4d8d146dd3b1a070cef4a8dac4780d1555a2cd541b7751cf180eace28b",
+    "scripts/build-v309-browser.js": "6900f96ee725a54e6799cd9df50bcc1f63c4a9616304da93f47baee9bbbc78fb",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/coupon-gate.js": "520596251967c5d0ff2abb2ccfee611418f3c6ba44a3bbf2ed1c810dd88c0b41",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
@@ -174,11 +176,11 @@
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
-    "scripts/ui-browser-health.js": "2f2a22665bbc4bf3d88ac88072240522da35bdaf9bfb69021939c409242d70a1",
+    "scripts/ui-browser-health.js": "71bf88d815a9ff213c37a0d514cca378a1fc52908abecb7827edad9410f3a9c4",
     "scripts/ui-health-check.js": "8a4be142e7aae61c90cbfd9bf7c9e861bfce0d62c7708c673c30c8d7bd29aa21",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "20ef0066467140d1a02796dc5f586b9d7d71dd19fea61341806db133b3582379",
+    "service-worker.js": "77f4e8f034bd74c243ad3df6cf954faf466f08ef73c326d9327c16e4f78a928d",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -5242,6 +5244,69 @@
       "approvedBy": "kullanici",
       "date": "2026-12-17",
       "reason": "v308: yerli/yabancı birim fiyat büyük-harf onarımı (İZMİR gibi BÜYÜK pist adları 1,25 TL) + sürüm hizası"
+    },
+    {
+      "file": "index.html",
+      "sha256": "19b84880169f280ff074d81159baff0afdc7fa1d790c6c24e8b540bce859265b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v309: izole sendika motoru (8 robot + kalkan) arayüze baglandi; lib/v309-engine.js tarayici paketi eklendi, script.js/index.html/service-worker.js motor anahtari + capraz kupon sigortasi + yaris sonrasi karne/otopsi ile guncellendi"
+    },
+    {
+      "file": "lib/v309-engine.js",
+      "sha256": "a5c4783994a15a264141f01f269df68c2e42f46b443dd43b704e2f60303a2bca",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v309: izole sendika motoru (8 robot + kalkan) arayüze baglandi; lib/v309-engine.js tarayici paketi eklendi, script.js/index.html/service-worker.js motor anahtari + capraz kupon sigortasi + yaris sonrasi karne/otopsi ile guncellendi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "928620accf101179bc1f6569df51892109367640951f5da7fece83aa6bc22327",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v309: izole sendika motoru (8 robot + kalkan) arayüze baglandi; lib/v309-engine.js tarayici paketi eklendi, script.js/index.html/service-worker.js motor anahtari + capraz kupon sigortasi + yaris sonrasi karne/otopsi ile guncellendi"
+    },
+    {
+      "file": "scripts/build-v309-browser.js",
+      "sha256": "31469f57a228bf9331f3d03a60ddc50241896cffbdf2356a702b548cb5304bfa",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v309: izole sendika motoru (8 robot + kalkan) arayüze baglandi; lib/v309-engine.js tarayici paketi eklendi, script.js/index.html/service-worker.js motor anahtari + capraz kupon sigortasi + yaris sonrasi karne/otopsi ile guncellendi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "77f4e8f034bd74c243ad3df6cf954faf466f08ef73c326d9327c16e4f78a928d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v309: izole sendika motoru (8 robot + kalkan) arayüze baglandi; lib/v309-engine.js tarayici paketi eklendi, script.js/index.html/service-worker.js motor anahtari + capraz kupon sigortasi + yaris sonrasi karne/otopsi ile guncellendi"
+    },
+    {
+      "file": "scripts/build-v309-browser.js",
+      "sha256": "6900f96ee725a54e6799cd9df50bcc1f63c4a9616304da93f47baee9bbbc78fb",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v309: tarayici paketleyici test edilebilir hale getirildi (module.exports + build() icinde sembol haritasi) ki lib/v309-engine.js tazeligi testle pinlensin"
+    },
+    {
+      "file": "index.html",
+      "sha256": "4dfa773a114765d0b6a29c6809182bd7fae80e5151df870f502feb1904d82f6c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v309: motor anahtari ust seritte CLS'e yol actigi icin icerik ustune tasindi (CLS 0.0033), v309 dolgusu tam dolgu anahtarini devraldi (hedef %90 -> %99,9)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "ea8b0de731f393c6a901240365c44beef21030842ef59a2e698e8ed5be34faad",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v309: motor anahtari ust seritte CLS'e yol actigi icin icerik ustune tasindi (CLS 0.0033), v309 dolgusu tam dolgu anahtarini devraldi (hedef %90 -> %99,9)"
+    },
+    {
+      "file": "scripts/ui-browser-health.js",
+      "sha256": "71bf88d815a9ff213c37a0d514cca378a1fc52908abecb7827edad9410f3a9c4",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v309: tarayici saglik kapisi 4 yeni v309 kontrolu kazandi (robot dokumu, iki rozet siniri, motor anahtari, capraz kupon sigortasi)"
     }
   ]
 }
