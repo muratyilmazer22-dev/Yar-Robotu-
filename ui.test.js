@@ -776,8 +776,8 @@ test('the coupon card shows the budget usage ratio and the version badge matches
   // v290: bütçe kullanım oranı kupon kartında net gösterilir; v293 veri eksik modu rozetleri ekler; v300 sürümü.
   assert.match(script, /bütçenin %\$\{Math\.round\(\(coupon\.total \/ coupon\.budget\) \* 100\)\}'i/);
   assert.match(script, /const budgetUsage = coupon\.budget > 0/);
-  assert.match(worker, /race-analysis-shell-v306/);
-  assert.match(html, /Sürüm v306/);
+  assert.match(worker, /race-analysis-shell-v307/);
+  assert.match(html, /Sürüm v307/);
 });
 
 test('the service worker removes older shell caches after the new cache is complete', () => {
@@ -898,7 +898,10 @@ test('v301: workout and missing-time layers are additive and never bypass the gu
   assert.match(script, /const workoutRanked = window\.RaceFeatureFlags\?\.isEnabled\?\.\("workoutBoost"\) === false/);
   assert.match(script, /guard\("workoutBoost", \(\) => window\.RaceWorkoutBulletin\?\.protectRanking/);
   assert.match(script, /guard\("missingTimeEstimate", \(\) => window\.RaceDistanceEstimate\?\.protectRanking/);
-  assert.match(script, /const displayRanked = activeModel\.source === "shared-validated" \? estimateRanked/);
+  // v307: yan sinyal tavanı (capSideSignals) idman/tahmin katmanlarından SONRA uygulanır ve
+  // gösterim sırası bu çıktıdan üretilir.
+  assert.match(script, /const cappedRanked = window\.RaceEdgeProtection\?\.capSideSignals/);
+  assert.match(script, /const displayRanked = activeModel\.source === "shared-validated" \? cappedRanked/);
   // Yapıştırılan idman ayrıştırmadan önce ayrılır; parser idman satırlarını at saymaz.
   assert.match(script, /window\.RaceWorkoutBulletin\?\.splitWorkout\?\.\(input\)/);
   assert.match(script, /const parsed = parseRaces\(bulletinText, \{ venue, alreadySplit: true \}\)/);

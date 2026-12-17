@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v306";
+const APP_VERSION = "v307";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -2112,11 +2112,16 @@ function scoreRace(race, options = {}) {
   const estimateRanked = window.RaceFeatureFlags?.isEnabled?.("missingTimeEstimate") === false
     ? workoutRanked
     : window.RaceErrorBoundary?.guard("missingTimeEstimate", () => window.RaceDistanceEstimate?.protectRanking(race, workoutRanked, { weights: activeModel.modelWeights || BASE_WEIGHTS }) || workoutRanked, workoutRanked) || workoutRanked;
+  // v307 — TOPLAM yan sinyal tavanı: maiden koruması + kenar koruması + v290 + idman/tahmin
+  // katmanlarının toplam etkisi çekirdek (scoring.js) puanına göre en fazla ±4,0 puandır.
+  const cappedRanked = window.RaceEdgeProtection?.capSideSignals
+    ? window.RaceErrorBoundary?.guard("sideSignalCap", () => window.RaceEdgeProtection.capSideSignals(estimateRanked, ranked, { weights: activeModel.modelWeights || BASE_WEIGHTS }) || estimateRanked, estimateRanked) || estimateRanked
+    : estimateRanked;
   const tempoProxy = featureFlags.tempoProxy === false
     ? null
     : window.RaceErrorBoundary?.guard("tempoProxy", () => window.RaceTempoProxy?.tempoProxy?.(ranked) || null, null) || null;
-  v290Ranked.forEach((horse) => { horse.tempoProxy = tempoProxy; });
-  const displayRanked = activeModel.source === "shared-validated" ? estimateRanked : window.RaceScoring.sortByMarketRank(estimateRanked);
+  cappedRanked.forEach((horse) => { horse.tempoProxy = tempoProxy; });
+  const displayRanked = activeModel.source === "shared-validated" ? cappedRanked : window.RaceScoring.sortByMarketRank(cappedRanked);
   if (activeModel.source !== "shared-validated") displayRanked.marketFirst = true;
   scoreCache.set(race, displayRanked);
   return displayRanked;

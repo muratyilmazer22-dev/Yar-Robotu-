@@ -559,6 +559,46 @@
       .trim();
   }
 
+  // TJK koşu başlığı saatle bitişik gelir ("1. Koşu 14.00ŞARTLI 1 , 1200 Kum") ve sınıf adının
+  // önüne "--:--" (handikap ilan saati yer tutucusu) basar. `race.type` bu yüzden ham başlık
+  // metni değil, tek bir kanonik sınıf etiketi olmalıdır: ŞARTLI 1, MAIDEN, HANDİKAP 14, KV-7 …
+  // Eşleşme bulunamazsa "AÇIK" yazılır; hiçbir koşuda `race.type` boş kalmaz.
+  const RACE_CLASS_RULES = [
+    { key: 'MAIDEN', pattern: /\bmaiden\b|\bbakire\b/, numbered: null },
+    { key: 'ŞARTLI', pattern: /\bsartli\b/, numbered: /\bsartli\s*[-/]?\s*(\d{1,2})/ },
+    { key: 'HANDİKAP', pattern: /\bhandikap\b|\bhandicap\b/, numbered: /\b(?:handikap|handicap)\s*[-/]?\s*(\d{1,2})/ },
+    { key: 'GRUP', pattern: /\bgrup\b|\bgroup\b/, numbered: /\b(?:grup|group)\s*[-/]?\s*(\d{1,2})/ },
+    { key: 'KV', pattern: /\bkv\b/, numbered: /\bkv\s*[-/]?\s*(\d{1,2})/ },
+    { key: 'SATIŞ', pattern: /\bsatis\b|\bclaiming\b/, numbered: /\b(?:satis|claiming)\s*[-/]?\s*(\d{1,2})/ }
+  ];
+
+  function canonicalRaceType(value) {
+    // TJK saati sınıf adına BİTİŞİK basar ("14.00ŞARTLI 1"): fold sonrası "14.00sartli" olur ve
+    // `\bsartli\b` sözcük sınırı bulamaz. Rakam→harf sınırına boşluk koyarak ayırırız.
+    const normalized = fold(value)
+      .replace(/(\d)(?=[a-z])/g, '$1 ')
+      .replace(/[()]/g, ' ');
+    if (!normalized.trim()) return null;
+    for (const rule of RACE_CLASS_RULES) {
+      if (!rule.pattern.test(normalized)) continue;
+      const numbered = rule.numbered ? normalized.match(rule.numbered) : null;
+      if (!numbered) return rule.key;
+      return rule.key === 'KV' ? `KV-${numbered[1]}` : `${rule.key} ${numbered[1]}`;
+    }
+    if (/\bacik\b|\bopen\b/.test(normalized)) return 'AÇIK';
+    return null;
+  }
+
+  // Başlıktaki saat yer tutucusunu ("--:--") ve "devam" ekini temizler; sınıf adı kalmıyorsa
+  // (ör. yalnız "1800 Çim") görünen başlık korunur ama `race.type` kanonik etiketten gelir.
+  function cleanRaceTitle(value) {
+    return humanizeRaceText(String(value || '')
+      .replace(/^\s*(?:--?[:.]--?|--?\d{1,2}[:.]\d{2})\s*/, '')
+      .replace(/\(\s*devam\s*\)/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim());
+  }
+
   function parseRaceDistanceSurface(detail) {
     const text = String(detail || '')
       .replace(/\b\d{4}-\d{1,2}-\d{1,2}\b/g, ' ')
@@ -870,6 +910,7 @@
       status: 'scheduled',
       title: 'Koşu',
       raceType: '',
+      type: 'AÇIK',
       distance: null,
       surface: '',
       weather: conditions.weather,
@@ -948,15 +989,21 @@
         const [hours, minutes] = rawTime.split(/[.:]/).map(Number);
         const timeIsValid = Boolean(rawTime) && hours <= 23 && minutes <= 59;
         const detail = humanizeRaceText(`${timeIsValid ? '' : rawTime} ${raceHeader[3] || ''}`.trim());
-        const displayDetail = humanizeRaceText(detail.replace(/^\s*\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\s*/, '').trim());
+        const displayDetail = cleanRaceTitle(detail.replace(/^\s*\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\s*/, '').trim());
         const raceConditions = parseRaceDistanceSurface(detail);
-        const raceTitle = displayDetail.split(/[;,]/).map((part) => part.trim()).find(Boolean) || 'Koşu';
+        const rawTitle = displayDetail.split(/[;,]/).map((part) => part.trim()).find(Boolean) || 'Koşu';
+        // Kanonik sınıf etiketi: başlıkta sınıf adı yoksa (ör. yalnız "1800 Çim") koşu türü
+        // "AÇIK" olur; böylece `race.type` hiçbir TJK koşusunda boş kalmaz.
+        const canonicalType = canonicalRaceType(rawTitle) || canonicalRaceType(detail) || 'AÇIK';
+        const titleHasClass = Boolean(canonicalRaceType(rawTitle));
+        const raceTitle = titleHasClass || canonicalType !== 'AÇIK' ? rawTitle : 'Açık';
         current = {
           no: Number(raceHeader[1]),
           time: timeIsValid ? rawTime : '',
           status: raceStatusFromText(detail) !== 'scheduled' ? raceStatusFromText(detail) : options.resultContext ? 'finished' : 'scheduled',
           title: raceTitle,
           raceType: raceTitle,
+          type: canonicalType,
           distance: raceConditions.distance,
           surface: raceConditions.surface,
           weather: conditions.weather,
@@ -1467,5 +1514,5 @@
     return parseRacesDetailed(text, options).races;
   }
 
-  return { parseRaces, parseRacesDetailed, parseRaceConditions, parseBulletinMetadata, parseBulletinVenues, parseTack, parseMargin, parseOdds, parseRaceDistanceSurface, detectBulletinCurrency, COUNTRIES, FOREIGN_VENUES };
+  return { parseRaces, parseRacesDetailed, parseRaceConditions, parseBulletinMetadata, parseBulletinVenues, parseTack, parseMargin, parseOdds, parseRaceDistanceSurface, detectBulletinCurrency, canonicalRaceType, cleanRaceTitle, COUNTRIES, FOREIGN_VENUES };
 });

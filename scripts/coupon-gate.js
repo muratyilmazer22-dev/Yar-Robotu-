@@ -149,8 +149,18 @@ function collectPools(scored, budget, unit) {
     if (entries.some((entry) => !entry)) continue;
     const units = entries.map((entry) => selectionUnits(entry.scores));
     const winners = entries.map((entry) => entry.winner);
+    // v307: canlı yol tam yarış nesnesini geçirir (raceType/type dâhil). Sınıf bilgisi olmadan
+    // zorlu ayak (Maiden/Şartlı 1/kalabalık Handikap) ağırlığı ölçülemiyordu; kapı artık üretimle
+    // aynı nesneyi kurar.
     const liveLegs = entries.map((entry, index) => protection.buildLeg(
-      { no: Number(window.races[index].race_no), distance: Number(entry.row.program?.distance) || 0, surface: entry.row.program?.surface || '' },
+      {
+        no: Number(window.races[index].race_no),
+        distance: Number(entry.row.program?.distance) || 0,
+        surface: entry.row.program?.surface || '',
+        raceType: entry.row.program?.raceType || entry.row.program?.title || '',
+        type: entry.row.program?.type || '',
+        title: entry.row.program?.title || ''
+      },
       units[index],
       { foreignContext: false }
     ));
