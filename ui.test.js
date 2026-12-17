@@ -776,8 +776,8 @@ test('the coupon card shows the budget usage ratio and the version badge matches
   // v290: bütçe kullanım oranı kupon kartında net gösterilir; v293 veri eksik modu rozetleri ekler; v300 sürümü.
   assert.match(script, /bütçenin %\$\{Math\.round\(\(coupon\.total \/ coupon\.budget\) \* 100\)\}'i/);
   assert.match(script, /const budgetUsage = coupon\.budget > 0/);
-  assert.match(worker, /race-analysis-shell-v301/);
-  assert.match(html, /Sürüm v301/);
+  assert.match(worker, /race-analysis-shell-v302/);
+  assert.match(html, /Sürüm v302/);
 });
 
 test('the coupon card reports the unused budget and the opt-in full-fill toggle exists', () => {
@@ -800,7 +800,7 @@ test('the coupon card reports the unused budget and the opt-in full-fill toggle 
   assert.match(html, /KURAL A/);
 });
 
-test('v301: single-screen workout entry, live status strip and unlimited bulletin textarea', () => {
+test('v302: single-box stacked workout entry, live status strip and unlimited bulletin textarea', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
@@ -812,15 +812,14 @@ test('v301: single-screen workout entry, live status strip and unlimited bulleti
   // Karakter sınırı yok (limitsiz; 500.000 karakterlik iki bülten kırpılmaz).
   assert.doesNotMatch(bulletinCard, /<textarea[^>]*maxlength=/, 'the bulletin textarea must not truncate input');
   assert.match(html, /id="bultenDogrulamaSeridi"[^>]*class="bulletin-status-strip"[^>]*role="status"/);
-  assert.match(html, /id="pasteWorkoutButton"[^>]*>\+ İdman Yapıştır</);
-  // Buton panodan okur ve açık ayırıcıyla bültenin sonuna ekler; pano reddedilirse kullanıcıya yol gösterir.
-  assert.match(script, /pasteWorkoutButton"\)\?\.addEventListener\("click", async \(\) =>/);
-  assert.match(script, /navigator\.clipboard\?\.readText\?\.\(\)/);
-  assert.match(script, /window\.RaceWorkoutBulletin\?\.MARKER/);
-  assert.match(script, /Panoya erişilemedi/);
+  // v302: ayrı "+ İdman Yapıştır" butonu YOK; kullanıcı tek kutuya altlı-üstlü yapıştırır.
+  assert.doesNotMatch(html, /pasteWorkoutButton/);
+  assert.doesNotMatch(html, /\+ İdman Yapıştır/);
+  assert.doesNotMatch(script, /pasteWorkoutButton/);
   // Canlı doğrulama şeridi: koşu/at sayısı, idman eşleşmesi ve yarım kopyalama uyarısı.
   assert.match(script, /function updateBulletinStatusStrip/);
   assert.match(script, /function scheduleBulletinStatus/);
+  assert.match(script, /scheduleBulletinStatus\(300\)/);
   assert.match(script, /Bülten: \$\{inspection\.raceCount\} Koşu \(\$\{inspection\.horseCount\} At\)/);
   assert.match(script, /İdman: \$\{workout\.races\}\/\$\{workout\.totalRaces\} koşu · \$\{workout\.horses\} at eşleşti/);
   assert.match(script, /inspection\.truncations/);
@@ -843,7 +842,7 @@ test('v301: workout and missing-time layers are additive and never bypass the gu
   assert.match(script, /const displayRanked = activeModel\.source === "shared-validated" \? estimateRanked/);
   // Yapıştırılan idman ayrıştırmadan önce ayrılır; parser idman satırlarını at saymaz.
   assert.match(script, /window\.RaceWorkoutBulletin\?\.splitWorkout\?\.\(input\)/);
-  assert.match(script, /const parsed = parseRaces\(bulletinText, \{ venue \}\)/);
+  assert.match(script, /const parsed = parseRaces\(bulletinText, \{ venue, alreadySplit: true \}\)/);
   assert.match(script, /window\.RaceWorkoutBulletin\?\.attachToRaces\(parsed\.races, workoutText/);
   assert.match(script, /window\.RaceDistanceEstimate\?\.attachToRaces\(parsed\.races/);
   assert.match(script, /findHorseStarts\?\.\(raceContextArchive, name, couponDate\)/);
