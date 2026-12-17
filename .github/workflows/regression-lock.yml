@@ -1,0 +1,43 @@
+name: v300 regression lock
+
+# Her push ve PR'da çalışır. `npm test` (v300 regresyon kilidi dahil) geçmezse iş kırmızı olur
+# ve birleştirme/deploy durur.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v300-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression-lock:
+    name: Regression lock (rules book + 4 pinned tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Verify the rules mirror matches config/rules.json
+        run: node scripts/sync-rules.js --check
+      - name: Run the v300 regression lock tests
+        run: node --test tests/regression-lock.test.js
+      - name: Run full test suite
+        run: npm test
+      - name: Run end-to-end smoke test
+        run: npm run smoke
+      - name: Verify system lock
+        run: npm run lock:verify
+      - name: Run build gate (frozen core + version)
+        run: npm run build

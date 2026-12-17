@@ -142,7 +142,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /venueDetectTimer/);
   assert.match(script, /singleRecommendationsMarkup/);
   assert.match(script, /Tek önerileri · Tek güven skoru/);
-  assert.match(script, /recommendedUnitPrice/);
+  assert.match(script, /resolveUnitPrice/);
   assert.match(html, /id="birimFiyatOneri"/);
   assert.doesNotMatch(script, /sonucluBultenInput"\)\?\.addEventListener\("paste"/);
   assert.doesNotMatch(script, /Altılı başlangıçları çakışıyor/);
@@ -763,9 +763,9 @@ test('the coupon card shows the budget usage ratio and the version badge is v293
   const script = fs.readFileSync(path.join(__dirname, 'script.js'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   const worker = fs.readFileSync(path.join(__dirname, 'service-worker.js'), 'utf8');
-  // v290: bütçe kullanım oranı kupon kartında net gösterilir; v293 veri eksik modu rozetleri ekler.
+  // v290: bütçe kullanım oranı kupon kartında net gösterilir; v293 veri eksik modu rozetleri ekler; v300 sürümü.
   assert.match(script, /bütçenin %\$\{Math\.round\(\(coupon\.total \/ coupon\.budget\) \* 100\)\}'i/);
   assert.match(script, /const budgetUsage = coupon\.budget > 0/);
-  assert.match(worker, /race-analysis-shell-v293/);
-  assert.match(html, /Sürüm v293/);
+  assert.match(worker, /race-analysis-shell-v300/);
+  assert.match(html, /Sürüm v300/);
 });
