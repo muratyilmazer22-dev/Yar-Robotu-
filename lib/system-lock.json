@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "601bef6d0370ad300474c1a1e1b2d90b203954ef9756b8bcfc44bb19566ae971",
+    "index.html": "bb51921ae48d93080942fbe2abe2d1aa1dc6c7bb6bce8c4607b11dda3c12823f",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -104,10 +104,10 @@
     "lib/probability-calibration.js": "37de888e4b249df0c8f1a046940359ea45c1406b2bacf1aa4dbe98abcf7096e4",
     "lib/program-fields.js": "f34443dec993b8ce4b1f60d16e4f6e8910182efefcea8eaf1e255b9909936edd",
     "lib/program-snapshot.js": "279501a3b826fc655dbc1f0a08dba440b3175d7a022aad25fcf9dd1f78dd2d44",
-    "lib/race-commentary.js": "c54efb79f17350617a72b9b8cf88c590ee02e012e26ee467e2880e5991e0e581",
+    "lib/race-commentary.js": "f5ed4f110f5d2c73cb96977d182a84b3ce9ea56a9e655e187e6e33a43ddc7625",
     "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
-    "lib/race-edge-protection.js": "7e2714e9fa9478ef619d8b500cc61e8822310ea1e3016450b36c6bea3b2e8024",
+    "lib/race-edge-protection.js": "7df00f69abc7df4240bd3437516efb9c34c1eaab923c11e04fb0cc7f47fef3aa",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
     "lib/ranking-change-watch.js": "3e961df000108300201eee300a035dc57c584a6bdeb51551de4dfac86b753aec",
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
@@ -142,7 +142,7 @@
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
     "lib/walk-forward-store.js": "d05daa283cb28b477bacd7c03b3260ab636d5a639f9bad37643defeee179b3f4",
-    "lib/workout-bulletin.js": "71a93bfb46bb19d3c3bbc8d002ede4b3afab00ff1a38f387c1635bb69e53fdfd",
+    "lib/workout-bulletin.js": "2250f3ede4cae3f829872ecde63c59ca0e4647a5ca0894082d5ccd0131bdce00",
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
@@ -150,7 +150,7 @@
     "parser.js": "82d1ab556dd9a4a481a601045149a6852c1bd2ab5d04f35c1de7177e292669da",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a7a3472c39e2c60e51649e186d4fc94b31ffe5fe7baffef062a7d4f10e68f25c",
-    "script.js": "caeab64f14aba6ced4f408a66aee9cbf40aa6188d648cefb06c2ea0f1a926c36",
+    "script.js": "29824a1727a41d2550d6095922b9e8f72808f2b4fbb0a260089b24195cca8b79",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -176,7 +176,7 @@
     "scripts/ui-health-check.js": "a60cab6ce1521387580a1fdf792864486ca5232797fc27d7b5e25f97642f8b86",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "e4c353af5115a0dc01e5ea9ad7acd97bdd890ac347c58d07c95e65ea003fc428",
+    "service-worker.js": "46330744abb8ee039466a476e7ce25e26071e616f0cf3719fd6a3d1a0a29fa9a",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -4953,6 +4953,48 @@
       "approvedBy": "kullanici",
       "date": "2026-12-17",
       "reason": "v303 final: service worker baytı güncellendi (dönen istemciler yeni script/workout-bulletin ve yorum alsın)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "bb51921ae48d93080942fbe2abe2d1aa1dc6c7bb6bce8c4607b11dda3c12823f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v304 idman jokeyi = yaris jokeyi uyumu: workout-bulletin jokey eslestirme, race-edge sinirli bonus, race-commentary somut kanit, surum v304"
+    },
+    {
+      "file": "lib/race-commentary.js",
+      "sha256": "f5ed4f110f5d2c73cb96977d182a84b3ce9ea56a9e655e187e6e33a43ddc7625",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v304 idman jokeyi = yaris jokeyi uyumu: workout-bulletin jokey eslestirme, race-edge sinirli bonus, race-commentary somut kanit, surum v304"
+    },
+    {
+      "file": "lib/race-edge-protection.js",
+      "sha256": "7df00f69abc7df4240bd3437516efb9c34c1eaab923c11e04fb0cc7f47fef3aa",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v304 idman jokeyi = yaris jokeyi uyumu: workout-bulletin jokey eslestirme, race-edge sinirli bonus, race-commentary somut kanit, surum v304"
+    },
+    {
+      "file": "lib/workout-bulletin.js",
+      "sha256": "2250f3ede4cae3f829872ecde63c59ca0e4647a5ca0894082d5ccd0131bdce00",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v304 idman jokeyi = yaris jokeyi uyumu: workout-bulletin jokey eslestirme, race-edge sinirli bonus, race-commentary somut kanit, surum v304"
+    },
+    {
+      "file": "script.js",
+      "sha256": "29824a1727a41d2550d6095922b9e8f72808f2b4fbb0a260089b24195cca8b79",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v304 idman jokeyi = yaris jokeyi uyumu: workout-bulletin jokey eslestirme, race-edge sinirli bonus, race-commentary somut kanit, surum v304"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "46330744abb8ee039466a476e7ce25e26071e616f0cf3719fd6a3d1a0a29fa9a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-17",
+      "reason": "v304 idman jokeyi = yaris jokeyi uyumu: workout-bulletin jokey eslestirme, race-edge sinirli bonus, race-commentary somut kanit, surum v304"
     }
   ]
 }
