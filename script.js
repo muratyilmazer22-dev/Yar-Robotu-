@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v301";
+const APP_VERSION = "v302";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -1758,7 +1758,7 @@ function renderBulletinStatusMarkup(inspection) {
   }
   const warnings = [...(inspection.workoutMissing || []), ...(inspection.truncations || [])]
     .map((item) => `<span class="strip-warn">${escapeHtml(item.message)}</span>`);
-  return [...chips, ...warnings].join("");
+  return [...chips, ...warnings].join(" · ");
 }
 function inspectBulletinText(raw) {
   const text = String(raw || "");
@@ -1768,7 +1768,7 @@ function inspectBulletinText(raw) {
   const split = window.RaceWorkoutBulletin?.splitWorkout?.(text) || { bulletin: text, workoutText: "" };
   const bulletinText = String(split.bulletin || "").trim();
   if (!bulletinText) return null;
-  const parsed = parseRaces(bulletinText, {});
+  const parsed = parseRaces(bulletinText, { alreadySplit: true });
   let workoutSummary = null;
   if (split.workoutText && window.RaceWorkoutBulletin) {
     const table = window.RaceWorkoutBulletin.parseWorkoutTable(split.workoutText);
@@ -1809,7 +1809,7 @@ function updateBulletinStatusStrip() {
     strip.textContent = "Bülten doğrulaması yapılamadı; analiz yine çalışır.";
   }
 }
-function scheduleBulletinStatus(delay = 350) {
+function scheduleBulletinStatus(delay = 300) {
   clearTimeout(bulletinStatusTimer);
   bulletinStatusTimer = window.setTimeout(updateBulletinStatusStrip, delay);
 }
@@ -1825,7 +1825,7 @@ function programBulletinText(text) {
 }
 function parseRaces(text, options = {}) {
   // Result tables never carry a workout block; program bulletins may.
-  const source = options.resultContext ? text : programBulletinText(text);
+  const source = options.resultContext || options.alreadySplit ? text : programBulletinText(text);
   let parseText = source;
   try {
     parseText = window.RaceForeignRace?.mergeAgfContinuationLines?.(source) || source;
@@ -2368,7 +2368,7 @@ function v301Badge(horse) {
     window.RaceDistanceEstimate?.signalBadge?.(horse)
   ].filter(Boolean);
   if (!badges.length) return "";
-  return `<span class="v290-badges" title="v301 idman/tahmini derece sinyali (puanlamaya zaten yansıdı)">${badges.map((badge) => `<span class="v290-badge ${badge.tone === "warn" ? "warn" : "good"}" title="${escapeHtml(badge.title || "")}">${escapeHtml(badge.label)}</span>`).join("")}</span>`;
+  return `<span class="v290-badges" title="v302 idman/tahmini derece sinyali (puanlamaya zaten yansıdı)">${badges.map((badge) => `<span class="v290-badge ${badge.tone === "warn" ? "warn" : "good"}" title="${escapeHtml(badge.title || "")}">${escapeHtml(badge.label)}</span>`).join("")}</span>`;
 }
 function edgeProtectionMarkup(ranked) {
   const horses = Array.isArray(ranked) ? ranked : [];
@@ -3655,7 +3655,7 @@ async function runAnalysis(onProgress) {
   const bulletinDate = metadata.date || "";
   const couponDate = bulletinDate || currentLocalDate();
   const archivedBulletin = archiveBulletin("program", { text: input, date: couponDate, city: couponCity, budget: $("butceInput")?.value || "", unit: $("birimInput")?.value || "" });
-  const parsed = parseRaces(bulletinText, { venue });
+  const parsed = parseRaces(bulletinText, { venue, alreadySplit: true });
   try {
     const scratchCleanup = window.RaceForeignRace?.applyScratches?.(parsed.races);
     if (scratchCleanup?.removed?.length) parsed.scratchedRemoved = scratchCleanup.removed;
@@ -3824,7 +3824,7 @@ async function runAnalysis(onProgress) {
     v301Lines.push(`Kısmi Program Modu (${parsed.races.length} Koşu Analiz Edildi): Altılı Ganyan kuponu için en az 6 koşu gerekir.`);
   }
   const v301Markup = v301Lines.length
-    ? `<div class="hint v301-summary"><strong>v301 analiz notları:</strong> ${v301Lines.map(escapeHtml).join(" ")}</div>`
+    ? `<div class="hint v302-summary"><strong>v302 analiz notları:</strong> ${v301Lines.map(escapeHtml).join(" ")}</div>`
     : "";
   if (verificationTarget) verificationTarget.innerHTML = `<section class="card" aria-live="polite"><h2>Bülten okuma özeti</h2><p class="sub">${escapeHtml(couponCity || "Hipodrom bültende tanınmadı")} · ${escapeHtml(detectedDate)} · ${parsed.races.length} koşu · ${horseCount} at okundu.</p>${v301Markup}${warningMarkup}</section>`;
   const dataHandlingMessage = "Eksik yarış ve at bilgileri uydurulmadı; seyrek veya çelişen sinyallerin etkisi otomatik azaltıldı.";
@@ -5359,7 +5359,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     previousBulletinText = bulletinText;
     saveBulletinDraft("program", { text: bulletinText });
     scheduleVenueDetection(300);
-    scheduleBulletinStatus(350);
+    scheduleBulletinStatus(300);
   });
   let autoAnalyzeTimer;
   const tryAutoAnalyze = () => {
@@ -5380,39 +5380,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     scheduleBulletinStatus(0);
     clearTimeout(autoAnalyzeTimer);
     autoAnalyzeTimer = window.setTimeout(tryAutoAnalyze, 600);
-  });
-  // v301 — "+ İdman Yapıştır": panodaki idman tablosunu mevcut bültenin sonuna açık ayırıcıyla
-  // ekler. Pano erişimi reddedilirse kullanıcıya elle yapıştırma yolu gösterilir; hata atılmaz.
-  $("pasteWorkoutButton")?.addEventListener("click", async () => {
-    const input = $("hamBultenInput");
-    if (!input) return;
-    let clipboardText = "";
-    try {
-      clipboardText = await navigator.clipboard?.readText?.() || "";
-    } catch {
-      clipboardText = "";
-    }
-    if (!clipboardText.trim()) {
-      showMessage($("bultenUyariAlani"), "Panoya erişilemedi. İdman tablosunu bültenin sonuna yapıştırın; başlıkta At No | At Adı | … | İdman Tarihi varsa otomatik ayrılır.", "warning");
-      return;
-    }
-    const base = input.value.trimEnd();
-    if (!base) {
-      showMessage($("bultenUyariAlani"), "Önce bülteni yapıştırın; idman verisi mevcut bültenin sonuna eklenir.", "warning");
-      return;
-    }
-    const workoutTable = window.RaceWorkoutBulletin?.parseWorkoutTable?.(clipboardText);
-    if (!workoutTable?.rows?.length) {
-      showMessage($("bultenUyariAlani"), "Panodaki metin idman tablosu gibi görünmüyor. Başlıkta At No | At Adı | … | İdman Tarihi olmalı.", "warning");
-      return;
-    }
-    input.value = `${base}${window.RaceWorkoutBulletin?.MARKER || "\n\n--- IDMAN_VERISI ---\n\n"}${clipboardText.trim()}`;
-    previousBulletinText = input.value;
-    saveBulletinDraft("program", { text: input.value });
-    bulletinStatusCache = { key: "", inspection: null };
-    scheduleBulletinStatus(0);
-    scheduleVenueDetection(300);
-    showMessage($("bultenUyariAlani"), "İdman verisi bültenin sonuna eklendi. Analizi başlatınca eşleşen atlarda hız endeksi puanlamaya katılır.", "success");
   });
   syncVenueFromBulletin($("hamBultenInput")?.value || "");
   updateBulletinStatusStrip();
