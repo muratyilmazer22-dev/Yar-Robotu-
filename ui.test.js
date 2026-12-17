@@ -874,6 +874,8 @@ test('v303 final: analysis starts without waiting for the archive and caps banko
   assert.match(script, /Arşiv arka planda hazırlanacak; analiz başlıyor/);
   assert.doesNotMatch(script, /archiveTimedOut|Geçmiş analiz verisi hazırlanıyor/);
   assert.match(script, /if \(!workoutText\) \{\s*await enrichWithWorkouts/);
+  assert.match(script, /raceSummary\?\.\(race, ranked, \{ foreign, venue: lastCommentaryVenue \}\)/);
+  assert.match(script, /couponCommentary\?\.\(coupon, commentaryRaces, \{ foreign, venue: lastCommentaryVenue \}\)/);
   assert.match(commentary, /function raceTimeOf/);
   assert.match(commentary, /Yabancı bültede idman\/HP yoksa uydurma yok/);
 });

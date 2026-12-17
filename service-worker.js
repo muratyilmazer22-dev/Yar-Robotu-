@@ -1,4 +1,4 @@
-// Sürüm damgası CACHE_NAME ile aynıdır (v303 final): script.js localStorage geçişi, pipeline
+// Sürüm damgası CACHE_NAME ile aynıdır (v303 final · yorum/pist + hızlı analiz): script.js localStorage geçişi, pipeline
 // havuz-geneli legsToPicks düzeltmesi, v290-orchestrator motor erişimi ve merkezi kural kitabı
 // aynı sürümde geldi. Bu yorum SW baytlarını değiştirir; tarayıcı yeni worker'ı kurup
 // APP_FILES'ı cache:"reload" ile yeniden önbelleğe alır, böylece dönen istemciler de güncel
