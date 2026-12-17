@@ -722,6 +722,7 @@ let lastAnalyzedBulletin = "";
 // kupon koruması (banko yok / Gny ağırlığı) bu bayrakla yabancı modda çalışır.
 let bulletinIsForeign = false;
 let lastParsedRaces = [];
+let lastCommentaryVenue = "";
 let lastPreRaceCheck = "";
 // v301: yapıştırılan idman eşleşmesi ve eksik derece tahmini özeti (arayüz + Kurgu kısmi mod).
 let lastWorkoutSummary = null;
@@ -2649,7 +2650,8 @@ function commentaryHorseListMarkup(horses) {
 // v303 — Koşu ve kupon yorumu yalnız GÖRÜNTÜ katmanıdır; puanlama/kupon planına dokunmaz.
 function raceCommentaryMarkup(race, ranked) {
   try {
-    const summary = window.RaceCommentary?.raceSummary?.(race, ranked, {});
+    const foreign = bulletinIsForeign || venueIsForeign({ countryCode: race?.countryCode }, []);
+    const summary = window.RaceCommentary?.raceSummary?.(race, ranked, { foreign, venue: lastCommentaryVenue });
     if (!summary) return "";
     return `<details class="race-commentary"><summary>Koşu yorumu · ${escapeHtml(summary.difficulty.label)}</summary><p class="commentary-notes">${escapeHtml(summary.intro)}</p>${commentaryHorseListMarkup(summary.horses)}${commentaryNotesMarkup(summary.notes)}</details>`;
   } catch (error) {
@@ -2659,7 +2661,24 @@ function raceCommentaryMarkup(race, ranked) {
 }
 function couponCommentaryMarkup(coupon, races, poolTitle) {
   try {
-    const summary = window.RaceCommentary?.couponCommentary?.(coupon, races, {});
+    const foreign = bulletinIsForeign || (Array.isArray(races) && races.some((race) => race?.countryCode && !/^TR$/i.test(String(race.countryCode))));
+    // Kupon ayakları skor/koruma katmanlarından geçerken mesafe/tür/saat alanı düşebilir;
+    // yorum için aynı koşunun parse edilmiş ham kaydından metadata tamamlanır.
+    const parsedRaces = Array.isArray(lastParsedRaces) ? lastParsedRaces : [];
+    const commentaryRaces = (Array.isArray(races) ? races : []).map((race, index) => {
+      const source = parsedRaces.find((entry) => Number(entry?.no) === Number(race?.no)) || parsedRaces[index];
+      if (!source) return race;
+      return {
+        ...race,
+        distance: race?.distance || source.distance,
+        surface: race?.surface || source.surface,
+        raceType: race?.raceType || source.raceType,
+        title: race?.title && race.title !== 'Koşu' ? race.title : source.title,
+        time: race?.time || source.time,
+        city: race?.city || source.city
+      };
+    });
+    const summary = window.RaceCommentary?.couponCommentary?.(coupon, commentaryRaces, { foreign, venue: lastCommentaryVenue });
     if (!summary) return "";
     commentaryTexts.set(poolTitle, summary.plainText);
     const legs = summary.legs.map((leg) => `<article class="commentary-leg"><strong>${leg.legIndex}. Ayak · ${leg.no}. Koşu · ${escapeHtml(leg.difficulty.label)}</strong><p class="commentary-notes">${escapeHtml(leg.intro)}</p>${commentaryHorseListMarkup(leg.horses)}${commentaryNotesMarkup(leg.notes)}</article>`).join("");
@@ -3684,13 +3703,16 @@ async function runAnalysis(onProgress) {
   // scoring context is built with the right venue, then carry on without it if it is slow.
   const pendingVenue = venueDetection.key === bulletinFingerprint(bulletinText) ? venueDetection.pending : null;
   if (pendingVenue) await Promise.race([pendingVenue.catch(() => null), new Promise((resolve) => setTimeout(resolve, 2500))]);
-  const venueCandidates = window.RaceParser.parseBulletinVenues?.(bulletinText) || [];
-  const metadata = metadataWithActiveTrack(bulletinText, window.RaceParser.parseBulletinMetadata(bulletinText), venueCandidates);
+  // Hipodrom/tarih, idman bloğu ayrılmadan ÖNCE tam metinden okunur: splitWorkout menü/toplantı
+  // satırlarını atabildiği için yalnız bülten gövdesinden okumak pisti kaybettiriyordu.
+  const venueCandidates = window.RaceParser.parseBulletinVenues?.(input) || [];
+  const metadata = metadataWithActiveTrack(input, window.RaceParser.parseBulletinMetadata(input), venueCandidates);
   const venue = resolveVenue(metadata, input);
   bulletinIsForeign = venueIsForeign(metadata, venueCandidates)
     || (!venue.city && Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(bulletinText)));
   const venueAmbiguous = !venue.city && venueCandidates.length > 1;
   const couponCity = String(venue.city || "").slice(0, 80);
+  lastCommentaryVenue = couponCity || String(metadata.city || "").slice(0, 80);
   const bulletinDate = metadata.date || "";
   const couponDate = bulletinDate || currentLocalDate();
   const archivedBulletin = archiveBulletin("program", { text: input, date: couponDate, city: couponCity, budget: $("butceInput")?.value || "", unit: $("birimInput")?.value || "" });
