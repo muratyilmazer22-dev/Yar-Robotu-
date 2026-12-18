@@ -246,7 +246,7 @@
     .small-kurgu-best td{background:var(--surface2)}
     [aria-busy="true"]{cursor:progress}
     @media(max-width:720px){.controls{grid-template-columns:1fr 1fr}.controls .btn{grid-column:1/-1}.results-context-controls{grid-template-columns:1fr}.bulletin-budget{grid-template-columns:1fr}}
-    @media(max-width:650px){.shell{padding:14px 12px 56px}.topbar{gap:8px}.card{padding:15px}.section-nav{gap:4px;padding:5px}.section-tab{min-height:42px;padding:8px 5px;font-size:12px}stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:10px}.stat strong{font-size:17px}.results-submit-actions{position:sticky;bottom:0;z-index:5;margin:10px -15px -15px;padding:10px 15px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}.results-submit-actions .btn{width:100%;min-height:48px}.memory-actions{flex-direction:column}.memory-actions .btn{width:100%}input,select,textarea{font-size:16px}}
+    @media(max-width:650px){.shell{padding:14px 12px 56px}.topbar{gap:8px}.card{padding:15px}.section-nav{gap:4px;padding:5px}.section-tab{min-height:42px;padding:8px 5px;font-size:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:10px}.stat strong{font-size:17px}.results-submit-actions{position:sticky;bottom:0;z-index:5;margin:10px -15px -15px;padding:10px 15px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}.results-submit-actions .btn{width:100%;min-height:48px}.memory-actions{flex-direction:column}.memory-actions .btn{width:100%}input,select,textarea{font-size:16px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
     /* Long lists are painted in one pass: deferred card painting skipped content while the
        user scrolled fast, which showed blank cards and changed the scroll height (rubber band). */
@@ -278,6 +278,34 @@
     /* Lightweight busy indicator: fixed 3px bar, no layout shift, visible only while analyzing. */
     body:has(#analyzeButton[aria-busy="true"])::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:60;background:linear-gradient(90deg,transparent,var(--accent),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:yr-progress 1.1s linear infinite;pointer-events:none}
     @keyframes yr-progress{0%{background-position:-40% 0}100%{background-position:140% 0}}
+    /* v313 · yalnız görsel katman: mobil taşma, uzun metin ve rozet sarma onarımları.
+       Puanlama/parser/kupon kodu değişmez; bu kurallar yalnız yerleşimi düzeltir. */
+    .shell,.card,.panel,.kurgu-coupons,.coupon-detail,.race,.coupon-leg,.audit-report{max-width:100%;min-width:0}
+    /* Ayak başlığındaki rozetler tek satırda taşmak yerine alt satıra sarılır. */
+    .coupon-leg>strong{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;min-width:0}
+    .coupon-leg>strong .difficulty-label{margin-left:0}
+    .coupon-leg>strong .intel-badge{white-space:normal;overflow-wrap:anywhere}
+    .coupon-horses{min-width:0}
+    .coupon-horse{max-width:100%}
+    /* Uzun yorum/analiz cümleleri sağdan kesilmez. */
+    .race-commentary p,.coupon-commentary p,.commentary-horse p,.commentary-notes,.coupon-leg-reason,.coupon-intro,.coupon-auto-mode,.coupon-mode-note,.hint,.analysis-note,.intel-line,.horse-reasoning,.horse-reasoning-body,.v309-strategy,.coupon-leg-strategy,.pool-value-line,.alert{white-space:normal;overflow-wrap:break-word;word-break:break-word}
+    /* Çift Katmanlı Denetim Raporu tablosu ekran genişliğine sığar; "Durum" sütunu kesilmez. */
+    .audit-report .analysis-table{min-width:0;width:100%;table-layout:fixed}
+    .audit-report .analysis-table th,.audit-report .analysis-table td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+    .audit-report .analysis-table th:nth-child(1),.audit-report .analysis-table td:nth-child(1){width:36%}
+    .audit-report .analysis-table th:nth-child(2),.audit-report .analysis-table td:nth-child(2){width:22%}
+    .audit-report .analysis-table th:nth-child(3),.audit-report .analysis-table td:nth-child(3){width:42%}
+    @media(max-width:768px){
+      /* overflow-x:clip (hidden yerine) sticky sekmeleri bozmadan taşmayı keser. */
+      .shell{max-width:100%;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+      .card,.race,.coupon-detail,.coupon-leg,.audit-report,.bulletin-status-strip,.kurgu-pool{max-width:100%;min-width:0}
+      /* Ağır gölge ve gereksiz animasyonu mobilde sadeleştir (GPU/CPU tasarrufu). */
+      .section-nav{box-shadow:none}
+      .build-badge{box-shadow:none;bottom:calc(10px + env(safe-area-inset-bottom))}
+      body:has(#analyzeButton[aria-busy="true"])::before{animation:none;background:linear-gradient(90deg,#68a9ff,#35c793)}
+      .race-commentary,.coupon-commentary{padding:8px}
+      .audit-report .analysis-table th,.audit-report .analysis-table td{padding:6px 7px;font-size:12px}
+    }
   </style>
 </head>
 <body>
