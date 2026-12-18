@@ -134,7 +134,7 @@
     "lib/start-experience.js": "c23c8d4e200e81d427a8c7b7e99da09bb372d2cea574d91a1d79d9f8eea378b8",
     "lib/state-schema.js": "f222515253a79272a697ed4ba542275e0c99e33bbb48af0c54181572455098d2",
     "lib/statistics.js": "25285eb8ee91a662aa651a271e67e9d227e7cc0175eaae1f13be1360d7ab9b64",
-    "lib/system-lock.js": "6f2c01eed5900d7138adcce9a181082464252ca4b06fe61e90e8fbff6e93eddf",
+    "lib/system-lock.js": "a2a90a35c52b85c3fabb93d869091c2f4b471d1e099058d3298053e1fd1e223f",
     "lib/tempo-proxy.js": "d2bd24fb8e6cdf2f7b54faccbe7c74ecdf5d663710edfb0a1c57af922a181250",
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
     "lib/tjk-csv.js": "316551ab591b5f9f5a36c0dea4282401ce868b0e546e757ac4ca13f8ff920aef",
@@ -177,11 +177,27 @@
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
-    "scripts/ui-browser-health.js": "434b70513a648bc828f71457547a7b77d15171236d62279f7e46e395e9db15ae",
+    "scripts/ui-browser-health.js": "0072b58173f117bc5d7ec31c8d467030a83c4a1c81273eec4fa41ac597cbbcbb",
     "scripts/ui-health-check.js": "8a4be142e7aae61c90cbfd9bf7c9e861bfce0d62c7708c673c30c8d7bd29aa21",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "service-worker.js": "43cded1b37db590a65e9aad47a07303e9b8792c71b063864390de4e9f5832c64",
+    "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
+    "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
+    "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
+    "src/engine/v309/config.ts": "5405c40c9fcfb3f3fe5fa1b71d83721a8f015695d0f5c2af46af0843c0af1b42",
+    "src/engine/v309/context.ts": "9089e30d8654c317b171e6141f8d4d669102853f161582112fbcefcbb68cd1b7",
+    "src/engine/v309/crossCouponInsurance.ts": "30bbda23d1f6bd23b2ed70624e2976364561250b18386ab1f5c50a22bf4a6e94",
+    "src/engine/v309/index.ts": "41a9adc6afcc8735f56bc1a2cdbb121dea32003a0ab9ec7ac6af854bb7d4b5fe",
+    "src/engine/v309/jockeyTrainerRobot.ts": "253064b4005b0e5bc58febc4667f078a83b53521593aac06fc3f448accfa7ebe",
+    "src/engine/v309/masterOrchestrator.ts": "b03d7cb57cc06ce9f5e9eed8d848918e419d70cf26a52823290d81b9ef45d623",
+    "src/engine/v309/paceTrackPostRobot.ts": "ec040fea294598119b2e1e64f563c3b5202b350e0386c85f91b70ab74b1fceb5",
+    "src/engine/v309/package.json": "b4fea0fd4674886b0154983b9a892f0f07a5d6287d2f727a6a154632349711a5",
+    "src/engine/v309/pedigreeClassRobot.ts": "c56f34720cf6ca35e0cbd9280f3098a83c235bca6450158f9d12847571e25363",
+    "src/engine/v309/postRaceAudit.ts": "f41a59c60e445b43749fbbdc31ca88b7bd20448c6190ca05da9a24288752dca4",
+    "src/engine/v309/prng.ts": "89ec828db0d579b20098fc2c6eefd0d78e8892ccc571c6154757b56f2105cdfe",
+    "src/engine/v309/types.ts": "45125bc2de7fd672f35c8b93ad453417e5c78359cfd1d498608321f8aa3046fe",
+    "src/engine/v309/workoutSpeedRobot.ts": "87f3f7826b1c1a32c908c9264c3a851f36ccc1f3377167ef830ad132f21b9310",
     "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
   },
   "approvals": [
@@ -5371,6 +5387,132 @@
       "approvedBy": "openhands",
       "date": "2026-12-18",
       "reason": "v310 bülten izolasyonu onarımı: aktif bülten analiz başında ilan edilir, arka plan hafıza tazelemesi canlı analizi ezemez, hipodromsuz kartlara metin parmak izli kimlik; puanlama/birim fiyat/kupon çekirdeği değişmedi"
+    },
+    {
+      "file": "lib/system-lock.js",
+      "sha256": "a2a90a35c52b85c3fabb93d869091c2f4b471d1e099058d3298053e1fd1e223f",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
+    },
+    {
+      "file": "scripts/ui-browser-health.js",
+      "sha256": "0072b58173f117bc5d7ec31c8d467030a83c4a1c81273eec4fa41ac597cbbcbb",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
+    },
+    {
+      "file": "src/engine/v309/ambushValueRobot.ts",
+      "sha256": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
+    },
+    {
+      "file": "src/engine/v309/blindBacktest.ts",
+      "sha256": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
+    },
+    {
+      "file": "src/engine/v309/budgetMathRobot.ts",
+      "sha256": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
+    },
+    {
+      "file": "src/engine/v309/config.ts",
+      "sha256": "5405c40c9fcfb3f3fe5fa1b71d83721a8f015695d0f5c2af46af0843c0af1b42",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
+    },
+    {
+      "file": "src/engine/v309/context.ts",
+      "sha256": "9089e30d8654c317b171e6141f8d4d669102853f161582112fbcefcbb68cd1b7",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
+    },
+    {
+      "file": "src/engine/v309/crossCouponInsurance.ts",
+      "sha256": "30bbda23d1f6bd23b2ed70624e2976364561250b18386ab1f5c50a22bf4a6e94",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
+    },
+    {
+      "file": "src/engine/v309/index.ts",
+      "sha256": "41a9adc6afcc8735f56bc1a2cdbb121dea32003a0ab9ec7ac6af854bb7d4b5fe",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
+    },
+    {
+      "file": "src/engine/v309/jockeyTrainerRobot.ts",
+      "sha256": "253064b4005b0e5bc58febc4667f078a83b53521593aac06fc3f448accfa7ebe",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
+    },
+    {
+      "file": "src/engine/v309/masterOrchestrator.ts",
+      "sha256": "b03d7cb57cc06ce9f5e9eed8d848918e419d70cf26a52823290d81b9ef45d623",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
+    },
+    {
+      "file": "src/engine/v309/paceTrackPostRobot.ts",
+      "sha256": "ec040fea294598119b2e1e64f563c3b5202b350e0386c85f91b70ab74b1fceb5",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
+    },
+    {
+      "file": "src/engine/v309/package.json",
+      "sha256": "b4fea0fd4674886b0154983b9a892f0f07a5d6287d2f727a6a154632349711a5",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
+    },
+    {
+      "file": "src/engine/v309/pedigreeClassRobot.ts",
+      "sha256": "c56f34720cf6ca35e0cbd9280f3098a83c235bca6450158f9d12847571e25363",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
+    },
+    {
+      "file": "src/engine/v309/postRaceAudit.ts",
+      "sha256": "f41a59c60e445b43749fbbdc31ca88b7bd20448c6190ca05da9a24288752dca4",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
+    },
+    {
+      "file": "src/engine/v309/prng.ts",
+      "sha256": "89ec828db0d579b20098fc2c6eefd0d78e8892ccc571c6154757b56f2105cdfe",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
+    },
+    {
+      "file": "src/engine/v309/types.ts",
+      "sha256": "45125bc2de7fd672f35c8b93ad453417e5c78359cfd1d498608321f8aa3046fe",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
+    },
+    {
+      "file": "src/engine/v309/workoutSpeedRobot.ts",
+      "sha256": "87f3f7826b1c1a32c908c9264c3a851f36ccc1f3377167ef830ad132f21b9310",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v310 tam kilit: izole v309 robotlari (src/engine/v309) ve test yardimcisi haric tum robot/izolasyon modulleri kilit yuzeyine alindi; bulletin-session/AGF'siz kart tarayici kontrolu eklendi. Puanlama, birim fiyat, ekuri ve kupon cekirdegi degismedi."
     }
   ]
 }
