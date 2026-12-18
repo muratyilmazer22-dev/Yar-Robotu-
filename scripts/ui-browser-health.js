@@ -394,6 +394,34 @@ async function main() {
       tampaRun.ok && !/ZENG|KÜÇÜK HASO|İLBERK HAN/.test(tampaRun.text), `len=${tampaRun.text.length}`);
     assert('foreign coupon carries no horse from the previous domestic bulletin',
       /kolon/.test(tampaCoupons) && !/ZENG|KÜÇÜK HASO|İLBERK HAN/.test(tampaCoupons), `coupons=${tampaCoupons.length}`);
+    // v310 zinciri: Yabancı AGF'siz kart (Gny 999.99 / AGF %0) çökmemeli, "bekleniyor"
+    // etiketiyle kupon kurmalı ve önceki bültenin atlarını taşımamalı.
+    const tampaNoMarket = tampa.split('\n').map((line) => {
+      const cells = line.split('|');
+      if (cells.length < 11 || !/^\s*\d+\s*$/.test(cells[0])) return line;
+      cells[8] = ' 999.99 ';
+      cells[9] = ' %0 ';
+      return cells.join('|');
+    }).join('\n');
+    await setBulletin(tampaNoMarket);
+    const noMarketRun = await waitForRenderedAnalysis();
+    const noMarketBody = await evalJs(`document.body.innerText`);
+    const noMarketCoupons = await evalJs(`(async () => {
+      for (let i = 0; i < 60; i += 1) {
+        const text = document.getElementById('kurguCoupons')?.textContent || '';
+        if (/kolon|bekleniyor|Veri Eksik/i.test(text)) return text;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      return document.getElementById('kurguCoupons')?.textContent || '';
+    })()`);
+    assert('foreign card without AGF/odds analyzes without crashing', noMarketRun.ok, `${noMarketRun.ms} ms · analysis=${noMarketRun.text.length}`);
+    assert('missing market is labelled AGF/Ganyan Bekleniyor instead of an error',
+      /AGF\/Ganyan Bekleniyor/.test(noMarketBody), 'pending label present');
+    assert('missing-market card still builds a coupon', /kolon/.test(noMarketCoupons), `coupons=${noMarketCoupons.length}`);
+    assert('missing-market card carries no domestic horse',
+      !/ZENG|KÜÇÜK HASO|İLBERK HAN/.test(noMarketRun.text) && !/ZENG|KÜÇÜK HASO/.test(noMarketCoupons), 'no domestic names');
+    assert('no NaN/undefined on any tab after the bulletin chain',
+      !/NaN|undefined/.test(await evalJs(`document.body.innerText`)), 'clean text');
     await setBulletin(bursa);
     const domesticAgainRun = await waitForRenderedAnalysis();
     assert('domestic analysis after a foreign one carries no foreign horse',
