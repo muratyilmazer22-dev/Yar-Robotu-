@@ -12,6 +12,8 @@ const pipeline = require('../lib/pipeline');
 const protection = require('../lib/coupon-protection');
 const unitPrice = require('../lib/unit-price');
 const mesh = require('../lib/autonomous-mesh/orchestrator');
+const jockeyPair = require('../lib/jockey-pair');
+const workoutBulletin = require('../lib/workout-bulletin');
 const { createArchiveIndexes, buildScoringRace } = require('../lib/archive-scoring');
 
 const ROOT = path.join(__dirname, '..');
@@ -73,4 +75,36 @@ test('5) 18 mikro-robot circuit-guardian ile çökmeden yanıt verir', () => {
   const malformed = { no: 1, horses: [{ number: 1, name: 'TEST' }] };
   const output = mesh.apply(malformed, [], {});
   assert.ok(Array.isArray(output));
+});
+
+
+test('6) İzmir resmî CSV / başlıksız bülten: analiz sonrası 1.25 TL kalır ve bütçeyi aşmaz', () => {
+  const text = fs.readFileSync(path.join(ROOT, 'fixtures', 'izmir-2026-09-12-r1-r6.txt'), 'utf8');
+  const split = workoutBulletin.splitWorkout(text);
+  assert.ok(!/İZMİR/i.test(split.bulletin), 'idman ayırma toplantı başlığını düşürmeli (senaryo kanıtı)');
+  assert.equal(unitPrice.resolveUnitPrice({ rawText: text }).price, 1.25);
+  const result = pipeline.runAnalysisPipeline(text, { budget: 300, unit: 1.25 });
+  assert.equal(result.ok, true, result.error);
+  assert.ok(result.plan.total <= 300, `total=${result.plan.total}`);
+  assert.ok(result.plan.columns <= 240, `columns=${result.plan.columns}`);
+  const script = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
+  assert.match(script, /syncVenueFromBulletin\(bulletinText, \{ rawText: input \}\);/);
+  assert.doesNotMatch(script, /syncVenueFromBulletin\(bulletinText\);/);
+  assert.match(script, /async function waitForMeshReady/);
+  assert.match(script, /await waitForMeshReady\(1500\);/);
+});
+
+test('7) E.AKPINAR APApranti jokey-at geçmişi null kalmaz', () => {
+  assert.equal(jockeyPair.jockeyNamesMatch('E.AKPINAR APApranti', 'E.AKPINAR'), true);
+  const archive = [{
+    race_date: '2026-01-01',
+    program: { runners: [{ horseNumber: 1, name: 'TEST AT', jockey: 'E.AKPINAR' }] },
+    results: { runners: [{ horseNumber: 1, finishPosition: 1 }] }
+  }];
+  const index = jockeyPair.createIndex(archive);
+  const record = jockeyPair.record(index, { name: 'TEST AT', jockey: 'E.AKPINAR APApranti' }, '2026-12-01');
+  assert.equal(record.starts, 1);
+  assert.equal(record.wins, 1);
+  assert.equal(record.firstTime, false);
+  assert.ok(Number.isFinite(record.fitScore), `fitScore=${record.fitScore}`);
 });

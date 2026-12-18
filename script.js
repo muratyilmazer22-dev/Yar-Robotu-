@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v319.1";
+const APP_VERSION = "v319.2";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -3857,8 +3857,11 @@ function venueIsForeign(metadata, venues) {
   return list.every((venue) => String(venue.countryCode).toLocaleUpperCase("tr-TR") !== "TR");
 }
 
-function syncVenueFromBulletin(text) {
+function syncVenueFromBulletin(text, options = {}) {
   if (!window.RaceParser?.parseBulletinMetadata) return;
+  // Fiyat kararı idman bloğu ayrılmadan ÖNCEKİ tam metinden verilir: splitWorkout toplantı
+  // başlığını düşürebiliyor ve başlıksız yerli kart (resmî TJK CSV) yabancı sanılabiliyor.
+  const priceText = String(options.rawText || text || "");
   const programText = programBulletinText(text);
   let metadata;
   let venues;
@@ -3866,15 +3869,15 @@ function syncVenueFromBulletin(text) {
     ({ metadata, venues } = venueMetadataFor(text));
   } catch {
     setVenueNotice("Hipodrom otomatik algılanamadı; analiz hipodrom etiketi olmadan başlar.", true);
-    updateUnitPriceHint({ apply: true, venueText: "", foreign: Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(text)), rawText: text });
+    updateUnitPriceHint({ apply: true, venueText: "", foreign: Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(priceText)), rawText: priceText });
     return;
   }
   const venueText = [metadata.city, metadata.country].filter(Boolean).join(" · ");
   // v300: hipodrom başlığı yoksa kart satırlardaki ülke kodlarından (ARG/USA/…) tanınır.
-  const foreign = venueIsForeign(metadata, venues) || Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(text));
+  const foreign = venueIsForeign(metadata, venues) || Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(priceText));
   if (metadata.city) {
     setVenueNotice(`${venueText} otomatik algılandı.`);
-    updateUnitPriceHint({ apply: true, venueText, foreign, rawText: text });
+    updateUnitPriceHint({ apply: true, venueText, foreign, rawText: priceText });
     return;
   }
   const record = venueDetectionFor(programText, metadata);
@@ -3882,7 +3885,7 @@ function syncVenueFromBulletin(text) {
     const describe = (detected) => {
       if (detected?.city) {
         setVenueNotice(`${detected.city} · hipodrom içerikten doğrulandı (idman listesinde ${detected.hits}/${detected.total} at eşleşti).`);
-        updateUnitPriceHint({ apply: true, venueText: `${detected.city} · Türkiye`, foreign: false, rawText: text });
+        updateUnitPriceHint({ apply: true, venueText: `${detected.city} · Türkiye`, foreign: false, rawText: priceText });
       } else {
         setVenueNotice("Bültende birden fazla hipodrom var; yarış kartından kesinleştirilemedi, analiz hipodrom etiketi olmadan başlar.");
       }
@@ -3896,11 +3899,11 @@ function syncVenueFromBulletin(text) {
     } else {
       describe(record);
     }
-    updateUnitPriceHint({ apply: true, venueText: record.city ? `${record.city} · Türkiye` : venueText, foreign: record.city ? false : foreign, rawText: text });
+    updateUnitPriceHint({ apply: true, venueText: record.city ? `${record.city} · Türkiye` : venueText, foreign: record.city ? false : foreign, rawText: priceText });
     return;
   }
   setVenueNotice(venues.length > 1 ? "Bültende birden fazla hipodrom var; yarış kartından otomatik belirlenemedi, analiz hipodrom etiketi olmadan başlar." : "");
-  updateUnitPriceHint({ apply: true, venueText, foreign, rawText: text });
+  updateUnitPriceHint({ apply: true, venueText, foreign, rawText: priceText });
 }
 
 function resolveVenue(metadata, text) {
@@ -4289,6 +4292,19 @@ function preRaceCheckMarkup(races, text, previousProgram) {
   if (!notices.length) return "";
   return `<section class="alert pre-race-check" role="status"><strong>Yarış öncesi son kontrol</strong><ul>${notices.map((notice) => `<li>${escapeHtml(notice)}</li>`).join("")}</ul></section>`;
 }
+// v319.2 — Erken yükleme koruması: 22 mesh script'i async yüklenir. Kullanıcı analizi mesh
+// hazır olmadan başlatırsa `buildCoupon` çekirdek planlayıcıya düşer ve v319.1 Maiden 3-slot
+// risk tabanı kaybolur. Kısa süre beklenir; mesh hiç gelmezse çekirdek güvenli yola devam edilir.
+async function waitForMeshReady(timeoutMs = 1500) {
+  if (globalThis.RACE_BOTS_ENABLED !== true || window.RaceAutonomousMesh?.plan) return true;
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    if (window.RaceAutonomousMesh?.plan) return true;
+  }
+  return false;
+}
+
 async function runAnalysis(onProgress) {
   // Bülten odaklı sıfırlama: token bu çağrıdan SONRA alınır, aksi hâlde sıfırlama
   // kendi analizini iptal ederdi.
@@ -4313,7 +4329,8 @@ async function runAnalysis(onProgress) {
     $("hamBultenInput")?.focus();
     return;
   }
-  syncVenueFromBulletin(bulletinText);
+  await waitForMeshReady(1500);
+  syncVenueFromBulletin(bulletinText, { rawText: input });
   // The content check needs the workout lists of the candidate venues; wait for it briefly so the
   // scoring context is built with the right venue, then carry on without it if it is slow.
   const pendingVenue = venueDetection.key === bulletinFingerprint(bulletinText) ? venueDetection.pending : null;

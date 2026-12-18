@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "93a4f741e081c48f6a6c6deec45040da00c7d5309af9176ff1f54d42e47fc487",
+    "index.html": "7527187f87565ea8aa7eec4e2d5712cbc511bdc44e9076fc13d17ac1a01b93db",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -47,10 +47,10 @@
     "lib/archive-validation.js": "6d34efa33d2732b1fa7354133dc2a664b5c4a6a1d8bd387637a130e1eab3e841",
     "lib/audit-report.js": "993eb697a91f1aa35eaa4da131daa94872d7151963679d07f3d8494368c601f4",
     "lib/automatic-learning.js": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
-    "lib/autonomous-mesh/blind-trainer-bot.js": "ed0a2c7c675bcd9cfa3908e52c48c460de9c7b335813fb15e31f91cdd676f03e",
-    "lib/autonomous-mesh/budget-balancer-bot.js": "340338e869d244036297076379ebb68694c145350e8a865e89faf7a396b4b561",
+    "lib/autonomous-mesh/blind-trainer-bot.js": "84f0bfd375176b9c771717b2dd93e2d29b6f5c84a2fa5c4603c3e036b8f603bf",
+    "lib/autonomous-mesh/budget-balancer-bot.js": "8c486da6c6ee752c1af4d2b4f818db7bd14f554b0d1e3ccd241ed0459400e5b9",
     "lib/autonomous-mesh/calibration.js": "31d2e7c0880d0455ad4e818df7e12e8392dab2a94c4486d740a205a815b988a4",
-    "lib/autonomous-mesh/circuit-guardian-bot.js": "2db9ffdaa11a0234a351e9a66218ce8d8d7cc3aa80eeb05d291af9943a226d4e",
+    "lib/autonomous-mesh/circuit-guardian-bot.js": "17422a044ff1883b6a4cac10e6938556ee7911b7ccb813d1b2b55f8c102cc1fa",
     "lib/autonomous-mesh/common.js": "489fd6ea58724346de073db21f77ce9928e1714805c68d313a8e7a47f7964356",
     "lib/autonomous-mesh/conditional-bot.js": "bd129dbd857f2d8b746715cf6528cd41490838883a7b55d8cb205a13b25a870e",
     "lib/autonomous-mesh/equipment-pedigree-bot.js": "34ea8096421ff6350d391665b316db0040557da990ee41a1c06e1f0db09655b9",
@@ -60,7 +60,7 @@
     "lib/autonomous-mesh/maiden-bot.js": "f19f2f2153b0e1ec331324e8f6176341fe2bdbdec421be2d514deb9b22954b35",
     "lib/autonomous-mesh/mesh-kernel.js": "a19033c55d06ddcf006e9239eebfb0337cddbb58506ce819205fc7cbd3b9f56b",
     "lib/autonomous-mesh/noise-cleaner-bot.js": "86f101dc8e473195e714ecf6a778b6ff92eb8bae22598c6f67314feca588c1ee",
-    "lib/autonomous-mesh/orchestrator.js": "2e7125b2c153156e8f1d12e7f487590567b36d21abe9ec6d4779779a6fb629d8",
+    "lib/autonomous-mesh/orchestrator.js": "7d00daf80745cffa5550f6fc174a12352db34a1b0e94414d365ba6770c82a230",
     "lib/autonomous-mesh/price-classifier-bot.js": "c8b840438d1e8d61ce78baf2dd1a5b4dbe679df60794d9919f06198b524c6101",
     "lib/autonomous-mesh/sales-apprentice-bot.js": "fe48e592d30c7263b43f26ef514e6480ccc8faa477877f7c4c32c44f8310b03a",
     "lib/autonomous-mesh/scratch-filter-bot.js": "a29f70a94b6756773e57a5116e7d1c709188b064c134bd179e07175a4507cb77",
@@ -112,7 +112,7 @@
     "lib/intelligence/start-class.js": "b90ba26ba24b27569c5ae8d35b21dc0b423df040d145e1fb7b7e460d3f737cc5",
     "lib/intelligence/support.js": "83a61fd03abc6ed8e2a44b0beddeae487a4786e4f967d116f42bad8071b74bec",
     "lib/intelligence/surprise.js": "8620b609717531ac490b73615d080157c042fb0eb0eb9e5dac1f738b34fc37d8",
-    "lib/jockey-pair.js": "920a4f5d8e66821ca3cc3a399c532b8cb9e954f95daff5f05ab29cc11dbd6d10",
+    "lib/jockey-pair.js": "987e4c4c40bbe8f2f135087b8d37ff5c0d97add76415af53724dfc8fe846b119",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
     "lib/maiden-protection.js": "c72c4d4931f397e7f0440bcea4e8582261f0910ccc2a3386aa1b222858e25450",
     "lib/master-audit-gate.js": "07ed14cb3243ac279de99cef5d0dda8186d7986ec187958b15545035e0005c7d",
@@ -182,7 +182,7 @@
     "parser.js": "a4d49e612edd3a86d62c1e42217c34be13aa0e5a4aed64b90945d8fc8527cd6b",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "f9db2a78838e5e93cceb4e7dbabfea5c5c7836ebbe019e7f2b906441fcf3aaa6",
-    "script.js": "f41f300fa402f2d61cf7de3b2a2eff04526cf466cbd9df2e9b276a19b6bc3734",
+    "script.js": "c6a6eed8aa4e01d09049aca7b79bdebe35aa0fbf0ad5734501759798cf5af8b3",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -205,11 +205,11 @@
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
-    "scripts/ui-browser-health.js": "1b7bc66ca4c175238a4bf899420a424243204c3a231ae3292d8a20ef3d3040cc",
+    "scripts/ui-browser-health.js": "63317f11303bfb3ebee6532c989576a2a54833c0c0024b64a9d3f305658e0af2",
     "scripts/ui-health-check.js": "8a4be142e7aae61c90cbfd9bf7c9e861bfce0d62c7708c673c30c8d7bd29aa21",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "b8ac8c9b5c96da35bcd3f346ca4718f0bf123a739d18d16060fee6375e53ec1f",
+    "service-worker.js": "ed1a4bd29312a7828c3c2b9bcca0e79b6ab19863ebefc05a1a5d1c3b02c28cab",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -6535,6 +6535,69 @@
       "approvedBy": "kullanici",
       "date": "2026-12-18",
       "reason": "v319.1: coupon-protection.js yorum duzeltmesi (davranis ayni) - kalibrasyon taban kilidi + kucuk butce Maiden 3. slot korumasi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "7527187f87565ea8aa7eec4e2d5712cbc511bdc44e9076fc13d17ac1a01b93db",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.2: P0 tam metin birim fiyat (1.25), P1 APApranti jokey eslesmesi, P2 sinyal robotlarinda 0.60 taban / handicap-value serbest, P3 mesh hazir bekleme; UI/CSS/parser/kupon matematigi degismedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/blind-trainer-bot.js",
+      "sha256": "84f0bfd375176b9c771717b2dd93e2d29b6f5c84a2fa5c4603c3e036b8f603bf",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.2: P0 tam metin birim fiyat (1.25), P1 APApranti jokey eslesmesi, P2 sinyal robotlarinda 0.60 taban / handicap-value serbest, P3 mesh hazir bekleme; UI/CSS/parser/kupon matematigi degismedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/budget-balancer-bot.js",
+      "sha256": "8c486da6c6ee752c1af4d2b4f818db7bd14f554b0d1e3ccd241ed0459400e5b9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.2: P0 tam metin birim fiyat (1.25), P1 APApranti jokey eslesmesi, P2 sinyal robotlarinda 0.60 taban / handicap-value serbest, P3 mesh hazir bekleme; UI/CSS/parser/kupon matematigi degismedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/circuit-guardian-bot.js",
+      "sha256": "17422a044ff1883b6a4cac10e6938556ee7911b7ccb813d1b2b55f8c102cc1fa",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.2: P0 tam metin birim fiyat (1.25), P1 APApranti jokey eslesmesi, P2 sinyal robotlarinda 0.60 taban / handicap-value serbest, P3 mesh hazir bekleme; UI/CSS/parser/kupon matematigi degismedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/orchestrator.js",
+      "sha256": "7d00daf80745cffa5550f6fc174a12352db34a1b0e94414d365ba6770c82a230",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.2: P0 tam metin birim fiyat (1.25), P1 APApranti jokey eslesmesi, P2 sinyal robotlarinda 0.60 taban / handicap-value serbest, P3 mesh hazir bekleme; UI/CSS/parser/kupon matematigi degismedi"
+    },
+    {
+      "file": "lib/jockey-pair.js",
+      "sha256": "987e4c4c40bbe8f2f135087b8d37ff5c0d97add76415af53724dfc8fe846b119",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.2: P0 tam metin birim fiyat (1.25), P1 APApranti jokey eslesmesi, P2 sinyal robotlarinda 0.60 taban / handicap-value serbest, P3 mesh hazir bekleme; UI/CSS/parser/kupon matematigi degismedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "c6a6eed8aa4e01d09049aca7b79bdebe35aa0fbf0ad5734501759798cf5af8b3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.2: P0 tam metin birim fiyat (1.25), P1 APApranti jokey eslesmesi, P2 sinyal robotlarinda 0.60 taban / handicap-value serbest, P3 mesh hazir bekleme; UI/CSS/parser/kupon matematigi degismedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "ed1a4bd29312a7828c3c2b9bcca0e79b6ab19863ebefc05a1a5d1c3b02c28cab",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.2: P0 tam metin birim fiyat (1.25), P1 APApranti jokey eslesmesi, P2 sinyal robotlarinda 0.60 taban / handicap-value serbest, P3 mesh hazir bekleme; UI/CSS/parser/kupon matematigi degismedi"
+    },
+    {
+      "file": "scripts/ui-browser-health.js",
+      "sha256": "63317f11303bfb3ebee6532c989576a2a54833c0c0024b64a9d3f305658e0af2",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.2: resmi Izmir CSV analiz sonrasi 1.25 TL + butce icinde kupon tarayici regresyonu (P0)"
     }
   ]
 }

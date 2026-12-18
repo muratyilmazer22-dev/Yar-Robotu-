@@ -270,6 +270,25 @@ async function main() {
     assert('domestic coupon contains no NaN/undefined', !/NaN|undefined/.test(domesticBody), 'no NaN/undefined in rendered text');
     assert('domestic race cards rendered', (await evalJs(`document.querySelectorAll('.race').length`)) > 0, 'race cards > 0');
 
+    // v319.2 P0: resmî TJK CSV'si İkramiye satırı taşımaz; idman ayırma toplantı başlığını
+    // düşürünce fiyat 1.00 TL'ye iniyordu. Analiz sonrası birim 1.25 kalmalı ve kupon bütçeyi aşmamalı.
+    const izmir = fs.readFileSync(path.join(root, 'fixtures/izmir-2026-09-12-r1-r6.txt'), 'utf8');
+    await evalJs(`(() => { const input = document.getElementById('butceInput'); if (input) { input.value = '300'; input.dispatchEvent(new Event('input', { bubbles: true })); } return input?.value || ''; })()`);
+    await setBulletin(izmir);
+    const izmirRun = await waitForRenderedAnalysis();
+    assert('official İzmir CSV analyzes after the workout split', izmirRun.ok, `${izmirRun.ms} ms`);
+    await waitForAnalysis();
+    const izmirUnit = await evalJs(`document.getElementById('birimInput')?.value`);
+    assert('official İzmir CSV keeps 1.25 TL after analysis', Number(izmirUnit) === 1.25, `value=${izmirUnit}`);
+    const izmirCoupons = await evalJs(`[...document.querySelectorAll('#kurguCoupons .coupon-total strong')].map((node) => node.textContent || '')`);
+    const parsedCoupons = izmirCoupons.map((text) => {
+      const match = text.match(/([\d.]+) kolon · ([\d.]+) TL/);
+      return match ? { columns: Number(match[1]), total: Number(match[2]) } : null;
+    }).filter(Boolean);
+    assert('official İzmir CSV renders coupon totals', parsedCoupons.length > 0, izmirCoupons.join(' | '));
+    assert('official İzmir CSV coupons stay within the 300 TL budget', parsedCoupons.every((coupon) => coupon.total <= 300), JSON.stringify(parsedCoupons));
+    assert('official İzmir CSV coupon columns × 1.25 = total', parsedCoupons.every((coupon) => Math.abs(coupon.columns * 1.25 - coupon.total) < 0.01), JSON.stringify(parsedCoupons));
+
     const scroll = await evalJs(`(async () => {
       const doc = document.documentElement;
       const before = doc.scrollHeight;
