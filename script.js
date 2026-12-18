@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v314";
+const APP_VERSION = "v319";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -3247,7 +3247,9 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
   const v309Filling = activeEngineMode() === "v309" && Boolean(window.RaceV309?.fillBudget);
   const planOptions = { smallSix: smallSixMode, surpriseCount, fullFill: v309Filling ? false : fullFill };
   let planned;
-  if (window.RaceEngine?.coupon) {
+  if (globalThis.RACE_BOTS_ENABLED === true && window.RaceAutonomousMesh?.plan) {
+    planned = window.RaceAutonomousMesh.plan(picks, budget, unit, { ...planOptions, mode });
+  } else if (window.RaceEngine?.coupon) {
     planned = window.RaceEngine.coupon.plan(picks, budget, unit, { ...planOptions, mode });
   } else if (window.RaceCouponProtection) {
     planned = window.RaceCouponProtection.planCoupon(picks, budget, unit, mode, planOptions);
@@ -3305,6 +3307,8 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
       safeCoupon
     };
   }
+  // v319 — bütçe dengeleyici riskli ayağı 3 seçime çıkardıysa terfi eden sırayı koru.
+  if (Array.isArray(planned?.picks)) picks = planned.picks;
   // v300 — WILDCARD'LAR KORUMALI PLANDA AKTİF. `applyFormWildcard` (Sinyaller uyumlu form atı) ve
   // `applySurpriseWildcard` (Sürpriz adayı) yalnız kalan bütçeyi kullanır ve plan doğrulamadan
   // geçmezse uygulanmaz; böylece taban/kaos kuralları (KURAL B) bozulmaz.

@@ -46,6 +46,9 @@ jobs:
       - name: Verify system lock
         run: npm run lock:verify
 
+      - name: Build gate (syntax + version + frozen core)
+        run: npm run build
+
       - name: Merge tested commit into main
         env:
           SOURCE_BRANCH: ${{ github.ref_name }}

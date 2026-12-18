@@ -1,7 +1,7 @@
 {
   "lockedAt": "2026-12-18",
   "files": {
-    ".github/workflows/auto-deploy.yml": "4ca73256bfbafa06a805ab699e07f3732c50079893fa76672df002e0b4154aa0",
+    ".github/workflows/auto-deploy.yml": "1e6174ce4d53dbe74ce5a9f65c7a7f753067de6253677bc25d8d7bee0ebc885a",
     ".github/workflows/ci-lock.yml": "444945630abb1d47fe2f5684a42c1ff63c6b7dfe99a9a0ba6cfba18bddf0baf6",
     ".github/workflows/gate-summary.yml": "7d6cce886abb590bce25be7a09b05f434bde757bc30693c7b6293320c7db12c6",
     ".github/workflows/health-check.yml": "2afb7e4662676f34957e4b9f021c61e3faf244d141e25fc3fe8ca4ef464add17",
@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "4100e438572bdd9193eaf8e97b556175bce542dc0d23d7b5a7199b10ae5a7809",
+    "index.html": "6e62ad81d73a649700d8d60023ff9cb5e3d236f55c180eb5e52a10584742eb9e",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -47,6 +47,28 @@
     "lib/archive-validation.js": "6d34efa33d2732b1fa7354133dc2a664b5c4a6a1d8bd387637a130e1eab3e841",
     "lib/audit-report.js": "993eb697a91f1aa35eaa4da131daa94872d7151963679d07f3d8494368c601f4",
     "lib/automatic-learning.js": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
+    "lib/autonomous-mesh/blind-trainer-bot.js": "27d1596a06df31dc886efb6404155ee1fe4d2beca0f44189d93caca72890a541",
+    "lib/autonomous-mesh/budget-balancer-bot.js": "606d1c0e175ed947d469fba5e12bd6b7585976e592cb77508ef58290efc809d2",
+    "lib/autonomous-mesh/calibration.js": "31d2e7c0880d0455ad4e818df7e12e8392dab2a94c4486d740a205a815b988a4",
+    "lib/autonomous-mesh/circuit-guardian-bot.js": "02e95490c1c0d9efdb585031ceed3cac6100b6c20b542ea15058ee1e1f59ed60",
+    "lib/autonomous-mesh/common.js": "489fd6ea58724346de073db21f77ce9928e1714805c68d313a8e7a47f7964356",
+    "lib/autonomous-mesh/conditional-bot.js": "bd129dbd857f2d8b746715cf6528cd41490838883a7b55d8cb205a13b25a870e",
+    "lib/autonomous-mesh/equipment-pedigree-bot.js": "34ea8096421ff6350d391665b316db0040557da990ee41a1c06e1f0db09655b9",
+    "lib/autonomous-mesh/form-momentum-bot.js": "917d2776432aa4563f61a08f3f968adf81b20770fbf45298a50effee9cd0169c",
+    "lib/autonomous-mesh/handicap-bot.js": "20745220ffc2dc2fde2d91be0ff8645d5f7daa856793ce1e8235f453a153ff03",
+    "lib/autonomous-mesh/jockey-apprentice-bot.js": "cc291f78609ddf60bcf740992df97e17c7791764c1daa1a5f519b2d8b881d03c",
+    "lib/autonomous-mesh/maiden-bot.js": "f19f2f2153b0e1ec331324e8f6176341fe2bdbdec421be2d514deb9b22954b35",
+    "lib/autonomous-mesh/mesh-kernel.js": "a19033c55d06ddcf006e9239eebfb0337cddbb58506ce819205fc7cbd3b9f56b",
+    "lib/autonomous-mesh/noise-cleaner-bot.js": "86f101dc8e473195e714ecf6a778b6ff92eb8bae22598c6f67314feca588c1ee",
+    "lib/autonomous-mesh/orchestrator.js": "a6011cd7beeb6751bd20eff3e5b8a690c34318f8f68b61b5fe8e3eb68dbc2c24",
+    "lib/autonomous-mesh/price-classifier-bot.js": "c8b840438d1e8d61ce78baf2dd1a5b4dbe679df60794d9919f06198b524c6101",
+    "lib/autonomous-mesh/sales-apprentice-bot.js": "fe48e592d30c7263b43f26ef514e6480ccc8faa477877f7c4c32c44f8310b03a",
+    "lib/autonomous-mesh/scratch-filter-bot.js": "a29f70a94b6756773e57a5116e7d1c709188b064c134bd179e07175a4507cb77",
+    "lib/autonomous-mesh/slot-repair-bot.js": "fdd49ee962e75d28b8682279e54fed1d1f111bd09a6f6f615ee3c234a5953c10",
+    "lib/autonomous-mesh/stakes-group-bot.js": "9ce94c0988526636cc95327c34773d41c872ff887825ecd8f041057aae146b2e",
+    "lib/autonomous-mesh/track-weather-bot.js": "317cb663a751811040d88ff463848b0cb7d53ab26ead1ecf6df62c52a8fa15f0",
+    "lib/autonomous-mesh/value-hunter-bot.js": "5bb586080f863e1ac5ec95193f4d76105c2615954a47fcf776893ea562240a4d",
+    "lib/autonomous-mesh/workout-linker-bot.js": "3d59d8315c5033305de625406a6ccf7927417b94c5ac0f2ece97a7c127144337",
     "lib/backtest-economics.js": "2e88862fff45cbc9a4c5e363e0960b2c09e9a52bb38d94ce8451ff848d143103",
     "lib/backtest-metrics.js": "1c1dbba842f21a1875aa91fc1f4116ef11d631c2e2e4e1c68687c0362c55dc90",
     "lib/banko-cap.js": "38548af82cca065ece06ad600f21ed241042b61debefa4ede124a7358e8f32e9",
@@ -58,7 +80,7 @@
     "lib/bulletin-status.js": "830e227165e52e2f24d904ed6dfaf08298cb746f84e91e3ca22e124fd21c300c",
     "lib/chaos-legs.js": "1243c5845cd15786c319eb493521265dca144b0abd45fb64df584d5736ac1aca",
     "lib/column-allocation.js": "e677db85f8f8be8e905cd24e45f4e156e4123a5f0e0a50329c46fd4bbe3b22ab",
-    "lib/coupon-engine.js": "4c27952839b6bc7ac53706487a8db1b982a032d3bdbece9e08ea89f0cdfa468a",
+    "lib/coupon-engine.js": "e933ff61a3d95e9514640462c16f47b1f75ad0d4958bc75270ff3a5d79c89708",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
     "lib/coupon-protection.js": "9bc02870fdb1fb3b63443a1ede53e6bddee1f0c4e09cc90b44817c5648877725",
@@ -116,7 +138,7 @@
     "lib/race-commentary.js": "d2b2b5a5087786bb1c1c3f4f14208a8a1f66ae163c6d34d080a87071b0492190",
     "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
-    "lib/race-edge-protection.js": "854e97688c6f903bac6cf31c22f58150dd78320c3937d895f82e29d0c94a63a7",
+    "lib/race-edge-protection.js": "bfa188620257c57fc5d7c47f4c99bbfaf6adcdf75e8f3af7ad509599258cb70e",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
     "lib/ranking-change-watch.js": "3e961df000108300201eee300a035dc57c584a6bdeb51551de4dfac86b753aec",
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
@@ -160,11 +182,11 @@
     "parser.js": "a4d49e612edd3a86d62c1e42217c34be13aa0e5a4aed64b90945d8fc8527cd6b",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "f9db2a78838e5e93cceb4e7dbabfea5c5c7836ebbe019e7f2b906441fcf3aaa6",
-    "script.js": "55f5f02010e510ad0d9486b4b31c84bcde80fb1bb3a2378daeb601900165c84a",
+    "script.js": "68509ed8b21cf43253e53a8bbd0760936393ac7aff535eb03e6ae6c7f8eee11d",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
-    "scripts/blind-backtest.js": "0060c839695881db767d855c865ee012ec817b97a6d2ed4f377b83c9dfd69d88",
+    "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
     "scripts/build-check.js": "704c4d4d8d146dd3b1a070cef4a8dac4780d1555a2cd541b7751cf180eace28b",
     "scripts/build-v309-browser.js": "6900f96ee725a54e6799cd9df50bcc1f63c4a9616304da93f47baee9bbbc78fb",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
@@ -187,7 +209,7 @@
     "scripts/ui-health-check.js": "8a4be142e7aae61c90cbfd9bf7c9e861bfce0d62c7708c673c30c8d7bd29aa21",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "8295412c545a473d713442c710b73bea35ce23cd0ca6674cbd870824603b0374",
+    "service-worker.js": "e56066dff3d82dc28d2debaa7cb505f906f96e18858e5be87a5defa5824b9df1",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -5771,6 +5793,671 @@
       "approvedBy": "kullanici",
       "date": "2026-12-18",
       "reason": "v314: service-worker.js sürüm yorumu güncel (SW baytı değişir; dönen istemciler yeni script.js/lib/unit-price.js'i cache:'reload' ile alır)."
+    },
+    {
+      "file": "index.html",
+      "sha256": "0c46510498f5fad3fd10cda8f522eeb79e6e7910407d1ce1afb99e5e7da68bcc",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v316 uzman alt-robot katmanı, kör test kalibrasyonu ve sürüm damgası"
+    },
+    {
+      "file": "lib/coupon-engine.js",
+      "sha256": "9a9da74da0ab2d3f0390c958ae6e4abbba22749cbd1c757bef9b926dfffbf57a",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v316 uzman alt-robot katmanı, kör test kalibrasyonu ve sürüm damgası"
+    },
+    {
+      "file": "lib/race-bots/calibration.js",
+      "sha256": "9dce551c5d522eec035543cb43398015be84da4f906f28fcfbe539df756b657b",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v316 uzman alt-robot katmanı, kör test kalibrasyonu ve sürüm damgası"
+    },
+    {
+      "file": "lib/race-bots/common.js",
+      "sha256": "9adf70d05ee68912a792278ac31838265864fa80eb9f80ddec4967d3a4d21df1",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v316 uzman alt-robot katmanı, kör test kalibrasyonu ve sürüm damgası"
+    },
+    {
+      "file": "lib/race-bots/conditional-bot.js",
+      "sha256": "e39e333db98a5e1ce311a379edc494178e08fdae0710ec2fc131b6addb7240a2",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v316 uzman alt-robot katmanı, kör test kalibrasyonu ve sürüm damgası"
+    },
+    {
+      "file": "lib/race-bots/handicap-bot.js",
+      "sha256": "081ccffa8b45ac7dc895658660bbbb12dee9bb847c2879926e68e8f65ca614c8",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v316 uzman alt-robot katmanı, kör test kalibrasyonu ve sürüm damgası"
+    },
+    {
+      "file": "lib/race-bots/maiden-bot.js",
+      "sha256": "17dae07c971bb76d7d4f5244274b891d81a21f7b39028af0a1dedbb95b0f55e3",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v316 uzman alt-robot katmanı, kör test kalibrasyonu ve sürüm damgası"
+    },
+    {
+      "file": "lib/race-bots/master-orchestrator.js",
+      "sha256": "af26d86d0e8d64bad97fda09f9acccf4608b8a2d0b52964451f1604160028168",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v316 uzman alt-robot katmanı, kör test kalibrasyonu ve sürüm damgası"
+    },
+    {
+      "file": "lib/race-bots/sales-apprentice-bot.js",
+      "sha256": "6f6d66ed934ef5b5c4627b2a0b746fa0a0e13e49832802f520f3b9a7fa476900",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v316 uzman alt-robot katmanı, kör test kalibrasyonu ve sürüm damgası"
+    },
+    {
+      "file": "lib/race-bots/stakes-group-bot.js",
+      "sha256": "7ecd4461b7c542563ebfa5f4ef452b4fea60b43bf46f62499442f7dd2eb78f87",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v316 uzman alt-robot katmanı, kör test kalibrasyonu ve sürüm damgası"
+    },
+    {
+      "file": "lib/race-edge-protection.js",
+      "sha256": "645420aeb5c309e3b97fc3294f32b06ee3005cd0f3df9b30848e2b326681ddc1",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v316 uzman alt-robot katmanı, kör test kalibrasyonu ve sürüm damgası"
+    },
+    {
+      "file": "script.js",
+      "sha256": "8727ccc6309e3d900f1441762eb97ef119605954f92d94766662e5f7c9313f3a",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v316 uzman alt-robot katmanı, kör test kalibrasyonu ve sürüm damgası"
+    },
+    {
+      "file": "scripts/blind-backtest.js",
+      "sha256": "6d9707b70e5f2353bb03c427928172bb2e3c48dbad6cf67097619694aec0e047",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v316 uzman alt-robot katmanı, kör test kalibrasyonu ve sürüm damgası"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "997a40ccf881e4e0969c6db4c725cf027d2e093838fb99a42df687cb8e05d70b",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v316 uzman alt-robot katmanı, kör test kalibrasyonu ve sürüm damgası"
+    },
+    {
+      "file": "index.html",
+      "sha256": "50889051ee1db172f1612fe1bb780b8b3d98ffd63574efa0e0387740b9cc18b0",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/autonomous-army/blind-calibration-bot.js",
+      "sha256": "32f875ca753c1fba22d933eec56c09076d8245fc4b79e6ebadf9e0e66b3b0f14",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/autonomous-army/calibration.js",
+      "sha256": "c45972442986d99ceecd765e55039e588ab2cea1d533705af92f94d3d56ba506",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/autonomous-army/common.js",
+      "sha256": "fe50ee0c4ce54f7b6b24447e8b629a4034dd7f48f21f953a6657a8c6c60c5b27",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/autonomous-army/conditional-bot.js",
+      "sha256": "ae05170deb297b73e8382f474625cd9d5eb72b8e9a19c80af01cdc1302df2e48",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/autonomous-army/coupon-architect-bot.js",
+      "sha256": "6712698bff3b7ec90f13eedc60aa08b83b8b6e26a930914100eb938abddd8dbf",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/autonomous-army/form-momentum-bot.js",
+      "sha256": "c779d0640c6ad96e2ace89d70c1fb93bd6a6c0dd57dfc84ece251860533fb256",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/autonomous-army/handicap-bot.js",
+      "sha256": "7d7fb1a5bb2a55e7047d9ef56afc36d4d87a868cd3c2dbb15e76ef6261075639",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/autonomous-army/intake-guard-bot.js",
+      "sha256": "9c8bed212ec1ee4ee4e9e62695c046bd51070f645f499661a4da7b32a1ce108f",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/autonomous-army/maiden-bot.js",
+      "sha256": "772f44b7f8ac493ca08da588f2d1a440778729518aa0aaff618923027cc5777a",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/autonomous-army/market-anomaly-bot.js",
+      "sha256": "316dca0af2f5bdda0b41d64011ca6c3aad7900385275cebaef475530953bc6f8",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/autonomous-army/master-orchestrator.js",
+      "sha256": "4871fc7e1ffbb8e3e1d49753a1b799a28a5863ecc222d1719f812f7e53324edd",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/autonomous-army/sales-apprentice-bot.js",
+      "sha256": "14004bc246a2dd5c923e3ed710cb61210affc32692abbe235a17ee1efe05d21a",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/autonomous-army/self-healing-guardian-bot.js",
+      "sha256": "52872d40929c2d92233229443ed22dd7a732641fe453ef1d302172d1b1f7b034",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/autonomous-army/signal-awakener-bot.js",
+      "sha256": "1f8eec8197a34744460d009abc9b7a67698124da99b2e80f263b51fa71669ef1",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/autonomous-army/stakes-group-bot.js",
+      "sha256": "9309b87221bb4f93c2fbd376f515ddd28df5e987aca586870d231f6d0b9dcb40",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/autonomous-army/track-bias-jockey-bot.js",
+      "sha256": "ea0258c299fee2d9198fb9da52a7f13c1aa8207200b45f4af318b91bbff379b3",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/autonomous-army/workout-linker-bot.js",
+      "sha256": "09b00dd348e623fd1023fd171a9710fbbe7d09be8472ed086f330e7e5674fe59",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/coupon-engine.js",
+      "sha256": "244ea42f9555b76566bb32dc98d25d55b54e6589b7270c86469641267d5be57f",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "lib/race-edge-protection.js",
+      "sha256": "5f8c95bc61a3a31b641f298ee56568d95992ccbe0f140fb8f7e488c029b2ec48",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "script.js",
+      "sha256": "98a2cef47a8ef962f3e9fc9afe421514d9b7248c5f873bb66bb54a46fb9dbe5f",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "scripts/blind-backtest.js",
+      "sha256": "25d70e80f710c9f08f10ef102ac0091e5370a71b535d06e50f2dde9893f62dc4",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "8efb0d6c4d93642ae79f6d4cdc609c0eebfe73cd0a2ae71ca90f239dfe339552",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 10-bot autonomous army; lib/race-bots -> lib/autonomous-army; UI/parser/scoring untouched"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "df46b55def1f92f76be7783aa8e43e6b89a26b30eee5b400b78f048d73c46d53",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v318 service worker comment version stamp"
+    },
+    {
+      "file": "index.html",
+      "sha256": "6e62ad81d73a649700d8d60023ff9cb5e3d236f55c180eb5e52a10584742eb9e",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/blind-trainer-bot.js",
+      "sha256": "758e918265c60b87003ccb2633148f0a889f88aa968f309e805bbf2c2dc3185c",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/budget-balancer-bot.js",
+      "sha256": "107d7d499632d05671c0c99568e6a309fd2ec2819a8fbace3e6c9a4f705d7544",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/calibration.js",
+      "sha256": "cb8bf5617ecb6a0c71e74cc429e305de4a486705f42111b48e1bd7fe3a1a4e44",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/circuit-guardian-bot.js",
+      "sha256": "446540ccd3db1b298ba8f718348e44f3992a7df8a2e5150fb28e7fc798cc4a83",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/common.js",
+      "sha256": "669b648d70ad27fb78e7cc6b8a89ccbd4c4007863b86d4599923f9d496222259",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/conditional-bot.js",
+      "sha256": "38fa3e5dcf0ec3e6bd5a7759fffc8cb917d931f9c6db33005b746f146796e705",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/equipment-pedigree-bot.js",
+      "sha256": "4573431ba058e98d1b1a7088962cfa9c9c41c546b39522ab79de84e478326ae4",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/form-momentum-bot.js",
+      "sha256": "402045e54ee8f8abfdedb4a04abff41e2b34beac8b652d1c4e7702c332658ab5",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/handicap-bot.js",
+      "sha256": "f0bee1c1023bd97f006032ec18d9e99fbd5ecf9f5de455ae88b44b046cad480b",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/jockey-apprentice-bot.js",
+      "sha256": "f722760d01c4bc1d65b52f2ca32d79c7a6407cc6668686bf065f4770c909b0a0",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/maiden-bot.js",
+      "sha256": "e05ecdd14b47d6534499c6f622214cc00f8ebd5971aeaa1986b16dcc0aaaf3b4",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/mesh-kernel.js",
+      "sha256": "f7d1a95ab52db012044e1ea75536e19bad040342044b7c2c3091a9dd6ccecc65",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/noise-cleaner-bot.js",
+      "sha256": "71b2da7dc63f39ce359041c2e1663ce56f9aa378d71d0c1ce6ed93954e1e101a",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/orchestrator.js",
+      "sha256": "6d7dfe4335af068760ac52fb2952ba557af1cbcb4de4154e9f2bf3293cbb3314",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/price-classifier-bot.js",
+      "sha256": "1d18244feafc25cf58b85503fef6752ef11cef11453e590c7f95d2027dfc6b7f",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/sales-apprentice-bot.js",
+      "sha256": "cb31e546032dbec2599257d6dcd2e9fea13e0e9dba97903f81380b3cdd36b26c",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/scratch-filter-bot.js",
+      "sha256": "ea714e6e4027ac9bb0c00933559238889a091533d2f6de0eaa8510157bff6e7a",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/slot-repair-bot.js",
+      "sha256": "63e92889df45b134dd6935612c33db56b3fcee7b2df36d97e8994af886b575b5",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/stakes-group-bot.js",
+      "sha256": "21c3e5b9d9e49932744974dd54fd401a2274a42f8eb85ad10c25e78ea5e67f3f",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/track-weather-bot.js",
+      "sha256": "ec1994020ee2b7227d8c7287a4c45f8edc886366e17b0ba5b564c18e035dd16c",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/value-hunter-bot.js",
+      "sha256": "745620372d2b9e54788433425be9f3ecd29a342319d4aadfd130c966ec5c451d",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/autonomous-mesh/workout-linker-bot.js",
+      "sha256": "847460e36999a1f549a041eeff090daffb2f10ad8324c9ff2adb61cf584204bc",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/coupon-engine.js",
+      "sha256": "e933ff61a3d95e9514640462c16f47b1f75ad0d4958bc75270ff3a5d79c89708",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "lib/race-edge-protection.js",
+      "sha256": "bfa188620257c57fc5d7c47f4c99bbfaf6adcdf75e8f3af7ad509599258cb70e",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "086ab2c4bfacec986741debc02f23b77739a2a6da71a1b0062bd27fe7902e666",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "scripts/blind-backtest.js",
+      "sha256": "d459758bdc9ecd9f16759757172aa2c0011af366a7a031501e70f06d0b9b5a17",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "e56066dff3d82dc28d2debaa7cb505f906f96e18858e5be87a5defa5824b9df1",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: 18 mikro-robot mesh'e geçiş; eski autonomous-army kaldırıldı, sürüm damgaları ve ön önbellek güncellendi"
+    },
+    {
+      "file": ".github/workflows/auto-deploy.yml",
+      "sha256": "1e6174ce4d53dbe74ce5a9f65c7a7f753067de6253677bc25d8d7bee0ebc885a",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: bütçe risk tabanı, form/pedigri/aрranti sinyalleri, altın regresyon kilidi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/budget-balancer-bot.js",
+      "sha256": "606d1c0e175ed947d469fba5e12bd6b7585976e592cb77508ef58290efc809d2",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: bütçe risk tabanı, form/pedigri/aрranti sinyalleri, altın regresyon kilidi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/calibration.js",
+      "sha256": "398cd822eaf9039e33e3c289b6b9d5b392e7d145b032e1b3df28179f93addea9",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: bütçe risk tabanı, form/pedigri/aрranti sinyalleri, altın regresyon kilidi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/equipment-pedigree-bot.js",
+      "sha256": "ba23f6372f11ae4cff6fd8aedbbe2ed2db6e1794be275b30f5c9c22ddc700489",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: bütçe risk tabanı, form/pedigri/aрranti sinyalleri, altın regresyon kilidi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/form-momentum-bot.js",
+      "sha256": "e8c9dd8fc198d69185e69e933359ab5aecd3ee618c0b47889b5db611e4efe745",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: bütçe risk tabanı, form/pedigri/aрranti sinyalleri, altın regresyon kilidi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/jockey-apprentice-bot.js",
+      "sha256": "bc2453a9847fa1f2540ab8fbb0f15f46897def102b2c9c0957d14c2687eee461",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: bütçe risk tabanı, form/pedigri/aрranti sinyalleri, altın regresyon kilidi ve CI build kapısı"
+    },
+    {
+      "file": "script.js",
+      "sha256": "68509ed8b21cf43253e53a8bbd0760936393ac7aff535eb03e6ae6c7f8eee11d",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319: bütçe risk tabanı, form/pedigri/aрranti sinyalleri, altın regresyon kilidi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/blind-trainer-bot.js",
+      "sha256": "27d1596a06df31dc886efb6404155ee1fe4d2beca0f44189d93caca72890a541",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/calibration.js",
+      "sha256": "31d2e7c0880d0455ad4e818df7e12e8392dab2a94c4486d740a205a815b988a4",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/circuit-guardian-bot.js",
+      "sha256": "02e95490c1c0d9efdb585031ceed3cac6100b6c20b542ea15058ee1e1f59ed60",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/common.js",
+      "sha256": "489fd6ea58724346de073db21f77ce9928e1714805c68d313a8e7a47f7964356",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/conditional-bot.js",
+      "sha256": "bd129dbd857f2d8b746715cf6528cd41490838883a7b55d8cb205a13b25a870e",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/equipment-pedigree-bot.js",
+      "sha256": "34ea8096421ff6350d391665b316db0040557da990ee41a1c06e1f0db09655b9",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/form-momentum-bot.js",
+      "sha256": "917d2776432aa4563f61a08f3f968adf81b20770fbf45298a50effee9cd0169c",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/handicap-bot.js",
+      "sha256": "20745220ffc2dc2fde2d91be0ff8645d5f7daa856793ce1e8235f453a153ff03",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/jockey-apprentice-bot.js",
+      "sha256": "cc291f78609ddf60bcf740992df97e17c7791764c1daa1a5f519b2d8b881d03c",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/maiden-bot.js",
+      "sha256": "f19f2f2153b0e1ec331324e8f6176341fe2bdbdec421be2d514deb9b22954b35",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/mesh-kernel.js",
+      "sha256": "a19033c55d06ddcf006e9239eebfb0337cddbb58506ce819205fc7cbd3b9f56b",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/noise-cleaner-bot.js",
+      "sha256": "86f101dc8e473195e714ecf6a778b6ff92eb8bae22598c6f67314feca588c1ee",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/orchestrator.js",
+      "sha256": "a6011cd7beeb6751bd20eff3e5b8a690c34318f8f68b61b5fe8e3eb68dbc2c24",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/price-classifier-bot.js",
+      "sha256": "c8b840438d1e8d61ce78baf2dd1a5b4dbe679df60794d9919f06198b524c6101",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/sales-apprentice-bot.js",
+      "sha256": "fe48e592d30c7263b43f26ef514e6480ccc8faa477877f7c4c32c44f8310b03a",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/scratch-filter-bot.js",
+      "sha256": "a29f70a94b6756773e57a5116e7d1c709188b064c134bd179e07175a4507cb77",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/slot-repair-bot.js",
+      "sha256": "fdd49ee962e75d28b8682279e54fed1d1f111bd09a6f6f615ee3c234a5953c10",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/stakes-group-bot.js",
+      "sha256": "9ce94c0988526636cc95327c34773d41c872ff887825ecd8f041057aae146b2e",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/track-weather-bot.js",
+      "sha256": "317cb663a751811040d88ff463848b0cb7d53ab26ead1ecf6df62c52a8fa15f0",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/value-hunter-bot.js",
+      "sha256": "5bb586080f863e1ac5ec95193f4d76105c2615954a47fcf776893ea562240a4d",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "lib/autonomous-mesh/workout-linker-bot.js",
+      "sha256": "3d59d8315c5033305de625406a6ccf7927417b94c5ac0f2ece97a7c127144337",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "scripts/blind-backtest.js",
+      "sha256": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
     }
   ]
 }
