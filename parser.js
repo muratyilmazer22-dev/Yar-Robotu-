@@ -433,6 +433,7 @@
     { city: 'Saratoga', countryCode: 'US', aliases: ['saratoga race course'] },
     { city: 'Keeneland', countryCode: 'US', aliases: ['keeneland'] },
     { city: 'Flemington', countryCode: 'AU', aliases: ['flemington'] },
+    { city: 'Cranbourne', countryCode: 'AU', aliases: ['cranbourne'] },
     { city: 'Toowoomba', countryCode: 'AU', aliases: ['toowoomba'] },
     { city: 'Kenilworth', countryCode: 'ZA', aliases: ['kenilworth'] },
     { city: 'San Isidro', countryCode: 'AR', aliases: ['san isidro'] },

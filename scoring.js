@@ -35,6 +35,28 @@
   // keeps a share because it also carries the coupon-pool preference the odds do not.
   const MARKET_AGF_WEIGHT = 0.35;
   const MARKET_ODDS_WEIGHT = 0.65;
+  // Yurt dışı bültenlerde TJK'nın erken/düşük hacimli Gny oranı güvenilmez; AGF % ve AGF
+  // sırası ana referanstır. Bu yüzden yabancı yarışta piyasa gücü AGF %90 + Gny %10'dur.
+  // Yerli formül (0.35 / 0.65) değişmez.
+  const FOREIGN_MARKET_AGF_WEIGHT = 0.90;
+  const FOREIGN_MARKET_ODDS_WEIGHT = 0.10;
+  const DOMESTIC_COUNTRY = /^(TR|TÜRKİYE|TURKIYE|TURKEY)$/i;
+
+  function isForeignMarket(race) {
+    if (race?.foreign === true) return true;
+    const code = String(race?.countryCode || '').trim().toUpperCase();
+    if (code) return !DOMESTIC_COUNTRY.test(code);
+    const country = String(race?.country || '').trim().toUpperCase();
+    if (country) return !DOMESTIC_COUNTRY.test(country);
+    const currency = String(race?.currency || '').trim();
+    return currency === '$' || currency === '£' || currency === '€';
+  }
+
+  function marketWeightsFor(race) {
+    return isForeignMarket(race)
+      ? { agf: FOREIGN_MARKET_AGF_WEIGHT, odds: FOREIGN_MARKET_ODDS_WEIGHT, foreign: true }
+      : { agf: MARKET_AGF_WEIGHT, odds: MARKET_ODDS_WEIGHT, foreign: false };
+  }
   // Relative points, normalized once so the published weights are real shares of the score.
   // A second, near-identical "bulletin" weight set used to live here; it was never reached
   // because every caller passes explicit weights, so tuning it changed nothing in production.
@@ -495,6 +517,7 @@
     const validOdds = active.map((horse) => horse.odds).filter((odds) => odds > 0);
     const favoriteOdds = Math.min(...validOdds);
     const totalWeight = Object.values(weights).reduce((sum, weight) => sum + weight, 0) || 1;
+    const marketWeights = marketWeightsFor(race);
     const ranked = active.map((horse) => {
       const recent = formPlaces(horse.last6);
       const getProfileScore = profileScoreFn || (() => null);
@@ -517,7 +540,7 @@
       const pedigreeSource = horse.pedigreeAnalysis?.matched ? horse.pedigreeAnalysis.source : learnedPedigree !== null ? "Arşiv soy hattı" : sireDatabasePedigree !== null ? "Aygır veri tabanı" : profilePedigree !== null ? "Genel soy profili" : "Veri yok";
       const agfScore = horse.agf > 0 ? horse.agf / maxAgf * 100 : null;
       const oddsScore = horse.odds > 0 && Number.isFinite(favoriteOdds) ? favoriteOdds / horse.odds * 100 : null;
-      const market = agfScore !== null && oddsScore !== null ? agfScore * MARKET_AGF_WEIGHT + oddsScore * MARKET_ODDS_WEIGHT : agfScore ?? oddsScore;
+      const market = agfScore !== null && oddsScore !== null ? agfScore * marketWeights.agf + oddsScore * marketWeights.odds : agfScore ?? oddsScore;
       const marketAgreement = agfScore !== null && oddsScore !== null ? Math.max(0, 100 - Math.abs(agfScore - oddsScore)) : null;
       const features = {
         rating: horse.hp ? horse.hp / maxHp * 100 : null,
@@ -750,6 +773,6 @@
       .map((horse) => ({ ...horse, features: { ...horse.features, analystFit: null } }));
   }
 
-  return { CORE_WEIGHT_CONFIG, BASE_WEIGHTS, BASE_WEIGHT_POINTS, restFitScore, FEATURE_LABELS, PROBABILITY_SHRINK, MARKET_AGF_WEIGHT, MARKET_ODDS_WEIGHT, calibrateProbabilities, distanceBand, raceContextKeys, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, horseNumber, projectWeights, brierScore, rankForWeights, sortByMarketRank, leaderConfidence, analyzeRace, analyzeBulletinRace };
+  return { CORE_WEIGHT_CONFIG, BASE_WEIGHTS, BASE_WEIGHT_POINTS, restFitScore, FEATURE_LABELS, PROBABILITY_SHRINK, MARKET_AGF_WEIGHT, MARKET_ODDS_WEIGHT, FOREIGN_MARKET_AGF_WEIGHT, FOREIGN_MARKET_ODDS_WEIGHT, isForeignMarket, marketWeightsFor, calibrateProbabilities, distanceBand, raceContextKeys, theoreticalWinProbabilities, raceWinProbabilities, weightedFeatureScore, weightedFeatureScoreGradient, softmaxScores, horseNumber, projectWeights, brierScore, rankForWeights, sortByMarketRank, leaderConfidence, analyzeRace, analyzeBulletinRace };
 
 });

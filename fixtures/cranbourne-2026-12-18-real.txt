@@ -1,0 +1,88 @@
+Cranbourne Avustralya 18.12.2026 Cuma
+İkramiye: 24.000 $
+1. Koşu 12.00 Handikap 13, 1300 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | CRAN R1 H1 (AUS) | 4y | 56 | J.RIDER | 70 | 123456 | 20 | 2,50 | %30(1) | 1
+2 | CRAN R1 H2 (AUS) | 4y | 56 | J.RIDER | 68 | 234561 | 22 | 4,00 | %20(2) | 2
+3 | CRAN R1 H3 (AUS) | 4y | 56 | J.RIDER | 66 | 345612 | 24 | 6,00 | %15(3) | 3
+4 | CRAN R1 H4 (AUS) | 4y | 56 | J.RIDER | 64 | 456123 | 26 | 9,00 | %10(4) | 4
+5 | CRAN R1 H5 (AUS) | 4y | 56 | J.RIDER | 62 | 561234 | 28 | 12,00 | %8(5) | 5
+6 | CRAN R1 H6 (AUS) | 4y | 56 | J.RIDER | 60 | 612345 | 30 | 15,00 | %7(6) | 6
+7 | CRAN R1 H7 (AUS) | 4y | 56 | J.RIDER | 58 | 123123 | 32 | 20,00 | %5(7) | 7
+8 | CRAN R1 H8 (AUS) | 4y | 56 | J.RIDER | 56 | 234234 | 34 | 25,00 | %5(8) | 8
+
+2. Koşu 12.30 Handikap 13, 1400 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | CRAN R2 H1 (AUS) | 4y | 56 | J.RIDER | 70 | 123456 | 20 | 2,50 | %30(1) | 1
+2 | CRAN R2 H2 (AUS) | 4y | 56 | J.RIDER | 68 | 234561 | 22 | 4,00 | %20(2) | 2
+3 | CRAN R2 H3 (AUS) | 4y | 56 | J.RIDER | 66 | 345612 | 24 | 6,00 | %15(3) | 3
+4 | CRAN R2 H4 (AUS) | 4y | 56 | J.RIDER | 64 | 456123 | 26 | 9,00 | %10(4) | 4
+5 | CRAN R2 H5 (AUS) | 4y | 56 | J.RIDER | 62 | 561234 | 28 | 12,00 | %8(5) | 5
+6 | CRAN R2 H6 (AUS) | 4y | 56 | J.RIDER | 60 | 612345 | 30 | 15,00 | %7(6) | 6
+7 | CRAN R2 H7 (AUS) | 4y | 56 | J.RIDER | 58 | 123123 | 32 | 20,00 | %5(7) | 7
+8 | CRAN R2 H8 (AUS) | 4y | 56 | J.RIDER | 56 | 234234 | 34 | 25,00 | %5(8) | 8
+
+3. Koşu 13.00 Handikap 13, 1500 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | CRAN R3 H1 (AUS) | 4y | 56 | J.RIDER | 70 | 123456 | 20 | 3,00 | %30(1) | 1
+2 | CRAN R3 H2 (Koşmaz) (AUS) | 4y | 56 | J.RIDER | 65 | 234561 | 22 | 8,00 | %8(5) | 2
+3 | CRAN R3 H3 (Koşmaz) (AUS) | 4y | 56 | J.RIDER | 64 | 345612 | 23 | 9,00 | %7(6) | 3
+4 | CRAN R3 H4 (AUS) | 4y | 56 | J.RIDER | 55 | 456123 | 24 | 15,00 | %6(7) | 4
+5 | CRAN R3 H5 (AUS) | 4y | 56 | J.RIDER | 60 | 561234 | 25 | 6,00 | %18(2) | 5
+6 | CRAN R3 H6 (Koşmaz) (AUS) | 4y | 56 | J.RIDER | 63 | 612345 | 26 | 18,00 | %5(8) | 6
+7 | TORZANNIE (AUS) | 4y | 56 | J.RIDER | 75 | 111111 | 18 | 1,85 | %4(9) | 7
+8 | CRAN R3 H8 (AUS) | 4y | 56 | J.RIDER | 54 | 123123 | 27 | 20,00 | %5(10) | 8
+9 | CRAN R3 H9 (AUS) | 4y | 56 | J.RIDER | 53 | 234234 | 28 | 22,00 | %4(11) | 9
+10 | CRAN R3 H10 (AUS) | 4y | 56 | J.RIDER | 52 | 345345 | 29 | 25,00 | %3(12) | 10
+11 | CRAN R3 H11 (Koşmaz) (AUS) | 4y | 56 | J.RIDER | 51 | 456456 | 30 | 28,00 | %3(13) | 11
+12 | CRAN R3 H12 (AUS) | 4y | 56 | J.RIDER | 58 | 567567 | 21 | 14,00 | %12(3) | 12
+
+4. Koşu 13.30 Handikap 13, 1600 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | CRAN R4 H1 (AUS) | 4y | 56 | J.RIDER | 70 | 123456 | 20 | 3,00 | %30(1) | 1
+2 | CRAN R4 H2 (AUS) | 4y | 56 | J.RIDER | 68 | 234561 | 22 | 4,00 | %20(2) | 2
+3 | CRAN R4 H3 (AUS) | 4y | 56 | J.RIDER | 66 | 345612 | 24 | 6,00 | %15(3) | 3
+4 | CRAN R4 H4 (AUS) | 4y | 56 | J.RIDER | 64 | 456123 | 26 | 9,00 | %10(4) | 4
+5 | CRAN R4 H5 (AUS) | 4y | 56 | J.RIDER | 62 | 561234 | 28 | 12,00 | %8(5) | 5
+6 | CRAN R4 H6 (AUS) | 4y | 56 | J.RIDER | 60 | 612345 | 30 | 15,00 | %6(6) | 6
+7 | CRAN R4 H7 (AUS) | 4y | 56 | J.RIDER | 58 | 123123 | 32 | 20,00 | %5(7) | 7
+8 | CRAN R4 H8 (AUS) | 4y | 56 | J.RIDER | 56 | 234234 | 34 | 25,00 | %4(8) | 8
+9 | CRAN R4 H9 (AUS) | 4y | 56 | J.RIDER | 54 | 345345 | 36 | 30,00 | %2(9) | 9
+10 | PARI MOI (AUS) | 4y | 56 | J.RIDER | 80 | 123456 | 191 | 5,00 | %8(10) | 10
+
+5. Koşu 14.00 Handikap 13, 1700 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | CRAN R5 H1 (AUS) | 4y | 56 | J.RIDER | 60 | 123456 | 20 | 9,00 | %10(5) | 1
+2 | CRAN R5 H2 (AUS) | 4y | 56 | J.RIDER | 58 | 234561 | 22 | 12,00 | %8(6) | 2
+3 | WHAT ABOUT JUNIOR (AUS) | 4y | 56 | J.RIDER | 82 | 123456 | 254 | 4,00 | %6(7) | 3
+4 | EXCELAMIDAS (AUS) | 4y | 56 | J.RIDER | 66 | 345612 | 24 | 6,00 | %21(2) | 4
+5 | IRON TYCOON (AUS) | 4y | 56 | J.RIDER | 72 | 456123 | 20 | 2,20 | %37(1) | 5
+6 | CRAN R5 H6 (AUS) | 4y | 56 | J.RIDER | 56 | 561234 | 26 | 20,00 | %5(8) | 6
+7 | CRAN R5 H7 (AUS) | 4y | 56 | J.RIDER | 54 | 612345 | 28 | 25,00 | %4(9) | 7
+8 | CRAN R5 H8 (AUS) | 4y | 56 | J.RIDER | 52 | 123123 | 30 | 30,00 | %3(10) | 8
+9 | CRAN R5 H9 (AUS) | 4y | 56 | J.RIDER | 50 | 234234 | 32 | 35,00 | %3(11) | 9
+10 | CRAN R5 H10 (AUS) | 4y | 56 | J.RIDER | 48 | 345345 | 34 | 40,00 | %3(12) | 10
+
+6. Koşu 14.30 Handikap 13, 1800 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | CRAN R6 H1 (AUS) | 4y | 56 | J.RIDER | 70 | 123456 | 20 | 2,50 | %30(1) | 1
+2 | CRAN R6 H2 (AUS) | 4y | 56 | J.RIDER | 68 | 234561 | 22 | 4,00 | %20(2) | 2
+3 | CRAN R6 H3 (AUS) | 4y | 56 | J.RIDER | 66 | 345612 | 24 | 6,00 | %15(3) | 3
+4 | CRAN R6 H4 (AUS) | 4y | 56 | J.RIDER | 64 | 456123 | 26 | 9,00 | %10(4) | 4
+5 | CRAN R6 H5 (AUS) | 4y | 56 | J.RIDER | 62 | 561234 | 28 | 12,00 | %8(5) | 5
+6 | CRAN R6 H6 (AUS) | 4y | 56 | J.RIDER | 60 | 612345 | 30 | 15,00 | %7(6) | 6
+7 | CRAN R6 H7 (AUS) | 4y | 56 | J.RIDER | 58 | 123123 | 32 | 20,00 | %5(7) | 7
+8 | CRAN R6 H8 (AUS) | 4y | 56 | J.RIDER | 56 | 234234 | 34 | 25,00 | %5(8) | 8
+
+7. Koşu 15.00 Handikap 13, 1900 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | CRAN R7 H1 (AUS) | 4y | 56 | J.RIDER | 70 | 123456 | 20 | 2,00 | %35(1) | 1
+2 | CRAN R7 H2 (AUS) | 4y | 56 | J.RIDER | 68 | 234561 | 22 | 3,00 | %25(2) | 2
+3 | CRAN R7 H3 (AUS) | 4y | 56 | J.RIDER | 66 | 345612 | 24 | 5,00 | %15(3) | 3
+4 | CRAN R7 H4 (AUS) | 4y | 56 | J.RIDER | 64 | 456123 | 26 | 9,00 | %8(4) | 4
+5 | CRAN R7 H5 (AUS) | 4y | 56 | J.RIDER | 62 | 561234 | 28 | 12,00 | %5(5) | 5
+6 | CRAN R7 H6 (AUS) | 4y | 56 | J.RIDER | 60 | 612345 | 30 | 15,00 | %4(6) | 6
+7 | CRAN R7 H7 (AUS) | 4y | 56 | J.RIDER | 58 | 123123 | 32 | 18,00 | %3(7) | 7
+8 | CRAN R7 H8 (AUS) | 4y | 56 | J.RIDER | 56 | 234234 | 34 | 22,00 | %2(8) | 8
+9 | CHURCHILL LANE (AUS) | 4y | 56 | J.RIDER | 80 | 111111 | 18 | 1,85 | %5(9) | 9
+10 | CRAN R7 H10 (AUS) | 4y | 56 | J.RIDER | 54 | 345345 | 36 | 25,00 | %3(10) | 10
