@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "060cb5136eeaedc9e422dda9ac7572d3a444674897be75489e00b6bc8c015623",
+    "index.html": "e3581e03a4d5453b4f389092644e6f0193e5286402bf0a69aa2f0e6cf33f19f9",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -5687,6 +5687,20 @@
       "approvedBy": "openhands",
       "date": "2026-12-18",
       "reason": "v312 sürüm hizası: Cranbourne golden regression sonrası istemci varlıkları (scoring/parser/coupon-engine/master-audit-gate) değişti; cache/rozet/APP_VERSION v312"
+    },
+    {
+      "file": "index.html",
+      "sha256": "67143192e3cf373bea53f9aee281f53ecf53882102e60ca306f6ed6807271252",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v313 yalnız görsel arayüz: mobil yatay taşma, Çift Katmanlı Denetim tablosu sığdırma, ayak rozet sarma, uzun yorum metni kaydırma, sürüm rozeti çakışması ve mobil gölge/animasyon sadeleştirmesi (puanlama, parser, kupon ve test dosyaları değişmedi)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "e3581e03a4d5453b4f389092644e6f0193e5286402bf0a69aa2f0e6cf33f19f9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v313 yalnız görsel arayüz: mobil yatay taşma, Çift Katmanlı Denetim tablosu sığdırma, ayak rozet sarma, uzun yorum metni kaydırma, sürüm rozeti çakışması, mobil gölge/animasyon sadeleştirmesi ve .stats mobil grid yazım hatası (puanlama/parser/kupon/test değişmedi)"
     }
   ]
 }
