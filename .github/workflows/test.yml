@@ -24,5 +24,7 @@ jobs:
         run: npm ci
       - name: Run full test suite
         run: npm test
+      - name: Run golden regression suites (İstanbul + Cranbourne + Penn National)
+        run: npm run test:golden
       - name: Run UI health check
         run: npm run ui:health

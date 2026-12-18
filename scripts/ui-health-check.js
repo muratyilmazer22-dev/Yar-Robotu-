@@ -58,8 +58,11 @@ check('viewport is pinned to 100dvh with horizontal clipping and no rubber band'
 });
 check('cards are paint-contained without content-visibility skipping', () => {
   assert(/\.race\{contain:layout paint\}/.test(html), '.race must be layout+paint contained');
-  assert(!/content-visibility\s*:\s*auto/i.test(html), 'content-visibility:auto must not return');
-  assert(/\.analysis-table-wrap\{[^}]*contain:paint/.test(html), 'analysis table needs paint containment');
+  // v320.0: content-visibility:auto yalnız uzun METİN bloklarında; kartlarda yok.
+  assert(!/\.race[^{]*\{[^}]*content-visibility\s*:\s*auto/i.test(html), 'race cards must not skip painting');
+  assert(!/\.coupon-detail[^{]*\{[^}]*content-visibility\s*:\s*auto/i.test(html), 'coupon cards must not skip painting');
+  assert(/\.commentary-horse p,\.coupon-leg-reason,\.pool-value-line\{content-visibility:auto/.test(html), 'long text blocks must defer painting');
+  assert(/\.analysis-table-wrap\{[^}]*touch-action:pan-x pan-y/.test(html), 'nested table scroller must allow vertical page scroll');
 });
 check('tables and previews scroll inside their own boxes on mobile', () => {
   assert(/\.bulletin-preview\{[^}]*overflow-x:auto/.test(html), 'bulletin preview needs its own scroller');
