@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v319.2";
+const APP_VERSION = "v320.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -923,6 +923,9 @@ let analysisReasoningSequence = 0;
 let analysisTableCache = new Map();
 // v303 — "Yorumlu Kopyala" için kupon başlığına göre düz metin yorumları.
 const commentaryTexts = new Map();
+// v320.0 — Ağır kupon yorumu TEMBEL üretilir: kupon çizilirken 6 ayak × tüm atlar için
+// metin/render yapılmaz; yalnız "Yorumu aç" veya "Yorumlu Kopyala" tıklanınca hesaplanır.
+const commentarySources = new Map();
 let analysisTableSequence = 0;
 let analysisRenderToken = 0;
 let analysisInProgress = false;
@@ -2894,6 +2897,26 @@ function raceCommentaryMarkup(race, ranked) {
     return "";
   }
 }
+function couponCommentaryShell(coupon, races, poolTitle) {
+  // Hafif kabuk: ana iş parçacığını bloke eden yorum üretimi tıklamaya ertelenir.
+  commentarySources.set(poolTitle, { coupon, races, poolTitle });
+  return `<div class="coupon-commentary-block" data-commentary-block="1"><div class="commentary-tools"><button type="button" class="btn secondary btn-small" data-open-commentary="${escapeHtml(poolTitle)}">Yorumu aç</button><button type="button" class="btn secondary btn-small" data-copy-commentary="${escapeHtml(poolTitle)}">Yorumlu Kopyala</button></div><div class="coupon-commentary-slot" data-commentary-slot="1"></div></div>`;
+}
+function ensureCouponCommentary(button) {
+  const title = button?.getAttribute?.("data-open-commentary") || button?.getAttribute?.("data-copy-commentary") || "";
+  const block = button?.closest?.(".coupon-commentary-block");
+  const slot = block?.querySelector?.(".coupon-commentary-slot");
+  if (slot && !slot.dataset.loaded) {
+    const source = commentarySources.get(title);
+    if (source) {
+      slot.innerHTML = couponCommentaryMarkup(source.coupon, source.races, source.poolTitle);
+      slot.dataset.loaded = "1";
+      const open = block.querySelector("[data-open-commentary]");
+      if (open) open.textContent = "Yorumu yenile";
+    }
+  }
+  return commentaryTexts.get(title) || "";
+}
 function couponCommentaryMarkup(coupon, races, poolTitle) {
   try {
     const foreign = bulletinIsForeign || (Array.isArray(races) && races.some((race) => race?.countryCode && !/^TR$/i.test(String(race.countryCode))));
@@ -3346,8 +3369,8 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
   // v311 MODÜL 3 + 4 — KUPON MÜHENDİSLİĞİ YEREL KALKANI ve BAŞ ORKESTRATÖR SON ONAY KİLİDİ.
   // Kupon mühendisliği robotu planı denetler (çift eküri, dar ayağa KGS >= 120 / %1-3 sürpriz,
   // zayıf 2. at, bütçe aşımı/alt kullanım). Baş orkestratör tüm yerel kalkanların PASS
-  // sinyalini ve son onay kilitlerini arar; geçmezse en fazla 3 onarım dener, olmazsa
-  // Güvenli Yedek Mod'a düşer. Hiçbir hatalı veri UI'ya çıkmaz.
+  // sinyalini ve son onay kilitlerini arar; geçmezse en fazla 3 onarım dener. Onarımlar
+  // yetmezse plan AGF sırasına göre korunur; 1 at/ayak güvenli yedeğe ASLA düşülmez.
   const analysisGuardAggregate = (() => {
     const reports = (Array.isArray(races) ? races : [])
       .map((race) => analysisGuardReports.get(Number(race?.no)))
@@ -3385,12 +3408,8 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
           : null;
         return repaired?.ok ? { picks: repaired.picks, plan: repaired.plan, repairs: repaired.repairs } : null;
       },
-      safeFallback: () => {
-        const safe = window.RaceCouponEngine?.plan
-          ? window.RaceCouponEngine.plan(picks, budget, unit, { safe: true })
-          : null;
-        return safe?.ok ? { picks: safe.picks, plan: safe.plan } : null;
-      },
+      // v320.0: 1 at/ayak "Güvenli Yedek Mod" KALDIRILDI. Onarımlar yetmezse master gate
+      // planlayıcının AGF sırasına göre kurduğu normal slot dağılımını korur (UYARI rozeti).
       economy: Boolean(planned.economy),
       maxAttempts: 3
     }), null) || null;
@@ -3421,7 +3440,7 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
   }
   const longshotSingles = window.CouponOptimizer.findLongshotSingles(picks);
   const smallKurgu = window.RaceSmallKurgu?.options(picks, unit, budget) || [];
-  return { picks, columns, total: plan.total, budget: plan.referenceBudget, unusedBudget: Number.isFinite(plan.unusedBudget) ? plan.unusedBudget : null, nextStep: plan.nextStep || null, fullFill: Boolean(plan.fullFill), v309Filled: Boolean(plan.v309Filled), v309FillRatio: Number.isFinite(Number(plan.v309FillRatio)) ? Number(plan.v309FillRatio) : null, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: selectedMode || plan.mode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, protectionFallback: Boolean(planned.fallback || planned.protectionFallback || openLegs.some((leg) => leg.protectionFallback)), protectionFallbackReason: planned.fallbackReason || planned.protectionFallbackReason || openLegs.find((leg) => leg.protectionFallback)?.protectionFallbackReason || "", marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode, economy: Boolean(planned.economy), economyReason: planned.economyReason || "", safeMinimumColumns: planned.safeMinimumColumns || null, safeMinimumCost: planned.safeMinimumCost || null, safeCoupon: planned.safeCoupon || null, auditReport, auditBadge: auditReport?.badge || masterResult?.badge || null, masterSafeFallback: Boolean(masterResult?.safeFallback), masterAttempts: Number(masterResult?.attempts) || 0, engineLabels: picks.map((pick) => pick.engineLabel || ""), engineClasses: picks.map((pick) => pick.engineClass || ""), guardRepairs: auditReport?.repairs || [] };
+  return { picks, columns, total: plan.total, budget: plan.referenceBudget, unusedBudget: Number.isFinite(plan.unusedBudget) ? plan.unusedBudget : null, nextStep: plan.nextStep || null, fullFill: Boolean(plan.fullFill), v309Filled: Boolean(plan.v309Filled), v309FillRatio: Number.isFinite(Number(plan.v309FillRatio)) ? Number(plan.v309FillRatio) : null, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: selectedMode || plan.mode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, protectionFallback: Boolean(planned.fallback || planned.protectionFallback || openLegs.some((leg) => leg.protectionFallback)), protectionFallbackReason: planned.fallbackReason || planned.protectionFallbackReason || openLegs.find((leg) => leg.protectionFallback)?.protectionFallbackReason || "", marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode, economy: Boolean(planned.economy), economyReason: planned.economyReason || "", safeMinimumColumns: planned.safeMinimumColumns || null, safeMinimumCost: planned.safeMinimumCost || null, safeCoupon: planned.safeCoupon || null, auditReport, auditBadge: auditReport?.badge || masterResult?.badge || null, masterSafeFallback: false, masterDegraded: Boolean(masterResult?.degraded), masterAttempts: Number(masterResult?.attempts) || 0, engineLabels: picks.map((pick) => pick.engineLabel || ""), engineClasses: picks.map((pick) => pick.engineClass || ""), guardRepairs: auditReport?.repairs || [] };
 }
 function formatAgf(value) {
   const number = Number(value);
@@ -3475,10 +3494,10 @@ function auditReportMarkup(coupon) {
     const notes = [...(layer.errors || []), ...(layer.repairs || [])].slice(0, 4);
     return `<tr><td>${escapeHtml(layer.label)}</td><td><span class="intel-badge ${cls}">${status}</span></td><td>${notes.length ? notes.map((note) => escapeHtml(note)).join("<br>") : "—"}</td></tr>`;
   }).join("");
-  const fallbackNote = coupon.masterSafeFallback
-    ? `<p class="coupon-intro"><strong>Güvenli Yedek Mod:</strong> kalkan 3 onarım denemesinde geçilemedi; kupon 1 at/ayak güvenli tabana alındı. Bu bir bahis önerisi değil, güvenli çıktıdır.</p>`
+  const fallbackNote = coupon.masterDegraded
+    ? `<p class="coupon-intro"><strong>Kalkan uyarısı:</strong> otomatik onarımlar yetmedi; kupon <strong>1 at/ayak güvenli tabana düşürülmedi</strong>. Planlayıcının AGF sırasına göre kurduğu normal slot dağılımı korunuyor. Detay için denetim raporuna bakın.</p>`
     : "";
-  return `<details class="audit-report" open data-audit-badge="${escapeHtml(badge.key)}"><summary>🛡️ Çift Katmanlı Denetim Raporu · <span class="intel-badge ${badgeClass}">${escapeHtml(badge.label)}</span></summary><p class="hint">Alt robotların yerel kalkanları (parser · analiz · kupon) ve Baş Orkestratör son onay kilidi. Hiçbir hatalı veri UI'ya çıkmaz; onarım en fazla 3 deneme, olmazsa güvenli yedek mod. Kupon slot seçiminde <strong>AGF sırası ana referanstır</strong>; puanlama çekirdeği ölçülmüş AGF/oran harmanını korur.</p>${fallbackNote}<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Katman</th><th>Durum</th><th>Not</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+  return `<details class="audit-report" open data-audit-badge="${escapeHtml(badge.key)}"><summary>🛡️ Çift Katmanlı Denetim Raporu · <span class="intel-badge ${badgeClass}">${escapeHtml(badge.label)}</span></summary><p class="hint">Alt robotların yerel kalkanları (parser · analiz · kupon) ve Baş Orkestratör son onay kilidi. Hiçbir hatalı veri UI'ya çıkmaz; onarım en fazla 3 deneme, olmazsa plan AGF sırasına göre korunur (1 at/ayak güvenli yedeğe düşülmez). Kupon slot seçiminde <strong>AGF sırası ana referanstır</strong>; puanlama çekirdeği ölçülmüş AGF/oran harmanını korur.</p>${fallbackNote}<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Katman</th><th>Durum</th><th>Not</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
 }
 
 function formatCoupon(coupon, poolTitle, races = []) {
@@ -3686,7 +3705,7 @@ function formatCoupon(coupon, poolTitle, races = []) {
     : `Bütçe üst sınırı içinde model önerisi. Eküri grubu tek seçim sayılır; gerçek bahis yapılmaz.`;
   const detailNotes = `<p class="coupon-intro">Kupon, bütçe tam kapsamı karşılamadığında kapsam daraltılır ve tek-at seçimleri doğrulanmış/güvenli kabul edilmez. 0 bütçe tam kapsamlı öneri üretir.</p>${protectionNote}${protectionFallbackNote}${narrowedNote}${lastPreRaceCheck}${autoModeNote}${marketCoverageNote}${poolQualityNote}${startRiskNote}${wildcardNote}${budgetForCoverageNote}${coverageCostNote}${expectationNote}${lowConfidenceNote}${completed}${marketFavoriteNote}${marketContenderNote}${coverageNote}${excludedNote}`;
   const extraSuggestions = `${smallKurguMarkup(coupon)}${sixHunter ? "" : singleRecommendationsMarkup(coupon)}`;
-  const commentary = couponCommentaryMarkup(coupon, races, poolTitle);
+  const commentary = couponCommentaryShell(coupon, races, poolTitle);
   // v282: bütçe kullanım oranını net göster (ör. "96 kolon · 120.00 TL / 120.00 TL · bütçenin %100'ü").
   const budgetUsage = coupon.budget > 0
     ? `${coupon.total.toFixed(2)} TL / ${coupon.budget.toFixed(2)} TL · bütçenin %${Math.round((coupon.total / coupon.budget) * 100)}'i`
@@ -4185,6 +4204,8 @@ function renderKurguCouponsSafe() {
   }
   lastCoupons = {};
   lastPoolCoupons = {};
+  commentaryTexts.clear();
+  commentarySources.clear();
   // v309 — ÇAPRAZ KUPON SİGORTASI: iki altılının ortak ayaklarında zincir koruması ve
   // görev paylaşımı. Planlamadan ÖNCE uygulanır; kolon/bütçe sayaçları değişmez.
   const completePools = recommendation.pools.filter((pool) => pool.complete);
@@ -6245,9 +6266,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("kurguCoupons")?.addEventListener("input", onPoolValueInput);
   $("kurguCoupons")?.addEventListener("change", onPoolValueInput);
   $("kurguCoupons")?.addEventListener("click", async (event) => {
+    const openButton = event.target?.closest?.("[data-open-commentary]");
+    if (openButton) {
+      ensureCouponCommentary(openButton);
+      return;
+    }
     const button = event.target?.closest?.("[data-copy-commentary]");
     if (!button) return;
-    const text = commentaryTexts.get(button.getAttribute("data-copy-commentary") || "");
+    const text = ensureCouponCommentary(button);
     if (!text) return;
     const original = button.textContent;
     const fallbackCopy = () => {

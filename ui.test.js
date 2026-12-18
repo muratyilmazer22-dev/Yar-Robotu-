@@ -166,7 +166,10 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(html, /overscroll-behavior-y:none/);
   assert.match(html, /min-height:100dvh/);
   assert.match(html, /html,body\{overflow-x:clip\}/);
-  assert.doesNotMatch(html, /content-visibility:auto/);
+  // v320.0: content-visibility yalnız uzun METİN bloklarında (kartlarda değil) kullanılır.
+  assert.doesNotMatch(html, /\.race[^{]*\{[^}]*content-visibility:auto/);
+  assert.doesNotMatch(html, /\.coupon-detail[^{]*\{[^}]*content-visibility:auto/);
+  assert.match(html, /\.commentary-horse p,\.coupon-leg-reason,\.pool-value-line\{content-visibility:auto/);
 });
 
 test('main app links to the Kurgu Studio and its assets are present', () => {
@@ -680,7 +683,11 @@ test('typing a bulletin does not rebuild the coupon DOM on every keystroke', () 
   assert.match(html, /\.coupon,\.coupon-record,\.coupon-detail,\.kurgu-pool\{contain:layout\}/);
   assert.match(html, /scroll-padding-top:76px/);
   assert.match(html, /\.btn:active:not\(:disabled\)\{transform:translateY\(1px\)/);
-  assert.match(html, /-webkit-overflow-scrolling:touch/);
+  // v320.0: legacy -webkit-overflow-scrolling ve contain:paint kaldırıldı; yatay kaydırıcı
+  // dikey sayfa kaydırmasını kilitlemez (touch-action: pan-x pan-y).
+  assert.doesNotMatch(html, /-webkit-overflow-scrolling:touch/);
+  assert.doesNotMatch(html, /\.analysis-table-wrap\{[^}]*contain:paint/);
+  assert.match(html, /\.analysis-table-wrap\{[^}]*touch-action:pan-x pan-y/);
   // Nested scrollers must not hand the scroll back to the page (that was the rubber-band feel).
   assert.match(html, /\.table-scroll\{overflow:auto;overscroll-behavior:contain/);
   // Any future scroll handler must stay passive so it cannot block the main thread mid-scroll.

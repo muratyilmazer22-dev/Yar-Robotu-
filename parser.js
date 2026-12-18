@@ -38,7 +38,8 @@
       return Number(fractional[1].replace(',', '.')) / Number(fractional[2].replace(',', '.')) + 1;
     }
     const odds = parseNumber(text);
-    return odds !== null && odds > 0 ? odds : null;
+    // 999.99 / 999,99 gibi yer tutucular gerçek oran değildir; sayısal oran olarak işlenmez.
+    return odds !== null && odds > 0 && odds < 900 ? odds : null;
   }
 
   function parseAgfValues(value) {
@@ -884,6 +885,7 @@
       agfPrevious: agfValues.length > 1 ? agfValues[0] : null,
       agfValues,
       odds: parseOdds(oddsCell.replace(/^gny:\s*/i, '')),
+      oddsRaw: oddsCell.replace(/^gny:\s*/i, '').trim(),
       couplingGroup: '',
       tack: parseTack(trailing),
       margin: '',
@@ -1191,7 +1193,8 @@
               agf: agfValues.at(-1) ?? null,
               agfPrevious: agfValues.length > 1 ? agfValues[0] : null,
               agfValues,
-              odds: compactStats ? parseNumber(compactStats.odds) : null,
+              odds: compactStats ? parseOdds(compactStats.odds) : null,
+              oddsRaw: compactStats?.odds || '',
               couplingGroup: '',
               scratched: /koşmaz|kosmaz|scratched/i.test(plainHorseMatch[2]),
               isScratched: /koşmaz|kosmaz|scratched/i.test(plainHorseMatch[2]),
@@ -1352,6 +1355,7 @@
         const workoutTime = /^\d+[.:]\d{1,2}(?:[.:]\d{1,2})?$/.test(workoutCell) ? workoutCell : '';
         const owner = column('sahip') || column('owner');
         const oddsIndex = headers.findIndex(isOddsHeader);
+        const oddsRaw = oddsIndex >= 0 ? String(cells[oddsIndex] || '').trim() : '';
         const odds = oddsIndex >= 0 ? parseOdds(cells[oddsIndex]) : null;
         const previousOddsIndex = headers.findIndex(isPreviousOddsHeader);
         const oddsPrevious = previousOddsIndex >= 0 ? parseOdds(cells[previousOddsIndex]) : null;
@@ -1398,6 +1402,7 @@
           agfPrevious: agfValues.length > 1 ? agfValues[0] : null,
           agfValues,
           odds,
+          oddsRaw,
           oddsPrevious,
           couplingGroup: couplingGroup.trim(),
           tack: [...new Set([...parsedHorse.tack, ...parseTack(tackText), ...parseTack(startCell)])],

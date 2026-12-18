@@ -36,6 +36,8 @@ jobs:
 
       - name: Run full test suite
         run: npm test
+      - name: Run golden regression suites (İstanbul + Cranbourne + Penn National)
+        run: npm run test:golden
 
       - name: Run end-to-end smoke test
         run: npm run smoke

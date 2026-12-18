@@ -1,0 +1,151 @@
+Penn National ABD 18.12.2026 Cuma
+İkramiye: 24.000 $
+
+NOT: 18.12.2026 Penn National (ABD) bülteni — SİMÜLASYON. Kullanıcının verdiği yapı
+korunur: 8 koşu, orta ayaklarda çift AGF satırı (üst 1. Altılı, alt 2. Altılı),
+999.99 yer tutucu oranlar ve Koşmaz atlar (3. koşu #7, 6. koşu #3-#4, 7. koşu #2).
+Diğer at adları/sayıları uçtan uca kupon testi için temsilîdir.
+
+1. Koşu 17.00 Handikap 14, 1200 Kum
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | PEN R1 H1 (USA) | 4y | 55 | J.RIDER | 77 | 123456 | 19 | 4,00 | %30(1) | 1
+2 | PEN R1 H2 (USA) | 4y | 56 | J.RIDER | 74 | 234561 | 20 | 5,50 | %20(2) | 2
+3 | PEN R1 H3 (USA) | 4y | 57 | J.RIDER | 71 | 123456 | 21 | 7,00 | %15(3) | 3
+4 | PEN R1 H4 (USA) | 4y | 58 | J.RIDER | 68 | 234561 | 22 | 8,50 | %10(4) | 4
+5 | PEN R1 H5 (USA) | 4y | 59 | J.RIDER | 65 | 123456 | 23 | 10,00 | %8(5) | 5
+6 | PEN R1 H6 (USA) | 4y | 60 | J.RIDER | 62 | 234561 | 24 | 11,50 | %6(6) | 6
+7 | PEN R1 H7 (USA) | 4y | 61 | J.RIDER | 59 | 123456 | 25 | 13,00 | %4(7) | 7
+8 | PEN R1 H8 (USA) | 4y | 62 | J.RIDER | 56 | 234561 | 26 | 14,50 | %3(8) | 8
+9 | PEN R1 H9 (USA) | 4y | 63 | J.RIDER | 53 | 123456 | 27 | 16,00 | %2(9) | 9
+10 | PEN R1 H10 (USA) | 4y | 64 | J.RIDER | 50 | 234561 | 28 | 17,50 | %2(10) | 10
+
+2. Koşu 18.00 Handikap 14, 1300 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | PEN R2 H1 (USA) | 4y | 55 | J.RIDER | 77 | 123456 | 19 | 4,00 | %30(1) | 1
+2 | PEN R2 H2 (USA) | 4y | 56 | J.RIDER | 74 | 234561 | 20 | 5,50 | %20(2) | 2
+3 | PEN R2 H3 (USA) | 4y | 57 | J.RIDER | 71 | 123456 | 21 | 7,00 | %15(3) | 3
+4 | PEN R2 H4 (USA) | 4y | 58 | J.RIDER | 68 | 234561 | 22 | 8,50 | %10(4) | 4
+5 | PEN R2 H5 (USA) | 4y | 59 | J.RIDER | 65 | 123456 | 23 | 10,00 | %8(5) | 5
+6 | PEN R2 H6 (USA) | 4y | 60 | J.RIDER | 62 | 234561 | 24 | 11,50 | %6(6) | 6
+7 | PEN R2 H7 (USA) | 4y | 61 | J.RIDER | 59 | 123456 | 25 | 13,00 | %4(7) | 7
+8 | PEN R2 H8 (USA) | 4y | 62 | J.RIDER | 56 | 234561 | 26 | 14,50 | %3(8) | 8
+9 | PEN R2 H9 (USA) | 4y | 63 | J.RIDER | 53 | 123456 | 27 | 999.99 | %2(9) | 9
+10 | PEN R2 H10 (USA) | 4y | 64 | J.RIDER | 50 | 234561 | 28 | 17,50 | %2(10) | 10
+
+3. Koşu 19.00 Handikap 14, 1400 Kum
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | PEN R3 H1 (USA) | 4y | 55 | J.RIDER | 77 | 123456 | 19 | 4,00 | %30(1) | 1
+%10(1)
+2 | PEN R3 H2 (USA) | 4y | 56 | J.RIDER | 74 | 234561 | 20 | 5,50 | %20(2) | 2
+%12(2)
+3 | PEN R3 H3 (USA) | 4y | 57 | J.RIDER | 71 | 123456 | 21 | 7,00 | %15(3) | 3
+%15(3)
+4 | PEN R3 H4 (USA) | 4y | 58 | J.RIDER | 68 | 234561 | 22 | 8,50 | %10(4) | 4
+%20(4)
+5 | PEN R3 H5 (USA) | 4y | 59 | J.RIDER | 65 | 123456 | 23 | 10,00 | %8(5) | 5
+%18(5)
+6 | PEN R3 H6 (USA) | 4y | 60 | J.RIDER | 62 | 234561 | 24 | 11,50 | %6(6) | 6
+%8(6)
+7 | PEN R3 H7 (Koşmaz) (USA) | 4y | 61 | J.RIDER | 59 | 123456 | 25 | 13,00 | %4(7) | 7
+%6(7)
+8 | PEN R3 H8 (USA) | 4y | 62 | J.RIDER | 56 | 234561 | 26 | 14,50 | %3(8) | 8
+%5(8)
+9 | PEN R3 H9 (USA) | 4y | 63 | J.RIDER | 53 | 123456 | 27 | 16,00 | %2(9) | 9
+%3(9)
+10 | PEN R3 H10 (USA) | 4y | 64 | J.RIDER | 50 | 234561 | 28 | 17,50 | %2(10) | 10
+%3(10)
+
+4. Koşu 20.00 Handikap 14, 1500 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | PEN R4 H1 (USA) | 4y | 55 | J.RIDER | 77 | 123456 | 19 | 4,00 | %30(1) | 1
+%8(1)
+2 | PEN R4 H2 (USA) | 4y | 56 | J.RIDER | 74 | 234561 | 20 | 5,50 | %20(2) | 2
+%12(2)
+3 | PEN R4 H3 (USA) | 4y | 57 | J.RIDER | 71 | 123456 | 21 | 7,00 | %15(3) | 3
+%15(3)
+4 | PEN R4 H4 (USA) | 4y | 58 | J.RIDER | 68 | 234561 | 22 | 8,50 | %10(4) | 4
+%30(4)
+5 | PEN R4 H5 (USA) | 4y | 59 | J.RIDER | 65 | 123456 | 23 | 10,00 | %8(5) | 5
+%18(5)
+6 | PEN R4 H6 (USA) | 4y | 60 | J.RIDER | 62 | 234561 | 24 | 11,50 | %6(6) | 6
+%9(6)
+7 | PEN R4 H7 (USA) | 4y | 61 | J.RIDER | 59 | 123456 | 25 | 13,00 | %4(7) | 7
+%6(7)
+8 | PEN R4 H8 (USA) | 4y | 62 | J.RIDER | 56 | 234561 | 26 | 14,50 | %3(8) | 8
+%5(8)
+9 | PEN R4 H9 (USA) | 4y | 63 | J.RIDER | 53 | 123456 | 27 | 16,00 | %2(9) | 9
+%4(9)
+10 | PEN R4 H10 (USA) | 4y | 64 | J.RIDER | 50 | 234561 | 28 | 17,50 | %2(10) | 10
+%3(10)
+
+5. Koşu 21.00 Handikap 14, 1600 Kum
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | PEN R5 H1 (USA) | 4y | 55 | J.RIDER | 77 | 123456 | 19 | 4,00 | %30(1) | 1
+%10(1)
+2 | PEN R5 H2 (USA) | 4y | 56 | J.RIDER | 74 | 234561 | 20 | 5,50 | %20(2) | 2
+%12(2)
+3 | PEN R5 H3 (USA) | 4y | 57 | J.RIDER | 71 | 123456 | 21 | 7,00 | %15(3) | 3
+%15(3)
+4 | PEN R5 H4 (USA) | 4y | 58 | J.RIDER | 68 | 234561 | 22 | 8,50 | %10(4) | 4
+%20(4)
+5 | PEN R5 H5 (USA) | 4y | 59 | J.RIDER | 65 | 123456 | 23 | 10,00 | %8(5) | 5
+%18(5)
+6 | PEN R5 H6 (USA) | 4y | 60 | J.RIDER | 62 | 234561 | 24 | 11,50 | %6(6) | 6
+%8(6)
+7 | PEN R5 H7 (USA) | 4y | 61 | J.RIDER | 59 | 123456 | 25 | 13,00 | %4(7) | 7
+%6(7)
+8 | PEN R5 H8 (USA) | 4y | 62 | J.RIDER | 56 | 234561 | 26 | 14,50 | %3(8) | 8
+%5(8)
+9 | PEN R5 H9 (USA) | 4y | 63 | J.RIDER | 53 | 123456 | 27 | 16,00 | %2(9) | 9
+%3(9)
+10 | PEN R5 H10 (USA) | 4y | 64 | J.RIDER | 50 | 234561 | 28 | 17,50 | %2(10) | 10
+%3(10)
+
+6. Koşu 22.00 Handikap 14, 1700 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | PEN R6 H1 (USA) | 4y | 55 | J.RIDER | 77 | 123456 | 19 | 4,00 | %30(1) | 1
+%10(1)
+2 | PEN R6 H2 (USA) | 4y | 56 | J.RIDER | 74 | 234561 | 20 | 5,50 | %20(2) | 2
+%12(2)
+3 | PEN R6 H3 (Koşmaz) (USA) | 4y | 57 | J.RIDER | 71 | 123456 | 21 | 7,00 | %15(3) | 3
+%15(3)
+4 | PEN R6 H4 (USA) | 4y | 58 | J.RIDER | 68 | 234561 | 22 | - | %10(4) | 4
+%20(4)
+5 | PEN R6 H5 (USA) | 4y | 59 | J.RIDER | 65 | 123456 | 23 | 10,00 | %8(5) | 5
+%18(5)
+6 | PEN R6 H6 (USA) | 4y | 60 | J.RIDER | 62 | 234561 | 24 | 11,50 | %6(6) | 6
+%8(6)
+7 | PEN R6 H7 (USA) | 4y | 61 | J.RIDER | 59 | 123456 | 25 | 13,00 | %4(7) | 7
+%6(7)
+8 | PEN R6 H8 (USA) | 4y | 62 | J.RIDER | 56 | 234561 | 26 | 14,50 | %3(8) | 8
+%5(8)
+9 | PEN R6 H9 (USA) | 4y | 63 | J.RIDER | 53 | 123456 | 27 | 16,00 | %2(9) | 9
+%3(9)
+10 | PEN R6 H10 (USA) | 4y | 64 | J.RIDER | 50 | 234561 | 28 | 17,50 | %2(10) | 10
+%3(10)
+
+7. Koşu 23.00 Handikap 14, 1800 Kum
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | PEN R7 H1 (USA) | 4y | 55 | J.RIDER | 77 | 123456 | 19 | 4,00 | %30(1) | 1
+2 | PEN R7 H2 (Koşmaz) (USA) | 4y | 56 | J.RIDER | 74 | 234561 | 20 | 5,50 | %20(2) | 2
+3 | PEN R7 H3 (USA) | 4y | 57 | J.RIDER | 71 | 123456 | 21 | 7,00 | %15(3) | 3
+4 | PEN R7 H4 (USA) | 4y | 58 | J.RIDER | 68 | 234561 | 22 | 8,50 | %10(4) | 4
+5 | PEN R7 H5 (USA) | 4y | 59 | J.RIDER | 65 | 123456 | 23 | 10,00 | %8(5) | 5
+6 | PEN R7 H6 (USA) | 4y | 60 | J.RIDER | 62 | 234561 | 24 | 11,50 | %6(6) | 6
+7 | PEN R7 H7 (USA) | 4y | 61 | J.RIDER | 59 | 123456 | 25 | 13,00 | %4(7) | 7
+8 | PEN R7 H8 (USA) | 4y | 62 | J.RIDER | 56 | 234561 | 26 | 14,50 | %3(8) | 8
+9 | PEN R7 H9 (USA) | 4y | 63 | J.RIDER | 53 | 123456 | 27 | 16,00 | %2(9) | 9
+10 | PEN R7 H10 (USA) | 4y | 64 | J.RIDER | 50 | 234561 | 28 | 17,50 | %2(10) | 10
+
+8. Koşu 24.00 Handikap 14, 1900 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | PEN R8 H1 (USA) | 4y | 55 | J.RIDER | 77 | 123456 | 19 | 4,00 | %30(1) | 1
+2 | PEN R8 H2 (USA) | 4y | 56 | J.RIDER | 74 | 234561 | 20 | 5,50 | %20(2) | 2
+3 | PEN R8 H3 (USA) | 4y | 57 | J.RIDER | 71 | 123456 | 21 | 7,00 | %15(3) | 3
+4 | PEN R8 H4 (USA) | 4y | 58 | J.RIDER | 68 | 234561 | 22 | 8,50 | %10(4) | 4
+5 | PEN R8 H5 (USA) | 4y | 59 | J.RIDER | 65 | 123456 | 23 | 10,00 | %8(5) | 5
+6 | PEN R8 H6 (USA) | 4y | 60 | J.RIDER | 62 | 234561 | 24 | 11,50 | %6(6) | 6
+7 | PEN R8 H7 (USA) | 4y | 61 | J.RIDER | 59 | 123456 | 25 | 13,00 | %4(7) | 7
+8 | PEN R8 H8 (USA) | 4y | 62 | J.RIDER | 56 | 234561 | 26 | 14,50 | %3(8) | 8
+9 | PEN R8 H9 (USA) | 4y | 63 | J.RIDER | 53 | 123456 | 27 | 16,00 | %2(9) | 9
+10 | PEN R8 H10 (USA) | 4y | 64 | J.RIDER | 50 | 234561 | 28 | 999.99 | %2(10) | 10
