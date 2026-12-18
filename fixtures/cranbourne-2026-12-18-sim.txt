@@ -1,0 +1,56 @@
+Bursa (6. Y.G.) İstanbul (7. Y.G.) Cranbourne Avustralya (YD 8) Gulfstream Park ABD (YD 9)
+Cranbourne Avustralya 18.12.2026 Cuma
+İkramiye: 24.000 $
+1. Koşu 12.00 Handikap 13, 1300 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | CRAN R1 H1 (AUS) | 4y | 56 | J.RIDER | 59 | 1 | 21 | 2,50 | %40(1) | 1
+2 | CRAN R1 H2 (AUS) | 4y | 56 | J.RIDER | 58 | 324252 | 22 | 4,20 | %22(2) | 2
+3 | CRAN R1 H3 (AUS) | 4y | 56 | J.RIDER | 57 | 334353 | 23 | 7,00 | %12(3) | 3
+4 | CRAN R1 H4 (AUS) | 4y | 56 | J.RIDER | 56 | 344454 | 24 | 9,50 | %10(4) | 4
+5 | CRAN R1 H5 (AUS) | 4y | 56 | J.RIDER | 55 | 354555 | 25 | 12,00 | %8(5) | 5
+6 | CRAN R1 H6 (AUS) | 4y | 56 | J.RIDER | 54 | 364656 | 26 | 14,00 | %8(6) | 6
+
+2. Koşu 12.30 Handikap 13, 1400 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | CRAN R2 H1 (AUS) | 4y | 56 | J.RIDER | 59 | 1 | 21 | 2,50 | %40(1) | 1
+2 | CRAN R2 H2 (AUS) | 4y | 56 | J.RIDER | 58 | 324252 | 22 | 4,20 | %22(2) | 2
+3 | CRAN R2 H3 (AUS) | 4y | 56 | J.RIDER | 57 | 334353 | 23 | 7,00 | %12(3) | 3
+4 | CRAN R2 H4 (AUS) | 4y | 56 | J.RIDER | 56 | 344454 | 24 | 9,50 | %10(4) | 4
+5 | CRAN R2 H5 (AUS) | 4y | 56 | J.RIDER | 55 | 354555 | 25 | 12,00 | %8(5) | 5
+6 | CRAN R2 H6 (AUS) | 4y | 56 | J.RIDER | 54 | 364656 | 26 | 14,00 | %8(6) | 6
+
+3. Koşu 13.00 Handikap 13, 1500 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | CRAN R3 H1 (AUS) | 4y | 56 | J.RIDER | 59 | 314151 | 21 | 2,50 | %40(1) | 1
+2 | CRAN R3 H2 (AUS) | 4y | 56 | J.RIDER | 58 | 324252 | 22 | 4,20 | %25(2) | 2
+3 | CRAN R3 H3 (AUS) | 4y | 56 | J.RIDER | 57 | 334353 | 23 | 7,00 | %10(3) | 3
+4 | CRAN R3 H4 (AUS) | 4y | 56 | J.RIDER | 56 | 344454 | 24 | 9,50 | %10(4) | 4
+5 | CRAN R3 H5 (AUS) | 4y | 56 | J.RIDER | 55 | 354555 | 25 | 12,00 | %8(5) | 5
+6 | CRAN R3 H6 (AUS) | 4y | 56 | J.RIDER | 54 | 364656 | 26 | 14,00 | %7(6) | 6
+
+4. Koşu 13.30 Handikap 13, 1600 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | CRAN R4 H1 (AUS) | 4y | 56 | J.RIDER | 59 | 314151 | 21 | 2,50 | %40(1) | 1
+2 | CRAN R4 H2 (AUS) | 4y | 56 | J.RIDER | 58 | 324252 | 22 | 4,20 | %25(2) | 2
+3 | CRAN R4 H3 (AUS) | 4y | 56 | J.RIDER | 57 | 334353 | 23 | 7,00 | %10(3) | 3
+4 | CRAN R4 H4 (AUS) | 4y | 56 | J.RIDER | 56 | 344454 | 24 | 9,50 | %10(4) | 4
+5 | CRAN R4 H5 (AUS) | 4y | 56 | J.RIDER | 55 | 354555 | 25 | 12,00 | %8(5) | 5
+6 | CRAN R4 H6 (AUS) | 4y | 56 | J.RIDER | 54 | 364656 | 26 | 14,00 | %7(6) | 6
+
+5. Koşu 14.00 Handikap 13, 1700 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | CRAN R5 H1 (AUS) | 4y | 56 | J.RIDER | 59 | 314151 | 21 | 2,50 | %40(1) | 1
+2 | CRAN R5 H2 (AUS) | 4y | 56 | J.RIDER | 58 | 324252 | 22 | 4,20 | %25(2) | 2
+3 | CRAN R5 H3 (AUS) | 4y | 56 | J.RIDER | 57 | 334353 | 23 | 7,00 | %10(3) | 3
+4 | CRAN R5 H4 (AUS) | 4y | 56 | J.RIDER | 56 | 344454 | 24 | 9,50 | %10(4) | 4
+5 | CRAN R5 H5 (AUS) | 4y | 56 | J.RIDER | 55 | 354555 | 25 | 12,00 | %8(5) | 5
+6 | CRAN R5 H6 (AUS) | 4y | 56 | J.RIDER | 54 | 364656 | 26 | 14,00 | %7(6) | 6
+
+6. Koşu 14.30 Handikap 13, 1800 Çim
+N | At İsmi | Yaş | Sıklet | Jokey | HP | Son 6 | KGS | Gny | AGF | St
+1 | CRAN R6 H1 (AUS) | 4y | 56 | J.RIDER | 59 | 314151 | 21 | 2,50 | %40(1) | 1
+2 | CRAN R6 H2 (AUS) | 4y | 56 | J.RIDER | 58 | 324252 | 22 | 4,20 | %25(2) | 2
+3 | CRAN R6 H3 (AUS) | 4y | 56 | J.RIDER | 57 | 334353 | 23 | 7,00 | %10(3) | 3
+4 | CRAN R6 H4 (AUS) | 4y | 56 | J.RIDER | 56 | 344454 | 24 | 9,50 | %10(4) | 4
+5 | CRAN R6 H5 (AUS) | 4y | 56 | J.RIDER | 55 | 354555 | 25 | 12,00 | %8(5) | 5
+6 | CRAN R6 H6 (AUS) | 4y | 56 | J.RIDER | 54 | 364656 | 26 | 14,00 | %7(6) | 6

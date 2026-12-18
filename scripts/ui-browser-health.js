@@ -427,6 +427,62 @@ async function main() {
     assert('domestic analysis after a foreign one carries no foreign horse',
       domesticAgainRun.ok && !/WICKED LEGACY|DUELA DENT|DEBT CEILING/.test(domesticAgainRun.text), `len=${domesticAgainRun.text.length}`);
 
+    // v310 — DÜŞÜK BÜTÇE ÇİFT KURGU: 80 TL, güvenli taban 144 TL olan Cranbourne kartı.
+    // Ekran boş kalmaz: üstte bilgi notu, altta bütçe içi kurgu + güvenli taban kartı.
+    const cranbourne = fs.readFileSync(path.join(root, 'fixtures/cranbourne-2026-12-18-sim.txt'), 'utf8');
+    await evalJs(`(() => { const input = document.getElementById('butceInput'); input.value = '80'; input.dispatchEvent(new Event('input', { bubbles: true })); return input.value; })()`);
+    await setBulletin(cranbourne);
+    const lowRun = await waitForRenderedAnalysis();
+    const lowCoupon = await evalJs(`(async () => {
+      for (let i = 0; i < 80; i += 1) {
+        const text = document.getElementById('kurguCoupons')?.textContent || '';
+        if (/Güvenli Taban Kuponu/.test(text)) {
+          const cards = [...document.querySelectorAll('#kurguCoupons .coupon-detail')].map((card) => card.textContent || '');
+          return { text, cards, note: Boolean(document.querySelector('#kurguCoupons [data-budget-fit="1"]')), errors: document.querySelectorAll('#kurguCoupons .alert.error').length };
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      return { text: document.getElementById('kurguCoupons')?.textContent || '', cards: [], note: false, errors: 0, timeout: true };
+    })()`);
+    assert('a low budget still renders a coupon instead of an empty screen',
+      lowRun.ok && !lowCoupon.timeout && lowCoupon.errors === 0 && lowCoupon.cards.length >= 2,
+      `${lowRun.ms} ms · cards=${lowCoupon.cards.length}`);
+    assert('the budget-fit note names the safe floor and the fitted coupon',
+      lowCoupon.note && /Girilen bütçe güvenli tabanın \(144\.00 TL\) altındadır/.test(lowCoupon.text), 'budget-fit note');
+    const fitted = lowCoupon.cards
+      .map((card) => /(\d+) kolon · (\d+\.\d{2}) TL/.exec(card))
+      .filter(Boolean)
+      .map((match) => ({ columns: Number(match[1]), total: Number(match[2]) }))
+      .find((entry) => entry.total <= 80 && Math.abs(entry.columns * 1 - entry.total) < 0.01);
+    assert('the budget-fit card fits the entered 80 TL',
+      Boolean(fitted) && fitted.total <= 80,
+      fitted ? `${fitted.columns} kolon · ${fitted.total.toFixed(2)} TL` : 'no card within budget');
+    assert('the safe-floor card is offered at exactly 144.00 TL',
+      /Önerilen Güvenli Taban Kuponu \(144\.00 TL\)/.test(lowCoupon.text) && lowCoupon.cards.some((card) => /144 kolon · 144\.00 TL/.test(card)), '144 kolon / 144.00 TL');
+
+    // v310 — (KOŞMAZ): satır başındaki işaretli at analiz listesine ve kupona girmez.
+    const scratchedCard = cranbourne.replace(
+      '1 | CRAN R1 H1 (AUS) | 4y | 56 | J.RIDER | 59 | 1 | 21 | 2,50 | %40(1) | 1',
+      '(KOŞMAZ) 1 - MR JAMESON (AUS)'
+    );
+    await evalJs(`(() => { const input = document.getElementById('butceInput'); input.value = '600'; input.dispatchEvent(new Event('input', { bubbles: true })); return input.value; })()`);
+    await setBulletin(scratchedCard);
+    const scratchRun = await waitForRenderedAnalysis();
+    const scratchCoupon = await evalJs(`(async () => {
+      for (let i = 0; i < 80; i += 1) {
+        const text = document.getElementById('kurguCoupons')?.textContent || '';
+        if (/kolon/.test(text)) return text;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      return document.getElementById('kurguCoupons')?.textContent || '';
+    })()`);
+    const scratchTable = await evalJs(`document.querySelector('#kosuSonucAlani .analysis-table')?.textContent || ''`);
+    assert('a scratched horse is removed from the analysis table and the coupon',
+      scratchRun.ok && !/MR JAMESON/.test(scratchTable) && !/MR JAMESON/.test(scratchCoupon),
+      `analysis=${scratchRun.text.length} · coupons=${scratchCoupon.length}`);
+    assert('the coupon still builds after the scratched row is removed',
+      /kolon/.test(scratchCoupon), `coupons=${scratchCoupon.length}`);
+
     const manual = await evalJs(`(async () => {
       const input = document.getElementById('birimInput');
       input.value = '2.00';

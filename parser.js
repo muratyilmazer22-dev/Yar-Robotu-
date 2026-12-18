@@ -857,7 +857,8 @@
     const oddsCell = cells.find((cell) => /^gny:/i.test(cell)) || '';
     const agfCell = cells.find((cell) => /^agf:/i.test(cell)) || '';
     const agfValues = parseAgfValues(agfCell.replace(/^agf:\s*/i, ''));
-    const scratched = /koşmaz|kosmaz/i.test(cells[0]);
+    const scratched = /koşmaz|kosmaz|scratched/i.test(cells[0])
+      || cells.some((cell) => /^\s*[(\[]?\s*(?:koşmaz|kosmaz|scratched)\s*[)\]]?\s*$/i.test(cell));
     const rank = finished && printedNumber ? printedNumber : 0;
     return {
       no: finished ? null : printedNumber,
@@ -887,6 +888,7 @@
       margin: '',
       marginLengths: null,
       scratched,
+      isScratched: scratched,
       rank: scratched ? 0 : rank
     };
   }
@@ -1067,6 +1069,50 @@
           current.status = explicitStatus;
           continue;
         }
+        // "(KOŞMAZ) 1 - MR JAMESON (AUS)" gibi satır başındaki işaret: at SİLİNMEZ,
+        // isScratched=true olarak işaretlenir; puanlama ve kupon onu en başta süzer.
+        const leadingScratchMatch = line.match(/^\s*[(\[]?\s*(?:koşmaz|kosmaz|scratched)\s*[)\]]?\s*[-–—:]?\s*(.+)$/i);
+        if (leadingScratchMatch) {
+          const rest = leadingScratchMatch[1].trim();
+          const numbered = rest.match(/^(\d{1,2})\s*[-–—]?\s*(.+)$/);
+          const rawName = (numbered ? numbered[2] : rest).trim();
+          const parsedName = splitNameAndTack(cleanRunnerName(rawName));
+          if (isUsableHorseName(parsedName.name)) {
+            const horseNumber = numbered ? Number(numbered[1]) : null;
+            current.horses.push({
+              no: horseNumber,
+              horseNumber,
+              bulletinRowNumber: horseNumber,
+              parentheticalHorseNumber: null,
+              name: parsedName.name,
+              sire: '',
+              dam: '',
+              damSire: '',
+              origin: '',
+              age: '',
+              weight: null,
+              weightExtra: null,
+              handicapPoints: null,
+              programStartNumber: null,
+              daysSinceLastRace: null,
+              jockey: '',
+              trainer: '',
+              form: '',
+              agf: null,
+              agfPrevious: null,
+              agfValues: [],
+              odds: null,
+              couplingGroup: '',
+              tack: parsedName.tack,
+              margin: '',
+              marginLengths: null,
+              scratched: true,
+              isScratched: true,
+              rank: 0
+            });
+          }
+          continue;
+        }
         const plainNumberedHorseMatch = line.match(/^(\d{1,2})\s*(?:no(?:['’]?lu)?|numaral[ıi])\s+(.+?)(?:\s+at[ıi])?(?:\s+(ek[üu]ri)(?:\s+grubu)?(?:\s+([a-z0-9]+))?)?$/i);
         if (plainNumberedHorseMatch) {
           const horseNumber = Number(plainNumberedHorseMatch[1]);
@@ -1097,7 +1143,8 @@
               couplingGroup: plainNumberedHorseMatch[3]
                 ? plainNumberedHorseMatch[4] ? plainNumberedHorseMatch[4].toLocaleUpperCase('tr-TR') : '__TEXT_EKURI_UNSPECIFIED__'
                 : '',
-              scratched: /koşmaz|scratched/i.test(plainNumberedHorseMatch[2]),
+              scratched: /koşmaz|kosmaz|scratched/i.test(plainNumberedHorseMatch[2]),
+              isScratched: /koşmaz|kosmaz|scratched/i.test(plainNumberedHorseMatch[2]),
               rank: 0
             });
           }
@@ -1145,7 +1192,8 @@
               agfValues,
               odds: compactStats ? parseNumber(compactStats.odds) : null,
               couplingGroup: '',
-              scratched: /koşmaz|scratched/i.test(plainHorseMatch[2]),
+              scratched: /koşmaz|kosmaz|scratched/i.test(plainHorseMatch[2]),
+              isScratched: /koşmaz|kosmaz|scratched/i.test(plainHorseMatch[2]),
               rank: 0
             });
           }
@@ -1354,7 +1402,10 @@
           tack: [...new Set([...parsedHorse.tack, ...parseTack(tackText), ...parseTack(startCell)])],
           margin,
           marginLengths: parseMargin(margin),
-          scratched: /koşmaz|scratched/i.test(rowName),
+          scratched: /koşmaz|kosmaz|scratched/i.test(rowName)
+            || cells.some((cell) => /^\s*[(\[]?\s*(?:koşmaz|kosmaz|scratched)\s*[)\]]?\s*$/i.test(cell)),
+          isScratched: /koşmaz|kosmaz|scratched/i.test(rowName)
+            || cells.some((cell) => /^\s*[(\[]?\s*(?:koşmaz|kosmaz|scratched)\s*[)\]]?\s*$/i.test(cell)),
           rank: Number.isFinite(assumedRank) ? assumedRank : 0
         });
         continue;
@@ -1507,6 +1558,15 @@
         .map((number) => `${number}. koşunun başlığı bulunamadı; koşu numarası önceki koşudan sırayla tahmin edildi. Bülteni kontrol edin.`),
       ...(headerlessTables ? ['Koşu başlıkları okunamadı; at tabloları sırayla koşu numarasıyla okundu. Numaraları doğrulamak için koşu başlıklarını da yapıştırın.'] : [])
     ];
+    // Tek bayrak kuralı: `scratched` ve `isScratched` her atta aynı değeri taşır. Puanlama
+    // `scratched` alanını süzer; yeni kod `isScratched` okuyabilir.
+    for (const race of parsedRaces) {
+      for (const horse of race.horses) {
+        const flag = horse.scratched === true || horse.isScratched === true;
+        horse.scratched = flag;
+        horse.isScratched = flag;
+      }
+    }
     return { races: parsedRaces, warnings: [...new Set(warnings)], notes: [...new Set(notes)] };
   }
 

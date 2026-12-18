@@ -568,14 +568,19 @@ test('the detailed table shows real galop, tempo, ideal distance and history val
   assert.match(fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8'), /lib\/dosage-live\.js/);
 });
 
-test('a budget below the two-pick floor still builds a labelled economy coupon', () => {
+test('a budget below the two-pick floor builds a budget-fit coupon and the safe-floor card', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  // The protected planner refuses below 64 columns (80 TL at 1.25 TL). The UI must not dead-end
-  // a small budget: it falls back to the classic plan and labels the result as high risk.
+  // v310: the protected planner refuses below the safe floor (Cranbourne 80 TL / 144 columns).
+  // The UI must not dead-end a small budget: it builds the budget-fit plan (economy, high risk)
+  // and attaches the protected safe-floor coupon as a second card.
   assert.match(script, /const floorBlocked = Number\.isFinite\(planned\.minimumColumns\) && Number\.isFinite\(planned\.maxColumns\)/);
-  assert.match(script, /window\.RacePipeline\.planCoupon\(picks, budget, unit, mode, \{ \.\.\.planOptions, breakMode: true \}\)/);
+  assert.match(script, /window\.RaceBudgetFit\.build\(picks, budget, unit\)/);
   assert.match(script, /economy: true,/);
   assert.match(script, /safeMinimumColumns/);
+  assert.match(script, /safeCoupon/);
+  assert.match(script, /Girilen bütçe güvenli tabanın/);
+  assert.match(script, /Önerilen Güvenli Taban Kuponu/);
+  assert.match(script, /data-budget-fit="1"/);
   assert.match(script, /Ekonomik kurgu · yüksek risk/);
   assert.match(script, /Ekonomik kurgu\.<\/strong> Bütçe iki-at güvenli tabanının altında/);
 });
