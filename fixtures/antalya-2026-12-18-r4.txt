@@ -1,0 +1,102 @@
+SABİT İLK 4
+SABİT KİM GEÇER
+SABİT İLK 5
+4. Koşu 16.00Handikap 14/DHÖW /H2 , 3 Yaşlı Araplar, 1500 Sentetik , E.İ.D. : 1.38.38
+Ikramiye:
+1.)400.000 t2.)160.000 t3.)80.000 t4.)40.000 t5.)20.000 t
+Yetistirici Primi:
+1.)120.000 t2.)48.000 t3.)24.000 t4.)12.000 t5.)6.000 t
+At Sahibi Primi:
+1.)80.000 t2.)32.000 t3.)16.000 t4.)8.000 t5.)4.000 t
+Koşu Bilgisi
+At Karşılaştırma
+Jokey Karşılaştırma
+Sahip Karşılaştırma
+Antrenör Karşılaştırma
+Detaylı At Karşılaştırma
+İdman Bilgileri
+N	At İsmi	Yaş	Orijin(Baba - Anne)	Sıklet	Jokey	Sahip	Antrenör	St	HP	Son 6 Y.	KGS	s20	En İyi D.	Gny	AGF	İdm
+1	ALAZVUR (2) KG DB SK	3y k e	MADRABAZ- MEVHİBE / CAŞ	56,5	R.YILDIZ AP	İBRAHİM HALİL ASLAN	RAM. KAYA	15DS	50	153253	14	17	1.40.81	10,75	%9(4)
+%8(4)	
+2	AL ZEYNO (12) KG DB SK	3y a d	SABRİNİN ATI- SİVASLIKIZI / UÇANBEY	54,5+0.50	E.ATLAMAZ AP	MEHMET CAMUZ	At Sahibi	4	46	451324	14	17		11,65	%7(6)
+%6(6)	
+3	KESTEL YİĞİDİ (10) DB SK	3y k e	MADRABAZ- KESTEL / AYABAKAN	57,5	V.ABİŞ	SEMİH KATI	M.DOLAK	5	46	130363	24	15	1.43.31	4,05	%21(2)
+%21(2)	
+4	ULU AĞAÇ (4) KG DB	3y k e	ULUER- UNUTMA BENİ / ARASLI	57,5	M.S.ÇELİK	HASAN ALTUNBAŞ	HAS.ALTUNBAŞ	14DS	46	033027	17	13	1.40.00	2,65	%26(1)
+%27(1)	
+5	SERDADE (5) KG DB SK	3y a d	SERDÜMEN- ECLIPSE / GÜNTAY	57+0.60	SER.YILDIZ AP	BAHATTİN AKGÜN	B.TURGUL	10	45	1402	10	17		9,20	%7(5)
+%7(5)	
+6	GÜMÜŞSU (15) KG DB SK	3y d e	SERHANTAY- HASRETKÖPRÜSÜ / KAIZBERT (RU)	56,5	G.ÖZÇELİK	GÜLİZAR FİDAN	A.KARATOPRAK	2	44	620439	19	13		11,65	%5(7)
+%6(7)	
+7	AYDIN DAYI (1) SK	3y k e	YAKUPBEY- CANAYCAN / ARASLI	56+1.00	M.AKYAVUZ	GÜLİZAR YANIK	M.DOLAK	6	43	756672	12	11		7,10	%11(3)
+%12(3)	
+8	ALARASİ (8) KG SK	3y a e	SERHANTAY- KİRAZKIZI / ŞÖVALYE	52+2.00	SERH.ÇELİK AP	N.CEHDİ ADVAN	M.A.CANPOLATLI	3	41	345670	14	14		49,85	%1(13)
+%1(13)	
+9	MELİHCİM (9) KG SK	3y a e	DENİZİM- ARANAN / ARASLI	54,5	E.AKTUĞ	M.TEVFİK DEVRİMCİ	MEH.AKKUŞ	12	40	251	115	20		21,50	%3(9)
+%2(9)	
+10	DOSTCAN (3) KG SK	3y k e	SERDÜMEN- SANBERK / ALTAHA	54+1.20	M.N.SUNKAR	MUHARREM CAN	K.KINAY	9	39	1647	14	17		20,00	%3(8)
+%3(8)	
+11	YALIN ATEŞ (14) KG DB SK	3y a e	BESLENEY- KERİME / ALBATUR	53,5+0.50	E.ÇİZİK	TAHİR ŞİMŞEK	İ.ÇEÇAN	8	38	243158	14	18	1.40.60	16,60	%2(11)
+%2(10)	
+12	TERZİCAN (6) DB SKG SK	3y k e	HIZLITAY- TANEMCAN / KIRIMHAN	53,5+2.00	M.KEÇECİ	MUHARREM CAN	K.KINAY	11	38	31600	14	17		20,00	%1(8)
+%0(8)	
+13	MUŞUN GÜLÜ (11) KG DB SKG SK	3y a d	SERHANTAY- GÜLBİZ / EMAEL (PL)	53+2.00	M.A.AKGÖBEK	KENAN BAŞBOĞA	R.BARMAN	1	37	472241	10	20	1.40.62	18,75	%3(10)
+%2(11)	
+14	ERENDİZ (7) KG K DB GKR	3y a d	GELİBOLU- UÇAN ZAFER / TOŞUR	52,5+1.80	MAH.TURAN	ÜMRAN AYDIN	M.YALÇIN	7	36	703371	15	20		19,90	%2(12)
+%2(12)	
+15	YAĞIZSOY (13) KG K	3y a e	ŞİMŞEĞİNOĞLU- SON BAKIŞ / ATEŞTOPU	52,5+2.00	İ.GÜREKE AP	İBRAHİM HALİL KARATAŞ	ENG.ALTIN	13	36	024610	14	19		53,80	%1(14)
+%1(14)	
+[(10)DOSTCAN,(12)TERZİCAN] eküridir.
+5'Lİ GANYAN
+4. ÇİFTE Bu koşudan başlar
+GANYAN
+İKİLİ
+SIRALI İKİLİ
+PLASE
+PLASE İKİLİ
+SIRALI 5 Lİ BAHİS
+TABELA BAHİS
+TABELA BAHİS SIRASIZ
+SABİT
+4. Koşu 16.00Handikap 14/DHÖW /H2 , 3 Yaşlı Araplar, 1500 Sentetik , E.İ.D. : 1.38.38
+Ikramiye:
+1.)400.000 t2.)160.000 t3.)80.000 t4.)40.000 t5.)20.000 t
+Yetistirici Primi:
+1.)120.000 t2.)48.000 t3.)24.000 t4.)12.000 t5.)6.000 t
+At Sahibi Primi:
+1.)80.000 t2.)32.000 t3.)16.000 t4.)8.000 t5.)4.000 t
+Koşu Bilgisi
+At Karşılaştırma
+Jokey Karşılaştırma
+Sahip Karşılaştırma
+Antrenör Karşılaştırma
+Detaylı At Karşılaştırma
+İdman Bilgileri
+At No	At Adı	2200m	2000m	1800m	1600m	1400m	1200m	1000m	800m	600m	400m	200m	İdman Tarihi	Pist	Pist Durumu	İdman Türü	İdman Hipodromu	İdman Jokeyi	Detay	Video
+1	ALAZVUR								0.58.40		0.29.60		15.12.2026	Kum	İç	Galop	Antalya	ORHAN BOZYEL	Detay	
+2	AL ZEYNO									0.44.00	0.29.60		16.08.2026	Kum	İç	Galop	Ankara	FUAT SUSEN	Detay	
+3	KESTEL YİĞİDİ									0.41.90	0.27.50		16.12.2026	Kum	İç	Galop	Ankara	ADEM ÇİÇEK	Detay	
+4	ULU AĞAÇ								0.57.00		0.28.80		15.12.2026	Kum	İç	Galop	Antalya	MUSTAFA BARIŞ	Detay	
+5	SERDADE									0.44.00	0.29.00		16.12.2026	Kum	İç	Galop	Antalya	MÜSLÜM BAYDAN	Detay	
+6	GÜMÜŞSU								0.57.00		0.28.50		12.12.2026	Kum	İç	Galop	Antalya	SERHAT KANSU	Detay	
+7	AYDIN DAYI									0.41.60	0.26.80		4.12.2026	Kum		Galop	Ankara	ONUR YILMAZ	Detay	
+8	ALARASİ									0.42.20	0.27.40		16.12.2026	Kum	İç	Galop	Ankara	NESİH DOĞAN	Detay	
+9	MELİHCİM								0.57.60		0.29.00		13.12.2026	Kum	İç	Galop	Antalya	SERHAT KANSU	Detay	
+10	DOSTCAN									0.43.00	0.28.80		2.12.2026	Kum	İç	Galop	Antalya	İSMAİL DİNAR	Detay	
+11	YALIN ATEŞ									0.43.00	0.28.50		16.12.2026	Sentetik		Galop	Antalya	NEJDET ALTIN	Detay	
+12	TERZİCAN							1.14.00			0.30.00		13.12.2026	Kum	İç	Galop	Antalya	MURAT KEÇECİ	Detay	
+13	MUŞUN GÜLÜ									0.46.50	0.30.50		6.12.2026	Kum		Galop	Adana	MEHMET ALİ AKGÖBEK	Detay	
+14	ERENDİZ								0.56.60		0.27.40		29.11.2026	Sentetik		Galop	Antalya	ROBİN BORAN DÜNDAR	Detay	
+15	YAĞIZSOY							1.11.80			0.28.80		13.12.2026	Kum	İç	Galop	Antalya	HALİL İBRAHİM KETME	Detay	
+[(10)DOSTCAN,(12)TERZİCAN] eküridir.
+5'Lİ GANYAN
+4. ÇİFTE Bu koşudan başlar
+GANYAN
+İKİLİ
+SIRALI İKİLİ
+PLASE
+PLASE İKİLİ
+SIRALI 5 Lİ BAHİS
+TABELA BAHİS
+TABELA BAHİS SIRASIZ
+SABİT
