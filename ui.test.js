@@ -776,8 +776,11 @@ test('the coupon card shows the budget usage ratio and the version badge matches
   // v290: bütçe kullanım oranı kupon kartında net gösterilir; v293 veri eksik modu rozetleri ekler; v300 sürümü.
   assert.match(script, /bütçenin %\$\{Math\.round\(\(coupon\.total \/ coupon\.budget\) \* 100\)\}'i/);
   assert.match(script, /const budgetUsage = coupon\.budget > 0/);
-  assert.match(worker, /race-analysis-shell-v309/);
-  assert.match(html, /Sürüm v309/);
+  const cacheName = (worker.match(/const CACHE_NAME = "([^"]+)"/) || [])[1];
+  const buildVersion = String(cacheName || '').replace('race-analysis-shell-', '');
+  assert.ok(buildVersion, 'the service worker must declare a cache name');
+  assert.match(worker, new RegExp(cacheName));
+  assert.match(html, new RegExp(`Sürüm ${buildVersion}`));
 });
 
 test('the service worker removes older shell caches after the new cache is complete', () => {

@@ -227,6 +227,19 @@ async function main() {
       })()`);
     };
 
+    // v310 bülten izolasyonu: analizin gerçekten çizildiği ana kadar bekler (kupon alanındaki
+    // "kupon" ipucu analiz başlamadan da görünür, bu yüzden yalnız ona güvenilmez).
+    const waitForRenderedAnalysis = () => evalJs(`(async () => {
+      const started = performance.now();
+      for (let i = 0; i < 240; i += 1) {
+        const button = document.getElementById('analyzeButton');
+        const text = document.getElementById('kosuSonucAlani')?.textContent || '';
+        if (button && !button.disabled && text.length > 0) return { ok: true, ms: Math.round(performance.now() - started), text };
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      return { ok: false, ms: Math.round(performance.now() - started), text: document.getElementById('kosuSonucAlani')?.textContent || '' };
+    })()`);
+
     const base = `http://127.0.0.1:${port}`;
     const bootState = () => evalJs(`(() => { const shell = document.querySelector('.shell'); const status = document.getElementById('appStatus'); const progress = document.getElementById('bootProgress'); const now = performance.now(); return { inert: shell?.hasAttribute('inert'), status: status?.textContent || '', progress: progress?.getAttribute('aria-valuenow') || '', handlerMs: Math.round(((window.__bootInertAt || now) - (window.__bootHandlerStart || now)) * 10) / 10, navMs: Math.round((now - (window.__bootStart || now)) * 10) / 10 }; })()`);
     const slowIdb = await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
@@ -351,6 +364,40 @@ async function main() {
     const flipBackHint = await evalJs(`document.getElementById('birimFiyatOneri')?.textContent || ''`);
     assert('pasting a domestic card right after a foreign one switches the price back to 1.25 TL',
       flipBack.ok && Number(flipBackUnit) === 1.25 && /Yerli - Otomatik/.test(flipBackHint), `value=${flipBackUnit} · ${flipBackHint.slice(0, 80)}`);
+    // v310 bülten izolasyonu (ters yön): yabancı karttan sonra yerli karta dönüşte
+    // yabancı bültenin atları/kuponu ekranda kalmaz.
+    const flipBackAnalysis = await evalJs(`document.getElementById('kosuSonucAlani')?.textContent || ''`);
+    const flipBackCoupons = await evalJs(`document.getElementById('kurguCoupons')?.textContent || ''`);
+    assert('domestic card after a foreign one carries no foreign horse or coupon',
+      flipBackAnalysis.length > 0
+        && !/HONOR THE GIANTS|KISS FOR LULU|KING ADOLIS/.test(flipBackAnalysis)
+        && !/HONOR THE GIANTS|KISS FOR LULU|KING ADOLIS/.test(flipBackCoupons),
+      `analysis=${flipBackAnalysis.length} · coupons=${flipBackCoupons.length}`);
+
+    // v310 bülten izolasyonu (tam kart): 6 koşuluk yabancı kart analiz edilir; analiz ve kupon
+    // alanında önceki yerli bültenin tek bir atı kalmaz. Sonra yerliye dönülür ve ters yön sınanır.
+    const tampa = fs.readFileSync(path.join(root, 'fixtures/tampa-bay-downs-2026-12-16-sim.txt'), 'utf8');
+    // Güvenli tabanın üstünde bir bütçe: 6 koşuluk kartta kupon gerçekten kurulsun.
+    await evalJs(`(() => { const input = document.getElementById('butceInput'); input.value = '1200'; input.dispatchEvent(new Event('input', { bubbles: true })); return input.value; })()`);
+    await setBulletin(tampa);
+    const tampaRun = await waitForRenderedAnalysis();
+    const tampaCoupons = await evalJs(`(async () => {
+      for (let i = 0; i < 60; i += 1) {
+        const text = document.getElementById('kurguCoupons')?.textContent || '';
+        if (/kolon/.test(text)) return text;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      return document.getElementById('kurguCoupons')?.textContent || '';
+    })()`);
+    assert('a full foreign card analyzes after a domestic one', tampaRun.ok, `${tampaRun.ms} ms · analysis=${tampaRun.text.length}`);
+    assert('foreign analysis carries no horse from the previous domestic bulletin',
+      tampaRun.ok && !/ZENG|KÜÇÜK HASO|İLBERK HAN/.test(tampaRun.text), `len=${tampaRun.text.length}`);
+    assert('foreign coupon carries no horse from the previous domestic bulletin',
+      /kolon/.test(tampaCoupons) && !/ZENG|KÜÇÜK HASO|İLBERK HAN/.test(tampaCoupons), `coupons=${tampaCoupons.length}`);
+    await setBulletin(bursa);
+    const domesticAgainRun = await waitForRenderedAnalysis();
+    assert('domestic analysis after a foreign one carries no foreign horse',
+      domesticAgainRun.ok && !/WICKED LEGACY|DUELA DENT|DEBT CEILING/.test(domesticAgainRun.text), `len=${domesticAgainRun.text.length}`);
 
     const manual = await evalJs(`(async () => {
       const input = document.getElementById('birimInput');

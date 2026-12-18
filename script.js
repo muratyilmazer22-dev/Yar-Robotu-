@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v309";
+const APP_VERSION = "v310";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -659,7 +659,7 @@ function applyLateStartupRestore(restoredState, revisionAtFallback) {
     : normalizeState(restoredState);
   if (localChangesExist) state.localUpdatedAt = new Date().toISOString();
   else restoreBulletinDraftInputs();
-  if (state.predictions.length) lastAnalysis = latestPredictionRun(state.predictions);
+  if (!analysisInProgress && !lastAnalyzedBulletin && state.predictions.length) lastAnalysis = latestPredictionRun(state.predictions);
   restoreLatestPredictionTarget();
   restoreStoredAnalysis();
   updateMemory();
@@ -721,6 +721,79 @@ let lastAnalysis = [];
 const DEFAULT_COUPON_BUDGET = 80;
 let lastCoupons = {};
 let lastAnalyzedBulletin = "";
+// Bülten Odaklı (bulletin-first) kimlik: Kurgu/Analiz/Sonuç yalnız bu kimlikle eşleşen
+// veriyi gösterir. Yeni bülten yapıştırılınca veya analiz başlayınca ilk iş sıfırlanır.
+let activeBulletinId = "";
+function bulletinSession() {
+  return window.RaceBulletinSession || null;
+}
+// Hipodrom çözülemediğinde iki farklı kart aynı kimliğe düşmesin: metin parmak izi kullanılır.
+function bulletinCityToken(city, text) {
+  const clean = String(city || "").trim();
+  if (clean) return clean;
+  const value = String(text || "");
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i += 1) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `KART-${(hash >>> 0).toString(36).toUpperCase()}`;
+}
+function bulletinIdentityFor(date, city) {
+  const session = bulletinSession();
+  const identity = session?.identity?.({ date, city });
+  return identity || { id: `${String(date || "")}-${String(city || "")}`, date: String(date || ""), city: String(city || "") };
+}
+function resetBulletinSession() {
+  const session = bulletinSession();
+  const cleared = session ? session.resetSession() : {
+    bulletinId: "", lastAnalyzedBulletin: "", lastAnalysis: [], lastCoupons: {}, lastPoolCoupons: {},
+    lastParsedRaces: [], lastWorkoutSummary: null, lastEstimateSummary: null, lastBulletinInspection: null,
+    lastPreRaceCheck: "", lastRankingChangeWarning: "", analysisSnapshot: null, poolValueInputs: {}, singleEvidenceCache: null
+  };
+  activeBulletinId = cleared.bulletinId;
+  lastAnalyzedBulletin = cleared.lastAnalyzedBulletin;
+  lastAnalysis = cleared.lastAnalysis;
+  lastCoupons = cleared.lastCoupons;
+  lastPoolCoupons = cleared.lastPoolCoupons;
+  lastParsedRaces = cleared.lastParsedRaces;
+  lastWorkoutSummary = cleared.lastWorkoutSummary;
+  lastEstimateSummary = cleared.lastEstimateSummary;
+  lastBulletinInspection = cleared.lastBulletinInspection;
+  lastPreRaceCheck = cleared.lastPreRaceCheck;
+  lastRankingChangeWarning = cleared.lastRankingChangeWarning;
+  analysisSnapshot = cleared.analysisSnapshot;
+  poolValueInputs = cleared.poolValueInputs;
+  singleEvidenceCache = cleared.singleEvidenceCache;
+  analysisRenderToken += 1;
+  analysisReasoningCache.clear();
+  analysisTableCache.clear();
+  bulletinStatusCache = { key: "", inspection: null };
+  venueDetection = { key: "", candidates: [], city: "", hits: 0, total: 0, runnerUp: null, pending: null };
+  resetV309Memo();
+  // Önceki bültene ait hiçbir kart ekranda kalmaz.
+  $("kosuSonucAlani")?.replaceChildren();
+  $("bultenOnizleme")?.replaceChildren();
+  $("dogrulamaRaporuAlani")?.replaceChildren();
+  $("kurguCoupons")?.replaceChildren();
+  renderRankingChangeWarning();
+}
+function analysisBelongsToActiveBulletin() {
+  const session = bulletinSession();
+  if (!session || !activeBulletinId) return true;
+  if (!lastAnalysis.length) return true;
+  if (session.matchesActive(lastAnalysis, activeBulletinId)) return true;
+  // Kayıttan/yedekten gelen eski tahminler kimlik taşımayabilir. Yalnız tarih+hipodrom
+  // aktif bültenle birebir eşleşiyorsa benimsenir; aksi hâlde gösterim reddedilir.
+  if (lastAnalysis.every((entry) => !entry?.bulletinId)) {
+    const identity = bulletinIdentityFor(lastAnalysis[0]?.date, lastAnalysis[0]?.city);
+    if (identity.id === activeBulletinId) {
+      lastAnalysis = session.stampBulletinId(lastAnalysis, activeBulletinId);
+      return true;
+    }
+  }
+  return false;
+}
 // v309 — İZOLE SENDİKA MOTORU (8 robot + kalkan). Varsayılan aktif; tek tıkla v308'e döner.
 // STRICT MEMOIZATION: 10.000 MC simülasyonu + robotlar YALNIZCA bülten parmak izi değişince çalışır.
 // Bütçe, ayak seçimi veya sekme değişimi simülasyonu yeniden çalıştırmaz (0 ms).
@@ -1109,7 +1182,7 @@ function readPersistedState() {
   });
 }
 function refreshMemoryViews() {
-  if (state.predictions.length) lastAnalysis = latestPredictionRun(state.predictions);
+  if (!analysisInProgress && !lastAnalyzedBulletin && state.predictions.length) lastAnalysis = latestPredictionRun(state.predictions);
   restoreLatestPredictionTarget();
   restoreStoredAnalysis();
   updateMemory();
@@ -1319,7 +1392,7 @@ async function initializeFirebaseMemory() {
       state = remoteMemory ? mergeAccountMemory(localMemory, remoteMemory) : normalizeState(localMemory);
       state.firebaseOwnerUid = user.uid;
       state.localUpdatedAt = new Date().toISOString();
-      if (state.predictions?.length) lastAnalysis = latestPredictionRun(state.predictions);
+      if (!analysisInProgress && state.predictions?.length) lastAnalysis = latestPredictionRun(state.predictions);
       restoreLatestPredictionTarget();
       persistStateLocally();
       updateMemory();
@@ -1679,6 +1752,10 @@ function latestPredictionRun(predictions) {
 function restoreStoredAnalysis() {
   // A background memory refresh must not replace or cancel the analysis the user just started.
   if (analysisInProgress) return;
+  // Bülten odaklı kural: ekrandaki analiz, o an yapıştırılmış bültenin analiziyse geri yükleme
+  // onu ezmez (aksi hâlde kayıttan gelen eski kart yeni analizi değiştirebiliyordu).
+  const liveInput = $("hamBultenInput")?.value.trim() || "";
+  if (liveInput && lastAnalyzedBulletin && liveInput === lastAnalyzedBulletin && lastAnalysis.length) return;
   const latestPrediction = [...state.predictions].sort((a, b) => `${a.date || ""}${a.predictionCreatedAt || ""}`.localeCompare(`${b.date || ""}${b.predictionCreatedAt || ""}`)).at(-1);
   if (!latestPrediction) return;
 
@@ -1719,7 +1796,11 @@ function restoreStoredAnalysis() {
   lastAnalyzedBulletin = String(source.text || "").trim();
   lastParsedRaces = parsed.races;
   lastCoupons = {};
-  lastAnalysis = predictionsForRun;
+  // Geri yüklenen analiz de bir bülten kimliği taşır; Kurgu/Analiz kapısı bu kimlikle eşleşir.
+  const restoredIdentity = bulletinIdentityFor(latestPrediction.date, bulletinCityToken(latestPrediction.city, source.text));
+  activeBulletinId = restoredIdentity.id;
+  lastParsedRaces.forEach((race) => { race.bulletinId = activeBulletinId; });
+  lastAnalysis = window.RaceBulletinSession?.stampBulletinId?.(predictionsForRun, activeBulletinId) || predictionsForRun;
   $("analysisEmptyState")?.remove();
   renderAnalysis(parsed.races);
   renderKurguCoupons();
@@ -1841,7 +1922,14 @@ function renderBulletinPreview(parsed) {
   const scratchLine = removed.length
     ? `<p class="hint">(Koşmaz) işaretli ${removed.length} at analiz ve kupon havuzundan çıkarıldı: ${removed.slice(0, 4).map((entry) => `#${entry.number ?? "?"} ${escapeHtml(entry.name)}`).join(" · ")}${removed.length > 4 ? " · …" : ""}</p>`
     : "";
-  area.innerHTML = `<section class="card bulletin-preview" aria-labelledby="bulletinPreviewTitle"><h3 id="bulletinPreviewTitle">Okunan bülten · görsel kontrol</h3><p class="sub">${races.length} koşu · ${total} at. Sütunların doğru yere oturduğunu kontrol edin; boş hücreler bültende olmayan alanlardır.</p>${scratchLine}${tables}${more}</section>`;
+  // AGF/Ganyan henüz açıklanmadıysa bu bir hata değildir: bülten sıfırdan, veri eksik modunda
+  // analiz edilir. Etiket kullanıcıya piyasa verisinin bekleniyor olduğunu söyler.
+  const market = window.RaceBulletinSession?.marketStatus?.(races) || null;
+  const pendingLine = market?.pending
+    ? `<p class="hint pending-market" data-market-pending="1"><span class="intel-badge warn">${escapeHtml(market.label)}</span> AGF/Ganyan bu bültende henüz yayınlanmamış; analiz mevcut bültenle sıfırdan yapılır ve eski bültene dönülmez.</p>`
+    : "";
+  area.dataset.bulletinId = activeBulletinId || "";
+  area.innerHTML = `<section class="card bulletin-preview" aria-labelledby="bulletinPreviewTitle"><h3 id="bulletinPreviewTitle">Okunan bülten · görsel kontrol</h3><p class="sub">${races.length} koşu · ${total} at. Sütunların doğru yere oturduğunu kontrol edin; boş hücreler bültende olmayan alanlardır.</p>${pendingLine}${scratchLine}${tables}${more}</section>`;
 }
 // v301 — canlı doğrulama şeridi: analizden ÖNCE koşu/at sayısı, idman eşleşmesi ve yarım
 // kopyalama denetimi. Sonuç önbelleğe alınır (aynı metin için ikinci parse yapılmaz).
@@ -2957,6 +3045,14 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
     showMessage($("bultenUyariAlani"), "Analiz sonuç alanı bulunamadı; sayfayı yenileyip yeniden deneyin.", "error");
     return;
   }
+  // Bülten izolasyonu: aktif kimlikle eşleşmeyen (önceki bültene ait) analiz ekrana basılmaz.
+  const raceBulletinId = String(races?.[0]?.bulletinId || "");
+  if (raceBulletinId && activeBulletinId && !bulletinSession()?.isActive(activeBulletinId, raceBulletinId)) {
+    target.replaceChildren();
+    target.insertAdjacentHTML("beforeend", `<p class="alert error">Bülten değişti; önceki bültene ait analiz gösterilmedi. Yeni bülteni analiz edin.</p>`);
+    return;
+  }
+  target.dataset.bulletinId = activeBulletinId || raceBulletinId;
   const renderToken = ++analysisRenderToken;
   analysisReasoningCache.clear();
   analysisReasoningSequence = 0;
@@ -3642,6 +3738,9 @@ function couponContext() {
   if (!input || input !== lastAnalyzedBulletin || !lastAnalysis.length) {
     return { error: "Önce güncel bülteni analiz edin; değiştirilen bülten için eski tahminlerden kupon üretilmez." };
   }
+  if (!analysisBelongsToActiveBulletin()) {
+    return { error: "Bülten değişti; önceki bültene ait analizden kupon üretilmedi. Yeni bülteni analiz edin." };
+  }
   const programText = programBulletinText(input);
   const parsed = lastParsedRaces.length
     ? { races: lastParsedRaces, warnings: [], blockingWarnings: [] }
@@ -3844,10 +3943,24 @@ function renderKurguCoupons() {
     if (target) target.innerHTML = `<div class="alert error">Kupon görünümü oluşturulamadı; analiz sonuçları korunuyor. Sayfayı yenileyip yeniden deneyin.</div>`;
   }
 }
+function marketPendingNote() {
+  const market = window.RaceBulletinSession?.marketStatus?.(lastParsedRaces) || null;
+  if (!market?.pending) return "";
+  return `<p class="hint pending-market" data-market-pending="1"><span class="intel-badge warn">${escapeHtml(market.label)}</span> Kupon, piyasa verisi gelmeden mevcut bültenin model sıralamasıyla kuruldu; eski bülten verisi kullanılmadı.</p>`;
+}
 function renderKurguCouponsSafe() {
   const target = $("kurguCoupons");
   if (!target) return;
   renderRankingChangeWarning();
+  // Bülten izolasyonu: Kurgu yalnız aktif bültenin analiziyle eşleşen kuponu gösterir.
+  if (!analysisBelongsToActiveBulletin()) {
+    lastCoupons = {};
+    lastPoolCoupons = {};
+    target.dataset.bulletinId = activeBulletinId || "";
+    target.innerHTML = `<p class="alert error">Bülten değişti; önceki bültene ait kupon gösterilmedi. Yeni bülteni analiz edin.</p>`;
+    return;
+  }
+  target.dataset.bulletinId = activeBulletinId || "";
   if (!lastAnalyzedBulletin) {
     target.innerHTML = `<p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p>`;
     return;
@@ -3865,7 +3978,7 @@ function renderKurguCouponsSafe() {
     const workoutLine = lastWorkoutSummary && !lastWorkoutSummary.foreign
       ? `<p class="hint">İdman: ${lastWorkoutSummary.races}/${parsedRaceCount} koşu · ${lastWorkoutSummary.horses} at eşleşti; hız endeksi puanlamaya katıldı.</p>`
       : "";
-    target.innerHTML = `<section class="kurgu-pool partial-mode"><h3>Kısmi Program Modu (${parsedRaceCount} Koşu Analiz Edildi)</h3><p class="sub">Yapıştırılan ${parsedRaceCount} koşunun tam at analizi, puanlaması ve sıralaması hazır (Analiz sekmesinde). Altılı Ganyan kuponu için en az 6 açık koşu gerekir; bu yüzden kupon üretilmedi.</p>${workoutLine}</section>`;
+    target.innerHTML = `${marketPendingNote()}<section class="kurgu-pool partial-mode"><h3>Kısmi Program Modu (${parsedRaceCount} Koşu Analiz Edildi)</h3><p class="sub">Yapıştırılan ${parsedRaceCount} koşunun tam at analizi, puanlaması ve sıralaması hazır (Analiz sekmesinde). Altılı Ganyan kuponu için en az 6 açık koşu gerekir; bu yüzden kupon üretilmedi.</p>${workoutLine}</section>`;
     return;
   }
   const context = couponContext();
@@ -3916,7 +4029,7 @@ function renderKurguCouponsSafe() {
   const venueNote = context.venueAmbiguous
     ? `<p class="hint">Bültende birden fazla hipodrom var; kupon hipodrom etiketi olmadan oluşturuluyor.</p>`
     : "";
-  target.innerHTML = venueNote + insuranceMarkup() + recommendation.pools.map((pool) => {
+  target.innerHTML = marketPendingNote() + venueNote + insuranceMarkup() + recommendation.pools.map((pool) => {
     const title = `${POOL_ORDINALS[pool.ordinal - 1] || `Altılı ${pool.ordinal}`} altılı · ${pool.start}–${pool.start + 5}. koşular`;
     if (!pool.complete) {
       return `<section class="kurgu-pool"><h3>${escapeHtml(title)}</h3><p class="muted">Bu altılı için altı açık koşu tamamlanmadı; kupon üretilmedi.</p></section>`;
@@ -3935,6 +4048,9 @@ function renderKurguCouponsSafe() {
 async function analyze() {
   const button = $("analyzeButton");
   if (!button || button.disabled) return;
+  // BÜLTEN ODAKLI İLK İŞLEM: yeni analiz, önceki bültene ait tüm türetilmiş veriyi ve
+  // ekrandaki kartları sıfırlar; eski koşu/kupon/hipodrom hiçbir sekmede kalmaz.
+  resetBulletinSession();
   button.disabled = true;
   button.setAttribute("aria-busy", "true");
   const originalLabel = button.textContent;
@@ -3994,6 +4110,9 @@ function preRaceCheckMarkup(races, text, previousProgram) {
   return `<section class="alert pre-race-check" role="status"><strong>Yarış öncesi son kontrol</strong><ul>${notices.map((notice) => `<li>${escapeHtml(notice)}</li>`).join("")}</ul></section>`;
 }
 async function runAnalysis(onProgress) {
+  // Bülten odaklı sıfırlama: token bu çağrıdan SONRA alınır, aksi hâlde sıfırlama
+  // kendi analizini iptal ederdi.
+  resetBulletinSession();
   const runToken = analysisRenderToken;
   const input = $("hamBultenInput").value.trim();
   // v301: tek kutuda bülten + (varsa) idman bloğu. İdman bloğu ayrıştırmadan ÖNCE ayrılır;
@@ -4001,21 +4120,10 @@ async function runAnalysis(onProgress) {
   const workoutSplit = window.RaceWorkoutBulletin?.splitWorkout?.(input) || { bulletin: input, workoutText: "" };
   const bulletinText = String(workoutSplit.bulletin || "").trim() || input;
   const workoutText = String(workoutSplit.workoutText || "").trim();
-  lastWorkoutSummary = null;
-  lastEstimateSummary = null;
-  analysisSnapshot = null;
-  lastAnalyzedBulletin = "";
-  lastAnalysis = [];
-  lastCoupons = {};
-  lastParsedRaces = [];
-  lastPreRaceCheck = "";
-  lastRankingChangeWarning = "";
-  renderRankingChangeWarning();
   const warning = $("bultenUyariAlani");
   if (warning) warning.innerHTML = "";
   const verificationTarget = $("dogrulamaRaporuAlani");
   if (verificationTarget) verificationTarget.innerHTML = "";
-  if ($("bultenOnizleme")) $("bultenOnizleme").innerHTML = "";
   const analysisTarget = $("kosuSonucAlani");
   if (analysisTarget) analysisTarget.innerHTML = "";
   if ($("kurguCoupons")) $("kurguCoupons").innerHTML = `<p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p>`;
@@ -4042,7 +4150,14 @@ async function runAnalysis(onProgress) {
   lastCommentaryVenue = couponCity || String(metadata.city || "").slice(0, 80);
   const bulletinDate = metadata.date || "";
   const couponDate = bulletinDate || currentLocalDate();
-  const archivedBulletin = archiveBulletin("program", { text: input, date: couponDate, city: couponCity, budget: $("butceInput")?.value || "", unit: $("birimInput")?.value || "" });
+  // Bülten kimliği (ör. 18-12-2026-CRANBOURNE): Kurgu/Analiz/Sonuç bu kimlikle eşleşmeyen
+  // veriyi göstermez.
+  const bulletinIdentity = bulletinIdentityFor(couponDate, bulletinCityToken(couponCity, bulletinText));
+  activeBulletinId = bulletinIdentity.id;
+  // Bülten odaklı akış: bu metnin analizi başlar başlamaz "aktif bülten" ilan edilir; böylece
+  // arka plan hafıza tazelemeleri analiz sürerken eski kaydı geri yükleyemez.
+  lastAnalyzedBulletin = input;
+  const archivedBulletin = archiveBulletin("program", { text: input, date: couponDate, city: couponCity, bulletinId: activeBulletinId, budget: $("butceInput")?.value || "", unit: $("birimInput")?.value || "" });
   const parsed = parseRaces(bulletinText, { venue, alreadySplit: true });
   try {
     const scratchCleanup = window.RaceForeignRace?.applyScratches?.(parsed.races);
@@ -4079,6 +4194,7 @@ async function runAnalysis(onProgress) {
   }
   parsed.races.forEach((race) => {
     race.externalSignals = null;
+    race.bulletinId = activeBulletinId;
     race.date = race.date || couponDate;
     if (couponCity) race.city = couponCity;
     if (venue.country) race.country = venue.country;
@@ -4140,6 +4256,7 @@ async function runAnalysis(onProgress) {
     no: race.no,
     date: couponDate,
     city: couponCity,
+    bulletinId: activeBulletinId,
     runId,
     predictionCreatedAt,
     country: race.country,
@@ -4220,12 +4337,16 @@ async function runAnalysis(onProgress) {
   const v301Markup = v301Lines.length
     ? `<div class="hint v302-summary"><strong>v302 analiz notları:</strong> ${v301Lines.map(escapeHtml).join(" ")}</div>`
     : "";
-  if (verificationTarget) verificationTarget.innerHTML = `<section class="card" aria-live="polite"><h2>Bülten okuma özeti</h2><p class="sub">${escapeHtml(couponCity || "Hipodrom bültende tanınmadı")} · ${escapeHtml(detectedDate)} · ${parsed.races.length} koşu · ${horseCount} at okundu.</p>${v301Markup}${warningMarkup}</section>`;
+  const pendingMarkup = (() => {
+    const market = window.RaceBulletinSession?.marketStatus?.(parsed.races) || null;
+    if (!market?.pending) return "";
+    return `<p class="hint pending-market" data-market-pending="1"><span class="intel-badge warn">${escapeHtml(market.label)}</span> Piyasa verisi (AGF/Ganyan) henüz yayınlanmamış; analiz mevcut bültenle sıfırdan yapıldı. Sonuçlar geldiğinde aynı bülteni yeniden analiz edin.</p>`;
+  })();
+  if (verificationTarget) verificationTarget.innerHTML = `<section class="card" aria-live="polite" data-bulletin-id="${escapeHtml(activeBulletinId)}"><h2>Bülten okuma özeti</h2><p class="sub">${escapeHtml(couponCity || "Hipodrom bültende tanınmadı")} · ${escapeHtml(detectedDate)} · ${parsed.races.length} koşu · ${horseCount} at okundu.</p>${pendingMarkup}${v301Markup}${warningMarkup}</section>`;
   const dataHandlingMessage = "Eksik yarış ve at bilgileri uydurulmadı; seyrek veya çelişen sinyallerin etkisi otomatik azaltıldı.";
   const venueNote = venueAmbiguous ? " Bültende birden fazla hipodrom var; yarış kartından otomatik belirlenemedi, analiz hipodrom etiketi olmadan yapıldı." : "";
   showMessage(warning, `${statusMessage} ${dataHandlingMessage}${venueNote}`, persistenceFailed ? "error" : "success");
   lastCoupons = {};
-  lastAnalyzedBulletin = input;
   try {
     renderKurguCoupons();
   } catch (error) {
@@ -5810,6 +5931,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     void analyze();
   };
   $("hamBultenInput")?.addEventListener("paste", () => {
+    // A pasted card replaces the previous one: first drop every derived value of the old
+    // bulletin (races, coupons, venue id, caches), then re-detect price and venue.
+    resetBulletinSession();
     // A pasted card replaces the previous one, so a manual price from the old card must not
     // survive: domestic 1.25 TL and foreign 1.00 TL are detected again for this bulletin.
     resetUnitPriceAuto();
@@ -5841,6 +5965,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const hadAnalysis = Boolean(lastAnalyzedBulletin || lastAnalysis.length || Object.keys(lastCoupons || {}).length);
     analysisSnapshot = null;
     lastAnalyzedBulletin = "";
+    activeBulletinId = "";
     lastCoupons = {};
     lastPoolCoupons = {};
     lastAnalysis = [];
@@ -5957,6 +6082,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("clearButton")?.addEventListener("click", () => {
     $("hamBultenInput").value = "";
     previousBulletinText = "";
+    // Clearing the bulletin is a hard reset of the current bulletin session: no derived value
+    // from the previous card may survive in any tab.
+    resetBulletinSession();
     // A cleared bulletin is a fresh start: detection is active again and the price returns to
     // the domestic default instead of keeping the last card's value.
     resetUnitPriceAuto();
