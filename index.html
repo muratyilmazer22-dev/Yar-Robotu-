@@ -249,7 +249,9 @@
     .analysis-table-wrap{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
     button,.btn,.section-tab{touch-action:manipulation}
     /* v309 engine switch + badges (light mobile DOM: max 2 badges per horse, detail in accordion) */
-    .engine-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+    /* Motor anahtarı DOM'da duruyor (v308 geri dönüş yolu ve testler için) ama arayüzde gizli:
+       ürün tek motorla (v309) çalışır, kullanıcıya seçim sunulmaz. */
+    .engine-row{display:none}
     .engine-hint{font-size:12px;color:var(--muted)}
     .engine-switch{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2)}
     .engine-switch-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:0 4px}

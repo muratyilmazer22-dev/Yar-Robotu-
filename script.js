@@ -763,10 +763,14 @@ function v309Index() {
   v309Memo.indexKey = key;
   return index;
 }
+// Motor anahtarı arayüzde gizli (`.engine-row{display:none}`): kullanıcı v308 seçemez.
+// Eski bir "v308" kaydı kalmış olsa bile varsayılan v309 korunur; v308 yolu kodda/testte duruyor.
+const ENGINE_SWITCH_VISIBLE = false;
 function readStoredEngineMode() {
   try {
     const stored = window.localStorage?.getItem(ENGINE_MODE_KEY);
-    return stored === "v308" || stored === "v309" ? stored : "v309";
+    if (ENGINE_SWITCH_VISIBLE && (stored === "v308" || stored === "v309")) return stored;
+    return "v309";
   } catch {
     return "v309";
   }

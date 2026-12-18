@@ -382,6 +382,9 @@ async function main() {
     })()`);
     assert('v309 robot dump renders per horse in an accordion', v309Dom.drawers > 0 && v309Dom.hasOrchestrator && v309Dom.engine === 'v309.1',
       `drawers=${v309Dom.drawers} · badges=${v309Dom.badges} · strategy=${v309Dom.strategy} · engine=${v309Dom.engine}`);
+    const engineRow = await evalJs(`(() => { const row = document.querySelector('.engine-row'); return { exists: Boolean(row), display: row ? getComputedStyle(row).display : 'yok', visible: row ? row.getClientRects().length > 0 : false }; })()`);
+    assert('engine switch stays in the DOM but is hidden from the UI', engineRow.exists && engineRow.display === 'none' && !engineRow.visible,
+      `display=${engineRow.display} · visible=${engineRow.visible}`);
     assert('v309 badges stay capped at two per horse row', await evalJs(`Array.from(document.querySelectorAll('#kosuSonucAlani .horse')).every((row) => row.querySelectorAll('.v309-badge').length <= 2)`),
       `badges=${v309Dom.badges}`);
 

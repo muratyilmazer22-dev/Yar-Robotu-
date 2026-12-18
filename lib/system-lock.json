@@ -1,5 +1,5 @@
 {
-  "lockedAt": "2026-12-17",
+  "lockedAt": "2026-12-18",
   "files": {
     ".github/workflows/auto-deploy.yml": "4ca73256bfbafa06a805ab699e07f3732c50079893fa76672df002e0b4154aa0",
     ".github/workflows/ci-lock.yml": "444945630abb1d47fe2f5684a42c1ff63c6b7dfe99a9a0ba6cfba18bddf0baf6",
@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "4dfa773a114765d0b6a29c6809182bd7fae80e5151df870f502feb1904d82f6c",
+    "index.html": "c414bbfb6e4714bb931ca63bd1ef9a08b4655c7ef7ddeb16b2fd643401758bf5",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -153,7 +153,7 @@
     "parser.js": "2a58ec2cf3a65b7d91de27985112ba429ddcd85fe8ec7bc0af6fdab44229d56e",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a7a3472c39e2c60e51649e186d4fc94b31ffe5fe7baffef062a7d4f10e68f25c",
-    "script.js": "ea8b0de731f393c6a901240365c44beef21030842ef59a2e698e8ed5be34faad",
+    "script.js": "cd190cb99e94b538b4979d956a7416455e02dc52d7fc5212ca950b13a299aaaa",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -176,7 +176,7 @@
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
-    "scripts/ui-browser-health.js": "71bf88d815a9ff213c37a0d514cca378a1fc52908abecb7827edad9410f3a9c4",
+    "scripts/ui-browser-health.js": "be3d66af9d2c3a490c20b4100595c09dae5f9c8859babd7d767e2cfaabcdb35c",
     "scripts/ui-health-check.js": "8a4be142e7aae61c90cbfd9bf7c9e861bfce0d62c7708c673c30c8d7bd29aa21",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
@@ -5307,6 +5307,27 @@
       "approvedBy": "kullanici",
       "date": "2026-12-17",
       "reason": "v309: tarayici saglik kapisi 4 yeni v309 kontrolu kazandi (robot dokumu, iki rozet siniri, motor anahtari, capraz kupon sigortasi)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "c414bbfb6e4714bb931ca63bd1ef9a08b4655c7ef7ddeb16b2fd643401758bf5",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "arayuz sadeletirme: motor anahtari DOM'da korunup CSS ile gizlendi (.engine-row{display:none}), varsayilan motor sabit v309 (ENGINE_SWITCH_VISIBLE=false); motor/hesap mantigi degismedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "cd190cb99e94b538b4979d956a7416455e02dc52d7fc5212ca950b13a299aaaa",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "arayuz sadeletirme: motor anahtari DOM'da korunup CSS ile gizlendi (.engine-row{display:none}), varsayilan motor sabit v309 (ENGINE_SWITCH_VISIBLE=false); motor/hesap mantigi degismedi"
+    },
+    {
+      "file": "scripts/ui-browser-health.js",
+      "sha256": "be3d66af9d2c3a490c20b4100595c09dae5f9c8859babd7d767e2cfaabcdb35c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "arayuz sadeletirme: motor anahtari DOM'da korunup CSS ile gizlendi (.engine-row{display:none}), varsayilan motor sabit v309 (ENGINE_SWITCH_VISIBLE=false); motor/hesap mantigi degismedi"
     }
   ]
 }
