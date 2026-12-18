@@ -1978,7 +1978,10 @@ function inspectBulletinText(raw) {
   let workoutSummary = null;
   if (split.workoutText && window.RaceWorkoutBulletin) {
     const table = window.RaceWorkoutBulletin.parseWorkoutTable(split.workoutText);
-    const foreign = Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(bulletinText));
+    // v314: yabancılık kararı TAM metinden (idman bloğu ayrılmadan önceki başlık korunur);
+    // aksi hâlde yerli kartın "İZMİR 12.09.2026" başlığı düşüp ithal orijinler baskın çıkıyor
+    // ve İdman verisi "yabancı bültende kullanılmaz" diye atılıyordu.
+    const foreign = Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(text));
     if (foreign) {
       workoutSummary = { foreign: true, rows: table.rows.length, races: 0, horses: 0, matchedRaces: [], missingRaces: [] };
     } else {
@@ -4305,7 +4308,7 @@ async function runAnalysis(onProgress) {
   const metadata = metadataWithActiveTrack(input, window.RaceParser.parseBulletinMetadata(input), venueCandidates);
   const venue = resolveVenue(metadata, input);
   bulletinIsForeign = venueIsForeign(metadata, venueCandidates)
-    || (!venue.city && Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(bulletinText)));
+    || (!venue.city && Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(input)));
   const venueAmbiguous = !venue.city && venueCandidates.length > 1;
   const couponCity = String(venue.city || "").slice(0, 80);
   lastCommentaryVenue = couponCity || String(metadata.city || "").slice(0, 80);
