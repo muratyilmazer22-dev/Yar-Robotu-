@@ -1,6 +1,6 @@
-# Kilitli Modüller — v320.0
+# Kilitli Modüller — v320.1
 
-Bu dosya, Yarış Robotu'nun **v320.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v320.1** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -10,10 +10,10 @@ değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıc�
 manifest **aynı commit'te** bilinçli olarak güncellenir; aksi hâlde `npm run build`,
 `npm test` ve `npm run lock:verify` kırmızı olur.
 
-| Modül | Rol | v320.0 sözleşmesi |
+| Modül | Rol | v320.1 sözleşmesi |
 |---|---|---|
 | `parser.js` | Metin → JSON | `parseRacesDetailed`, `parseBulletinMetadata`, `canonicalRaceType`; 999.99/0/`-` oran null; `oddsRaw` taşınır |
-| `lib/parser-guard.js` | **Strict Parser & Normalizer (tek giriş katmanı)** | `guard(input, options)`, `guardWithRetry`; geçersiz HP/s20/İdman/AGF/oran null; ganyan `-` koşmaz; tek üyeli eküri eküri değil |
+| `lib/parser-guard.js` | **Strict Parser & Normalizer (tek giriş katmanı)** | `guard(input, options)`, `guardWithRetry`; geçersiz HP/s20/İdman/AGF/oran null; ganyan `-` koşmaz; tek üyeli eküri eküri değil. **v320.1:** `isAgfContinuationLine`, `mergeAgfContinuationLines`, `hasPublishedMarket` (yayınlanmış AGF `%0` veridir; 999.99 yer tutucu değildir) — çift AGF devam satırı yarım kopyalama sayılmaz |
 | `lib/master-audit-gate.js` | Baş orkestratör son onay kilidi | `evaluate`, `run`; **1 at/ayak güvenli yedek mod YOK**; onarım yetmezse başlangıç planı korunur, `degraded` UYARI |
 | `scoring.js` | Puanlama çekirdeği | 22 özellik, `CORE_WEIGHT_CONFIG`, piyasa 0,35/0,65 (yerli) · 0,90/0,10 (yabancı), `PROBABILITY_SHRINK` |
 | `lib/coupon-protection.js` | Canlı kupon çekirdeği | `rankUnits → buildLeg → legsToPicks → planProtected`; KURAL A/B, banko kilidi |
@@ -52,6 +52,7 @@ yeni üretim dosyası veya silinen dosya `npm run lock:verify` ve `npm test` kap
 |---|---|
 | `lib/strict-normalizer-v320.test.js` | Strict normalizer imzası/stats, 999.99/0/`-` → null, HP/s20/İdman null, ganyan `-` koşmaz, eküri izolasyonu, çift AGF havuz eşlemesi, master gate 1-at çöküşü yok |
 | `tests/penn-national-2026-12-18.test.js` | Penn National 8 koşu, 1,00 TL, 1–6 / 3–8 havuzları, çift AGF satır eşlemesi, Koşmaz eleme, 2. Altılı güvenli yedeğe düşmez |
+| `tests/tjk-copy-agf-continuation-v3201.test.js` | **v320.1** tam TJK kopyası (Penn National + Turfway Park, 3–6. koşularda çift AGF devam satırı): yanlış `Eksik kopyalama` uyarısı YOK, gerçek yarım satırda uyarı VAR, 1. ve 2. Altılı ≥2 at/ayak ve Koşmaz elenmiş, kupon determinist |
 | `tests/cranbourne_2026_12_18.test.js` | Yabancı kart 1,00 TL, AGF %90/Gny %10, Koşmaz ve KGS dar ayak kuralları |
 | `lib/golden-istanbul-2026-11-15.test.js` | Yerli altın kart: 432 kolon / 540 TL, sıra ve olasılık |
 | `tests/golden-regression-lock.test.js` | Birim fiyat, CSS/mobil sözleşmesi, `(Koşmaz)`, 18 mikro-robot, İzmir #11 |
@@ -82,4 +83,4 @@ paketini + tüm altın testleri** çalıştırır. Tek bir test kırmızıysa `a
 
 `service-worker.js` `CACHE_NAME`, `index.html` rozeti (`Sürüm vNNN`), `script.js`
 `APP_VERSION` ve `AGENTS.md` `- Cache:` satırı **aynı** sürümü taşır
-(`lib/release-guards.test.js` pinler). v320.0 için dördü de `v320.0`'dır.
+(`lib/release-guards.test.js` pinler). v320.1 için dördü de `v320.1`'dır.
