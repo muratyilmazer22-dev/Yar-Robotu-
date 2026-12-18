@@ -114,6 +114,11 @@
     .coupon-total{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;font-size:14px}
     .coupon-total strong{white-space:nowrap}
     .coupon-total span{color:var(--muted);font-size:12px}
+    .audit-report{margin:8px 0;border:1px solid var(--line);border-radius:10px;padding:8px}
+    .audit-report summary{cursor:pointer;font-weight:650;font-size:12px}
+    .audit-report .analysis-table-wrap{margin-top:6px}
+    .audit-report[data-audit-badge="safe"]{border-color:#ffb84d66;background:#ffb84d11}
+    .audit-report[data-audit-badge="fail"]{border-color:#ff6b6b66;background:#ff6b6b11}
     .coupon-notes,.coupon-leg-detail{margin-top:10px}
     .coupon-notes summary,.coupon-leg-detail summary{cursor:pointer;color:var(--accent);font-weight:650;font-size:12px}
     .coupon-notes{border-top:1px solid var(--line);padding-top:8px}
@@ -597,7 +602,12 @@
   <script src="/lib/data-fallback.js"></script>
   <script src="/lib/race-edge-protection.js"></script>
   <script src="/lib/unit-price.js"></script>
+  <script src="/lib/parser-guard.js"></script>
+  <script src="/lib/analysis-guard.js"></script>
+  <script src="/lib/coupon-engine.js"></script>
+  <script src="/lib/master-audit-gate.js"></script>
+  <script src="/lib/audit-report.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v310</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v311</div>
 </body>
 </html>

@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v310";
+const APP_VERSION = "v311";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -770,6 +770,12 @@ function resetBulletinSession() {
   analysisTableCache.clear();
   bulletinStatusCache = { key: "", inspection: null };
   venueDetection = { key: "", candidates: [], city: "", hits: 0, total: 0, runnerUp: null, pending: null };
+  // v311 — çift katmanlı kalkan raporları da bültenle birlikte sıfırlanır.
+  lastParserGuardReport = null;
+  lastCouponAuditReport = null;
+  lastMasterAuditReport = null;
+  lastAuditReport = null;
+  analysisGuardReports = new Map();
   resetV309Memo();
   // Önceki bültene ait hiçbir kart ekranda kalmaz.
   $("kosuSonucAlani")?.replaceChildren();
@@ -905,6 +911,12 @@ let lastWorkoutSummary = null;
 let lastEstimateSummary = null;
 let lastBulletinInspection = null;
 let lastRankingChangeWarning = "";
+// v311 — ÇİFT KATMANLI HATA KORUMA KALKANI raporları (parser / analiz / kupon / master).
+let lastParserGuardReport = null;
+let lastCouponAuditReport = null;
+let lastMasterAuditReport = null;
+let lastAuditReport = null;
+let analysisGuardReports = new Map();
 const RANKING_SNAPSHOT_KEY = "yaris-robotu:ranking-snapshot:v1";
 let analysisReasoningCache = new Map();
 let analysisReasoningSequence = 0;
@@ -2318,8 +2330,21 @@ function scoreRace(race, options = {}) {
   const engineRanked = applyV309Stage(race, cappedRanked);
   const displayRanked = activeModel.source === "shared-validated" ? engineRanked : window.RaceScoring.sortByMarketRank(engineRanked);
   if (activeModel.source !== "shared-validated") displayRanked.marketFirst = true;
-  scoreCache.set(race, displayRanked);
-  return displayRanked;
+  // v311 MODÜL 2 — ALT ANALİZ YEREL KALKANI: skor 0-100 / modelShare toplamı 1 denetimi,
+  // eksik veri N/A işareti ve sınırlı maiden/KGS/form mantığı. Yan sinyaller ±4 puanla
+  // sınırlıdır; normal kartta hiçbir kural tetiklenmezse sıralama bayt-eşit kalır.
+  const analysisGuardResult = window.RaceAnalysisGuard?.guardRanking
+    ? window.RaceErrorBoundary?.guard("analysisGuard", () => window.RaceAnalysisGuard.guardRanking(race, displayRanked, {
+      weights: activeModel.modelWeights || BASE_WEIGHTS,
+      coreScores: displayRanked,
+      annotate: true
+    }), null)
+    : null;
+  const finalRanked = analysisGuardResult?.ranked || displayRanked;
+  if (analysisGuardResult?.report) analysisGuardReports.set(Number(race.no), analysisGuardResult.report);
+  if (activeModel.source !== "shared-validated") finalRanked.marketFirst = true;
+  scoreCache.set(race, finalRanked);
+  return finalRanked;
 }
 async function enrichWithWorkouts(races, date, city, foreign = false) {
   if (!window.RaceWorkout || !date || !city || !Array.isArray(races) || !races.length) return 0;
@@ -3209,7 +3234,8 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
     ? { picks: options.picks, openLegs: couponLegsForRaces(races) }
     : buildCouponPicks(races, poolOrdinal);
   if (prepared.error) return { error: prepared.error };
-  const { picks, openLegs } = prepared;
+  let picks = prepared.picks;
+  const openLegs = prepared.openLegs;
   const smallSixMode = document.getElementById("smallSixMode")?.value || "form";
   const surpriseCount = smallSixMode === "form+surprise4" ? 4 : 2;
   // P0-1: opt-in "Bütçeyi tam doldur" anahtarı (varsayılan KAPALI ⇒ KURAL A korunur).
@@ -3294,7 +3320,76 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
   }
   // v309 — bütçe kapasitesi doldurması (yalnızca genişletir).
   planned = applyV309BudgetFill(picks, planned, budget, unit, fullFill);
-  const { plan, selectedMode, modeReason, modeSelection } = planned;
+  let plan = planned.plan;
+  const selectedMode = planned.selectedMode;
+  const modeReason = planned.modeReason;
+  const modeSelection = planned.modeSelection || {};
+  // v311 MODÜL 3 + 4 — KUPON MÜHENDİSLİĞİ YEREL KALKANI ve BAŞ ORKESTRATÖR SON ONAY KİLİDİ.
+  // Kupon mühendisliği robotu planı denetler (çift eküri, dar ayağa KGS >= 120 / %1-3 sürpriz,
+  // zayıf 2. at, bütçe aşımı/alt kullanım). Baş orkestratör tüm yerel kalkanların PASS
+  // sinyalini ve son onay kilitlerini arar; geçmezse en fazla 3 onarım dener, olmazsa
+  // Güvenli Yedek Mod'a düşer. Hiçbir hatalı veri UI'ya çıkmaz.
+  const analysisGuardAggregate = (() => {
+    const reports = (Array.isArray(races) ? races : [])
+      .map((race) => analysisGuardReports.get(Number(race?.no)))
+      .filter(Boolean);
+    if (!reports.length) return null;
+    const errors = reports.flatMap((report) => report.errors || []);
+    const repairs = reports.flatMap((report) => report.repairs || []);
+    const ok = reports.every((report) => report.ok);
+    const signal = ok ? "LOCAL_GUARD_PASS" : "LOCAL_GUARD_FAIL";
+    return { ok, signal, errors, repairs, report: { ok, signal, errors, repairs, races: reports } };
+  })();
+  let couponAudit = null;
+  if (window.RaceCouponEngine?.audit) {
+    couponAudit = window.RaceErrorBoundary?.guard("couponAudit", () => window.RaceCouponEngine.audit(picks, plan, budget, unit, {
+      requireBudgetUse: !planned.economy
+    }), null) || null;
+    lastCouponAuditReport = couponAudit;
+    if (couponAudit?.picks && couponAudit?.plan) {
+      picks = couponAudit.picks;
+      plan = couponAudit.plan;
+    }
+  }
+  let masterResult = null;
+  if (window.RaceMasterAuditGate?.run) {
+    masterResult = window.RaceErrorBoundary?.guard("masterAuditGate", () => window.RaceMasterAuditGate.run({
+      picks,
+      plan,
+      budget,
+      unit,
+      races,
+      guards: { parser: lastParserGuardReport, analysis: analysisGuardAggregate, coupon: couponAudit },
+      repair: (failures, attempt, state) => {
+        const repaired = window.RaceCouponEngine?.repair
+          ? window.RaceCouponEngine.repair(state.picks, state.plan, failures, budget, unit)
+          : null;
+        return repaired?.ok ? { picks: repaired.picks, plan: repaired.plan, repairs: repaired.repairs } : null;
+      },
+      safeFallback: () => {
+        const safe = window.RaceCouponEngine?.plan
+          ? window.RaceCouponEngine.plan(picks, budget, unit, { safe: true })
+          : null;
+        return safe?.ok ? { picks: safe.picks, plan: safe.plan } : null;
+      },
+      economy: Boolean(planned.economy),
+      maxAttempts: 3
+    }), null) || null;
+    lastMasterAuditReport = masterResult;
+    if (masterResult?.picks && masterResult?.plan) {
+      picks = masterResult.picks;
+      plan = masterResult.plan;
+    }
+  }
+  const auditReport = window.RaceAuditReport?.build
+    ? window.RaceAuditReport.build({
+      parser: lastParserGuardReport,
+      analysis: analysisGuardAggregate,
+      coupon: couponAudit,
+      master: masterResult
+    })
+    : null;
+  lastAuditReport = auditReport;
   // Ekonomik kurguda sayaçlar modülden gelir; korumalı planda assemblePlan zaten yazar.
   if (Array.isArray(plan.counts)) picks.forEach((pick, index) => { pick.count = plan.counts[index]; });
   const columns = plan.columns;
@@ -3307,7 +3402,7 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
   }
   const longshotSingles = window.CouponOptimizer.findLongshotSingles(picks);
   const smallKurgu = window.RaceSmallKurgu?.options(picks, unit, budget) || [];
-  return { picks, columns, total: plan.total, budget: plan.referenceBudget, unusedBudget: Number.isFinite(plan.unusedBudget) ? plan.unusedBudget : null, nextStep: plan.nextStep || null, fullFill: Boolean(plan.fullFill), v309Filled: Boolean(plan.v309Filled), v309FillRatio: Number.isFinite(Number(plan.v309FillRatio)) ? Number(plan.v309FillRatio) : null, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: selectedMode || plan.mode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, protectionFallback: Boolean(planned.fallback || planned.protectionFallback || openLegs.some((leg) => leg.protectionFallback)), protectionFallbackReason: planned.fallbackReason || planned.protectionFallbackReason || openLegs.find((leg) => leg.protectionFallback)?.protectionFallbackReason || "", marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode, economy: Boolean(planned.economy), economyReason: planned.economyReason || "", safeMinimumColumns: planned.safeMinimumColumns || null, safeMinimumCost: planned.safeMinimumCost || null, safeCoupon: planned.safeCoupon || null };
+  return { picks, columns, total: plan.total, budget: plan.referenceBudget, unusedBudget: Number.isFinite(plan.unusedBudget) ? plan.unusedBudget : null, nextStep: plan.nextStep || null, fullFill: Boolean(plan.fullFill), v309Filled: Boolean(plan.v309Filled), v309FillRatio: Number.isFinite(Number(plan.v309FillRatio)) ? Number(plan.v309FillRatio) : null, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: selectedMode || plan.mode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, protectionFallback: Boolean(planned.fallback || planned.protectionFallback || openLegs.some((leg) => leg.protectionFallback)), protectionFallbackReason: planned.fallbackReason || planned.protectionFallbackReason || openLegs.find((leg) => leg.protectionFallback)?.protectionFallbackReason || "", marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode, economy: Boolean(planned.economy), economyReason: planned.economyReason || "", safeMinimumColumns: planned.safeMinimumColumns || null, safeMinimumCost: planned.safeMinimumCost || null, safeCoupon: planned.safeCoupon || null, auditReport, auditBadge: auditReport?.badge || masterResult?.badge || null, masterSafeFallback: Boolean(masterResult?.safeFallback), masterAttempts: Number(masterResult?.attempts) || 0, engineLabels: picks.map((pick) => pick.engineLabel || ""), engineClasses: picks.map((pick) => pick.engineClass || ""), guardRepairs: auditReport?.repairs || [] };
 }
 function formatAgf(value) {
   const number = Number(value);
@@ -3346,6 +3441,25 @@ function smallKurguMarkup(coupon) {
     ? `<p class="hint"><strong>Öneri:</strong> ${escapeHtml(best.label)} · ${best.columns} kolon · ${best.total.toFixed(2)} TL · tam %${best.archive.first.toFixed(1)} (1. Altılı) / %${best.archive.second.toFixed(1)} (2. Altılı)</p>`
     : "";
   return `<details class="small-kurgu" open><summary>Küçük kurgu · 2-6 ayak, 2-6 at (Altılı değil)</summary><p class="hint">Küçük bütçede 6/6 yerine daha sık kazanmak için seçilmiş ayaklarda 2-6 at. Ayaklar, seçilecek at sayısına göre AGF kapsamı en yüksek olandan seçilir. Oranlar 261 havuzluk arşiv taramasıdır (155 birinci / 106 ikinci havuz); garanti değildir. “1 eksik” bir ayak kaçınca kazanma oranıdır.</p>${recommendation}<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Kurgu</th><th>Kolon</th><th>Tutar</th><th>Tam (1./2.)</th><th>1 eksik (1./2.)</th><th>Bütçe</th></tr></thead><tbody>${rows}</tbody></table></div><p class="hint">Sık kazanmak için <strong>2 ayak × 4-6 at</strong> (16-36 kolon) en yüksek tam isabeti verir; daha yüksek ikramiye için <strong>3 ayak × 3-4 at</strong> (27-64 kolon). 6/6 Altılı aşağıdaki ana kupondur.</p></details>`;
+}
+
+// v311 — Çift katmanlı denetim raporu kartı. Alt robotların yerel kalkanları ve Baş
+// Orkestratör son onay kilidi; her katmanın durumu ve onarım/hata notu görünür.
+function auditReportMarkup(coupon) {
+  const report = coupon?.auditReport;
+  if (!report) return "";
+  const badge = report.badge || { key: "pass", label: "Çift Katmanlı Kalkan" };
+  const badgeClass = badge.key === "pass" ? "good" : badge.key === "safe" ? "warn" : "warn";
+  const rows = (report.layers || []).map((layer) => {
+    const status = layer.present ? (layer.ok ? "GEÇTİ" : "RED") : (layer.required ? "EKSİK" : "—");
+    const cls = layer.ok ? "good" : "warn";
+    const notes = [...(layer.errors || []), ...(layer.repairs || [])].slice(0, 4);
+    return `<tr><td>${escapeHtml(layer.label)}</td><td><span class="intel-badge ${cls}">${status}</span></td><td>${notes.length ? notes.map((note) => escapeHtml(note)).join("<br>") : "—"}</td></tr>`;
+  }).join("");
+  const fallbackNote = coupon.masterSafeFallback
+    ? `<p class="coupon-intro"><strong>Güvenli Yedek Mod:</strong> kalkan 3 onarım denemesinde geçilemedi; kupon 1 at/ayak güvenli tabana alındı. Bu bir bahis önerisi değil, güvenli çıktıdır.</p>`
+    : "";
+  return `<details class="audit-report" open data-audit-badge="${escapeHtml(badge.key)}"><summary>🛡️ Çift Katmanlı Denetim Raporu · <span class="intel-badge ${badgeClass}">${escapeHtml(badge.label)}</span></summary><p class="hint">Alt robotların yerel kalkanları (parser · analiz · kupon) ve Baş Orkestratör son onay kilidi. Hiçbir hatalı veri UI'ya çıkmaz; onarım en fazla 3 deneme, olmazsa güvenli yedek mod. Kupon slot seçiminde <strong>AGF sırası ana referanstır</strong>; puanlama çekirdeği ölçülmüş AGF/oran harmanını korur.</p>${fallbackNote}<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Katman</th><th>Durum</th><th>Not</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
 }
 
 function formatCoupon(coupon, poolTitle, races = []) {
@@ -3543,7 +3657,10 @@ function formatCoupon(coupon, poolTitle, races = []) {
       pick.riskLeg ? `<span class="intel-badge warn" title="${escapeHtml(pick.riskLegReason || "Satış/handikap veya ilk-4 AGF %12-26 bandı")}: ekstra at hakları buraya aktarılır">Yüksek riskli ayak</span>` : "",
       pick.thinDataMode ? `<span class="intel-badge" title="${pick.thinProfile === "maiden" ? "HP/derece boş: puan galop + pedigri + AGF ağırlıklı" : "Derece/idman/HP eksik: yalnız AGF + Ganyan + Son 6 + jokey/antrenör + sıklet"}">${pick.thinProfile === "maiden" ? "Maiden veri koruması" : "Veri eksik modu"}</span>` : ""
     ].filter(Boolean).join(" ");
-    return `<li class="coupon-leg"><strong>${legIndex + 1}. Ayak - Koşu ${pick.no} · <span class="difficulty-label difficulty-${escapeHtml(legKey)}">${escapeHtml(legLabel)}</span>${legFlags ? ` ${legFlags}` : ""}</strong><div class="coupon-horses">${labels}</div><details class="coupon-leg-detail"><summary>Ayak gerekçesi</summary><p class="coupon-leg-reason">${escapeHtml(window.CouponOptimizer.describeLegSelection(pick))}</p>${v309LegStrategyMarkup(pick, legIndex)}</details></li>`;
+    const engineLabel = pick.engineLabel && pick.engineLabel !== legLabel
+      ? `<span class="intel-badge" title="Kupon mühendisliği kararı: ${escapeHtml((pick.engineRoles || []).join(' · '))}">${escapeHtml(pick.engineLabel)}</span>`
+      : "";
+    return `<li class="coupon-leg"><strong>${legIndex + 1}. Ayak - Koşu ${pick.no} · <span class="difficulty-label difficulty-${escapeHtml(legKey)}">${escapeHtml(legLabel)}</span>${engineLabel ? ` ${engineLabel}` : ""}${legFlags ? ` ${legFlags}` : ""}</strong><div class="coupon-horses">${labels}</div><details class="coupon-leg-detail"><summary>Ayak gerekçesi</summary><p class="coupon-leg-reason">${escapeHtml(window.CouponOptimizer.describeLegSelection(pick))}</p>${v309LegStrategyMarkup(pick, legIndex)}</details></li>`;
   }).join("");
   const couponIntro = sixHunter
     ? `6/6 avcısı · piyasa favorilerine banko, kaotik ayaklara geniş seçim. ${couponProbabilityLabel(coupon, sixHunterProbability) || "Tahmini 6/6 —"}; kazanç garantisi değildir.`
@@ -3575,7 +3692,7 @@ function formatCoupon(coupon, poolTitle, races = []) {
   const budgetFillMarkup = budgetFillNote
     ? `<p class="coupon-intro coupon-budget-usage">${escapeHtml(budgetFillNote)}</p>`
     : "";
-  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${budgetUsage} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}${dataFallbackNote}</header>${budgetFillMarkup}${budgetFitNote}${economyNote}${longshotNote}${warning}${chaosBudgetNote}<ol class="coupon-legs">${legs}</ol>${commentary}<details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${detailNotes}${extraSuggestions}</details></article>${safeFloorCard}`;
+  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${budgetUsage} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}${dataFallbackNote}</header>${budgetFillMarkup}${budgetFitNote}${economyNote}${longshotNote}${warning}${chaosBudgetNote}${auditReportMarkup(coupon)}<ol class="coupon-legs">${legs}</ol>${commentary}<details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${detailNotes}${extraSuggestions}</details></article>${safeFloorCard}`;
 }
 const POOL_KEYS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const POOL_ORDINALS = ["Birinci", "İkinci", "Üçüncü", "Dördüncü", "Beşinci", "Altıncı"];
@@ -4208,6 +4325,32 @@ async function runAnalysis(onProgress) {
     if (scratchCleanup?.removed?.length) parsed.scratchedRemoved = scratchCleanup.removed;
   } catch (error) {
     console.error("Foreign scratch cleanup failed:", error);
+  }
+  // v311 MODÜL 1 — BÜLTEN AYRIŞTIRICI YEREL KALKANI: (Koşmaz) temizliği, eküri eşleştirmesi,
+  // koşu sayısı ve birim fiyat kilidi (1,25 TL yerli / 1,00 TL yabancı). Başarısızsa parser
+  // yeniden çalıştırılır; hata bloklayıcı uyarıya yazılır ve kupon üretilmez.
+  const parserGuardUnit = window.RaceUnitPrice?.resolveUnitPrice?.({
+    venueText: [venue.city, venue.country].filter(Boolean).join(" · "),
+    rawText: bulletinText,
+    foreign: bulletinIsForeign
+  }) || null;
+  const parserGuardOptions = { metadata, unitPrice: parserGuardUnit, foreign: bulletinIsForeign };
+  let parserGuard = window.RaceParserGuard?.guard
+    ? window.RaceErrorBoundary?.guard("parserGuard", () => window.RaceParserGuard.guard(parsed, parserGuardOptions), null)
+    : null;
+  if (parserGuard && !parserGuard.ok && window.RaceParserGuard?.guardWithRetry) {
+    parserGuard = window.RaceErrorBoundary?.guard("parserGuardRetry", () => window.RaceParserGuard.guardWithRetry({
+      parse: () => parseRaces(bulletinText, { venue, alreadySplit: true }),
+      options: parserGuardOptions
+    }), parserGuard) || parserGuard;
+  }
+  lastParserGuardReport = parserGuard || null;
+  if (parserGuard?.ok) {
+    parsed.races = parserGuard.races;
+    parsed.warnings = parserGuard.warnings || parsed.warnings;
+    parsed.blockingWarnings = parserGuard.blockingWarnings || parsed.blockingWarnings;
+  } else if (parserGuard && !parserGuard.ok) {
+    parsed.blockingWarnings = [...new Set([...(parsed.blockingWarnings || []), ...(parserGuard.errors || [])])];
   }
   if (!parsed.races.length) {
     state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? { ...item, analysisStatus: "parse-failed", analyzedAt: new Date().toISOString(), updatedAt: new Date().toISOString() } : item);
