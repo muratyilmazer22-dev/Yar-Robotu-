@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "6e62ad81d73a649700d8d60023ff9cb5e3d236f55c180eb5e52a10584742eb9e",
+    "index.html": "93a4f741e081c48f6a6c6deec45040da00c7d5309af9176ff1f54d42e47fc487",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -47,10 +47,10 @@
     "lib/archive-validation.js": "6d34efa33d2732b1fa7354133dc2a664b5c4a6a1d8bd387637a130e1eab3e841",
     "lib/audit-report.js": "993eb697a91f1aa35eaa4da131daa94872d7151963679d07f3d8494368c601f4",
     "lib/automatic-learning.js": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
-    "lib/autonomous-mesh/blind-trainer-bot.js": "27d1596a06df31dc886efb6404155ee1fe4d2beca0f44189d93caca72890a541",
-    "lib/autonomous-mesh/budget-balancer-bot.js": "606d1c0e175ed947d469fba5e12bd6b7585976e592cb77508ef58290efc809d2",
+    "lib/autonomous-mesh/blind-trainer-bot.js": "ed0a2c7c675bcd9cfa3908e52c48c460de9c7b335813fb15e31f91cdd676f03e",
+    "lib/autonomous-mesh/budget-balancer-bot.js": "340338e869d244036297076379ebb68694c145350e8a865e89faf7a396b4b561",
     "lib/autonomous-mesh/calibration.js": "31d2e7c0880d0455ad4e818df7e12e8392dab2a94c4486d740a205a815b988a4",
-    "lib/autonomous-mesh/circuit-guardian-bot.js": "02e95490c1c0d9efdb585031ceed3cac6100b6c20b542ea15058ee1e1f59ed60",
+    "lib/autonomous-mesh/circuit-guardian-bot.js": "2db9ffdaa11a0234a351e9a66218ce8d8d7cc3aa80eeb05d291af9943a226d4e",
     "lib/autonomous-mesh/common.js": "489fd6ea58724346de073db21f77ce9928e1714805c68d313a8e7a47f7964356",
     "lib/autonomous-mesh/conditional-bot.js": "bd129dbd857f2d8b746715cf6528cd41490838883a7b55d8cb205a13b25a870e",
     "lib/autonomous-mesh/equipment-pedigree-bot.js": "34ea8096421ff6350d391665b316db0040557da990ee41a1c06e1f0db09655b9",
@@ -60,7 +60,7 @@
     "lib/autonomous-mesh/maiden-bot.js": "f19f2f2153b0e1ec331324e8f6176341fe2bdbdec421be2d514deb9b22954b35",
     "lib/autonomous-mesh/mesh-kernel.js": "a19033c55d06ddcf006e9239eebfb0337cddbb58506ce819205fc7cbd3b9f56b",
     "lib/autonomous-mesh/noise-cleaner-bot.js": "86f101dc8e473195e714ecf6a778b6ff92eb8bae22598c6f67314feca588c1ee",
-    "lib/autonomous-mesh/orchestrator.js": "a6011cd7beeb6751bd20eff3e5b8a690c34318f8f68b61b5fe8e3eb68dbc2c24",
+    "lib/autonomous-mesh/orchestrator.js": "2e7125b2c153156e8f1d12e7f487590567b36d21abe9ec6d4779779a6fb629d8",
     "lib/autonomous-mesh/price-classifier-bot.js": "c8b840438d1e8d61ce78baf2dd1a5b4dbe679df60794d9919f06198b524c6101",
     "lib/autonomous-mesh/sales-apprentice-bot.js": "fe48e592d30c7263b43f26ef514e6480ccc8faa477877f7c4c32c44f8310b03a",
     "lib/autonomous-mesh/scratch-filter-bot.js": "a29f70a94b6756773e57a5116e7d1c709188b064c134bd179e07175a4507cb77",
@@ -74,16 +74,16 @@
     "lib/banko-cap.js": "38548af82cca065ece06ad600f21ed241042b61debefa4ede124a7358e8f32e9",
     "lib/bridge-archive.js": "5a717e73755c1c396743125d2667191d970fa97ad9fd95b9d8d577f5e269f530",
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
-    "lib/budget-fit-coupon.js": "679788efafa4b7fb6cddee9713ea43e9afa61187a5d44589c3bcf4d14d1ea6e9",
+    "lib/budget-fit-coupon.js": "e4ba09a147bf8d500191be8dabf78b0db929e2456c41b6413f8ff3f1f19a1f34",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
     "lib/bulletin-session.js": "1ffc3276b81f5e85ddef2e40dca5667e0d355198fb176f874b23254af8914a01",
     "lib/bulletin-status.js": "830e227165e52e2f24d904ed6dfaf08298cb746f84e91e3ca22e124fd21c300c",
     "lib/chaos-legs.js": "1243c5845cd15786c319eb493521265dca144b0abd45fb64df584d5736ac1aca",
-    "lib/column-allocation.js": "e677db85f8f8be8e905cd24e45f4e156e4123a5f0e0a50329c46fd4bbe3b22ab",
+    "lib/column-allocation.js": "1dfdcd40768219efcd2c0815770a87d9da41d4f000366b6bc6ba24d4c1802386",
     "lib/coupon-engine.js": "e933ff61a3d95e9514640462c16f47b1f75ad0d4958bc75270ff3a5d79c89708",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
-    "lib/coupon-protection.js": "9bc02870fdb1fb3b63443a1ede53e6bddee1f0c4e09cc90b44817c5648877725",
+    "lib/coupon-protection.js": "30f124921209269dfb0e5ae4ddb8f7991d644f8e56fa1fdd8052a6c61e74e99f",
     "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/data-fallback.js": "e5bf0f26c2ecc23e8d2b589b24722e36e70e84ced9c07162696c55bb5d9a261f",
@@ -182,7 +182,7 @@
     "parser.js": "a4d49e612edd3a86d62c1e42217c34be13aa0e5a4aed64b90945d8fc8527cd6b",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "f9db2a78838e5e93cceb4e7dbabfea5c5c7836ebbe019e7f2b906441fcf3aaa6",
-    "script.js": "68509ed8b21cf43253e53a8bbd0760936393ac7aff535eb03e6ae6c7f8eee11d",
+    "script.js": "f41f300fa402f2d61cf7de3b2a2eff04526cf466cbd9df2e9b276a19b6bc3734",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -209,7 +209,7 @@
     "scripts/ui-health-check.js": "8a4be142e7aae61c90cbfd9bf7c9e861bfce0d62c7708c673c30c8d7bd29aa21",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "e56066dff3d82dc28d2debaa7cb505f906f96e18858e5be87a5defa5824b9df1",
+    "service-worker.js": "b8ac8c9b5c96da35bcd3f346ca4718f0bf123a739d18d16060fee6375e53ec1f",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -6458,6 +6458,83 @@
       "approvedBy": "openhands",
       "date": "2026-12-18",
       "reason": "v319 final: mesh sürüm damgaları, altın regresyon testi ve CI build kapısı"
+    },
+    {
+      "file": "index.html",
+      "sha256": "93a4f741e081c48f6a6c6deec45040da00c7d5309af9176ff1f54d42e47fc487",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.1: kalibrasyon taban kilidi (min 0.60) + kucuk butcede Maiden 3. slot korumasi (donor slot devri, riskFloor3, budget-fit risk tabani, economy audit); puanlama agirligi/parser/birim fiyat/UI tasarimi degismedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/blind-trainer-bot.js",
+      "sha256": "ed0a2c7c675bcd9cfa3908e52c48c460de9c7b335813fb15e31f91cdd676f03e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.1: kalibrasyon taban kilidi (min 0.60) + kucuk butcede Maiden 3. slot korumasi (donor slot devri, riskFloor3, budget-fit risk tabani, economy audit); puanlama agirligi/parser/birim fiyat/UI tasarimi degismedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/budget-balancer-bot.js",
+      "sha256": "340338e869d244036297076379ebb68694c145350e8a865e89faf7a396b4b561",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.1: kalibrasyon taban kilidi (min 0.60) + kucuk butcede Maiden 3. slot korumasi (donor slot devri, riskFloor3, budget-fit risk tabani, economy audit); puanlama agirligi/parser/birim fiyat/UI tasarimi degismedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/circuit-guardian-bot.js",
+      "sha256": "2db9ffdaa11a0234a351e9a66218ce8d8d7cc3aa80eeb05d291af9943a226d4e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.1: kalibrasyon taban kilidi (min 0.60) + kucuk butcede Maiden 3. slot korumasi (donor slot devri, riskFloor3, budget-fit risk tabani, economy audit); puanlama agirligi/parser/birim fiyat/UI tasarimi degismedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/orchestrator.js",
+      "sha256": "2e7125b2c153156e8f1d12e7f487590567b36d21abe9ec6d4779779a6fb629d8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.1: kalibrasyon taban kilidi (min 0.60) + kucuk butcede Maiden 3. slot korumasi (donor slot devri, riskFloor3, budget-fit risk tabani, economy audit); puanlama agirligi/parser/birim fiyat/UI tasarimi degismedi"
+    },
+    {
+      "file": "lib/budget-fit-coupon.js",
+      "sha256": "e4ba09a147bf8d500191be8dabf78b0db929e2456c41b6413f8ff3f1f19a1f34",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.1: kalibrasyon taban kilidi (min 0.60) + kucuk butcede Maiden 3. slot korumasi (donor slot devri, riskFloor3, budget-fit risk tabani, economy audit); puanlama agirligi/parser/birim fiyat/UI tasarimi degismedi"
+    },
+    {
+      "file": "lib/column-allocation.js",
+      "sha256": "1dfdcd40768219efcd2c0815770a87d9da41d4f000366b6bc6ba24d4c1802386",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.1: kalibrasyon taban kilidi (min 0.60) + kucuk butcede Maiden 3. slot korumasi (donor slot devri, riskFloor3, budget-fit risk tabani, economy audit); puanlama agirligi/parser/birim fiyat/UI tasarimi degismedi"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "cf6ed668eaaed06f7396094d9de84e99c21036dd3e22bae3c30da4300b7ce0bc",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.1: kalibrasyon taban kilidi (min 0.60) + kucuk butcede Maiden 3. slot korumasi (donor slot devri, riskFloor3, budget-fit risk tabani, economy audit); puanlama agirligi/parser/birim fiyat/UI tasarimi degismedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "f41f300fa402f2d61cf7de3b2a2eff04526cf466cbd9df2e9b276a19b6bc3734",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.1: kalibrasyon taban kilidi (min 0.60) + kucuk butcede Maiden 3. slot korumasi (donor slot devri, riskFloor3, budget-fit risk tabani, economy audit); puanlama agirligi/parser/birim fiyat/UI tasarimi degismedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "b8ac8c9b5c96da35bcd3f346ca4718f0bf123a739d18d16060fee6375e53ec1f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.1: kalibrasyon taban kilidi (min 0.60) + kucuk butcede Maiden 3. slot korumasi (donor slot devri, riskFloor3, budget-fit risk tabani, economy audit); puanlama agirligi/parser/birim fiyat/UI tasarimi degismedi"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "30f124921209269dfb0e5ae4ddb8f7991d644f8e56fa1fdd8052a6c61e74e99f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v319.1: coupon-protection.js yorum duzeltmesi (davranis ayni) - kalibrasyon taban kilidi + kucuk butce Maiden 3. slot korumasi"
     }
   ]
 }

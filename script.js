@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v319";
+const APP_VERSION = "v319.1";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -3264,6 +3264,10 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
     const floorBlocked = Number.isFinite(planned.minimumColumns) && Number.isFinite(planned.maxColumns)
       && planned.maxColumns < planned.minimumColumns;
     const safeCost = floorBlocked ? Math.round(planned.minimumColumns * unit * 100) / 100 : null;
+    // v319.1 — bütçe dengeleyici risk tabanını (Maiden minPicks 3 + donor 1) başarısız planda da
+    // döndürür; bütçe içi kurgu bu tabanı korur ki Maiden ayağı 2 seçime düşmesin.
+    const flooredPicks = Array.isArray(planned?.picks) ? planned.picks : picks;
+    picks = flooredPicks;
     const budgetFit = floorBlocked && window.RaceBudgetFit
       ? (window.RaceErrorBoundary?.guard?.("budgetFitCoupon", () => window.RaceBudgetFit.build(picks, budget, unit), null)
         ?? window.RaceBudgetFit.build(picks, budget, unit))
@@ -3271,7 +3275,7 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
     if (!budgetFit?.ok) return { error: planned.error };
     let safeCoupon = null;
     if (safeCost) {
-      const safePicks = picks.map((pick) => ({ ...pick, excludedHorses: [] }));
+      const safePicks = flooredPicks.map((pick) => ({ ...pick, excludedHorses: [] }));
       const safePlanned = window.RaceCouponProtection?.planCoupon
         ? window.RaceCouponProtection.planCoupon(safePicks, safeCost, unit, mode, planOptions)
         : window.RacePipeline.planCoupon(safePicks, safeCost, unit, mode, planOptions);
@@ -3300,12 +3304,20 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
     }
     planned = {
       ...budgetFit,
+      picks: flooredPicks,
       economy: true,
       economyReason: planned.error,
       safeMinimumColumns: planned.minimumColumns,
       safeMinimumCost: safeCost,
       safeCoupon
     };
+    // v319.1 — 3. slot robot terfisi bütçe içi kurguda da çalışsın (Maiden 3. slot).
+    if (window.RaceCouponEngine?.audit) {
+      const audited = window.RaceErrorBoundary?.guard?.("economyAudit", () => window.RaceCouponEngine.audit(
+        planned.picks, planned.plan, budget, unit, { requireBudgetUse: false }
+      ), null);
+      if (audited?.ok) planned = { ...planned, picks: audited.picks, plan: audited.plan, audit: audited };
+    }
   }
   // v319 — bütçe dengeleyici riskli ayağı 3 seçime çıkardıysa terfi eden sırayı koru.
   if (Array.isArray(planned?.picks)) picks = planned.picks;
