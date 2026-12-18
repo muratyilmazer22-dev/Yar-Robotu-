@@ -187,7 +187,7 @@
     "scripts/ui-health-check.js": "8a4be142e7aae61c90cbfd9bf7c9e861bfce0d62c7708c673c30c8d7bd29aa21",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "7f956343fdf938f00e60402a7ed8ea3b9a3147450777e50cb19d6eaa86d7f9fc",
+    "service-worker.js": "8295412c545a473d713442c710b73bea35ce23cd0ca6674cbd870824603b0374",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -5764,6 +5764,13 @@
       "approvedBy": "kullanici",
       "date": "2026-12-18",
       "reason": "v314: İdman/yabancılık kararı tam metinden (script.js inspectBulletinText + runAnalysis) — yerli kartta 'İdman verisi yabancı bültende kullanılmaz' yanlış kararı ve AGENTS.md kaydı."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "8295412c545a473d713442c710b73bea35ce23cd0ca6674cbd870824603b0374",
+      "approvedBy": "kullanici",
+      "date": "2026-12-18",
+      "reason": "v314: service-worker.js sürüm yorumu güncel (SW baytı değişir; dönen istemciler yeni script.js/lib/unit-price.js'i cache:'reload' ile alır)."
     }
   ]
 }
