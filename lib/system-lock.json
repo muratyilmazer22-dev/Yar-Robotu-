@@ -27,12 +27,13 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "7778a3cd52a7aedee8cfec03e8367cbf3ab8da9750191655ed89ca5f8b11f142",
+    "index.html": "74e9612069ce67587176eec2925e2d66c07d0ce7b365814b156fd5bae5e11225",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
     "lib/active-track.js": "0b91120d4f40b7431f7557a039229acb285681e285687a010d06b90058dbbb74",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
+    "lib/analysis-guard.js": "a2fa450e4f82f430c97777974be6d9bd9694e5a63ea1400d4cea0b8136bf15f0",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
     "lib/archive-file.js": "8ed485af1762df63839394a77e339107896360c4b678ce2205c6c02f64152726",
     "lib/archive-normalization.js": "48339b0e3faa86018282d14b81d5b405b4673b48220455049a423d08820596b0",
@@ -44,6 +45,7 @@
     "lib/archive-repair.js": "2abb1a6d6d9e98efb0f63e05b3e7b415e054f5ba95ead2103a7026d58fc2c33b",
     "lib/archive-scoring.js": "d180bdc47e72fa20dda0306b4af9688af6dfc37c34d40c5e29a65b12b2ec4783",
     "lib/archive-validation.js": "6d34efa33d2732b1fa7354133dc2a664b5c4a6a1d8bd387637a130e1eab3e841",
+    "lib/audit-report.js": "993eb697a91f1aa35eaa4da131daa94872d7151963679d07f3d8494368c601f4",
     "lib/automatic-learning.js": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
     "lib/backtest-economics.js": "2e88862fff45cbc9a4c5e363e0960b2c09e9a52bb38d94ce8451ff848d143103",
     "lib/backtest-metrics.js": "1c1dbba842f21a1875aa91fc1f4116ef11d631c2e2e4e1c68687c0362c55dc90",
@@ -56,6 +58,7 @@
     "lib/bulletin-status.js": "830e227165e52e2f24d904ed6dfaf08298cb746f84e91e3ca22e124fd21c300c",
     "lib/chaos-legs.js": "1243c5845cd15786c319eb493521265dca144b0abd45fb64df584d5736ac1aca",
     "lib/column-allocation.js": "e677db85f8f8be8e905cd24e45f4e156e4123a5f0e0a50329c46fd4bbe3b22ab",
+    "lib/coupon-engine.js": "5dd4aee5a88044ef55496b8a9bd91760c85aee0f14d52945888b65a9e2aca5f1",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
     "lib/coupon-protection.js": "9bc02870fdb1fb3b63443a1ede53e6bddee1f0c4e09cc90b44817c5648877725",
@@ -90,10 +93,12 @@
     "lib/jockey-pair.js": "920a4f5d8e66821ca3cc3a399c532b8cb9e954f95daff5f05ab29cc11dbd6d10",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
     "lib/maiden-protection.js": "c72c4d4931f397e7f0440bcea4e8582261f0910ccc2a3386aa1b222858e25450",
+    "lib/master-audit-gate.js": "3df48df1ac4f9392b5b17b7c28320ecd82c65aaa27ace46c630007270bb5774a",
     "lib/memory-compact.js": "c7717069516fefea1d65362e6de7036c4b1f33c216b57e58052a358f931f32fc",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "74c0ef1145499953f8fb80c95294dc2cd77a83f329dfbcc72c53b4107d1c360b",
     "lib/model-version.js": "ac792e235970cb39f0e18bb7c06b0f7a0c5f2164ef809dba7d23e7d0ba39355f",
+    "lib/parser-guard.js": "2679eabf8e1419a703ddc65c2045f040ec16c893664c94eaa09c53678be3c3f7",
     "lib/pedigree-dosage.js": "30f3c74a49c7fc9aba32710d155492a253f53f2c580950c54f7dbbfa508d5e8e",
     "lib/pedigree-guard.js": "e0d85fa98b75187cd643d0a3f15db9978fda963b1f64cc92ca15e710ad042788",
     "lib/pedigree-history.js": "337a7df01aa1f93985a508989bb3e16dda1fe2b043bd2185c97d415c078c4c08",
@@ -155,7 +160,7 @@
     "parser.js": "96bc4923212c3cb527e93e07f78f2a9496414d8afc88a15a8c0cbb839ad18585",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a7a3472c39e2c60e51649e186d4fc94b31ffe5fe7baffef062a7d4f10e68f25c",
-    "script.js": "be81e9eb6f23fffaec2f15486f8e835f10c84a89c80179922af62645cac405b1",
+    "script.js": "bda63648dfca26b6a96d2dea769a6f01c9faae18e4b99fe3848ab331c22ff5dc",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -182,7 +187,7 @@
     "scripts/ui-health-check.js": "8a4be142e7aae61c90cbfd9bf7c9e861bfce0d62c7708c673c30c8d7bd29aa21",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "40c38a6cb3c29acfc624a2d522e2d7e8371843f0d185bf54e9d8f23ee7480970",
+    "service-worker.js": "49daec6995f4bef6601f1e894b1edd1ef3b7e4dade0a94518025ec66f291c8da",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -5556,6 +5561,83 @@
       "approvedBy": "openhands",
       "date": "2026-12-18",
       "reason": "v310: (KOŞMAZ) atlarin isScratched ile kesin elenmesi (parser + UI filtreleri), dusuk butcede Butce Ici Kurgu + Guvenli Taban Kuponu cift karti (lib/budget-fit-coupon.js) ve iki yeni regresyon testi. Puanlama katsayilari, birim fiyat 1,25/1,00 TL, KURAL A/B ve 18 cekirdek dosya davranisi korunuyor."
+    },
+    {
+      "file": "index.html",
+      "sha256": "74e9612069ce67587176eec2925e2d66c07d0ce7b365814b156fd5bae5e11225",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v311: çift katmanlı hata koruma kalkanı — parser-guard, analysis-guard, coupon-engine, master-audit-gate, audit-report modülleri; script.js/index.html/service-worker.js entegrasyonu ve v311 sürümü"
+    },
+    {
+      "file": "lib/analysis-guard.js",
+      "sha256": "a2fa450e4f82f430c97777974be6d9bd9694e5a63ea1400d4cea0b8136bf15f0",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v311: çift katmanlı hata koruma kalkanı — parser-guard, analysis-guard, coupon-engine, master-audit-gate, audit-report modülleri; script.js/index.html/service-worker.js entegrasyonu ve v311 sürümü"
+    },
+    {
+      "file": "lib/audit-report.js",
+      "sha256": "993eb697a91f1aa35eaa4da131daa94872d7151963679d07f3d8494368c601f4",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v311: çift katmanlı hata koruma kalkanı — parser-guard, analysis-guard, coupon-engine, master-audit-gate, audit-report modülleri; script.js/index.html/service-worker.js entegrasyonu ve v311 sürümü"
+    },
+    {
+      "file": "lib/coupon-engine.js",
+      "sha256": "5dd4aee5a88044ef55496b8a9bd91760c85aee0f14d52945888b65a9e2aca5f1",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v311: çift katmanlı hata koruma kalkanı — parser-guard, analysis-guard, coupon-engine, master-audit-gate, audit-report modülleri; script.js/index.html/service-worker.js entegrasyonu ve v311 sürümü"
+    },
+    {
+      "file": "lib/master-audit-gate.js",
+      "sha256": "b6c34925340e7992ff11f8586c4ea69a8bc7a8a3f76949cf53ae2151012f797e",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v311: çift katmanlı hata koruma kalkanı — parser-guard, analysis-guard, coupon-engine, master-audit-gate, audit-report modülleri; script.js/index.html/service-worker.js entegrasyonu ve v311 sürümü"
+    },
+    {
+      "file": "lib/parser-guard.js",
+      "sha256": "2679eabf8e1419a703ddc65c2045f040ec16c893664c94eaa09c53678be3c3f7",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v311: çift katmanlı hata koruma kalkanı — parser-guard, analysis-guard, coupon-engine, master-audit-gate, audit-report modülleri; script.js/index.html/service-worker.js entegrasyonu ve v311 sürümü"
+    },
+    {
+      "file": "script.js",
+      "sha256": "f80c539fd50b75ee31a876dfda9dba903840d3859d7d18c4e22ed76eb5010fa0",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v311: çift katmanlı hata koruma kalkanı — parser-guard, analysis-guard, coupon-engine, master-audit-gate, audit-report modülleri; script.js/index.html/service-worker.js entegrasyonu ve v311 sürümü"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "49daec6995f4bef6601f1e894b1edd1ef3b7e4dade0a94518025ec66f291c8da",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v311: çift katmanlı hata koruma kalkanı — parser-guard, analysis-guard, coupon-engine, master-audit-gate, audit-report modülleri; script.js/index.html/service-worker.js entegrasyonu ve v311 sürümü"
+    },
+    {
+      "file": "lib/master-audit-gate.js",
+      "sha256": "3df48df1ac4f9392b5b17b7c28320ecd82c65aaa27ace46c630007270bb5774a",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v311: rapor kartı bütçe şeffaflığı satırından sonra yerleştirildi; ekonomik kurguda yapısal kilitler gevşetildi (1 kolona düşmeyi önler)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "2ce15e52e8de915314ec896b94cf4388fc3dde3fc4655c5c0499ce994d1ab668",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v311: rapor kartı bütçe şeffaflığı satırından sonra yerleştirildi; ekonomik kurguda yapısal kilitler gevşetildi (1 kolona düşmeyi önler)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "bda63648dfca26b6a96d2dea769a6f01c9faae18e4b99fe3848ab331c22ff5dc",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v311: denetim raporuna AGF önceliği açıklaması eklendi"
     }
   ]
 }
