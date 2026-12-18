@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v313";
+const APP_VERSION = "v314";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -3847,15 +3847,15 @@ function syncVenueFromBulletin(text) {
     ({ metadata, venues } = venueMetadataFor(text));
   } catch {
     setVenueNotice("Hipodrom otomatik algılanamadı; analiz hipodrom etiketi olmadan başlar.", true);
-    updateUnitPriceHint({ apply: true, venueText: "", foreign: Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(programText)), rawText: programText });
+    updateUnitPriceHint({ apply: true, venueText: "", foreign: Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(text)), rawText: text });
     return;
   }
   const venueText = [metadata.city, metadata.country].filter(Boolean).join(" · ");
   // v300: hipodrom başlığı yoksa kart satırlardaki ülke kodlarından (ARG/USA/…) tanınır.
-  const foreign = venueIsForeign(metadata, venues) || Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(programText));
+  const foreign = venueIsForeign(metadata, venues) || Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(text));
   if (metadata.city) {
     setVenueNotice(`${venueText} otomatik algılandı.`);
-    updateUnitPriceHint({ apply: true, venueText, foreign, rawText: programText });
+    updateUnitPriceHint({ apply: true, venueText, foreign, rawText: text });
     return;
   }
   const record = venueDetectionFor(programText, metadata);
@@ -3863,7 +3863,7 @@ function syncVenueFromBulletin(text) {
     const describe = (detected) => {
       if (detected?.city) {
         setVenueNotice(`${detected.city} · hipodrom içerikten doğrulandı (idman listesinde ${detected.hits}/${detected.total} at eşleşti).`);
-        updateUnitPriceHint({ apply: true, venueText: `${detected.city} · Türkiye`, foreign: false, rawText: programText });
+        updateUnitPriceHint({ apply: true, venueText: `${detected.city} · Türkiye`, foreign: false, rawText: text });
       } else {
         setVenueNotice("Bültende birden fazla hipodrom var; yarış kartından kesinleştirilemedi, analiz hipodrom etiketi olmadan başlar.");
       }
@@ -3877,11 +3877,11 @@ function syncVenueFromBulletin(text) {
     } else {
       describe(record);
     }
-    updateUnitPriceHint({ apply: true, venueText: record.city ? `${record.city} · Türkiye` : venueText, foreign: record.city ? false : foreign, rawText: programText });
+    updateUnitPriceHint({ apply: true, venueText: record.city ? `${record.city} · Türkiye` : venueText, foreign: record.city ? false : foreign, rawText: text });
     return;
   }
   setVenueNotice(venues.length > 1 ? "Bültende birden fazla hipodrom var; yarış kartından otomatik belirlenemedi, analiz hipodrom etiketi olmadan başlar." : "");
-  updateUnitPriceHint({ apply: true, venueText, foreign, rawText: programText });
+  updateUnitPriceHint({ apply: true, venueText, foreign, rawText: text });
 }
 
 function resolveVenue(metadata, text) {
