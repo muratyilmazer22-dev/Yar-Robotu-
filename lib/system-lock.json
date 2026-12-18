@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "74e9612069ce67587176eec2925e2d66c07d0ce7b365814b156fd5bae5e11225",
+    "index.html": "060cb5136eeaedc9e422dda9ac7572d3a444674897be75489e00b6bc8c015623",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -58,7 +58,7 @@
     "lib/bulletin-status.js": "830e227165e52e2f24d904ed6dfaf08298cb746f84e91e3ca22e124fd21c300c",
     "lib/chaos-legs.js": "1243c5845cd15786c319eb493521265dca144b0abd45fb64df584d5736ac1aca",
     "lib/column-allocation.js": "e677db85f8f8be8e905cd24e45f4e156e4123a5f0e0a50329c46fd4bbe3b22ab",
-    "lib/coupon-engine.js": "5dd4aee5a88044ef55496b8a9bd91760c85aee0f14d52945888b65a9e2aca5f1",
+    "lib/coupon-engine.js": "4c27952839b6bc7ac53706487a8db1b982a032d3bdbece9e08ea89f0cdfa468a",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
     "lib/coupon-protection.js": "9bc02870fdb1fb3b63443a1ede53e6bddee1f0c4e09cc90b44817c5648877725",
@@ -93,7 +93,7 @@
     "lib/jockey-pair.js": "920a4f5d8e66821ca3cc3a399c532b8cb9e954f95daff5f05ab29cc11dbd6d10",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
     "lib/maiden-protection.js": "c72c4d4931f397e7f0440bcea4e8582261f0910ccc2a3386aa1b222858e25450",
-    "lib/master-audit-gate.js": "3df48df1ac4f9392b5b17b7c28320ecd82c65aaa27ace46c630007270bb5774a",
+    "lib/master-audit-gate.js": "07ed14cb3243ac279de99cef5d0dda8186d7986ec187958b15545035e0005c7d",
     "lib/memory-compact.js": "c7717069516fefea1d65362e6de7036c4b1f33c216b57e58052a358f931f32fc",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "74c0ef1145499953f8fb80c95294dc2cd77a83f329dfbcc72c53b4107d1c360b",
@@ -157,10 +157,10 @@
     "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
     "package.json": "ec80f20b0ed895c2af30ad2573666607241485cdff79a6e1bc73c8a0c1aa6124",
-    "parser.js": "96bc4923212c3cb527e93e07f78f2a9496414d8afc88a15a8c0cbb839ad18585",
+    "parser.js": "a4d49e612edd3a86d62c1e42217c34be13aa0e5a4aed64b90945d8fc8527cd6b",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
-    "scoring.js": "a7a3472c39e2c60e51649e186d4fc94b31ffe5fe7baffef062a7d4f10e68f25c",
-    "script.js": "bda63648dfca26b6a96d2dea769a6f01c9faae18e4b99fe3848ab331c22ff5dc",
+    "scoring.js": "f9db2a78838e5e93cceb4e7dbabfea5c5c7836ebbe019e7f2b906441fcf3aaa6",
+    "script.js": "a525af5afaa35680d4061878c27b10309c9f695b058037e889402c8a6373ec31",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -187,7 +187,7 @@
     "scripts/ui-health-check.js": "8a4be142e7aae61c90cbfd9bf7c9e861bfce0d62c7708c673c30c8d7bd29aa21",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "49daec6995f4bef6601f1e894b1edd1ef3b7e4dade0a94518025ec66f291c8da",
+    "service-worker.js": "4cf3dbdbf8fdb036847e5d822073624d8326ac49c017a1f0c591c1df3481221f",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -5638,6 +5638,55 @@
       "approvedBy": "openhands",
       "date": "2026-12-18",
       "reason": "v311: denetim raporuna AGF önceliği açıklaması eklendi"
+    },
+    {
+      "file": "lib/coupon-engine.js",
+      "sha256": "4c27952839b6bc7ac53706487a8db1b982a032d3bdbece9e08ea89f0cdfa468a",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v311.1 Cranbourne: yabancı piyasa AGF %90/Gny %10, AGF<%10 favori yasağı, KGS>=120 1-3 at dar ayak yasağı, Cranbourne AU venue"
+    },
+    {
+      "file": "lib/master-audit-gate.js",
+      "sha256": "07ed14cb3243ac279de99cef5d0dda8186d7986ec187958b15545035e0005c7d",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v311.1 Cranbourne: yabancı piyasa AGF %90/Gny %10, AGF<%10 favori yasağı, KGS>=120 1-3 at dar ayak yasağı, Cranbourne AU venue"
+    },
+    {
+      "file": "parser.js",
+      "sha256": "a4d49e612edd3a86d62c1e42217c34be13aa0e5a4aed64b90945d8fc8527cd6b",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v311.1 Cranbourne: yabancı piyasa AGF %90/Gny %10, AGF<%10 favori yasağı, KGS>=120 1-3 at dar ayak yasağı, Cranbourne AU venue"
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "f9db2a78838e5e93cceb4e7dbabfea5c5c7836ebbe019e7f2b906441fcf3aaa6",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v311.1 Cranbourne: yabancı piyasa AGF %90/Gny %10, AGF<%10 favori yasağı, KGS>=120 1-3 at dar ayak yasağı, Cranbourne AU venue"
+    },
+    {
+      "file": "index.html",
+      "sha256": "060cb5136eeaedc9e422dda9ac7572d3a444674897be75489e00b6bc8c015623",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v312 sürüm hizası: Cranbourne golden regression sonrası istemci varlıkları (scoring/parser/coupon-engine/master-audit-gate) değişti; cache/rozet/APP_VERSION v312"
+    },
+    {
+      "file": "script.js",
+      "sha256": "a525af5afaa35680d4061878c27b10309c9f695b058037e889402c8a6373ec31",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v312 sürüm hizası: Cranbourne golden regression sonrası istemci varlıkları (scoring/parser/coupon-engine/master-audit-gate) değişti; cache/rozet/APP_VERSION v312"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "4cf3dbdbf8fdb036847e5d822073624d8326ac49c017a1f0c591c1df3481221f",
+      "approvedBy": "openhands",
+      "date": "2026-12-18",
+      "reason": "v312 sürüm hizası: Cranbourne golden regression sonrası istemci varlıkları (scoring/parser/coupon-engine/master-audit-gate) değişti; cache/rozet/APP_VERSION v312"
     }
   ]
 }
