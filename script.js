@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v321.0";
+const APP_VERSION = "v321.1";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -4175,12 +4175,18 @@ function trackerRobotBadgeMarkup() {
   const cls = foreign ? "warn" : "good";
   return `<span class="intel-badge ${cls}" data-tracker-robot="${foreign ? "foreign" : "domestic"}">${label}</span>`;
 }
+function trackerRobotBotsMarkup() {
+  const report = window.RaceForeignEngine?.botReport?.(lastParsedRaces, { foreign: bulletinIsForeign });
+  if (!report?.foreign || !Array.isArray(report.statuses) || !report.statuses.length) return "";
+  const badges = report.statuses.map((bot) => `<span class="intel-badge good" data-foreign-bot="${escapeHtml(bot.id)}" data-status="${escapeHtml(bot.status)}">${escapeHtml(bot.label)}</span>`).join(" ");
+  return `<span class="foreign-bots" data-foreign-bots="1" role="status" aria-label="${escapeHtml(report.summary)}">${badges}</span>`;
+}
 function renderTrackerRobotBadge() {
   const hasBulletin = Boolean(lastAnalyzedBulletin) || (Array.isArray(lastParsedRaces) && lastParsedRaces.length > 0);
   for (const id of ["trackerRobotKurgu", "trackerRobotAnaliz"]) {
     const target = $(id);
     if (!target) continue;
-    target.innerHTML = hasBulletin ? trackerRobotBadgeMarkup() : "";
+    target.innerHTML = hasBulletin ? trackerRobotBadgeMarkup() + trackerRobotBotsMarkup() : "";
   }
 }
 function renderKurguCoupons() {

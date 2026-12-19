@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "75e3d9bf14e62d99dd193aed8fda9275703c4b61dd854deaa273eb21e3d0870e",
+    "index.html": "d060a743a7223f49087b6e07950a4f7246d30353ca5a3b3e0d284712896b94b4",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -100,7 +100,7 @@
     "lib/error-boundary.js": "1cb5e3dc584d010494340031301b73dfa3de4cd6ec1253e5af8c8b4782ff6fa5",
     "lib/feature-flags.js": "c54823c3baf9ab268169dea6c58154436bf776ddba58d1e49a3e8c26a479808a",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
-    "lib/foreign-engine.js": "18671dc61b553ac51c3edd089ba9d8fefa94fa4aeda24ca7519f5d5e1f6f9631",
+    "lib/foreign-engine.js": "670c2ad9e2709d17dc366317a5cf187485720c42d9d4c1390551518c2a32fa8b",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
     "lib/intelligence/bloodline.js": "afff7fa4fc62fa5c3592edd4615b05ad2865e1760bd5c11ffd35c7aaec32f607",
@@ -179,11 +179,11 @@
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "manifest.webmanifest": "7a6a6bb482e8c76942da37dcfe9b3393ea77328d0251b712e0a7ad7ca2b65960",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
-    "package.json": "4c552e4db046737ce46d3627541f24058247bb9f2642689b67ce1f66b9eba201",
+    "package.json": "2fcaef79b52b8e7f1a3cd944a0759be3b02bc5ae19ec04a53567cbd57c0274d3",
     "parser.js": "f9de52f96d51ee626c976dab6a7f428fa5c7538824cbdd17b51595d1977d9bca",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "f9db2a78838e5e93cceb4e7dbabfea5c5c7836ebbe019e7f2b906441fcf3aaa6",
-    "script.js": "616205aa2a5f13f101b4025e6f34ef4e37a3cafe8919a15da94a23ac7f425498",
+    "script.js": "f2e10e8b12de1a76dca4cd9e05505d1fd4bc3557e1ed70a933bc33d479d91a4f",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -210,7 +210,7 @@
     "scripts/ui-health-check.js": "949584890a447416bc0c6b705ea6cfbb82f8781e84350b5e14b29891ec4d070d",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "745fe606080ec64521a8be840051f8d8fb0e4337c77336d3897312a393dfae9b",
+    "service-worker.js": "d55da427890db1f22d68b353fc6cb7718def902da8392a71d8e7334ba32b996c",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -6781,6 +6781,48 @@
       "approvedBy": "openhands",
       "date": "2026-12-19",
       "reason": "v321.0 çift kilitli yerli-yabancı takip robotu ve izole yabancı yarış motoru (foreign-engine.js + 3 fikstür + regresyon testi); yerli çekirdek dokunulmadı"
+    },
+    {
+      "file": "index.html",
+      "sha256": "d060a743a7223f49087b6e07950a4f7246d30353ca5a3b3e0d284712896b94b4",
+      "approvedBy": "openhands",
+      "date": "2026-12-19",
+      "reason": "v321.1 yabancı mikro-robotlar (GnyOtoriteBot/SatisKalkanBot/IlkTayBot/YabanciKgsBot) + orkestratör durum gösterimi; yerli çekirdek dokunulmadı"
+    },
+    {
+      "file": "lib/foreign-engine.js",
+      "sha256": "670c2ad9e2709d17dc366317a5cf187485720c42d9d4c1390551518c2a32fa8b",
+      "approvedBy": "openhands",
+      "date": "2026-12-19",
+      "reason": "v321.1 yabancı mikro-robotlar (GnyOtoriteBot/SatisKalkanBot/IlkTayBot/YabanciKgsBot) + orkestratör durum gösterimi; yerli çekirdek dokunulmadı"
+    },
+    {
+      "file": "package.json",
+      "sha256": "2fcaef79b52b8e7f1a3cd944a0759be3b02bc5ae19ec04a53567cbd57c0274d3",
+      "approvedBy": "openhands",
+      "date": "2026-12-19",
+      "reason": "v321.1 yabancı mikro-robotlar (GnyOtoriteBot/SatisKalkanBot/IlkTayBot/YabanciKgsBot) + orkestratör durum gösterimi; yerli çekirdek dokunulmadı"
+    },
+    {
+      "file": "script.js",
+      "sha256": "554ad237fe44bdac9d78718b26870c51371b41aad04ad77f145870e80a402a46",
+      "approvedBy": "openhands",
+      "date": "2026-12-19",
+      "reason": "v321.1 yabancı mikro-robotlar (GnyOtoriteBot/SatisKalkanBot/IlkTayBot/YabanciKgsBot) + orkestratör durum gösterimi; yerli çekirdek dokunulmadı"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "d55da427890db1f22d68b353fc6cb7718def902da8392a71d8e7334ba32b996c",
+      "approvedBy": "openhands",
+      "date": "2026-12-19",
+      "reason": "v321.1 yabancı mikro-robotlar (GnyOtoriteBot/SatisKalkanBot/IlkTayBot/YabanciKgsBot) + orkestratör durum gösterimi; yerli çekirdek dokunulmadı"
+    },
+    {
+      "file": "script.js",
+      "sha256": "f2e10e8b12de1a76dca4cd9e05505d1fd4bc3557e1ed70a933bc33d479d91a4f",
+      "approvedBy": "openhands",
+      "date": "2026-12-19",
+      "reason": "v321.1 yabancı mikro-robot orkestratör rozetleri (span tabanlı, geçerli HTML)"
     }
   ]
 }

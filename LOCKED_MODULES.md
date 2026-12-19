@@ -1,6 +1,6 @@
-# Kilitli Modüller — v321.0
+# Kilitli Modüller — v321.1
 
-Bu dosya, Yarış Robotu'nun **v321.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v321.1** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -33,7 +33,7 @@ manifest **aynı commit'te** bilinçli olarak güncellenir; aksi hâlde `npm run
 | `lib/engine/index.js` | Motor cephesi | — |
 | `lib/state-schema.js` | Kalıcı durum şeması | bozuk kayıt uygulamayı kilitlemez |
 
-## 1b. Yabancı Motor Kilidi — `FOREIGN_ENGINE_LOCK` (v321.0)
+## 1b. Yabancı Motor Kilidi — `FOREIGN_ENGINE_LOCK` (v321.1)
 
 Yerli çekirdekten **tamamen ayrı** izole yan katman. Yalnız `isForeign === true` olan kartlarda
 çalışır; yerli kartta girdiyi **aynı referansla** döndürür. `DOMESTIC_CORE_LOCK` dosyaları bu
@@ -43,6 +43,7 @@ katman yüzünden **değişmez** (git diff sıfır).
 |---|---|---|
 | `lib/foreign-engine.js` | **İzole yabancı yarış motoru** | `isForeignRace`, `adjustedWeights` (HP %60 düşük), `scoreHorse`, `applyToRanked`, `applyToPicks`, `applyPlanPolicy`, `describe`; DOM/ağ/depolama/`Math.random` yok |
 | `tests/foreign-engine-v321.test.js` | Yabancı regresyon | Oaklawn 3–8, Penn National 1–6, Turfway Park 1–6; DIAMONDINTHEROUGH / SPLIT SUCCESS / ITWILLBEFUN / SHESASCHTICKLER kuponda; 999.99 hatasız; 4 kural pinli; yerli kart referans-eşit |
+| `tests/foreign-bots-v3211.test.js` | Mikro-robot sözleşmesi | `GnyOtoriteBot` · `SatisKalkanBot` · `IlkTayBot` · `YabanciKgsBot`: yabancı bültende **PASS**, yerli bültende **INACTIVE**; her robotun sinyali gerçek biçimli kartlarda doğrulanır |
 | `fixtures/oaklawn-park-2026-12-18-v321-sim.txt` | Fikstür | 6 koşu; Gny 3.00 / KGS 132+Gny 4.80 / 999.99 / SATIŞ; **SİMÜLASYON** (TJK HTTP 429) |
 | `fixtures/penn-national-2026-12-18-v321-sim.txt` | Fikstür | 6 koşu; AGF %49 / Gny 2.85 / HP 0; 999.99; SATIŞ; **SİMÜLASYON** |
 | `fixtures/turfway-park-2026-12-18-v321-sim.txt` | Fikstür | 6 koşu; HP 0 + Gny 4.15 / HP 0 + Gny 2.30; KGS 155; 999.99; SATIŞ; **SİMÜLASYON** |
@@ -58,6 +59,18 @@ katman yüzünden **değişmez** (git diff sıfır).
 4. **Veri eksik / satış kalkanı:** bu ayaklar "Daha net ayak"/"Tek" sınıfına girmez; bütçe
    elverdikçe en az 3–4 at taranır. Tek/Banko yalnız aynı anda `Gny <= 2.20` ve `AGF >= %35`
    olan baskın lider için değerlendirilir (KURAL B/kaos ayağı yine tek ata inmez).
+
+**Yabancı mikro-robotlar (v321.1 — `FOREIGN_ENGINE_LOCK` içinde):**
+| Robot | Görev | Orkestratör etiketi |
+|---|---|---|
+| `GnyOtoriteBot` | `Gny <= 3.50` / `<= 5.50` favori koruması; `Gny >= 900` (999.99) → AGF + Son 6 yedeği | `Gny Otorite Robotu · AKTİF` |
+| `SatisKalkanBot` | SATIŞ / MAIDEN SATIŞ / veri eksik modu → tek at yasağı, 3-5 at taraması | `Satış & Kaos Kalkanı Robotu · AKTİF` |
+| `IlkTayBot` | `HP = 0` + `Gny <= 4.50` → ceza yok, hazır tay bonusu | `İlk Tay (HP=0) Keşif Robotu · AKTİF` |
+| `YabanciKgsBot` | 60-180 gün ara + `Gny <= 6.00` → yerli KGS cezası kesilmez | `Yabancı KGS Tolerans Robotu · AKTİF` |
+
+Dördü de yalnız `isForeign === true` kartta çalışır; yerli bültende **INACTIVE** döner ve
+puan/kupon matematiğine dokunmaz. Durum, Kurgu ve Analiz sekmelerinin üstündeki takip
+robotu satırında (`#trackerRobotKurgu` / `#trackerRobotAnaliz`) gösterilir.
 
 **Çift kilit kuralı:** `DOMESTIC_CORE_LOCK` ve `FOREIGN_ENGINE_LOCK` ayrı ayrı yeşil olmadan
 push/deploy yoktur. Yabancı motor dosyası `lib/system-lock.json` kapsamındadır ve onaysız
