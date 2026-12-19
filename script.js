@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v321.1";
+const APP_VERSION = "v322.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -406,7 +406,10 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
   }
   function rebuildHistoricalIndexes() {
     const personalRows = window.PersonalRaceArchive.buildArchive(state.bulletins, (text) => window.RaceParser.parseRaces(programBulletinText(text)));
-    const trustedOfficialRows = syncedRaceHistoryRows.filter((row) => window.RaceContextPerformance.trustedHistoricalSource(row));
+    const trustedOfficialRows = syncedRaceHistoryRows
+      .filter((row) => window.RaceContextPerformance.trustedHistoricalSource(row))
+      // v322.0 — şema/aykırı değer kontrolü: aralık dışı AGF/oran/kilo null'a çekilir (0'a değil).
+      .map((row) => window.RaceArchiveValidation?.validateArchiveRow?.(row)?.sanitized || row);
     const officialKeys = new Set(trustedOfficialRows.map((row) => `${String(row.race_date || row.raceDate || "").slice(0, 10)}|${normalize(row.city || "")}|${Number(row.race_no ?? row.raceNo)}`));
     const archive = [...trustedOfficialRows, ...personalRows.filter((row) => !officialKeys.has(`${String(row.race_date || "").slice(0, 10)}|${normalize(row.city || "")}|${Number(row.race_no)}`))];
     classHistoryArchive = window.RaceClassHistory.createIndex(archive);
@@ -765,6 +768,11 @@ function resetBulletinSession() {
   analysisSnapshot = cleared.analysisSnapshot;
   poolValueInputs = cleared.poolValueInputs;
   singleEvidenceCache = cleared.singleEvidenceCache;
+  // v322.0 — bülten değişince zamanlama/gerçeklik/köken kimlik raporları da sıfırlanır.
+  lastTimingPicks.clear();
+  lastRealityReport = null;
+  lastOriginGuardReport = null;
+  lastResultIdentityReport = null;
   analysisRenderToken += 1;
   analysisReasoningCache.clear();
   analysisTableCache.clear();
@@ -915,6 +923,12 @@ let lastRankingChangeWarning = "";
 // v311 — ÇİFT KATMANLI HATA KORUMA KALKANI raporları (parser / analiz / kupon / master).
 let lastParserGuardReport = null;
 let lastCouponAuditReport = null;
+// v322.0 — yeni kalkan raporları (kart kökeni, gerçeklik, sonuç kimliği).
+let lastOriginGuardReport = null;
+let lastRealityReport = null;
+let lastResultIdentityReport = null;
+// v322.0 — aynı havuza yeniden kurgu üretildiğinde zamanlama robotu önceki seçimi hatırlar.
+const lastTimingPicks = new Map();
 let lastMasterAuditReport = null;
 let lastAuditReport = null;
 let analysisGuardReports = new Map();
@@ -1811,6 +1825,7 @@ function restoreStoredAnalysis() {
   // Keep the restored analysis eligible for coupon recalculation instead of disabling it.
   lastAnalyzedBulletin = String(source.text || "").trim();
   lastParsedRaces = parsed.races;
+  lastRealityReport = window.RaceRealityGuard?.audit?.({ races: parsed.races }) || null;
   lastCoupons = {};
   // Geri yüklenen analiz de bir bülten kimliği taşır; Kurgu/Analiz kapısı bu kimlikle eşleşir.
   const restoredIdentity = bulletinIdentityFor(latestPrediction.date, bulletinCityToken(latestPrediction.city, source.text));
@@ -3136,6 +3151,10 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
       console.error("Jockey relation render failed:", error);
     }
     const markup = [];
+    const reality = lastRealityReport || window.RaceRealityGuard?.audit?.({ races }) || null;
+    if (reality) {
+      markup.push(`<p class="hint" data-reality-guard="1"><span class="intel-badge ${reality.ok ? "good" : "warn"}">${escapeHtml(reality.label)}</span> ${reality.ok ? `${reality.races} koşu · ${reality.runners} at denetlendi; uydurma derece/AGF/oran yok.` : `${reality.issues.length} gerçeklik uyarısı; eksik veri null bırakıldı.`}</p>`);
+    }
     for (const race of races) {
       if (renderToken !== analysisRenderToken) return;
       try {
@@ -3274,6 +3293,22 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
   if (prepared.error) return { error: prepared.error };
   let picks = prepared.picks;
   const openLegs = prepared.openLegs;
+  // v322.0 — Robot 1 (zamanlama): aynı havuza yeniden kurgu üretildiğinde düşen atı
+  // AGF korunmuş/artmış veya EİD ilk-2 ise 1'e 1 takasla geri kilitler.
+  if (window.RaceMeshTiming?.applyToPicks) {
+    const timed = window.RaceErrorBoundary?.guard("meshTiming", () => window.RaceMeshTiming.applyToPicks({
+      previousPicks: lastTimingPicks.get(Number(poolOrdinal)) || [],
+      picks,
+      raceState: null,
+      agfOf: (horse) => Number(horse?.agf)
+    }), picks) || picks;
+    picks = timed;
+    lastTimingPicks.set(Number(poolOrdinal), picks.map((pick) => ({
+      no: pick.no,
+      count: Number(pick.count) || 0,
+      ranked: Array.isArray(pick.ranked) ? pick.ranked.slice(0, Number(pick.count) || 0) : []
+    })));
+  }
   // v321.0 — İZOLE YABANCI KUPON KALKANI: veri eksik/satış ayaklarına tek at yasak, bütçe
   // elverdikçe 3-4 at taranır; Tek/Banko yalnız Gny <= 2.20 ve AGF >= %35 baskın liderde.
   const foreignCoupon = Boolean(window.RaceForeignEngine?.applyToPicks)
@@ -3403,10 +3438,18 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
     const signal = ok ? "LOCAL_GUARD_PASS" : "LOCAL_GUARD_FAIL";
     return { ok, signal, errors, repairs, report: { ok, signal, errors, repairs, races: reports } };
   })();
+  // v322.0 — Robot 3 (bütçe tutarlılığı): yüksek bütçede taban kurgunun güçlü atı
+  // dışarıda kalırsa 1'e 1 takasla alınır (sayaç/kolon değişmez).
+  let baselinePicks = null;
+  if (Number(budget) > 180 && window.RaceCouponProtection?.planCoupon) {
+    const basePlan = window.RaceErrorBoundary?.guard("basePlan", () => window.RaceCouponProtection.planCoupon(picks, 180, unit, "auto", planOptions), null);
+    if (basePlan?.ok && Array.isArray(basePlan.picks)) baselinePicks = basePlan.picks;
+  }
   let couponAudit = null;
   if (window.RaceCouponEngine?.audit) {
     couponAudit = window.RaceErrorBoundary?.guard("couponAudit", () => window.RaceCouponEngine.audit(picks, plan, budget, unit, {
-      requireBudgetUse: !planned.economy
+      requireBudgetUse: !planned.economy,
+      baselinePicks
     }), null) || null;
     lastCouponAuditReport = couponAudit;
     if (couponAudit?.picks && couponAudit?.plan) {
@@ -4296,12 +4339,68 @@ function renderKurguCouponsSafe() {
     const effectiveBudget = hasUserBudget ? userBudget : DEFAULT_COUPON_BUDGET;
     const prepared = preparedPicks.get(pool.poolKey);
     const coupon = buildCoupon(pool.legs, effectiveBudget, unit, "auto", pool.ordinal, prepared?.picks ? { picks: prepared.picks } : {});
+    if (coupon && typeof coupon === "object") {
+      coupon.poolKey = pool.poolKey;
+      coupon.ordinal = pool.ordinal;
+    }
     lastCoupons[pool.poolKey] = coupon;
     lastPoolCoupons[pool.poolKey] = { user: coupon };
     const defaultBudgetNote = hasUserBudget ? "" : `<p class="hint">Bütçe girilmedi; varsayılan ${DEFAULT_COUPON_BUDGET.toFixed(2)} TL ile hesaplandı. Bülten sekmesinden kendi bütçenizi girebilirsiniz.</p>`;
     return `<section class="kurgu-pool">${defaultBudgetNote}${formatCoupon(coupon, title, pool.legs)}${poolValueMarkup(pool.poolKey)}</section>`;
   }).join("");
+  // v322.0 — PORTFÖY BÜTÇE MUHAFIZI: iki Altılı aynı bütçeyi ayrı kullanır; toplam görünür olur.
+  const portfolioCoupons = Object.values(lastCoupons)
+    .filter((coupon) => coupon && Number.isFinite(Number(coupon.total)))
+    .map((coupon) => ({
+      key: coupon.poolKey,
+      ordinal: coupon.ordinal,
+      total: coupon.total,
+      columns: coupon.columns,
+      budget: coupon.budget
+    }));
+  const portfolio = window.RacePortfolioBudget?.summarize?.({
+    coupons: portfolioCoupons,
+    budget: hasUserBudget ? userBudget : null,
+    overlaps: window.RacePortfolioBudget?.overlapsOf?.(recommendation.pools.filter((pool) => pool.complete).map((pool) => pool.start)) || []
+  }) || null;
+  if (portfolio && (portfolio.exceeded || portfolio.overlaps.length)) {
+    const overlapLine = portfolio.overlapText ? ` Ortak ayaklar: ${escapeHtml(portfolio.overlapText)}.` : "";
+    target.insertAdjacentHTML("afterbegin", `<p class="hint" data-portfolio-budget="1"><span class="intel-badge ${portfolio.exceeded ? "warn" : "good"}">Portföy bütçesi</span> ${escapeHtml(portfolio.message || "")}${overlapLine}</p>`);
+  }
+  archiveCouponRecords(recommendation, hasUserBudget ? userBudget : null, unit);
   recommendation.pools.forEach((pool) => { if (pool.complete) renderPoolValueResult(pool.poolKey); });
+}
+
+// v322.0 — Robot 4A/4B: yerli ve yabancı kurguları AYRI listelerde, eski kayıtları ezmeden arşivler.
+function archiveCouponRecords(recommendation, budget, unit) {
+  if (!window.RaceCouponArchive || !recommendation?.pools?.length) return;
+  const scope = bulletinIsForeign ? "yabanci" : "yerli";
+  const date = String(lastParsedRaces?.[0]?.date || $("resultsDateInput")?.value || "");
+  const time = String(lastParsedRaces?.[0]?.time || "");
+  const venue = String(lastCommentaryVenue || "");
+  const createdAt = new Date().toISOString();
+  let changed = false;
+  for (const pool of recommendation.pools) {
+    if (!pool.complete) continue;
+    const coupon = lastCoupons[pool.poolKey];
+    if (!coupon || !Number.isFinite(Number(coupon.total))) continue;
+    const entry = window.RaceCouponArchive.record({
+      coupon,
+      kapsam: scope,
+      date,
+      time,
+      venue,
+      range: `${pool.start}-${pool.start + 5}`,
+      budget,
+      unit,
+      ordinal: pool.ordinal,
+      createdAt
+    });
+    const key = scope === "yabanci" ? "couponArchiveForeign" : "couponArchiveDomestic";
+    state[key] = window.RaceCouponArchive.upsert(Array.isArray(state[key]) ? state[key] : [], entry);
+    changed = true;
+  }
+  if (changed) void saveState();
 }
 
 async function analyze() {
@@ -4379,6 +4478,16 @@ async function waitForMeshReady(timeoutMs = 1500) {
     if (window.RaceAutonomousMesh?.plan) return true;
   }
   return false;
+}
+
+// v322.0 — FAIL-CLOSED: dört temel kalkan scripti yüklenmezse kalkansız devam YASAK.
+function missingGuardModules() {
+  return [
+    ["RaceParserGuard", "lib/parser-guard.js"],
+    ["RaceAnalysisGuard", "lib/analysis-guard.js"],
+    ["RaceCouponEngine", "lib/coupon-engine.js"],
+    ["RaceMasterAuditGate", "lib/master-audit-gate.js"]
+  ].filter(([name]) => !window[name]).map(([, file]) => file);
 }
 
 async function runAnalysis(onProgress) {
@@ -4463,6 +4572,24 @@ async function runAnalysis(onProgress) {
     parsed.blockingWarnings = parserGuard.blockingWarnings || parsed.blockingWarnings;
   } else if (parserGuard && !parserGuard.ok) {
     parsed.blockingWarnings = [...new Set([...(parsed.blockingWarnings || []), ...(parserGuard.errors || [])])];
+  }
+  // v322.0 — FAIL-CLOSED: kalkan modülleri eksikse analiz/kupon durur (kalkansız devam yok).
+  const missingGuards = missingGuardModules();
+  if (missingGuards.length) {
+    parsed.blockingWarnings = [...new Set([...(parsed.blockingWarnings || []),
+      `Güvenlik kalkanı yüklenemedi (${missingGuards.join(", ")}); kalkansız analiz ve kupon üretimi durduruldu. Sayfayı yenileyip yeniden deneyin.`])];
+  }
+  // v322.0 — YERLİ/YABANCI TEK KAYNAK DOĞRULAMASI (birim fiyat + skorlama + ülke kodu).
+  const originGuard = window.RaceCardOriginGuard?.evaluate?.({
+    priceDecision: parserGuardUnit,
+    bulletinIsForeign,
+    races: parsed.races,
+    unitPrice: Number(parserGuardUnit?.price)
+  }) || null;
+  lastOriginGuardReport = originGuard;
+  if (originGuard && !originGuard.ok) {
+    parsed.blockingWarnings = [...new Set([...(parsed.blockingWarnings || []),
+      `${originGuard.label}: ${originGuard.reasons.join(" ")} Kupon üretilmedi.`])];
   }
   if (!parsed.races.length) {
     state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? { ...item, analysisStatus: "parse-failed", analyzedAt: new Date().toISOString(), updatedAt: new Date().toISOString() } : item);
@@ -5191,7 +5318,8 @@ async function extractResultsFromImage() {
       throw new Error("OCR çıktısında doğrulanabilir at sırası bulunamadı; metin kutusu değiştirilmedi. Sonuç tablosunu kırpıp tekrar deneyin.");
     }
     const textarea = $("sonucluBultenInput");
-    textarea.value = [textarea.value.trim(), recognizedText].filter(Boolean).join("\n\n");
+    textarea.value = window.RaceResultIdentityGuard?.appendText?.(textarea.value, recognizedText)
+      ?? [textarea.value.trim(), recognizedText].filter(Boolean).join("\n\n");
     saveBulletinDraft("result", { text: textarea.value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim(), ...(storedResultImage ? { image: storedResultImage } : {}) });
     textarea.focus();
     setResultImageStatus("Fotoğraf metne aktarıldı; kayıtlı tahminlerle otomatik karşılaştırılıyor.");
@@ -5393,10 +5521,11 @@ async function compareResults() {
     : window.PersonalRaceArchive.findProgramContext(parsed.races, state.bulletins, parseSavedRaces, {
       date: requestedDate,
       city: requestedCity,
-      resultBulletin: archivedSubmission
+      resultBulletin: archivedSubmission,
+      minHorseMatches: (requestedDate || requestedCity) ? 0 : 3
     });
   if (!programContext && !manuallySelected && !resultVenue.city && !resultForeign) {
-    programContext = window.PersonalRaceArchive.findProgramContext(parsed.races, state.bulletins, parseSavedRaces, { resultBulletin: archivedSubmission });
+    programContext = window.PersonalRaceArchive.findProgramContext(parsed.races, state.bulletins, parseSavedRaces, { resultBulletin: archivedSubmission, minHorseMatches: 3 });
   }
   const programVenue = Boolean(programContext?.date && programContext?.city);
   // The bulletin is the source of truth. A prefilled or inferred venue is only used when
@@ -5436,6 +5565,21 @@ async function compareResults() {
   }));
   const comparisonRaces = verification.races;
   const verificationNote = verification.summary ? ` ${verification.summary}` : "";
+  // v322.0 — SONUÇ/OCR KİMLİK DOĞRULAMASI: numara <-> isim + koşu sayısı + mükerrer satır.
+  const programRacesForIdentity = (programContext?.rows || []).map((row) => ({
+    no: row.race_no,
+    horses: (row.program?.runners || []).map((runner) => ({ number: runner.horseNumber ?? runner.no, name: runner.name }))
+  }));
+  const identityGuard = window.RaceResultIdentityGuard?.verify?.({
+    parsedRaces: comparisonRaces,
+    programRaces: programRacesForIdentity,
+    minMatches: 3
+  }) || null;
+  lastResultIdentityReport = identityGuard;
+  const identityBlocked = Boolean(identityGuard && !identityGuard.ok);
+  const identityNote = identityBlocked
+    ? ` Sonuç kimliği doğrulanamadı (${(identityGuard.reasons || []).slice(0, 2).join(" ")}); öğrenme durduruldu, kayıt şüpheli işaretlendi.`
+    : "";
   const resultDate = manuallySelected ? selectedContext.dataset.date : resultVenue.date || programContext?.date || inferredContext?.date || requestedDate;
   const resolvedCity = manuallySelected ? selectedContext.dataset.city : venueTrusted ? (resultVenue.city || programContext?.city || inferredContext?.city || requestedCity) : "";
   const venueNote = resolvedCity ? "" : " Hipodrom bültenden okunamadı; kayıt at ve jokey geçmişi için tutuldu, hipodrom/pist istatistiklerine katılmadı.";
@@ -5461,6 +5605,9 @@ async function compareResults() {
     matchingStatus: "awaiting_prediction_match",
     ...(programContext ? { matchedProgramBulletinId: programContext.bulletinId, matchedProgramRaceCount: programContext.matchedRaceCount } : {})
   };
+  if (identityBlocked) {
+    archivedSubmission = { ...archivedSubmission, matchingStatus: "suspicious", identityIssues: identityGuard.reasons || [] };
+  }
   state.bulletins = state.bulletins.map((item) => item.id === archivedSubmission.id ? archivedSubmission : item);
   await saveState();
   const matchingPredictions = state.predictions.filter((item) => item.date === resultDate && normalize(item.city || "") === resultCity);
@@ -5480,7 +5627,7 @@ async function compareResults() {
   for (const coupon of state.coupons) {
     if (coupon.date === resultDate && normalize(coupon.city || "") === resultCity) {
       const identity = window.CouponResults.detectCouponNumberingMismatch(coupon, comparisonRaces, {
-        namesMatch: (left, right) => window.PersonalRaceArchive.namesCompatible(left, right, { minLength: 2 })
+        namesMatch: (left, right) => window.PersonalRaceArchive.namesCompatible(left, right, { minLength: 2, numberVerified: true })
       });
       if (identity.mismatches.length) {
         coupon.numberingMismatch = { at: new Date().toISOString(), mismatches: identity.mismatches };
@@ -5610,7 +5757,13 @@ async function compareResults() {
   archivedSubmission = { ...archivedSubmission, matchingStatus: "matched", matchingNote: "Sonuçlar kayıtlı tahminlerle otomatik eşleştirildi.", matchedAt: new Date().toISOString() };
   state.bulletins = state.bulletins.map((item) => item.id === archivedSubmission.id ? archivedSubmission : item);
   const newLearningData = merged.added > 0 || merged.corrected > 0;
-  if (newLearningData) trainModel();
+  // v322.0 — ROBOT 0 gerçeklik kapısı: en az 3 tam gerçek yarış + doğrulanmış sonuç kimliği.
+  const realityGate = window.RaceRealityGuard?.canLearn?.({ outcomes: state.outcomes, results: comparisonRaces }) || null;
+  const learningBlocked = identityBlocked || Boolean(realityGate && !realityGate.ok);
+  const learningGateNote = identityBlocked
+    ? "Sonuç kimliği şüpheli olduğu için öğrenme durduruldu."
+    : (realityGate && !realityGate.ok ? `Gerçeklik kapısı: ${realityGate.reason}` : "");
+  if (newLearningData && !learningBlocked) trainModel();
   const persistence = await persistCurrentMemory();
   const locallySaved = persistence.localSaved;
   if (locallySaved) {
@@ -5626,7 +5779,9 @@ async function compareResults() {
     .filter((item) => window.RaceLearningEvaluation.isPersonalBulletinOutcome(item) && item.reviewedByUser === true)
     .map((item) => String(item.at || "").slice(0, 10))
     .filter(Boolean)).size;
-  const learningStatus = !newLearningData
+  const learningStatus = learningGateNote
+    ? `${learningGateNote} Ağırlıklar değiştirilmedi.`
+    : !newLearningData
     ? "Bu sonuçlar daha önce öğrenme hafızasına alınmış; yeni eğitim yapılmadı ve model ağırlıkları değiştirilmedi."
     : report.updated
       ? "İleri tarih doğrulaması geçti; yeni model ağırlıkları etkinleştirildi."
@@ -5671,7 +5826,7 @@ async function compareResults() {
     }).filter(Boolean);
     return new Set(leaders).size <= 1;
   }).length;
-  const outcomeDetails = `<details class="result-comparison-details"><summary>Koşu ayrıntılarını göster · ${evaluatedRaceCount} koşu</summary><section class="card"><h3>Karşılaştırma raporu</h3><p class="sub">${outcomes.length} tahmin sürümü · ${stableRaceCount}/${evaluatedRaceCount} koşuda model lideri sabit · ilk tercih ${leadersCorrect}/${outcomes.length}.</p><p class="sub">${merged.added} yeni · ${merged.corrected} düzeltilen · ${duplicates} yinelenen · ${racesWithoutWinner + racesWithoutPrediction} atlanan tahmin sonucu. ${escapeHtml(winnerMismatchNote)} ${couponMismatchNote ? `${escapeHtml(couponMismatchNote)} ` : ""}${escapeHtml(learningStatus)}</p>${auditRaces}</section></details>${couponSelfAuditMarkup}`;
+  const outcomeDetails = `<details class="result-comparison-details"><summary>Koşu ayrıntılarını göster · ${evaluatedRaceCount} koşu</summary><section class="card"><h3>Karşılaştırma raporu</h3><p class="sub">${outcomes.length} tahmin sürümü · ${stableRaceCount}/${evaluatedRaceCount} koşuda model lideri sabit · ilk tercih ${leadersCorrect}/${outcomes.length}.</p><p class="sub">${merged.added} yeni · ${merged.corrected} düzeltilen · ${duplicates} yinelenen · ${racesWithoutWinner + racesWithoutPrediction} atlanan tahmin sonucu. ${escapeHtml(winnerMismatchNote)} ${couponMismatchNote ? `${escapeHtml(couponMismatchNote)} ` : ""}${escapeHtml(learningStatus)}${escapeHtml(identityNote)}</p>${auditRaces}</section></details>${couponSelfAuditMarkup}`;
   const unmatchedRaceNote = evaluatedRaceCount < parsed.races.length
     ? ` ${evaluatedRaceCount}/${parsed.races.length} koşu kayıtlı tahminle eşleşti; kalan ${parsed.races.length - evaluatedRaceCount} koşu kişisel arşive ve at/jokey geçmişine eklendi.`
     : "";
@@ -6532,6 +6687,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     setBootStep("", 100);
   });
+  // v322.0 — İZOLE ÖĞRENME PANELLERİ: yerli ve yabancı arşiv AYRI değerlendirilir.
+  function renderIsolatedLearning(scope) {
+    const status = $("isolatedLearningStatus");
+    if (!status) return;
+    const rows = window.PersonalRaceArchive?.buildArchive?.(state.bulletins, (text) => window.RaceParser.parseRaces(programBulletinText(text))) || [];
+    const report = window.RaceArchiveLearningReport?.report?.({ rows, scope }) || null;
+    if (!report) {
+      status.textContent = "Öğrenme raporu modülü yüklenemedi; sayfayı yenileyin.";
+      return;
+    }
+    status.innerHTML = `<strong>${escapeHtml(report.label)}</strong> · ${report.races} koşu · ${report.completeRaces} tam · ${report.horses} at · AGF kapsamı %${report.agfCoverage ?? "—"} · piyasa favorisi %${report.favouriteHitRate ?? "—"} · ilk-3 %${report.top3HitRate ?? "—"}. ${escapeHtml(report.note)}`;
+  }
+  $("learnDomesticArchiveBtn")?.addEventListener("click", () => renderIsolatedLearning("yerli"));
+  $("learnForeignArchiveBtn")?.addEventListener("click", () => renderIsolatedLearning("yabanci"));
+
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     const alreadyControlled = Boolean(navigator.serviceWorker.controller);
     if (alreadyControlled) {
@@ -6545,8 +6715,20 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.addEventListener("visibilitychange", () => {
           if (document.visibilityState === "visible") checkForUpdate();
         });
+        // v322.0 — takılan eski worker / başarısız yeni sürüm kullanıcıya bildirilir.
+        registration.addEventListener("updatefound", () => {
+          const installing = registration.installing;
+          if (!installing) return;
+          installing.addEventListener("statechange", () => {
+            if (installing.state === "redundant") {
+              showMessage($("appStatus"), "Yeni sürüm indirilemedi; eski önbellek çalışıyor. Sayfayı yenileyip yeniden deneyin.", "warning");
+            }
+          });
+        });
       })
-      .catch(() => {});
+      .catch(() => {
+        showMessage($("appStatus"), "Çevrimdışı önbellek (Service Worker) kurulamadı; çevrimdışıyken kalkan modülleri yüklenemez ve kupon üretilmez.", "warning");
+      });
   }
   const archiveStatus = $("archiveStatus");
   if (archiveStatus) archiveStatus.textContent = "Yarış geçmişi, bülten analizi başladığında veya elle eşitlediğinizde yüklenir.";

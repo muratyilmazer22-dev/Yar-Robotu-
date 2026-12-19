@@ -1,4 +1,5 @@
 const parser = require('../parser');
+const resultIdentity = require('../lib/result-identity-guard');
 
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000;
@@ -20,14 +21,17 @@ function clientIp(headers = {}, socket) {
 function validateRecognizedText(text, mode) {
   if (!text) return "empty";
   if (mode === "result" && text !== "[NO_RACE_RESULTS]") {
-    let hasResultOrder = false;
+    let parsed = [];
     try {
-      hasResultOrder = parser.parseRaces(text, { resultContext: true })
-        .some((race) => race.horses.some((horse) => Number(horse.rank) > 0));
+      parsed = parser.parseRaces(text, { resultContext: true });
     } catch {
-      hasResultOrder = false;
+      parsed = [];
     }
+    const hasResultOrder = parsed.some((race) => race.horses.some((horse) => Number(horse.rank) > 0));
     if (!hasResultOrder) return "no-result-order";
+    // v322.0 — OCR kimlik denetimi: mükerrer at numarası / boş koşu sunucuda da reddedilir.
+    const identity = resultIdentity.verify({ parsedRaces: parsed });
+    if (!identity.ok) return "identity-conflict";
   }
   if (mode === "notes" && text === "[NO_EXPERT_NOTES]") return "no-notes";
   return null;
@@ -132,6 +136,9 @@ module.exports = async function handler(req, res) {
     const validation = validateRecognizedText(recognizedText, mode);
     if (validation === "no-result-order") {
       return res.status(422).json({ error: "OCR çıktısında doğrulanabilir at sırası bulunamadı; metin kutusu değiştirilmedi. Sonuç tablosunu kırpıp tekrar deneyin." });
+    }
+    if (validation === "identity-conflict") {
+      return res.status(422).json({ error: "OCR çıktısında mükerrer veya eksik at satırı var; kimlik doğrulanamadı ve metin kutusu değiştirilmedi. Görseli kırpıp tekrar deneyin." });
     }
     if (validation === "no-notes") {
       return res.status(422).json({ error: "Görselde okunabilir uzman tahmini bulunamadı. Sonuç tablosuysa Sonuçları doğrula bölümünü kullanın." });

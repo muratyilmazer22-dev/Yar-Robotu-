@@ -416,6 +416,16 @@
           <div id="archiveSignalControls" class="actions" aria-label="Arşiv eşitleme"></div>
         </div>
 
+        <div class="card" id="isolatedLearningCard">
+          <h2>İzole öğrenme panelleri</h2>
+          <p class="sub">Yerli ve yabancı arşiv ayrı değerlendirilir; veriler birbirine karışmaz. En az 3 tam gerçek yarış gerekir.</p>
+          <div class="actions">
+            <button class="btn secondary" id="learnDomesticArchiveBtn" type="button">Yerli Arşivden Öğren ve Analiz Et</button>
+            <button class="btn secondary" id="learnForeignArchiveBtn" type="button">Yabancı Arşivden Öğren ve Analiz Et</button>
+          </div>
+          <p id="isolatedLearningStatus" class="sub" role="status" aria-live="polite"></p>
+        </div>
+
         <div class="card">
           <h2>Sonuç bülteni · hafızaya kaydet</h2>
           <p class="sub">Sonuç tablosunu olduğu gibi yapıştırın; tarih ve hipodrom satırı otomatik okunur. Hipodrom adı uydurulmaz.</p>
@@ -643,7 +653,14 @@
   <script src="/lib/master-audit-gate.js"></script>
   <script src="/lib/audit-report.js"></script>
   <script src="/lib/foreign-engine.js"></script>
+  <script src="/lib/archive-validation.js"></script>
+  <script src="/lib/portfolio-budget.js"></script>
+  <script src="/lib/card-origin-guard.js"></script>
+  <script src="/lib/result-identity-guard.js"></script>
+  <script src="/lib/reality-guard.js"></script>
+  <script src="/lib/coupon-archive.js"></script>
+  <script src="/lib/archive-learning-report.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v321.1</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v322.0</div>
 </body>
 </html>

@@ -12,7 +12,7 @@
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
     "api/model-refresh.js": "45012de5f6bea1fe333863d88f58c808ece8f34e2fb2d5e438ed95978bf3f229",
-    "api/result-image-ocr.js": "39455c8cdb169df25131b89d2e5d1a5caee69300725a12ca320c5730d7ba552d",
+    "api/result-image-ocr.js": "f114459614e49549000479a0661dcaa2d6d61c90159b3b1f7b229121c201f7ce",
     "api/result-image.js": "80c0e988a99cb4987ee2a5c6e900df974da4848acaf29a5e0647814fbd97943f",
     "api/user-ancestors.js": "82443713d19b89c3fbc2ec4e7a442cf08d15897bbba7f1e5b06b400c02a2f2c2",
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "d060a743a7223f49087b6e07950a4f7246d30353ca5a3b3e0d284712896b94b4",
+    "index.html": "b0d5ed21d73b3af4ce1ae99570c46332d8de06c3e53562bfe3b1f96c05d14d7e",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -36,6 +36,7 @@
     "lib/analysis-guard.js": "1360e0b533b6afcac50b41236085959f0a508ba446b56dc2a74e72d9578a6cad",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
     "lib/archive-file.js": "8ed485af1762df63839394a77e339107896360c4b678ce2205c6c02f64152726",
+    "lib/archive-learning-report.js": "4ad5bd77db8aa7f7bcca1c73674bbb215c6134bb9bc31bdf4071409b3dde6757",
     "lib/archive-normalization.js": "48339b0e3faa86018282d14b81d5b405b4673b48220455049a423d08820596b0",
     "lib/archive-numbering-report.js": "70f84cfbe6bc3e05e5ae4dba0c993fdc2beea58403d9b21165da578aba7dee73",
     "lib/archive-numbering.js": "779d7b1af052029003ff6664fd6f6b907a7e9931e9295b8458c38acae9a42293",
@@ -44,15 +45,17 @@
     "lib/archive-repair-db.js": "b6b5841447f7c24ef5b78c54b4b2e30445db52ea531ff4c0cfae8d1488f79948",
     "lib/archive-repair.js": "2abb1a6d6d9e98efb0f63e05b3e7b415e054f5ba95ead2103a7026d58fc2c33b",
     "lib/archive-scoring.js": "d180bdc47e72fa20dda0306b4af9688af6dfc37c34d40c5e29a65b12b2ec4783",
-    "lib/archive-validation.js": "6d34efa33d2732b1fa7354133dc2a664b5c4a6a1d8bd387637a130e1eab3e841",
+    "lib/archive-validation.js": "8d90a92ab40878fd9b16b144fddd6f875f52869e0a02bf0e55feedd351aea98f",
     "lib/audit-report.js": "7ca5f45a1a91da3b6d95632ba1c771d83d0ff127b44aacfad8e5940ae038275a",
     "lib/automatic-learning.js": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
     "lib/autonomous-mesh/blind-trainer-bot.js": "84f0bfd375176b9c771717b2dd93e2d29b6f5c84a2fa5c4603c3e036b8f603bf",
     "lib/autonomous-mesh/budget-balancer-bot.js": "8c486da6c6ee752c1af4d2b4f818db7bd14f554b0d1e3ccd241ed0459400e5b9",
+    "lib/autonomous-mesh/bulletin-drift-bot.js": "7f60f5727428784d771a8097a5c0eb6ce0b793c9b4cfd78ff3f86e53197dee19",
     "lib/autonomous-mesh/calibration.js": "31d2e7c0880d0455ad4e818df7e12e8392dab2a94c4486d740a205a815b988a4",
     "lib/autonomous-mesh/circuit-guardian-bot.js": "17422a044ff1883b6a4cac10e6938556ee7911b7ccb813d1b2b55f8c102cc1fa",
     "lib/autonomous-mesh/common.js": "489fd6ea58724346de073db21f77ce9928e1714805c68d313a8e7a47f7964356",
     "lib/autonomous-mesh/conditional-bot.js": "bd129dbd857f2d8b746715cf6528cd41490838883a7b55d8cb205a13b25a870e",
+    "lib/autonomous-mesh/domestic-weight-bot.js": "8e8779a7c98c9d90ddbf5cacaa4f590815d6b2350dfabef471100f7cad7e1b42",
     "lib/autonomous-mesh/equipment-pedigree-bot.js": "34ea8096421ff6350d391665b316db0040557da990ee41a1c06e1f0db09655b9",
     "lib/autonomous-mesh/form-momentum-bot.js": "917d2776432aa4563f61a08f3f968adf81b20770fbf45298a50effee9cd0169c",
     "lib/autonomous-mesh/handicap-bot.js": "20745220ffc2dc2fde2d91be0ff8645d5f7daa856793ce1e8235f453a153ff03",
@@ -60,12 +63,13 @@
     "lib/autonomous-mesh/maiden-bot.js": "f19f2f2153b0e1ec331324e8f6176341fe2bdbdec421be2d514deb9b22954b35",
     "lib/autonomous-mesh/mesh-kernel.js": "a19033c55d06ddcf006e9239eebfb0337cddbb58506ce819205fc7cbd3b9f56b",
     "lib/autonomous-mesh/noise-cleaner-bot.js": "86f101dc8e473195e714ecf6a778b6ff92eb8bae22598c6f67314feca588c1ee",
-    "lib/autonomous-mesh/orchestrator.js": "7d00daf80745cffa5550f6fc174a12352db34a1b0e94414d365ba6770c82a230",
+    "lib/autonomous-mesh/orchestrator.js": "4a3f2071dd4af6fdb4edb62542110791ea43a883765551bd735f7caeb5d7da23",
     "lib/autonomous-mesh/price-classifier-bot.js": "c8b840438d1e8d61ce78baf2dd1a5b4dbe679df60794d9919f06198b524c6101",
     "lib/autonomous-mesh/sales-apprentice-bot.js": "fe48e592d30c7263b43f26ef514e6480ccc8faa477877f7c4c32c44f8310b03a",
     "lib/autonomous-mesh/scratch-filter-bot.js": "a29f70a94b6756773e57a5116e7d1c709188b064c134bd179e07175a4507cb77",
     "lib/autonomous-mesh/slot-repair-bot.js": "fdd49ee962e75d28b8682279e54fed1d1f111bd09a6f6f615ee3c234a5953c10",
     "lib/autonomous-mesh/stakes-group-bot.js": "9ce94c0988526636cc95327c34773d41c872ff887825ecd8f041057aae146b2e",
+    "lib/autonomous-mesh/timing-bot.js": "c31ad5fd55dc7e4f7283e28a2f8b3b320d3de7f6383c1dca48c479494de8981b",
     "lib/autonomous-mesh/track-weather-bot.js": "317cb663a751811040d88ff463848b0cb7d53ab26ead1ecf6df62c52a8fa15f0",
     "lib/autonomous-mesh/value-hunter-bot.js": "5bb586080f863e1ac5ec95193f4d76105c2615954a47fcf776893ea562240a4d",
     "lib/autonomous-mesh/workout-linker-bot.js": "3d59d8315c5033305de625406a6ccf7927417b94c5ac0f2ece97a7c127144337",
@@ -78,9 +82,11 @@
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
     "lib/bulletin-session.js": "1ffc3276b81f5e85ddef2e40dca5667e0d355198fb176f874b23254af8914a01",
     "lib/bulletin-status.js": "79aa3d718d1ce035cddc34bf071c9c2367ebf5ed9f54a916bb6f806dcc614203",
+    "lib/card-origin-guard.js": "25ebf9cd3a605659e94fe7cff91e3a2bb0f32281a3d0da1a6197b8164fe1fc6e",
     "lib/chaos-legs.js": "1243c5845cd15786c319eb493521265dca144b0abd45fb64df584d5736ac1aca",
     "lib/column-allocation.js": "1dfdcd40768219efcd2c0815770a87d9da41d4f000366b6bc6ba24d4c1802386",
-    "lib/coupon-engine.js": "e933ff61a3d95e9514640462c16f47b1f75ad0d4958bc75270ff3a5d79c89708",
+    "lib/coupon-archive.js": "05f466dd13523f0e32bf1fdf659f1bd7c02ba48f62124345aeddc92315e0b934",
+    "lib/coupon-engine.js": "89e3a60f5d2f5e7f90fc423ea9fe4d8f6fc4cca0766d970e536b10aa3db68755",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
     "lib/coupon-protection.js": "30f124921209269dfb0e5ae4ddb8f7991d644f8e56fa1fdd8052a6c61e74e99f",
@@ -100,7 +106,7 @@
     "lib/error-boundary.js": "1cb5e3dc584d010494340031301b73dfa3de4cd6ec1253e5af8c8b4782ff6fa5",
     "lib/feature-flags.js": "c54823c3baf9ab268169dea6c58154436bf776ddba58d1e49a3e8c26a479808a",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
-    "lib/foreign-engine.js": "670c2ad9e2709d17dc366317a5cf187485720c42d9d4c1390551518c2a32fa8b",
+    "lib/foreign-engine.js": "6c199dae7d558e040ed036f2d1cce9e73291974526b09da57800eac1c0aa91ba",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
     "lib/intelligence/bloodline.js": "afff7fa4fc62fa5c3592edd4615b05ad2865e1760bd5c11ffd35c7aaec32f607",
@@ -126,10 +132,11 @@
     "lib/pedigree-guard.js": "e0d85fa98b75187cd643d0a3f15db9978fda963b1f64cc92ca15e710ad042788",
     "lib/pedigree-history.js": "337a7df01aa1f93985a508989bb3e16dda1fe2b043bd2185c97d415c078c4c08",
     "lib/pedigree-signals.js": "cfaae42728611d55126a475a118f6f99470f568f617737a77fdd5f2b9dee6dcf",
-    "lib/personal-race-archive.js": "6c5bb980869b1bca214a6e2f067bfa8a072fb636cc896005372796f981552cd1",
+    "lib/personal-race-archive.js": "da274eb5e4ea4ebc9a5f7bfecb0ac4b447dae3ca3d9203ca1567d45402a2e157",
     "lib/pipeline.js": "73202a8d67b5f53b35ca5028adc9839170178f9aa66abc94671a981b4bb50c48",
     "lib/pool-confidence.js": "d9d3375e5eeee7e728fb93f83364f087d01be7eb78f41052e8216f104c071f08",
     "lib/pool-value.js": "7565c5875b927512b37a421875d9ea9eeca4ae97aadc70c3cca3d247d5bd4a82",
+    "lib/portfolio-budget.js": "3880c956a9dc6045195395b4b4b0d46bb253fba63a239338ca56e7c520adb56f",
     "lib/pre-race-check.js": "ba1de460751438420396cdec206bcc3003dba974179719a10e99de375a9e702b",
     "lib/private-result-images.js": "82ca8c242c7bc78b49d77f0f58ac4892174789cc279bbeba9c0f204947f5d17c",
     "lib/probability-calibration.js": "37de888e4b249df0c8f1a046940359ea45c1406b2bacf1aa4dbe98abcf7096e4",
@@ -139,12 +146,14 @@
     "lib/race-commentary.js": "d2b2b5a5087786bb1c1c3f4f14208a8a1f66ae163c6d34d080a87071b0492190",
     "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
-    "lib/race-edge-protection.js": "bfa188620257c57fc5d7c47f4c99bbfaf6adcdf75e8f3af7ad509599258cb70e",
+    "lib/race-edge-protection.js": "ad4961547e971f22b1973c93ed6fde35e363661191b1679d0b7b051702afe6dd",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
     "lib/ranking-change-watch.js": "3e961df000108300201eee300a035dc57c584a6bdeb51551de4dfac86b753aec",
+    "lib/reality-guard.js": "fc09544bf91023b4c5eee7b19813219775dc77dcf9e9aa2505d5def8e3fc6581",
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
     "lib/result-context.js": "b8c752eaa2fccc5219cde7685183825982a3ea6c4a9d9841c2892c6d658eaf2d",
     "lib/result-evidence.js": "ba9d12a21084aadc854e978555707696a0bdf0fe4a5a99550f7074367b4f7a34",
+    "lib/result-identity-guard.js": "3bbe9c22b358425c6cc7fbbee3edc6c294acb1d4ff1cc668664e9e41c6fab98c",
     "lib/result-verification.js": "19f4586a7949c87cf4f0bce70f525fefe08892898b0f0db5b078449912684f78",
     "lib/rules-config.js": "4a7ff5d561a4e0d1923dce8cf855d666a8d2092338cf085da25050078d754f5c",
     "lib/rules-version.js": "e3177b3a22e7cf8db046f0bc888ccffcc009b6b7c5a52aae15cc5a0fc79fcc6a",
@@ -183,7 +192,7 @@
     "parser.js": "f9de52f96d51ee626c976dab6a7f428fa5c7538824cbdd17b51595d1977d9bca",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "f9db2a78838e5e93cceb4e7dbabfea5c5c7836ebbe019e7f2b906441fcf3aaa6",
-    "script.js": "f2e10e8b12de1a76dca4cd9e05505d1fd4bc3557e1ed70a933bc33d479d91a4f",
+    "script.js": "9058b7fc9ac1fc03bf333df40d5515cec879c9895bf28072034207cead55af08",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -210,7 +219,7 @@
     "scripts/ui-health-check.js": "949584890a447416bc0c6b705ea6cfbb82f8781e84350b5e14b29891ec4d070d",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "d55da427890db1f22d68b353fc6cb7718def902da8392a71d8e7334ba32b996c",
+    "service-worker.js": "692d1d51859c390656437b53cf9fee9b0161d9651448163b07f1baa539b746c1",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -6823,6 +6832,146 @@
       "approvedBy": "openhands",
       "date": "2026-12-19",
       "reason": "v321.1 yabancı mikro-robot orkestratör rozetleri (span tabanlı, geçerli HTML)"
+    },
+    {
+      "file": "api/result-image-ocr.js",
+      "sha256": "f114459614e49549000479a0661dcaa2d6d61c90159b3b1f7b229121c201f7ce",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "b0d5ed21d73b3af4ce1ae99570c46332d8de06c3e53562bfe3b1f96c05d14d7e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "lib/archive-learning-report.js",
+      "sha256": "4ad5bd77db8aa7f7bcca1c73674bbb215c6134bb9bc31bdf4071409b3dde6757",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "lib/archive-validation.js",
+      "sha256": "8d90a92ab40878fd9b16b144fddd6f875f52869e0a02bf0e55feedd351aea98f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "lib/autonomous-mesh/bulletin-drift-bot.js",
+      "sha256": "7f60f5727428784d771a8097a5c0eb6ce0b793c9b4cfd78ff3f86e53197dee19",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "lib/autonomous-mesh/domestic-weight-bot.js",
+      "sha256": "8e8779a7c98c9d90ddbf5cacaa4f590815d6b2350dfabef471100f7cad7e1b42",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "lib/autonomous-mesh/orchestrator.js",
+      "sha256": "4a3f2071dd4af6fdb4edb62542110791ea43a883765551bd735f7caeb5d7da23",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "lib/autonomous-mesh/timing-bot.js",
+      "sha256": "c31ad5fd55dc7e4f7283e28a2f8b3b320d3de7f6383c1dca48c479494de8981b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "lib/card-origin-guard.js",
+      "sha256": "25ebf9cd3a605659e94fe7cff91e3a2bb0f32281a3d0da1a6197b8164fe1fc6e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "lib/coupon-archive.js",
+      "sha256": "05f466dd13523f0e32bf1fdf659f1bd7c02ba48f62124345aeddc92315e0b934",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "lib/coupon-engine.js",
+      "sha256": "89e3a60f5d2f5e7f90fc423ea9fe4d8f6fc4cca0766d970e536b10aa3db68755",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "lib/foreign-engine.js",
+      "sha256": "6c199dae7d558e040ed036f2d1cce9e73291974526b09da57800eac1c0aa91ba",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "lib/personal-race-archive.js",
+      "sha256": "da274eb5e4ea4ebc9a5f7bfecb0ac4b447dae3ca3d9203ca1567d45402a2e157",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "lib/portfolio-budget.js",
+      "sha256": "3880c956a9dc6045195395b4b4b0d46bb253fba63a239338ca56e7c520adb56f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "lib/race-edge-protection.js",
+      "sha256": "ad4961547e971f22b1973c93ed6fde35e363661191b1679d0b7b051702afe6dd",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "lib/reality-guard.js",
+      "sha256": "fc09544bf91023b4c5eee7b19813219775dc77dcf9e9aa2505d5def8e3fc6581",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "lib/result-identity-guard.js",
+      "sha256": "3bbe9c22b358425c6cc7fbbee3edc6c294acb1d4ff1cc668664e9e41c6fab98c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "script.js",
+      "sha256": "955f270c0288d8d90f3ee211fe64c6f8098be7989256226734d42ab56eb75971",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "692d1d51859c390656437b53cf9fee9b0161d9651448163b07f1baa539b746c1",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: 7 izole kalkan (portfolio-budget, card-origin-guard, result-identity-guard, reality-guard, coupon-archive, archive-learning-report, archive-validation) + 3 mesh robotu (timing, domestic-weight, bulletin-drift) + coupon-engine Robot 3 + ±4 yan sinyal kilidi + fail-closed/gerçeklik/portföy/köken denetimleri + çift kapsamlı kupon arşivi + izole öğrenme panelleri. 20 dondurulmuş çekirdek dosya DEĞİŞMEDİ; KURAL A/bütçe matematiği değişmedi."
+    },
+    {
+      "file": "script.js",
+      "sha256": "9058b7fc9ac1fc03bf333df40d5515cec879c9895bf28072034207cead55af08",
+      "approvedBy": "kullanici",
+      "date": "2026-12-19",
+      "reason": "v322.0: bülten sıfırlamasında timing/gerçeklik/köken raporları temizlenir (izolasyon)."
     }
   ]
 }
