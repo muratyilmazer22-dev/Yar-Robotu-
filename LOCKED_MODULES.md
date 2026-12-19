@@ -1,10 +1,10 @@
-# Kilitli Modüller — v320.1
+# Kilitli Modüller — v321.0
 
-Bu dosya, Yarış Robotu'nun **v320.1** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v321.0** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
-## 1. Dondurulmuş çekirdek (20 dosya)
+## 1. Yerli Çekirdek Kilidi — `DOMESTIC_CORE_LOCK` (20 dosya)
 
 `lib/frozen-manifest.json` SHA-256 parmak izlerini taşır. Bu dosyalardan biri değişirse
 manifest **aynı commit'te** bilinçli olarak güncellenir; aksi hâlde `npm run build`,
@@ -32,6 +32,36 @@ manifest **aynı commit'te** bilinçli olarak güncellenir; aksi hâlde `npm run
 | `lib/engine/coupon-budget-robot.js` | Bütçe denetimi | — |
 | `lib/engine/index.js` | Motor cephesi | — |
 | `lib/state-schema.js` | Kalıcı durum şeması | bozuk kayıt uygulamayı kilitlemez |
+
+## 1b. Yabancı Motor Kilidi — `FOREIGN_ENGINE_LOCK` (v321.0)
+
+Yerli çekirdekten **tamamen ayrı** izole yan katman. Yalnız `isForeign === true` olan kartlarda
+çalışır; yerli kartta girdiyi **aynı referansla** döndürür. `DOMESTIC_CORE_LOCK` dosyaları bu
+katman yüzünden **değişmez** (git diff sıfır).
+
+| Dosya | Rol | v321.0 sözleşmesi |
+|---|---|---|
+| `lib/foreign-engine.js` | **İzole yabancı yarış motoru** | `isForeignRace`, `adjustedWeights` (HP %60 düşük), `scoreHorse`, `applyToRanked`, `applyToPicks`, `applyPlanPolicy`, `describe`; DOM/ağ/depolama/`Math.random` yok |
+| `tests/foreign-engine-v321.test.js` | Yabancı regresyon | Oaklawn 3–8, Penn National 1–6, Turfway Park 1–6; DIAMONDINTHEROUGH / SPLIT SUCCESS / ITWILLBEFUN / SHESASCHTICKLER kuponda; 999.99 hatasız; 4 kural pinli; yerli kart referans-eşit |
+| `fixtures/oaklawn-park-2026-12-18-v321-sim.txt` | Fikstür | 6 koşu; Gny 3.00 / KGS 132+Gny 4.80 / 999.99 / SATIŞ; **SİMÜLASYON** (TJK HTTP 429) |
+| `fixtures/penn-national-2026-12-18-v321-sim.txt` | Fikstür | 6 koşu; AGF %49 / Gny 2.85 / HP 0; 999.99; SATIŞ; **SİMÜLASYON** |
+| `fixtures/turfway-park-2026-12-18-v321-sim.txt` | Fikstür | 6 koşu; HP 0 + Gny 4.15 / HP 0 + Gny 2.30; KGS 155; 999.99; SATIŞ; **SİMÜLASYON** |
+
+**Dört kural (yalnız yabancı):**
+1. **Gny otoritesi / 999.99 koruması:** HP ağırlığı %60 düşer; `Gny >= 900` "yurt dışı oranı
+   henüz açılmamış" sayılır ve AGF + Son 6'ya dönülür. `Gny <= 3.50` en yüksek taban puanı,
+   `Gny <= 5.50` güçlü ikincil bonus (AGF 4./5. olsa bile havuzun üst sıralarına taşınır).
+2. **HP = 0 koruması:** HP 0/boş ceza almaz; geçerli `Gny <= 4.50` ise "ilk kez start alan
+   güçlü/hazır tay" bonusu alır.
+3. **KGS yumuşatma:** 60+ gün ara cezası %75 azaltılır; 60–180 gün ve `Gny <= 6.00` ise ceza
+   kesilmez.
+4. **Veri eksik / satış kalkanı:** bu ayaklar "Daha net ayak"/"Tek" sınıfına girmez; bütçe
+   elverdikçe en az 3–4 at taranır. Tek/Banko yalnız aynı anda `Gny <= 2.20` ve `AGF >= %35`
+   olan baskın lider için değerlendirilir (KURAL B/kaos ayağı yine tek ata inmez).
+
+**Çift kilit kuralı:** `DOMESTIC_CORE_LOCK` ve `FOREIGN_ENGINE_LOCK` ayrı ayrı yeşil olmadan
+push/deploy yoktur. Yabancı motor dosyası `lib/system-lock.json` kapsamındadır ve onaysız
+değiştirilemez.
 
 ## 2. Sistem kilidi (tüm üretim yüzeyi)
 
