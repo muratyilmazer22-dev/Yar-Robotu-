@@ -1,6 +1,6 @@
 // v321.1 — YABANCI YARIŞ MİKRO-ROBOTLARI sözleşme testi.
 //
-// Dört robot yalnız `isForeign === true` kartta PASS verir; yerli bültende tamamen
+// Beş robot yalnız `isForeign === true` kartta PASS verir; yerli bültende tamamen
 // INACTIVE döner ve hiçbir puan/kupon kuralına dokunmaz.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -23,20 +23,21 @@ const EXPECTED = [
   'Gny Otorite Robotu · AKTİF',
   'Satış & Kaos Kalkanı Robotu · AKTİF',
   'İlk Tay (HP=0) Keşif Robotu · AKTİF',
-  'Yabancı KGS Tolerans Robotu · AKTİF'
+  'Yabancı KGS Tolerans Robotu · AKTİF',
+  'Kulvar & Pist Uyum Robotu · AKTİF'
 ];
 
-test('v321.1: four foreign micro-robots report PASS on foreign bulletins', () => {
+test('v321.1: five foreign micro-robots report PASS on foreign bulletins', () => {
   for (const [key, file] of Object.entries(FOREIGN)) {
     const report = engine.botReport(parse(file));
     assert.equal(report.foreign, true, `${key}: foreign`);
-    assert.equal(report.total, 4);
-    assert.equal(report.activeCount, 4);
-    assert.equal(report.statuses.length, 4);
-    assert.deepEqual(report.statuses.map((bot) => bot.name), ['GnyOtoriteBot', 'SatisKalkanBot', 'IlkTayBot', 'YabanciKgsBot']);
+    assert.equal(report.total, 5);
+    assert.equal(report.activeCount, 5);
+    assert.equal(report.statuses.length, 5);
+    assert.deepEqual(report.statuses.map((bot) => bot.name), ['GnyOtoriteBot', 'SatisKalkanBot', 'IlkTayBot', 'YabanciKgsBot', 'KulvarPistBot']);
     assert.deepEqual(report.statuses.map((bot) => bot.label), EXPECTED);
-    assert.deepEqual(report.statuses.map((bot) => bot.status), ['PASS', 'PASS', 'PASS', 'PASS']);
-    assert.match(report.summary, /4\/4 AKTİF/);
+    assert.deepEqual(report.statuses.map((bot) => bot.status), ['PASS', 'PASS', 'PASS', 'PASS', 'PASS']);
+    assert.match(report.summary, /5\/5 AKTİF/);
   }
 });
 
@@ -55,13 +56,13 @@ test('v321.1: every robot finds its own signal on the real-shaped foreign cards'
   assert.ok(hits(turfway, 'yabanci-kgs') > 0, 'Turfway: KGS 155 + Gny 5.60');
 });
 
-test('v321.1: the same four robots are INACTIVE on a domestic bulletin', () => {
+test('v321.1: the same five robots are INACTIVE on a domestic bulletin', () => {
   const report = engine.botReport(parse('fixtures/izmir-2026-09-12-r1-r6.txt'));
   assert.equal(report.foreign, false);
   assert.equal(report.activeCount, 0);
-  assert.equal(report.statuses.length, 4);
-  assert.deepEqual(report.statuses.map((bot) => bot.status), ['INACTIVE', 'INACTIVE', 'INACTIVE', 'INACTIVE']);
-  assert.deepEqual(report.statuses.map((bot) => bot.hits), [0, 0, 0, 0]);
+  assert.equal(report.statuses.length, 5);
+  assert.deepEqual(report.statuses.map((bot) => bot.status), ['INACTIVE', 'INACTIVE', 'INACTIVE', 'INACTIVE', 'INACTIVE']);
+  assert.deepEqual(report.statuses.map((bot) => bot.hits), [0, 0, 0, 0, 0]);
   for (const bot of report.statuses) assert.match(bot.label, /INACTIVE$/);
   assert.match(report.summary, /INACTIVE/);
 });

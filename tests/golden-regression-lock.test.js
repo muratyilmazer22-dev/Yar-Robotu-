@@ -67,8 +67,8 @@ test('4) 18.12.2026 İzmir 3. Koşu: riskli ayak 3 seçim, #11 TRANSİSTHOR kupo
   assert.ok(planned.riskFloor.applied >= 1);
 });
 
-test('5) 18 mikro-robot circuit-guardian ile çökmeden yanıt verir', () => {
-  assert.equal(mesh.bots.length, 18);
+test('5) 21 mikro-robot circuit-guardian ile çökmeden yanıt verir', () => {
+  assert.equal(mesh.bots.length, 21);
   assert.equal(mesh.health().ok, true);
   const fallback = mesh.kernel.guard('golden-lock', () => { throw new Error('boom'); }, 'guvenli');
   assert.equal(fallback, 'guvenli');
