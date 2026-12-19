@@ -366,6 +366,7 @@
     <section class="panel" id="panel-kurgu" role="tabpanel" aria-labelledby="tab-kurgu" tabindex="0">
       <section class="card kurgu-coupons-card" aria-labelledby="kurguCouponsTitle">
         <h2 id="kurguCouponsTitle">Altılı kuponları</h2>
+        <p class="sub tracker-robot" id="trackerRobotKurgu" role="status" aria-live="polite"></p>
         <p class="sub">Bülten sekmesindeki bütçe ve birim fiyatla hesaplanır; birinci ve ikinci altılı kuponu doğrudan burada gösterilir.</p>
         <p class="sub coupon-mode-note" id="couponModeNote">Kupon, her koşunun model sıralaması korunarak bütçeye göre kurulur.</p>
         <p class="alert" id="rankingChangeWarning" role="status" hidden></p>
@@ -382,6 +383,7 @@
     <details class="panel panel-details" id="panel-analiz" role="tabpanel" aria-labelledby="tab-analiz" tabindex="0">
       <summary>Analiz</summary>
       <div class="panel-detail-content">
+        <p class="sub tracker-robot" id="trackerRobotAnaliz" role="status" aria-live="polite"></p>
         <div class="card" id="analysisEmptyState">
           <h2>Henüz analiz yok</h2>
           <p class="sub">Bülten karşılaştırıldıktan sonra analiz bulguları burada görünür; eksik veriyle sonuç uydurulmaz.</p>
@@ -640,7 +642,8 @@
   <script src="/lib/coupon-engine.js"></script>
   <script src="/lib/master-audit-gate.js"></script>
   <script src="/lib/audit-report.js"></script>
+  <script src="/lib/foreign-engine.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v320.1</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v321.0</div>
 </body>
 </html>

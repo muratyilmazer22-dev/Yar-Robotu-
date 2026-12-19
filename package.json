@@ -14,7 +14,7 @@
     "db:migrate": "node scripts/apply-migrations.js",
     "smoke": "node scripts/e2e-smoke.js",
     "backtest:blind": "node scripts/blind-backtest.js",
-    "test:golden": "node --test lib/golden-istanbul-2026-11-15.test.js tests/cranbourne_2026_12_18.test.js tests/penn-national-2026-12-18.test.js tests/tjk-copy-agf-continuation-v3201.test.js tests/golden-regression-lock.test.js",
+    "test:golden": "node --test lib/golden-istanbul-2026-11-15.test.js tests/cranbourne_2026_12_18.test.js tests/penn-national-2026-12-18.test.js tests/tjk-copy-agf-continuation-v3201.test.js tests/foreign-engine-v321.test.js tests/golden-regression-lock.test.js",
     "backfill:program": "node scripts/backfill-program-fields.js",
     "validate:signals": "node scripts/validate-signals.js",
     "model:gate": "node scripts/model-gate.js",

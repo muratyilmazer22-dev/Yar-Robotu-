@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v320.1";
+const APP_VERSION = "v321.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -782,6 +782,7 @@ function resetBulletinSession() {
   $("bultenOnizleme")?.replaceChildren();
   $("dogrulamaRaporuAlani")?.replaceChildren();
   $("kurguCoupons")?.replaceChildren();
+  renderTrackerRobotBadge();
   renderRankingChangeWarning();
 }
 function analysisBelongsToActiveBulletin() {
@@ -2346,7 +2347,17 @@ function scoreRace(race, options = {}) {
       annotate: true
     }), null)
     : null;
-  const finalRanked = analysisGuardResult?.ranked || displayRanked;
+  const baseRanked = analysisGuardResult?.ranked || displayRanked;
+  // v321.0 — İZOLE YABANCI MOTOR (FOREIGN_ENGINE_LOCK). Yalnız `isForeign === true` olan
+  // kartta çalışır: HP ağırlığı %60 düşer, Gny otoritesi/999.99 koruması, HP=0 ve KGS
+  // yumuşatması uygulanır. Yerli kartta girdi AYNI referansla döner (çekirdek dokunulmaz).
+  const foreignRanked = window.RaceForeignEngine?.applyToRanked
+    && window.RaceForeignEngine.isForeignRace(race, { foreign: bulletinIsForeign })
+    ? window.RaceErrorBoundary?.guard("foreignEngine", () => window.RaceForeignEngine.applyToRanked(race, baseRanked, {
+      weights: activeModel.modelWeights || BASE_WEIGHTS
+    }), baseRanked) || baseRanked
+    : baseRanked;
+  const finalRanked = foreignRanked;
   if (analysisGuardResult?.report) analysisGuardReports.set(Number(race.no), analysisGuardResult.report);
   if (activeModel.source !== "shared-validated") finalRanked.marketFirst = true;
   scoreCache.set(race, finalRanked);
@@ -3109,6 +3120,7 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
     return;
   }
   target.dataset.bulletinId = activeBulletinId || raceBulletinId;
+  renderTrackerRobotBadge();
   const renderToken = ++analysisRenderToken;
   analysisReasoningCache.clear();
   analysisReasoningSequence = 0;
@@ -3262,6 +3274,15 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
   if (prepared.error) return { error: prepared.error };
   let picks = prepared.picks;
   const openLegs = prepared.openLegs;
+  // v321.0 — İZOLE YABANCI KUPON KALKANI: veri eksik/satış ayaklarına tek at yasak, bütçe
+  // elverdikçe 3-4 at taranır; Tek/Banko yalnız Gny <= 2.20 ve AGF >= %35 baskın liderde.
+  const foreignCoupon = Boolean(window.RaceForeignEngine?.applyToPicks)
+    && (bulletinIsForeign || (Array.isArray(races) && races.some((race) => window.RaceForeignEngine.isForeignRace(race))));
+  if (foreignCoupon) {
+    picks = window.RaceErrorBoundary?.guard("foreignPicks", () => window.RaceForeignEngine.applyToPicks(openLegs, picks, {
+      maxColumns: Number.isFinite(unit) && unit > 0 ? Math.floor(Number(budget) / unit) : 0
+    }), picks) || picks;
+  }
   const smallSixMode = document.getElementById("smallSixMode")?.value || "form";
   const surpriseCount = smallSixMode === "form+surprise4" ? 4 : 2;
   // P0-1: opt-in "Bütçeyi tam doldur" anahtarı (varsayılan KAPALI ⇒ KURAL A korunur).
@@ -3430,6 +3451,10 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
   lastAuditReport = auditReport;
   // Ekonomik kurguda sayaçlar modülden gelir; korumalı planda assemblePlan zaten yazar.
   if (Array.isArray(plan.counts)) picks.forEach((pick, index) => { pick.count = plan.counts[index]; });
+  // v321.0 — kalkan ayağı etiketi: "Daha net ayak" veya "Tek" yazmaz (sayaç/matematik değişmez).
+  if (foreignCoupon && window.RaceForeignEngine?.applyPlanPolicy) {
+    window.RaceErrorBoundary?.guard("foreignPlanPolicy", () => window.RaceForeignEngine.applyPlanPolicy(picks), null);
+  }
   const columns = plan.columns;
   const maxColumns = plan.maxColumns;
   const budgetExceeded = plan.budgetExceeded;
@@ -4135,6 +4160,29 @@ function insuranceMarkup() {
   const shared = (report.sharedLegs || []).join(", ") || "yok";
   return `<details class="kurgu-pool insurance" open><summary>🛡️ Çapraz Kupon Sigortası · ortak ayaklar ${escapeHtml(shared)}</summary><p class="hint">Ortak ayaklarda güven skoru %85'in altındaki bir at iki kuponda birden tek bırakılmaz. 1. Altılı favori bloğunu (model ilk 3) tutar; 2. Altılı yalnız çekirdek #1'i koruyup 2./3. sıraya en yüksek EV'li pusu/sürpriz adaylarını (AGF &lt; %15 · AMBUSH · SMART_MONEY) alır. Kolon ve bütçe sayaçları değişmez.</p>${rows ? `<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Ayak</th><th>İşlem</th><th>Önce</th><th>Sonra</th><th>Güven</th><th>Gerekçe</th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}<ul class="hint">${(report.notes || []).map((note) => `<li>${escapeHtml(note)}</li>`).join("")}</ul></details>`;
 }
+function trackerRobotForeign() {
+  if (bulletinIsForeign) return true;
+  if (Array.isArray(lastParsedRaces) && lastParsedRaces.some((race) => window.RaceForeignEngine?.isForeignRace?.(race))) return true;
+  return false;
+}
+// v321.0 — Kurgu ve Analiz sekmelerinin üstündeki takip robotu göstergesi. Bülten türüne
+// göre otomatik değişir; mobil genişliği bozmamak için mevcut `.intel-badge` sınıfı kullanılır.
+function trackerRobotBadgeMarkup() {
+  const foreign = trackerRobotForeign();
+  const label = foreign
+    ? "🌍 Yabancı Analiz Robotu · Gny/Satış Kalkanı Aktif"
+    : "🇹🇷 Yerli Analiz Robotu · Çekirdek Kilitli";
+  const cls = foreign ? "warn" : "good";
+  return `<span class="intel-badge ${cls}" data-tracker-robot="${foreign ? "foreign" : "domestic"}">${label}</span>`;
+}
+function renderTrackerRobotBadge() {
+  const hasBulletin = Boolean(lastAnalyzedBulletin) || (Array.isArray(lastParsedRaces) && lastParsedRaces.length > 0);
+  for (const id of ["trackerRobotKurgu", "trackerRobotAnaliz"]) {
+    const target = $(id);
+    if (!target) continue;
+    target.innerHTML = hasBulletin ? trackerRobotBadgeMarkup() : "";
+  }
+}
 function renderKurguCoupons() {
   // A broken coupon view must never take the scoring screen down with it.
   try {
@@ -4153,6 +4201,7 @@ function marketPendingNote() {
 function renderKurguCouponsSafe() {
   const target = $("kurguCoupons");
   if (!target) return;
+  renderTrackerRobotBadge();
   renderRankingChangeWarning();
   // Bülten izolasyonu: Kurgu yalnız aktif bültenin analiziyle eşleşen kuponu gösterir.
   if (!analysisBelongsToActiveBulletin()) {
