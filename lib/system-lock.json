@@ -152,7 +152,7 @@
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
     "lib/race-edge-protection.js": "adfce84410a8d49b77769e675633ccc9711eaf501140388f93ba7c6abd13eade",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
-    "lib/race-type-lock.js": "3554bc6de05bd2ef7cbc3a4318445ba2b0c45d44456ebe5da067b78112f45307",
+    "lib/race-type-lock.js": "f5b75179f324f6d41647a278d959be683aa39be91efc0af4b5c94396bb97a7ee",
     "lib/ranking-change-watch.js": "3e961df000108300201eee300a035dc57c584a6bdeb51551de4dfac86b753aec",
     "lib/reality-guard.js": "fc09544bf91023b4c5eee7b19813219775dc77dcf9e9aa2505d5def8e3fc6581",
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
@@ -7173,6 +7173,13 @@
       "approvedBy": "kullanici",
       "date": "2026-12-20",
       "reason": "v324.0: R19/R20/R21 uzman mikro-robotlar, race-type-lock middleware, UI rozet/rapor, sürüm v324.0"
+    },
+    {
+      "file": "lib/race-type-lock.js",
+      "sha256": "f5b75179f324f6d41647a278d959be683aa39be91efc0af4b5c94396bb97a7ee",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v324.0: AGF_SHIELD izole middleware (AGF>=35 favorisi 2. siraya, model lideri sabit) + test"
     }
   ]
 }

@@ -64,6 +64,23 @@ test('RACE_TYPE_LOCK çekirdeğe bağlanır: preventSingle noSingle üretir ve t
   assert.ok(protection.singleFloorOf(picks[0], false) >= 2);
 });
 
+test('AGF_SHIELD model liderini korur ve AGF %35+ favoriyi 2. sıraya çeker', () => {
+  const leg = {
+    race: { type: 'KV-7' },
+    ranked: [
+      { number: 1, name: 'MODEL LİDERİ', agf: 8, score: 70 },
+      { number: 2, name: 'İKİNCİ', agf: 12, score: 64 },
+      { number: 3, name: 'AGF FAVORİSİ', agf: 42, score: 58 },
+      { number: 4, name: 'DÖRDÜNCÜ', agf: 6, score: 50 }
+    ]
+  };
+  const [annotated] = lock.annotateLegs([leg]);
+  assert.equal(annotated.ranked[0].number, 1, 'model lideri asla düşmez');
+  assert.equal(annotated.ranked[1].number, 3, 'AGF favorisi 2. sıraya alınır');
+  assert.equal(annotated.ranked[1].mustInclude, true);
+  assert.equal(annotated.agfShield.number, 3);
+});
+
 test('AGF_SHIELD AGF %35+ favoriyi raporlar', () => {
   const shield = lock.agfShieldOf([{ number: 4, name: 'FAVORİ', agf: 41 }, { number: 5, name: 'X', agf: 12 }]);
   assert.equal(shield.number, 4);
