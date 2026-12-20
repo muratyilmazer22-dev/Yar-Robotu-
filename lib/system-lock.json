@@ -1,5 +1,5 @@
 {
-  "lockedAt": "2026-12-19",
+  "lockedAt": "2026-12-20",
   "files": {
     ".github/workflows/auto-deploy.yml": "76d7786c7e8fb95d7a6e561813ed46ee55362c8510f1047083c46fe400428979",
     ".github/workflows/ci-lock.yml": "3369eca106886489ec5cc3e6e445eafd97fa7bf2dbdb4a573384e4876985de0d",
@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "b0d5ed21d73b3af4ce1ae99570c46332d8de06c3e53562bfe3b1f96c05d14d7e",
+    "index.html": "c179b2fccb21df556a66f950b8e3b5e91603d9648e54dac25020410ed2705e3e",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -48,7 +48,7 @@
     "lib/archive-validation.js": "8d90a92ab40878fd9b16b144fddd6f875f52869e0a02bf0e55feedd351aea98f",
     "lib/audit-report.js": "7ca5f45a1a91da3b6d95632ba1c771d83d0ff127b44aacfad8e5940ae038275a",
     "lib/automatic-learning.js": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
-    "lib/autonomous-mesh/blind-trainer-bot.js": "84f0bfd375176b9c771717b2dd93e2d29b6f5c84a2fa5c4603c3e036b8f603bf",
+    "lib/autonomous-mesh/blind-trainer-bot.js": "79a7a8d727654a5ee224d2d3c05e56e4e73e2920636e03a4c13f392f6ed616d9",
     "lib/autonomous-mesh/budget-balancer-bot.js": "8c486da6c6ee752c1af4d2b4f818db7bd14f554b0d1e3ccd241ed0459400e5b9",
     "lib/autonomous-mesh/bulletin-drift-bot.js": "7f60f5727428784d771a8097a5c0eb6ce0b793c9b4cfd78ff3f86e53197dee19",
     "lib/autonomous-mesh/calibration.js": "31d2e7c0880d0455ad4e818df7e12e8392dab2a94c4486d740a205a815b988a4",
@@ -63,7 +63,7 @@
     "lib/autonomous-mesh/maiden-bot.js": "f19f2f2153b0e1ec331324e8f6176341fe2bdbdec421be2d514deb9b22954b35",
     "lib/autonomous-mesh/mesh-kernel.js": "a19033c55d06ddcf006e9239eebfb0337cddbb58506ce819205fc7cbd3b9f56b",
     "lib/autonomous-mesh/noise-cleaner-bot.js": "86f101dc8e473195e714ecf6a778b6ff92eb8bae22598c6f67314feca588c1ee",
-    "lib/autonomous-mesh/orchestrator.js": "4a3f2071dd4af6fdb4edb62542110791ea43a883765551bd735f7caeb5d7da23",
+    "lib/autonomous-mesh/orchestrator.js": "18a88654bc5c1609d0486fc00d0a39a99d069a76e9d62e8577d09947b94015ad",
     "lib/autonomous-mesh/price-classifier-bot.js": "c8b840438d1e8d61ce78baf2dd1a5b4dbe679df60794d9919f06198b524c6101",
     "lib/autonomous-mesh/sales-apprentice-bot.js": "fe48e592d30c7263b43f26ef514e6480ccc8faa477877f7c4c32c44f8310b03a",
     "lib/autonomous-mesh/scratch-filter-bot.js": "a29f70a94b6756773e57a5116e7d1c709188b064c134bd179e07175a4507cb77",
@@ -85,12 +85,12 @@
     "lib/card-origin-guard.js": "25ebf9cd3a605659e94fe7cff91e3a2bb0f32281a3d0da1a6197b8164fe1fc6e",
     "lib/chaos-legs.js": "1243c5845cd15786c319eb493521265dca144b0abd45fb64df584d5736ac1aca",
     "lib/column-allocation.js": "1dfdcd40768219efcd2c0815770a87d9da41d4f000366b6bc6ba24d4c1802386",
-    "lib/coupon-archive.js": "05f466dd13523f0e32bf1fdf659f1bd7c02ba48f62124345aeddc92315e0b934",
+    "lib/coupon-archive.js": "2bfae8afdf9fbbd83b071da0c4d3271a25c95ead405bca2b49d6dc3d7c3a042f",
     "lib/coupon-engine.js": "89e3a60f5d2f5e7f90fc423ea9fe4d8f6fc4cca0766d970e536b10aa3db68755",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
     "lib/coupon-protection.js": "30f124921209269dfb0e5ae4ddb8f7991d644f8e56fa1fdd8052a6c61e74e99f",
-    "lib/coupon-results.js": "743945ddb278a5bc57219b09f0888ee03a320012c894b5567f1ac54054e6f6d9",
+    "lib/coupon-results.js": "06747a1d91472484c580593ae084b978a94caba3b8e89c245e3876d20efd1c21",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/data-fallback.js": "e5bf0f26c2ecc23e8d2b589b24722e36e70e84ced9c07162696c55bb5d9a261f",
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
@@ -153,7 +153,7 @@
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
     "lib/result-context.js": "b8c752eaa2fccc5219cde7685183825982a3ea6c4a9d9841c2892c6d658eaf2d",
     "lib/result-evidence.js": "ba9d12a21084aadc854e978555707696a0bdf0fe4a5a99550f7074367b4f7a34",
-    "lib/result-identity-guard.js": "3bbe9c22b358425c6cc7fbbee3edc6c294acb1d4ff1cc668664e9e41c6fab98c",
+    "lib/result-identity-guard.js": "12a77254e2c9cdffd7878aa9c1c691feec36dcfcba33cb50e337fade5028cf9c",
     "lib/result-verification.js": "19f4586a7949c87cf4f0bce70f525fefe08892898b0f0db5b078449912684f78",
     "lib/rules-config.js": "4a7ff5d561a4e0d1923dce8cf855d666a8d2092338cf085da25050078d754f5c",
     "lib/rules-version.js": "e3177b3a22e7cf8db046f0bc888ccffcc009b6b7c5a52aae15cc5a0fc79fcc6a",
@@ -192,7 +192,7 @@
     "parser.js": "f9de52f96d51ee626c976dab6a7f428fa5c7538824cbdd17b51595d1977d9bca",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "f9db2a78838e5e93cceb4e7dbabfea5c5c7836ebbe019e7f2b906441fcf3aaa6",
-    "script.js": "9058b7fc9ac1fc03bf333df40d5515cec879c9895bf28072034207cead55af08",
+    "script.js": "2350558ce3550d2ef2d9e0ea13e2b5fbfe9c32f43aa13003818420c25ced9eab",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -219,7 +219,7 @@
     "scripts/ui-health-check.js": "949584890a447416bc0c6b705ea6cfbb82f8781e84350b5e14b29891ec4d070d",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "692d1d51859c390656437b53cf9fee9b0161d9651448163b07f1baa539b746c1",
+    "service-worker.js": "85b47dbd0d5aa6181ef91a46e87435a637f86eb2caef82d876c5604e5a79384a",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -6972,6 +6972,83 @@
       "approvedBy": "kullanici",
       "date": "2026-12-19",
       "reason": "v322.0: bülten sıfırlamasında timing/gerçeklik/köken raporları temizlenir (izolasyon)."
+    },
+    {
+      "file": "index.html",
+      "sha256": "c179b2fccb21df556a66f950b8e3b5e91603d9648e54dac25020410ed2705e3e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v323.0 sonuç/öğrenme bağlantı onarımı: result-identity-guard linkContext (at no+isim 3+ eşleşme), coupon-results isimle kupon senkronu, blind-trainer tarayıcı kör testi + health wired, otomatik arşiv varsayılanları; puanlama ağırlığı/kupon matematiği/birim fiyat değişmedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/blind-trainer-bot.js",
+      "sha256": "79a7a8d727654a5ee224d2d3c05e56e4e73e2920636e03a4c13f392f6ed616d9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v323.0 sonuç/öğrenme bağlantı onarımı: result-identity-guard linkContext (at no+isim 3+ eşleşme), coupon-results isimle kupon senkronu, blind-trainer tarayıcı kör testi + health wired, otomatik arşiv varsayılanları; puanlama ağırlığı/kupon matematiği/birim fiyat değişmedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/orchestrator.js",
+      "sha256": "18a88654bc5c1609d0486fc00d0a39a99d069a76e9d62e8577d09947b94015ad",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v323.0 sonuç/öğrenme bağlantı onarımı: result-identity-guard linkContext (at no+isim 3+ eşleşme), coupon-results isimle kupon senkronu, blind-trainer tarayıcı kör testi + health wired, otomatik arşiv varsayılanları; puanlama ağırlığı/kupon matematiği/birim fiyat değişmedi"
+    },
+    {
+      "file": "lib/coupon-results.js",
+      "sha256": "06747a1d91472484c580593ae084b978a94caba3b8e89c245e3876d20efd1c21",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v323.0 sonuç/öğrenme bağlantı onarımı: result-identity-guard linkContext (at no+isim 3+ eşleşme), coupon-results isimle kupon senkronu, blind-trainer tarayıcı kör testi + health wired, otomatik arşiv varsayılanları; puanlama ağırlığı/kupon matematiği/birim fiyat değişmedi"
+    },
+    {
+      "file": "lib/result-identity-guard.js",
+      "sha256": "efbfbcd2d8eb9623441a2e48f5e82ef49a4dea8b1e69bcd7500bc8d7a689c5fb",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v323.0 sonuç/öğrenme bağlantı onarımı: result-identity-guard linkContext (at no+isim 3+ eşleşme), coupon-results isimle kupon senkronu, blind-trainer tarayıcı kör testi + health wired, otomatik arşiv varsayılanları; puanlama ağırlığı/kupon matematiği/birim fiyat değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "b224aa68650784e87f8877e50830181f70cf2f9ee652906c02b0c8d35faa8379",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v323.0 sonuç/öğrenme bağlantı onarımı: result-identity-guard linkContext (at no+isim 3+ eşleşme), coupon-results isimle kupon senkronu, blind-trainer tarayıcı kör testi + health wired, otomatik arşiv varsayılanları; puanlama ağırlığı/kupon matematiği/birim fiyat değişmedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "85b47dbd0d5aa6181ef91a46e87435a637f86eb2caef82d876c5604e5a79384a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v323.0 sonuç/öğrenme bağlantı onarımı: result-identity-guard linkContext (at no+isim 3+ eşleşme), coupon-results isimle kupon senkronu, blind-trainer tarayıcı kör testi + health wired, otomatik arşiv varsayılanları; puanlama ağırlığı/kupon matematiği/birim fiyat değişmedi"
+    },
+    {
+      "file": "lib/result-identity-guard.js",
+      "sha256": "12a77254e2c9cdffd7878aa9c1c691feec36dcfcba33cb50e337fade5028cf9c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v323.0 kısmi sonuç bağlama: linkContext matchedRacesDetail ile kimlik doğrulaması rows boşken de çalışır; tarih/hipodrom at no+isim kanıtıyla bağlanır (uydurma satır yok)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "81009d9eaf6aa3760d98c8ebc33e0ab3b51a38a01c3fa849637b677d92c5493a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v323.0 kısmi sonuç bağlama: linkContext matchedRacesDetail ile kimlik doğrulaması rows boşken de çalışır; tarih/hipodrom at no+isim kanıtıyla bağlanır (uydurma satır yok)"
+    },
+    {
+      "file": "lib/coupon-archive.js",
+      "sha256": "2bfae8afdf9fbbd83b071da0c4d3271a25c95ead405bca2b49d6dc3d7c3a042f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v323.0 kurgu arşivi sonuç kıyası: coupon-archive kaydı legs (koşu no + at no/isim, eküri üyeleri) taşır; compareResults arşiv kuponlarını isim/numara eşleşmesiyle değerlendirip legResults/isabet/hata otopsisi yazar; kolon/kupon matematiği değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "2350558ce3550d2ef2d9e0ea13e2b5fbfe9c32f43aa13003818420c25ced9eab",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v323.0 kurgu arşivi sonuç kıyası: coupon-archive kaydı legs (koşu no + at no/isim, eküri üyeleri) taşır; compareResults arşiv kuponlarını isim/numara eşleşmesiyle değerlendirip legResults/isabet/hata otopsisi yazar; kolon/kupon matematiği değişmedi"
     }
   ]
 }
