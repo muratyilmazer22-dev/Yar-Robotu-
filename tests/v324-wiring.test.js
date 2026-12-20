@@ -8,15 +8,15 @@ globalThis.RACE_BOTS_ENABLED = true;
 const mesh = require('../lib/autonomous-mesh/orchestrator');
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-test('v324.0 orkestratör 24 robotu tanır ve üç yeni robotu bağlı raporlar', () => {
-  assert.equal(mesh.bots.length, 24);
+test('v324.0 orkestratör 29 robotu tanır ve sekiz yeni robotu bağlı raporlar', () => {
+  assert.equal(mesh.bots.length, 29);
   for (const id of ['class-delta', 'last6-context', 'trackside-micro']) {
     assert.ok(mesh.bots.some((bot) => bot.id === id), id);
   }
   const health = mesh.health();
   assert.equal(health.ok, true);
-  assert.equal(health.bots, 24);
-  assert.equal(health.wiredCount, 22);
+  assert.equal(health.bots, 29);
+  assert.equal(health.wiredCount, 27);
   assert.deepEqual(health.unwired, ['noise-cleaner', 'price-classifier']);
 });
 
@@ -37,14 +37,14 @@ test('v324.0 sayfa ve service worker yeni modülleri yükler', () => {
   const html = read('index.html');
   const script = read('script.js');
   const sw = read('service-worker.js');
-  assert.match(html, /Sürüm v324\.0/);
+  assert.match(html, /Sürüm v325\.0/);
   assert.ok(html.includes('<script src="/lib/race-type-lock.js"></script>'));
   assert.ok(html.indexOf('/lib/race-type-lock.js') < html.indexOf('/script.js'));
-  assert.match(script, /const APP_VERSION = "v324\.0"/);
+  assert.match(script, /const APP_VERSION = "v325\.0"/);
   assert.ok(script.includes('window.RaceTypeLock?.annotateLegs'));
   assert.ok(script.includes('raceTypeLockMarkup(race, ranked)'));
   assert.ok(script.includes('meshSignalBadges(horse)'));
-  assert.match(sw, /race-analysis-shell-v324\.0/);
+  assert.match(sw, /race-analysis-shell-v325\.0/);
   for (const file of [
     './lib/race-type-lock.js',
     './lib/autonomous-mesh/class-delta-bot.js',

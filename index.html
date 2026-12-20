@@ -348,6 +348,8 @@
         <label class="field-label" for="hamBultenInput">Yarış bülteni</label>
         <textarea id="hamBultenInput" placeholder="TJK CSV programını (noktalı virgüllü) veya tarih, hipodrom, koşu başlıkları ve at listesini buraya yapıştırın." spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
         <div id="bultenDogrulamaSeridi" class="bulletin-status-strip" role="status" aria-live="polite" data-state="empty">Bülten bekleniyor…</div>
+        <p id="omniPasteBadges" class="hint" data-omni-paste="1" role="status" aria-live="polite">Bülten bekleniyor…</p>
+        <p id="omniPasteHint" class="hint" data-omni-hint="1" hidden>İpucu: R19/R20/R25 derin analizi için TJK 'Detaylı At Karşılaştırma', 'İdman' ve 'At Karşılaştırma' tablolarını da aynı kutuya üst üste yapıştırabilirsiniz.</p>
         <div id="bultenOnizleme"></div>
         <div class="bulletin-budget">
           <label class="control" for="butceInput"><small>Kupon bütçesi (TL)</small><input id="butceInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 80"></label>
@@ -661,8 +663,9 @@
   <script src="/lib/coupon-archive.js"></script>
   <script src="/lib/archive-learning-report.js"></script>
   <script src="/lib/distance-weight-tracker.js"></script>
+  <script src="/lib/omni-paste-parser.js"></script>
   <script src="/lib/race-type-lock.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v324.0</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v325.0</div>
 </body>
 </html>

@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v324.0";
+const APP_VERSION = "v325.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -918,6 +918,7 @@ let lastCommentaryVenue = "";
 let lastPreRaceCheck = "";
 // v301: yapıştırılan idman eşleşmesi ve eksik derece tahmini özeti (arayüz + Kurgu kısmi mod).
 let lastWorkoutSummary = null;
+let lastOmniSummary = null;
 let lastEstimateSummary = null;
 let lastBulletinInspection = null;
 let lastRankingChangeWarning = "";
@@ -1801,7 +1802,9 @@ function restoreStoredAnalysis() {
     && item.date === latestPrediction.date && normalize(item.city || "") === normalize(latestPrediction.city || ""));
   if (!source) return;
 
-  const workoutSplit = window.RaceWorkoutBulletin?.splitWorkout?.(source.text) || { bulletin: source.text, workoutText: "" };
+  const omniSplit = omniSplitFor(source.text);
+  const omni = omniSplit.omni;
+  const workoutSplit = { bulletin: omniSplit.bulletin, workoutText: omniSplit.workoutText };
   const parsed = parseRaces(programBulletinText(source.text));
   if (!parsed.races.length) return;
   // Kayıttan geri yüklerken de yapıştırılan idman/tahmin katmanı yeniden kurulur; aksi hâlde
@@ -1827,6 +1830,8 @@ function restoreStoredAnalysis() {
   // Keep the restored analysis eligible for coupon recalculation instead of disabling it.
   lastAnalyzedBulletin = String(source.text || "").trim();
   lastParsedRaces = parsed.races;
+  lastOmniSummary = window.RaceErrorBoundary?.guard("omniAttach", () => window.RaceOmniPaste?.attachToRaces?.(parsed.races, omni, { raceDate: latestPrediction.date }), null) || null;
+  globalThis.RACE_OMNI_PASTE_ACTIVE = Boolean(lastOmniSummary && (lastOmniSummary.history || lastOmniSummary.workouts || lastOmniSummary.stats));
   lastRealityReport = window.RaceRealityGuard?.audit?.({ races: parsed.races }) || null;
   lastCoupons = {};
   // Geri yüklenen analiz de bir bülten kimliği taşır; Kurgu/Analiz kapısı bu kimlikle eşleşir.
@@ -2015,7 +2020,7 @@ function inspectBulletinText(raw) {
   if (!text.trim()) return null;
   const key = bulletinFingerprint(text);
   if (bulletinStatusCache.key === key) return bulletinStatusCache.inspection;
-  const split = window.RaceWorkoutBulletin?.splitWorkout?.(text) || { bulletin: text, workoutText: "" };
+  const split = omniSplitFor(text);
   const bulletinText = String(split.bulletin || "").trim();
   if (!bulletinText) return null;
   const parsed = parseRaces(bulletinText, { alreadySplit: true });
@@ -2038,10 +2043,35 @@ function inspectBulletinText(raw) {
   bulletinStatusCache = { key, inspection };
   return inspection;
 }
+function updateOmniPasteBadges(raw) {
+  const target = $("omniPasteBadges");
+  if (!target) return;
+  const text = String(raw || "");
+  const omni = omniAnalyze(text);
+  const hint = $("omniPasteHint");
+  if (!text.trim() || !omni?.ok) {
+    target.textContent = "Bülten bekleniyor…";
+    target.dataset.state = "empty";
+    if (hint) hint.hidden = true;
+    return;
+  }
+  const chips = [];
+  if (omni.blocks.program) chips.push('<span class="intel-badge good" data-omni-block="program">✓ Bülten</span>');
+  if (omni.blocks.history) chips.push(`<span class="intel-badge good" data-omni-block="history">✓ Detaylı Geçmiş · ${omni.counts.history}</span>`);
+  if (omni.blocks.workouts) chips.push(`<span class="intel-badge good" data-omni-block="workouts">✓ Galop · ${omni.counts.workouts}</span>`);
+  if (omni.blocks.stats) chips.push(`<span class="intel-badge good" data-omni-block="stats">✓ İstatistik · ${omni.counts.stats}</span>`);
+  target.innerHTML = chips.length ? chips.join(" ") : "Bülten bekleniyor…";
+  target.dataset.state = chips.length ? "ok" : "empty";
+  if (hint) {
+    hint.hidden = !omni.hint;
+    if (omni.hint) hint.textContent = "İpucu: R19/R20/R25 derin analizi için TJK 'Detaylı At Karşılaştırma', 'İdman' ve 'At Karşılaştırma' tablolarını da aynı kutuya üst üste yapıştırabilirsiniz.";
+  }
+}
 function updateBulletinStatusStrip() {
   const strip = $("bultenDogrulamaSeridi");
   if (!strip) return;
   const raw = $("hamBultenInput")?.value || "";
+  updateOmniPasteBadges(raw);
   if (!raw.trim()) {
     strip.dataset.state = "empty";
     strip.textContent = "Bülten bekleniyor…";
@@ -2069,9 +2099,22 @@ function scheduleBulletinStatus(delay = 300) {
 
 // v301: kayıtlı bülten metni idman bloğunu da taşıyabilir. Parser'a YALNIZ program bölümü
 // verilir; aksi hâlde idman satırları at satırı sayılıp mükerrer numara/yanlış koşu üretir.
+function omniAnalyze(text) {
+  return window.RaceErrorBoundary?.guard("omniPaste", () => window.RaceOmniPaste?.analyze?.(String(text || "")), null) || null;
+}
+function omniSplitFor(text) {
+  const omni = omniAnalyze(text);
+  const program = omni?.ok ? omni.programText : String(text || "");
+  const legacy = window.RaceWorkoutBulletin?.splitWorkout?.(program) || { bulletin: program, workoutText: "" };
+  return {
+    omni,
+    bulletin: String(legacy.bulletin || "").trim() || program,
+    workoutText: String(omni?.workoutText || legacy.workoutText || "").trim()
+  };
+}
 function programBulletinText(text) {
   try {
-    return window.RaceWorkoutBulletin?.splitWorkout?.(String(text || ""))?.bulletin || String(text || "");
+    return omniSplitFor(text).bulletin;
   } catch {
     return String(text || "");
   }
@@ -2687,15 +2730,17 @@ const MESH_V324_LABELS = new Set([
   'AGF_YÜKSELİŞİ', 'TAKI_DEĞİŞİKLİĞİ', 'HEDEF_YARIŞ', 'EKÜRİ_HEDEF_AT',
   'SIK_KOŞU_YIPRANMASI', 'DİNÇ_SINIF_ATI', 'UZUN_ARA_180',
   'İÇ_KULVAR_AVANTAJI', 'DIŞ_KULVAR_CEZASI', 'DIŞ_START_DS',
-  'JOKEY_FAZLA_KİLOSU', 'SATILIK_AT'
+  'JOKEY_FAZLA_KİLOSU', 'SATILIK_AT',
+  'TEMPO_AVANTAJI', 'BEYAZ_BAYRAK_AYNA', 'HAFİF_KİLO_TEHDİDİ', 'ORTA_SÜRPRİZ_KORUMA',
+  'GALOP_POZİTİF', 'ORİJİN_UYUMLU', 'KIRILGAN_FAVORİ'
 ]);
-const MESH_V324_WARN = new Set(['SINIF_ATLAMA_TUZAĞI', 'SIK_KOŞU_YIPRANMASI', 'UZUN_ARA_180', 'DIŞ_KULVAR_CEZASI', 'DIŞ_START_DS', 'JOKEY_FAZLA_KİLOSU', 'SATILIK_AT']);
+const MESH_V324_WARN = new Set(['SINIF_ATLAMA_TUZAĞI', 'SIK_KOŞU_YIPRANMASI', 'UZUN_ARA_180', 'DIŞ_KULVAR_CEZASI', 'DIŞ_START_DS', 'JOKEY_FAZLA_KİLOSU', 'SATILIK_AT', 'KIRILGAN_FAVORİ']);
 function meshSignalBadges(horse) {
   const labels = (Array.isArray(horse?.botLabels) ? horse.botLabels : [])
-    .filter((label, index, list) => MESH_V324_LABELS.has(label) && list.indexOf(label) === index)
+    .filter((label, index, list) => (MESH_V324_LABELS.has(label) || label.startsWith('KIRILGAN_FAVORİ')) && list.indexOf(label) === index)
     .slice(0, 3);
   if (!labels.length) return "";
-  return `<span class="v290-badges" data-mesh-v324="1" title="Uzman mikro-robot sinyali (R19 sınıf geçişi · R20 son 6 bağlamı · R21 saha mikro sinyali)">${labels.map((label) => `<span class="v290-badge ${MESH_V324_WARN.has(label) ? 'warn' : 'good'}">${escapeHtml(label)}</span>`).join("")}</span>`;
+  return `<span class="v290-badges" data-mesh-v324="1" title="Uzman mikro-robot sinyali (R19-R26)">${labels.map((label) => `<span class="v290-badge ${MESH_V324_WARN.has(label) ? 'warn' : 'good'}">${escapeHtml(label)}</span>`).join("")}</span>`;
 }
 function raceTypeLockMarkup(race, ranked) {
   const report = window.RaceErrorBoundary?.guard("raceTypeLockReport", () => window.RaceTypeLock?.report?.({ race, ranked }), null) || null;
@@ -4571,7 +4616,8 @@ async function runAnalysis(onProgress) {
   const input = $("hamBultenInput").value.trim();
   // v301: tek kutuda bülten + (varsa) idman bloğu. İdman bloğu ayrıştırmadan ÖNCE ayrılır;
   // böylece parser idman satırlarını at saymaz ve hipodrom/tarih idman başlığından etkilenmez.
-  const workoutSplit = window.RaceWorkoutBulletin?.splitWorkout?.(input) || { bulletin: input, workoutText: "" };
+  const workoutSplit = omniSplitFor(input);
+  const omni = workoutSplit.omni;
   const bulletinText = String(workoutSplit.bulletin || "").trim() || input;
   const workoutText = String(workoutSplit.workoutText || "").trim();
   const warning = $("bultenUyariAlani");
@@ -4718,6 +4764,8 @@ async function runAnalysis(onProgress) {
     }
   }
   lastParsedRaces = parsed.races;
+  lastOmniSummary = window.RaceErrorBoundary?.guard("omniAttach", () => window.RaceOmniPaste?.attachToRaces?.(parsed.races, omni, { raceDate: couponDate }), null) || null;
+  globalThis.RACE_OMNI_PASTE_ACTIVE = Boolean(lastOmniSummary && (lastOmniSummary.history || lastOmniSummary.workouts || lastOmniSummary.stats));
   // v303 hız: yapıştırılan İdman bloğu varsa TJK idman API'sini bekleme; aynı veri zaten
   // attachToRaces ile bağlanıyor. API yalnız idman bloğu yokken opsiyonel zenginleştirme yapar.
   if (!workoutText) {
@@ -6596,6 +6644,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     lastAnalysis = [];
     lastParsedRaces = [];
     lastWorkoutSummary = null;
+    lastOmniSummary = null;
+    globalThis.RACE_OMNI_PASTE_ACTIVE = false;
     lastEstimateSummary = null;
     lastBulletinInspection = null;
     lastRankingChangeWarning = "";

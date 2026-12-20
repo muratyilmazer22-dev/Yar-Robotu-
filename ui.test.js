@@ -921,7 +921,7 @@ test('v301: workout and missing-time layers are additive and never bypass the gu
   assert.match(script, /const engineRanked = applyV309Stage\(race, cappedRanked\)/);
   assert.match(script, /const displayRanked = activeModel\.source === "shared-validated" \? engineRanked/);
   // Yapıştırılan idman ayrıştırmadan önce ayrılır; parser idman satırlarını at saymaz.
-  assert.match(script, /window\.RaceWorkoutBulletin\?\.splitWorkout\?\.\(input\)/);
+  assert.match(script, /omniSplitFor\(input\)/);
   assert.match(script, /const parsed = parseRaces\(bulletinText, \{ venue, alreadySplit: true \}\)/);
   assert.match(script, /window\.RaceWorkoutBulletin\?\.attachToRaces\(parsed\.races, workoutText/);
   assert.match(script, /window\.RaceDistanceEstimate\?\.attachToRaces\(parsed\.races/);

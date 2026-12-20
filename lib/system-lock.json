@@ -2,7 +2,7 @@
   "lockedAt": "2026-12-20",
   "files": {
     ".github/workflows/auto-deploy.yml": "76d7786c7e8fb95d7a6e561813ed46ee55362c8510f1047083c46fe400428979",
-    ".github/workflows/ci-lock.yml": "252bcc692928ed21773cee231f42805f64f04ff99ffdfd84e1c5a52425cf56d0",
+    ".github/workflows/ci-lock.yml": "dfc0f36e565c670541e549668e33b347e219dc27ddbaff247caaf5eab38f76fe",
     ".github/workflows/gate-summary.yml": "7d6cce886abb590bce25be7a09b05f434bde757bc30693c7b6293320c7db12c6",
     ".github/workflows/health-check.yml": "2afb7e4662676f34957e4b9f021c61e3faf244d141e25fc3fe8ca4ef464add17",
     ".github/workflows/import-tjk.yml": "be91a710d7359249d9660f407888c24dd9da7470351a28e55e0123b49a247464",
@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "16bc2a895af70ba4cb7b54623fa4066971cce177bbde38e8e89e71aa0e3feec1",
+    "index.html": "41776bf7c9fb3a234329410e3db61c4b587fe5472714c55d1b7e8aaf2e0a4f2d",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -48,6 +48,7 @@
     "lib/archive-validation.js": "8d90a92ab40878fd9b16b144fddd6f875f52869e0a02bf0e55feedd351aea98f",
     "lib/audit-report.js": "7ca5f45a1a91da3b6d95632ba1c771d83d0ff127b44aacfad8e5940ae038275a",
     "lib/automatic-learning.js": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
+    "lib/autonomous-mesh/apprentice-weight-bot.js": "c4c9add192a59621ddeeea3902c1c5d14308e461af59d212bc76ab97132a3b05",
     "lib/autonomous-mesh/blind-trainer-bot.js": "79a7a8d727654a5ee224d2d3c05e56e4e73e2920636e03a4c13f392f6ed616d9",
     "lib/autonomous-mesh/budget-balancer-bot.js": "8c486da6c6ee752c1af4d2b4f818db7bd14f554b0d1e3ccd241ed0459400e5b9",
     "lib/autonomous-mesh/bulletin-drift-bot.js": "7f60f5727428784d771a8097a5c0eb6ce0b793c9b4cfd78ff3f86e53197dee19",
@@ -59,13 +60,17 @@
     "lib/autonomous-mesh/domestic-weight-bot.js": "8e8779a7c98c9d90ddbf5cacaa4f590815d6b2350dfabef471100f7cad7e1b42",
     "lib/autonomous-mesh/equipment-pedigree-bot.js": "34ea8096421ff6350d391665b316db0040557da990ee41a1c06e1f0db09655b9",
     "lib/autonomous-mesh/form-momentum-bot.js": "917d2776432aa4563f61a08f3f968adf81b20770fbf45298a50effee9cd0169c",
+    "lib/autonomous-mesh/gallop-quality-bot.js": "7eedffe70d3bf52cbfeba5344e1f3f4ae409eb8b7ade95b00aeeac7e0765e1b2",
     "lib/autonomous-mesh/handicap-bot.js": "20745220ffc2dc2fde2d91be0ff8645d5f7daa856793ce1e8235f453a153ff03",
     "lib/autonomous-mesh/jockey-apprentice-bot.js": "cc291f78609ddf60bcf740992df97e17c7791764c1daa1a5f519b2d8b881d03c",
     "lib/autonomous-mesh/last6-context-bot.js": "7bdec5a09e948484663dbb11695b2338475d9a0469f5b43d0468b3ae2f518205",
     "lib/autonomous-mesh/maiden-bot.js": "f19f2f2153b0e1ec331324e8f6176341fe2bdbdec421be2d514deb9b22954b35",
+    "lib/autonomous-mesh/market-liquidity-bot.js": "93310812a405860d55b5369700f395a256b1943823ccf9fa84fec231f8720438",
     "lib/autonomous-mesh/mesh-kernel.js": "a19033c55d06ddcf006e9239eebfb0337cddbb58506ce819205fc7cbd3b9f56b",
     "lib/autonomous-mesh/noise-cleaner-bot.js": "86f101dc8e473195e714ecf6a778b6ff92eb8bae22598c6f67314feca588c1ee",
-    "lib/autonomous-mesh/orchestrator.js": "a5f24650b83b8e7144fdc95d8eee41be060494cf6370bf8a2e04dba565c5b57d",
+    "lib/autonomous-mesh/orchestrator.js": "3e09929fac788865d390ee06a2751267e67335caf0a2ad844309da710029488d",
+    "lib/autonomous-mesh/pace-style-bot.js": "b8d7182f21b8017bc7e41abc459090421407d979c43508a2347e1caf7d7d7239",
+    "lib/autonomous-mesh/pedigree-track-bot.js": "16499c1cafc78f13d42059c34dd74102dc358e8ab783135446de8b693d8a911a",
     "lib/autonomous-mesh/price-classifier-bot.js": "c8b840438d1e8d61ce78baf2dd1a5b4dbe679df60794d9919f06198b524c6101",
     "lib/autonomous-mesh/sales-apprentice-bot.js": "fe48e592d30c7263b43f26ef514e6480ccc8faa477877f7c4c32c44f8310b03a",
     "lib/autonomous-mesh/scratch-filter-bot.js": "a29f70a94b6756773e57a5116e7d1c709188b064c134bd179e07175a4507cb77",
@@ -131,6 +136,7 @@
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "74c0ef1145499953f8fb80c95294dc2cd77a83f329dfbcc72c53b4107d1c360b",
     "lib/model-version.js": "ac792e235970cb39f0e18bb7c06b0f7a0c5f2164ef809dba7d23e7d0ba39355f",
+    "lib/omni-paste-parser.js": "e94f7f86f2f701035a1328aeb0cac581380697a752a0d0bd3db4583a0ba871ad",
     "lib/parser-guard.js": "2a797d1ba408b90cd911c49dfd7927fd94313078dd9a03fca90bcce1347ddc28",
     "lib/pedigree-dosage.js": "30f3c74a49c7fc9aba32710d155492a253f53f2c580950c54f7dbbfa508d5e8e",
     "lib/pedigree-guard.js": "e0d85fa98b75187cd643d0a3f15db9978fda963b1f64cc92ca15e710ad042788",
@@ -150,7 +156,7 @@
     "lib/race-commentary.js": "d2b2b5a5087786bb1c1c3f4f14208a8a1f66ae163c6d34d080a87071b0492190",
     "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
-    "lib/race-edge-protection.js": "adfce84410a8d49b77769e675633ccc9711eaf501140388f93ba7c6abd13eade",
+    "lib/race-edge-protection.js": "6d90cea1a937932cad6f504ce30c09355f05e240033889f80b5e0c7828a21d34",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
     "lib/race-type-lock.js": "f5b75179f324f6d41647a278d959be683aa39be91efc0af4b5c94396bb97a7ee",
     "lib/ranking-change-watch.js": "3e961df000108300201eee300a035dc57c584a6bdeb51551de4dfac86b753aec",
@@ -197,7 +203,7 @@
     "parser.js": "f9de52f96d51ee626c976dab6a7f428fa5c7538824cbdd17b51595d1977d9bca",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "f9db2a78838e5e93cceb4e7dbabfea5c5c7836ebbe019e7f2b906441fcf3aaa6",
-    "script.js": "791ab3fb4f2d28d5f82b461e984778bf6e33929eb464158f54ec1ee835e172f8",
+    "script.js": "def824eb59748fe79e631ab163861b19c88693a759ff4ad39e47c283a18157d5",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -224,7 +230,7 @@
     "scripts/ui-health-check.js": "949584890a447416bc0c6b705ea6cfbb82f8781e84350b5e14b29891ec4d070d",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "94c6d456c36b0b6643b9f4c180ac565176710dc42cb3971000cfc9b8b0657a3b",
+    "service-worker.js": "2668abaade450e6bbbf94d0ab8a0eb658260b82b612a62d1cd31208cbacd2d0d",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -7180,6 +7186,97 @@
       "approvedBy": "kullanici",
       "date": "2026-12-20",
       "reason": "v324.0: AGF_SHIELD izole middleware (AGF>=35 favorisi 2. siraya, model lideri sabit) + test"
+    },
+    {
+      "file": ".github/workflows/ci-lock.yml",
+      "sha256": "dfc0f36e565c670541e549668e33b347e219dc27ddbaff247caaf5eab38f76fe",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.0: tek kutu OMNI ayrıştırıcı (bülten+geçmiş+idman+istatistik) ve R22-R26 izole mikro-robotlar; çekirdek/KURAL A/altın testler değişmedi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "41776bf7c9fb3a234329410e3db61c4b587fe5472714c55d1b7e8aaf2e0a4f2d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.0: tek kutu OMNI ayrıştırıcı (bülten+geçmiş+idman+istatistik) ve R22-R26 izole mikro-robotlar; çekirdek/KURAL A/altın testler değişmedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/apprentice-weight-bot.js",
+      "sha256": "c4c9add192a59621ddeeea3902c1c5d14308e461af59d212bc76ab97132a3b05",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.0: tek kutu OMNI ayrıştırıcı (bülten+geçmiş+idman+istatistik) ve R22-R26 izole mikro-robotlar; çekirdek/KURAL A/altın testler değişmedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/gallop-quality-bot.js",
+      "sha256": "7eedffe70d3bf52cbfeba5344e1f3f4ae409eb8b7ade95b00aeeac7e0765e1b2",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.0: tek kutu OMNI ayrıştırıcı (bülten+geçmiş+idman+istatistik) ve R22-R26 izole mikro-robotlar; çekirdek/KURAL A/altın testler değişmedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/market-liquidity-bot.js",
+      "sha256": "93310812a405860d55b5369700f395a256b1943823ccf9fa84fec231f8720438",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.0: tek kutu OMNI ayrıştırıcı (bülten+geçmiş+idman+istatistik) ve R22-R26 izole mikro-robotlar; çekirdek/KURAL A/altın testler değişmedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/orchestrator.js",
+      "sha256": "3e09929fac788865d390ee06a2751267e67335caf0a2ad844309da710029488d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.0: tek kutu OMNI ayrıştırıcı (bülten+geçmiş+idman+istatistik) ve R22-R26 izole mikro-robotlar; çekirdek/KURAL A/altın testler değişmedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/pace-style-bot.js",
+      "sha256": "b8d7182f21b8017bc7e41abc459090421407d979c43508a2347e1caf7d7d7239",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.0: tek kutu OMNI ayrıştırıcı (bülten+geçmiş+idman+istatistik) ve R22-R26 izole mikro-robotlar; çekirdek/KURAL A/altın testler değişmedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/pedigree-track-bot.js",
+      "sha256": "5e4fba2bde70d850afdb24b923d0bf7acb4b47aa1d6557d3fc069af93eddfa30",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.0: tek kutu OMNI ayrıştırıcı (bülten+geçmiş+idman+istatistik) ve R22-R26 izole mikro-robotlar; çekirdek/KURAL A/altın testler değişmedi"
+    },
+    {
+      "file": "lib/omni-paste-parser.js",
+      "sha256": "e94f7f86f2f701035a1328aeb0cac581380697a752a0d0bd3db4583a0ba871ad",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.0: tek kutu OMNI ayrıştırıcı (bülten+geçmiş+idman+istatistik) ve R22-R26 izole mikro-robotlar; çekirdek/KURAL A/altın testler değişmedi"
+    },
+    {
+      "file": "lib/race-edge-protection.js",
+      "sha256": "6d90cea1a937932cad6f504ce30c09355f05e240033889f80b5e0c7828a21d34",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.0: tek kutu OMNI ayrıştırıcı (bülten+geçmiş+idman+istatistik) ve R22-R26 izole mikro-robotlar; çekirdek/KURAL A/altın testler değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "def824eb59748fe79e631ab163861b19c88693a759ff4ad39e47c283a18157d5",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.0: tek kutu OMNI ayrıştırıcı (bülten+geçmiş+idman+istatistik) ve R22-R26 izole mikro-robotlar; çekirdek/KURAL A/altın testler değişmedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "2668abaade450e6bbbf94d0ab8a0eb658260b82b612a62d1cd31208cbacd2d0d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.0: tek kutu OMNI ayrıştırıcı (bülten+geçmiş+idman+istatistik) ve R22-R26 izole mikro-robotlar; çekirdek/KURAL A/altın testler değişmedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/pedigree-track-bot.js",
+      "sha256": "16499c1cafc78f13d42059c34dd74102dc358e8ab783135446de8b693d8a911a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.0: R26 tarayıcı UMD yükleyici düzeltmesi (root.RaceMeshCommon) ve kaynak saflık testi"
     }
   ]
 }
