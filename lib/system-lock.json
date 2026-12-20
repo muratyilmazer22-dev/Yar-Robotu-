@@ -2,7 +2,7 @@
   "lockedAt": "2026-12-20",
   "files": {
     ".github/workflows/auto-deploy.yml": "76d7786c7e8fb95d7a6e561813ed46ee55362c8510f1047083c46fe400428979",
-    ".github/workflows/ci-lock.yml": "3369eca106886489ec5cc3e6e445eafd97fa7bf2dbdb4a573384e4876985de0d",
+    ".github/workflows/ci-lock.yml": "252bcc692928ed21773cee231f42805f64f04ff99ffdfd84e1c5a52425cf56d0",
     ".github/workflows/gate-summary.yml": "7d6cce886abb590bce25be7a09b05f434bde757bc30693c7b6293320c7db12c6",
     ".github/workflows/health-check.yml": "2afb7e4662676f34957e4b9f021c61e3faf244d141e25fc3fe8ca4ef464add17",
     ".github/workflows/import-tjk.yml": "be91a710d7359249d9660f407888c24dd9da7470351a28e55e0123b49a247464",
@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "86b0d03319438f3881e3d67a34b2b6f9b13b2f83cabe8cdc067e05d6e6d4f1d0",
+    "index.html": "16bc2a895af70ba4cb7b54623fa4066971cce177bbde38e8e89e71aa0e3feec1",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -53,6 +53,7 @@
     "lib/autonomous-mesh/bulletin-drift-bot.js": "7f60f5727428784d771a8097a5c0eb6ce0b793c9b4cfd78ff3f86e53197dee19",
     "lib/autonomous-mesh/calibration.js": "31d2e7c0880d0455ad4e818df7e12e8392dab2a94c4486d740a205a815b988a4",
     "lib/autonomous-mesh/circuit-guardian-bot.js": "17422a044ff1883b6a4cac10e6938556ee7911b7ccb813d1b2b55f8c102cc1fa",
+    "lib/autonomous-mesh/class-delta-bot.js": "0df17a5803f8be26c8a646bbe341e754ececa920ee8df699fbf01269617edf3a",
     "lib/autonomous-mesh/common.js": "489fd6ea58724346de073db21f77ce9928e1714805c68d313a8e7a47f7964356",
     "lib/autonomous-mesh/conditional-bot.js": "bd129dbd857f2d8b746715cf6528cd41490838883a7b55d8cb205a13b25a870e",
     "lib/autonomous-mesh/domestic-weight-bot.js": "8e8779a7c98c9d90ddbf5cacaa4f590815d6b2350dfabef471100f7cad7e1b42",
@@ -60,10 +61,11 @@
     "lib/autonomous-mesh/form-momentum-bot.js": "917d2776432aa4563f61a08f3f968adf81b20770fbf45298a50effee9cd0169c",
     "lib/autonomous-mesh/handicap-bot.js": "20745220ffc2dc2fde2d91be0ff8645d5f7daa856793ce1e8235f453a153ff03",
     "lib/autonomous-mesh/jockey-apprentice-bot.js": "cc291f78609ddf60bcf740992df97e17c7791764c1daa1a5f519b2d8b881d03c",
+    "lib/autonomous-mesh/last6-context-bot.js": "7bdec5a09e948484663dbb11695b2338475d9a0469f5b43d0468b3ae2f518205",
     "lib/autonomous-mesh/maiden-bot.js": "f19f2f2153b0e1ec331324e8f6176341fe2bdbdec421be2d514deb9b22954b35",
     "lib/autonomous-mesh/mesh-kernel.js": "a19033c55d06ddcf006e9239eebfb0337cddbb58506ce819205fc7cbd3b9f56b",
     "lib/autonomous-mesh/noise-cleaner-bot.js": "86f101dc8e473195e714ecf6a778b6ff92eb8bae22598c6f67314feca588c1ee",
-    "lib/autonomous-mesh/orchestrator.js": "18a88654bc5c1609d0486fc00d0a39a99d069a76e9d62e8577d09947b94015ad",
+    "lib/autonomous-mesh/orchestrator.js": "a5f24650b83b8e7144fdc95d8eee41be060494cf6370bf8a2e04dba565c5b57d",
     "lib/autonomous-mesh/price-classifier-bot.js": "c8b840438d1e8d61ce78baf2dd1a5b4dbe679df60794d9919f06198b524c6101",
     "lib/autonomous-mesh/sales-apprentice-bot.js": "fe48e592d30c7263b43f26ef514e6480ccc8faa477877f7c4c32c44f8310b03a",
     "lib/autonomous-mesh/scratch-filter-bot.js": "a29f70a94b6756773e57a5116e7d1c709188b064c134bd179e07175a4507cb77",
@@ -71,6 +73,7 @@
     "lib/autonomous-mesh/stakes-group-bot.js": "9ce94c0988526636cc95327c34773d41c872ff887825ecd8f041057aae146b2e",
     "lib/autonomous-mesh/timing-bot.js": "c31ad5fd55dc7e4f7283e28a2f8b3b320d3de7f6383c1dca48c479494de8981b",
     "lib/autonomous-mesh/track-weather-bot.js": "317cb663a751811040d88ff463848b0cb7d53ab26ead1ecf6df62c52a8fa15f0",
+    "lib/autonomous-mesh/trackside-micro-signal-bot.js": "2a50a842609da45f43982dcafb467fd9ec1d916ea993aefb6732dcee169316af",
     "lib/autonomous-mesh/value-hunter-bot.js": "5bb586080f863e1ac5ec95193f4d76105c2615954a47fcf776893ea562240a4d",
     "lib/autonomous-mesh/workout-linker-bot.js": "3d59d8315c5033305de625406a6ccf7927417b94c5ac0f2ece97a7c127144337",
     "lib/backtest-economics.js": "2e88862fff45cbc9a4c5e363e0960b2c09e9a52bb38d94ce8451ff848d143103",
@@ -147,8 +150,9 @@
     "lib/race-commentary.js": "d2b2b5a5087786bb1c1c3f4f14208a8a1f66ae163c6d34d080a87071b0492190",
     "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
-    "lib/race-edge-protection.js": "ad4961547e971f22b1973c93ed6fde35e363661191b1679d0b7b051702afe6dd",
+    "lib/race-edge-protection.js": "adfce84410a8d49b77769e675633ccc9711eaf501140388f93ba7c6abd13eade",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
+    "lib/race-type-lock.js": "3554bc6de05bd2ef7cbc3a4318445ba2b0c45d44456ebe5da067b78112f45307",
     "lib/ranking-change-watch.js": "3e961df000108300201eee300a035dc57c584a6bdeb51551de4dfac86b753aec",
     "lib/reality-guard.js": "fc09544bf91023b4c5eee7b19813219775dc77dcf9e9aa2505d5def8e3fc6581",
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
@@ -193,7 +197,7 @@
     "parser.js": "f9de52f96d51ee626c976dab6a7f428fa5c7538824cbdd17b51595d1977d9bca",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "f9db2a78838e5e93cceb4e7dbabfea5c5c7836ebbe019e7f2b906441fcf3aaa6",
-    "script.js": "6d64c3b181817f435309609f22c2ef928459ea5ad6951e5673caee42112b6110",
+    "script.js": "791ab3fb4f2d28d5f82b461e984778bf6e33929eb464158f54ec1ee835e172f8",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -220,7 +224,7 @@
     "scripts/ui-health-check.js": "949584890a447416bc0c6b705ea6cfbb82f8781e84350b5e14b29891ec4d070d",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "e663bbf46d458fd3480d852b7e0227b00a95550ab734f1f6c0b75dfbe6da9df9",
+    "service-worker.js": "94c6d456c36b0b6643b9f4c180ac565176710dc42cb3971000cfc9b8b0657a3b",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -7099,6 +7103,76 @@
       "approvedBy": "kullanici",
       "date": "2026-12-20",
       "reason": "v322.0 mesafe ve kilo takip mikro-robotu: yeni izole salt-okur modul lib/distance-weight-tracker.js, script.js skorlama yolunda distanceWeight kaydi + at satiri rozeti, index/SW yukleme, surum damgalari; puanlama agirligi, KURAL A butce, kupon matematigi ve birim fiyat degismedi"
+    },
+    {
+      "file": ".github/workflows/ci-lock.yml",
+      "sha256": "252bcc692928ed21773cee231f42805f64f04ff99ffdfd84e1c5a52425cf56d0",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v324.0: R19/R20/R21 uzman mikro-robotlar, race-type-lock middleware, UI rozet/rapor, sürüm v324.0"
+    },
+    {
+      "file": "index.html",
+      "sha256": "16bc2a895af70ba4cb7b54623fa4066971cce177bbde38e8e89e71aa0e3feec1",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v324.0: R19/R20/R21 uzman mikro-robotlar, race-type-lock middleware, UI rozet/rapor, sürüm v324.0"
+    },
+    {
+      "file": "lib/autonomous-mesh/class-delta-bot.js",
+      "sha256": "0df17a5803f8be26c8a646bbe341e754ececa920ee8df699fbf01269617edf3a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v324.0: R19/R20/R21 uzman mikro-robotlar, race-type-lock middleware, UI rozet/rapor, sürüm v324.0"
+    },
+    {
+      "file": "lib/autonomous-mesh/last6-context-bot.js",
+      "sha256": "7bdec5a09e948484663dbb11695b2338475d9a0469f5b43d0468b3ae2f518205",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v324.0: R19/R20/R21 uzman mikro-robotlar, race-type-lock middleware, UI rozet/rapor, sürüm v324.0"
+    },
+    {
+      "file": "lib/autonomous-mesh/orchestrator.js",
+      "sha256": "a5f24650b83b8e7144fdc95d8eee41be060494cf6370bf8a2e04dba565c5b57d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v324.0: R19/R20/R21 uzman mikro-robotlar, race-type-lock middleware, UI rozet/rapor, sürüm v324.0"
+    },
+    {
+      "file": "lib/autonomous-mesh/trackside-micro-signal-bot.js",
+      "sha256": "2a50a842609da45f43982dcafb467fd9ec1d916ea993aefb6732dcee169316af",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v324.0: R19/R20/R21 uzman mikro-robotlar, race-type-lock middleware, UI rozet/rapor, sürüm v324.0"
+    },
+    {
+      "file": "lib/race-edge-protection.js",
+      "sha256": "adfce84410a8d49b77769e675633ccc9711eaf501140388f93ba7c6abd13eade",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v324.0: R19/R20/R21 uzman mikro-robotlar, race-type-lock middleware, UI rozet/rapor, sürüm v324.0"
+    },
+    {
+      "file": "lib/race-type-lock.js",
+      "sha256": "3554bc6de05bd2ef7cbc3a4318445ba2b0c45d44456ebe5da067b78112f45307",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v324.0: R19/R20/R21 uzman mikro-robotlar, race-type-lock middleware, UI rozet/rapor, sürüm v324.0"
+    },
+    {
+      "file": "script.js",
+      "sha256": "791ab3fb4f2d28d5f82b461e984778bf6e33929eb464158f54ec1ee835e172f8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v324.0: R19/R20/R21 uzman mikro-robotlar, race-type-lock middleware, UI rozet/rapor, sürüm v324.0"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "94c6d456c36b0b6643b9f4c180ac565176710dc42cb3971000cfc9b8b0657a3b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v324.0: R19/R20/R21 uzman mikro-robotlar, race-type-lock middleware, UI rozet/rapor, sürüm v324.0"
     }
   ]
 }

@@ -1,6 +1,6 @@
-# Kilitli Modüller — v322.0
+# Kilitli Modüller — v324.0
 
-Bu dosya, Yarış Robotu'nun **v322.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v324.0** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -115,6 +115,29 @@ Kablolama: `script.js` `scoreRace` → `RaceErrorBoundary.guard("distanceWeight"
 `distanceWeightBadge(horse)` (`data-distance-weight`). `index.html` modülü `script.js`'ten önce
 yükler; service worker ön önbelleğe alır. Test: `tests/distance-weight-tracker-v322.test.js` (10 test).
 
+## 1e. Uzman Mikro-Robot Kilidi — `EXPERT_ROBOT_LOCK` (v324.0)
+
+`DOMESTIC_CORE_LOCK`, `FOREIGN_ENGINE_LOCK` ve `RESULT_LEARNING_LOCK` dosyaları **değişmez**.
+Aşağıdaki üç robot ve koşu türü kilidi **izole ek katman** olarak çalışır; puanlama ağırlığı,
+kalibrasyon, KURAL A/B bütçe matematiği ve birim fiyat değişmez.
+
+| Dosya | Rol | v324.0 sözleşmesi |
+|---|---|---|
+| `lib/autonomous-mesh/class-delta-bot.js` | **R19 Sınıf ve Grup Geçiş Robotu** | `SERT_GRUPTAN_GELİYOR` (+4.0), `1. DERECE BANKO ADAYI`, `SINIF_ATLAMA_TUZAĞI` (−3.5 + tek yasak). Önceki sınıf/HP alanı yoksa **sinyal yok**. |
+| `lib/autonomous-mesh/last6-context-bot.js` | **R20 Son 6 Bağlam ve Affetme Robotu** | `WEIGHTS = [1.0, 0.85, 0.70, 0.50, 0.50, 0.50]`; `YANILTICI_FORM` (farklı pist/mesafe/yaş/şehir affı), `KİLO_AVANTAJI` (+2.5). Bağlam verisi yoksa affetme yok. |
+| `lib/autonomous-mesh/trackside-micro-signal-bot.js` | **R21 Saha ve Mikro Sinyal Robotu** | 8 sinyal: `AGF_YÜKSELİŞİ` +1.5, `TAKI_DEĞİŞİKLİĞİ` +1.5, `HEDEF_YARIŞ` +2.0, `EKÜRİ_HEDEF_AT` (bilgi), KGS bantları (0-7 / 60-150 / 180+), kısa mesafe kulvarı (±1.5), DS / fazla kilo / satılık tek yasağı, `(Koşmaz)` izolasyonu. |
+| `lib/race-type-lock.js` | **RACE_TYPE_LOCK + AGF_SHIELD** | Tek (banko) yalnız Grup 1-3 / Açık / KV 6-9 / Şartlı 2-5 ve Maiden istisnası (AGF ≥ %55 + açık ara fark). Handikap 13-17 / Satış 1-4 / Şartlı 19 / Maiden → `annotateLegs` birimlere `preventSingle` yazar; `coupon-protection` bunu `noSingle` okur (taban 2). AGF ≥ %35 favorisi raporlanır. |
+| `tests/class-delta-r19-v324.test.js` | R19 regresyon | İzmir 20.12.2026 7. Koşu (CALL ME FREE H16→H15) ve 6. Koşu (KLEIN vs KARA BERELİ) **SİMÜLASYON** senaryoları + veri yokluğu + determinizm |
+| `tests/last6-context-r20-v324.test.js` | R20 regresyon | Ağırlıklar, bağlam affı, kilo avantajı, veri yokluğu, determinizm |
+| `tests/trackside-micro-r21-v324.test.js` | R21 regresyon | 8 sinyalin tamamı, KGS bantları, kulvar, tek yasakları, determinizm |
+| `tests/race-type-lock-v324.test.js` | Kilit regresyon | Sınıflandırma, Maiden istisnası, `preventSingle` → `noSingle`, AGF kalkanı, rapor |
+| `tests/v324-wiring.test.js` | Kablolama | 24 robot, 22 bağlı, index/SW/script yüklemesi, kaynak saflığı |
+
+**Sıra kilidi:** R19/R20/R21 toplam yan sinyali orkestratörde ±4.0 ile sınırlıdır
+(`TOTAL_CAP`); `lib/race-edge-protection.js` `capSideSignals` ayrıca çekirdek puana göre ±4.0
+uygular. Yeni robotlar `RACE_BOTS_ENABLED` kapalıyken (Node kapıları) girdiyi **aynı referansla**
+döndürür; altın testler bu yüzden değişmez.
+
 ## 2. Sistem kilidi (tüm üretim yüzeyi)
 
 `lib/system-lock.json` istemci varlıklarını, `api/`, `lib/`, `scripts/`, `kurgu/`,
@@ -165,4 +188,4 @@ paketini + tüm altın testleri** çalıştırır. Tek bir test kırmızıysa `a
 
 `service-worker.js` `CACHE_NAME`, `index.html` rozeti (`Sürüm vNNN`), `script.js`
 `APP_VERSION` ve `AGENTS.md` `- Cache:` satırı **aynı** sürümü taşır
-(`lib/release-guards.test.js` pinler). v322.0 için dördü de `v322.0`'dır.
+(`lib/release-guards.test.js` pinler). v324.0 için dördü de `v324.0`'dır.

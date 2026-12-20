@@ -29,8 +29,10 @@ jobs:
         run: npm ci
       - name: Run full test suite
         run: npm test
-      - name: Run golden regression suites (İstanbul + Cranbourne + Penn National + Turfway/Penn TJK kopyası)
+      - name: Run golden regression suites (İstanbul + Cranbourne + Penn National + Turfway/Penn TJK kopyası · v324.0)
         run: npm run test:golden
+      - name: Run v324.0 expert micro-robots (R19 class delta · R20 last6 context · R21 trackside)
+        run: node --test tests/class-delta-r19-v324.test.js tests/last6-context-r20-v324.test.js tests/trackside-micro-r21-v324.test.js tests/race-type-lock-v324.test.js tests/v324-wiring.test.js
       - name: Run end-to-end smoke test
         run: npm run smoke
       - name: Run v290 health gates (price/plan/end-to-end, 6 engines)

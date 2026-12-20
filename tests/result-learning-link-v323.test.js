@@ -274,11 +274,11 @@ test('v323.0 kablolama: linkContext, isimle kupon senkronu ve blind-trainer sonu
   ]) {
     assert.ok(script.includes(marker), marker);
   }
-  assert.match(script, /const APP_VERSION = "v322\.0"/);
+  assert.match(script, /const APP_VERSION = "v324\.0"/);
   const html = read('index.html');
-  assert.match(html, /Sürüm v322\.0/);
+  assert.match(html, /Sürüm v324\.0/);
   const sw = read('service-worker.js');
-  assert.match(sw, /race-analysis-shell-v322\.0/);
+  assert.match(sw, /race-analysis-shell-v324\.0/);
   for (const file of ['result-identity-guard', 'coupon-archive', 'result-verification', 'coupon-results']) {
     assert.ok(sw.includes(`./lib/${file}.js`), file);
   }
