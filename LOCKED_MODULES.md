@@ -1,6 +1,6 @@
-# Kilitli Modüller — v323.0
+# Kilitli Modüller — v323.1
 
-Bu dosya, Yarış Robotu'nun **v323.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v323.1** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -76,19 +76,21 @@ robotu satırında (`#trackerRobotKurgu` / `#trackerRobotAnaliz`) gösterilir.
 push/deploy yoktur. Yabancı motor dosyası `lib/system-lock.json` kapsamındadır ve onaysız
 değiştirilemez.
 
-## 1c. Sonuç/Öğrenme Bağlantı Kilidi — `RESULT_LEARNING_LOCK` (v323.0)
+## 1c. Sonuç/Öğrenme Bağlantı Kilidi — `RESULT_LEARNING_LOCK` (v323.0 · v323.1 bülten upsert)
 
 `DOMESTIC_CORE_LOCK` ve `FOREIGN_ENGINE_LOCK` dosyaları **değişmez**. Aşağıdaki izole
 bağlantı katmanı yalnız sonuç → öğrenme akışını onarır; puanlama ağırlığı, kalibrasyon,
 KURAL A/B ve kupon matematiği değişmez.
 
-| Dosya | Rol | v323.0 sözleşmesi |
+| Dosya | Rol | v323.0/v323.1 sözleşmesi |
 |---|---|---|
 | `lib/result-identity-guard.js` | Sonuç kimliği + bülten bağlama | `verify` (numara↔isim, mükerrer satır), **`linkContext`** (tek koşuda 3+ at no+isim eşleşmesi; eşitlikte null), `appendText` (OCR tekrarı) |
 | `lib/coupon-results.js` | Kupon sonucu | `detectCouponNumberingMismatch`, **`synchronizeCouponResultsByName`** (numara farkında isimle öğrenme sürer), `evaluateCouponLegs`, `evaluateSixLegCoupons` |
 | `lib/autonomous-mesh/blind-trainer-bot.js` | Kör kalibrasyon | `run`/`calibrate` (Node) + **`evaluateOutcomes`** (tarayıcı kronolojik kör test, yeni puan/agirlik yazmaz), `MIN_SOFTEN = 0.60` |
 | `lib/autonomous-mesh/orchestrator.js` | 21 robot orkestratörü | **`blindTrain`** (kernel.guard), `health()` `blind-trainer` **wired:true (blind-calibration)** |
 | `tests/result-learning-link-v323.test.js` | Kör testler | Senaryo A/B/C + blind-trainer + kablolama |
+| `script.js` `archiveBulletin` | Bülten arşivi (**v323.1**) | `bulletinFingerprint(kind, record)` = tür+tarih+hipodrom+metin; aynı parmak izi → **upsert** (id/`savedAt` korunur, `updatedAt` tazelenir), farklı içerik → ayrı kayıt, metin boşsa birleştirme yok |
+| `tests/bulletin-archive-dedupe-v3231.test.js` | Bülten upsert testi | Gerçek `script.js` fonksiyonları sanal kutuda: 2× program/2× sonuç → 1 kayıt; tür/tarih/şehir/metin farkı → ayrı kayıt |
 
 **Kural:** numara farkı (`detectCouponNumberingMismatch`) öğrenmeyi kapatmaz; isim eşleşmesi
 kanıt sayılır ve numara farkı uyarı olarak raporlanır. Uydurma eşleşme yoktur: eşitlik veya

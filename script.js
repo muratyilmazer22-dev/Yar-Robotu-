@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v323.0";
+const APP_VERSION = "v323.1";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -1874,11 +1874,32 @@ function saveBulletinDraft(kind, details = {}) {
   bulletinSaveTimer = window.setTimeout(() => saveState({ updateViews: false }), 650);
   return draft;
 }
+// v323.1 — Bülten kaydı içerik parmak izi. Aynı tür (program/result) + tarih + hipodrom +
+// normalize metin ikinci kez işlendiğinde yeni UUID açılmaz; mevcut kayıt upsert edilir.
+function bulletinFingerprint(kind, record = {}) {
+  const text = normalize(String(record.text || "")).replace(/\s+/g, " ").trim();
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return [kind, String(record.date || "").trim(), normalize(String(record.city || "").trim()), text.length, hash.toString(16)].join("|");
+}
 function archiveBulletin(kind, details = {}) {
   const draftId = `draft-${kind}`;
   const draft = state.bulletins.find((item) => item.id === draftId);
-  const recordId = window.crypto?.randomUUID?.() || `bulletin-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  const previousRecord = state.bulletins.find((item) => item.id === recordId);
+  const merged = { ...(draft || {}), ...details };
+  const fingerprint = bulletinFingerprint(kind, merged);
+  const hasText = normalize(String(merged.text || "")).replace(/\s+/g, "").length > 0;
+  const existing = hasText
+    ? state.bulletins.find((item) => item.id !== draftId
+      && item.status === "saved"
+      && item.kind === kind
+      && bulletinFingerprint(kind, item) === fingerprint)
+    : null;
+  const recordId = existing?.id || window.crypto?.randomUUID?.() || `bulletin-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const previousRecord = existing || state.bulletins.find((item) => item.id === recordId);
+  const savedAt = previousRecord?.savedAt || new Date().toISOString();
   const record = {
     ...(previousRecord || {}),
     ...(draft || {}),
@@ -1887,7 +1908,9 @@ function archiveBulletin(kind, details = {}) {
     id: recordId,
     kind,
     status: "saved",
-    savedAt: new Date().toISOString()
+    fingerprint,
+    savedAt,
+    updatedAt: new Date().toISOString()
   };
   state.bulletins = [...state.bulletins.filter((item) => item.id !== draftId && item.id !== recordId), record];
   clearTimeout(bulletinSaveTimer);
