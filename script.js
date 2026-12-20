@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v322.0";
+const APP_VERSION = "v323.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -453,7 +453,7 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
   }
 const MEMORY_NOTE_CATEGORIES = Object.freeze({ analysis: "At analizi / NotebookLM", gallop: "Galop / sprint", pedigree: "Soy kütüğü / orijin", race: "Koşu / hipodrom notu", general: "Genel not" });
 const MAX_MEMORY_NOTE_CHARACTERS = 50000;
-const DEFAULT_STATE = { version: 4, predictions: [], outcomes: [], coupons: [], bulletins: [], memoryNotes: [], modelWeights: { ...BASE_WEIGHTS }, lastGoodModelWeights: { ...BASE_WEIGHTS }, modelWeightVersions: [], contextWeights: {} };
+const DEFAULT_STATE = { version: 4, predictions: [], outcomes: [], coupons: [], bulletins: [], memoryNotes: [], couponArchiveDomestic: [], couponArchiveForeign: [], modelWeights: { ...BASE_WEIGHTS }, lastGoodModelWeights: { ...BASE_WEIGHTS }, modelWeightVersions: [], contextWeights: {} };
 const STATE_SCHEMA_VERSION = window.RaceStateSchema?.STATE_SCHEMA_VERSION || DEFAULT_STATE.version;
 let stateRepairNotice = "";
 
@@ -773,6 +773,7 @@ function resetBulletinSession() {
   lastRealityReport = null;
   lastOriginGuardReport = null;
   lastResultIdentityReport = null;
+  lastResultIdentityLink = null;
   analysisRenderToken += 1;
   analysisReasoningCache.clear();
   analysisTableCache.clear();
@@ -927,6 +928,7 @@ let lastCouponAuditReport = null;
 let lastOriginGuardReport = null;
 let lastRealityReport = null;
 let lastResultIdentityReport = null;
+let lastResultIdentityLink = null;
 // v322.0 — aynı havuza yeniden kurgu üretildiğinde zamanlama robotu önceki seçimi hatırlar.
 const lastTimingPicks = new Map();
 let lastMasterAuditReport = null;
@@ -5476,6 +5478,7 @@ async function compareResults() {
     showMessage(target, "Fotoğrafı arşivlemeden önce Görselden metni oku düğmesine basıp sonuçları metne aktarın.", "error");
     return;
   }
+  lastResultIdentityLink = null;
   let archivedSubmission = state.bulletins
     .filter((item) => item.kind === "result" && item.status === "saved" && item.text === resultText
       && String(item.date || "") === String($("resultsDateInput").value || "")
@@ -5527,6 +5530,41 @@ async function compareResults() {
   if (!programContext && !manuallySelected && !resultVenue.city && !resultForeign) {
     programContext = window.PersonalRaceArchive.findProgramContext(parsed.races, state.bulletins, parseSavedRaces, { resultBulletin: archivedSubmission, minHorseMatches: 3 });
   }
+  // v323.0 — AT NUMARASI + AT İSMİ ile bülten bağlama: tarih/hipodrom hiç yoksa ya da yanlışsa,
+  // tek bir koşuda 3+ at eşleşen kayıtlı bülten doğru bağlamı verir. Eşitlik varsa null döner
+  // (uydurma yok); bulunan tarih/hipodrom ile findProgramContext yeniden denenir.
+  if (!programContext && !manuallySelected) {
+    const link = window.RaceErrorBoundary?.guard("resultLink", () => window.RaceResultIdentityGuard?.linkContext?.({
+      parsedRaces: parsed.races,
+      programs: state.bulletins
+        .filter((item) => item.kind === "program" && item.status === "saved" && item.date && item.city && typeof item.text === "string" && item.text.trim())
+        .map((item) => ({ bulletin: item, races: parseSavedRaces(item.text) })),
+      minMatches: 3,
+      resultSavedAt: archivedSubmission.savedAt || archivedSubmission.updatedAt || ""
+    }), null) || null;
+    if (link) {
+      lastResultIdentityLink = link;
+      programContext = window.PersonalRaceArchive.findProgramContext(parsed.races, state.bulletins, parseSavedRaces, {
+        date: link.date,
+        city: link.city,
+        resultBulletin: archivedSubmission,
+        minHorseMatches: 0
+      });
+      if (!programContext) {
+        // Kısmi sonuç (tam saha değil) tam eşleştirmeyi geçemez; at no+isim kanıtı tarih/hipodromu
+        // bağlamak için yeterlidir. Satır uydurulmaz: rows boş kalır, kimlik kontrolü link detayıyla yapılır.
+        programContext = {
+          date: link.date,
+          city: link.city,
+          bulletinId: link.bulletinId,
+          matchedRaceCount: link.matchedRaces,
+          matchedHorseCount: link.matchedHorses,
+          rows: [],
+          linkedBy: "horse-identity"
+        };
+      }
+    }
+  }
   const programVenue = Boolean(programContext?.date && programContext?.city);
   // The bulletin is the source of truth. A prefilled or inferred venue is only used when
   // the result text itself names one, a horse-name match confirms it, or the user
@@ -5566,10 +5604,12 @@ async function compareResults() {
   const comparisonRaces = verification.races;
   const verificationNote = verification.summary ? ` ${verification.summary}` : "";
   // v322.0 — SONUÇ/OCR KİMLİK DOĞRULAMASI: numara <-> isim + koşu sayısı + mükerrer satır.
-  const programRacesForIdentity = (programContext?.rows || []).map((row) => ({
-    no: row.race_no,
-    horses: (row.program?.runners || []).map((runner) => ({ number: runner.horseNumber ?? runner.no, name: runner.name }))
-  }));
+  const programRacesForIdentity = (programContext?.rows || []).length
+    ? (programContext.rows || []).map((row) => ({
+      no: row.race_no,
+      horses: (row.program?.runners || []).map((runner) => ({ number: runner.horseNumber ?? runner.no, name: runner.name }))
+    }))
+    : (lastResultIdentityLink?.matchedRacesDetail || []).map((race) => ({ no: race.no, horses: race.horses }));
   const identityGuard = window.RaceResultIdentityGuard?.verify?.({
     parsedRaces: comparisonRaces,
     programRaces: programRacesForIdentity,
@@ -5630,16 +5670,56 @@ async function compareResults() {
         namesMatch: (left, right) => window.PersonalRaceArchive.namesCompatible(left, right, { minLength: 2, numberVerified: true })
       });
       if (identity.mismatches.length) {
-        coupon.numberingMismatch = { at: new Date().toISOString(), mismatches: identity.mismatches };
+        coupon.numberingMismatch = { at: new Date().toISOString(), mismatches: identity.mismatches, resolvedBy: "name" };
         couponsWithNumberingMismatch += 1;
-        continue;
+        // v323.0 — Numara farkı öğrenmeyi TAMAMEN kapatmaz: kazanan, isim eşleşmesiyle kuponun
+        // kendi at numarasına bağlanır; ayak isabeti ve hata yakalama akışı sürer.
+        window.RaceErrorBoundary?.guard("couponNameSync", () => window.CouponResults.synchronizeCouponResultsByName(coupon, comparisonRaces, {
+          namesMatch: (left, right) => window.PersonalRaceArchive.namesCompatible(left, right, { minLength: 2, numberVerified: true })
+        }), null);
+      } else {
+        coupon.numberingMismatch = null;
+        window.CouponResults.synchronizeCouponResults(coupon, comparisonRaces);
       }
-      coupon.numberingMismatch = null;
-      window.CouponResults.synchronizeCouponResults(coupon, comparisonRaces);
     }
   }
+  // v323.0 — Kurgu arşivindeki kuponlar da gerçek sonuçla kıyaslanır: tutan/yatan ayak,
+  // numara farkında isim eşleşmesi ve hata otopsisi kayda yazılır. Öğrenme havuzuyla aynı
+  // run'ı kullanır; kayıt upsert olduğu için mükerrer yazma yoktur.
+  let archivedCouponsEvaluated = 0;
+  const syncArchivedCoupon = (entry) => {
+    if (!Array.isArray(entry?.legs) || !entry.legs.length) return entry;
+    if (String(entry.tarih || "") !== resultDate || normalize(entry.hipodrom || "") !== resultCity) return entry;
+    const identity = window.CouponResults.detectCouponNumberingMismatch(entry, comparisonRaces, {
+      namesMatch: (left, right) => window.PersonalRaceArchive.namesCompatible(left, right, { minLength: 2, numberVerified: true })
+    });
+    const scratch = { legs: entry.legs, legResults: [] };
+    const numbered = identity.mismatches.length
+      ? window.CouponResults.synchronizeCouponResultsByName(scratch, comparisonRaces, {
+        namesMatch: (left, right) => window.PersonalRaceArchive.namesCompatible(left, right, { minLength: 2, numberVerified: true })
+      })
+      : window.CouponResults.synchronizeCouponResults(scratch, comparisonRaces);
+    if (!numbered) return entry;
+    const evaluation = window.CouponResults.evaluateCouponLegs(scratch.legs, scratch.legResults);
+    archivedCouponsEvaluated += 1;
+    return {
+      ...entry,
+      legResults: scratch.legResults,
+      isabet: evaluation.hits,
+      tamamlanan_ayak: evaluation.completed,
+      numberingMismatch: identity.mismatches.length
+        ? { at: new Date().toISOString(), mismatches: identity.mismatches, resolvedBy: "name" }
+        : null,
+      degerlendirildi: new Date().toISOString()
+    };
+  };
+  state.couponArchiveDomestic = window.RaceErrorBoundary?.guard("couponArchiveResults", () => (Array.isArray(state.couponArchiveDomestic) ? state.couponArchiveDomestic : []).map(syncArchivedCoupon), state.couponArchiveDomestic || []);
+  state.couponArchiveForeign = window.RaceErrorBoundary?.guard("couponArchiveResults", () => (Array.isArray(state.couponArchiveForeign) ? state.couponArchiveForeign : []).map(syncArchivedCoupon), state.couponArchiveForeign || []);
   const couponMismatchNote = couponsWithNumberingMismatch
-    ? `${couponsWithNumberingMismatch} kuponun at numarası/isim eşleşmesi sonuçla uyuşmadığı için kupon isabeti ve kupon öğrenmesi güncellenmedi.`
+    ? `${couponsWithNumberingMismatch} kuponun at numarası sonuçla uyuşmadı; numara farkı uyarı olarak raporlandı, kazanan isim eşleşmesiyle kupona bağlandı ve ayak sonucu öğrenme/hata akışına işlendi.`
+    : "";
+  const archivedCouponNote = archivedCouponsEvaluated
+    ? ` Kurgu arşivindeki ${archivedCouponsEvaluated} kupon gerçek sonuçla kıyaslandı; tutan/yatan ayaklar ve hata otopsisi kayda işlendi.`
     : "";
   const latestRankings = comparisonRaces.map((race) => {
     const runs = matchingPredictions
@@ -5764,6 +5844,11 @@ async function compareResults() {
     ? "Sonuç kimliği şüpheli olduğu için öğrenme durduruldu."
     : (realityGate && !realityGate.ok ? `Gerçeklik kapısı: ${realityGate.reason}` : "");
   if (newLearningData && !learningBlocked) trainModel();
+  // v323.0 — blind-trainer tarayıcıda AKTİF: kayıtlı yarış öncesi puanlarla kronolojik kör test.
+  // Yeni ağırlık/puan yazmaz; yalnızca teşhis raporu üretir ve RaceErrorBoundary ile korunur.
+  const blindReport = window.RaceErrorBoundary?.guard("blindTrainer", () => window.RaceAutonomousMesh?.blindTrain?.({ outcomes: state.outcomes }), null) || null;
+  if (blindReport) state.lastBlindTrainerReport = { ...blindReport, generatedAt: new Date().toISOString() };
+  const blindNote = blindReport?.ok ? `${blindReport.label}.` : "";
   const persistence = await persistCurrentMemory();
   const locallySaved = persistence.localSaved;
   if (locallySaved) {
@@ -5826,12 +5911,12 @@ async function compareResults() {
     }).filter(Boolean);
     return new Set(leaders).size <= 1;
   }).length;
-  const outcomeDetails = `<details class="result-comparison-details"><summary>Koşu ayrıntılarını göster · ${evaluatedRaceCount} koşu</summary><section class="card"><h3>Karşılaştırma raporu</h3><p class="sub">${outcomes.length} tahmin sürümü · ${stableRaceCount}/${evaluatedRaceCount} koşuda model lideri sabit · ilk tercih ${leadersCorrect}/${outcomes.length}.</p><p class="sub">${merged.added} yeni · ${merged.corrected} düzeltilen · ${duplicates} yinelenen · ${racesWithoutWinner + racesWithoutPrediction} atlanan tahmin sonucu. ${escapeHtml(winnerMismatchNote)} ${couponMismatchNote ? `${escapeHtml(couponMismatchNote)} ` : ""}${escapeHtml(learningStatus)}${escapeHtml(identityNote)}</p>${auditRaces}</section></details>${couponSelfAuditMarkup}`;
+  const outcomeDetails = `<details class="result-comparison-details"><summary>Koşu ayrıntılarını göster · ${evaluatedRaceCount} koşu</summary><section class="card"><h3>Karşılaştırma raporu</h3><p class="sub">${outcomes.length} tahmin sürümü · ${stableRaceCount}/${evaluatedRaceCount} koşuda model lideri sabit · ilk tercih ${leadersCorrect}/${outcomes.length}. ${blindNote}</p><p class="sub">${merged.added} yeni · ${merged.corrected} düzeltilen · ${duplicates} yinelenen · ${racesWithoutWinner + racesWithoutPrediction} atlanan tahmin sonucu. ${escapeHtml(winnerMismatchNote)} ${couponMismatchNote ? `${escapeHtml(couponMismatchNote)} ` : ""}${escapeHtml(archivedCouponNote)}${escapeHtml(learningStatus)}${escapeHtml(identityNote)}</p>${auditRaces}</section></details>${couponSelfAuditMarkup}`;
   const unmatchedRaceNote = evaluatedRaceCount < parsed.races.length
     ? ` ${evaluatedRaceCount}/${parsed.races.length} koşu kayıtlı tahminle eşleşti; kalan ${parsed.races.length - evaluatedRaceCount} koşu kişisel arşive ve at/jokey geçmişine eklendi.`
     : "";
   const summaryText = locallySaved
-    ? `✅ Sonuç hafızaya kaydedildi ve ${evaluatedRaceCount} koşu karşılaştırıldı · ilk tercih ${leadersCorrect}/${outcomes.length} tahmin sürümünde isabet etti.${unmatchedRaceNote} ${resultPersistenceNote(persistence)} ${couponMismatchNote ? `${couponMismatchNote} ` : ""}${learningStatus}`
+    ? `✅ Sonuç hafızaya kaydedildi ve ${evaluatedRaceCount} koşu karşılaştırıldı · ilk tercih ${leadersCorrect}/${outcomes.length} tahmin sürümünde isabet etti.${unmatchedRaceNote} ${resultPersistenceNote(persistence)} ${couponMismatchNote ? `${couponMismatchNote} ` : ""}${archivedCouponNote}${blindNote ? `${blindNote} ` : ""}${learningStatus}`
     : `❌ Karşılaştırma tamamlandı ancak kalıcı hafıza kaydı doğrulanamadı. ${resultPersistenceNote(persistence)}`;
   showMessage(target, summaryText, locallySaved ? "success" : "error");
   target.insertAdjacentHTML("beforeend", outcomeDetails);
