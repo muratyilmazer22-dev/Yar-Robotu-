@@ -1,6 +1,6 @@
-# Kilitli Modüller — v323.1
+# Kilitli Modüller — v322.0
 
-Bu dosya, Yarış Robotu'nun **v323.1** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v322.0** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -96,6 +96,25 @@ KURAL A/B ve kupon matematiği değişmez.
 kanıt sayılır ve numara farkı uyarı olarak raporlanır. Uydurma eşleşme yoktur: eşitlik veya
 isim uyuşmazlığında bağlanmaz.
 
+## 1d. Mesafe ve Kilo Takip Mikro-Robotu — `DISTANCE_WEIGHT_LOCK` (v322.0)
+
+`lib/distance-weight-tracker.js` (`window.RaceDistanceWeight`, `distance-weight-1.0.0`) **izole,
+saf ve salt-okurdur**: DOM, ağ, depolama, `Math.random` ve saat yoktur. Yalnız önceki doğrulanmış
+arşiv startlarındaki mesafe/kilo ile mevcut koşunun mesafesi/kilosu karşılaştırılır.
+
+| Sözleşme | Kural |
+|---|---|
+| Çıktı | `weightDelta` (±kg), `distanceDelta` (±m), `effect` (`load`/`relief`/`mixed`/tek alan), `badge`, `detail` |
+| Kıyas tabanı | Hem mesafesi hem kilosu olan **en yeni** arşiv startı; eksik alan kendi en yeni geçerli kaydından, uydurma yok |
+| Arşiv yok | `status: "no-archive"`, `badge: "Arşiv Verisi Yok / İlk Koşu"` (hata yok) |
+| Tolerans | 0,25 kg / 50 m altı "değişmedi" |
+| Sızıntı | Aynı gün / gelecek tarihli start kıyasa girmez |
+| Etki | **Puanlama, sıralama, kupon, KURAL A bütçe ve birim fiyat DEĞİŞMEZ**; yalnız `.intel-badge` rozeti |
+
+Kablolama: `script.js` `scoreRace` → `RaceErrorBoundary.guard("distanceWeight", …)` →
+`distanceWeightBadge(horse)` (`data-distance-weight`). `index.html` modülü `script.js`'ten önce
+yükler; service worker ön önbelleğe alır. Test: `tests/distance-weight-tracker-v322.test.js` (10 test).
+
 ## 2. Sistem kilidi (tüm üretim yüzeyi)
 
 `lib/system-lock.json` istemci varlıklarını, `api/`, `lib/`, `scripts/`, `kurgu/`,
@@ -146,4 +165,4 @@ paketini + tüm altın testleri** çalıştırır. Tek bir test kırmızıysa `a
 
 `service-worker.js` `CACHE_NAME`, `index.html` rozeti (`Sürüm vNNN`), `script.js`
 `APP_VERSION` ve `AGENTS.md` `- Cache:` satırı **aynı** sürümü taşır
-(`lib/release-guards.test.js` pinler). v320.1 için dördü de `v320.1`'dır.
+(`lib/release-guards.test.js` pinler). v322.0 için dördü de `v322.0`'dır.
