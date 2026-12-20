@@ -1,6 +1,6 @@
-# Kilitli Modüller — v325.0
+# Kilitli Modüller — v325.1
 
-Bu dosya, Yarış Robotu'nun **v325.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v325.1** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -138,7 +138,7 @@ kalibrasyon, KURAL A/B bütçe matematiği ve birim fiyat değişmez.
 uygular. Yeni robotlar `RACE_BOTS_ENABLED` kapalıyken (Node kapıları) girdiyi **aynı referansla**
 döndürür; altın testler bu yüzden değişmez.
 
-## 1f. Tek Kutu (OMNI) ve R22-R26 Mikro-Robot Kilidi — `OMNI_PASTE_LOCK` (v325.0)
+## 1f. Tek Kutu (OMNI) ve R22-R26 Mikro-Robot Kilidi — `OMNI_PASTE_LOCK` (v325.1)
 
 `DOMESTIC_CORE_LOCK` (20 dosya), `FOREIGN_ENGINE_LOCK`, `RESULT_LEARNING_LOCK` ve
 `EXPERT_ROBOT_LOCK` dosyaları **değişmez**. Aşağıdaki katman yalnız **ek** çalışır;
@@ -148,15 +148,16 @@ yoksa robot **nötr** döner (uydurma sinyal yok).
 
 | Dosya | Rol | v325.0 sözleşmesi |
 |---|---|---|
-| `lib/omni-paste-parser.js` | **Tek kutu OMNI ayrıştırıcı** | Bülten + `Detaylı At Karşılaştırma` + `İdman Bilgileri` + `At Karşılaştırma` bloklarını **sıra bağımsız** ayırır; `analyze`, `attachToRaces`, `programBulletinText`; bugün/gelecek tarihli geçmiş satırı **atılır**; memoize ve deterministik |
+| `lib/omni-paste-parser.js` | **Tek kutu OMNI ayrıştırıcı** | Bülten + `Detaylı At Karşılaştırma` + `İdman Bilgileri` + `At Karşılaştırma` bloklarını **sıra bağımsız** ayırır; `analyze`, `attachToRaces`, `cleanBulletinText`; **v325.1:** yardımcı bloklar `helperRanges` ile bülten metninden tamamen strip edilir, `programText` tam metne düşmez; bugün/gelecek tarihli geçmiş satırı **atılır**; memoize ve deterministik |
 | `lib/autonomous-mesh/pace-style-bot.js` | **R22 Tempo ve Stil Robotu** | 3+ kaçakta kapanışçıya `TEMPO_AVANTAJI` (+2.0), tek kaçakta `BEYAZ_BAYRAK_AYNA` (+2.0). Stil verisi yoksa sinyal yok |
 | `lib/autonomous-mesh/apprentice-weight-bot.js` | **R23 Aparanti ve Hafif Kilo Robotu** | H13-H17 + AP + 50-54 kg + son 3 tabela + 60+ kg rakip → `HAFİF_KİLO_TEHDİDİ` (+2.0); `+1.50/+2.00` fazla kilo → `JOKEY_FAZLA_KİLOSU` + `preventSingle` |
 | `lib/autonomous-mesh/market-liquidity-bot.js` | **R24 Piyasa Derişikliği Kalkanı** | İlk-2 AGF ≥ %60 ise `KIRILGAN_FAVORİ` teşhisi ve AGF %4-8 bandından `ORTA_SÜRPRİZ_KORUMA` danışmanı; `mustInclude` yalnız OMNI verisi aktifken |
 | `lib/autonomous-mesh/gallop-quality-bot.js` | **R25 Galop Kalite Robotu** | `omniWorkout.times` 600/400 m eşikleri (İngiliz 37.0/24.0 · Arap 41.0/26.5) → `GALOP_POZİTİF` (+1.5); veri yoksa nötr |
 | `lib/autonomous-mesh/pedigree-track-bot.js` | **R26 Orijin ve Mesafe/Pist Robotu** | Yalnız OMNI geçmişi/idmanı olan atlarda Maiden/Şartlı 1 veya mesafe/pist değişiminde `ORİJİN_UYUMLU` (+1.5) |
 | `tests/omni-paste-v325.test.js` | OMNI regresyon | Dört blok sıra bağımsız, bugün sızıntısı yok, atla eşleştirme, eksik veride uydurma yok, memoize/determinizm |
+| `tests/omni-paste-strip-v3251.test.js` | **v325.1 strip regresyon** | 8 koşuluk bülten + geçmiş/idman/istatistik birlikte: yardımcı satırlar (`ŞARTLI 5`, `Handikap 15`, `Tarih`) `programText`/`cleanBulletinText` içinde YOK; çekirdek parser **8 koşu**, N sütunu uyarısı YOK |
 | `tests/mesh-r22-r26-v325.test.js` | R22-R26 regresyon | Her robotun pozitif/negatif/veri yokluğu davranışı, `mustInclude` taşıması, 29 robot / 27 bağlı, kaynak saflığı |
-| `tests/v325-wiring.test.js` | Kablolama | `v325.0` sürüm damgası, index/SW OMNI + R22-R26 yüklemesi, tek kutu rozetleri |
+| `tests/v325-wiring.test.js` | Kablolama | `v325.1` sürüm damgası, index/SW OMNI + R22-R26 yüklemesi, tek kutu rozetleri |
 
 **Kırmızı çizgi:** R24 `mustInclude` yalnız `RACE_OMNI_PASTE_ACTIVE` açıkken uygulanır; R26
 yalnız OMNI geçmişi/idmanı varsa çalışır. Böylece altın testler (İstanbul, Cranbourne,
@@ -212,4 +213,4 @@ paketini + tüm altın testleri** çalıştırır. Tek bir test kırmızıysa `a
 
 `service-worker.js` `CACHE_NAME`, `index.html` rozeti (`Sürüm vNNN`), `script.js`
 `APP_VERSION` ve `AGENTS.md` `- Cache:` satırı **aynı** sürümü taşır
-(`lib/release-guards.test.js` pinler). v325.0 için dördü de `v325.0`'dır.
+(`lib/release-guards.test.js` pinler). v325.1 için dördü de `v325.1`'dır.
