@@ -34,7 +34,7 @@ const history = [
 ].join('\n');
 const combined = `${bulletin}\n${history}`;
 
-test('v325.1 yardımcı bloklar bülten metninden tamamen çıkarılır', () => {
+test('v325.1.1 yardımcı bloklar bülten metninden tamamen çıkarılır', () => {
   const result = omni.analyze(combined);
   assert.equal(result.ok, true);
   assert.equal(result.blocks.program, true);
@@ -50,7 +50,7 @@ test('v325.1 yardımcı bloklar bülten metninden tamamen çıkarılır', () => 
   assert.match(clean, /8\. Koşu/);
 });
 
-test('v325.1 çekirdek parser yalnız saf bülteni görür: 8 koşu, N sütunu uyarısı yok', () => {
+test('v325.1.1 çekirdek parser yalnız saf bülteni görür: 8 koşu, N sütunu uyarısı yok', () => {
   const result = omni.analyze(combined);
   const parsed = parser.parseRacesDetailed(result.programText, { alreadySplit: true });
   assert.equal(parsed.races.length, 8);

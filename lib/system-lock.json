@@ -2,7 +2,7 @@
   "lockedAt": "2026-12-20",
   "files": {
     ".github/workflows/auto-deploy.yml": "76d7786c7e8fb95d7a6e561813ed46ee55362c8510f1047083c46fe400428979",
-    ".github/workflows/ci-lock.yml": "77eafe90fc8c190ea5026b537c9ce75f1e8ffd95e71de7f421dcdd8425210cf6",
+    ".github/workflows/ci-lock.yml": "70db511ec9db57f14d69e07911b29dcf2bc5ce610ca66d375267cca6939ac59e",
     ".github/workflows/gate-summary.yml": "7d6cce886abb590bce25be7a09b05f434bde757bc30693c7b6293320c7db12c6",
     ".github/workflows/health-check.yml": "2afb7e4662676f34957e4b9f021c61e3faf244d141e25fc3fe8ca4ef464add17",
     ".github/workflows/import-tjk.yml": "be91a710d7359249d9660f407888c24dd9da7470351a28e55e0123b49a247464",
@@ -27,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "76595a9256a95b1655138db7118fe1cfa69ffd9dbcc26ea6f1231fe5c261fa90",
+    "index.html": "65d79b068c5f5a3fbe586a95019d07f38e026f292e713428f364f1232711fb94",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -136,7 +136,7 @@
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "74c0ef1145499953f8fb80c95294dc2cd77a83f329dfbcc72c53b4107d1c360b",
     "lib/model-version.js": "ac792e235970cb39f0e18bb7c06b0f7a0c5f2164ef809dba7d23e7d0ba39355f",
-    "lib/omni-paste-parser.js": "7c3dc6b29e04014e8680cb615d01c5bc44ebbe52eccddf94535e102d23ddc4fe",
+    "lib/omni-paste-parser.js": "e267f01a709fe4db43d440aac65d6fddb2ab94c8a9dc2831ce4aabf270be9871",
     "lib/parser-guard.js": "2a797d1ba408b90cd911c49dfd7927fd94313078dd9a03fca90bcce1347ddc28",
     "lib/pedigree-dosage.js": "30f3c74a49c7fc9aba32710d155492a253f53f2c580950c54f7dbbfa508d5e8e",
     "lib/pedigree-guard.js": "e0d85fa98b75187cd643d0a3f15db9978fda963b1f64cc92ca15e710ad042788",
@@ -203,7 +203,7 @@
     "parser.js": "f9de52f96d51ee626c976dab6a7f428fa5c7538824cbdd17b51595d1977d9bca",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "f9db2a78838e5e93cceb4e7dbabfea5c5c7836ebbe019e7f2b906441fcf3aaa6",
-    "script.js": "51c8a4bceb6707f1392e9da782454fef92fe32d9ea1f86eab16fd338eb71bd29",
+    "script.js": "18f9a0fe3b156eb8b037699caee837e6148f3fddc51734170150b6f3862e02af",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -230,7 +230,7 @@
     "scripts/ui-health-check.js": "949584890a447416bc0c6b705ea6cfbb82f8781e84350b5e14b29891ec4d070d",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "596b5c2a1a2504b40b8e119bfa516199400ed77de98e408efa50951cb198250c",
+    "service-worker.js": "44f38729e0e64a4d7f5c774bc6177ffc544e0a1c361ad1caf705b199acf9aa6f",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -7319,6 +7319,41 @@
       "approvedBy": "kullanici",
       "date": "2026-12-20",
       "reason": "v325.1: OMNI programText ilk kosu basligini korur; yardimci bloklar strip; N sutunu ve baslik uyarisi yok"
+    },
+    {
+      "file": ".github/workflows/ci-lock.yml",
+      "sha256": "70db511ec9db57f14d69e07911b29dcf2bc5ce610ca66d375267cca6939ac59e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.1.1: OMNI baslik koruma ve yardimci blok strip; surum/cache hizasi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "65d79b068c5f5a3fbe586a95019d07f38e026f292e713428f364f1232711fb94",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.1.1: OMNI baslik koruma ve yardimci blok strip; surum/cache hizasi"
+    },
+    {
+      "file": "lib/omni-paste-parser.js",
+      "sha256": "e267f01a709fe4db43d440aac65d6fddb2ab94c8a9dc2831ce4aabf270be9871",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.1.1: OMNI baslik koruma ve yardimci blok strip; surum/cache hizasi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "18f9a0fe3b156eb8b037699caee837e6148f3fddc51734170150b6f3862e02af",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.1.1: OMNI baslik koruma ve yardimci blok strip; surum/cache hizasi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "44f38729e0e64a4d7f5c774bc6177ffc544e0a1c361ad1caf705b199acf9aa6f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.1.1: OMNI baslik koruma ve yardimci blok strip; surum/cache hizasi"
     }
   ]
 }
