@@ -136,7 +136,7 @@
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "74c0ef1145499953f8fb80c95294dc2cd77a83f329dfbcc72c53b4107d1c360b",
     "lib/model-version.js": "ac792e235970cb39f0e18bb7c06b0f7a0c5f2164ef809dba7d23e7d0ba39355f",
-    "lib/omni-paste-parser.js": "d695260568d181fa9cc344fd9f1574ada988169f4733b54bcabba4d8b36b7d91",
+    "lib/omni-paste-parser.js": "7c3dc6b29e04014e8680cb615d01c5bc44ebbe52eccddf94535e102d23ddc4fe",
     "lib/parser-guard.js": "2a797d1ba408b90cd911c49dfd7927fd94313078dd9a03fca90bcce1347ddc28",
     "lib/pedigree-dosage.js": "30f3c74a49c7fc9aba32710d155492a253f53f2c580950c54f7dbbfa508d5e8e",
     "lib/pedigree-guard.js": "e0d85fa98b75187cd643d0a3f15db9978fda963b1f64cc92ca15e710ad042788",
@@ -7312,6 +7312,13 @@
       "approvedBy": "kullanici",
       "date": "2026-12-20",
       "reason": "v325.1: OMNI yardımcı blok izolasyon onarımı (Detaylı/İdman/İstatistik bülten metninden tamamen strip); çekirdek/KURAL A/altın testler değişmedi"
+    },
+    {
+      "file": "lib/omni-paste-parser.js",
+      "sha256": "7c3dc6b29e04014e8680cb615d01c5bc44ebbe52eccddf94535e102d23ddc4fe",
+      "approvedBy": "kullanici",
+      "date": "2026-12-20",
+      "reason": "v325.1: OMNI programText ilk kosu basligini korur; yardimci bloklar strip; N sutunu ve baslik uyarisi yok"
     }
   ]
 }

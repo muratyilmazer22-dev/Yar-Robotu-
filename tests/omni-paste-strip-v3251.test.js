@@ -54,8 +54,10 @@ test('v325.1 çekirdek parser yalnız saf bülteni görür: 8 koşu, N sütunu u
   const result = omni.analyze(combined);
   const parsed = parser.parseRacesDetailed(result.programText, { alreadySplit: true });
   assert.equal(parsed.races.length, 8);
+  assert.match(result.programText, /1\. Koşu/);
   const messages = [...(parsed.warnings || []), ...(parsed.notes || [])].join(' ');
   assert.doesNotMatch(messages, /at numarası sütunu \(N\) okunamadı/);
   assert.doesNotMatch(messages, /okunamayan at satırı/i);
+  assert.doesNotMatch(messages, /Koşu başlıkları okunamadı/);
   for (const race of parsed.races) assert.equal(race.horses.length, 3);
 });
