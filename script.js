@@ -4999,6 +4999,15 @@ async function runAnalysis(onProgress) {
       createdAt: predictionCreatedAt
     }), state.robotLedger) || state.robotLedger;
   }
+  rememberRawBulletinMemory({
+    text: input,
+    parsed,
+    date: couponDate,
+    city: couponCity,
+    countryCode: venue.countryCode || metadata.countryCode || "",
+    foreign: bulletinIsForeign,
+    runId
+  });
   state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? {
     ...item,
     analysisStatus: "complete",
@@ -6170,6 +6179,7 @@ async function compareResults() {
     outcomes: state.outcomes
   }), null) || null;
   if (lastDynamicsAudit) state.lastDynamicsAudit = lastDynamicsAudit;
+  feedRawBulletinResults();
   scheduleLearningUpdate();
   archivedSubmission = { ...archivedSubmission, matchingStatus: "matched", matchingNote: "Sonuçlar kayıtlı tahminlerle otomatik eşleştirildi.", matchedAt: new Date().toISOString() };
   state.bulletins = state.bulletins.map((item) => item.id === archivedSubmission.id ? archivedSubmission : item);
@@ -6571,6 +6581,47 @@ function recordCouponTelemetry({ runId, date, city, unit, budget } = {}) {
   void persistStateLocally({ refreshViews: false });
 }
 
+function rememberRawBulletinMemory({ text, parsed, date, city, countryCode, foreign, runId } = {}) {
+  if (!ensureLearningState() || !window.RaceBulletinAutoFeeder || !text) return null;
+  const now = new Date().toISOString();
+  const result = window.RaceErrorBoundary?.guard("bulletinAutoFeed", () => window.RaceBulletinAutoFeeder.recordBulletin({
+    bulletins: state.learningState.bulletins,
+    text,
+    date,
+    city,
+    countryCode,
+    foreign,
+    parsedRaces: parsed?.races || [],
+    analysis: lastAnalysis,
+    ledger: state.robotLedger,
+    runId,
+    now
+  }), null) || null;
+  if (result?.bulletins) {
+    state.learningState.bulletins = result.bulletins;
+    state.learningState.updatedAt = now;
+    void persistLearningState();
+  }
+  return result;
+}
+
+function feedRawBulletinResults() {
+  if (!ensureLearningState() || !window.RaceBulletinAutoFeeder) return null;
+  const now = new Date().toISOString();
+  const result = window.RaceErrorBoundary?.guard("bulletinResultFeed", () => window.RaceBulletinAutoFeeder.feedResults({
+    bulletins: state.learningState.bulletins,
+    outcomes: state.outcomes,
+    now
+  }), null) || null;
+  if (result?.bulletins) {
+    state.learningState.bulletins = result.bulletins;
+    state.learningState.updatedAt = now;
+    state.lastBulletinFeed = { linked: result.linked, at: now };
+    void persistLearningState();
+  }
+  return result;
+}
+
 function scheduleLearningUpdate(delay = 1200) {
   if (!ensureLearningState()) return;
   clearTimeout(learningUpdateTimer);
@@ -6721,7 +6772,7 @@ function renderLearningCenter() {
       ? "Bulut DB bağlı"
       : "Yerel IndexedDB/JSON yedeği aktif";
   if (status) {
-    status.innerHTML = `<strong>Hafıza:</strong> ${escapeHtml(cloudLabel)} · <strong>Taranan:</strong> ${Number(state.outcomes.length).toLocaleString("tr-TR")} sonuç · ${Number(state.predictions.length).toLocaleString("tr-TR")} tahmin · <strong>Robot:</strong> ${summary.calibratedRobots}/${summary.robots} kalibre · <strong>Yerli:</strong> ${domesticSummary.calibratedRobots}/${domesticSummary.robots} · <strong>Yabancı:</strong> ${foreignSummary.calibratedRobots}/${foreignSummary.robots} · <strong>Orkestratör:</strong> ${summary.orchestrator.samples ? `${percentText(summary.orchestrator.top1Rate)} top-1 (${summary.orchestrator.samples} koşu)` : "örneklem bekliyor"} · <strong>Karar defteri:</strong> ${ledger.races} koşu / ${ledger.coupons} kupon`;
+    status.innerHTML = `<strong>Hafıza:</strong> ${escapeHtml(cloudLabel)} · <strong>Taranan:</strong> ${Number(state.outcomes.length).toLocaleString("tr-TR")} sonuç · ${Number(state.predictions.length).toLocaleString("tr-TR")} tahmin · <strong>Robot:</strong> ${summary.calibratedRobots}/${summary.robots} kalibre · <strong>Yerli:</strong> ${domesticSummary.calibratedRobots}/${domesticSummary.robots} · <strong>Yabancı:</strong> ${foreignSummary.calibratedRobots}/${foreignSummary.robots} · <strong>Orkestratör:</strong> ${summary.orchestrator.samples ? `${percentText(summary.orchestrator.top1Rate)} top-1 (${summary.orchestrator.samples} koşu)` : "örneklem bekliyor"} · <strong>Karar defteri:</strong> ${ledger.races} koşu / ${ledger.coupons} kupon · <strong>Ham bülten:</strong> ${Number(summary.bulletins) || 0} (${Number(summary.linkedBulletins) || 0} sonuç bağlı)`;
   }
   if (stats) {
     const items = [
@@ -6732,6 +6783,7 @@ function renderLearningCenter() {
       ["Orkestratör top-1", summary.orchestrator.samples ? percentText(summary.orchestrator.top1Rate) : "—"],
       ["Karar kaydı", `${ledger.races} koşu`],
       ["Risk eşiği", String(summary.riskThresholds)],
+      ["Ham bülten", String(summary.bulletins ?? 0)],
       ["Öğrenme güncellemesi", state.learningState?.updatedAt ? new Date(state.learningState.updatedAt).toLocaleString("tr-TR") : "henüz yok"]
     ];
     stats.innerHTML = items.map(([label, value]) => `<div class="stat"><strong>${escapeHtml(value)}</strong><span>${escapeHtml(label)}</span></div>`).join("");

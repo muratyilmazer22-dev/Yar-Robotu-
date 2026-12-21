@@ -89,6 +89,7 @@ kendi öğrenme kayıtlarını saklar ve raporlar.
 | `lib/learning-engine.js` | İstatistiksel öğrenme | Yerli/yabancı izole havuzlar, robot karnesi, EWMA (adım ±%15, katsayı 0.50–1.50, 3 örneklem), orkestratör sapması, kök neden, walk-forward, yabancı HP/İdman kompanzasyonu |
 | `lib/learning-diagnostics.js` | Teşhis | WRITE→READ→VERIFY→PERSIST→CLEANUP hafıza testi + kronolojik eğitim/test doğruluk testi |
 | `lib/six-of-six-optimizer.js` | 6/6 kapsama | Riskli ayakta tek at engeli, AGF/model mutabakatı, 4–6 at hedefi, 5/6 kök neden derinliği, canlı tazeleme; kupon matematiğine dokunmaz |
+| `lib/bulletin-auto-feeder.js` | Ham bülten hafızası | Normal analizde ham bülten + at metrikleri + 29 robot/orkestratör kararlarını saklar; sonuç yapıştırılınca tarih/hipodrom/kazanan ile eşler; saf, saat enjekte edilir |
 | `lib/race-dynamics-engine.js` | Yarış dinamiği | Gerçek timePace/start/kilo/sınıf/takı/KGS/jokey verisinden rol, tempo senaryosu, taktik niyet ve yerli/yabancı otopsi; veri yoksa `veri-yetersiz` |
 | `api/learning-sync.js` | Bulut senkronu | GET/PUT/DELETE; Postgres tablosu otomatik; Supabase REST; durum ucu tablo/anahtar yoklar (`cloud_table_missing`, `cloud_auth_failed`); yoksa `{cloud:false}` |
 | `tests/*v326*.test.js` | Regresyon | Depolama, telemetri, öğrenme, teşhis, bulut API ve kablolama |
