@@ -13,9 +13,9 @@
     :root{color-scheme:dark;--bg:#0b1220;--surface:#111c2e;--surface2:#16243a;--line:#26364e;--text:#edf3fb;--muted:#9aabc1;--accent:#68a9ff;--green:#35c793;--amber:#f3b84f;--red:#f07474}
     *{box-sizing:border-box}
     [hidden]{display:none!important}
-    html{overscroll-behavior-y:none;scrollbar-gutter:stable;scroll-padding-top:76px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    html{overscroll-behavior-y:none;scrollbar-gutter:stable;scroll-padding-top:76px;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
     html,body{overflow-x:clip}
-    body{margin:0;background:radial-gradient(ellipse at 15% 0%,#142745 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}
+    body{margin:0;background:radial-gradient(ellipse at 15% 0%,#142745 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
     button,input,textarea,select{font:inherit}
     button{cursor:pointer}
     a{color:var(--accent)}
@@ -255,13 +255,14 @@
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
     /* v326.2 — viewport dışı tekrar eden kartlar çizilmez; auto intrinsic size son ölçüyü hatırlar. */
     .coupon,.coupon-record,.coupon-detail,.kurgu-pool{contain:layout style}
+    #kosuSonucAlani,#kurguCoupons,#historyArea,#statsArea,#learningRobotTable{content-visibility:auto;contain-intrinsic-size:auto 600px;contain:layout style}
     .coupon-record{content-visibility:auto;contain-intrinsic-size:auto 180px}
     .coupon-detail,.kurgu-pool{content-visibility:auto;contain-intrinsic-size:auto 420px}
     #learningRobotTable,.audit-report .analysis-table-wrap{content-visibility:auto;contain-intrinsic-size:auto 320px;contain:layout style}
     .coupon-leg{content-visibility:auto;contain-intrinsic-size:auto 72px;contain:layout style}
         .analysis-table-wrap{overscroll-behavior-x:contain;overscroll-behavior-y:contain;touch-action:pan-x pan-y}
     .coupon-record-list{overscroll-behavior-y:contain}
-    button,.btn,.section-tab{touch-action:manipulation}
+    button,.btn,.section-tab,a,summary,input,select,textarea{touch-action:manipulation}
     /* v309 engine switch + badges (light mobile DOM: max 2 badges per horse, detail in accordion) */
     /* Motor anahtarı DOM'da duruyor (v308 geri dönüş yolu ve testler için) ama arayüzde gizli:
        ürün tek motorla (v309) çalışır, kullanıcıya seçim sunulmaz. */
@@ -690,6 +691,6 @@
   <script src="/lib/learning-engine.js"></script>
   <script src="/lib/learning-diagnostics.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v326.4</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v326.5</div>
 </body>
 </html>

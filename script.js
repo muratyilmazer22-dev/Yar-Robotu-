@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v326.4";
+const APP_VERSION = "v326.5";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -1932,6 +1932,22 @@ function showMessage(target, text, type = "") {
   target.innerHTML = `<div class="alert ${type}">${escapeHtml(text)}</div>`;
   target.scrollIntoView({ behavior: "auto", block: "nearest" });
 }
+function isStandalonePwa() {
+  return window.matchMedia?.("(display-mode: standalone)")?.matches === true || window.navigator.standalone === true;
+}
+
+// PWA uzun süre açık kaldığında görünmeyen sekmelerin ağır ayrıntı DOM'unu ve
+// türetilmiş tablo/akıl yürütme önbelleklerini bırak; sekmeye dönünce mevcut
+// render yolu içeriği yeniden üretir. Puanlama/kupon nesnelerine dokunmaz.
+function releaseStandalonePanelMemory() {
+  if (!isStandalonePwa()) return;
+  document.querySelectorAll(".panel:not(.active)").forEach((panel) => {
+    panel.querySelectorAll("details[open]").forEach((detail) => { detail.open = false; });
+  });
+  analysisReasoningCache.clear();
+  analysisTableCache.clear();
+}
+
 function setTab(name, { focus = false, scroll = true } = {}) {
   const target = document.getElementById(`panel-${name}`);
   const tabs = [...document.querySelectorAll('.section-nav [role="tab"]')];
@@ -1947,6 +1963,7 @@ function setTab(name, { focus = false, scroll = true } = {}) {
     tab.tabIndex = selected ? 0 : -1;
     if (selected && focus) tab.focus();
   });
+  releaseStandalonePanelMemory();
   if (scroll) window.scrollTo({ top: 0, behavior: "auto" });
 }
 function normalize(text) { return text.toLocaleUpperCase("en-US").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "I"); }
@@ -7433,8 +7450,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" })
       .then((registration) => {
-        const checkForUpdate = () => { void registration.update().catch(() => {}); };
+        // v326.5: standalone PWA ön plana dönünce yeni worker'ı beklemeden devreye al.
+        const activateWaiting = () => {
+          const waiting = registration.waiting;
+          if (waiting) waiting.postMessage({ type: "SKIP_WAITING" });
+        };
+        const checkForUpdate = () => {
+          void registration.update()
+            .then(activateWaiting)
+            .catch(() => {});
+        };
         checkForUpdate();
+        activateWaiting();
         window.addEventListener("online", checkForUpdate);
         document.addEventListener("visibilitychange", () => {
           if (document.visibilityState === "visible") checkForUpdate();

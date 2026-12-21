@@ -8,13 +8,13 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const script = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 
-test('v326.4 sürüm damgası, rozet ve ön önbellek hizalı', () => {
-  assert.match(script, /const APP_VERSION = "v326\.4"/);
-  assert.match(html, /Sürüm v326\.4/);
-  assert.match(sw, /race-analysis-shell-v326\.4/);
+test('v326.5 sürüm damgası, rozet ve ön önbellek hizalı', () => {
+  assert.match(script, /const APP_VERSION = "v326\.5"/);
+  assert.match(html, /Sürüm v326\.5/);
+  assert.match(sw, /race-analysis-shell-v326\.5/);
 });
 
-test('v326.4 index ve service worker OMNI ile R22-R26 dosyalarını yükler', () => {
+test('v326.5 index ve service worker OMNI ile R22-R26 dosyalarını yükler', () => {
   assert.match(html, /\/lib\/omni-paste-parser\.js/);
   for (const file of ['pace-style-bot', 'apprentice-weight-bot', 'market-liquidity-bot', 'gallop-quality-bot', 'pedigree-track-bot']) {
     assert.match(sw, new RegExp(`\\./lib/autonomous-mesh/${file}\\.js`));
@@ -22,7 +22,7 @@ test('v326.4 index ve service worker OMNI ile R22-R26 dosyalarını yükler', ()
   assert.match(sw, /\.\/lib\/omni-paste-parser\.js/);
 });
 
-test('v326.4 tek kutu rozetleri ve ipucu arayüzde var', () => {
+test('v326.5 tek kutu rozetleri ve ipucu arayüzde var', () => {
   assert.match(html, /id="omniPasteBadges"/);
   assert.match(html, /id="omniPasteHint"/);
   assert.match(script, /updateOmniPasteBadges/);
