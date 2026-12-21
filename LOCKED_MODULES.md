@@ -1,6 +1,6 @@
-# Kilitli Modüller — v326.1
+# Kilitli Modüller — v326.2
 
-Bu dosya, Yarış Robotu'nun **v326.1** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v326.2** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -241,3 +241,14 @@ paketini + tüm altın testleri** çalıştırır. Tek bir test kırmızıysa `a
 `service-worker.js` `CACHE_NAME`, `index.html` rozeti (`Sürüm vNNN`), `script.js`
 `APP_VERSION` ve `AGENTS.md` `- Cache:` satırı **aynı** sürümü taşır
 (`lib/release-guards.test.js` pinler). v325.1.1 için dördü de `v325.1.1`'dır.
+
+
+## 9. Sonuç Format Adaptörü — `RESULT_FORMAT_ADAPTER` (izole, v326.2)
+
+`lib/result-format-adapter.js` kilitli `parser.js` / `scoring.js` dosyalarına dokunmaz; yalnız
+çekirdek parser bitiriş sırasını okuyamadığında `script.js` içinden devreye girer.
+
+- `recover(text, { programRaces })` yalnız metinde açıkça yazılı sırayı okur; sıra yoksa
+  `unread` üretir, at/sıra uydurmaz.
+- `pendingResultRecords(bulletins)` yalnız bekleyen ham sonuç kayıtlarını seçer.
+- `npm run lock:verify` bu dosyayı da kapsar; değişiklik onay kaydı ister.

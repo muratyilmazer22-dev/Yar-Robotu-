@@ -166,7 +166,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(html, /overscroll-behavior-y:none/);
   assert.match(html, /min-height:100dvh/);
   assert.match(html, /html,body\{overflow-x:clip\}/);
-  // v326.1: viewport dışı kartlar content-visibility:auto + auto intrinsic size ile atlanır.
+  // v326.2: viewport dışı kartlar content-visibility:auto + auto intrinsic size ile atlanır.
   assert.match(html, /\.race[^{]*\{[^}]*content-visibility:auto/);
   assert.match(html, /\.coupon-detail[^{]*\{[^}]*content-visibility:auto/);
   assert.match(html, /contain-intrinsic-size:auto 420px/);

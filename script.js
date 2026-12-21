@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v326.1";
+const APP_VERSION = "v326.2";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -932,6 +932,7 @@ let lastOriginGuardReport = null;
 let lastRealityReport = null;
 let lastResultIdentityReport = null;
 let lastResultIdentityLink = null;
+let lastResultAdapterReport = null;
 // v322.0 — aynı havuza yeniden kurgu üretildiğinde zamanlama robotu önceki seçimi hatırlar.
 const lastTimingPicks = new Map();
 let lastMasterAuditReport = null;
@@ -2121,6 +2122,48 @@ function programBulletinText(text) {
     return String(text || "");
   }
 }
+function normalizeAdapterRace(race) {
+  const horses = (Array.isArray(race?.horses) ? race.horses : []).map((horse) => ({
+    ...horse,
+    number: horse.horseNumber ?? horse.number ?? null,
+    hp: null,
+    last6: "",
+    place: Number(horse.rank) > 0 ? Number(horse.rank) : null
+  }));
+  return {
+    no: Number(race?.no) || null,
+    title: race?.label || `${race?.no || "?"}. Koşu`,
+    type: "",
+    horses,
+    finished: horses.some((horse) => horse.place === 1),
+    inProgress: false,
+    adapterRecovered: true,
+    raceNoInferred: race?.raceNoInferred === true
+  };
+}
+
+function recoverResultRaces(races, text) {
+  const adapter = window.RaceResultFormatAdapter;
+  if (!adapter?.recover) return { races, report: null, recovered: false };
+  const needsRecovery = !races.length || races.some((race) => !(race.horses || []).some((horse) => Number(horse.place) > 0));
+  if (!needsRecovery) return { races, report: null, recovered: false };
+  const report = window.RaceErrorBoundary?.guard("resultFormatAdapter", () => adapter.recover(text), null) || null;
+  if (!report || !report.races.length) return { races, report, recovered: false };
+  if (!races.length) return { races: report.races.map(normalizeAdapterRace), report, recovered: true };
+  const unranked = races.filter((race) => !(race.horses || []).some((horse) => Number(horse.place) > 0));
+  for (const recovered of report.races) {
+    const byNumber = unranked.find((race) => Number(race.no) === Number(recovered.no));
+    const target = byNumber || unranked.shift();
+    if (!target) continue;
+    const normalized = normalizeAdapterRace(recovered);
+    target.horses = normalized.horses;
+    target.finished = normalized.finished;
+    target.adapterRecovered = true;
+    target.raceNoInferred = normalized.raceNoInferred;
+  }
+  return { races, report, recovered: true };
+}
+
 function parseRaces(text, options = {}) {
   // Result tables never carry a workout block; program bulletins may.
   const source = options.resultContext || options.alreadySplit ? text : programBulletinText(text);
@@ -2132,7 +2175,7 @@ function parseRaces(text, options = {}) {
   }
   const detailed = window.RaceParser.parseRacesDetailed(parseText, options);
   const activeVenue = options.venue || null;
-  const races = detailed.races.map((race) => {
+  let races = detailed.races.map((race) => {
     const raceType = normalize(race.raceType || "");
     const type = window.RaceClassHistory.classTypeLabel(race.raceType || race.raceCategory || race.title || "");
     const horses = race.horses.map((horse) => ({
@@ -2155,8 +2198,17 @@ function parseRaces(text, options = {}) {
       inProgress: race.status === "in-progress"
     };
   });
-  const structuralWarnings = detailed.warnings || [];
+  let structuralWarnings = detailed.warnings || [];
   const parserNotes = detailed.notes || [];
+  if (options.resultContext) {
+    const recovery = recoverResultRaces(races, parseText);
+    races = recovery.races;
+    lastResultAdapterReport = recovery.report;
+    if (recovery.recovered) {
+      structuralWarnings = structuralWarnings.filter((message) => !/koşu ve at satırı bulunamadı/i.test(message));
+      parserNotes.push(`Sonuç format adaptörü ${recovery.report.stats.races} koşu / ${recovery.report.stats.horses} at kurtardı; ${recovery.report.stats.unread} satır okunamadı.`);
+    }
+  }
   const qualityWarnings = races.length
     ? window.BulletinQuality.auditRaces(races)
     : ["Koşu ve at satırı bulunamadı. Bülteni sekme ayrımları korunacak şekilde yeniden kopyalayın."];
@@ -3241,7 +3293,7 @@ function nextAnimationFrame() {
     else window.setTimeout(resolve, 16);
   });
 }
-// v326.1 — büyük listeleri kare başına en fazla `chunkSize` kartla DOM'a ekler.
+// v326.2 — büyük listeleri kare başına en fazla `chunkSize` kartla DOM'a ekler.
 // DocumentFragment kullanır; küçük listeler tek yazımda kalır (mevcut yol birebir korunur).
 async function appendMarkupInChunks(target, items, options = {}) {
   const chunkSize = Math.max(1, Number(options.chunkSize) || 8);
@@ -5648,6 +5700,7 @@ async function compareResults() {
     return;
   }
   lastResultIdentityLink = null;
+  lastResultAdapterReport = null;
   let archivedSubmission = state.bulletins
     .filter((item) => item.kind === "result" && item.status === "saved" && item.text === resultText
       && String(item.date || "") === String($("resultsDateInput").value || "")
@@ -5771,7 +5824,11 @@ async function compareResults() {
     })) };
   }));
   const comparisonRaces = verification.races;
-  const verificationNote = verification.summary ? ` ${verification.summary}` : "";
+  const adapterUnread = (lastResultAdapterReport?.unread || []).slice(0, 3).map((entry) => `${entry.line}. satır: ${entry.reason}`).join(" · ");
+  const adapterNote = lastResultAdapterReport?.stats
+    ? ` Sonuç format adaptörü ${lastResultAdapterReport.stats.races} koşu / ${lastResultAdapterReport.stats.horses} at okudu${adapterUnread ? `; okunamadı → ${adapterUnread}` : ""}.`
+    : "";
+  const verificationNote = `${verification.summary ? ` ${verification.summary}` : ""}${adapterNote}`;
   // v322.0 — SONUÇ/OCR KİMLİK DOĞRULAMASI: numara <-> isim + koşu sayısı + mükerrer satır.
   const programRacesForIdentity = (programContext?.rows || []).length
     ? (programContext.rows || []).map((row) => ({
@@ -6294,6 +6351,7 @@ let learningStore = null;
 let learningUpdateTimer = null;
 let learningUpdateRunning = false;
 let learningUpdatePending = false;
+let pendingRetryRunning = false;
 let lastLearningDiagnostics = null;
 let lastLearningSource = "empty";
 let lastLearningCloudError = null;
@@ -6462,6 +6520,74 @@ function learningRobotRowsMarkup(rows, limit = 14) {
   return `<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Robot</th><th>Örnek</th><th>İsabet</th><th>İlk-3</th><th>Katsayı</th><th>En iyi bağlam</th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
+function pendingResultRecords() {
+  return window.RaceResultFormatAdapter?.pendingResultRecords?.(state.bulletins) || [];
+}
+
+async function retryPendingResults() {
+  if (pendingRetryRunning) return;
+  const pending = pendingResultRecords();
+  const target = $("pendingResultsStatus");
+  if (!pending.length) {
+    if (target) target.textContent = "Bekleyen sonuç kaydı yok.";
+    return;
+  }
+  if (analysisInProgress) {
+    if (target) target.textContent = "Analiz sürüyor; bekleyen sonuçları analiz bitince yeniden ayrıştırın.";
+    return;
+  }
+  pendingRetryRunning = true;
+  const button = $("retryPendingResultsBtn");
+  if (button) button.disabled = true;
+  let recovered = 0;
+  let stillPending = 0;
+  const rejected = [];
+  try {
+    for (const item of pending.slice(0, 25)) {
+      const report = window.RaceErrorBoundary?.guard("retryPendingResult", () => window.RaceResultFormatAdapter.recover(item.text), null) || null;
+      const record = state.bulletins.find((entry) => entry.id === item.id);
+      if (record) {
+        record.resultAdapter = {
+          at: new Date().toISOString(),
+          ok: Boolean(report?.races?.length),
+          stats: report?.stats || null,
+          unread: (report?.unread || []).slice(0, 10)
+        };
+      }
+      if (!report?.races?.length) {
+        stillPending += 1;
+        rejected.push(`${item.date || "tarihsiz"}: ${report?.unread?.[0]?.reason || "bitiriş sırası okunamadı"}`);
+        continue;
+      }
+      $("sonucluBultenInput").value = item.text;
+      $("resultsDateInput").value = item.date || "";
+      $("resultsCityInput").value = item.city || "";
+      await compareResults();
+      const updated = state.bulletins.find((entry) => entry.id === item.id);
+      if (updated) {
+        updated.resultAdapter = {
+          at: new Date().toISOString(),
+          ok: true,
+          stats: report.stats,
+          unread: (report.unread || []).slice(0, 10)
+        };
+      }
+      const status = String(updated?.matchingStatus || "");
+      if (["awaiting_prediction_match", "awaiting_parse", "awaiting_match"].includes(status)) stillPending += 1;
+      else recovered += 1;
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
+    }
+    await saveState();
+    if (target) {
+      const details = rejected.length ? ` Okunamayan: ${rejected.slice(0, 3).join(" · ")}` : "";
+      target.textContent = `Bekleyen sonuç kurtarma: ${recovered} kayıt işlendi, ${stillPending} kayıt hâlâ beklemede.${details}`;
+    }
+  } finally {
+    pendingRetryRunning = false;
+    renderLearningCenter();
+  }
+}
+
 function renderLearningCenter() {
   const status = $("learningCenterStatus");
   const stats = $("learningCenterStats");
@@ -6495,6 +6621,18 @@ function renderLearningCenter() {
     stats.innerHTML = items.map(([label, value]) => `<div class="stat"><strong>${escapeHtml(value)}</strong><span>${escapeHtml(label)}</span></div>`).join("");
   }
   if (table) table.innerHTML = learningRobotRowsMarkup(engine.scorecardTable(state.learningState));
+  const pending = pendingResultRecords();
+  const retryButton = $("retryPendingResultsBtn");
+  if (retryButton) {
+    retryButton.disabled = pendingRetryRunning || analysisInProgress || !pending.length;
+    retryButton.textContent = pending.length ? `Bekleyen sonuçları yeniden ayrıştır (${pending.length})` : "Bekleyen sonuç yok";
+  }
+  const pendingStatus = $("pendingResultsStatus");
+  if (pendingStatus && !pendingRetryRunning && !pendingStatus.textContent) {
+    pendingStatus.textContent = pending.length
+      ? `${pending.length} ham sonuç kaydı bitiriş sırası okunmayı bekliyor; tek tıkla adaptörle yeniden ayrıştırılır.`
+      : "Bekleyen ham sonuç kaydı yok.";
+  }
 }
 
 function learningDiagnosticsMarkup(report) {
@@ -6867,7 +7005,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   setBootStep("● Arayüz hazırlanıyor…", 40);
   initializeMemoryNotes();
-  // v326.1 — ağır öğrenme/IndexedDB okuması ilk boyamadan sonraya bırakılır.
+  // v326.2 — ağır öğrenme/IndexedDB okuması ilk boyamadan sonraya bırakılır.
   window.setTimeout(() => void hydrateLearningState(), 150);
   if (stateRepairNotice) {
     const noticeTarget = $("bultenUyariAlani");
@@ -7190,6 +7328,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("exportBackupBtn").addEventListener("click", exportBackup);
   $("runLearningDiagnosticsBtn")?.addEventListener("click", () => void runLearningDiagnostics());
+  $("retryPendingResultsBtn")?.addEventListener("click", () => void retryPendingResults());
   $("exportLearningBtn")?.addEventListener("click", exportLearningMemory);
   $("importLearningInput")?.addEventListener("change", (event) => {
     importLearningMemory(event.target.files?.[0]);

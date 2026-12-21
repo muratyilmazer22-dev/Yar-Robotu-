@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const script = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
 
-test('v326.1 viewport dışı kartlar content-visibility ile atlanır, ölçü hatırlanır', () => {
+test('v326.2 viewport dışı kartlar content-visibility ile atlanır, ölçü hatırlanır', () => {
   for (const selector of ['.race', '.coupon-detail', '.coupon-record', '.coupon-leg', '.kurgu-pool']) {
     const escaped = selector.replace('.', '\\.');
     assert.match(html, new RegExp(`${escaped}[^{]*\\{[^}]*content-visibility:auto`), `${selector} content-visibility`);
@@ -19,7 +19,7 @@ test('v326.1 viewport dışı kartlar content-visibility ile atlanır, ölçü h
   assert.match(html, /\.audit-report \.analysis-table-wrap[^{]*\{[^}]*content-visibility:auto/);
 });
 
-test('v326.1 ağır blur ve çok katmanlı gölge yok; kaydırma kapsayıcıları sınırlı', () => {
+test('v326.2 ağır blur ve çok katmanlı gölge yok; kaydırma kapsayıcıları sınırlı', () => {
   assert.doesNotMatch(html, /backdrop-filter\s*:/);
   assert.doesNotMatch(html, /box-shadow\s*:[^;}]*,[^;}]*box-shadow/);
   assert.match(html, /body\{[^}]*overscroll-behavior-y:contain/);
@@ -29,7 +29,7 @@ test('v326.1 ağır blur ve çok katmanlı gölge yok; kaydırma kapsayıcılar�
   assert.doesNotMatch(html, /\.analysis-table-wrap\{[^}]*contain:paint/);
 });
 
-test('v326.1 analiz listesi parçalı çizilir; küçük liste tek yazımda kalır', () => {
+test('v326.2 analiz listesi parçalı çizilir; küçük liste tek yazımda kalır', () => {
   assert.match(script, /async function appendMarkupInChunks/);
   assert.match(script, /document\.createDocumentFragment\(\)/);
   assert.match(script, /window\.requestAnimationFrame/);
@@ -38,11 +38,11 @@ test('v326.1 analiz listesi parçalı çizilir; küçük liste tek yazımda kal�
   assert.match(script, /target\.insertAdjacentHTML\("beforeend", markup\.join\(""\)\)/);
 });
 
-test('v326.1 öğrenme/IndexedDB okuması ilk boyamadan sonraya bırakılır', () => {
+test('v326.2 öğrenme/IndexedDB okuması ilk boyamadan sonraya bırakılır', () => {
   assert.match(script, /window\.setTimeout\(\(\) => void hydrateLearningState\(\), 150\)/);
 });
 
-test('v326.1 kaydırma yolunda zorunlu düzen okuması ve bloklayan dinleyici yok', () => {
+test('v326.2 kaydırma yolunda zorunlu düzen okuması ve bloklayan dinleyici yok', () => {
   assert.doesNotMatch(script, /getBoundingClientRect\(|offsetHeight|clientHeight|scrollHeight/);
   for (const match of script.matchAll(/addEventListener\(\s*["'](scroll|touchmove|wheel)["']\s*,\s*([^)]*)\)/g)) {
     assert.match(match[2], /passive:\s*true/, `${match[1]} listener must be passive`);

@@ -253,7 +253,7 @@
     @media(max-width:720px){.controls{grid-template-columns:1fr 1fr}.controls .btn{grid-column:1/-1}.results-context-controls{grid-template-columns:1fr}.bulletin-budget{grid-template-columns:1fr}}
     @media(max-width:650px){.shell{padding:14px 12px 56px}.topbar{gap:8px}.card{padding:15px}.section-nav{gap:4px;padding:5px}.section-tab{min-height:42px;padding:8px 5px;font-size:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:10px}.stat strong{font-size:17px}.results-submit-actions{position:sticky;bottom:0;z-index:5;margin:10px -15px -15px;padding:10px 15px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}.results-submit-actions .btn{width:100%;min-height:48px}.memory-actions{flex-direction:column}.memory-actions .btn{width:100%}input,select,textarea{font-size:16px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
-    /* v326.1 — viewport dışı tekrar eden kartlar çizilmez; auto intrinsic size son ölçüyü hatırlar. */
+    /* v326.2 — viewport dışı tekrar eden kartlar çizilmez; auto intrinsic size son ölçüyü hatırlar. */
     .coupon,.coupon-record,.coupon-detail,.kurgu-pool{contain:layout style}
     .coupon-record{content-visibility:auto;contain-intrinsic-size:auto 180px}
     .coupon-detail,.kurgu-pool{content-visibility:auto;contain-intrinsic-size:auto 420px}
@@ -438,9 +438,11 @@
           <div id="learningCenterStats" class="stats" aria-live="polite"></div>
           <div class="actions">
             <button class="btn" id="runLearningDiagnosticsBtn" type="button">Hafıza &amp; Doğruluk Testini Çalıştır</button>
+            <button class="btn secondary" id="retryPendingResultsBtn" type="button">Bekleyen sonuçları yeniden ayrıştır</button>
             <button class="btn secondary" id="exportLearningBtn" type="button">Öğrenme Hafızasını İndir</button>
             <label class="field-label" for="importLearningInput">Öğrenme Hafızası Geri Yükle<input id="importLearningInput" type="file" accept="application/json,.json"></label>
           </div>
+          <p id="pendingResultsStatus" class="sub" role="status" aria-live="polite"></p>
           <div id="learningDiagnosticsResult" aria-live="polite"></div>
           <div id="learningRobotTable" aria-live="polite"></div>
         </div>
@@ -647,6 +649,7 @@
   <script src="/lib/bulletin-quality.js"></script>
   <script src="/lib/coupon-results.js"></script>
   <script src="/lib/result-verification.js"></script>
+  <script src="/lib/result-format-adapter.js"></script>
   <script src="/lib/memory-merge.js"></script>
   <script src="/lib/memory-compact.js"></script>
   <script src="/lib/model-selection.js"></script>
@@ -687,6 +690,6 @@
   <script src="/lib/learning-engine.js"></script>
   <script src="/lib/learning-diagnostics.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v326.1</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v326.2</div>
 </body>
 </html>

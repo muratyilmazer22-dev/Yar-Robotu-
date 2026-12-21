@@ -28,7 +28,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "1473ea2e222774dc11b2d604d7f287af5fb6ca62e48253a1ac74d761a6efea9f",
+    "index.html": "44fdf9419b8b410f87cc49241aa631b89c19d058b37461288a591aeba988b295",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -168,6 +168,7 @@
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
     "lib/result-context.js": "b8c752eaa2fccc5219cde7685183825982a3ea6c4a9d9841c2892c6d658eaf2d",
     "lib/result-evidence.js": "ba9d12a21084aadc854e978555707696a0bdf0fe4a5a99550f7074367b4f7a34",
+    "lib/result-format-adapter.js": "dc53d4c0bcbe33e1511d2efce0af0d1e40d2dc6730878b4fd9f8087154b781ce",
     "lib/result-identity-guard.js": "12a77254e2c9cdffd7878aa9c1c691feec36dcfcba33cb50e337fade5028cf9c",
     "lib/result-verification.js": "19f4586a7949c87cf4f0bce70f525fefe08892898b0f0db5b078449912684f78",
     "lib/robot-telemetry.js": "0c0f29b81284c05f6baba9de6500de9012c52ab3da97b74b1082d7834aac3f08",
@@ -208,7 +209,7 @@
     "parser.js": "f9de52f96d51ee626c976dab6a7f428fa5c7538824cbdd17b51595d1977d9bca",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "f9db2a78838e5e93cceb4e7dbabfea5c5c7836ebbe019e7f2b906441fcf3aaa6",
-    "script.js": "205e354e7953ed372c82a2531f2ba2972cbb015dc8be9e684690a0b952dde054",
+    "script.js": "a8d64406b99e66b85ec541399f74b3716441bf471ec3bafc9318ee022f1d3576",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -235,7 +236,7 @@
     "scripts/ui-health-check.js": "ab148fddd6fc183f65a8038c1e4ac8c7606e66c880c304412e5bae5780aad895",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "384a4dfe317da8f101c68855c7582b041ea91610e5dfa5887bd76c58cbd9b16a",
+    "service-worker.js": "b6094d046b446f98efabfc25ec08ffd5c7c15c483068ee623c9c0dc2225023ab",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -7506,6 +7507,34 @@
       "approvedBy": "kullanici",
       "date": "2026-12-21",
       "reason": "v326.1 final whitespace cleanup (CSS bos satirlar)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "44fdf9419b8b410f87cc49241aa631b89c19d058b37461288a591aeba988b295",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.2 TJK sonuç format adaptörü, bekleyen sonuç kurtarma, sürüm ve script/SW kablolaması"
+    },
+    {
+      "file": "lib/result-format-adapter.js",
+      "sha256": "dc53d4c0bcbe33e1511d2efce0af0d1e40d2dc6730878b4fd9f8087154b781ce",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.2 TJK sonuç format adaptörü, bekleyen sonuç kurtarma, sürüm ve script/SW kablolaması"
+    },
+    {
+      "file": "script.js",
+      "sha256": "a8d64406b99e66b85ec541399f74b3716441bf471ec3bafc9318ee022f1d3576",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.2 TJK sonuç format adaptörü, bekleyen sonuç kurtarma, sürüm ve script/SW kablolaması"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "b6094d046b446f98efabfc25ec08ffd5c7c15c483068ee623c9c0dc2225023ab",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.2 TJK sonuç format adaptörü, bekleyen sonuç kurtarma, sürüm ve script/SW kablolaması"
     }
   ]
 }
