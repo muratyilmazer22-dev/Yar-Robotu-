@@ -143,6 +143,40 @@ test('v326.0 bulut yapılandırması ortam değişkenlerinden doğru okunur', ()
   assert.equal(storage.cloudConfig({ SUPABASE_URL: 'https://x' }).configured, false);
 });
 
+test('v326.2 Supabase NEXT_PUBLIC adları ve yeni secret/publishable anahtarları okunur', () => {
+  const publishable = storage.cloudConfig({
+    NEXT_PUBLIC_SUPABASE_URL: 'https://fgxtjxvnniokaexhuljm.supabase.co',
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test'
+  });
+  assert.equal(publishable.provider, 'supabase');
+  assert.equal(publishable.configured, true);
+  assert.equal(publishable.key, 'sb_publishable_test');
+  assert.equal(publishable.keyKind, 'publishable');
+
+  const secret = storage.cloudConfig({
+    NEXT_PUBLIC_SUPABASE_URL: 'https://fgxtjxvnniokaexhuljm.supabase.co',
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
+    SUPABASE_SECRET_KEY: 'sb_secret_test'
+  });
+  assert.equal(secret.key, 'sb_secret_test');
+  assert.equal(secret.keyKind, 'secret');
+
+  const both = storage.cloudConfig({
+    SUPABASE_URL: 'https://supabase.example',
+    SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_test',
+    DATABASE_URL: 'postgres://neon.example/db'
+  });
+  assert.equal(both.provider, 'supabase');
+
+  const forced = storage.cloudConfig({
+    SUPABASE_URL: 'https://supabase.example',
+    SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_test',
+    DATABASE_URL: 'postgres://neon.example/db',
+    LEARNING_STORE: 'postgres'
+  });
+  assert.equal(forced.provider, 'postgres');
+});
+
 test('v326.0 modül kaynağı DOM/ağ/Math.random içermez; depolama adaptörleri enjekte edilir', () => {
   const source = read('lib/learning-storage.js');
   assert.doesNotMatch(source, /Math\.random/);

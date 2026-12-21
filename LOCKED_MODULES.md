@@ -1,6 +1,6 @@
-# Kilitli Modüller — v326.2
+# Kilitli Modüller — v326.3
 
-Bu dosya, Yarış Robotu'nun **v326.2** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v326.3** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -84,11 +84,11 @@ kendi öğrenme kayıtlarını saklar ve raporlar.
 
 | Dosya | Rol | v326.0 sözleşmesi |
 |---|---|---|
-| `lib/learning-storage.js` | Hibrit kalıcı hafıza | `createHybridStore`, IndexedDB/localStorage/bulut adaptörleri, `mergeLearningStates`, `exportJson/importJson`, `probeAdapter`; bulut `SUPABASE_URL`/`POSTGRES_URL` |
+| `lib/learning-storage.js` | Hibrit kalıcı hafıza | `createHybridStore`, IndexedDB/localStorage/bulut adaptörleri, `mergeLearningStates`, `exportJson/importJson`, `probeAdapter`; `SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_URL` + secret/publishable, `SUPABASE_POSTGRES_URL`/`POSTGRES_URL`; `LEARNING_STORE=postgres` |
 | `lib/robot-telemetry.js` | Karar defteri | 29 robotun ham delta/etiket/bayrağı (`captureBotDeltas`), Baş Orkestratör kupon/tek/banko/bütçe snapshot'ı; girdi mutasyonsuz |
 | `lib/learning-engine.js` | İstatistiksel öğrenme | Robot karnesi, EWMA (adım ±%15, katsayı 0.50–1.50, 3 örneklem), orkestratör sapması, kök neden, walk-forward |
 | `lib/learning-diagnostics.js` | Teşhis | WRITE→READ→VERIFY→PERSIST→CLEANUP hafıza testi + kronolojik eğitim/test doğruluk testi |
-| `api/learning-sync.js` | Bulut senkronu | GET/PUT/DELETE; Postgres tablosu otomatik; Supabase REST; yoksa `{cloud:false}` |
+| `api/learning-sync.js` | Bulut senkronu | GET/PUT/DELETE; Postgres tablosu otomatik; Supabase REST; durum ucu tablo/anahtar yoklar (`cloud_table_missing`, `cloud_auth_failed`); yoksa `{cloud:false}` |
 | `tests/*v326*.test.js` | Regresyon | Depolama, telemetri, öğrenme, teşhis, bulut API ve kablolama |
 
 ## 1e. Arayüz Performans Kilidi — `UI_PERF_LOCK` (v326.1)

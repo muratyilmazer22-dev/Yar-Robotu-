@@ -25,6 +25,7 @@ npm start
 - `apiKey` — Firebase Web API anahtarı
 - `DATABASE_URL` — PostgreSQL bağlantı adresi
 - `SUPABASE_POSTGRES_URL` / `SUPABASE_POSTGRES_URL_NON_POOLING` — alternatif Supabase bağlantı adları
+- `SUPABASE_URL` veya `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_SECRET_KEY` — `/api/learning-sync` üzerinden kalıcı öğrenme hafızası
 - `CRON_SECRET` — `/api/model-refresh` cron çağrılarını doğrulamak için
 
 ## Veritabanı
@@ -36,7 +37,20 @@ db/migrations/20261207_core_tables.sql
 db/migrations/20261204_bulletin_fiction_documents.sql
 ```
 
-`20261207_core_tables.sql` yarış arşivi, model hafızası, kullanıcı hafızası ve eğitim kayıtlarını; `20261204_bulletin_fiction_documents.sql` Kurgu Studio belgelerini oluşturur. İkisi de tekrar çalıştırılabilir.
+`20261207_core_tables.sql` yarış arşivi, model hafızası, kullanıcı hafızası ve eğitim kayıtlarını; `20261204_bulletin_fiction_documents.sql` Kurgu Studio belgelerini oluşturur. `20261221_learning_state.sql` Supabase/PostgreSQL üzerindeki kalıcı öğrenme hafızası tablosunu oluşturur. Üçü de tekrar çalıştırılabilir.
+
+### Supabase öğrenme hafızası
+
+Ayrıntılı Vercel kurulumu: [`docs/SUPABASE-VERCEL.md`](docs/SUPABASE-VERCEL.md).
+
+`/api/learning-sync` Supabase REST ile `public.learning_state` tablosuna yazar/okur. Vercel'de en az şu değişkenleri tanımlayın:
+
+```text
+SUPABASE_URL=https://<proje>.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=<service_role veya sb_secret_...>
+```
+
+`NEXT_PUBLIC_SUPABASE_URL` ve `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` adları da okunur; ancak publishable anahtar RLS'i bypass etmez. Tabloyu Supabase SQL Editor'da `db/migrations/20261221_learning_state.sql` ile oluşturun. Alternatif olarak `SUPABASE_POSTGRES_URL` / `SUPABASE_DB_URL` verirseniz `/api/learning-sync` tabloyu ilk kullanımda otomatik oluşturur. Hem Supabase hem Neon tanımlıysa öğrenme katmanı Supabase'i kullanır; `LEARNING_STORE=postgres` ile PostgreSQL'e dönebilirsiniz. Tablo yoksa veya anahtar yetkisizse Öğrenme Merkezi bulut yerine yerel IndexedDB/JSON yedeğine düşer ve nedeni yazar; veri kaybı olmaz.
 
 ## API yüzeyi
 

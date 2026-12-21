@@ -96,3 +96,32 @@ test('v326.0 Supabase tablosu yoksa açıklayıcı 503 döner (sessiz veri kayb�
   const store = createSupabaseStore({ url: 'https://x', key: 'k', fetchImpl: async () => ({ ok: false, status: 404, json: async () => ({}) }) });
   await assert.rejects(() => store.get('learning-state'), (error) => error.code === 'cloud_table_missing');
 });
+
+test('v326.2 NEXT_PUBLIC Supabase adlarıyla durum ucu tabloyu yoklar; eksik tablo cloud:false döner', async () => {
+  const fetchImpl = async () => ({ ok: false, status: 404, json: async () => ({ code: 'PGRST205', message: "Could not find the table 'public.learning_state'" }) });
+  const handler = createLearningSyncHandler({
+    env: { NEXT_PUBLIC_SUPABASE_URL: 'https://x', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test' },
+    fetchImpl
+  });
+  const res = mockRes();
+  await handler({ method: 'GET', headers: {}, query: {} }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.cloud, false);
+  assert.equal(res.body.configured, true);
+  assert.equal(res.body.ready, false);
+  assert.equal(res.body.code, 'cloud_table_missing');
+  assert.match(res.body.error, /20261221_learning_state/);
+});
+
+test('v326.2 publishable anahtar yetkisizse durum ucu cloud:false + cloud_auth_failed döner', async () => {
+  const fetchImpl = async () => ({ ok: false, status: 401, json: async () => ({ message: 'permission denied' }) });
+  const handler = createLearningSyncHandler({
+    env: { SUPABASE_URL: 'https://x', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test' },
+    fetchImpl
+  });
+  const res = mockRes();
+  await handler({ method: 'GET', headers: {}, query: {} }, res);
+  assert.equal(res.body.cloud, false);
+  assert.equal(res.body.code, 'cloud_auth_failed');
+  assert.match(res.body.error, /SERVICE_ROLE_KEY/);
+});
