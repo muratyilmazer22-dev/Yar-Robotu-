@@ -1,0 +1,98 @@
+// v326.0 — Bulut öğrenme senkronu API testleri.
+// Kapsam: bulut yapılandırılmadığında dürüst yerel mod, Supabase REST yolu,
+// anahtar/biçim/boyut doğrulaması ve silme.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { createLearningSyncHandler, createSupabaseStore, MAX_VALUE_BYTES } = require('../api/learning-sync.js');
+
+function mockRes() {
+  return {
+    statusCode: 200,
+    headers: {},
+    body: null,
+    setHeader(key, value) { this.headers[key] = value; },
+    status(code) { this.statusCode = code; return this; },
+    json(body) { this.body = body; return this; }
+  };
+}
+
+test('v326.0 bulut tanımlı değilken API 200 { cloud:false } döner (yerel yol kesintisiz)', async () => {
+  const handler = createLearningSyncHandler({ env: {}, clock: () => 1766000000000 });
+  const res = mockRes();
+  await handler({ method: 'GET', headers: {}, query: {} }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.cloud, false);
+  assert.match(res.body.message, /IndexedDB/);
+});
+
+test('v326.0 Supabase REST yoluyla yazma, okuma ve silme çalışır', async () => {
+  const rows = new Map();
+  const fetchImpl = async (url, init = {}) => {
+    const method = init.method || 'GET';
+    const parsed = new URL(url);
+    if (method === 'POST') {
+      const body = JSON.parse(init.body);
+      rows.set(body.owner_key, { value: body.value, updated_at: body.updated_at });
+      return { ok: true, status: 201, json: async () => [body] };
+    }
+    if (method === 'DELETE') {
+      const key = decodeURIComponent(parsed.searchParams.get('owner_key') || '').replace(/^eq\./, '');
+      rows.delete(key);
+      return { ok: true, status: 204, json: async () => null };
+    }
+    const key = decodeURIComponent(parsed.searchParams.get('owner_key') || '').replace(/^eq\./, '');
+    const row = rows.get(key);
+    return { ok: true, status: 200, json: async () => (row ? [{ value: row.value, updated_at: row.updated_at }] : []) };
+  };
+  const env = { SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'secret' };
+  const handler = createLearningSyncHandler({ env, fetchImpl, clock: () => 1766000000000 });
+
+  const statusRes = mockRes();
+  await handler({ method: 'GET', headers: {}, query: {} }, statusRes);
+  assert.equal(statusRes.body.cloud, true);
+  assert.equal(statusRes.body.provider, 'supabase');
+
+  const putRes = mockRes();
+  await handler({ method: 'PUT', headers: {}, query: { key: 'learning-state' }, body: { key: 'learning-state', value: { samples: { races: 4 } } } }, putRes);
+  assert.equal(putRes.statusCode, 200);
+  assert.equal(putRes.body.ok, true);
+
+  const getRes = mockRes();
+  await handler({ method: 'GET', headers: {}, query: { key: 'learning-state' } }, getRes);
+  assert.equal(getRes.body.cloud, true);
+  assert.equal(getRes.body.value.samples.races, 4);
+
+  const delRes = mockRes();
+  await handler({ method: 'DELETE', headers: {}, query: { key: 'learning-state' } }, delRes);
+  assert.equal(delRes.body.ok, true);
+});
+
+test('v326.0 API geçersiz anahtar, eksik gövde ve aşırı boyutu reddeder', async () => {
+  const fetchImpl = async () => ({ ok: true, status: 200, json: async () => [] });
+  const handler = createLearningSyncHandler({ env: { SUPABASE_URL: 'https://x', SUPABASE_SERVICE_ROLE_KEY: 'k' }, fetchImpl });
+  const invalidKey = mockRes();
+  await handler({ method: 'GET', headers: {}, query: { key: 'kötü anahtar!' } }, invalidKey);
+  assert.equal(invalidKey.statusCode, 400);
+  assert.equal(invalidKey.body.code, 'invalid_key');
+
+  const invalidBody = mockRes();
+  await handler({ method: 'PUT', headers: {}, query: { key: 'learning-state' }, body: { key: 'other', value: {} } }, invalidBody);
+  assert.equal(invalidBody.statusCode, 400);
+
+  const tooLarge = mockRes();
+  await handler({ method: 'PUT', headers: {}, query: { key: 'learning-state' }, body: { key: 'learning-state', value: { text: 'x'.repeat(MAX_VALUE_BYTES) } } }, tooLarge);
+  assert.equal(tooLarge.statusCode, 413);
+  assert.equal(tooLarge.body.code, 'value_too_large');
+});
+
+test('v326.0 LEARNING_SYNC_TOKEN tanımlıysa yetkisiz istek reddedilir', async () => {
+  const handler = createLearningSyncHandler({ env: { LEARNING_SYNC_TOKEN: 'abc' }, fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({}) }) });
+  const res = mockRes();
+  await handler({ method: 'GET', headers: {}, query: {} }, res);
+  assert.equal(res.statusCode, 401);
+});
+
+test('v326.0 Supabase tablosu yoksa açıklayıcı 503 döner (sessiz veri kaybı yok)', async () => {
+  const store = createSupabaseStore({ url: 'https://x', key: 'k', fetchImpl: async () => ({ ok: false, status: 404, json: async () => ({}) }) });
+  await assert.rejects(() => store.get('learning-state'), (error) => error.code === 'cloud_table_missing');
+});

@@ -428,6 +428,20 @@
           <p id="isolatedLearningStatus" class="sub" role="status" aria-live="polite"></p>
         </div>
 
+        <div class="card" id="learningCenterCard">
+          <h2>Öğrenme Merkezi, Hafıza Durumu &amp; Doğruluk Testi</h2>
+          <p class="sub">Arşivdeki gerçek sonuçlarla robot karnesi, Baş Orkestratör sapması ve kalıcı hafıza sağlığı. Ağır tarama arayüzü kilitlemeden arka planda çalışır; sonuçlar geldikçe güncellenir. Puanlama ağırlıkları, KURAL A bütçe dağıtımı ve kupon matematiği değişmez.</p>
+          <p id="learningCenterStatus" class="sub" role="status" aria-live="polite">Öğrenme merkezi hazırlanıyor…</p>
+          <div id="learningCenterStats" class="stats" aria-live="polite"></div>
+          <div class="actions">
+            <button class="btn" id="runLearningDiagnosticsBtn" type="button">Hafıza &amp; Doğruluk Testini Çalıştır</button>
+            <button class="btn secondary" id="exportLearningBtn" type="button">Öğrenme Hafızasını İndir</button>
+            <label class="field-label" for="importLearningInput">Öğrenme Hafızası Geri Yükle<input id="importLearningInput" type="file" accept="application/json,.json"></label>
+          </div>
+          <div id="learningDiagnosticsResult" aria-live="polite"></div>
+          <div id="learningRobotTable" aria-live="polite"></div>
+        </div>
+
         <div class="card">
           <h2>Sonuç bülteni · hafızaya kaydet</h2>
           <p class="sub">Sonuç tablosunu olduğu gibi yapıştırın; tarih ve hipodrom satırı otomatik okunur. Hipodrom adı uydurulmaz.</p>
@@ -665,7 +679,11 @@
   <script src="/lib/distance-weight-tracker.js"></script>
   <script src="/lib/omni-paste-parser.js"></script>
   <script src="/lib/race-type-lock.js"></script>
+  <script src="/lib/learning-storage.js"></script>
+  <script src="/lib/robot-telemetry.js"></script>
+  <script src="/lib/learning-engine.js"></script>
+  <script src="/lib/learning-diagnostics.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v325.1.1</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v326.0</div>
 </body>
 </html>

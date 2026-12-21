@@ -1,6 +1,6 @@
-# Kilitli Modüller — v325.1.1
+# Kilitli Modüller — v326.0
 
-Bu dosya, Yarış Robotu'nun **v325.1.1** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v326.0** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -75,6 +75,25 @@ robotu satırında (`#trackerRobotKurgu` / `#trackerRobotAnaliz`) gösterilir.
 **Çift kilit kuralı:** `DOMESTIC_CORE_LOCK` ve `FOREIGN_ENGINE_LOCK` ayrı ayrı yeşil olmadan
 push/deploy yoktur. Yabancı motor dosyası `lib/system-lock.json` kapsamındadır ve onaysız
 değiştirilemez.
+
+## 1d. Öğrenme Katmanı Kilidi — `LEARNING_LAYER_LOCK` (v326.0)
+
+Yerli çekirdekten **tamamen ayrı** izole öğrenme ve teşhis katmanı. `scoring.js` ağırlıkları,
+KURAL A bütçe dağıtımı, kupon matematiği ve arşiv veri şeması **değişmez**; bu katman yalnız
+kendi öğrenme kayıtlarını saklar ve raporlar.
+
+| Dosya | Rol | v326.0 sözleşmesi |
+|---|---|---|
+| `lib/learning-storage.js` | Hibrit kalıcı hafıza | `createHybridStore`, IndexedDB/localStorage/bulut adaptörleri, `mergeLearningStates`, `exportJson/importJson`, `probeAdapter`; bulut `SUPABASE_URL`/`POSTGRES_URL` |
+| `lib/robot-telemetry.js` | Karar defteri | 29 robotun ham delta/etiket/bayrağı (`captureBotDeltas`), Baş Orkestratör kupon/tek/banko/bütçe snapshot'ı; girdi mutasyonsuz |
+| `lib/learning-engine.js` | İstatistiksel öğrenme | Robot karnesi, EWMA (adım ±%15, katsayı 0.50–1.50, 3 örneklem), orkestratör sapması, kök neden, walk-forward |
+| `lib/learning-diagnostics.js` | Teşhis | WRITE→READ→VERIFY→PERSIST→CLEANUP hafıza testi + kronolojik eğitim/test doğruluk testi |
+| `api/learning-sync.js` | Bulut senkronu | GET/PUT/DELETE; Postgres tablosu otomatik; Supabase REST; yoksa `{cloud:false}` |
+| `tests/*-v326.test.js` | Regresyon | Depolama, telemetri, öğrenme, teşhis ve kablolama |
+
+**Sınır:** Öğrenilen katsayılar canlı `scoring.js` ağırlıklarına **yazılmaz**; 5 katlı
+walk-forward + champion–challenger kapısı geçmeden çekirdek ağırlık değişmez. Öğrenme Merkezi
+bunu şeffaf raporlar.
 
 ## 1c. Sonuç/Öğrenme Bağlantı Kilidi — `RESULT_LEARNING_LOCK` (v323.0 · v323.1 bülten upsert)
 

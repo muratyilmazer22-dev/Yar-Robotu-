@@ -13,6 +13,9 @@
     },
     "api/result-image-ocr.js": {
       "maxDuration": 30
+    },
+    "api/learning-sync.js": {
+      "maxDuration": 15
     }
   },
   "outputDirectory": ".",

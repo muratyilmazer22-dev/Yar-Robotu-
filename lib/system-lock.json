@@ -1,8 +1,8 @@
 {
-  "lockedAt": "2026-12-20",
+  "lockedAt": "2026-12-21",
   "files": {
     ".github/workflows/auto-deploy.yml": "76d7786c7e8fb95d7a6e561813ed46ee55362c8510f1047083c46fe400428979",
-    ".github/workflows/ci-lock.yml": "70db511ec9db57f14d69e07911b29dcf2bc5ce610ca66d375267cca6939ac59e",
+    ".github/workflows/ci-lock.yml": "8330606194e5918ef0e0caf346146bd45fca5869b7e54a9981a392362b1dc07b",
     ".github/workflows/gate-summary.yml": "7d6cce886abb590bce25be7a09b05f434bde757bc30693c7b6293320c7db12c6",
     ".github/workflows/health-check.yml": "2afb7e4662676f34957e4b9f021c61e3faf244d141e25fc3fe8ca4ef464add17",
     ".github/workflows/import-tjk.yml": "be91a710d7359249d9660f407888c24dd9da7470351a28e55e0123b49a247464",
@@ -11,6 +11,7 @@
     "api/backtest.js": "c8ea4ea571c9744805235c5e31d084c5e2988209cfad574b407e4a29437e465f",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
+    "api/learning-sync.js": "e63cda592baa82a90d71b78f2a6ee23d1768fbd98725cac477415e0abd3135ff",
     "api/model-refresh.js": "45012de5f6bea1fe333863d88f58c808ece8f34e2fb2d5e438ed95978bf3f229",
     "api/result-image-ocr.js": "f114459614e49549000479a0661dcaa2d6d61c90159b3b1f7b229121c201f7ce",
     "api/result-image.js": "80c0e988a99cb4987ee2a5c6e900df974da4848acaf29a5e0647814fbd97943f",
@@ -27,7 +28,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "65d79b068c5f5a3fbe586a95019d07f38e026f292e713428f364f1232711fb94",
+    "index.html": "0fa71a45a186e0399436d26f498a07ca1620cfbf69fc1f33120f83513527d439",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -129,10 +130,13 @@
     "lib/intelligence/support.js": "83a61fd03abc6ed8e2a44b0beddeae487a4786e4f967d116f42bad8071b74bec",
     "lib/intelligence/surprise.js": "8620b609717531ac490b73615d080157c042fb0eb0eb9e5dac1f738b34fc37d8",
     "lib/jockey-pair.js": "987e4c4c40bbe8f2f135087b8d37ff5c0d97add76415af53724dfc8fe846b119",
+    "lib/learning-diagnostics.js": "857d0f4fc34a7fb29461e3988ed76634aa62c1afd0c389dc83913bfe020777a2",
+    "lib/learning-engine.js": "c0b2e8aeb76ea7576d7e5d0c3902b5dba8a9b31168126053a56fe1764115a02a",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
+    "lib/learning-storage.js": "bd95a3a5911aaa17bfef8686b8551d9595756eecb1b2229fa00ab3643869fd66",
     "lib/maiden-protection.js": "c72c4d4931f397e7f0440bcea4e8582261f0910ccc2a3386aa1b222858e25450",
     "lib/master-audit-gate.js": "6d77854d7ee35280f01c9989b812a5e639b44e119eb29b924d6191d17e52dcb9",
-    "lib/memory-compact.js": "c7717069516fefea1d65362e6de7036c4b1f33c216b57e58052a358f931f32fc",
+    "lib/memory-compact.js": "3d9ac303708735ecd39bc4f5dbbebc5dc2582354269595f5ca541740b0e45c75",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "74c0ef1145499953f8fb80c95294dc2cd77a83f329dfbcc72c53b4107d1c360b",
     "lib/model-version.js": "ac792e235970cb39f0e18bb7c06b0f7a0c5f2164ef809dba7d23e7d0ba39355f",
@@ -166,6 +170,7 @@
     "lib/result-evidence.js": "ba9d12a21084aadc854e978555707696a0bdf0fe4a5a99550f7074367b4f7a34",
     "lib/result-identity-guard.js": "12a77254e2c9cdffd7878aa9c1c691feec36dcfcba33cb50e337fade5028cf9c",
     "lib/result-verification.js": "19f4586a7949c87cf4f0bce70f525fefe08892898b0f0db5b078449912684f78",
+    "lib/robot-telemetry.js": "0c0f29b81284c05f6baba9de6500de9012c52ab3da97b74b1082d7834aac3f08",
     "lib/rules-config.js": "4a7ff5d561a4e0d1923dce8cf855d666a8d2092338cf085da25050078d754f5c",
     "lib/rules-version.js": "e3177b3a22e7cf8db046f0bc888ccffcc009b6b7c5a52aae15cc5a0fc79fcc6a",
     "lib/serverless/firebase-config.js": "7ad5796239e79656e460cfc295a22f4f2a0ad296e0ed3043f7adb98dcbf1dac9",
@@ -203,7 +208,7 @@
     "parser.js": "f9de52f96d51ee626c976dab6a7f428fa5c7538824cbdd17b51595d1977d9bca",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "f9db2a78838e5e93cceb4e7dbabfea5c5c7836ebbe019e7f2b906441fcf3aaa6",
-    "script.js": "18f9a0fe3b156eb8b037699caee837e6148f3fddc51734170150b6f3862e02af",
+    "script.js": "500ac3b6fdb93ebc550164098d631b7c3a4ca1d43305d6398fb556fca17f248e",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -230,7 +235,7 @@
     "scripts/ui-health-check.js": "949584890a447416bc0c6b705ea6cfbb82f8781e84350b5e14b29891ec4d070d",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "44f38729e0e64a4d7f5c774bc6177ffc544e0a1c361ad1caf705b199acf9aa6f",
+    "service-worker.js": "e8046b14ed7743317ef5002c9671776870248a8f0bb19b878679628e6ed8352a",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -247,7 +252,7 @@
     "src/engine/v309/prng.ts": "89ec828db0d579b20098fc2c6eefd0d78e8892ccc571c6154757b56f2105cdfe",
     "src/engine/v309/types.ts": "45125bc2de7fd672f35c8b93ad453417e5c78359cfd1d498608321f8aa3046fe",
     "src/engine/v309/workoutSpeedRobot.ts": "87f3f7826b1c1a32c908c9264c3a851f36ccc1f3377167ef830ad132f21b9310",
-    "vercel.json": "27c393409267519fce14502a0cd9bd0ee0f2d742ecb3ae094e4ddbedf34b1334"
+    "vercel.json": "e69eee708118dd81f9d71606ebe790ff677cea8523d9941d8e0bbf12de8844f6"
   },
   "approvals": [
     {
@@ -7354,6 +7359,111 @@
       "approvedBy": "kullanici",
       "date": "2026-12-20",
       "reason": "v325.1.1: OMNI baslik koruma ve yardimci blok strip; surum/cache hizasi"
+    },
+    {
+      "file": ".github/workflows/ci-lock.yml",
+      "sha256": "5669af5842a149416ada66f840fdb31e4c4609982c980efca005a4b8885cf46a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.0 ogrenme katmani: yeni izole learning-storage/robot-telemetry/learning-engine/learning-diagnostics + api/learning-sync + Ogrenme Merkezi UI + SW onbellegi + CI adimi. Cekirdek puanlama, KURAL A, kupon ve arsiv semasi degismedi."
+    },
+    {
+      "file": "api/learning-sync.js",
+      "sha256": "e63cda592baa82a90d71b78f2a6ee23d1768fbd98725cac477415e0abd3135ff",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.0 ogrenme katmani: yeni izole learning-storage/robot-telemetry/learning-engine/learning-diagnostics + api/learning-sync + Ogrenme Merkezi UI + SW onbellegi + CI adimi. Cekirdek puanlama, KURAL A, kupon ve arsiv semasi degismedi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "0fa71a45a186e0399436d26f498a07ca1620cfbf69fc1f33120f83513527d439",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.0 ogrenme katmani: yeni izole learning-storage/robot-telemetry/learning-engine/learning-diagnostics + api/learning-sync + Ogrenme Merkezi UI + SW onbellegi + CI adimi. Cekirdek puanlama, KURAL A, kupon ve arsiv semasi degismedi."
+    },
+    {
+      "file": "lib/learning-diagnostics.js",
+      "sha256": "857d0f4fc34a7fb29461e3988ed76634aa62c1afd0c389dc83913bfe020777a2",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.0 ogrenme katmani: yeni izole learning-storage/robot-telemetry/learning-engine/learning-diagnostics + api/learning-sync + Ogrenme Merkezi UI + SW onbellegi + CI adimi. Cekirdek puanlama, KURAL A, kupon ve arsiv semasi degismedi."
+    },
+    {
+      "file": "lib/learning-engine.js",
+      "sha256": "0db4bd0be593925166a4284f5f0e8d087c22dcd1cc8ff12661a09f40f5dbd438",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.0 ogrenme katmani: yeni izole learning-storage/robot-telemetry/learning-engine/learning-diagnostics + api/learning-sync + Ogrenme Merkezi UI + SW onbellegi + CI adimi. Cekirdek puanlama, KURAL A, kupon ve arsiv semasi degismedi."
+    },
+    {
+      "file": "lib/learning-storage.js",
+      "sha256": "68cd927e0939ea50a134c1d23587d9004d0ef70c63ecc9a96a439102bb12142f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.0 ogrenme katmani: yeni izole learning-storage/robot-telemetry/learning-engine/learning-diagnostics + api/learning-sync + Ogrenme Merkezi UI + SW onbellegi + CI adimi. Cekirdek puanlama, KURAL A, kupon ve arsiv semasi degismedi."
+    },
+    {
+      "file": "lib/robot-telemetry.js",
+      "sha256": "0c0f29b81284c05f6baba9de6500de9012c52ab3da97b74b1082d7834aac3f08",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.0 ogrenme katmani: yeni izole learning-storage/robot-telemetry/learning-engine/learning-diagnostics + api/learning-sync + Ogrenme Merkezi UI + SW onbellegi + CI adimi. Cekirdek puanlama, KURAL A, kupon ve arsiv semasi degismedi."
+    },
+    {
+      "file": "script.js",
+      "sha256": "500ac3b6fdb93ebc550164098d631b7c3a4ca1d43305d6398fb556fca17f248e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.0 ogrenme katmani: yeni izole learning-storage/robot-telemetry/learning-engine/learning-diagnostics + api/learning-sync + Ogrenme Merkezi UI + SW onbellegi + CI adimi. Cekirdek puanlama, KURAL A, kupon ve arsiv semasi degismedi."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "e8046b14ed7743317ef5002c9671776870248a8f0bb19b878679628e6ed8352a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.0 ogrenme katmani: yeni izole learning-storage/robot-telemetry/learning-engine/learning-diagnostics + api/learning-sync + Ogrenme Merkezi UI + SW onbellegi + CI adimi. Cekirdek puanlama, KURAL A, kupon ve arsiv semasi degismedi."
+    },
+    {
+      "file": "vercel.json",
+      "sha256": "e69eee708118dd81f9d71606ebe790ff677cea8523d9941d8e0bbf12de8844f6",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.0 ogrenme katmani: yeni izole learning-storage/robot-telemetry/learning-engine/learning-diagnostics + api/learning-sync + Ogrenme Merkezi UI + SW onbellegi + CI adimi. Cekirdek puanlama, KURAL A, kupon ve arsiv semasi degismedi."
+    },
+    {
+      "file": ".github/workflows/ci-lock.yml",
+      "sha256": "8330606194e5918ef0e0caf346146bd45fca5869b7e54a9981a392362b1dc07b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.0: ci-lock v326 test adimi + learning-engine kok neden weightFit iyilestirmesi"
+    },
+    {
+      "file": "lib/learning-engine.js",
+      "sha256": "c0b2e8aeb76ea7576d7e5d0c3902b5dba8a9b31168126053a56fe1764115a02a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.0: ci-lock v326 test adimi + learning-engine kok neden weightFit iyilestirmesi"
+    },
+    {
+      "file": "lib/memory-compact.js",
+      "sha256": "3d9ac303708735ecd39bc4f5dbbebc5dc2582354269595f5ca541740b0e45c75",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.0: robotLedger kalici hafizada 120 kayitla sinirlandirilir (depolama sismesi onlenir)"
+    },
+    {
+      "file": "lib/learning-storage.js",
+      "sha256": "e6c9b90b3701fc68100f23473a4eb84fe1d9fa85e5473b9c8819e8609f21ab40",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.0: bulut tanimli degilken probe yalniz yerel adimlari raporlar (isConfigured)"
+    },
+    {
+      "file": "lib/learning-storage.js",
+      "sha256": "bd95a3a5911aaa17bfef8686b8551d9595756eecb1b2229fa00ab3643869fd66",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v326.0: bulut yapilandirilmadiginda load/save ag cagrisi yapmaz (performans + kesintisiz yerel)"
     }
   ]
 }

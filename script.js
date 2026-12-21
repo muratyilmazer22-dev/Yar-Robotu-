@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v325.1.1";
+const APP_VERSION = "v326.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -453,7 +453,7 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
   }
 const MEMORY_NOTE_CATEGORIES = Object.freeze({ analysis: "At analizi / NotebookLM", gallop: "Galop / sprint", pedigree: "Soy kütüğü / orijin", race: "Koşu / hipodrom notu", general: "Genel not" });
 const MAX_MEMORY_NOTE_CHARACTERS = 50000;
-const DEFAULT_STATE = { version: 4, predictions: [], outcomes: [], coupons: [], bulletins: [], memoryNotes: [], couponArchiveDomestic: [], couponArchiveForeign: [], modelWeights: { ...BASE_WEIGHTS }, lastGoodModelWeights: { ...BASE_WEIGHTS }, modelWeightVersions: [], contextWeights: {} };
+const DEFAULT_STATE = { version: 4, predictions: [], outcomes: [], coupons: [], bulletins: [], memoryNotes: [], couponArchiveDomestic: [], couponArchiveForeign: [], modelWeights: { ...BASE_WEIGHTS }, lastGoodModelWeights: { ...BASE_WEIGHTS }, modelWeightVersions: [], contextWeights: {}, learningState: null, robotLedger: null };
 const STATE_SCHEMA_VERSION = window.RaceStateSchema?.STATE_SCHEMA_VERSION || DEFAULT_STATE.version;
 let stateRepairNotice = "";
 
@@ -668,6 +668,8 @@ function applyLateStartupRestore(restoredState, revisionAtFallback) {
   updateMemory();
   renderTrainingReport();
   renderCouponHistory();
+  renderLearningCenter();
+  void hydrateLearningState();
   if (localChangesExist) {
     void persistStateLocally().then((saved) => {
       if (!saved) showMessage($("ogrenmeLogAlani"), "Gecikmeli hafıza birleştirildi ancak kalıcı kayıt doğrulanamadı; yedeği indirin.", "error");
@@ -4818,6 +4820,23 @@ async function runAnalysis(onProgress) {
   }));
   updateRankingChangeWarning(lastAnalysis, couponDate, couponCity);
   state.predictions = mergePredictionHistory(state.predictions, lastAnalysis);
+  // v326.0 — KARAR DEFTERİ: analizdeki tüm robotların ham sinyalleri ve Baş Orkestratör
+  // kararları izole deftere yazılır. Puanlama/kupon nesneleri DEĞİŞMEZ; yalnız okunur.
+  if (ensureLearningState() && window.RaceRobotTelemetry) {
+    const rankedByRace = {};
+    openRaces.forEach((race, index) => { rankedByRace[Number(race.no)] = results[index]; });
+    state.robotLedger = window.RaceErrorBoundary?.guard("robotTelemetry", () => window.RaceRobotTelemetry.recordAnalysis({
+      ledger: state.robotLedger,
+      races: openRaces,
+      rankedByRace,
+      master: window.RaceAutonomousMesh || null,
+      runId,
+      date: couponDate,
+      city: couponCity,
+      foreign: Boolean(foreignCard),
+      createdAt: predictionCreatedAt
+    }), state.robotLedger) || state.robotLedger;
+  }
   state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? {
     ...item,
     analysisStatus: "complete",
@@ -4902,6 +4921,8 @@ async function runAnalysis(onProgress) {
       $("kurguCoupons").innerHTML = `<div class="alert error">Kupon hesaplanamadı: ${escapeHtml(error?.message || "beklenmeyen hata")}. Analiz sonuçları korunuyor; sayfayı yenileyip yeniden deneyin.</div>`;
     }
   }
+  recordCouponTelemetry({ runId, date: couponDate, city: couponCity, unit: parseNumber($("birimInput")?.value), budget: parseNumber($("butceInput")?.value) });
+  renderLearningCenter();
   const couponReady = Object.values(lastCoupons).some((coupon) => !coupon.error && !coupon.completedOnly && !coupon.incompleteStarted);
   if (locallySaved && couponReady) {
     showMessage(warning, `${statusMessage} ${dataHandlingMessage} Kupon üretildi; bülten alanı düzenleme için korundu.`, "success");
@@ -5953,6 +5974,7 @@ async function compareResults() {
   }
   const merged = window.RaceLearningEvaluation.mergeOutcomes(state.outcomes, outcomes);
   state.outcomes = merged.outcomes;
+  scheduleLearningUpdate();
   archivedSubmission = { ...archivedSubmission, matchingStatus: "matched", matchingNote: "Sonuçlar kayıtlı tahminlerle otomatik eşleştirildi.", matchedAt: new Date().toISOString() };
   state.bulletins = state.bulletins.map((item) => item.id === archivedSubmission.id ? archivedSubmission : item);
   const newLearningData = merged.added > 0 || merged.corrected > 0;
@@ -6231,6 +6253,308 @@ function renderCouponHistory() {
     ? `<p class="sub">En yeni ${visibleRecords.length} kupon gösteriliyor; toplam ${records.length.toLocaleString("tr-TR")} kayıt var.</p>`
     : "");
 }
+
+// ============================================================================
+// v326.0 — ÖĞRENME MERKEZİ, HİBRİT HAFIZA VE DOĞRULUK TESTİ
+// ----------------------------------------------------------------------------
+// Tüm ağır işler setTimeout/async ile parçalanır; arayüz kilitlenmez. Bu katman
+// scoring.js ağırlıklarını, KURAL A bütçe dağıtımını, kupon matematiğini ve
+// arşiv veri şemasını DEĞİŞTİRMEZ. Yalnız kendi öğrenme kayıtlarını saklar.
+// ============================================================================
+let learningStore = null;
+let learningUpdateTimer = null;
+let learningUpdateRunning = false;
+let learningUpdatePending = false;
+let lastLearningDiagnostics = null;
+let lastLearningSource = "empty";
+let lastLearningCloudError = null;
+
+function learningModulesReady() {
+  return Boolean(window.RaceLearningStorage && window.RaceRobotTelemetry && window.RaceLearningEngine && window.RaceLearningDiagnostics);
+}
+
+function ensureLearningState() {
+  if (!learningModulesReady()) return false;
+  if (!state.learningState || typeof state.learningState !== "object") {
+    state.learningState = window.RaceLearningStorage.emptyState();
+  }
+  if (!state.robotLedger || typeof state.robotLedger !== "object") {
+    state.robotLedger = window.RaceRobotTelemetry.emptyLedger();
+  }
+  return true;
+}
+
+function resilientLearningLocalAdapter() {
+  const lib = window.RaceLearningStorage;
+  const idb = lib.createIndexedDbAdapter({ indexedDB: window.indexedDB });
+  const ls = lib.createLocalStorageAdapter();
+  return {
+    name: idb.available ? "indexeddb" : "localstorage",
+    available: Boolean(idb.available || ls.available),
+    async get(key) {
+      if (idb.available) {
+        try {
+          const value = await idb.get(key);
+          if (value !== null && value !== undefined) return value;
+        } catch { /* IndexedDB açılamadı; localStorage yedeğine düş. */ }
+      }
+      try { return await ls.get(key); } catch { return null; }
+    },
+    async set(key, value) {
+      if (idb.available) {
+        try { await idb.set(key, value); return true; } catch { /* localStorage yedeğine düş. */ }
+      }
+      try { return (await ls.set(key, value)) !== false; } catch { return false; }
+    },
+    async del(key) {
+      if (idb.available) {
+        try { await idb.del(key); } catch { /* ignore */ }
+      }
+      try { return (await ls.del(key)) !== false; } catch { return false; }
+    }
+  };
+}
+
+function learningStoreInstance() {
+  if (learningStore) return learningStore;
+  if (!window.RaceLearningStorage) return null;
+  learningStore = window.RaceLearningStorage.createHybridStore({
+    local: resilientLearningLocalAdapter(),
+    cloud: window.RaceLearningStorage.createCloudAdapter({ endpoint: "/api/learning-sync" })
+  });
+  return learningStore;
+}
+
+async function hydrateLearningState() {
+  if (!ensureLearningState()) return;
+  const store = learningStoreInstance();
+  if (!store) return;
+  try {
+    const loaded = await store.load();
+    if (loaded?.state && (loaded.state.updatedAt || (loaded.state.samples?.outcomes || 0) > 0)) {
+      state.learningState = window.RaceLearningStorage.mergeLearningStates(state.learningState, loaded.state);
+    }
+    lastLearningSource = loaded?.source || "empty";
+    lastLearningCloudError = loaded?.cloudError || null;
+  } catch (error) {
+    lastLearningSource = "error";
+    lastLearningCloudError = String(error?.message || error);
+  }
+  renderLearningCenter();
+}
+
+async function persistLearningState() {
+  if (!ensureLearningState()) return null;
+  const store = learningStoreInstance();
+  if (!store) return null;
+  try {
+    const saved = await store.save(state.learningState);
+    lastLearningSource = saved?.source || lastLearningSource;
+    lastLearningCloudError = saved?.cloudError || null;
+    return saved;
+  } catch (error) {
+    lastLearningCloudError = String(error?.message || error);
+    return null;
+  }
+}
+
+function recordCouponTelemetry({ runId, date, city, unit, budget } = {}) {
+  if (!ensureLearningState() || !window.RaceRobotTelemetry) return;
+  const coupons = Object.values(lastCoupons || {}).filter((coupon) => coupon && !coupon.error && Array.isArray(coupon.picks) && coupon.picks.length);
+  if (!coupons.length) return;
+  state.robotLedger = window.RaceErrorBoundary?.guard("couponTelemetry", () => window.RaceRobotTelemetry.recordCoupons({
+    ledger: state.robotLedger,
+    coupons,
+    runId,
+    date,
+    city,
+    unit,
+    budget
+  }), state.robotLedger) || state.robotLedger;
+  void persistStateLocally({ refreshViews: false });
+}
+
+function scheduleLearningUpdate(delay = 1200) {
+  if (!ensureLearningState()) return;
+  clearTimeout(learningUpdateTimer);
+  learningUpdateTimer = window.setTimeout(() => {
+    learningUpdateTimer = null;
+    void runLearningUpdate();
+  }, delay);
+}
+
+async function runLearningUpdate() {
+  if (!ensureLearningState()) return;
+  if (learningUpdateRunning) {
+    learningUpdatePending = true;
+    return;
+  }
+  learningUpdateRunning = true;
+  try {
+    await new Promise((resolve) => window.setTimeout(resolve, 0));
+    const engine = window.RaceLearningEngine;
+    const archive = engine.learnFromArchive({
+      predictions: state.predictions,
+      outcomes: state.outcomes,
+      previousState: state.learningState,
+      baseWeights: BASE_WEIGHTS
+    });
+    const ledger = engine.learnFromTelemetry({
+      ledger: state.robotLedger,
+      outcomes: state.outcomes,
+      previousState: archive.state
+    });
+    state.learningState = ledger.state;
+    await saveState({ updateViews: false });
+    await persistLearningState();
+  } catch (error) {
+    console.error("Learning update failed:", error);
+  } finally {
+    learningUpdateRunning = false;
+    if (learningUpdatePending) {
+      learningUpdatePending = false;
+      scheduleLearningUpdate(300);
+    }
+  }
+  renderLearningCenter();
+}
+
+function percentText(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? `%${(number * 100).toFixed(1)}` : "—";
+}
+
+function learningRobotRowsMarkup(rows, limit = 14) {
+  const list = (Array.isArray(rows) ? rows : []).filter((row) => Number(row.samples) >= 3).slice(0, limit);
+  if (!list.length) {
+    return `<p class="hint">Henüz 3+ örneklemli robot karnesi yok. Sonuçlar girdikçe her robotun hipodrom/pist/sınıf bazında isabeti burada oluşur.</p>`;
+  }
+  const body = list.map((row) => `<tr><td>${escapeHtml(row.label || row.botId)}</td><td>${Number(row.samples) || 0}</td><td>${percentText(row.hitRate)}</td><td>${percentText(row.top3Rate)}</td><td>${Number(row.factor).toFixed(3)}</td><td>${escapeHtml(row.bestContext?.label || "—")}</td></tr>`).join("");
+  return `<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Robot</th><th>Örnek</th><th>İsabet</th><th>İlk-3</th><th>Katsayı</th><th>En iyi bağlam</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function renderLearningCenter() {
+  const status = $("learningCenterStatus");
+  const stats = $("learningCenterStats");
+  const table = $("learningRobotTable");
+  if (!status && !stats && !table) return;
+  if (!learningModulesReady()) {
+    if (status) status.textContent = "Öğrenme modülleri yüklenemedi; sayfayı yenileyip yeniden deneyin.";
+    return;
+  }
+  ensureLearningState();
+  const engine = window.RaceLearningEngine;
+  const summary = engine.summarizeState(state.learningState);
+  const ledger = window.RaceRobotTelemetry.summarize(state.robotLedger);
+  const cloudLabel = lastLearningCloudError
+    ? "Bulut bağlı değil; yerel IndexedDB/JSON yedeği aktif"
+    : lastLearningSource === "cloud"
+      ? "Bulut DB bağlı"
+      : "Yerel IndexedDB/JSON yedeği aktif";
+  if (status) {
+    status.innerHTML = `<strong>Hafıza:</strong> ${escapeHtml(cloudLabel)} · <strong>Taranan:</strong> ${Number(state.outcomes.length).toLocaleString("tr-TR")} sonuç · ${Number(state.predictions.length).toLocaleString("tr-TR")} tahmin · <strong>Robot:</strong> ${summary.calibratedRobots}/${summary.robots} kalibre · <strong>Orkestratör:</strong> ${summary.orchestrator.samples ? `${percentText(summary.orchestrator.top1Rate)} top-1 (${summary.orchestrator.samples} koşu)` : "örneklem bekliyor"} · <strong>Karar defteri:</strong> ${ledger.races} koşu / ${ledger.coupons} kupon`;
+  }
+  if (stats) {
+    const items = [
+      ["Arşiv yarışı", Number(state.outcomes.length).toLocaleString("tr-TR")],
+      ["Kalibre robot", `${summary.calibratedRobots}/${summary.robots}`],
+      ["Orkestratör top-1", summary.orchestrator.samples ? percentText(summary.orchestrator.top1Rate) : "—"],
+      ["Karar kaydı", `${ledger.races} koşu`],
+      ["Risk eşiği", String(summary.riskThresholds)],
+      ["Öğrenme güncellemesi", state.learningState?.updatedAt ? new Date(state.learningState.updatedAt).toLocaleString("tr-TR") : "henüz yok"]
+    ];
+    stats.innerHTML = items.map(([label, value]) => `<div class="stat"><strong>${escapeHtml(value)}</strong><span>${escapeHtml(label)}</span></div>`).join("");
+  }
+  if (table) table.innerHTML = learningRobotRowsMarkup(engine.scorecardTable(state.learningState));
+}
+
+function learningDiagnosticsMarkup(report) {
+  if (!report) return "";
+  const memory = report.memory || null;
+  const accuracy = report.accuracy || null;
+  const stepRows = memory?.steps?.length
+    ? memory.steps.map((step) => `<tr><td>${escapeHtml(step.layer || "yerel")}</td><td>${escapeHtml(step.step)}</td><td><span class="intel-badge ${step.ok ? "good" : "warn"}">${step.ok ? "GEÇTİ" : "HATA"}</span></td><td>${escapeHtml(step.note || "—")}</td></tr>`).join("")
+    : "";
+  const memoryBlock = memory
+    ? `<h3>Hafıza kayıt &amp; kalıcılık testi</h3><p class="sub"><strong>${escapeHtml(memory.active)}</strong> · gecikme ${Number(memory.latencyMs) || 0} ms · ${Number(memory.recordCount?.races) || 0} yarış · ${Number(memory.recordCount?.robots) || 0} robot · ${Number(memory.recordCount?.ledger) || 0} karar kaydı${memory.error ? ` · <span class="intel-badge warn">${escapeHtml(memory.error)}</span>` : ""}</p>${stepRows ? `<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Katman</th><th>Adım</th><th>Durum</th><th>Not</th></tr></thead><tbody>${stepRows}</tbody></table></div>` : ""}`
+    : "";
+  let accuracyBlock = "";
+  if (accuracy?.ok) {
+    accuracyBlock = `<h3>Öğrenme doğruluk &amp; geriye dönük başarı testi</h3><p class="sub">Eğitim ${accuracy.trainRaces} yarış · test ${accuracy.testRaces} yarış · orkestratör sapması ${accuracy.drift?.excludedWinners ?? 0} kaçırılan kazanan / ${accuracy.drift?.wrongSingles ?? 0} yanlış tek-banko</p><div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Motor</th><th>Top-1 / tek</th><th>Top-2 / kupon</th><th>Top-3</th></tr></thead><tbody><tr><td>Ham çekirdek</td><td>${percentText(accuracy.raw.top1)}</td><td>${percentText(accuracy.raw.top2)}</td><td>${percentText(accuracy.raw.top3)}</td></tr><tr><td><strong>Öğrenen motor</strong></td><td>${percentText(accuracy.learned.top1)}</td><td>${percentText(accuracy.learned.top2)}</td><td>${percentText(accuracy.learned.top3)}</td></tr><tr><td><strong>İyileşme</strong></td><td>${accuracy.improvement.top1 === null ? "—" : `${(accuracy.improvement.top1 * 100).toFixed(1)} puan`}</td><td>${accuracy.improvement.top2 === null ? "—" : `${(accuracy.improvement.top2 * 100).toFixed(1)} puan`}</td><td>${accuracy.improvement.top3 === null ? "—" : `${(accuracy.improvement.top3 * 100).toFixed(1)} puan`}</td></tr></tbody></table></div>`;
+    if (Array.isArray(accuracy.rootCauses) && accuracy.rootCauses.length) {
+      accuracyBlock += `<p class="hint"><strong>Kök nedenler:</strong> ${accuracy.rootCauses.map((entry) => `${escapeHtml(entry.reason)} (${entry.count})`).join(" · ")}</p>`;
+    }
+  } else if (accuracy) {
+    accuracyBlock = `<h3>Öğrenme doğruluk testi</h3><p class="alert">${escapeHtml(accuracy.message || "Yeterli eşleşmiş yarış yok.")}</p>`;
+  }
+  return `${memoryBlock}${accuracyBlock}`;
+}
+
+async function runLearningDiagnostics() {
+  const button = $("runLearningDiagnosticsBtn");
+  const target = $("learningDiagnosticsResult");
+  if (!button || button.disabled) return;
+  if (!learningModulesReady()) {
+    if (target) target.innerHTML = `<p class="alert error">Öğrenme modülleri yüklenemedi; sayfayı yenileyip yeniden deneyin.</p>`;
+    return;
+  }
+  button.disabled = true;
+  const original = button.textContent;
+  button.textContent = "Test çalışıyor…";
+  if (target) target.innerHTML = `<p class="sub">Hafıza yazma/okuma ve geriye dönük doğruluk testi çalışıyor; arayüz kilitlenmez.</p>`;
+  try {
+    await new Promise((resolve) => window.setTimeout(resolve, 0));
+    ensureLearningState();
+    const report = await window.RaceLearningDiagnostics.runAll({
+      store: learningStoreInstance(),
+      predictions: state.predictions,
+      outcomes: state.outcomes,
+      baseWeights: BASE_WEIGHTS,
+      previousState: state.learningState
+    });
+    lastLearningDiagnostics = report;
+    if (target) target.innerHTML = learningDiagnosticsMarkup(report);
+    renderLearningCenter();
+  } catch (error) {
+    if (target) target.innerHTML = `<p class="alert error">Teşhis çalıştırılamadı: ${escapeHtml(error?.message || "beklenmeyen hata")}</p>`;
+  } finally {
+    button.disabled = false;
+    button.textContent = original;
+  }
+}
+
+function exportLearningMemory() {
+  if (!ensureLearningState()) return;
+  const blob = new Blob([window.RaceLearningStorage.exportJson(state.learningState)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `ogrenme-hafizasi-${new Date().toISOString().slice(0, 10)}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+  showMessage($("ogrenmeLogAlani"), "Öğrenme hafızası JSON olarak indirildi; bulut kapalıyken bu dosya yedektir.", "success");
+}
+
+function importLearningMemory(file) {
+  if (!file || !window.RaceLearningStorage) return;
+  if (!window.confirm("Bu öğrenme yedeği mevcut robot karnesi ve katsayılarının üzerine birleştirilsin mi?")) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const imported = window.RaceLearningStorage.importJson(String(reader.result || ""));
+    if (!imported.ok) {
+      showMessage($("ogrenmeLogAlani"), imported.error || "Öğrenme yedeği okunamadı.", "error");
+      return;
+    }
+    ensureLearningState();
+    state.learningState = window.RaceLearningStorage.mergeLearningStates(state.learningState, imported.state);
+    await saveState({ updateViews: false });
+    await persistLearningState();
+    renderLearningCenter();
+    showMessage($("ogrenmeLogAlani"), "Öğrenme hafızası geri yüklendi; robot karnesi ve katsayılar birleştirildi.", "success");
+  };
+  reader.readAsText(file);
+}
+
 function exportBackup() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -6458,6 +6782,7 @@ function updateMemory() {
   if (historyArea) historyArea.innerHTML = n ? `<table class="table"><thead><tr><th>Hipodrom / koşu</th><th>Kazanan</th><th>İlk üç</th><th>Lider</th><th>Tarih</th></tr></thead><tbody>${state.outcomes.slice(-30).reverse().map((item) => `<tr><td>${escapeHtml(item.city || "Manuel")} · ${item.raceNo}</td><td>#${item.winner} ${escapeHtml(item.winnerName)}</td><td>${item.top3Hit ? "Evet" : "Hayır"}</td><td>${item.top1Hit ? "Evet" : "Hayır"}</td><td>${new Date(item.at).toLocaleDateString("tr-TR")}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Karşılaştırma geçmişi henüz yok.</p>`;
   renderMemoryNotes();
   renderCouponHistory();
+  renderLearningCenter();
 }
 
 function resetHistory() {
@@ -6476,6 +6801,8 @@ function resetHistory() {
   analysisReasoningCache.clear();
   analysisTableCache.clear();
   saveState();
+  void persistLearningState();
+  renderLearningCenter();
   $("ogrenmeLogAlani").innerHTML = "";
   showMessage($("ogrenmeLogAlani"), "Öğrenme geçmişi varsayılanlara döndürüldü.", "success");
 }
@@ -6511,6 +6838,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   setBootStep("● Arayüz hazırlanıyor…", 40);
   initializeMemoryNotes();
+  void hydrateLearningState();
   if (stateRepairNotice) {
     const noticeTarget = $("bultenUyariAlani");
     if (noticeTarget && !noticeTarget.querySelector("[data-state-repair]")) {
@@ -6831,6 +7159,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     showMessage($("ogrenmeLogAlani"), hasContent ? "Sonuç formu temizlendi; arşivdeki kayıtlar silinmedi." : "Sonuç formu zaten boş.", "success");
   });
   $("exportBackupBtn").addEventListener("click", exportBackup);
+  $("runLearningDiagnosticsBtn")?.addEventListener("click", () => void runLearningDiagnostics());
+  $("exportLearningBtn")?.addEventListener("click", exportLearningMemory);
+  $("importLearningInput")?.addEventListener("change", (event) => {
+    importLearningMemory(event.target.files?.[0]);
+    event.target.value = "";
+  });
   $("refreshArchiveBtn")?.addEventListener("click", () => void requestHistoricalArchiveSync({ force: true }));
   $("importBackupInput").addEventListener("change", (event) => {
     importBackup(event.target.files?.[0]);

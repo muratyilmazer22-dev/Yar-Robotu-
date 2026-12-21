@@ -35,6 +35,8 @@ jobs:
         run: node --test tests/class-delta-r19-v324.test.js tests/last6-context-r20-v324.test.js tests/trackside-micro-r21-v324.test.js tests/race-type-lock-v324.test.js tests/v324-wiring.test.js
       - name: Run v325.1.1 OMNI single-paste and R22-R26 micro-robots
         run: node --test tests/omni-paste-v325.test.js tests/omni-paste-strip-v3251.test.js tests/mesh-r22-r26-v325.test.js tests/v325-wiring.test.js
+      - name: Run v326.0 learning, telemetry, hybrid memory and diagnostics
+        run: node --test tests/learning-storage-v326.test.js tests/robot-telemetry-v326.test.js tests/learning-engine-v326.test.js tests/learning-diagnostics-v326.test.js tests/learning-sync-api-v326.test.js tests/v326-wiring.test.js
       - name: Run end-to-end smoke test
         run: npm run smoke
       - name: Run v290 health gates (price/plan/end-to-end, 6 engines)

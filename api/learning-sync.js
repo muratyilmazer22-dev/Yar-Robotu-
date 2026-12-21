@@ -1,0 +1,233 @@
+// ============================================================================
+// v326.0 — ÖĞRENME HAFIZASI BULUT SENKRONİZASYONU (/api/learning-sync)
+// ----------------------------------------------------------------------------
+// Vercel deploy sonrası öğrenilen katsayıların sıfırlanmaması için hibrit kalıcı
+// hafıza katmanının sunucu ucu.
+//   * POSTGRES_URL / DATABASE_URL tanımlıysa: PostgreSQL'e yazar/okur; tablo ilk
+//     kullanımda otomatik oluşturulur (CREATE TABLE IF NOT EXISTS).
+//   * SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY tanımlıysa: Supabase REST
+//     (learning_state tablosu) üzerinden yazar/okur.
+//   * Hiçbiri tanımlı değilse: { cloud:false } döner; istemci IndexedDB +
+//     JSON yedek yoluna düşer ve kesintisiz çalışır.
+//
+// Bu uç nokta YALNIZ öğrenme kayıtlarını saklar; puanlama, kupon ve arşiv
+// verisine dokunmaz.
+// ============================================================================
+const { cloudConfig } = require('../lib/learning-storage');
+
+const MAX_VALUE_BYTES = 1_500_000;
+const KEY_PATTERN = /^[A-Za-z0-9_-]{1,60}$/;
+const TABLE = 'learning_state';
+
+let postgresPool = null;
+
+function jsonBody(req) {
+  if (!req?.body) return {};
+  if (typeof req.body === 'object') return req.body;
+  try { return JSON.parse(String(req.body)); } catch { return {}; }
+}
+
+function bearerToken(req) {
+  const header = req?.headers?.authorization || req?.headers?.Authorization || '';
+  return typeof header === 'string' && header.startsWith('Bearer ') ? header.slice(7) : '';
+}
+
+function valueBytes(value) {
+  try { return Buffer.byteLength(JSON.stringify(value), 'utf8'); } catch { return Infinity; }
+}
+
+function createPostgresStore(connectionString) {
+  const { Pool } = require('pg');
+  if (!postgresPool) {
+    postgresPool = new Pool({ connectionString, max: 2, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 8_000 });
+  }
+  let ready = null;
+  async function ensureTable() {
+    if (!ready) {
+      ready = postgresPool.query(`create table if not exists ${TABLE} (
+        owner_key text primary key,
+        value jsonb not null,
+        updated_at timestamptz not null default now()
+      )`).catch((error) => { ready = null; throw error; });
+    }
+    return ready;
+  }
+  return {
+    provider: 'postgres',
+    async get(key) {
+      await ensureTable();
+      const result = await postgresPool.query(`select value, updated_at from ${TABLE} where owner_key = $1`, [key]);
+      if (!result.rows.length) return null;
+      return { value: result.rows[0].value, updatedAt: result.rows[0].updated_at };
+    },
+    async put(key, value) {
+      await ensureTable();
+      const result = await postgresPool.query(
+        `insert into ${TABLE} (owner_key, value, updated_at) values ($1, $2::jsonb, now())
+         on conflict (owner_key) do update set value = excluded.value, updated_at = now()
+         returning updated_at`,
+        [key, JSON.stringify(value)]
+      );
+      return result.rows[0]?.updated_at || null;
+    },
+    async del(key) {
+      await ensureTable();
+      await postgresPool.query(`delete from ${TABLE} where owner_key = $1`, [key]);
+      return true;
+    }
+  };
+}
+
+function createSupabaseStore({ url, key, fetchImpl }) {
+  const base = String(url).replace(/\/+$/, '');
+  const headers = {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    'Content-Type': 'application/json'
+  };
+  const endpoint = `${base}/rest/v1/${TABLE}`;
+  return {
+    provider: 'supabase',
+    async get(ownerKey) {
+      const response = await fetchImpl(`${endpoint}?owner_key=eq.${encodeURIComponent(ownerKey)}&select=value,updated_at&limit=1`, { headers });
+      if (response.status === 404) {
+        const error = new Error('Supabase learning_state tablosu yok. Bir kez oluşturun: create table learning_state (owner_key text primary key, value jsonb not null, updated_at timestamptz not null default now());');
+        error.code = 'cloud_table_missing';
+        throw error;
+      }
+      if (!response.ok) {
+        const error = new Error(`Supabase ${response.status}`);
+        error.code = `supabase_${response.status}`;
+        throw error;
+      }
+      const rows = await response.json();
+      if (!Array.isArray(rows) || !rows.length) return null;
+      return { value: rows[0].value, updatedAt: rows[0].updated_at };
+    },
+    async put(ownerKey, value) {
+      const response = await fetchImpl(`${endpoint}?on_conflict=owner_key`, {
+        method: 'POST',
+        headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify({ owner_key: ownerKey, value, updated_at: new Date().toISOString() })
+      });
+      if (!response.ok) {
+        const error = new Error(`Supabase ${response.status}`);
+        error.code = response.status === 404 ? 'cloud_table_missing' : `supabase_${response.status}`;
+        throw error;
+      }
+      return new Date().toISOString();
+    },
+    async del(ownerKey) {
+      const response = await fetchImpl(`${endpoint}?owner_key=eq.${encodeURIComponent(ownerKey)}`, { method: 'DELETE', headers });
+      if (!response.ok) throw new Error(`Supabase ${response.status}`);
+      return true;
+    }
+  };
+}
+
+function createLearningSyncHandler(options = {}) {
+  const env = options.env || process.env;
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
+  const clock = options.clock || (() => Date.now());
+  let storePromise = null;
+
+  function store() {
+    if (storePromise) return storePromise;
+    storePromise = (async () => {
+      const config = cloudConfig(env);
+      if (config.provider === 'postgres') {
+        return createPostgresStore(env.POSTGRES_URL || env.DATABASE_URL);
+      }
+      if (config.provider === 'supabase') {
+        if (typeof fetchImpl !== 'function') throw new Error('Supabase için fetch kullanılamıyor.');
+        return createSupabaseStore({ url: env.SUPABASE_URL, key: env.SUPABASE_SERVICE_ROLE_KEY, fetchImpl });
+      }
+      return null;
+    })().catch((error) => { storePromise = null; throw error; });
+    return storePromise;
+  }
+
+  return async function handler(req, res) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    const method = String(req.method || 'GET').toUpperCase();
+    if (!['GET', 'PUT', 'DELETE'].includes(method)) {
+      res.setHeader('Allow', 'GET, PUT, DELETE');
+      return res.status(405).json({ error: 'Method not allowed.' });
+    }
+    const expectedToken = String(env.LEARNING_SYNC_TOKEN || '');
+    if (expectedToken && bearerToken(req) !== expectedToken) {
+      return res.status(401).json({ error: 'Öğrenme senkronizasyonu için yetki gerekli.' });
+    }
+    const query = req.query || {};
+    const key = typeof query.key === 'string' ? query.key : '';
+
+    let activeStore = null;
+    let storeError = null;
+    try { activeStore = await store(); } catch (error) { storeError = error; }
+    if (!activeStore) {
+      if (storeError) {
+        return res.status(503).json({ cloud: false, error: 'Öğrenme bulut deposuna ulaşılamadı.', code: storeError.code || 'cloud_unavailable' });
+      }
+      return res.status(200).json({
+        cloud: false,
+        provider: null,
+        message: 'Bulut veritabanı tanımlı değil; öğrenme kayıtları IndexedDB ve JSON yedeği ile korunuyor.',
+        time: new Date(clock()).toISOString()
+      });
+    }
+
+    try {
+      if (method === 'GET' && !key) {
+        return res.status(200).json({ cloud: true, provider: activeStore.provider, time: new Date(clock()).toISOString() });
+      }
+      if (!KEY_PATTERN.test(key)) {
+        return res.status(400).json({ cloud: true, error: 'Geçersiz anahtar.', code: 'invalid_key' });
+      }
+      if (method === 'GET') {
+        const record = await activeStore.get(key);
+        return res.status(200).json({
+          cloud: true,
+          provider: activeStore.provider,
+          key,
+          value: record?.value ?? null,
+          updatedAt: record?.updatedAt || null
+        });
+      }
+      if (method === 'DELETE') {
+        await activeStore.del(key);
+        return res.status(200).json({ ok: true, cloud: true, provider: activeStore.provider, key });
+      }
+      const body = jsonBody(req);
+      if (!body || typeof body !== 'object' || body.key !== key) {
+        return res.status(400).json({ cloud: true, error: 'Gövde { key, value } biçiminde olmalı.', code: 'invalid_body' });
+      }
+      if (body.value === undefined || body.value === null) {
+        return res.status(400).json({ cloud: true, error: 'Değer boş olamaz.', code: 'invalid_value' });
+      }
+      if (valueBytes(body.value) > MAX_VALUE_BYTES) {
+        return res.status(413).json({ cloud: true, error: 'Öğrenme kaydı boyut sınırını aştı.', code: 'value_too_large' });
+      }
+      const updatedAt = await activeStore.put(key, body.value);
+      return res.status(200).json({ ok: true, cloud: true, provider: activeStore.provider, key, updatedAt });
+    } catch (error) {
+      const code = error?.code || 'cloud_error';
+      console.error('learning-sync error', code, String(error?.message || error).slice(0, 200));
+      return res.status(503).json({
+        cloud: true,
+        provider: activeStore.provider,
+        error: code === 'cloud_table_missing'
+          ? 'Bulut tablosu (learning_state) henüz oluşturulmadı.'
+          : 'Öğrenme bulut deposu geçici olarak kullanılamıyor.',
+        code
+      });
+    }
+  };
+}
+
+module.exports = createLearningSyncHandler();
+module.exports.createLearningSyncHandler = createLearningSyncHandler;
+module.exports.createPostgresStore = createPostgresStore;
+module.exports.createSupabaseStore = createSupabaseStore;
+module.exports.jsonBody = jsonBody;
+module.exports.MAX_VALUE_BYTES = MAX_VALUE_BYTES;
