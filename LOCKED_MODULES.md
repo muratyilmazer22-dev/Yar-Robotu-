@@ -89,7 +89,7 @@ kendi öğrenme kayıtlarını saklar ve raporlar.
 | `lib/learning-engine.js` | İstatistiksel öğrenme | Robot karnesi, EWMA (adım ±%15, katsayı 0.50–1.50, 3 örneklem), orkestratör sapması, kök neden, walk-forward |
 | `lib/learning-diagnostics.js` | Teşhis | WRITE→READ→VERIFY→PERSIST→CLEANUP hafıza testi + kronolojik eğitim/test doğruluk testi |
 | `api/learning-sync.js` | Bulut senkronu | GET/PUT/DELETE; Postgres tablosu otomatik; Supabase REST; yoksa `{cloud:false}` |
-| `tests/*-v326.test.js` | Regresyon | Depolama, telemetri, öğrenme, teşhis ve kablolama |
+| `tests/*v326*.test.js` | Regresyon | Depolama, telemetri, öğrenme, teşhis, bulut API ve kablolama |
 
 **Sınır:** Öğrenilen katsayılar canlı `scoring.js` ağırlıklarına **yazılmaz**; 5 katlı
 walk-forward + champion–challenger kapısı geçmeden çekirdek ağırlık değişmez. Öğrenme Merkezi
