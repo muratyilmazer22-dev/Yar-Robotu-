@@ -57,6 +57,11 @@ function createPostgresStore(connectionString) {
   }
   return {
     provider: 'postgres',
+    async ping() {
+      await ensureTable();
+      await postgresPool.query('select 1');
+      return true;
+    },
     async get(key) {
       await ensureTable();
       const result = await postgresPool.query(`select value, updated_at from ${TABLE} where owner_key = $1`, [key]);
@@ -194,20 +199,20 @@ function createLearningSyncHandler(options = {}) {
           try {
             await activeStore.ping();
           } catch (error) {
-            if (error?.code === 'cloud_table_missing' || error?.code === 'cloud_auth_failed') {
-              return res.status(200).json({
-                cloud: false,
-                configured: true,
-                provider: activeStore.provider,
-                ready: false,
-                error: error.code === 'cloud_table_missing'
-                  ? 'Supabase learning_state tablosu yok. db/migrations/20261221_learning_state.sql dosyasını Supabase SQL Editor’da çalıştırın.'
-                  : 'Supabase anahtarı yazma yetkisine sahip değil. Vercel’e SUPABASE_SERVICE_ROLE_KEY (veya SUPABASE_SECRET_KEY) ekleyin.',
-                code: error.code,
-                time: new Date(clock()).toISOString()
-              });
-            }
-            throw error;
+            const code = error?.code || 'cloud_unavailable';
+            return res.status(200).json({
+              cloud: false,
+              configured: true,
+              provider: activeStore.provider,
+              ready: false,
+              error: code === 'cloud_table_missing'
+                ? 'Supabase learning_state tablosu yok. db/migrations/20261221_learning_state.sql dosyasını Supabase SQL Editor’da çalıştırın.'
+                : code === 'cloud_auth_failed'
+                  ? 'Supabase anahtarı yazma yetkisine sahip değil. Vercel’e SUPABASE_SERVICE_ROLE_KEY (veya SUPABASE_SECRET_KEY) ekleyin.'
+                  : 'Bulut öğrenme deposu şu an yanıt vermiyor; yerel IndexedDB/JSON yedeği kullanılıyor.',
+              code,
+              time: new Date(clock()).toISOString()
+            });
           }
         }
         return res.status(200).json({ cloud: true, configured: true, ready: true, provider: activeStore.provider, time: new Date(clock()).toISOString() });
