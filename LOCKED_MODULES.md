@@ -1,6 +1,6 @@
-# Kilitli Modüller — v326.5
+# Kilitli Modüller — v328.0
 
-Bu dosya, Yarış Robotu'nun **v326.5** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v328.0** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -76,7 +76,7 @@ robotu satırında (`#trackerRobotKurgu` / `#trackerRobotAnaliz`) gösterilir.
 push/deploy yoktur. Yabancı motor dosyası `lib/system-lock.json` kapsamındadır ve onaysız
 değiştirilemez.
 
-## 1d. Öğrenme Katmanı Kilidi — `LEARNING_LAYER_LOCK` (v326.0)
+## 1d. Öğrenme Katmanı Kilidi — `LEARNING_LAYER_LOCK` (v328.0)
 
 Yerli çekirdekten **tamamen ayrı** izole öğrenme ve teşhis katmanı. `scoring.js` ağırlıkları,
 KURAL A bütçe dağıtımı, kupon matematiği ve arşiv veri şeması **değişmez**; bu katman yalnız
@@ -86,8 +86,10 @@ kendi öğrenme kayıtlarını saklar ve raporlar.
 |---|---|---|
 | `lib/learning-storage.js` | Hibrit kalıcı hafıza | `createHybridStore`, IndexedDB/localStorage/bulut adaptörleri, `mergeLearningStates`, `exportJson/importJson`, `probeAdapter`; `SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_URL` + secret/publishable, `SUPABASE_POSTGRES_URL`/`POSTGRES_URL`; `LEARNING_STORE=postgres` |
 | `lib/robot-telemetry.js` | Karar defteri | 29 robotun ham delta/etiket/bayrağı (`captureBotDeltas`), Baş Orkestratör kupon/tek/banko/bütçe snapshot'ı; girdi mutasyonsuz |
-| `lib/learning-engine.js` | İstatistiksel öğrenme | Robot karnesi, EWMA (adım ±%15, katsayı 0.50–1.50, 3 örneklem), orkestratör sapması, kök neden, walk-forward |
+| `lib/learning-engine.js` | İstatistiksel öğrenme | Yerli/yabancı izole havuzlar, robot karnesi, EWMA (adım ±%15, katsayı 0.50–1.50, 3 örneklem), orkestratör sapması, kök neden, walk-forward, yabancı HP/İdman kompanzasyonu |
 | `lib/learning-diagnostics.js` | Teşhis | WRITE→READ→VERIFY→PERSIST→CLEANUP hafıza testi + kronolojik eğitim/test doğruluk testi |
+| `lib/six-of-six-optimizer.js` | 6/6 kapsama | Riskli ayakta tek at engeli, AGF/model mutabakatı, 4–6 at hedefi, 5/6 kök neden derinliği, canlı tazeleme; kupon matematiğine dokunmaz |
+| `lib/race-dynamics-engine.js` | Yarış dinamiği | Gerçek timePace/start/kilo/sınıf/takı/KGS/jokey verisinden rol, tempo senaryosu, taktik niyet ve yerli/yabancı otopsi; veri yoksa `veri-yetersiz` |
 | `api/learning-sync.js` | Bulut senkronu | GET/PUT/DELETE; Postgres tablosu otomatik; Supabase REST; durum ucu tablo/anahtar yoklar (`cloud_table_missing`, `cloud_auth_failed`); yoksa `{cloud:false}` |
 | `tests/*v326*.test.js` | Regresyon | Depolama, telemetri, öğrenme, teşhis, bulut API ve kablolama |
 

@@ -384,6 +384,7 @@
         <label class="control" for="fullFillToggle"><small>Bütçeyi tam doldur (maksimum kapsam)</small><span class="checkbox-row"><input id="fullFillToggle" type="checkbox" autocomplete="off"> <span>Kolonları hedef bütçeye kadar kullan; kalan boşluğu kapatmak için sığmayan adımı atla.</span></span></label>
         <p class="hint">Varsayılan (kapalı): her koşunun model sıralaması sabittir ve bütçe artışı sayaçları tek yönlü artırır (KURAL A). Açık: “maksimum kapsam” modu, bütçeyi son kolona kadar kullanır; bu modda sayaçlar bütçeyle tek yönlü artmayabilir ve kupon kartı bunu yazar.</p>
       </details>
+      <div id="sixOfSixAdvice" class="kurgu-coupons" aria-live="polite"></div>
     </section>
 
     <details class="panel panel-details" id="panel-analiz" role="tabpanel" aria-labelledby="tab-analiz" tabindex="0">
@@ -690,7 +691,9 @@
   <script src="/lib/robot-telemetry.js"></script>
   <script src="/lib/learning-engine.js"></script>
   <script src="/lib/learning-diagnostics.js"></script>
+  <script src="/lib/six-of-six-optimizer.js"></script>
+  <script src="/lib/race-dynamics-engine.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v326.5</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v328.0</div>
 </body>
 </html>

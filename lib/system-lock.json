@@ -29,7 +29,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "35ad91ac29123cd59f2a68e4b91227c7609c0fabe6295dafb2c04bc25dac162d",
+    "index.html": "55f914a1620718f3aecaea4d27105565f826758a19f6e8865f884dfbc541e487",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -132,9 +132,9 @@
     "lib/intelligence/surprise.js": "8620b609717531ac490b73615d080157c042fb0eb0eb9e5dac1f738b34fc37d8",
     "lib/jockey-pair.js": "987e4c4c40bbe8f2f135087b8d37ff5c0d97add76415af53724dfc8fe846b119",
     "lib/learning-diagnostics.js": "857d0f4fc34a7fb29461e3988ed76634aa62c1afd0c389dc83913bfe020777a2",
-    "lib/learning-engine.js": "c0b2e8aeb76ea7576d7e5d0c3902b5dba8a9b31168126053a56fe1764115a02a",
+    "lib/learning-engine.js": "a2729d08136ec7363e1bd37c7a2038952344ba32704494e07006272f1fe17605",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
-    "lib/learning-storage.js": "751a1bb0150f2804d399e643822c31cf4a80caa90ec19364a8513ff5601c4b7c",
+    "lib/learning-storage.js": "180f090491256ce6d961e8e3ac663dbdcdddc5aab5a5446c46a040934c2dd1a3",
     "lib/maiden-protection.js": "c72c4d4931f397e7f0440bcea4e8582261f0910ccc2a3386aa1b222858e25450",
     "lib/master-audit-gate.js": "6d77854d7ee35280f01c9989b812a5e639b44e119eb29b924d6191d17e52dcb9",
     "lib/memory-compact.js": "3d9ac303708735ecd39bc4f5dbbebc5dc2582354269595f5ca541740b0e45c75",
@@ -161,6 +161,7 @@
     "lib/race-commentary.js": "d2b2b5a5087786bb1c1c3f4f14208a8a1f66ae163c6d34d080a87071b0492190",
     "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
+    "lib/race-dynamics-engine.js": "977b88a57588688f653a7983d0059b7df06ad6d82c6e7791198e9c4ac7bfdb6b",
     "lib/race-edge-protection.js": "6d90cea1a937932cad6f504ce30c09355f05e240033889f80b5e0c7828a21d34",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
     "lib/race-type-lock.js": "f5b75179f324f6d41647a278d959be683aa39be91efc0af4b5c94396bb97a7ee",
@@ -186,6 +187,7 @@
     "lib/sire-profiles.js": "1ce4fd9c6dacb44908364043d3ba8fb4b602e210f3416d3530f065f57049e5b8",
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
     "lib/six-leg-plan-backtest.js": "d88aad3f01c5b210c7d87a23796f0cb74966881490dbb5465996a1dcad8383c7",
+    "lib/six-of-six-optimizer.js": "d885aed1946ceafc69dee743ae5fc596a89df1564fd733bcfb536dcacbf01e88",
     "lib/small-kurgu.js": "5460616c3f0243a6be0ac9fe39a72909702a2495d46e2a71ae4b5fc7ed40caa5",
     "lib/start-experience.js": "c23c8d4e200e81d427a8c7b7e99da09bb372d2cea574d91a1d79d9f8eea378b8",
     "lib/state-schema.js": "f222515253a79272a697ed4ba542275e0c99e33bbb48af0c54181572455098d2",
@@ -210,7 +212,7 @@
     "parser.js": "f9de52f96d51ee626c976dab6a7f428fa5c7538824cbdd17b51595d1977d9bca",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "f9db2a78838e5e93cceb4e7dbabfea5c5c7836ebbe019e7f2b906441fcf3aaa6",
-    "script.js": "048b3ce18e1ab70cabca714fa34bfd00da6154339b7f200fb3a41878467d061f",
+    "script.js": "4c6c5bcf0fa398b7718415d615caacae9e1a5d89ef6cb4a23dd23eedcc5bc537",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -237,7 +239,7 @@
     "scripts/ui-health-check.js": "ab148fddd6fc183f65a8038c1e4ac8c7606e66c880c304412e5bae5780aad895",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "d9b062023c5ff7f43575352813b09fc3c7fa3ac64353de2017156dbafde1cec2",
+    "service-worker.js": "dcffa6ca0384f8d9cd7c95f7977de55306e06c89335e4356b698eadfd3ca213f",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -7641,6 +7643,69 @@
       "approvedBy": "kullanici",
       "date": "2026-12-21",
       "reason": "v326.5 PWA standalone: SW anında devralma/eski cache silme, manifest start_url=/?source=pwa, touch-action ve standalone bellek temizliği; çekirdek/KURAL A-B/kupon/arşiv değişmedi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "5dd595c69f73296443d2837d5b7dc87e111ac3f5a8d2276be3a68a54dbfa6f7e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v328.0 yerli/yabancı izole öğrenme havuzları, yabancı eksik HP/İdman kompanzasyonu, 6/6 kapsama motoru ve yarış dinamiği/taktik otopsi; çekirdek/KURAL A-B/kupon/arşiv değişmedi"
+    },
+    {
+      "file": "lib/learning-engine.js",
+      "sha256": "a2729d08136ec7363e1bd37c7a2038952344ba32704494e07006272f1fe17605",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v328.0 yerli/yabancı izole öğrenme havuzları, yabancı eksik HP/İdman kompanzasyonu, 6/6 kapsama motoru ve yarış dinamiği/taktik otopsi; çekirdek/KURAL A-B/kupon/arşiv değişmedi"
+    },
+    {
+      "file": "lib/learning-storage.js",
+      "sha256": "180f090491256ce6d961e8e3ac663dbdcdddc5aab5a5446c46a040934c2dd1a3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v328.0 yerli/yabancı izole öğrenme havuzları, yabancı eksik HP/İdman kompanzasyonu, 6/6 kapsama motoru ve yarış dinamiği/taktik otopsi; çekirdek/KURAL A-B/kupon/arşiv değişmedi"
+    },
+    {
+      "file": "lib/race-dynamics-engine.js",
+      "sha256": "977b88a57588688f653a7983d0059b7df06ad6d82c6e7791198e9c4ac7bfdb6b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v328.0 yerli/yabancı izole öğrenme havuzları, yabancı eksik HP/İdman kompanzasyonu, 6/6 kapsama motoru ve yarış dinamiği/taktik otopsi; çekirdek/KURAL A-B/kupon/arşiv değişmedi"
+    },
+    {
+      "file": "lib/six-of-six-optimizer.js",
+      "sha256": "d885aed1946ceafc69dee743ae5fc596a89df1564fd733bcfb536dcacbf01e88",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v328.0 yerli/yabancı izole öğrenme havuzları, yabancı eksik HP/İdman kompanzasyonu, 6/6 kapsama motoru ve yarış dinamiği/taktik otopsi; çekirdek/KURAL A-B/kupon/arşiv değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "91329a30e05ef8dd4161f55374519919acf083c9eceaee528f5b897b3d64f612",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v328.0 yerli/yabancı izole öğrenme havuzları, yabancı eksik HP/İdman kompanzasyonu, 6/6 kapsama motoru ve yarış dinamiği/taktik otopsi; çekirdek/KURAL A-B/kupon/arşiv değişmedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "dcffa6ca0384f8d9cd7c95f7977de55306e06c89335e4356b698eadfd3ca213f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v328.0 yerli/yabancı izole öğrenme havuzları, yabancı eksik HP/İdman kompanzasyonu, 6/6 kapsama motoru ve yarış dinamiği/taktik otopsi; çekirdek/KURAL A-B/kupon/arşiv değişmedi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "55f914a1620718f3aecaea4d27105565f826758a19f6e8865f884dfbc541e487",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v328.0 6/6 kapsama önerisi Kurgu'da gelişmiş ayarın altında ayrı kapsayıcıda (CLS 0.0118); çekirdek/KURAL A-B/kupon/arşiv değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "4c6c5bcf0fa398b7718415d615caacae9e1a5d89ef6cb4a23dd23eedcc5bc537",
+      "approvedBy": "kullanici",
+      "date": "2026-12-21",
+      "reason": "v328.0 6/6 kapsama önerisi Kurgu'da gelişmiş ayarın altında ayrı kapsayıcıda (CLS 0.0118); çekirdek/KURAL A-B/kupon/arşiv değişmedi"
     }
   ]
 }

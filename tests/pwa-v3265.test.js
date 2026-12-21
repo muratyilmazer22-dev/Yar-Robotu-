@@ -1,4 +1,4 @@
-// v326.5 — PWA (ana ekran uygulaması) güncelleme, önbellek temizliği ve dokunma gecikmesi sözleşmesi.
+// v328.0 — PWA (ana ekran uygulaması) güncelleme, önbellek temizliği ve dokunma gecikmesi sözleşmesi.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-test('v326.5 manifest her zaman temiz üretim kökünü açar', () => {
+test('v328.0 manifest her zaman temiz üretim kökünü açar', () => {
   const manifest = JSON.parse(read('manifest.webmanifest'));
   assert.equal(manifest.start_url, '/?source=pwa');
   assert.equal(manifest.scope, '/');
@@ -14,9 +14,9 @@ test('v326.5 manifest her zaman temiz üretim kökünü açar', () => {
   assert.match(read('index.html'), /rel="manifest" href="\.\/manifest\.webmanifest"/);
 });
 
-test('v326.5 service worker hemen devralır ve eski kabuk önbelleklerini siler', () => {
+test('v328.0 service worker hemen devralır ve eski kabuk önbelleklerini siler', () => {
   const sw = read('service-worker.js');
-  assert.match(sw, /const CACHE_NAME = "race-analysis-shell-v326\.5"/);
+  assert.match(sw, /const CACHE_NAME = "race-analysis-shell-v328\.0"/);
   assert.match(sw, /self\.skipWaiting\(\)/);
   assert.match(sw, /self\.clients\.claim\(\)/);
   assert.match(sw, /event\.data\?\.type === "SKIP_WAITING"/);
@@ -25,9 +25,9 @@ test('v326.5 service worker hemen devralır ve eski kabuk önbelleklerini siler'
   assert.doesNotMatch(sw, /&& complete\)\s*\.map/);
 });
 
-test('v326.5 standalone ön plana dönünce bekleyen worker devreye alınır', () => {
+test('v328.0 standalone ön plana dönünce bekleyen worker devreye alınır', () => {
   const script = read('script.js');
-  assert.match(script, /const APP_VERSION = "v326\.5"/);
+  assert.match(script, /const APP_VERSION = "v328\.0"/);
   assert.match(script, /function isStandalonePwa\(\)/);
   assert.match(script, /display-mode: standalone/);
   assert.match(script, /registration\.waiting/);
@@ -35,7 +35,7 @@ test('v326.5 standalone ön plana dönünce bekleyen worker devreye alınır', (
   assert.match(script, /document\.addEventListener\("visibilitychange"/);
 });
 
-test('v326.5 standalone sekme geçişinde ağır önbellekleri bırakır ve dokunma gecikmesini kaldırır', () => {
+test('v328.0 standalone sekme geçişinde ağır önbellekleri bırakır ve dokunma gecikmesini kaldırır', () => {
   const script = read('script.js');
   const html = read('index.html');
   assert.match(script, /function releaseStandalonePanelMemory\(\)/);
