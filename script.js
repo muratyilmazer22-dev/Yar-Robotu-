@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v326.0";
+const APP_VERSION = "v326.1";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -3235,6 +3235,28 @@ function buildRaceMarkup(race, repeatedJockeyCount) {
 function yieldToBrowser() {
   return new Promise((resolve) => window.setTimeout(resolve, 0));
 }
+function nextAnimationFrame() {
+  return new Promise((resolve) => {
+    if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(() => resolve());
+    else window.setTimeout(resolve, 16);
+  });
+}
+// v326.1 — büyük listeleri kare başına en fazla `chunkSize` kartla DOM'a ekler.
+// DocumentFragment kullanır; küçük listeler tek yazımda kalır (mevcut yol birebir korunur).
+async function appendMarkupInChunks(target, items, options = {}) {
+  const chunkSize = Math.max(1, Number(options.chunkSize) || 8);
+  const isCurrent = typeof options.isCurrent === "function" ? options.isCurrent : () => true;
+  if (!Array.isArray(items) || !items.length) return;
+  for (let index = 0; index < items.length; index += chunkSize) {
+    if (!isCurrent()) return;
+    const template = document.createElement("template");
+    template.innerHTML = items.slice(index, index + chunkSize).join("");
+    const fragment = document.createDocumentFragment();
+    fragment.appendChild(template.content);
+    target.appendChild(fragment);
+    if (index + chunkSize < items.length) await nextAnimationFrame();
+  }
+}
 async function renderAnalysis(races, targetId = "kosuSonucAlani") {
   const target = $(targetId);
   if (!target) {
@@ -3282,7 +3304,14 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
     // race one by one reflowed the growing list and moved the scroll position under the user.
     await yieldToBrowser();
     if (renderToken !== analysisRenderToken) return;
-    target.insertAdjacentHTML("beforeend", markup.join(""));
+    if (markup.length > 12) {
+      await appendMarkupInChunks(target, markup, {
+        chunkSize: 8,
+        isCurrent: () => renderToken === analysisRenderToken
+      });
+    } else {
+      target.insertAdjacentHTML("beforeend", markup.join(""));
+    }
   } finally {
     if (renderToken === analysisRenderToken) target.removeAttribute("aria-busy");
   }
@@ -6838,7 +6867,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   setBootStep("● Arayüz hazırlanıyor…", 40);
   initializeMemoryNotes();
-  void hydrateLearningState();
+  // v326.1 — ağır öğrenme/IndexedDB okuması ilk boyamadan sonraya bırakılır.
+  window.setTimeout(() => void hydrateLearningState(), 150);
   if (stateRepairNotice) {
     const noticeTarget = $("bultenUyariAlani");
     if (noticeTarget && !noticeTarget.querySelector("[data-state-repair]")) {

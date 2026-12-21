@@ -56,11 +56,12 @@ check('viewport is pinned to 100dvh with horizontal clipping and no rubber band'
   assert(/overscroll-behavior-y:contain/.test(html), 'body must contain vertical overscroll');
   assert(/scroll-padding-top:76px/.test(html), 'sticky navigation needs scroll padding');
 });
-check('cards are paint-contained without content-visibility skipping', () => {
-  assert(/\.race\{contain:layout paint\}/.test(html), '.race must be layout+paint contained');
-  // v320.0: content-visibility:auto yalnız uzun METİN bloklarında; kartlarda yok.
-  assert(!/\.race[^{]*\{[^}]*content-visibility\s*:\s*auto/i.test(html), 'race cards must not skip painting');
-  assert(!/\.coupon-detail[^{]*\{[^}]*content-visibility\s*:\s*auto/i.test(html), 'coupon cards must not skip painting');
+check('cards virtualize offscreen paint and remember their size', () => {
+  assert(/\.race\{[^}]*content-visibility:auto/.test(html), '.race must skip offscreen paint');
+  assert(/\.race\{[^}]*contain-intrinsic-size:auto/.test(html), '.race must remember its measured height');
+  assert(/\.coupon-detail[^{]*\{[^}]*content-visibility:auto/.test(html), 'coupon cards must skip offscreen paint');
+  assert(/\.coupon-record[^{]*\{[^}]*content-visibility:auto/.test(html), 'coupon rows must skip offscreen paint');
+  assert(!/backdrop-filter\s*:/i.test(html), 'mobile scroll must not use backdrop blur');
   assert(/\.commentary-horse p,\.coupon-leg-reason,\.pool-value-line\{content-visibility:auto/.test(html), 'long text blocks must defer painting');
   assert(/\.analysis-table-wrap\{[^}]*touch-action:pan-x pan-y/.test(html), 'nested table scroller must allow vertical page scroll');
 });

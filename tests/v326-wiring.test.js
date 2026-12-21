@@ -1,4 +1,4 @@
-// v326.0 — Kablolama ve sürüm testleri.
+// v326.1 — Kablolama ve sürüm testleri.
 // Kapsam: index script/rozet, service worker ön önbelleği, script.js APP_VERSION,
 // Öğrenme Merkezi arayüzü, bulut API'si ve Vercel fonksiyon bütçesi.
 const test = require('node:test');
@@ -9,10 +9,10 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-const VERSION = 'v326.0';
+const VERSION = 'v326.1';
 const NEW_CLIENT_FILES = ['lib/learning-storage.js', 'lib/robot-telemetry.js', 'lib/learning-engine.js', 'lib/learning-diagnostics.js'];
 
-test('v326.0 sürümü index rozeti, service worker ve script.js içinde aynıdır', () => {
+test('v326.1 sürümü index rozeti, service worker ve script.js içinde aynıdır', () => {
   const index = read('index.html');
   const worker = read('service-worker.js');
   const script = read('script.js');
@@ -21,7 +21,7 @@ test('v326.0 sürümü index rozeti, service worker ve script.js içinde aynıd�
   assert.match(script, new RegExp(`const APP_VERSION = "${VERSION}"`));
 });
 
-test('v326.0 öğrenme modülleri index.html içinde script.js öncesinde yüklenir ve ön önbellekte', () => {
+test('v326.1 öğrenme modülleri index.html içinde script.js öncesinde yüklenir ve ön önbellekte', () => {
   const index = read('index.html');
   const worker = read('service-worker.js');
   const scriptIndex = index.indexOf('<script src="/script.js"');
@@ -33,7 +33,7 @@ test('v326.0 öğrenme modülleri index.html içinde script.js öncesinde yükle
   }
 });
 
-test('v326.0 Öğrenme Merkezi kartı ve teşhis butonu Sonuç panelindedir', () => {
+test('v326.1 Öğrenme Merkezi kartı ve teşhis butonu Sonuç panelindedir', () => {
   const index = read('index.html');
   for (const id of ['learningCenterCard', 'learningCenterStatus', 'learningCenterStats', 'runLearningDiagnosticsBtn', 'learningDiagnosticsResult', 'learningRobotTable', 'exportLearningBtn', 'importLearningInput']) {
     assert.equal(index.includes(`id="${id}"`), true, `${id} yok`);
@@ -42,7 +42,7 @@ test('v326.0 Öğrenme Merkezi kartı ve teşhis butonu Sonuç panelindedir', ()
   assert.match(index, /Hafıza &amp; Doğruluk Testini Çalıştır/);
 });
 
-test('v326.0 script.js telemetri, öğrenme ve teşhis çağrılarını kablolar', () => {
+test('v326.1 script.js telemetri, öğrenme ve teşhis çağrılarını kablolar', () => {
   const script = read('script.js');
   assert.match(script, /RaceRobotTelemetry\.recordAnalysis/);
   assert.match(script, /RaceRobotTelemetry\.recordCoupons/);
@@ -56,7 +56,7 @@ test('v326.0 script.js telemetri, öğrenme ve teşhis çağrılarını kablolar
   assert.match(script, /persistLearningState/);
 });
 
-test('v326.0 bulut senkron API’si Supabase ve Postgres ortam değişkenlerini destekler', () => {
+test('v326.1 bulut senkron API’si Supabase ve Postgres ortam değişkenlerini destekler', () => {
   const api = read('api/learning-sync.js');
   assert.match(api, /SUPABASE_URL/);
   assert.match(api, /SUPABASE_SERVICE_ROLE_KEY/);
@@ -66,7 +66,7 @@ test('v326.0 bulut senkron API’si Supabase ve Postgres ortam değişkenlerini 
   assert.match(api, /cloud: false/);
 });
 
-test('v326.0 Vercel fonksiyon sayısı 12 sınırının altında ve learning-sync kayıtlıdır', () => {
+test('v326.1 Vercel fonksiyon sayısı 12 sınırının altında ve learning-sync kayıtlıdır', () => {
   const vercel = JSON.parse(read('vercel.json'));
   const functions = Object.keys(vercel.functions || {});
   const apiFiles = fs.readdirSync(path.join(root, 'api')).filter((file) => file.endsWith('.js'));
@@ -75,7 +75,7 @@ test('v326.0 Vercel fonksiyon sayısı 12 sınırının altında ve learning-syn
   assert.equal(apiFiles.includes('learning-sync.js'), true);
 });
 
-test('v326.0 öğrenme katmanı çekirdek dosyalara yazmaz', () => {
+test('v326.1 öğrenme katmanı çekirdek dosyalara yazmaz', () => {
   for (const file of NEW_CLIENT_FILES) {
     const source = read(file);
     assert.doesNotMatch(source, /writeFileSync\(|createWriteStream\(/, `${file} dosya yazıyor`);

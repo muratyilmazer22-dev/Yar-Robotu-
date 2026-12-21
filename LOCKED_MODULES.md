@@ -1,6 +1,6 @@
-# Kilitli Modüller — v326.0
+# Kilitli Modüller — v326.1
 
-Bu dosya, Yarış Robotu'nun **v326.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v326.1** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -90,6 +90,14 @@ kendi öğrenme kayıtlarını saklar ve raporlar.
 | `lib/learning-diagnostics.js` | Teşhis | WRITE→READ→VERIFY→PERSIST→CLEANUP hafıza testi + kronolojik eğitim/test doğruluk testi |
 | `api/learning-sync.js` | Bulut senkronu | GET/PUT/DELETE; Postgres tablosu otomatik; Supabase REST; yoksa `{cloud:false}` |
 | `tests/*v326*.test.js` | Regresyon | Depolama, telemetri, öğrenme, teşhis, bulut API ve kablolama |
+
+## 1e. Arayüz Performans Kilidi — `UI_PERF_LOCK` (v326.1)
+
+`index.html` CSS sanallaştırması, `script.js` parçalı çizim yardımcısı ve
+`tests/ui-performance-v3261.test.js` bu kilidin parçasıdır. `content-visibility:auto`
+kartı gizlemez; yalnız viewport dışındayken çizimi atlar ve `auto` intrinsic size ile
+son ölçüyü hatırlar. `appendMarkupInChunks` yalnız 12'den fazla koşu kartında çalışır;
+küçük listeler tek DOM yazımında kalır. Puanlama, kupon, öğrenme ve arşiv kodu değişmez.
 
 **Sınır:** Öğrenilen katsayılar canlı `scoring.js` ağırlıklarına **yazılmaz**; 5 katlı
 walk-forward + champion–challenger kapısı geçmeden çekirdek ağırlık değişmez. Öğrenme Merkezi

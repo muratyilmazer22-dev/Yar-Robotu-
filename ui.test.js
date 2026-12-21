@@ -166,9 +166,11 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(html, /overscroll-behavior-y:none/);
   assert.match(html, /min-height:100dvh/);
   assert.match(html, /html,body\{overflow-x:clip\}/);
-  // v320.0: content-visibility yalnız uzun METİN bloklarında (kartlarda değil) kullanılır.
-  assert.doesNotMatch(html, /\.race[^{]*\{[^}]*content-visibility:auto/);
-  assert.doesNotMatch(html, /\.coupon-detail[^{]*\{[^}]*content-visibility:auto/);
+  // v326.1: viewport dışı kartlar content-visibility:auto + auto intrinsic size ile atlanır.
+  assert.match(html, /\.race[^{]*\{[^}]*content-visibility:auto/);
+  assert.match(html, /\.coupon-detail[^{]*\{[^}]*content-visibility:auto/);
+  assert.match(html, /contain-intrinsic-size:auto 420px/);
+  assert.match(html, /contain-intrinsic-size:auto 180px/);
   assert.match(html, /\.commentary-horse p,\.coupon-leg-reason,\.pool-value-line\{content-visibility:auto/);
 });
 
@@ -679,8 +681,8 @@ test('typing a bulletin does not rebuild the coupon DOM on every keystroke', () 
   assert.ok(detection.indexOf('const date = metadata?.date') < detection.indexOf('parseRacesDetailed'),
     'the cheap date check must come before the full bulletin parse');
   const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
-  assert.match(html, /\.race\{contain:layout paint\}/);
-  assert.match(html, /\.coupon,\.coupon-record,\.coupon-detail,\.kurgu-pool\{contain:layout\}/);
+  assert.match(html, /\.race\{[^}]*contain:layout style[^}]*content-visibility:auto/);
+  assert.match(html, /\.coupon,\.coupon-record,\.coupon-detail,\.kurgu-pool\{contain:layout style\}/);
   assert.match(html, /scroll-padding-top:76px/);
   assert.match(html, /\.btn:active:not\(:disabled\)\{transform:translateY\(1px\)/);
   // v320.0: legacy -webkit-overflow-scrolling ve contain:paint kaldırıldı; yatay kaydırıcı
