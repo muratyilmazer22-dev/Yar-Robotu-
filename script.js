@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v328.0";
+const APP_VERSION = "v329.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -3625,6 +3625,9 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
     // döndürür; bütçe içi kurgu bu tabanı korur ki Maiden ayağı 2 seçime düşmesin.
     const flooredPicks = Array.isArray(planned?.picks) ? planned.picks : picks;
     picks = flooredPicks;
+    // v329 — KURAL B canlı yolu: ekonomi (bütçe içi) kurguda kaos/Zorlu ayak tek ata inmez.
+    // Modül varsayılanı kapalıdır (testler/pinlenmiş planlar korunur); uygulama burada açar.
+    window.RACE_ENFORCE_CHAOS_FLOOR = true;
     const budgetFit = floorBlocked && window.RaceBudgetFit
       ? (window.RaceErrorBoundary?.guard?.("budgetFitCoupon", () => window.RaceBudgetFit.build(picks, budget, unit), null)
         ?? window.RaceBudgetFit.build(picks, budget, unit))
@@ -3671,7 +3674,7 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
     // v319.1 — 3. slot robot terfisi bütçe içi kurguda da çalışsın (Maiden 3. slot).
     if (window.RaceCouponEngine?.audit) {
       const audited = window.RaceErrorBoundary?.guard?.("economyAudit", () => window.RaceCouponEngine.audit(
-        planned.picks, planned.plan, budget, unit, { requireBudgetUse: false }
+        planned.picks, planned.plan, budget, unit, { requireBudgetUse: false, enforceChaosFloor: true }
       ), null);
       if (audited?.ok) planned = { ...planned, picks: audited.picks, plan: audited.plan, audit: audited };
     }
@@ -3727,7 +3730,8 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
   if (window.RaceCouponEngine?.audit) {
     couponAudit = window.RaceErrorBoundary?.guard("couponAudit", () => window.RaceCouponEngine.audit(picks, plan, budget, unit, {
       requireBudgetUse: !planned.economy,
-      baselinePicks
+      baselinePicks,
+      enforceChaosFloor: true
     }), null) || null;
     lastCouponAuditReport = couponAudit;
     if (couponAudit?.picks && couponAudit?.plan) {
@@ -4041,9 +4045,12 @@ function formatCoupon(coupon, poolTitle, races = []) {
       pick.riskLeg ? `<span class="intel-badge warn" title="${escapeHtml(pick.riskLegReason || "Satış/handikap veya ilk-4 AGF %12-26 bandı")}: ekstra at hakları buraya aktarılır">Yüksek riskli ayak</span>` : "",
       pick.thinDataMode ? `<span class="intel-badge" title="${pick.thinProfile === "maiden" ? "HP/derece boş: puan galop + pedigri + AGF ağırlıklı" : "Derece/idman/HP eksik: yalnız AGF + Ganyan + Son 6 + jokey/antrenör + sıklet"}">${pick.thinProfile === "maiden" ? "Maiden veri koruması" : "Veri eksik modu"}</span>` : ""
     ].filter(Boolean).join(" ");
-    const engineLabel = pick.engineLabel && pick.engineLabel !== legLabel
-      ? `<span class="intel-badge" title="Kupon mühendisliği kararı: ${escapeHtml((pick.engineRoles || []).join(' · '))}">${escapeHtml(pick.engineLabel)}</span>`
-      : "";
+    // v329 — TEK ETİKET KURALI: aynı ayağa iki farklı sınıflandırıcının etiketi basılmaz.
+    // Önce plan etiketi (pick.difficulty ← v290.labelForCount) ile kupon motoru rozeti
+    // (pick.engineLabel ← coupon-engine.labelForLeg) yan yana yazılıyordu ve iki farklı kaos
+    // tanımı yüzünden "Kaos ayak" + "Bütçe Dar (1 at)" / "Kilit Ayak - Value Tek" gibi
+    // çelişkiler doğuyordu. Plan etiketi tek yetkili kaynaktır; motor rozeti veri olarak kalır.
+    const engineLabel = "";
     return `<li class="coupon-leg"><strong>${legIndex + 1}. Ayak - Koşu ${pick.no} · <span class="difficulty-label difficulty-${escapeHtml(legKey)}">${escapeHtml(legLabel)}</span>${engineLabel ? ` ${engineLabel}` : ""}${legFlags ? ` ${legFlags}` : ""}</strong><div class="coupon-horses">${labels}</div><details class="coupon-leg-detail"><summary>Ayak gerekçesi</summary><p class="coupon-leg-reason">${escapeHtml(window.CouponOptimizer.describeLegSelection(pick))}</p>${v309LegStrategyMarkup(pick, legIndex)}</details></li>`;
   }).join("");
   const couponIntro = sixHunter

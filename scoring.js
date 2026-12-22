@@ -162,13 +162,21 @@
     const start = match ? Number(match[0]) : null;
     if (!Number.isSafeInteger(start) || start <= 0) return null;
     const short = Number(distance) > 0 && Number(distance) <= 1600;
+    // v329 — MESAFE BAZLI KULVAR DENGESİ. 1300 m sprint ile 2000 m uzun mesafe aynı dış kulvar
+    // cezasını yiyordu (St 10+ / DS için 50 → 32). Uzun mesafede dış kapının etkisi belirgin
+    // biçimde azalır, bu yüzden ceza %60'a iner. Ancak bu yalnız pist/mesafe GEÇMİŞİ OLMAYAN
+    // atlarda uygulanır: arşiv bağlamı (distanceFit/trackFit ölçülmüş) varsa veri kulvarı zaten
+    // fiyatlar ve altın kart/arşiv yolu birebir korunur (ölçüm: altın kart skorları aynı).
+    const longRace = Number(distance) >= 1900;
+    const hasContext = Number.isFinite(Number(horse?.distanceFit)) || Number.isFinite(Number(horse?.trackFit));
+    const penaltyScale = longRace && !hasContext ? 0.6 : 1;
     const tack = Array.isArray(horse?.tack) ? horse.tack.map((code) => String(code).toUpperCase()) : [];
     const ds = tack.includes('DS') || /DS/i.test(String(raw ?? ''));
     let score = 50;
     if (start <= 4) score += short ? 12 : 6;
-    else if (start >= 10) score -= short ? 12 : 6;
-    if (ds) score -= 8;
-    if (Number(fieldSize) >= 12 && start >= 10) score -= 4;
+    else if (start >= 10) score -= (short ? 12 : 6) * penaltyScale;
+    if (ds) score -= 8 * penaltyScale;
+    if (Number(fieldSize) >= 12 && start >= 10) score -= 4 * penaltyScale;
     return Math.max(0, Math.min(100, score));
   }
 

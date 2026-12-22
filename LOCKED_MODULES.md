@@ -1,6 +1,6 @@
-# Kilitli Modüller — v328.0
+# Kilitli Modüller — v329.0
 
-Bu dosya, Yarış Robotu'nun **v328.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v329.0** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -255,3 +255,25 @@ paketini + tüm altın testleri** çalıştırır. Tek bir test kırmızıysa `a
   `unread` üretir, at/sıra uydurmaz.
 - `pendingResultRecords(bulletins)` yalnız bekleyen ham sonuç kayıtlarını seçer.
 - `npm run lock:verify` bu dosyayı da kapsar; değişiklik onay kaydı ister.
+
+## 10. v329.0 — Etiket tekilliği, KURAL B ekonomi yolu ve dominant favori
+
+Bu sürümde **üç çekirdek dosya** bilinçli olarak değişti; manifest ve kilit onayı aynı commit'tedir.
+
+- `parser.js` — `TACK_CODES`'a `ÖG` eklendi (takı kodu at adına yapışmaz). Ayrıştırma kuralları,
+  puanlama ve kupon değişmedi.
+- `scoring.js` — `drawFitScore` 1900 m ve üzerinde dış kulvar/DS/kalabalık saha cezasını %60'a
+  indirir; **yalnız** `distanceFit`/`trackFit` geçmişi olmayan atlarda. Arşiv bağlamlı kartlarda
+  ceza birebir aynıdır (altın kart skorları/planı değişmedi). `CORE_WEIGHT_CONFIG` dokunulmadı.
+- `lib/coupon-protection.js` — **dominant favori**: AGF lideri ≥ %70 **ve** çekirdek puan farkı
+  ≥ 12 olan **sınıflı** ayak (Maiden/Şartlı/Handikap/KV/Grup/Satış) `maxPicks: 1` ile tek ata
+  iner; tasarruf zorlu/kaos ayaklara gider. Açık koşularda uygulanmaz. KURAL A/B korunur.
+
+Kilit dışı ama onaylı yüzey: `lib/coupon-engine.js` (KAOS_AGF 25→15, KAOS_SPREAD 8→6, tek at
+etiketi), `lib/v290-locks.js` (5+ at: kaos bayrağı yoksa `wide` / "Geniş tarama"), `lib/budget-fit-coupon.js`
+ve `lib/coupon-engine.js` `reduceToBudget` (KURAL B; canlı uygulama `globalThis.RACE_ENFORCE_CHAOS_FLOOR`
+ile açar), `lib/analysis-guard.js` (`missingData` arşiv ölçütlerini de raporlar), `script.js`
+(motor rozeti basılmaz; plan etiketi tek kaynak).
+
+**Kural:** bu dosyalardan biri değişecekse `node scripts/lock-system.js --approve "<gerekçe>" --by "<onaylayan>"`
+çalıştırılır; çekirdek dosyalarda ayrıca `lib/frozen-manifest.json` aynı commit'te güncellenir.

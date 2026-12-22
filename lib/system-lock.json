@@ -29,13 +29,13 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "8627d1ce5e465846b9e18ef200042a28f9bf1f7d966b7cdc2f22b8c6f46cd227",
+    "index.html": "f1d29fcc5fd77b0aa4992f643698f4956464c3b0a01c895254885f9dd63cd97a",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
     "lib/active-track.js": "0b91120d4f40b7431f7557a039229acb285681e285687a010d06b90058dbbb74",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
-    "lib/analysis-guard.js": "1360e0b533b6afcac50b41236085959f0a508ba446b56dc2a74e72d9578a6cad",
+    "lib/analysis-guard.js": "23937ac5f3a49ee983e4de6743d107f4eed841bbd441b1187ffa348682db0342",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
     "lib/archive-file.js": "8ed485af1762df63839394a77e339107896360c4b678ce2205c6c02f64152726",
     "lib/archive-learning-report.js": "4ad5bd77db8aa7f7bcca1c73674bbb215c6134bb9bc31bdf4071409b3dde6757",
@@ -88,7 +88,7 @@
     "lib/banko-cap.js": "38548af82cca065ece06ad600f21ed241042b61debefa4ede124a7358e8f32e9",
     "lib/bridge-archive.js": "5a717e73755c1c396743125d2667191d970fa97ad9fd95b9d8d577f5e269f530",
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
-    "lib/budget-fit-coupon.js": "e4ba09a147bf8d500191be8dabf78b0db929e2456c41b6413f8ff3f1f19a1f34",
+    "lib/budget-fit-coupon.js": "333fc639b95537427c2dc71d44dafcfc26bb1822999b914a1eb630e59a6ee3d8",
     "lib/bulletin-auto-feeder.js": "4147b64ade71a140e40b4255e73940d9974fd683dee8c2acaf6cddac8699fbed",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
     "lib/bulletin-session.js": "1ffc3276b81f5e85ddef2e40dca5667e0d355198fb176f874b23254af8914a01",
@@ -97,10 +97,10 @@
     "lib/chaos-legs.js": "1243c5845cd15786c319eb493521265dca144b0abd45fb64df584d5736ac1aca",
     "lib/column-allocation.js": "1dfdcd40768219efcd2c0815770a87d9da41d4f000366b6bc6ba24d4c1802386",
     "lib/coupon-archive.js": "2bfae8afdf9fbbd83b071da0c4d3271a25c95ead405bca2b49d6dc3d7c3a042f",
-    "lib/coupon-engine.js": "89e3a60f5d2f5e7f90fc423ea9fe4d8f6fc4cca0766d970e536b10aa3db68755",
+    "lib/coupon-engine.js": "876dfa874febc1096511d14beef7939cbc9e92be8e63feb90c36962506c7e42b",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
     "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
-    "lib/coupon-protection.js": "30f124921209269dfb0e5ae4ddb8f7991d644f8e56fa1fdd8052a6c61e74e99f",
+    "lib/coupon-protection.js": "8f458f040ca53f2e5002778490d7de8f068ba00a1adf08dce80947cf122e5a1e",
     "lib/coupon-results.js": "06747a1d91472484c580593ae084b978a94caba3b8e89c245e3876d20efd1c21",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/data-fallback.js": "e5bf0f26c2ecc23e8d2b589b24722e36e70e84ced9c07162696c55bb5d9a261f",
@@ -199,7 +199,7 @@
     "lib/tjk-csv.js": "316551ab591b5f9f5a36c0dea4282401ce868b0e546e757ac4ca13f8ff920aef",
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
     "lib/unit-price.js": "866d396adb1ac126fdf600d6667b4ca75ac30345328a9121be8180bbbfcd8977",
-    "lib/v290-locks.js": "a2b7bd238a34f98e2b1979a4e0dda36667ebfa4809120eb00d3c76f56da9ed1c",
+    "lib/v290-locks.js": "f6b6e5a7ab41d892f05312ce5879f9000ebf5eddefcbfd141aa4ac0b7c3a5348",
     "lib/v290-orchestrator.js": "7435255eacedb4d54fffde10e1f6003b8317e9305c81c253639a4da64932fb8e",
     "lib/v309-engine.js": "a5c4783994a15a264141f01f269df68c2e42f46b443dd43b704e2f60303a2bca",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
@@ -210,10 +210,10 @@
     "manifest.webmanifest": "6435f9fc8252a6e2b9bfba56f2e1e54eb196d373088c8a26a559357f041d7fb4",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
     "package.json": "2fcaef79b52b8e7f1a3cd944a0759be3b02bc5ae19ec04a53567cbd57c0274d3",
-    "parser.js": "f9de52f96d51ee626c976dab6a7f428fa5c7538824cbdd17b51595d1977d9bca",
+    "parser.js": "3474946014a859e847207ecb9359da0434e2f3a37947321dadb7ddeefd5c9695",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
-    "scoring.js": "f9db2a78838e5e93cceb4e7dbabfea5c5c7836ebbe019e7f2b906441fcf3aaa6",
-    "script.js": "ae57ce1a7b0461545e64097199c72f336239e6ccaf3eeb45a27ddfb8c3d9b8fd",
+    "scoring.js": "2f16e87b2d7b170926b4317c5b2be1715e68996b9118d55d4f4e81e429278452",
+    "script.js": "c494a107f17b009066b3a772af9dc64fcd830f04f22ebecc56d4af437c03a431",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -240,7 +240,7 @@
     "scripts/ui-health-check.js": "ab148fddd6fc183f65a8038c1e4ac8c7606e66c880c304412e5bae5780aad895",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "f731381aca1ef056f53ccab4fafef6f99ddca4507bbe8706779e0aa8a1df0a32",
+    "service-worker.js": "1bf0ae25c10835806b6d12fefae2324f3228059a66d3c5613db7e100543850bc",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -7763,6 +7763,83 @@
       "approvedBy": "kullanici",
       "date": "2026-12-22",
       "reason": "v328.0 Supabase yeni sb_secret anahtarini eski service-role onunde kullanir ve env bosluklarini temizler; cekirdek/KURAL A-B/kupon/arsiv degismedi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "f1d29fcc5fd77b0aa4992f643698f4956464c3b0a01c895254885f9dd63cd97a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v329.0 P0/P1 onarim: etiket celiskisi (script.js/coupon-engine/v290), KURAL B ekonomi yolu (budget-fit/coupon-engine, canli flag), parser ÖG, missingData arsiv olcutleri, mesafe bazli kulvar yumusatma (scoring, sadece gecmissiz at), dominant favori tek at (coupon-protection, AGF>=70 & cekirdek fark>=12). Altin kart/smoke/Izmir golden planlari birebir korundu."
+    },
+    {
+      "file": "lib/analysis-guard.js",
+      "sha256": "23937ac5f3a49ee983e4de6743d107f4eed841bbd441b1187ffa348682db0342",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v329.0 P0/P1 onarim: etiket celiskisi (script.js/coupon-engine/v290), KURAL B ekonomi yolu (budget-fit/coupon-engine, canli flag), parser ÖG, missingData arsiv olcutleri, mesafe bazli kulvar yumusatma (scoring, sadece gecmissiz at), dominant favori tek at (coupon-protection, AGF>=70 & cekirdek fark>=12). Altin kart/smoke/Izmir golden planlari birebir korundu."
+    },
+    {
+      "file": "lib/budget-fit-coupon.js",
+      "sha256": "333fc639b95537427c2dc71d44dafcfc26bb1822999b914a1eb630e59a6ee3d8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v329.0 P0/P1 onarim: etiket celiskisi (script.js/coupon-engine/v290), KURAL B ekonomi yolu (budget-fit/coupon-engine, canli flag), parser ÖG, missingData arsiv olcutleri, mesafe bazli kulvar yumusatma (scoring, sadece gecmissiz at), dominant favori tek at (coupon-protection, AGF>=70 & cekirdek fark>=12). Altin kart/smoke/Izmir golden planlari birebir korundu."
+    },
+    {
+      "file": "lib/coupon-engine.js",
+      "sha256": "876dfa874febc1096511d14beef7939cbc9e92be8e63feb90c36962506c7e42b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v329.0 P0/P1 onarim: etiket celiskisi (script.js/coupon-engine/v290), KURAL B ekonomi yolu (budget-fit/coupon-engine, canli flag), parser ÖG, missingData arsiv olcutleri, mesafe bazli kulvar yumusatma (scoring, sadece gecmissiz at), dominant favori tek at (coupon-protection, AGF>=70 & cekirdek fark>=12). Altin kart/smoke/Izmir golden planlari birebir korundu."
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "9e0088ebef7a6891519727874284cba851230b62ba24ab19b97abbd6ee5456e3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v329.0 P0/P1 onarim: etiket celiskisi (script.js/coupon-engine/v290), KURAL B ekonomi yolu (budget-fit/coupon-engine, canli flag), parser ÖG, missingData arsiv olcutleri, mesafe bazli kulvar yumusatma (scoring, sadece gecmissiz at), dominant favori tek at (coupon-protection, AGF>=70 & cekirdek fark>=12). Altin kart/smoke/Izmir golden planlari birebir korundu."
+    },
+    {
+      "file": "lib/v290-locks.js",
+      "sha256": "f6b6e5a7ab41d892f05312ce5879f9000ebf5eddefcbfd141aa4ac0b7c3a5348",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v329.0 P0/P1 onarim: etiket celiskisi (script.js/coupon-engine/v290), KURAL B ekonomi yolu (budget-fit/coupon-engine, canli flag), parser ÖG, missingData arsiv olcutleri, mesafe bazli kulvar yumusatma (scoring, sadece gecmissiz at), dominant favori tek at (coupon-protection, AGF>=70 & cekirdek fark>=12). Altin kart/smoke/Izmir golden planlari birebir korundu."
+    },
+    {
+      "file": "parser.js",
+      "sha256": "3474946014a859e847207ecb9359da0434e2f3a37947321dadb7ddeefd5c9695",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v329.0 P0/P1 onarim: etiket celiskisi (script.js/coupon-engine/v290), KURAL B ekonomi yolu (budget-fit/coupon-engine, canli flag), parser ÖG, missingData arsiv olcutleri, mesafe bazli kulvar yumusatma (scoring, sadece gecmissiz at), dominant favori tek at (coupon-protection, AGF>=70 & cekirdek fark>=12). Altin kart/smoke/Izmir golden planlari birebir korundu."
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "2f16e87b2d7b170926b4317c5b2be1715e68996b9118d55d4f4e81e429278452",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v329.0 P0/P1 onarim: etiket celiskisi (script.js/coupon-engine/v290), KURAL B ekonomi yolu (budget-fit/coupon-engine, canli flag), parser ÖG, missingData arsiv olcutleri, mesafe bazli kulvar yumusatma (scoring, sadece gecmissiz at), dominant favori tek at (coupon-protection, AGF>=70 & cekirdek fark>=12). Altin kart/smoke/Izmir golden planlari birebir korundu."
+    },
+    {
+      "file": "script.js",
+      "sha256": "c494a107f17b009066b3a772af9dc64fcd830f04f22ebecc56d4af437c03a431",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v329.0 P0/P1 onarim: etiket celiskisi (script.js/coupon-engine/v290), KURAL B ekonomi yolu (budget-fit/coupon-engine, canli flag), parser ÖG, missingData arsiv olcutleri, mesafe bazli kulvar yumusatma (scoring, sadece gecmissiz at), dominant favori tek at (coupon-protection, AGF>=70 & cekirdek fark>=12). Altin kart/smoke/Izmir golden planlari birebir korundu."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "1bf0ae25c10835806b6d12fefae2324f3228059a66d3c5613db7e100543850bc",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v329.0 P0/P1 onarim: etiket celiskisi (script.js/coupon-engine/v290), KURAL B ekonomi yolu (budget-fit/coupon-engine, canli flag), parser ÖG, missingData arsiv olcutleri, mesafe bazli kulvar yumusatma (scoring, sadece gecmissiz at), dominant favori tek at (coupon-protection, AGF>=70 & cekirdek fark>=12). Altin kart/smoke/Izmir golden planlari birebir korundu."
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "8f458f040ca53f2e5002778490d7de8f068ba00a1adf08dce80947cf122e5a1e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v329.0 ek: dominant favori kurali yalniz sinifli kosularda (Maiden/Sartli/Handikap/KV/Grup/Satis) uygulanir; Acik kosulu dondurulmus kupon karti planlari birebir korunur."
     }
   ]
 }
