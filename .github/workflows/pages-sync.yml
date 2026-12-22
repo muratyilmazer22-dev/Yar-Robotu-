@@ -1,0 +1,195 @@
+# v330.0 — PAGES SYNC: statik siteyi GitHub Pages'e yayınlar ve etiketler için Release (Latest) üretir.
+#
+# TASARIM NOTU (neden build-time dönüşüm var):
+# Uygulama kökte (index.html + /lib) Vercel için MUTLAK yollar kullanır (`src="/lib/..."`, `/api/...`).
+# GitHub Pages proje sayfası ise `/<repo>/` alt dizininde yayınlanır. Depo dosyaları DEĞİŞTİRİLMEZ
+# (EMNİYET KİLİDİ); yalnız `_site` kopyasında iki dönüşüm yapılır:
+#   1) mutlak varlık yolları  `"/x"`  → `"/<repo>/x"`   (HTML src/href + manifest start_url/scope)
+#   2) API uçları            `"/api"` → `"https://yaris-robotu.vercel.app/api"`  (Pages'te sunucu yok)
+# Böylece Pages yayını çalışır; Vercel birincil üretim olarak kalır.
+name: Pages sync (static site + latest release)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Etiket için Release (Latest) oluştur/güncelle"
+        type: boolean
+        default: false
+      tag:
+        description: "Etiket adı (boşsa en son v* etiketi)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-sync-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy-pages:
+    name: "Statik siteyi GitHub Pages'e yayınla"
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: "Depoyu al"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: "Pages'i hazırla (kaynak: GitHub Actions)"
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: "Yayın paketini hazırla (_site)"
+        env:
+          REPO_NAME: ${{ github.event.repository.name }}
+          API_BASE: https://yaris-robotu.vercel.app
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, pathlib, re, shutil
+
+          src = pathlib.Path(".").resolve()
+          out = src / "_site"
+          base = "/" + os.environ["REPO_NAME"].strip("/")
+          api = os.environ["API_BASE"].rstrip("/")
+
+          # Yayına girmeyen geliştirici/test yüzeyi (sunucu fonksiyonları Pages'te yok).
+          SKIP_DIRS = {".git", ".github", "node_modules", "tests", "scripts", "api", "db",
+                       "fixtures", "tmp", "_site"}
+          SKIP_FILES = {"AGENTS.md", "README.md", "LOCKED_MODULES.md", "AI_RULES.md",
+                        "package.json", "package-lock.json", "vercel.json", ".gitignore",
+                        ".env.example"}
+
+          def ignore(dirpath, names):
+              ignored = set()
+              for name in names:
+                  path = pathlib.Path(dirpath) / name
+                  if path.is_dir():
+                      if name in SKIP_DIRS or (name.startswith(".") and name not in {".well-known"}):
+                          ignored.add(name)
+                  elif name in SKIP_FILES or name.endswith(".test.js") or name.startswith(".env"):
+                      ignored.add(name)
+              return ignored
+
+          if out.exists():
+              shutil.rmtree(out)
+          shutil.copytree(src, out, ignore=ignore)
+
+          stats = {"html": 0, "js": 0, "manifest": 0}
+
+          # 1) HTML: mutlak varlık yolları alt dizine (protocol-relative "//" korunur).
+          for path in out.rglob("*.html"):
+              text = original = path.read_text(encoding="utf-8")
+              text = re.sub(r'(\s(?:src|href)=")/(?!/)', r'\g<1>' + base + "/", text)
+              text = re.sub(r"(\s(?:src|href)=')/(?!/)", r"\g<1>" + base + "/", text)
+              if text != original:
+                  path.write_text(text, encoding="utf-8")
+                  stats["html"] += 1
+
+          # 2) JS: yalnız API kökleri Vercel'e (Pages'te /api yok).
+          for path in list(out.rglob("*.js")):
+              text = original = path.read_text(encoding="utf-8")
+              for quote in ('"', "'", "`"):
+                  text = text.replace(f"{quote}/api/", f"{quote}{api}/api/")
+              if text != original:
+                  path.write_text(text, encoding="utf-8")
+                  stats["js"] += 1
+
+          # 3) Manifest: start_url ve scope alt dizine.
+          manifest = out / "manifest.webmanifest"
+          if manifest.exists():
+              text = manifest.read_text(encoding="utf-8")
+              text = text.replace('"start_url": "/', f'"start_url": "{base}/')
+              text = text.replace('"scope": "/"', f'"scope": "{base}/"')
+              manifest.write_text(text, encoding="utf-8")
+              stats["manifest"] = 1
+
+          # Doğrulama: alt dizinde mutlak varlık yolu kalmamalı; kritik dosyalar yerinde olmalı.
+          # Doğrulama: `src="/..."` kalan her yol hatalı; `/" + <repo> + "/...` doğru sayılır.
+          prefix = base.strip("/") + "/"
+          leftovers = []
+          for path in out.rglob("*.html"):
+              text = path.read_text(encoding="utf-8")
+              for match in re.finditer(r"\s(?:src|href)=([\"'])/(?!/)", text):
+                  if text[match.end():].startswith(prefix):
+                      continue
+                  leftovers.append(f"{path.relative_to(out)}:{match.start()}")
+          if leftovers:
+              raise SystemExit("mutlak yol kaldı: " + ", ".join(leftovers[:5]))
+          for required in ("index.html", "script.js", "scoring.js", "parser.js",
+                           "service-worker.js", "manifest.webmanifest", "lib/coupon-protection.js"):
+              if not (out / required).exists():
+                  raise SystemExit(f"eksik dosya: {required}")
+
+          print(f"dönüşüm: html={stats['html']} js={stats['js']} manifest={stats['manifest']} · taban={base} · api={api}")
+          PY
+          test -f _site/index.html
+          du -sh _site
+          ls -1 _site | head -20
+
+      - name: "Pages artefaktını yükle"
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: "Pages'e dağıt"
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  publish-release:
+    name: "Release (Latest) oluştur/güncelle"
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: "Depoyu ve etiketleri al"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: "Etiketi belirle"
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_TAG:-}" ]; then
+            tag="$INPUT_TAG"
+          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            tag="${GITHUB_REF_NAME}"
+          else
+            tag="$(git tag --list 'v*' --sort=-v:refname | head -n1)"
+          fi
+          test -n "$tag" || { echo "Etiket bulunamadı"; exit 1; }
+          git rev-parse "refs/tags/$tag" >/dev/null || { echo "Etiket yok: $tag"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Seçilen etiket: $tag"
+
+      - name: "Release'i oluştur veya güncelle (Latest)"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release var, güncelleniyor: $TAG"
+            gh release edit "$TAG" --latest
+          else
+            echo "Yeni release oluşturuluyor: $TAG"
+            gh release create "$TAG" --verify-tag --latest --generate-notes --title "$TAG"
+          fi
+          gh release view "$TAG" --json tagName,isLatest,url --jq '"release: \(.tagName) · latest=\(.isLatest) · \(.url)"'
