@@ -848,7 +848,8 @@ test('v302: single-box stacked workout entry, live status strip and unlimited bu
   // Canlı doğrulama şeridi: koşu/at sayısı, idman eşleşmesi ve yarım kopyalama uyarısı.
   assert.match(script, /function updateBulletinStatusStrip/);
   assert.match(script, /function scheduleBulletinStatus/);
-  assert.match(script, /scheduleBulletinStatus\(300\)/);
+  // v331: şerit + hipodrom + taslak aynı 300 ms kuyruğunda birleşti (tuş başına ayrıştırma yok).
+  assert.match(script, /scheduleBulletinWork\(300\)/);
   assert.match(script, /Bülten: \$\{inspection\.raceCount\} Koşu \(\$\{inspection\.horseCount\} At\)/);
   assert.match(script, /İdman: \$\{workout\.races\}\/\$\{workout\.totalRaces\} koşu · \$\{workout\.horses\} at eşleşti/);
   assert.match(script, /inspection\.truncations/);

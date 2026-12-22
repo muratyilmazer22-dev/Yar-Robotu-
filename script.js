@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v330.0";
+const APP_VERSION = "v331.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -965,6 +965,9 @@ const commentarySources = new Map();
 let analysisTableSequence = 0;
 let analysisRenderToken = 0;
 let analysisInProgress = false;
+// v331 — bülten giriş kuyruğu: analyze() başlarken iptal edilir, aksi hâlde analiz bittikten
+// sonra çalışıp taze analizi geçersizleştirebiliyordu (kupon kartları boş kalıyordu).
+let venueDetectTimer = null;
 let resultComparisonInProgress = false;
 let resultsVenueTouched = false;
 let deferredInstallPrompt = null;
@@ -1963,6 +1966,63 @@ function releaseStandalonePanelMemory() {
   analysisTableCache.clear();
 }
 
+// v331 — SADECE AKTİF SEKME (bellek): gizli sekmelerin ağır DOM ağacı (60+ at satırı, kupon
+// gövdeleri, öğrenme tablosu) bellekte tutulmaz. Yalnız bellek dar cihazlarda (deviceMemory<=4 GB),
+// standalone PWA'da veya JS yığını sınırın %60'ını geçtiğinde devreye girer; masaüstü tarayıcıda
+// DOM aynen kalır (ui:health:browser sözleşmesi ve testler korunur). Sekmeye dönülünce mevcut
+// render yolu içeriği yeniden üretir; lastAnalysis/lastCoupons nesnelerine DOKUNULMAZ.
+const PRUNABLE_PANELS = {
+  analiz: ["kosuSonucAlani"],
+  kurgu: ["kurguCoupons"],
+  ogrenme: ["learningCenterStatus", "learningCenterStats"]
+};
+const stalePanels = new Set();
+function activePanelName() {
+  const panel = document.querySelector(".panel.active");
+  return panel && panel.id.startsWith("panel-") ? panel.id.slice("panel-".length) : "bulten";
+}
+function panelMemoryTight() {
+  const deviceMemory = Number(window.navigator?.deviceMemory || 0);
+  const heap = Number(window.performance?.memory?.usedJSHeapSize || 0);
+  const limit = Number(window.performance?.memory?.jsHeapSizeLimit || 0);
+  return isStandalonePwa() || (deviceMemory > 0 && deviceMemory <= 4) || (limit > 0 && heap / limit > 0.6);
+}
+function pruneInactivePanelDom(activePanel) {
+  if (!panelMemoryTight()) return;
+  document.querySelectorAll(".panel").forEach((panel) => {
+    if (panel === activePanel) return;
+    panel.querySelectorAll("details[open]").forEach((detail) => { detail.open = false; });
+    const name = panel.id.startsWith("panel-") ? panel.id.slice("panel-".length) : "";
+    (PRUNABLE_PANELS[name] || []).forEach((id) => {
+      const node = document.getElementById(id);
+      if (!node || !node.childElementCount) return;
+      node.replaceChildren();
+      stalePanels.add(name);
+    });
+  });
+}
+function rehydratePanel(name) {
+  if (!stalePanels.has(name) || analysisInProgress) return;
+  try {
+    if (name === "analiz") {
+      stalePanels.delete(name);
+      if (Array.isArray(lastParsedRaces) && lastParsedRaces.length) void renderAnalysis(lastParsedRaces);
+      return;
+    }
+    if (name === "kurgu") {
+      stalePanels.delete(name);
+      if (Array.isArray(lastAnalysis) && lastAnalysis.length) renderKurguCoupons();
+      return;
+    }
+    if (name === "ogrenme") {
+      stalePanels.delete(name);
+      renderLearningCenter();
+    }
+  } catch (error) {
+    console.error("Panel rehydrate failed:", name, error);
+  }
+}
+
 function setTab(name, { focus = false, scroll = true } = {}) {
   const target = document.getElementById(`panel-${name}`);
   const tabs = [...document.querySelectorAll('.section-nav [role="tab"]')];
@@ -1978,7 +2038,9 @@ function setTab(name, { focus = false, scroll = true } = {}) {
     tab.tabIndex = selected ? 0 : -1;
     if (selected && focus) tab.focus();
   });
+  pruneInactivePanelDom(target);
   releaseStandalonePanelMemory();
+  rehydratePanel(name);
   if (scroll) window.scrollTo({ top: 0, behavior: "auto" });
 }
 function normalize(text) { return text.toLocaleUpperCase("en-US").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "I"); }
@@ -2568,7 +2630,9 @@ async function analyzeRaces(races, onProgress, snapshot = analysisSnapshot) {
   for (let index = 0; index < races.length; index += 1) {
     results.push(scoreRace(races[index], { snapshot }));
     onProgress?.(index + 1, races.length);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    // v331 — koşu başına bir kez çalışan 10.000 çekilişli v309 simülasyonundan sonra kilidi
+    // bırak: her koşu ayrı karede işlenir ve ilerleme çubuğu güncellenir.
+    await nextPaintSlice();
   }
   return results;
 }
@@ -3382,6 +3446,14 @@ function buildRaceMarkup(race, repeatedJockeyCount) {
 }
 function yieldToBrowser() {
   return new Promise((resolve) => window.setTimeout(resolve, 0));
+}
+// v331 — MOBİL DİLİMLEME: görünür sekmede bir sonraki kareyi bekle (tarayıcı boyayabilsin,
+// "Sayfa yanıt vermiyor" çıkmasın); gizli sekmede rAF askıya alındığı için timer'a düş.
+function nextPaintSlice() {
+  if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+    return new Promise((resolve) => window.setTimeout(resolve, 0));
+  }
+  return nextAnimationFrame();
 }
 function nextAnimationFrame() {
   return new Promise((resolve) => {
@@ -4774,6 +4846,8 @@ async function analyze() {
   // BÜLTEN ODAKLI İLK İŞLEM: yeni analiz, önceki bültene ait tüm türetilmiş veriyi ve
   // ekrandaki kartları sıfırlar; eski koşu/kupon/hipodrom hiçbir sekmede kalmaz.
   resetBulletinSession();
+  // v331: 300 ms kuyruğu analiz sırasında/sonrasında çalışıp taze sonucu silmesin.
+  clearTimeout(venueDetectTimer);
   button.disabled = true;
   button.setAttribute("aria-busy", "true");
   const originalLabel = button.textContent;
@@ -4786,7 +4860,11 @@ async function analyze() {
     // hazırlanır; sonraki analizler taze arşivi kullanır.
     if (needsArchiveSync) button.textContent = "Arşiv arka planda hazırlanacak; analiz başlıyor…";
     await runAnalysis((completed, total) => {
-      button.textContent = `Koşular analiz ediliyor… ${completed}/${total}`;
+      const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+      // v331 — İLERLEME: donma yerine yüzde (CSS: body[data-analysis-progress]).
+      document.body.dataset.analysisProgress = String(percent);
+      document.body.style.setProperty("--yr-analysis-progress", `${percent}%`);
+      button.textContent = `Koşular analiz ediliyor… ${completed}/${total} · %${percent}`;
     });
     if (needsArchiveSync) {
       const archiveSync = requestHistoricalArchiveSync({ force: archiveSyncAttempted, deferOutcomes: true });
@@ -4797,6 +4875,8 @@ async function analyze() {
     showMessage($("bultenUyariAlani"), error?.message || "Analiz tamamlanamadı. Girdi ve bağlantıyı kontrol edip tekrar deneyin.", "error");
   } finally {
     analysisInProgress = false;
+    delete document.body.dataset.analysisProgress;
+    document.body.style.removeProperty("--yr-analysis-progress");
     button.disabled = false;
     button.removeAttribute("aria-busy");
     button.textContent = originalLabel;
@@ -7347,20 +7427,31 @@ document.addEventListener("DOMContentLoaded", async () => {
     await saveState();
     showMessage($("bultenUyariAlani"), "Seçtiğiniz bülten sürümü geri yüklendi ve eşzamanlı düzenleme çözüldü.", "success");
   });
-  let venueDetectTimer;
-  const scheduleVenueDetection = (delay) => {
+  // v331 — ANA İŞ PARÇACIĞI KORUMASI: yapıştırılan dev TJK metninde her tuş vuruşu TAM bülten
+  // ayrıştırması + hafıza yazımı + DOM temizliği tetikliyordu (mobilde saniyelerce donma).
+  // Artık ağır işler TEK 300 ms debounce kuyruğunda bir kez çalışır; yazarken yalnız iki ucuz
+  // kontrol yapılır. `scheduleVenueDetection` ve `scheduleBulletinStatus` aynı kuyruğa yazar,
+  // böylece bülten tuş başına değil, bir kez ayrıştırılır.
+  const scheduleBulletinWork = (delay = 300) => {
     clearTimeout(venueDetectTimer);
-    venueDetectTimer = window.setTimeout(() => syncVenueFromBulletin($("hamBultenInput")?.value || ""), delay);
+    venueDetectTimer = window.setTimeout(() => {
+      const text = $("hamBultenInput")?.value || "";
+      saveBulletinDraft("program", { text });
+      syncVenueFromBulletin(text);
+      updateBulletinStatusStrip();
+      // Analiz edilmiş metin değişmediyse taze analizi/kuponu geçersizleştirme.
+      if (text.trim() !== String(lastAnalyzedBulletin || "").trim()) invalidateAnalyzedCoupon();
+    }, Math.max(60, delay));
   };
+  const scheduleVenueDetection = (delay) => scheduleBulletinWork(delay);
+  const scheduleBulletinStatus = (delay) => scheduleBulletinWork(delay);
   let previousBulletinText = $("hamBultenInput")?.value || "";
   $("hamBultenInput")?.addEventListener("input", () => {
     const bulletinText = $("hamBultenInput").value;
     // Typing the first character of a new bulletin is a new card: detection takes over again.
     if (!previousBulletinText.trim() && bulletinText.trim()) resetUnitPriceAuto();
     previousBulletinText = bulletinText;
-    saveBulletinDraft("program", { text: bulletinText });
-    scheduleVenueDetection(300);
-    scheduleBulletinStatus(300);
+    scheduleBulletinWork(300);
   });
   let autoAnalyzeTimer;
   const tryAutoAnalyze = () => {
@@ -7434,7 +7525,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       invalidateTimer = window.setTimeout(renderInvalidatedBulletin, 120);
     }
   };
-  $("hamBultenInput")?.addEventListener("input", () => invalidateAnalyzedCoupon());
+  // v331: `invalidateAnalyzedCoupon` artık 300 ms kuyruğunun içinde çağrılır; tuş başına
+  // DOM temizliği/yeniden çizim yok.
   let couponRecalcTimer;
   const refreshKurgu = () => {
     if (analysisInProgress) return;
