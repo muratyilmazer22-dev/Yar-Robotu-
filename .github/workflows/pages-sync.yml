@@ -213,11 +213,24 @@ jobs:
           TAG: ${{ steps.tag.outputs.tag }}
         run: |
           set -euo pipefail
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release var, güncelleniyor: $TAG"
-            gh release edit "$TAG" --latest
+          api="https://api.github.com/repos/${GITHUB_REPOSITORY}"
+          # gh CLI yerine doğrudan REST: `make_latest:"true"` ile Latest rozeti garanti edilir.
+          code=$(curl -s -o /tmp/release.json -w '%{http_code}' \
+            -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github+json' \
+            "${api}/releases/tags/${TAG}")
+          if [ "$code" = "200" ]; then
+            id=$(python3 -c 'import json;print(json.load(open("/tmp/release.json"))["id"])')
+            echo "Release var (id=${id}) → Latest olarak işaretleniyor"
+            curl -s -o /dev/null -w 'PATCH HTTP %{http_code}\n' -X PATCH \
+              -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github+json' \
+              -d '{"make_latest":"true"}' "${api}/releases/${id}"
           else
-            echo "Yeni release oluşturuluyor: $TAG"
-            gh release create "$TAG" --verify-tag --latest --generate-notes --title "$TAG"
+            echo "Release yok (HTTP ${code}) → oluşturuluyor"
+            curl -s -o /dev/null -w 'POST HTTP %{http_code}\n' -X POST \
+              -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github+json' \
+              -d "{\"tag_name\":\"${TAG}\",\"name\":\"${TAG}\",\"generate_release_notes\":true,\"make_latest\":\"true\"}" \
+              "${api}/releases"
           fi
-          gh release view "$TAG" --json tagName,isLatest,url --jq '"release: \(.tagName) · latest=\(.isLatest) · \(.url)"'
+          curl -s -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github+json' \
+            "${api}/releases/latest" \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); print("latest →", d["tag_name"], "·", d["html_url"])'
