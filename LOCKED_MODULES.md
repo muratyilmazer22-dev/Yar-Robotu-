@@ -1,6 +1,6 @@
-# Kilitli Modüller — v329.0
+# Kilitli Modüller — v330.0
 
-Bu dosya, Yarış Robotu'nun **v329.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v330.0** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -15,14 +15,14 @@ manifest **aynı commit'te** bilinçli olarak güncellenir; aksi hâlde `npm run
 | `parser.js` | Metin → JSON | `parseRacesDetailed`, `parseBulletinMetadata`, `canonicalRaceType`; 999.99/0/`-` oran null; `oddsRaw` taşınır |
 | `lib/parser-guard.js` | **Strict Parser & Normalizer (tek giriş katmanı)** | `guard(input, options)`, `guardWithRetry`; geçersiz HP/s20/İdman/AGF/oran null; ganyan `-` koşmaz; tek üyeli eküri eküri değil. **v320.1:** `isAgfContinuationLine`, `mergeAgfContinuationLines`, `hasPublishedMarket` (yayınlanmış AGF `%0` veridir; 999.99 yer tutucu değildir) — çift AGF devam satırı yarım kopyalama sayılmaz |
 | `lib/master-audit-gate.js` | Baş orkestratör son onay kilidi | `evaluate`, `run`; **1 at/ayak güvenli yedek mod YOK**; onarım yetmezse başlangıç planı korunur, `degraded` UYARI |
-| `scoring.js` | Puanlama çekirdeği | 22 özellik, `CORE_WEIGHT_CONFIG`, piyasa 0,35/0,65 (yerli) · 0,90/0,10 (yabancı), `PROBABILITY_SHRINK` |
-| `lib/coupon-protection.js` | Canlı kupon çekirdeği | `rankUnits → buildLeg → legsToPicks → planProtected`; KURAL A/B, banko kilidi |
+| `scoring.js` | Puanlama çekirdeği | 22 özellik, `CORE_WEIGHT_CONFIG`, piyasa 0,35/0,65 (yerli) · 0,90/0,10 (yabancı), `PROBABILITY_SHRINK`; **v330:** `En İyi D.` timeFit vekili `globalThis.RACE_TIMEFIT_BESTTIME_PROXY` arkasında, **varsayılan KAPALI**, ±12 tavan (38-62) |
+| `lib/coupon-protection.js` | Canlı kupon çekirdeği | `rankUnits → buildLeg → legsToPicks → planProtected`; KURAL A/B, banko kilidi. **v330:** taban/doğrulama `chaos.numericFlags` (dağınıklık + tek at yasağı), **etiket** yalnız `chaos.flags` (gerçek dağınıklık) — sayaçlar birebir |
 | `lib/pipeline.js` | Tek orkestratör | `buildCouponLeg → legsToPicks → planCoupon`; aşama izolasyonu |
 | `lib/column-allocation.js` | KURAL A dağıtıcı | `stepList`, `allocate`, `fillAllocate` |
-| `lib/chaos-legs.js` | Kaos kümesi (tek kaynak) | `noSingle` / kaos ayağı tek ata inmez |
+| `lib/chaos-legs.js` | Kaos kümesi (tek kaynak) | `flags` (gerçek piyasa dağınıklığı, ≤2 ayak) · `singleBanned` (Satış/Handikap/Maiden tek-at yasağı) · `effectiveFlags` (birleşim, taban/doğrulama). **v330:** `noSingle` artık “Kaos ayak” damgası almaz |
 | `lib/ekuri.js` | Eküri birimleri | `selectionUnits`, `normalizeGroup` |
 | `lib/coupon-optimizer.js` | Kıyas planlayıcı | yalnız `coupon:gate` ve geri test kıyası |
-| `lib/small-kurgu.js` | Küçük kurgu menüsü | 2–6 ayak, 2–6 at |
+| `lib/small-kurgu.js` | Küçük kurgu menüsü | 2–6 ayak, 2–6 at. **v330:** `archive` yüzdeleri TARİHSEL (261 havuz, 2026-09/12); karta özel `livePlanProbability` yalnız bugünkü AGF paylarından (kalibrasyon ×0,75, piyasa yoksa `null`) |
 | `lib/probability-calibration.js` | γ = 1,3 gösterim | sıralamayı değiştirmez |
 | `lib/harville.js` | İkincilik / ilk-3 | gösterim |
 | `lib/jockey-pair.js` | Jokey-at geçmişi | `jockeyPairFit` |
@@ -32,6 +32,21 @@ manifest **aynı commit'te** bilinçli olarak güncellenir; aksi hâlde `npm run
 | `lib/engine/coupon-budget-robot.js` | Bütçe denetimi | — |
 | `lib/engine/index.js` | Motor cephesi | — |
 | `lib/state-schema.js` | Kalıcı durum şeması | bozuk kayıt uygulamayı kilitlemez |
+
+## 1a. Gerçeklik Kilidi — v330.0 (dondurulmuş çekirdekte bilinçli onay)
+
+`lib/frozen-manifest.json` bu dört dosyanın hash'ini **v330.0** için güncelledi:
+
+| Modül | Değişiklik | Kapı |
+|---|---|---|
+| `scoring.js` | `En İyi D.` timeFit vekili (bayrak **KAPALI**) | `npm test`, `test:golden`, `coupon:gate` (arşivde `bestTime` 0/14.680 → ölçüm yapılamadı, bayrak kapalı) |
+| `lib/coupon-protection.js` | `numericChaos` (taban/doğrulama) vs `chaos.flags` (etiket) | `coupon:gate` live **48,73 · 20,73 · 4,73** (değişmedi) |
+| `lib/chaos-legs.js` | `singleBanned` + `effectiveFlags` | `npm test`, plan sayaçları birebir |
+| `lib/small-kurgu.js` | `livePlanProbability`, `MARKET_CALIBRATION` | `npm test`, `ui:health` |
+
+**Kilit kuralı:** bu dört dosyada yapılan her değişiklik `lib/frozen-manifest.json` hash'i ve
+`node scripts/lock-system.js --approve "<gerekçe>" --by "<onaylayan>"` kaydı ile **aynı commit'te**
+onaylanır. Onaysız değişiklikte `npm run build`, `npm test` ve `npm run lock:verify` kırmızı olur.
 
 ## 1b. Yabancı Motor Kilidi — `FOREIGN_ENGINE_LOCK` (v321.1)
 

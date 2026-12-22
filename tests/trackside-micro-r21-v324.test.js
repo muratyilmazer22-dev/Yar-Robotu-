@@ -4,12 +4,17 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const trackside = require('../lib/autonomous-mesh/trackside-micro-signal-bot');
 
-test('R21 AGF 1. Altılı -> 2. Altılı yükselişi +1.5', () => {
-  const result = trackside.adjust({ number: 1, agfValues: [10, 14] }, { distance: 1600 }, { ranked: [] });
-  assert.equal(result.delta, 1.5);
-  assert.ok(result.labels.includes('AGF_YÜKSELİŞİ'));
-  const previous = trackside.adjust({ number: 2, agf: 18, agfPrevious: 12 }, { distance: 1600 }, { ranked: [] });
-  assert.ok(previous.labels.includes('AGF_YÜKSELİŞİ'));
+// v330 — DÜZELTME: 1./2. Altılı AGF sütunları (agfValues) ve aynı satırdaki üst AGF
+// (agfPrevious) HAREKET DEĞİLDİR. Yalnız aynı atın iki ayrı okuma anı hareket sayılır.
+test('R21 AGF hareketi yalnız iki ayrı okuma anından gelir (havuz payı hareket sayılmaz)', () => {
+  const poolColumns = trackside.adjust({ number: 1, agfValues: [10, 14] }, { distance: 1600 }, { ranked: [] });
+  assert.equal(poolColumns.delta, 0, '1./2. Altılı payı farkı puan üretmemeli');
+  assert.ok(!poolColumns.labels.includes('AGF_YÜKSELİŞİ'));
+  const stacked = trackside.adjust({ number: 2, agf: 18, agfPrevious: 12 }, { distance: 1600 }, { ranked: [] });
+  assert.equal(stacked.delta, 0, 'aynı satırdaki üst AGF hareket sayılmamalı');
+  const realMove = trackside.adjust({ number: 3, agf: 18, marketMovement: { agfBefore: 12, agfAfter: 18 } }, { distance: 1600 }, { ranked: [] });
+  assert.equal(realMove.delta, 1.5);
+  assert.ok(realMove.labels.includes('AGF_YÜKSELİŞİ'));
 });
 
 test('R21 takı değişikliği (KG/K/DB/SK/GKR/ÖG) +1.5', () => {

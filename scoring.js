@@ -134,8 +134,12 @@
       const rawS20 = opts.s20;
       const hasS20 = rawS20 !== null && rawS20 !== undefined && rawS20 !== '' && Number.isFinite(Number(rawS20));
       const s20 = hasS20 ? Number(rawS20) : null;
-      const hp = Number(opts.hp);
-      const hpMedian = Number(opts.hpMedian);
+      // v330 — Number(null) = 0 tuzağı: HP/medyan yoksa 0 sayılıp "5 puan üstünde" yanlış
+      // hazırlık teyidi verebiliyordu. Eksik veri null kalır, teyit yalnız iki değer de gerçekse.
+      const hpRaw = opts.hp;
+      const medianRaw = opts.hpMedian;
+      const hp = hpRaw === null || hpRaw === undefined || hpRaw === '' ? null : Number(hpRaw);
+      const hpMedian = medianRaw === null || medianRaw === undefined || medianRaw === '' ? null : Number(medianRaw);
       const ready = (hasS20 && s20 >= 16)
         || (Number.isFinite(hp) && Number.isFinite(hpMedian) && hp >= hpMedian + 5);
       if (ready) return 65;
@@ -500,6 +504,22 @@
     const medianTimePace = timePaces.length >= 2
       ? timePaces.length % 2 ? timePaces[middlePace] : (timePaces[middlePace - 1] + timePaces[middlePace]) / 2
       : null;
+    // v330 — EN İYİ D. VEKİLİ (bayrak varsayılan KAPALI). Arşiv geçmişi (timePace) yokken
+    // bültendeki `En İyi D.` sütunu yarış içinde normalize edilip `timeFit` vekili olarak
+    // kullanılabilir. Etkisi ±12 puanla sınırlıdır. Kanıt kapısı: arşivde `bestTime` kapsamı
+    // 0/14.680 olduğu için `coupon:gate` ölçümü YAPILAMADI; bu yüzden bayrak varsayılan KAPALI.
+    const timeProxyEnabled = globalThis.RACE_TIMEFIT_BESTTIME_PROXY === true;
+    const bestTimeSeconds = (value) => {
+      const parts = String(value ?? '').trim().split('.').filter((part) => /^\d+$/.test(part));
+      if (parts.length < 2) return null;
+      const seconds = Number(parts[0]) * 60 + Number(parts[1]) + (parts[2] ? Number(`0.${parts[2]}`) : 0);
+      return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+    };
+    const proxyTimes = timeProxyEnabled
+      ? active.map((horse) => bestTimeSeconds(horse.bestTime ?? horse.bulletinWorkoutTime)).filter((value) => value !== null)
+      : [];
+    const proxyMin = proxyTimes.length >= 2 ? Math.min(...proxyTimes) : null;
+    const proxyMax = proxyTimes.length >= 2 ? Math.max(...proxyTimes) : null;
     const maxHp = Math.max(1, ...active.map((horse) => horse.hp || 0));
     const hpValues = active.map((horse) => horse.hp)
       .filter((value) => value !== null && value !== undefined && value !== '')
@@ -604,6 +624,15 @@
           : marketMovementScore(horse),
         tackFit: horse.tackFit !== null && horse.tackFit !== undefined && Number.isFinite(Number(horse.tackFit)) ? Number(horse.tackFit) : null
       };
+      // v330 — Vekil yalnız gerçek geçmiş derecesi YOKKEN devreye girer; ±12 puan tavanı (38-62).
+      if (timeProxyEnabled && !Number.isFinite(features.timeFit) && proxyMin !== null) {
+        const seconds = bestTimeSeconds(horse.bestTime ?? horse.bulletinWorkoutTime);
+        if (seconds !== null) {
+          const base = proxyMax === proxyMin ? 50 : 50 + (proxyMax - seconds) / (proxyMax - proxyMin) * 50;
+          features.timeFit = Math.max(38, Math.min(62, Math.round(base * 10) / 10));
+          features.timeFitProxy = true;
+        }
+      }
       const scoreResult = weightedFeatureScore(features, weights, weights, marketAgreement);
       const relationship = relationshipBonus(horse);
       const debutBase = debutBaseBonus(horse, features);

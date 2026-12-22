@@ -11,7 +11,7 @@
     "api/backtest.js": "c8ea4ea571c9744805235c5e31d084c5e2988209cfad574b407e4a29437e465f",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
-    "api/learning-sync.js": "98a21282d82a1ba64a872550047927ec3b1d45a3fa7e8b0e9ce7ee1ef69f7bd8",
+    "api/learning-sync.js": "2fe8d5de85db669091ef7bfadbb11753b77110ad42399bddaf4b96da0ff20540",
     "api/model-refresh.js": "45012de5f6bea1fe333863d88f58c808ece8f34e2fb2d5e438ed95978bf3f229",
     "api/result-image-ocr.js": "f114459614e49549000479a0661dcaa2d6d61c90159b3b1f7b229121c201f7ce",
     "api/result-image.js": "80c0e988a99cb4987ee2a5c6e900df974da4848acaf29a5e0647814fbd97943f",
@@ -29,7 +29,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "f1d29fcc5fd77b0aa4992f643698f4956464c3b0a01c895254885f9dd63cd97a",
+    "index.html": "23e2e1769087b545ba11a82cc40f2149beb838e1da2f40ee6d9236307284739c",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -53,7 +53,7 @@
     "lib/autonomous-mesh/apprentice-weight-bot.js": "c4c9add192a59621ddeeea3902c1c5d14308e461af59d212bc76ab97132a3b05",
     "lib/autonomous-mesh/blind-trainer-bot.js": "79a7a8d727654a5ee224d2d3c05e56e4e73e2920636e03a4c13f392f6ed616d9",
     "lib/autonomous-mesh/budget-balancer-bot.js": "8c486da6c6ee752c1af4d2b4f818db7bd14f554b0d1e3ccd241ed0459400e5b9",
-    "lib/autonomous-mesh/bulletin-drift-bot.js": "7f60f5727428784d771a8097a5c0eb6ce0b793c9b4cfd78ff3f86e53197dee19",
+    "lib/autonomous-mesh/bulletin-drift-bot.js": "15f2ef52dbf3c37cd8b0b8a7e17c4d89afc9fbe9fecefda4061224b20afb779c",
     "lib/autonomous-mesh/calibration.js": "31d2e7c0880d0455ad4e818df7e12e8392dab2a94c4486d740a205a815b988a4",
     "lib/autonomous-mesh/circuit-guardian-bot.js": "17422a044ff1883b6a4cac10e6938556ee7911b7ccb813d1b2b55f8c102cc1fa",
     "lib/autonomous-mesh/class-delta-bot.js": "0df17a5803f8be26c8a646bbe341e754ececa920ee8df699fbf01269617edf3a",
@@ -80,7 +80,7 @@
     "lib/autonomous-mesh/stakes-group-bot.js": "9ce94c0988526636cc95327c34773d41c872ff887825ecd8f041057aae146b2e",
     "lib/autonomous-mesh/timing-bot.js": "c31ad5fd55dc7e4f7283e28a2f8b3b320d3de7f6383c1dca48c479494de8981b",
     "lib/autonomous-mesh/track-weather-bot.js": "317cb663a751811040d88ff463848b0cb7d53ab26ead1ecf6df62c52a8fa15f0",
-    "lib/autonomous-mesh/trackside-micro-signal-bot.js": "2a50a842609da45f43982dcafb467fd9ec1d916ea993aefb6732dcee169316af",
+    "lib/autonomous-mesh/trackside-micro-signal-bot.js": "f9b2241f2bba9a1a29f976815a451975a5e6d5ca7319d11d8ce2ad5b65052d95",
     "lib/autonomous-mesh/value-hunter-bot.js": "5bb586080f863e1ac5ec95193f4d76105c2615954a47fcf776893ea562240a4d",
     "lib/autonomous-mesh/workout-linker-bot.js": "3d59d8315c5033305de625406a6ccf7927417b94c5ac0f2ece97a7c127144337",
     "lib/backtest-economics.js": "2e88862fff45cbc9a4c5e363e0960b2c09e9a52bb38d94ce8451ff848d143103",
@@ -94,13 +94,13 @@
     "lib/bulletin-session.js": "1ffc3276b81f5e85ddef2e40dca5667e0d355198fb176f874b23254af8914a01",
     "lib/bulletin-status.js": "79aa3d718d1ce035cddc34bf071c9c2367ebf5ed9f54a916bb6f806dcc614203",
     "lib/card-origin-guard.js": "25ebf9cd3a605659e94fe7cff91e3a2bb0f32281a3d0da1a6197b8164fe1fc6e",
-    "lib/chaos-legs.js": "1243c5845cd15786c319eb493521265dca144b0abd45fb64df584d5736ac1aca",
+    "lib/chaos-legs.js": "e2208ea8db11a7b19213ebe155e449654eb017ea56bdec89ad038b4684bca9bf",
     "lib/column-allocation.js": "1dfdcd40768219efcd2c0815770a87d9da41d4f000366b6bc6ba24d4c1802386",
     "lib/coupon-archive.js": "2bfae8afdf9fbbd83b071da0c4d3271a25c95ead405bca2b49d6dc3d7c3a042f",
     "lib/coupon-engine.js": "876dfa874febc1096511d14beef7939cbc9e92be8e63feb90c36962506c7e42b",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
-    "lib/coupon-optimizer.js": "32f49a210ff8d5144854d02223a2e29c7e6a8a44914aed60aa2a3facee58e0d9",
-    "lib/coupon-protection.js": "8f458f040ca53f2e5002778490d7de8f068ba00a1adf08dce80947cf122e5a1e",
+    "lib/coupon-optimizer.js": "8dec8035382883209bffe0734a0a2c84ab10846817e0b46e56449a58cd99b4fb",
+    "lib/coupon-protection.js": "1584e921ba62d4ec5700c6d9a7df84738ff74fde5a49d5ddc61d8432cca4acbd",
     "lib/coupon-results.js": "06747a1d91472484c580593ae084b978a94caba3b8e89c245e3876d20efd1c21",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/data-fallback.js": "e5bf0f26c2ecc23e8d2b589b24722e36e70e84ced9c07162696c55bb5d9a261f",
@@ -126,7 +126,7 @@
     "lib/intelligence/domesticRaceAnalyzer.js": "0d20eb63c1ba1bfd97dc881e08f243fca80976412066228ccedf6cc8a7f25dbb",
     "lib/intelligence/draw.js": "81daeab9701d64fbd4f6aa6e000280b1df56cae2a0aa6e54cfa1ab85dd90e66f",
     "lib/intelligence/drawWeightAnalyzer.js": "a60614830c1f2154d89bf7983f4f2584a869d38c4845ce13c1763ee62b53c9b8",
-    "lib/intelligence/foreignRaceAnalyzer.js": "55a512303ef3d66a05b04e8e13f5401699a36047bf80fb112a8da6d8bd68f256",
+    "lib/intelligence/foreignRaceAnalyzer.js": "ea55726af482672f0f6d80fa5ed6773c92305918a6ae9fba20368e7f79e61d04",
     "lib/intelligence/index.js": "3b3afc892ce9bb47a48ac80e948352e4a3c0b41c5409ebcbc83c0673bd27a284",
     "lib/intelligence/start-class.js": "b90ba26ba24b27569c5ae8d35b21dc0b423df040d145e1fb7b7e460d3f737cc5",
     "lib/intelligence/support.js": "83a61fd03abc6ed8e2a44b0beddeae487a4786e4f967d116f42bad8071b74bec",
@@ -163,7 +163,7 @@
     "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
     "lib/race-dynamics-engine.js": "977b88a57588688f653a7983d0059b7df06ad6d82c6e7791198e9c4ac7bfdb6b",
-    "lib/race-edge-protection.js": "6d90cea1a937932cad6f504ce30c09355f05e240033889f80b5e0c7828a21d34",
+    "lib/race-edge-protection.js": "a3d25b9b89dd5feab37a9527bd9b42e373043652630bdcc285574edf2ac2eefb",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
     "lib/race-type-lock.js": "f5b75179f324f6d41647a278d959be683aa39be91efc0af4b5c94396bb97a7ee",
     "lib/ranking-change-watch.js": "3e961df000108300201eee300a035dc57c584a6bdeb51551de4dfac86b753aec",
@@ -189,31 +189,31 @@
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
     "lib/six-leg-plan-backtest.js": "d88aad3f01c5b210c7d87a23796f0cb74966881490dbb5465996a1dcad8383c7",
     "lib/six-of-six-optimizer.js": "d885aed1946ceafc69dee743ae5fc596a89df1564fd733bcfb536dcacbf01e88",
-    "lib/small-kurgu.js": "5460616c3f0243a6be0ac9fe39a72909702a2495d46e2a71ae4b5fc7ed40caa5",
+    "lib/small-kurgu.js": "bce5cfd3ba20c3cf7b1c72deaa71e973bd9286958dd92f1a7082458e9fe77180",
     "lib/start-experience.js": "c23c8d4e200e81d427a8c7b7e99da09bb372d2cea574d91a1d79d9f8eea378b8",
     "lib/state-schema.js": "f222515253a79272a697ed4ba542275e0c99e33bbb48af0c54181572455098d2",
     "lib/statistics.js": "25285eb8ee91a662aa651a271e67e9d227e7cc0175eaae1f13be1360d7ab9b64",
     "lib/system-lock.js": "a2a90a35c52b85c3fabb93d869091c2f4b471d1e099058d3298053e1fd1e223f",
     "lib/tempo-proxy.js": "d2bd24fb8e6cdf2f7b54faccbe7c74ecdf5d663710edfb0a1c57af922a181250",
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
-    "lib/tjk-csv.js": "316551ab591b5f9f5a36c0dea4282401ce868b0e546e757ac4ca13f8ff920aef",
+    "lib/tjk-csv.js": "aaa2284703e01134695a805eecda86251ec26aa45a7f0b9d3dec5c8dd343f60c",
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
     "lib/unit-price.js": "866d396adb1ac126fdf600d6667b4ca75ac30345328a9121be8180bbbfcd8977",
-    "lib/v290-locks.js": "f6b6e5a7ab41d892f05312ce5879f9000ebf5eddefcbfd141aa4ac0b7c3a5348",
+    "lib/v290-locks.js": "bf072fd0bffe669d7ccb8596d563e61fc7d20658bb994e15b4d5998f5b8f1a78",
     "lib/v290-orchestrator.js": "7435255eacedb4d54fffde10e1f6003b8317e9305c81c253639a4da64932fb8e",
     "lib/v309-engine.js": "a5c4783994a15a264141f01f269df68c2e42f46b443dd43b704e2f60303a2bca",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
     "lib/walk-forward-store.js": "d05daa283cb28b477bacd7c03b3260ab636d5a639f9bad37643defeee179b3f4",
-    "lib/workout-bulletin.js": "2250f3ede4cae3f829872ecde63c59ca0e4647a5ca0894082d5ccd0131bdce00",
+    "lib/workout-bulletin.js": "ff2f0db27b9f488e738fdd897762a00caede6146cea1a58018de22ad59073a7e",
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "manifest.webmanifest": "6435f9fc8252a6e2b9bfba56f2e1e54eb196d373088c8a26a559357f041d7fb4",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
     "package.json": "2fcaef79b52b8e7f1a3cd944a0759be3b02bc5ae19ec04a53567cbd57c0274d3",
-    "parser.js": "3474946014a859e847207ecb9359da0434e2f3a37947321dadb7ddeefd5c9695",
+    "parser.js": "2e4413ca36b4a900622ecaed577a0478ca59886ed53eae25c428b507dcfd6dd1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
-    "scoring.js": "2f16e87b2d7b170926b4317c5b2be1715e68996b9118d55d4f4e81e429278452",
-    "script.js": "c494a107f17b009066b3a772af9dc64fcd830f04f22ebecc56d4af437c03a431",
+    "scoring.js": "01965611f50ce2f666baaf158809e39361f2a67b3573107a83eab33eaef3a867",
+    "script.js": "ed5a65efd0a50942ee788713021469a3208700a0f222dae47e37c462db69f67c",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -240,7 +240,7 @@
     "scripts/ui-health-check.js": "ab148fddd6fc183f65a8038c1e4ac8c7606e66c880c304412e5bae5780aad895",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "1bf0ae25c10835806b6d12fefae2324f3228059a66d3c5613db7e100543850bc",
+    "service-worker.js": "2adf014dab1f02dcf36d568fcbd5a0167b09c20729e36c01079a40e5654a85be",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -7840,6 +7840,160 @@
       "approvedBy": "kullanici",
       "date": "2026-12-22",
       "reason": "v329.0 ek: dominant favori kurali yalniz sinifli kosularda (Maiden/Sartli/Handikap/KV/Grup/Satis) uygulanir; Acik kosulu dondurulmus kupon karti planlari birebir korunur."
+    },
+    {
+      "file": "api/learning-sync.js",
+      "sha256": "2fe8d5de85db669091ef7bfadbb11753b77110ad42399bddaf4b96da0ff20540",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330 reality lock: parser/scoring/coupon sirasi (PUAN=score) + AGF capa korumasi + tjk-csv sutun kaymasi fail-closed + idman etiketi durustlugu + learning-sync DELETE yetkisi + surum v330.0"
+    },
+    {
+      "file": "index.html",
+      "sha256": "23e2e1769087b545ba11a82cc40f2149beb838e1da2f40ee6d9236307284739c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330 reality lock: parser/scoring/coupon sirasi (PUAN=score) + AGF capa korumasi + tjk-csv sutun kaymasi fail-closed + idman etiketi durustlugu + learning-sync DELETE yetkisi + surum v330.0"
+    },
+    {
+      "file": "lib/coupon-optimizer.js",
+      "sha256": "8dec8035382883209bffe0734a0a2c84ab10846817e0b46e56449a58cd99b4fb",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330 reality lock: parser/scoring/coupon sirasi (PUAN=score) + AGF capa korumasi + tjk-csv sutun kaymasi fail-closed + idman etiketi durustlugu + learning-sync DELETE yetkisi + surum v330.0"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "978d460553f8d96a6c2aaaaa41c1ea35b8db24249fae3df85b34125b9f26b407",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330 reality lock: parser/scoring/coupon sirasi (PUAN=score) + AGF capa korumasi + tjk-csv sutun kaymasi fail-closed + idman etiketi durustlugu + learning-sync DELETE yetkisi + surum v330.0"
+    },
+    {
+      "file": "lib/race-edge-protection.js",
+      "sha256": "a3d25b9b89dd5feab37a9527bd9b42e373043652630bdcc285574edf2ac2eefb",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330 reality lock: parser/scoring/coupon sirasi (PUAN=score) + AGF capa korumasi + tjk-csv sutun kaymasi fail-closed + idman etiketi durustlugu + learning-sync DELETE yetkisi + surum v330.0"
+    },
+    {
+      "file": "lib/tjk-csv.js",
+      "sha256": "aaa2284703e01134695a805eecda86251ec26aa45a7f0b9d3dec5c8dd343f60c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330 reality lock: parser/scoring/coupon sirasi (PUAN=score) + AGF capa korumasi + tjk-csv sutun kaymasi fail-closed + idman etiketi durustlugu + learning-sync DELETE yetkisi + surum v330.0"
+    },
+    {
+      "file": "lib/v290-locks.js",
+      "sha256": "aea8f920dc70f30df624cddb88bdb7c2dd401c3a9cbd46a4602cfce13eb00446",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330 reality lock: parser/scoring/coupon sirasi (PUAN=score) + AGF capa korumasi + tjk-csv sutun kaymasi fail-closed + idman etiketi durustlugu + learning-sync DELETE yetkisi + surum v330.0"
+    },
+    {
+      "file": "parser.js",
+      "sha256": "2e4413ca36b4a900622ecaed577a0478ca59886ed53eae25c428b507dcfd6dd1",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330 reality lock: parser/scoring/coupon sirasi (PUAN=score) + AGF capa korumasi + tjk-csv sutun kaymasi fail-closed + idman etiketi durustlugu + learning-sync DELETE yetkisi + surum v330.0"
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "8e778122045616f0584152ec07248a27029f1161466d5e3d95eb8bdb3929280d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330 reality lock: parser/scoring/coupon sirasi (PUAN=score) + AGF capa korumasi + tjk-csv sutun kaymasi fail-closed + idman etiketi durustlugu + learning-sync DELETE yetkisi + surum v330.0"
+    },
+    {
+      "file": "script.js",
+      "sha256": "c399b27a18e8f8e4008a10c3610dc7c2f215ae03afa638786a33e1b0c9521c98",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330 reality lock: parser/scoring/coupon sirasi (PUAN=score) + AGF capa korumasi + tjk-csv sutun kaymasi fail-closed + idman etiketi durustlugu + learning-sync DELETE yetkisi + surum v330.0"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "2adf014dab1f02dcf36d568fcbd5a0167b09c20729e36c01079a40e5654a85be",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330 reality lock: parser/scoring/coupon sirasi (PUAN=score) + AGF capa korumasi + tjk-csv sutun kaymasi fail-closed + idman etiketi durustlugu + learning-sync DELETE yetkisi + surum v330.0"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "85bf7b6d785c4af6a02c9b549810088c91e3cd509ce964da213ed55159d7e22d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330: coupon-protection siralama yorumu gercek olcumle hizalandi (PUAN=score birincil)"
+    },
+    {
+      "file": "lib/autonomous-mesh/bulletin-drift-bot.js",
+      "sha256": "15f2ef52dbf3c37cd8b0b8a7e17c4d89afc9fbe9fecefda4061224b20afb779c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330.0 gerçeklik kilidi: drift/trackside çift AGF hareketi kaldırıldı, v309 memo havuz imzası + reset, çift AGF gösterimi, noSingle != Kaos ayak etiketi (sayılar birebir), küçük kurgu canlı olasılık, idman derecesi korunması, tek-idman uyarısı, En İyi D. vekili (bayrak kapalı)"
+    },
+    {
+      "file": "lib/autonomous-mesh/trackside-micro-signal-bot.js",
+      "sha256": "f9b2241f2bba9a1a29f976815a451975a5e6d5ca7319d11d8ce2ad5b65052d95",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330.0 gerçeklik kilidi: drift/trackside çift AGF hareketi kaldırıldı, v309 memo havuz imzası + reset, çift AGF gösterimi, noSingle != Kaos ayak etiketi (sayılar birebir), küçük kurgu canlı olasılık, idman derecesi korunması, tek-idman uyarısı, En İyi D. vekili (bayrak kapalı)"
+    },
+    {
+      "file": "lib/chaos-legs.js",
+      "sha256": "e2208ea8db11a7b19213ebe155e449654eb017ea56bdec89ad038b4684bca9bf",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330.0 gerçeklik kilidi: drift/trackside çift AGF hareketi kaldırıldı, v309 memo havuz imzası + reset, çift AGF gösterimi, noSingle != Kaos ayak etiketi (sayılar birebir), küçük kurgu canlı olasılık, idman derecesi korunması, tek-idman uyarısı, En İyi D. vekili (bayrak kapalı)"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "1584e921ba62d4ec5700c6d9a7df84738ff74fde5a49d5ddc61d8432cca4acbd",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330.0 gerçeklik kilidi: drift/trackside çift AGF hareketi kaldırıldı, v309 memo havuz imzası + reset, çift AGF gösterimi, noSingle != Kaos ayak etiketi (sayılar birebir), küçük kurgu canlı olasılık, idman derecesi korunması, tek-idman uyarısı, En İyi D. vekili (bayrak kapalı)"
+    },
+    {
+      "file": "lib/intelligence/foreignRaceAnalyzer.js",
+      "sha256": "ea55726af482672f0f6d80fa5ed6773c92305918a6ae9fba20368e7f79e61d04",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330.0 gerçeklik kilidi: drift/trackside çift AGF hareketi kaldırıldı, v309 memo havuz imzası + reset, çift AGF gösterimi, noSingle != Kaos ayak etiketi (sayılar birebir), küçük kurgu canlı olasılık, idman derecesi korunması, tek-idman uyarısı, En İyi D. vekili (bayrak kapalı)"
+    },
+    {
+      "file": "lib/small-kurgu.js",
+      "sha256": "bce5cfd3ba20c3cf7b1c72deaa71e973bd9286958dd92f1a7082458e9fe77180",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330.0 gerçeklik kilidi: drift/trackside çift AGF hareketi kaldırıldı, v309 memo havuz imzası + reset, çift AGF gösterimi, noSingle != Kaos ayak etiketi (sayılar birebir), küçük kurgu canlı olasılık, idman derecesi korunması, tek-idman uyarısı, En İyi D. vekili (bayrak kapalı)"
+    },
+    {
+      "file": "lib/v290-locks.js",
+      "sha256": "bf072fd0bffe669d7ccb8596d563e61fc7d20658bb994e15b4d5998f5b8f1a78",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330.0 gerçeklik kilidi: drift/trackside çift AGF hareketi kaldırıldı, v309 memo havuz imzası + reset, çift AGF gösterimi, noSingle != Kaos ayak etiketi (sayılar birebir), küçük kurgu canlı olasılık, idman derecesi korunması, tek-idman uyarısı, En İyi D. vekili (bayrak kapalı)"
+    },
+    {
+      "file": "lib/workout-bulletin.js",
+      "sha256": "ff2f0db27b9f488e738fdd897762a00caede6146cea1a58018de22ad59073a7e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330.0 gerçeklik kilidi: drift/trackside çift AGF hareketi kaldırıldı, v309 memo havuz imzası + reset, çift AGF gösterimi, noSingle != Kaos ayak etiketi (sayılar birebir), küçük kurgu canlı olasılık, idman derecesi korunması, tek-idman uyarısı, En İyi D. vekili (bayrak kapalı)"
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "01965611f50ce2f666baaf158809e39361f2a67b3573107a83eab33eaef3a867",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330.0 gerçeklik kilidi: drift/trackside çift AGF hareketi kaldırıldı, v309 memo havuz imzası + reset, çift AGF gösterimi, noSingle != Kaos ayak etiketi (sayılar birebir), küçük kurgu canlı olasılık, idman derecesi korunması, tek-idman uyarısı, En İyi D. vekili (bayrak kapalı)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "ed5a65efd0a50942ee788713021469a3208700a0f222dae47e37c462db69f67c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v330.0 gerçeklik kilidi: drift/trackside çift AGF hareketi kaldırıldı, v309 memo havuz imzası + reset, çift AGF gösterimi, noSingle != Kaos ayak etiketi (sayılar birebir), küçük kurgu canlı olasılık, idman derecesi korunması, tek-idman uyarısı, En İyi D. vekili (bayrak kapalı)"
     }
   ]
 }

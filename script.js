@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v329.0";
+const APP_VERSION = "v330.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -905,7 +905,13 @@ function setEngineMode(mode) {
 function applyV309Stage(race, ranked) {
   if (activeEngineMode() !== "v309" || !Array.isArray(ranked) || !ranked.length) return ranked;
   if (!v309Memo.key) v309Memo.key = v309BulletinKey();
-  const memoKey = `${v309Memo.key}|${Number(race.no)}`;
+  // v330 — ÇİFT AGF / HAVUZ AYRIMI: memo anahtarı yalnız bülten + koşu numarasıydı; AGF havuz
+  // eşlemesi (1. vs 2. Altılı) sonrası aynı koşu için ESKİ v309 çıktısı dönüyordu. Anahtara
+  // aktif AGF imzası eklenir; böylece her havuz kendi piyasa verisiyle hesaplanır.
+  const agfSignature = window.RaceForeignRace?.poolAgfSignature
+    ? window.RaceForeignRace.poolAgfSignature(ranked)
+    : "";
+  const memoKey = `${v309Memo.key}|${Number(race.no)}|${agfSignature}`;
   const cached = v309Memo.results.get(memoKey);
   if (cached) return cached;
   const index = v309Index();
@@ -2038,7 +2044,11 @@ function renderBulletinStatusMarkup(inspection) {
   if (workout?.present) {
     if (workout.foreign) chips.push('<span class="strip-info">İdman verisi yabancı bültende kullanılmaz</span>');
     else if (!workout.rows) chips.push('<span class="strip-warn">İdman verisi okunamadı · başlığı kontrol edin</span>');
-    else chips.push(`<span class="strip-ok">İdman: ${workout.races}/${workout.totalRaces} koşu · ${workout.horses} at eşleşti</span>`);
+    else {
+      // v330 — eşleşmeyen koşu "0 at" gibi değil, "idman satırı yok" olarak dürüstçe yazılır.
+      const missing = Math.max(0, Number(workout.totalRaces) - Number(workout.races));
+      chips.push(`<span class="strip-ok">İdman: ${workout.races}/${workout.totalRaces} koşu · ${workout.horses} at eşleşti${missing > 0 ? ` · ${missing} koşu için idman satırı yok (sorgulanmadı)` : ""}</span>`);
+    }
   }
   const warnings = [...(inspection.workoutMissing || []), ...(inspection.truncations || [])]
     .map((item) => `<span class="strip-warn">${escapeHtml(item.message)}</span>`);
@@ -3082,7 +3092,7 @@ function analysisTableMarkup(ranked) {
       Number.isFinite(secondProbability) ? `%${(secondProbability * 100).toFixed(1)}` : "—",
       ...visibleFeatures.map((column) => column.value(horse)),
       horse.hp === null ? "—" : horse.hp,
-      horse.agf === null ? "—" : `%${horse.agf}`,
+      horse.agf === null && !horseAgfValues(horse).length ? "—" : formatAgfPair(horse),
       horse.odds === null ? "—" : horse.odds,
       escapeHtml(horse.last6 || "—")
     ];
@@ -3295,7 +3305,16 @@ function sixOfSixMarkup() {
   if (!advice) return "";
   const legs = (advice.legs || []).slice(0, 8).map((leg) => `<tr><td>${leg.raceNo}. Koşu</td><td>${escapeHtml(leg.type || "—")}</td><td>${leg.risk ? `<span class="intel-badge warn">Riskli</span>` : `<span class="intel-badge good">Normal</span>`}</td><td>${leg.current ?? "—"}</td><td><strong>${leg.target}</strong></td><td>${leg.singleBlocked ? "Tek at engelli" : "Tek at izinli"}</td><td>${escapeHtml(leg.reason || "—")}</td></tr>`).join("");
   const changed = (advice.live || []).filter((entry) => entry.changed).length;
-  return `<section class="kurgu-pool six-of-six" data-six-of-six="1"><h3>6/6 Kapsama ve “5/6’da Kalma” Önleyici</h3><p class="sub"><strong>${escapeHtml(window.RaceSixOfSixOptimizer.summarize(advice).label)}</strong> · hedef kolon ${Number(advice.recommendedColumns || 0).toLocaleString("tr-TR")}${changed ? ` · canlı değişim: ${changed} ayak` : ""}. Kural yalnız öneridir; mevcut kuponun kolon/bütçe matematiği değiştirilmedi.</p>${legs ? `<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Ayak</th><th>Sınıf</th><th>Risk</th><th>Mevcut</th><th>Hedef</th><th>Tek at</th><th>Gerekçe</th></tr></thead><tbody>${legs}</tbody></table></div>` : ""}</section>`;
+  // v330 — ÖNERİ ↔ KUPON TUTARLILIĞI: tablo "hedef" at sayılarını yazıyordu ama mevcut kuponun
+  // kaç kolon ettiğini ve öneriye geçmenin maliyetini söylemiyordu. Artık ikisi de yazılır;
+  // öneri hiçbir koşulda kuponu kendiliğinden değiştirmez (KURAL A'ya dokunulmaz).
+  const currentColumns = (advice.legs || []).reduce((product, leg) => product * Math.max(1, Number(leg.current) || 1), 1);
+  const targetColumns = Number(advice.recommendedColumns) || 0;
+  const unitNow = Number(document.getElementById("birimInput")?.value) || 1.25;
+  const deltaColumns = targetColumns > 0 && currentColumns > 0 ? targetColumns - currentColumns : 0;
+  const deltaCost = Math.round(deltaColumns * unitNow * 100) / 100;
+  const consistency = `Mevcut kupon ${currentColumns.toLocaleString("tr-TR")} kolon (${(Math.round(currentColumns * unitNow * 100) / 100).toLocaleString("tr-TR")} TL) · hedef ${targetColumns.toLocaleString("tr-TR")} kolon (${(Math.round(targetColumns * unitNow * 100) / 100).toLocaleString("tr-TR")} TL)${deltaColumns > 0 ? ` · fark +${deltaColumns.toLocaleString("tr-TR")} kolon / +${deltaCost.toLocaleString("tr-TR")} TL` : ""}. Öneri uygulanmadı; kupon matematiği (KURAL A) değişmedi.`;
+  return `<section class="kurgu-pool six-of-six" data-six-of-six="1"><h3>6/6 Kapsama ve “5/6’da Kalma” Önleyici</h3><p class="sub"><strong>${escapeHtml(window.RaceSixOfSixOptimizer.summarize(advice).label)}</strong> · hedef kolon ${targetColumns.toLocaleString("tr-TR")}${changed ? ` · canlı değişim: ${changed} ayak` : ""}. ${escapeHtml(consistency)}</p>${legs ? `<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Ayak</th><th>Sınıf</th><th>Risk</th><th>Mevcut</th><th>Hedef</th><th>Tek at</th><th>Gerekçe</th></tr></thead><tbody>${legs}</tbody></table></div>` : ""}</section>`;
 }
 
 function buildRaceMarkup(race, repeatedJockeyCount) {
@@ -3359,7 +3378,7 @@ function buildRaceMarkup(race, repeatedJockeyCount) {
       ? `<p class="hint order-note">Liste <strong>piyasa (AGF/oran) sırasına</strong> göre dizilir; yanındaki "MODEL PUANI" modelin ikincil görüşüdür, bu yüzden puanlar yukarıdan aşağıya her zaman azalmaz. Kupon ise model sırasını kullanır.</p>`
       : "";
     const dynamicsNote = raceDynamicsMarkup(race, ranked);
-    return `<article class="race">${heading}${dynamicsNote}<p class="hint">${singleNote}</p>${orderNote}${commentaryNote}${v309StrategyMarkup(ranked)}${startRiskNote}${maidenProtectionNote}${edgeProtectionNote}${raceTypeLockNote}${tempoNote}${potentialNote}${intelligenceNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small class="horse-jockey">Jokey: <strong>${escapeHtml(horse.jockey || "—")}</strong> ${jockeyPairBadge(horse)}</small><small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${Number.isFinite(horse.features?.classHistory) ? horse.features.classHistory.toFixed(1) : "—"} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${Number.isFinite(horse.features?.pedigree) ? `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}` : "verisi yok"}${horse.pedigreeSireSkipped ? " · genç aygır (<15 yavru), dam hattı kullanıldı" : ""}${horse.damLineProven ? ` · kanıtlanmış anne hattı${horse.damLineSibling?.name ? ` (${escapeHtml(horse.damLineSibling.name)})` : ""}` : ""}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>MODEL PUANI</small>${Number.isFinite(horse.score) ? horse.score.toFixed(1) : "—"}</span><small class="horse-meta">${horse.agf === null ? "AGF yok" : `AGF %${horse.agf}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small>${startExperienceBadge(horse)}${maidenProtectionBadge(horse)}${edgeProtectionBadge(horse)}${v290Badge(horse)}${v301Badge(horse)}${distanceWeightBadge(horse)}${meshSignalBadges(horse)}${v309Badges(horse)}${v309DetailMarkup(horse)}</div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
+    return `<article class="race">${heading}${dynamicsNote}<p class="hint">${singleNote}</p>${orderNote}${commentaryNote}${v309StrategyMarkup(ranked)}${startRiskNote}${maidenProtectionNote}${edgeProtectionNote}${raceTypeLockNote}${tempoNote}${potentialNote}${intelligenceNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small class="horse-jockey">Jokey: <strong>${escapeHtml(horse.jockey || "—")}</strong> ${jockeyPairBadge(horse)}</small><small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${Number.isFinite(horse.features?.classHistory) ? horse.features.classHistory.toFixed(1) : "—"} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${Number.isFinite(horse.features?.pedigree) ? `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}` : "verisi yok"}${horse.pedigreeSireSkipped ? " · genç aygır (<15 yavru), dam hattı kullanıldı" : ""}${horse.damLineProven ? ` · kanıtlanmış anne hattı${horse.damLineSibling?.name ? ` (${escapeHtml(horse.damLineSibling.name)})` : ""}` : ""}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>MODEL PUANI</small>${Number.isFinite(horse.score) ? horse.score.toFixed(1) : "—"}</span><small class="horse-meta">${horse.agf === null && !horseAgfValues(horse).length ? "AGF yok" : `AGF ${formatAgfPair(horse)}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small>${startExperienceBadge(horse)}${maidenProtectionBadge(horse)}${edgeProtectionBadge(horse)}${v290Badge(horse)}${v301Badge(horse)}${distanceWeightBadge(horse)}${meshSignalBadges(horse)}${v309Badges(horse)}${v309DetailMarkup(horse)}</div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
 }
 function yieldToBrowser() {
   return new Promise((resolve) => window.setTimeout(resolve, 0));
@@ -3474,7 +3493,12 @@ function buildCouponPicks(races, poolOrdinal = 0) {
   if (poolOrdinal && window.RaceForeignRace?.applyPoolAgf) {
     try {
       const changed = window.RaceForeignRace.applyPoolAgf(races, poolOrdinal);
-      if (changed) races.forEach((race) => scoreCache.delete(race));
+      if (changed) {
+        races.forEach((race) => scoreCache.delete(race));
+        // Havuz AGF'si değişti: 10.000 çekilişli v309 katmanının önbelleği bu havuza aittir.
+        // Sıfırlanmazsa 1. Altılı kuponu 2. Altılı AGF'siyle hesaplanmış çıktıyı kullanır.
+        resetV309Memo();
+      }
     } catch (error) {
       console.error("Foreign AGF pool mapping failed:", error);
     }
@@ -3796,6 +3820,28 @@ function formatAgf(value) {
   const number = Number(value);
   return Number.isFinite(number) && number > 0 ? `%${number}` : "—";
 }
+// v330 — ÇİFT AGF: TJK aynı koşuda 1. ve 2. Altılı için iki AGF sütunu basar. Kart tek bir
+// değer gösterdiğinde "kupon %28 ile kuruldu ama kart %13 diyor" çelişkisi doğuyordu. Artık iki
+// değer de etiketlenir; kupon hangi havuzdaysa o havuzun değeri ilk sırada gösterilir.
+function horseAgfValues(horse) {
+  const values = Array.isArray(horse?.agfValues)
+    ? horse.agfValues.map(Number).filter((value) => Number.isFinite(value) && value >= 0 && value <= 100)
+    : [];
+  const distinct = [...new Set(values)];
+  return distinct.length >= 2 ? distinct : [];
+}
+function formatAgfPair(horse) {
+  const values = horseAgfValues(horse);
+  const active = Number(horse?.agf);
+  if (!values.length) return formatAgf(active);
+  const pool = Number(horse?.agfPool) || 0;
+  const ordered = pool === 1
+    ? [values[0], values[values.length - 1]]
+    : [values[values.length - 1], values[0]];
+  const labels = pool === 1 ? ["1. Altılı", "2. Altılı"] : ["2. Altılı", "1. Altılı"];
+  const primary = Number.isFinite(active) && active > 0 ? active : ordered[0];
+  return `%${primary} <small class="agf-pool-note">(${labels[0]} ${formatAgf(ordered[0])} · ${labels[1]} ${formatAgf(ordered[1])})</small>`;
+}
 function formatOdds(value) {
   const number = Number(value);
   return Number.isFinite(number) && number > 0 ? number.toFixed(2) : "—";
@@ -3823,12 +3869,15 @@ function smallKurguMarkup(coupon) {
   const rows = plans.map((plan) => {
     const legs = plan.legs.map((leg) => `${leg.no}. ayak ${leg.count} at`).join(" · ");
     const highlight = best && best.key === plan.key ? ' class="small-kurgu-best"' : "";
-    return `<tr${highlight}><td><strong>${escapeHtml(plan.label)}</strong><br><small>${escapeHtml(legs)}</small></td><td>${plan.columns}</td><td>${plan.total.toFixed(2)} TL</td><td>%${plan.archive.first.toFixed(1)} / %${plan.archive.second.toFixed(1)}</td><td>%${plan.archive.firstNear.toFixed(1)} / %${plan.archive.secondNear.toFixed(1)}</td><td>${plan.affordable ? "Bütçe içinde" : "Bütçe üstü"}</td></tr>`;
+    // v330 — "tarihsel" ve "bu kart" sütunları AYRILDI: 261 havuzluk tarama bu kuponun şansı
+    // değildir; canlı sütun yalnız bu bültendeki AGF paylarından hesaplanır.
+    const live = Number.isFinite(plan.liveProbability) ? `%${plan.liveProbability.toFixed(2)}` : "—";
+    return `<tr${highlight}><td><strong>${escapeHtml(plan.label)}</strong><br><small>${escapeHtml(legs)}</small></td><td>${plan.columns}</td><td>${plan.total.toFixed(2)} TL</td><td>${live}</td><td><small>%${plan.archive.first.toFixed(1)} / %${plan.archive.second.toFixed(1)}</small></td><td><small>%${plan.archive.firstNear.toFixed(1)} / %${plan.archive.secondNear.toFixed(1)}</small></td><td>${plan.affordable ? "Bütçe içinde" : "Bütçe üstü"}</td></tr>`;
   }).join("");
   const recommendation = best
-    ? `<p class="hint"><strong>Öneri:</strong> ${escapeHtml(best.label)} · ${best.columns} kolon · ${best.total.toFixed(2)} TL · tam %${best.archive.first.toFixed(1)} (1. Altılı) / %${best.archive.second.toFixed(1)} (2. Altılı)</p>`
+    ? `<p class="hint"><strong>Öneri:</strong> ${escapeHtml(best.label)} · ${best.columns} kolon · ${best.total.toFixed(2)} TL · <strong>bu kart</strong> ${Number.isFinite(best.liveProbability) ? `%${best.liveProbability.toFixed(2)}` : "—"} · tarihsel tam %${best.archive.first.toFixed(1)} (1. Altılı) / %${best.archive.second.toFixed(1)} (2. Altılı)</p>`
     : "";
-  return `<details class="small-kurgu" open><summary>Küçük kurgu · 2-6 ayak, 2-6 at (Altılı değil)</summary><p class="hint">Küçük bütçede 6/6 yerine daha sık kazanmak için seçilmiş ayaklarda 2-6 at. Ayaklar, seçilecek at sayısına göre AGF kapsamı en yüksek olandan seçilir. Oranlar 261 havuzluk arşiv taramasıdır (155 birinci / 106 ikinci havuz); garanti değildir. “1 eksik” bir ayak kaçınca kazanma oranıdır.</p>${recommendation}<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Kurgu</th><th>Kolon</th><th>Tutar</th><th>Tam (1./2.)</th><th>1 eksik (1./2.)</th><th>Bütçe</th></tr></thead><tbody>${rows}</tbody></table></div><p class="hint">Sık kazanmak için <strong>2 ayak × 4-6 at</strong> (16-36 kolon) en yüksek tam isabeti verir; daha yüksek ikramiye için <strong>3 ayak × 3-4 at</strong> (27-64 kolon). 6/6 Altılı aşağıdaki ana kupondur.</p></details>`;
+  return `<details class="small-kurgu" open><summary>Küçük kurgu · 2-6 ayak, 2-6 at (Altılı değil)</summary><p class="hint">Küçük bütçede 6/6 yerine daha sık kazanmak için seçilmiş ayaklarda 2-6 at. Ayaklar, seçilecek at sayısına göre AGF kapsamı en yüksek olandan seçilir. <strong>“Bu kart”</strong> sütunu yalnız bugünkü bültendeki AGF paylarından hesaplanır (seçilen atların AGF kütlesi ÷ ayaktaki toplam, piyasa kalibrasyonu ×0,75); piyasa verisi eksikse “—” olur. <strong>“Tarihsel”</strong> sütunlar 261 havuzluk arşiv taramasıdır (155 birinci / 106 ikinci havuz, 2026-09/12) ve bu kuponun şansı değildir. “1 eksik” bir ayak kaçınca kazanma oranıdır.</p>${recommendation}<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Kurgu</th><th>Kolon</th><th>Tutar</th><th>Bu kart</th><th>Tarihsel tam (1./2.)</th><th>Tarihsel 1 eksik</th><th>Bütçe</th></tr></thead><tbody>${rows}</tbody></table></div><p class="hint">Sık kazanmak için <strong>2 ayak × 4-6 at</strong> (16-36 kolon) en yüksek tam isabeti verir; daha yüksek ikramiye için <strong>3 ayak × 3-4 at</strong> (27-64 kolon). 6/6 Altılı aşağıdaki ana kupondur.</p></details>`;
 }
 
 // v311 — Çift katmanlı denetim raporu kartı. Alt robotların yerel kalkanları ve Baş
@@ -4067,8 +4116,17 @@ function formatCoupon(coupon, poolTitle, races = []) {
   // Örnek: "Kullanılmayan: 260.00 TL · bir sonraki adım 675.00 TL (4. ayak 4→5)".
   const budgetFillNote = (() => {
     if (!(coupon.budget > 0)) return "";
-    const unused = Number.isFinite(coupon.unusedBudget) ? coupon.unusedBudget : Math.max(0, Math.round((coupon.budget - coupon.total) * 100) / 100);
-    const next = coupon.nextStep;
+    // v330 — kullanılmayan tutar HER ZAMAN bütçe − tutar (tek kaynak, plan alanına güvenilmez).
+    const unused = Math.max(0, Math.round((coupon.budget - coupon.total) * 100) / 100);
+    // Geçersiz/sığmayan bir sonraki adım gizlenir; kullanıcıya yanlış hedef gösterilmez.
+    const rawNext = coupon.nextStep;
+    const next = rawNext
+      && Number.isFinite(Number(rawNext.leg)) && Number(rawNext.leg) >= 1 && Number(rawNext.leg) <= 6
+      && Number.isFinite(Number(rawNext.from)) && Number.isFinite(Number(rawNext.to))
+      && Number(rawNext.to) > Number(rawNext.from)
+      && Number.isFinite(Number(rawNext.cost)) && Number(rawNext.cost) > 0
+      && Number(rawNext.cost) > unused
+      ? rawNext : null;
     if (coupon.fullFill) {
       return `Bütçeyi tam doldur (maksimum kapsam) modu açık · kullanılmayan ${unused.toFixed(2)} TL${next ? ` · sonraki genişleme ${next.cost.toFixed(2)} TL (${next.leg}. ayak ${next.from}→${next.to})` : ""}`;
     }
@@ -4213,7 +4271,21 @@ function venueMetadataFor(text) {
   const key = bulletinFingerprint(text);
   if (venueMetadataCache.key === key) return venueMetadataCache;
   const programText = programBulletinText(text);
-  const metadata = window.RaceParser.parseBulletinMetadata(programText);
+  let metadata = window.RaceParser.parseBulletinMetadata(programText);
+  // v330 — hipodrom başlığı ("İZMİR 12.09.2026") idman bloğu ayrılırken düşebiliyor. Program
+  // metninde pist okunamadıysa HAM metinden de okunur; böylece doğru kart yabancı sayılıp
+  // 1.00 TL'ye düşmez. Menü satırları parser tarafından zaten elenir.
+  if (!metadata?.city && !metadata?.countryCode) {
+    const rawMetadata = window.RaceParser.parseBulletinMetadata(text);
+    if (rawMetadata?.city || rawMetadata?.countryCode) {
+      metadata = {
+        ...metadata,
+        ...(rawMetadata.city ? { city: rawMetadata.city } : {}),
+        ...(rawMetadata.country ? { country: rawMetadata.country } : {}),
+        ...(rawMetadata.countryCode ? { countryCode: rawMetadata.countryCode } : {})
+      };
+    }
+  }
   const venues = window.RaceParser.parseBulletinVenues?.(programText) || [];
   venueMetadataCache = { key, metadata: metadataWithActiveTrack(programText, metadata, venues), venues };
   return venueMetadataCache;
@@ -4391,7 +4463,11 @@ function renderPoolValueResult(poolKey) {
 function couponProbabilityLabel(coupon, value) {
   if (!Number.isFinite(value) || value <= 0) return "";
   const coverages = Array.isArray(coupon?.marketCoverageByLeg) ? coupon.marketCoverageByLeg : [];
-  const marketBased = coverages.length > 0 && coverages.every((entry) => Number.isFinite(entry) && entry > 0);
+  // v330 — etiket, sayının üretildiği kaynağı söyler (plan.probabilitySource); kapsam varlığı
+  // tek başına yeterli değil, AGF kütlesi eşiğin altındaysa sayı modelden gelir.
+  const marketBased = coupon?.probabilitySource
+    ? coupon.probabilitySource === 'market'
+    : (coverages.length > 0 && coverages.every((entry) => Number.isFinite(entry) && entry > 0));
   return `${marketBased ? "piyasa bazlı" : "model kapsamına göre"} tahmini 6/6 %${(value * 100).toFixed(2)}`;
 }
 function formatTryAmount(value) {
@@ -4561,7 +4637,7 @@ function renderKurguCouponsSafe() {
     lastCoupons = {};
     lastPoolCoupons = {};
     const workoutLine = lastWorkoutSummary && !lastWorkoutSummary.foreign
-      ? `<p class="hint">İdman: ${lastWorkoutSummary.races}/${parsedRaceCount} koşu · ${lastWorkoutSummary.horses} at eşleşti; hız endeksi puanlamaya katıldı.</p>`
+      ? `<p class="hint">İdman: ${lastWorkoutSummary.races}/${parsedRaceCount} koşu · ${lastWorkoutSummary.horses} at eşleşti; hız endeksi puanlamaya katıldı.${Math.max(0, parsedRaceCount - Number(lastWorkoutSummary.races)) > 0 ? ` ${Math.max(0, parsedRaceCount - Number(lastWorkoutSummary.races))} koşu için idman satırı yok (sorgulanmadı).` : ""}</p>`
       : "";
     target.innerHTML = `${marketPendingNote()}<section class="kurgu-pool partial-mode"><h3>Kısmi Program Modu (${parsedRaceCount} Koşu Analiz Edildi)</h3><p class="sub">Yapıştırılan ${parsedRaceCount} koşunun tam at analizi, puanlaması ve sıralaması hazır (Analiz sekmesinde). Altılı Ganyan kuponu için en az 6 açık koşu gerekir; bu yüzden kupon üretilmedi.</p>${workoutLine}</section>`;
     return;
@@ -4801,6 +4877,15 @@ async function runAnalysis(onProgress) {
   if (!input) {
     setTab("bulten");
     showMessage(warning, "Önce analiz etmek istediğiniz bülteni yapıştırın.", "error");
+    $("hamBultenInput")?.focus();
+    return;
+  }
+  // v330 — YALNIZ İDMAN: kullanıcı program bülteni olmadan sadece idman bloğu yapıştırırsa parser
+  // 0 koşu döndürüyordu ve hiçbir uyarı çıkmıyordu (ölçüm: program:false, 0 koşu, 0 uyarı).
+  // Artık neden analiz edilemediği açıkça yazılır.
+  if (omni && omni.ok && omni.blocks && omni.blocks.program === false) {
+    setTab("bulten");
+    showMessage(warning, "Yalnız idman (galop) bloğu bulundu; analiz için koşu/at satırlarını içeren bülten de gerekir. İdman bloğunu bültenin altına veya üstüne ekleyip tekrar deneyin.", "error");
     $("hamBultenInput")?.focus();
     return;
   }

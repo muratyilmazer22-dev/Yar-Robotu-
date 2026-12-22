@@ -62,9 +62,27 @@ test('v326.0 Supabase REST yoluyla yazma, okuma ve silme çalışır', async () 
   assert.equal(getRes.body.cloud, true);
   assert.equal(getRes.body.value.samples.races, 4);
 
+  // v330 — TOKEN TANIMLI DEĞİLKEN asıl öğrenme kaydı silinemez (fail-closed).
   const delRes = mockRes();
   await handler({ method: 'DELETE', headers: {}, query: { key: 'learning-state' } }, delRes);
-  assert.equal(delRes.body.ok, true);
+  assert.equal(delRes.statusCode, 403);
+  assert.equal(delRes.body.code, 'delete_requires_token');
+  assert.equal(rows.has('learning-state'), true, 'yetkisiz silme kaydı düşürmemeli');
+
+  // Kendi kendini test anahtarı (learning-probe) silinebilir: hafıza testi temizliği çalışır.
+  const probeRes = mockRes();
+  await handler({ method: 'DELETE', headers: {}, query: { key: 'learning-probe' } }, probeRes);
+  assert.equal(probeRes.body.ok, true);
+
+  // Token tanımlıyken doğru Bearer ile silme serbesttir.
+  const tokenHandler = createLearningSyncHandler({
+    env: { ...env, LEARNING_SYNC_TOKEN: 'abc' },
+    fetchImpl,
+    clock: () => 1766000000000
+  });
+  const authorised = mockRes();
+  await tokenHandler({ method: 'DELETE', headers: { authorization: 'Bearer abc' }, query: { key: 'learning-state' } }, authorised);
+  assert.equal(authorised.body.ok, true);
 });
 
 test('v326.0 API geçersiz anahtar, eksik gövde ve aşırı boyutu reddeder', async () => {

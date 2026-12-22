@@ -168,6 +168,13 @@
 
   const TABLE_HEADER_LABELS = [/\bson\s*6\b/, /\bkgs\b/, /\bs20\b/, /\ben iyi\b/, /\beniyid\b/,
     /\bgny\b/, /\bagf\b/, /\bidm\b/, /\bidman\b/, /\bhp\b/, /\bst\b/];
+  // Trailing empty cells are padding, not data: a row that ends with a tab is not "wider"
+  // than its header, and a header that ends with an empty label is not "narrower".
+  function trimTrailingEmptyCells(list) {
+    const out = Array.isArray(list) ? [...list] : [];
+    while (out.length && String(out[out.length - 1] ?? '').trim() === '') out.pop();
+    return out;
+  }
   function countTableHeaderLabels(line) {
     const folded = String(line || '').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     return TABLE_HEADER_LABELS.filter((pattern) => pattern.test(folded)).length;
@@ -195,11 +202,13 @@
   }
 
   function isHorseNameHeader(header) {
-    return header.includes('at ismi') || header === 'at adi' || header === 'at' || header.includes('horse name') || header === 'horse' || header === 'runner';
+    if (isHorseNumberHeader(header)) return false;
+    return header.includes('at ismi') || header === 'at adi' || header === 'at'
+      || header.includes('horse name') || header === 'horse' || header === 'runner' || header === 'runner name';
   }
 
   function isHorseNumberHeader(header) {
-    return header === 'n' || header === 'no' || header.includes('at no') || header.includes('at numarasi') || header === 'numara' || header.includes('horse no') || header.includes('horse number') || header.includes('runner no') || header.includes('program no') || header.includes('program numarasi');
+    return header === 'n' || header === 'no' || header === 'pp' || header === 'p.p.' || header.includes('at no') || header.includes('at numarasi') || header === 'numara' || header.includes('horse no') || header.includes('horse number') || header.includes('runner no') || header.includes('program no') || header.includes('program numarasi');
   }
 
   function isOddsHeader(header) {
@@ -297,7 +306,11 @@
     return stripMarkup(value)
       .replace(/^\s*#?\s*\d{1,2}\s*[-–.)]\s*/, ' ')
       .replace(/\s*\(\d{1,2}\)\s*/g, ' ')
-      .replace(/\s*[\(\[]?\s*(?:koşmaz|kosmaz|scratched)\s*[\)\]]?\s*/gi, ' ')
+      // The scratch marker is stripped only as a prefix, as a bracketed note or as a trailing
+      // word. A bare "KOŞMAZ" inside a name ("KOŞMAZ AT") is part of the name and must survive.
+      .replace(/^\s*[(\[]?\s*(?:koşmaz|kosmaz|scratched)\s*[)\]]?\s*[-–—:]?\s*/i, ' ')
+      .replace(/\s*[(\[]\s*(?:koşmaz|kosmaz|scratched)\s*[)\]]\s*/gi, ' ')
+      .replace(/\s+(?:koşmaz|kosmaz|scratched)\s*$/i, ' ')
       .replace(/\s+/g, ' ')
       .trim();
   }
@@ -900,6 +913,7 @@
     const races = [];
     const unreadableRaceNumbers = new Set();
     const suspiciousRowMerges = new Set();
+    const shiftedRowRaces = new Set();
     const emptyRaceNumbers = [];
     const inferredRaceNumbers = [];
     const conditions = parseRaceConditions(text);
@@ -933,6 +947,9 @@
     // as the row above is a row of its own. A row whose first cell is a bare weight ("57\t…")
     // used to be swallowed by the row above, silently dropping the horse.
     const joinedLines = new Set();
+    // A wrapped row is filled cell by cell. Text concatenation used to glue the wrapped value
+    // onto the previous cell ("1.39.29\t1,65" → bestTime "1.39.29 1,65") and shift odds/AGF/St.
+    const joinedCells = new Map();
     let lastRowCells = 0;
     let lastHeaderCells = 0;
     let lastRunnerLine = -1;
@@ -951,10 +968,31 @@
           lastRunnerLine = -1;
         }
       }
+      const previousCells = previous ? (joinedCells.get(sourceLines.length - 1) || splitCells(previous)) : null;
+      // A fragment that completes the header exactly is a wrapped row even when it starts with a
+      // bare integer (St); otherwise only a value-looking fragment (odds, percent, dash) counts.
+      const fragmentIsValueShaped = Array.isArray(fragment) && fragment.length > 0
+        && fragment.every((cell) => /^(?:\d{1,3}(?:[.,]\d+)?|-|%\d+(?:\(\d+\))?|\d{1,2}\s*DS)$/i.test(String(cell).trim()));
+      const completesHeader = Boolean(previousCells) && lastHeaderCells > 0
+        && previousCells.length + fragmentCells === lastHeaderCells
+        && fragmentIsValueShaped && isRunnerRowShape(previousCells);
+      const valueFragmentStart = /^(?:\d{1,3}[.,]\d+|-|%\d+(?:\(\d+\))?)(?:\t|\||;|$)/.test(trimmed);
       if (trimmed && previous && fragmentCells < lastRowCells
-        && /^\s*\d{1,2}\t/.test(previous)
-        && /^(?:\d{1,3}[.,]\d+|-|%\d+(?:\(\d+\))?)(?:\t|$)/.test(trimmed)) {
+        && /^\s*\d{1,2}\s*[\t|;]/.test(previous)
+        && (valueFragmentStart || completesHeader)) {
         sourceLines[sourceLines.length - 1] = `${previous}\t${trimmed}`;
+        // Cell filling applies only when the fragment completes the header width. A fragment that
+        // belongs INSIDE the last cell (the second AGF line of a double-AGF card) must stay in that
+        // cell, so it keeps the text behaviour and parseAgfValues reads both values.
+        // A row that was itself text-joined inside a cell (long jockey/owner) no longer splits into
+        // the same number of cells; filling on top of it would be off by one, so it keeps the text path.
+        const previousWasTextJoined = joinedLines.has(sourceLines.length - 1) && !joinedCells.has(sourceLines.length - 1);
+        const fillsHeaderCells = Array.isArray(previousCells) && previousCells.length
+          && Array.isArray(fragment) && lastHeaderCells > 0 && !previousWasTextJoined
+          && previousCells.length + fragment.length <= lastHeaderCells;
+        if (fillsHeaderCells) {
+          joinedCells.set(sourceLines.length - 1, previousCells.concat(fragment));
+        }
         joinedLines.add(sourceLines.length - 1);
         continue;
       }
@@ -1047,11 +1085,26 @@
         if (notes.length) ekuriNotes.set(current.no, notes);
         continue;
       }
-      const cells = splitCells(sourceLine);
+      let cells = joinedCells.get(lineIndex) || splitCells(sourceLine);
       // A joined line that is wider than the table header carries a whole extra row: the
       // merge was wrong and a horse is missing from this race.
       if (cells && headers && joinedLines.has(lineIndex) && cells.length > headers.length) {
         suspiciousRowMerges.add(current.no);
+      }
+      // "(Koşmaz) 1 | AT | …" prints the scratch marker inside the number cell; the marker is
+      // removed and the row keeps its real number instead of being dropped as unreadable.
+      let rowScratchMarker = false;
+      if (Array.isArray(cells) && cells.length) {
+        const firstCell = String(cells[0] || '').trim();
+        const markerOnly = /^[(\[]?\s*(?:koşmaz|kosmaz|scratched)\s*[)\]]?$/i;
+        const markerWithNumber = /^[(\[]?\s*(?:koşmaz|kosmaz|scratched)\s*[)\]]?\s*[-–—:]?\s*(\d{1,3})$/i;
+        if (markerOnly.test(firstCell)) {
+          cells = cells.slice(1);
+          rowScratchMarker = true;
+        } else if (markerWithNumber.test(firstCell)) {
+          cells = [markerWithNumber.exec(firstCell)[1], ...cells.slice(1)];
+          rowScratchMarker = true;
+        }
       }
       // A table header copied out of Word/PDF keeps its labels but loses the tabs. The rows then
       // parse through the positional fallback and HP/St/KGS silently drop, which changes the
@@ -1256,6 +1309,12 @@
           const index = indexOf(fragment);
           return index >= 0 ? cells[index] || '' : '';
         };
+        // Some headers are substrings of others ("Kg" ⊂ "KGS"); a weight header must match
+        // exactly, otherwise the KGS cell is read as the weight.
+        const columnExact = (names) => {
+          const index = headers.findIndex((header) => names.includes(header));
+          return index >= 0 ? cells[index] || '' : '';
+        };
         const columnBy = (predicate) => {
           const index = headers.findIndex(predicate);
           return index >= 0 ? cells[index] || '' : '';
@@ -1329,7 +1388,8 @@
         const combinedNameOrigin = originCell || splitOrigin ? null : splitNameCellOrigin(nameCellText);
         const origin = splitOrigin || originCell || combinedNameOrigin?.origin || '';
         const pedigree = parseOrigin(origin);
-        const weightText = column('siklet') || column('kilo');
+        const weightText = column('siklet') || column('kilo')
+          || columnExact(['kg', 'wt', 'weight', 'lbs', 'sikleti']);
         const agfIndex = headers.findIndex((header) => header === 'agf' || header.includes('agf'));
         const extraAgf = agfIndex >= 0
           ? cells.slice(agfIndex + 1).filter((cell) => /%/.test(cell)).join(' ')
@@ -1339,14 +1399,15 @@
         const agf = agfValues.at(-1) ?? null;
         const form = columnBy(isFormHeader);
         const bestTime = columnBy(isBestTimeHeader);
-        const age = column('yas').replace(/\s+/g, ' ').trim();
-        const jockey = column('jokey');
+        const age = (column('yas') || columnExact(['age', 'yaw'])).replace(/\s+/g, ' ').trim();
+        const jockey = column('jokey') || columnExact(['jockey', 'rider', 'jockey name']);
         const trainer = column('antrenor') || column('trainer');
         const hpIndex = headers.findIndex((header) => header === 'hp' || header === 'h' || header.includes('handikap'));
         const handicapPoints = hpIndex >= 0 ? parseNumber(cells[hpIndex]) : null;
         const startCell = columnBy(isStartNumberHeader);
         const programStartNumber = parseNumber(startCell);
-        const daysSinceLastRace = parseNumber(column('kgs'));
+        const daysCell = column('kgs') || columnExact(['days', 'days since', 'days since last race', 'last race', 'layoff']);
+        const daysSinceLastRace = parseNumber(daysCell);
         const s20 = parseNumber(column('s20'));
         // The bulletin's last column is the last workout (galop) time. It used to be dropped;
         // it is stored as data only (no score reads it yet).
@@ -1369,6 +1430,41 @@
         const rawName = cleanRunnerName(combinedNameOrigin?.name || nameCellText);
         const parsedHorse = splitNameAndTack(rawName);
         const name = parsedHorse.name;
+        // Sütun kayması tip ile yakalanır: her hücre kendi sütununun biçimini taşımalı.
+        // (Son 6 "123456" HP sütununa, "%20(1)" En İyi D. sütununa düşerse satır kaymıştır.)
+        // Biçim tutmayan satır sessizce yanlış sütuna yazılmaz; reddedilir ve koşu bloklanır.
+        const rawCell = (index) => (index >= 0 ? String(cells[index] ?? '').trim() : '');
+        const s20Index = headers.findIndex((header) => header === 's20');
+        const formIndex = headers.findIndex(isFormHeader);
+        const bestIndex = headers.findIndex(isBestTimeHeader);
+        const weightIndex = headers.findIndex((header) => header.includes('siklet') || header === 'kilo' || ['kg', 'wt', 'weight', 'lbs'].includes(header));
+        // A text-joined line (in-cell continuation such as the second AGF line) legitimately
+        // carries two values in one cell; the type check does not apply to it.
+        const inCellContinuation = joinedLines.has(lineIndex) && !joinedCells.has(lineIndex);
+        const columnTypeBroken = !inCellContinuation && ((startColumnIndex >= 0 && rawCell(startColumnIndex) && !/^\d{1,2}(?:\s*DS)?$/i.test(rawCell(startColumnIndex)))
+          || (hpIndex >= 0 && rawCell(hpIndex) && !/^\d{1,3}$/.test(rawCell(hpIndex)))
+          || (s20Index >= 0 && rawCell(s20Index) && !/^\d{1,2}$/.test(rawCell(s20Index)))
+          || (weightIndex >= 0 && rawCell(weightIndex) && !/^\d{1,3}(?:[.,]\d+)?(?:\s*\+\s*\d{1,2}(?:[.,]\d+)?)?$/.test(rawCell(weightIndex)))
+          || (bestIndex >= 0 && rawCell(bestIndex) && !/^\d{1,2}[.:]\d{1,2}(?:[.:]\d{1,2})?$/.test(rawCell(bestIndex)))
+          // Son 6 can carry surface letters ("K6K0K5", "Ç9Ç5K3", "4-71900"); a time, a percent
+          // or a weight in that cell is a shifted column.
+          || (formIndex >= 0 && rawCell(formIndex) && !/^[^\s%.,:]{0,14}$/.test(rawCell(formIndex)))
+          || (agfIndex >= 0 && rawCell(agfIndex) && !/%/.test(rawCell(agfIndex)) && !/^\d{1,3}(?:[.,]\d+)?$/.test(rawCell(agfIndex))));
+        if (columnTypeBroken) {
+          shiftedRowRaces.add(current.no);
+          continue;
+        }
+        // Aralık dışı değer kaymış sütunun işaretidir (ör. Son 6 "123456" → HP). Değeri
+        // düzeltmeye çalışmak yerine satırı reddet ve koşuyu blokla.
+        const valueOutOfRange = (Number.isFinite(handicapPoints) && (handicapPoints < 0 || handicapPoints > 150))
+          || (Number.isFinite(s20) && (s20 < 0 || s20 > 60))
+          || (Number.isFinite(weight) && (weight < 20 || weight > 90))
+          || (Number.isFinite(programStartNumber) && (programStartNumber < 0 || programStartNumber > 40))
+          || (Number.isFinite(odds) && odds > 2000);
+        if (valueOutOfRange) {
+          shiftedRowRaces.add(current.no);
+          continue;
+        }
         if (!isUsableHorseName(name)) {
           if (looksLikeHorseRow) unreadableRaceNumbers.add(current.no);
           continue;
@@ -1408,9 +1504,9 @@
           tack: [...new Set([...parsedHorse.tack, ...parseTack(tackText), ...parseTack(startCell)])],
           margin,
           marginLengths: parseMargin(margin),
-          scratched: /koşmaz|kosmaz|scratched/i.test(rowName)
+          scratched: rowScratchMarker || /koşmaz|kosmaz|scratched/i.test(rowName)
             || cells.some((cell) => /^\s*[(\[]?\s*(?:koşmaz|kosmaz|scratched)\s*[)\]]?\s*$/i.test(cell)),
-          isScratched: /koşmaz|kosmaz|scratched/i.test(rowName)
+          isScratched: rowScratchMarker || /koşmaz|kosmaz|scratched/i.test(rowName)
             || cells.some((cell) => /^\s*[(\[]?\s*(?:koşmaz|kosmaz|scratched)\s*[)\]]?\s*$/i.test(cell)),
           rank: Number.isFinite(assumedRank) ? assumedRank : 0
         });
@@ -1538,6 +1634,11 @@
     const gateNumberRaces = parsedRaces
       .filter((race) => race.horses.length >= 3 && race.status !== 'finished')
       .filter((race) => {
+        // Yalnızca N sütunu GERÇEKTEN okunamadıysa kapı numarası tuzağı vardır. Küçük sahalı
+        // (4-6 at) geçerli bültende kapı numarası ile program numarası çoğu zaman aynıdır;
+        // bu, N sütunu varken kuponu bloklamamalı.
+        const numbered = race.horses.filter((horse) => horse.bulletinRowNumber != null).length;
+        if (numbered >= Math.ceil(race.horses.length / 2)) return false;
         const fromGate = race.horses.filter((horse) => horse.parentheticalHorseNumber != null
           && Number(horse.no) === Number(horse.parentheticalHorseNumber)).length;
         return fromGate >= 2 && fromGate >= race.horses.length / 2;
@@ -1546,6 +1647,9 @@
     const warnings = [
       ...(delimiterLost
         ? ['Bültende tablo başlığı var ama sütunlar ayrılamadı (sekme, "|" veya ";" kaybolmuş). Bu hâlde HP, St, KGS gibi alanlar sessizce düşer ve kupon değişir; bülteni sekmeleri koruyarak yeniden yapıştırın.']
+        : []),
+      ...(shiftedRowRaces.size
+        ? [`${[...shiftedRowRaces].join(', ')}. koşuda hücre sayısı tablo başlığıyla uyuşmayan at satırı var; sütunlar kaymış olabilir (Son 6 → HP, En İyi D. → AGF gibi). Yanlış atlara kupon üretmemek için bu bültenle kupon oluşturulmadı. Satırı/başlığı eksiksiz kopyalayıp yeniden yapıştırın.`]
         : []),
       ...(gateNumberRaces.length
         ? [`${gateNumberRaces.join(', ')}. koşuda at numarası sütunu (N) okunamadı; numaralar adın yanındaki parantezden (kapı numarası) alındı. Kupon at numarasıyla oynanır, bu yüzden bu bültenle kupon üretilmedi. Tablo başlığını (N · At İsmi · …) ve N sütununu koruyarak yeniden yapıştırın.`]

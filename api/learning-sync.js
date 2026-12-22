@@ -19,6 +19,8 @@
 const { cloudConfig } = require('../lib/learning-storage');
 
 const MAX_VALUE_BYTES = 1_500_000;
+// İstemcinin hafıza testi (probeAdapter) bu anahtarı yazar/siler; tek istisna budur.
+const PROBE_KEY = 'learning-probe';
 const KEY_PATTERN = /^[A-Za-z0-9_-]{1,60}$/;
 const TABLE = 'learning_state';
 
@@ -231,6 +233,22 @@ function createLearningSyncHandler(options = {}) {
         });
       }
       if (method === 'DELETE') {
+        // v330 — YETKİSİZ SİLME KAPATILDI. Öğrenme durumu `owner_key` ile tek kayıttır; token
+        // tanımlı değilken DELETE herkese açık olsaydı dışarıdan tek çağrıyla tüm öğrenme
+        // hafızası silinebilirdi. Kural (fail-closed):
+        //   * LEARNING_SYNC_TOKEN tanımlıysa Bearer eşleşmesi ZATEN yukarıda zorunlu;
+        //   * tanımlı değilse yalnız kendi kendini test anahtarı (learning-probe) silinebilir.
+        const tokenConfigured = Boolean(expectedToken);
+        const isProbeKey = key === PROBE_KEY;
+        if (!tokenConfigured && !isProbeKey) {
+          return res.status(403).json({
+            cloud: true,
+            provider: activeStore.provider,
+            key,
+            error: 'Yetkisiz silme reddedildi. Öğrenme kaydını silmek için LEARNING_SYNC_TOKEN tanımlayıp Bearer anahtarı gönderin.',
+            code: 'delete_requires_token'
+          });
+        }
         await activeStore.del(key);
         return res.status(200).json({ ok: true, cloud: true, provider: activeStore.provider, key });
       }
