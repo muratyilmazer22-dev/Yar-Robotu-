@@ -1,5 +1,5 @@
 {
-  "lockedAt": "2026-12-21",
+  "lockedAt": "2026-12-22",
   "files": {
     ".github/workflows/auto-deploy.yml": "76d7786c7e8fb95d7a6e561813ed46ee55362c8510f1047083c46fe400428979",
     ".github/workflows/ci-lock.yml": "8330606194e5918ef0e0caf346146bd45fca5869b7e54a9981a392362b1dc07b",
@@ -135,7 +135,7 @@
     "lib/learning-diagnostics.js": "984fd4b4a0241801fe087914bc0af0808b82e0a1bc7816eb8cb5fd25006dc6d9",
     "lib/learning-engine.js": "10d950661f59ae5e0edfa0c5bd10beb4a8890a9575965c4a634e6bead2b26574",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
-    "lib/learning-storage.js": "9e004a3ce23af7601c9bd521ceb6259e7801df5f5336adbdf66df98a5e37e0c9",
+    "lib/learning-storage.js": "6313c62599554cd3141615f00b60bf0c7748de36ae82dde550e233b6010901f1",
     "lib/maiden-protection.js": "c72c4d4931f397e7f0440bcea4e8582261f0910ccc2a3386aa1b222858e25450",
     "lib/master-audit-gate.js": "6d77854d7ee35280f01c9989b812a5e639b44e119eb29b924d6191d17e52dcb9",
     "lib/memory-compact.js": "3d9ac303708735ecd39bc4f5dbbebc5dc2582354269595f5ca541740b0e45c75",
@@ -7756,6 +7756,13 @@
       "approvedBy": "kullanici",
       "date": "2026-12-21",
       "reason": "v328.0 otomatik bulten hafizasi testleri ve teshis sayaci; cekirdek/KURAL A-B/kupon/arsiv degismedi"
+    },
+    {
+      "file": "lib/learning-storage.js",
+      "sha256": "6313c62599554cd3141615f00b60bf0c7748de36ae82dde550e233b6010901f1",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "v328.0 Supabase yeni sb_secret anahtarini eski service-role onunde kullanir ve env bosluklarini temizler; cekirdek/KURAL A-B/kupon/arsiv degismedi"
     }
   ]
 }

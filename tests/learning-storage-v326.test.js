@@ -168,6 +168,15 @@ test('v326.2 Supabase NEXT_PUBLIC adlarÄ± ve yeni secret/publishable anahtarlarÄ
   });
   assert.equal(both.provider, 'supabase');
 
+  const precedence = storage.cloudConfig({
+    SUPABASE_URL: ' https://supabase.example ',
+    SUPABASE_SERVICE_ROLE_KEY: 'old-service-role',
+    SUPABASE_SECRET_KEY: ' sb_secret_new '
+  });
+  assert.equal(precedence.url, 'https://supabase.example');
+  assert.equal(precedence.key, 'sb_secret_new');
+  assert.equal(precedence.keyKind, 'secret');
+
   const forced = storage.cloudConfig({
     SUPABASE_URL: 'https://supabase.example',
     SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_test',
