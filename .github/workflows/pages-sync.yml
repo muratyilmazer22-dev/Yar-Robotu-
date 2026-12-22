@@ -13,6 +13,9 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+  # Pages bir kez etkinleştirildikten sonra elle tetikleme gerekmesin: günlük kendini onaran yayın.
+  schedule:
+    - cron: "0 5 * * *"
   workflow_dispatch:
     inputs:
       publish_release:
