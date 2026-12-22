@@ -6,7 +6,7 @@
     ".github/workflows/gate-summary.yml": "7d6cce886abb590bce25be7a09b05f434bde757bc30693c7b6293320c7db12c6",
     ".github/workflows/health-check.yml": "2afb7e4662676f34957e4b9f021c61e3faf244d141e25fc3fe8ca4ef464add17",
     ".github/workflows/import-tjk.yml": "be91a710d7359249d9660f407888c24dd9da7470351a28e55e0123b49a247464",
-    ".github/workflows/pages-sync.yml": "2a2f9c91f96bcdd242b8432915651aeb41b4d159185387944d850c687c1d087a",
+    ".github/workflows/pages-sync.yml": "f4bb00b0acb575a17ca3f797d061cc43242b7d8d49c8735f33c6247b23caf890",
     ".github/workflows/regression-lock.yml": "9eb7e33501c9e71bbbaaf27e5661f8f4efb3182df2f1fdac45c4196960fcdc51",
     ".github/workflows/test.yml": "ac8ee5ebed3f4cab697bd50620a5bb1d7aa782956119d3790cc8eba3cc6abfe2",
     "api/backtest.js": "c8ea4ea571c9744805235c5e31d084c5e2988209cfad574b407e4a29437e465f",
@@ -8002,6 +8002,13 @@
       "approvedBy": "kullanici",
       "date": "2026-12-22",
       "reason": "v330.0 Pages sync: yeni .github/workflows/pages-sync.yml — main'e push'ta statik siteyi GitHub Pages'e yayınlar (build-time yol/API dönüşümü yalnız _site kopyasında), v* etiketinde Release (Latest) üretir/günceller. Uygulama kodu ve kilitli modüller DEĞİŞMEDİ."
+    },
+    {
+      "file": ".github/workflows/pages-sync.yml",
+      "sha256": "f4bb00b0acb575a17ca3f797d061cc43242b7d8d49c8735f33c6247b23caf890",
+      "approvedBy": "kullanici",
+      "date": "2026-12-22",
+      "reason": "pages-sync: Pages etkin değilken işi kırmızıya çevirmeyen ön kontrol (warn + skip) eklendi; yayın adımları steps.pages.outputs.enabled ile korunuyor."
     }
   ]
 }
