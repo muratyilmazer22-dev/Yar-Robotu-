@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v332.0";
+const APP_VERSION = "v333.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -2601,7 +2601,17 @@ function scoreRace(race, options = {}) {
       weights: activeModel.modelWeights || BASE_WEIGHTS
     }), baseRanked) || baseRanked
     : baseRanked;
-  const finalRanked = foreignRanked;
+  // v333.0 — İZOLE YABANCI PUANLAMA DÜZELTMESİ (foreign-scoring-helper): KGS 45–120
+  // koruması, Dinçlik/Gizli Kalite bonusları, AGF→HP/Son 6 dengesi ve eksik veri
+  // normalizasyonu. Yalnız yabancı kartta çalışır; yerli kartta girdi AYNI referansla
+  // döner (yerli skorlarda 0 sapma).
+  const foreignHelperRanked = window.RaceForeignScoringHelper?.applyRanking
+    && window.RaceForeignEngine?.isForeignRace?.(race, { foreign: bulletinIsForeign })
+    ? window.RaceErrorBoundary?.guard("foreignScoringHelper", () => window.RaceForeignScoringHelper.applyRanking(race, foreignRanked, {
+      weights: activeModel.modelWeights || BASE_WEIGHTS
+    }), foreignRanked) || foreignRanked
+    : foreignRanked;
+  const finalRanked = foreignHelperRanked;
   if (analysisGuardResult?.report) analysisGuardReports.set(Number(race.no), analysisGuardResult.report);
   if (activeModel.source !== "shared-validated") finalRanked.marketFirst = true;
   scoreCache.set(race, finalRanked);
@@ -3916,6 +3926,26 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
   if (foreignCoupon && window.RaceForeignEngine?.applyPlanPolicy) {
     window.RaceErrorBoundary?.guard("foreignPlanPolicy", () => window.RaceForeignEngine.applyPlanPolicy(picks), null);
   }
+  // v333.0 — "SON 1 ATI DIŞARIDA BIRAKMA" KİLİDİ (yalnız yabancı): aktif at sayısı <= 6 olan
+  // ayakta plan N-1 at seçiyorsa ayak N ata tamamlanır ve HEPSİ (H) etiketi alır. Yalnız
+  // EKLEME yapılır (hiçbir ayak küçülmez, KURAL A korunur) ve bütçe aşılmaz; bütçe yetmiyorsa
+  // ayak dokunulmadan bırakılır ve gerekçe kupon nesnesine yazılır.
+  let foreignFullCoverage = null;
+  let foreignFullCoverageSkipped = null;
+  if (foreignCoupon && window.RaceForeignScoringHelper?.enforceFullCoverage) {
+    const enforced = window.RaceErrorBoundary?.guard("foreignFullCoverage", () => window.RaceForeignScoringHelper.enforceFullCoverage({
+      foreign: true,
+      picks,
+      plan,
+      budget,
+      unit,
+      marketCoverage: window.RaceCouponOptimizer?.marketCoverage,
+      calibration: window.RacePoolValue?.MARKET_CALIBRATION
+    }), null);
+    if (enforced?.applied && enforced.plan) plan = enforced.plan;
+    foreignFullCoverage = enforced?.applied ? enforced.enforced || null : null;
+    foreignFullCoverageSkipped = Array.isArray(enforced?.notes) && enforced.notes.length ? enforced.notes : null;
+  }
   const columns = plan.columns;
   const maxColumns = plan.maxColumns;
   const budgetExceeded = plan.budgetExceeded;
@@ -3926,7 +3956,7 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
   }
   const longshotSingles = window.CouponOptimizer.findLongshotSingles(picks);
   const smallKurgu = window.RaceSmallKurgu?.options(picks, unit, budget) || [];
-  return { picks, columns, total: plan.total, budget: plan.referenceBudget, unusedBudget: Number.isFinite(plan.unusedBudget) ? plan.unusedBudget : null, nextStep: plan.nextStep || null, fullFill: Boolean(plan.fullFill), v309Filled: Boolean(plan.v309Filled), v309FillRatio: Number.isFinite(Number(plan.v309FillRatio)) ? Number(plan.v309FillRatio) : null, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: selectedMode || plan.mode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, protectionFallback: Boolean(planned.fallback || planned.protectionFallback || openLegs.some((leg) => leg.protectionFallback)), protectionFallbackReason: planned.fallbackReason || planned.protectionFallbackReason || openLegs.find((leg) => leg.protectionFallback)?.protectionFallbackReason || "", marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode, economy: Boolean(planned.economy), economyReason: planned.economyReason || "", safeMinimumColumns: planned.safeMinimumColumns || null, safeMinimumCost: planned.safeMinimumCost || null, safeCoupon: planned.safeCoupon || null, auditReport, auditBadge: auditReport?.badge || masterResult?.badge || null, masterSafeFallback: false, masterDegraded: Boolean(masterResult?.degraded), masterAttempts: Number(masterResult?.attempts) || 0, engineLabels: picks.map((pick) => pick.engineLabel || ""), engineClasses: picks.map((pick) => pick.engineClass || ""), guardRepairs: auditReport?.repairs || [] };
+  return { picks, columns, total: plan.total, budget: plan.referenceBudget, unusedBudget: Number.isFinite(plan.unusedBudget) ? plan.unusedBudget : null, nextStep: plan.nextStep || null, fullFill: Boolean(plan.fullFill), v309Filled: Boolean(plan.v309Filled), v309FillRatio: Number.isFinite(Number(plan.v309FillRatio)) ? Number(plan.v309FillRatio) : null, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: selectedMode || plan.mode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, protectionFallback: Boolean(planned.fallback || planned.protectionFallback || openLegs.some((leg) => leg.protectionFallback)), protectionFallbackReason: planned.fallbackReason || planned.protectionFallbackReason || openLegs.find((leg) => leg.protectionFallback)?.protectionFallbackReason || "", marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode, economy: Boolean(planned.economy), economyReason: planned.economyReason || "", safeMinimumColumns: planned.safeMinimumColumns || null, safeMinimumCost: planned.safeMinimumCost || null, safeCoupon: planned.safeCoupon || null, auditReport, auditBadge: auditReport?.badge || masterResult?.badge || null, masterSafeFallback: false, masterDegraded: Boolean(masterResult?.degraded), masterAttempts: Number(masterResult?.attempts) || 0, engineLabels: picks.map((pick) => pick.engineLabel || ""), engineClasses: picks.map((pick) => pick.engineClass || ""), foreignFullCoverage: foreignFullCoverage || null, foreignFullCoverageSkipped: foreignFullCoverageSkipped || null, guardRepairs: auditReport?.repairs || [] };
 }
 function formatAgf(value) {
   const number = Number(value);
@@ -4253,7 +4283,21 @@ function formatCoupon(coupon, poolTitle, races = []) {
   const budgetFillMarkup = budgetFillNote
     ? `<p class="coupon-intro coupon-budget-usage">${escapeHtml(budgetFillNote)}</p>`
     : "";
-  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${budgetUsage} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}${dataFallbackNote}</header>${budgetFillMarkup}${budgetFitNote}${economyNote}${longshotNote}${warning}${chaosBudgetNote}${auditReportMarkup(coupon)}<ol class="coupon-legs">${legs}</ol>${commentary}<details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${lazyBodySlot(`${detailNotes}${extraSuggestions}`, "coupon")}</details></article>${safeFloorCard}`;
+  // v333 — YABANCI "SON 1 ATI DIŞARIDA BIRAKMA" NOTU (yalnız yabancı kartta doludur):
+  // uygulandıysa ayak HEPSİ (H) olarak tamamlandı; bütçe yetmediyse gerekli tutar yazılır.
+  const foreignFullNote = (() => {
+    const applied = Array.isArray(coupon.foreignFullCoverage) ? coupon.foreignFullCoverage : [];
+    const skipped = Array.isArray(coupon.foreignFullCoverageSkipped) ? coupon.foreignFullCoverageSkipped : [];
+    if (!applied.length && !skipped.length) return "";
+    const parts = [];
+    for (const entry of applied) parts.push(`${entry.leg}. ayak HEPSİ (H): ${entry.runners} atın tamamı seçildi`);
+    for (const entry of skipped) parts.push(`${entry.leg}. ayakta ${entry.runners} atın ${Math.max(0, entry.runners - 1)}'i seçili; HEPSİ (H) için ${Number(entry.neededTotal).toFixed(2)} TL gerekir (bütçe aşılmaz)`);
+    return parts.join(" · ");
+  })();
+  const foreignFullMarkup = foreignFullNote
+    ? `<p class="coupon-intro coupon-foreign-full">${escapeHtml(foreignFullNote)}</p>`
+    : "";
+  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${budgetUsage} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}${dataFallbackNote}</header>${budgetFillMarkup}${foreignFullMarkup}${budgetFitNote}${economyNote}${longshotNote}${warning}${chaosBudgetNote}${auditReportMarkup(coupon)}<ol class="coupon-legs">${legs}</ol>${commentary}<details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${lazyBodySlot(`${detailNotes}${extraSuggestions}`, "coupon")}</details></article>${safeFloorCard}`;
 }
 const POOL_KEYS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const POOL_ORDINALS = ["Birinci", "İkinci", "Üçüncü", "Dördüncü", "Beşinci", "Altıncı"];
