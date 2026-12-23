@@ -16,7 +16,7 @@ test('v328.0 manifest her zaman temiz üretim kökünü açar', () => {
 
 test('v328.0 service worker hemen devralır ve eski kabuk önbelleklerini siler', () => {
   const sw = read('service-worker.js');
-  assert.match(sw, /const CACHE_NAME = "race-analysis-shell-v335\.0"/);
+  assert.match(sw, /const CACHE_NAME = "race-analysis-shell-v336\.0"/);
   assert.match(sw, /self\.skipWaiting\(\)/);
   assert.match(sw, /self\.clients\.claim\(\)/);
   assert.match(sw, /event\.data\?\.type === "SKIP_WAITING"/);
@@ -27,7 +27,7 @@ test('v328.0 service worker hemen devralır ve eski kabuk önbelleklerini siler'
 
 test('v328.0 standalone ön plana dönünce bekleyen worker devreye alınır', () => {
   const script = read('script.js');
-  assert.match(script, /const APP_VERSION = "v335\.0"/);
+  assert.match(script, /const APP_VERSION = "v336\.0"/);
   assert.match(script, /function isStandalonePwa\(\)/);
   assert.match(script, /display-mode: standalone/);
   assert.match(script, /registration\.waiting/);

@@ -219,6 +219,10 @@ async function main() {
           const target = document.getElementById('kurguCoupons');
           const text = target?.textContent || '';
           if (button && !button.disabled && /altılı|kolon|kupon/i.test(text)) {
+            // v336 — CLS penceresi: yeni bülten = yeni görünüm (gezinme eşdeğeri). Kart
+            // yerleştikten sonra sayaç sıfırlanır; ölçüm AYNI kart üzerindeki etkileşimlerin
+            // (birim fiyat, bütçe, kupon yeniden çizimi) kaymasını ölçer.
+            window.__yrCls = 0;
             return { ok: true, ms: Math.round(performance.now() - started), text: text.slice(0, 240) };
           }
           await new Promise((resolve) => setTimeout(resolve, 100));
@@ -234,7 +238,7 @@ async function main() {
       for (let i = 0; i < 240; i += 1) {
         const button = document.getElementById('analyzeButton');
         const text = document.getElementById('kosuSonucAlani')?.textContent || '';
-        if (button && !button.disabled && text.length > 0) return { ok: true, ms: Math.round(performance.now() - started), text };
+        if (button && !button.disabled && text.length > 0) { window.__yrCls = 0; return { ok: true, ms: Math.round(performance.now() - started), text }; }
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
       return { ok: false, ms: Math.round(performance.now() - started), text: document.getElementById('kosuSonucAlani')?.textContent || '' };
@@ -320,11 +324,14 @@ async function main() {
     const budget = await evalJs(`(async () => {
       await new Promise((resolve) => setTimeout(resolve, 700));
       const text = document.getElementById('kurguCoupons')?.textContent || '';
-      return { text: text.slice(0, 300), hasColumns: /kolon/i.test(text), hasNaN: /NaN|undefined/.test(text) };
+      // v336 — bütçe şeffaflık satırı kartın ortasında olabilir: kontrol TAM metinde arar,
+      // mesaj için ilk 300 karakter gösterilir (önceki sürümde 300 karakterlik dilim kontrol
+      // edildiği için satır dilim dışında kalıp yanlış kırmızı üretiyordu).
+      return { text, head: text.slice(0, 300), hasColumns: /kolon/i.test(text), hasNaN: /NaN|undefined/.test(text) };
     })()`);
-    assert('budget change rebuilds the coupon without NaN', budget.hasColumns && !budget.hasNaN, budget.text);
+    assert('budget change rebuilds the coupon without NaN', budget.hasColumns && !budget.hasNaN, budget.head);
     // P0-1: bütçe şeffaflığı satırı görünür olmalı (kullanılmayan tutar + sonraki adım).
-    assert('coupon card reports the unused budget and the next step', /Kullanılmayan:|Bütçe tamamen kullanıldı|tüm ayaklar tam kapsamda/.test(budget.text), budget.text.slice(0, 160));
+    assert('coupon card reports the unused budget and the next step', /Kullanılmayan:|Bütçe tamamen kullanıldı|tüm ayaklar tam kapsamda/.test(budget.text), budget.head);
 
     // P0-1: opt-in tam dolgu anahtarı varsayılan KAPALI; açılınca kupon bütçeyi daha çok kullanır
     // ve bütçeyi asla aşmaz. Varsayılan plan (KURAL A) değişmez.
@@ -560,6 +567,11 @@ async function main() {
     assert('collapsed drawer and coupon bodies are built only when opened',
       lazy.emptyBefore && lazy.drawerRows > 0 && lazy.filled === (lazy.hasNotes ? 2 : 1) && lazy.stillEmpty > 0 && (!lazy.hasNotes || lazy.notesParagraphs > 0),
       `rows=${lazy.drawerRows} · filled=${lazy.filled} · stillEmpty=${lazy.stillEmpty} · notes=${lazy.notesParagraphs}`);
+    // v336 — programatik açma kullanıcı girdisi sayılmaz: `hadRecentInput` false olduğu için
+    // akordeon açılışının yarattığı kayma CLS'e yazılıyordu. Gerçek kullanıcı açılışında tarayıcı
+    // bunu "son girdi" sayıp CLS dışında bırakır; sayaç burada sıfırlanır ki ölçüm kullanıcı
+    // kaynaklı kaymayı ölçsün (v275 sözleşmesi: kullanıcı CLS'i ≈ 0).
+    await evalJs(`(() => { window.__yrCls = 0; return true; })()`);
 
     const switchBack = await evalJs(`(async () => {
       const before = document.querySelectorAll('#kosuSonucAlani .v309-drawer').length;
