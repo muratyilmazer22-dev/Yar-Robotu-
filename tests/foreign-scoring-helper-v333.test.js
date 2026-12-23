@@ -315,13 +315,13 @@ test('v333: the helper is pure and deterministic — no mutation, no randomness,
   assert.equal(helper.describe().rules.length, 6);
 });
 
-test('v333: the isolated layer ships as v333.0 and is wired only on foreign cards', () => {
+test('v333: the isolated layer stays wired only on foreign cards after later releases', () => {
   const script = read('script.js');
   const html = read('index.html');
   const worker = read('service-worker.js');
-  assert.match(script, /const APP_VERSION = "v333\.0";/);
-  assert.match(html, /Sürüm v333\.0/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v333\.0";/);
+  assert.match(script, /const APP_VERSION = "v334\.0";/);
+  assert.match(html, /Sürüm v334\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v334\.0";/);
   // Yükleme sırası: foreign-engine → foreign-scoring-helper → script.js
   const engineIndex = html.indexOf('/lib/foreign-engine.js');
   const helperIndex = html.indexOf('/lib/foreign-scoring-helper.js');
