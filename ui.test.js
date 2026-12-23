@@ -140,7 +140,8 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.doesNotMatch(script, /venueSelect/);
   assert.doesNotMatch(script, /bulletinText\.trim\(\) && !archiveSyncAttempted/);
   assert.match(script, /isRecommendedUnitPrice/);
-  assert.match(script, /syncVenueFromBulletin\(savedProgramDraft\.text \|\| ""\)/);
+  // v337 — taslak metni tek yerden okunur (startupDraftText) ve türetilmiş ipucu ertelenebilir.
+  assert.match(script, /syncVenueFromBulletin\(draftText\)/);
   assert.match(script, /venueDetectTimer/);
   assert.match(script, /singleRecommendationsMarkup/);
   assert.match(script, /Tek önerileri · Tek güven skoru/);
