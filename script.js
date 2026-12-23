@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v335.0";
+const APP_VERSION = "v336.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -1195,10 +1195,14 @@ function mergeMemoryRecords(remoteRecords, localRecords, keyOf) {
   return window.RaceMemoryMerge.mergeMemoryRecords(remoteRecords, localRecords, keyOf);
 }
 // The draft is already in memory, but a tab closed inside the 120 ms coalescing window must
-// still try to persist it.
-window.addEventListener("pagehide", () => flushLocalWrite());
+// still try to persist it. v336: a result draft waiting in its 200 ms debounce is flushed first
+// so a closed tab cannot lose the last keystrokes.
+window.addEventListener("pagehide", () => { flushPendingDrafts(); flushLocalWrite(); });
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") flushLocalWrite();
+  if (document.visibilityState === "hidden") {
+    flushPendingDrafts();
+    flushLocalWrite();
+  }
 });
 function mergePredictionHistory(existing, incoming) {
   return window.RaceLearningEvaluation.mergePredictions(existing, incoming);
@@ -1276,12 +1280,18 @@ function queueDatabaseMemorySync(immediate = false) {
   if (!firebaseAccount || !databaseSyncReady || !firebaseSdk) return Promise.resolve(null);
   clearTimeout(databaseSaveTimer);
   const account = firebaseAccount;
-  let snapshot = JSON.parse(JSON.stringify(state));
   let resolveSync;
   const completion = new Promise((resolve) => { resolveSync = resolve; });
   const sync = () => {
     databaseSyncChain = databaseSyncChain.then(async () => {
-      if (!databaseSyncReady || firebaseAccount?.uid !== account.uid || snapshot.localUpdatedAt !== state.localUpdatedAt) return false;
+      // v336 — DERİN KOPYA ÇAĞIRAN KAREDE DEĞİL: `JSON.parse(JSON.stringify(state))` büyük
+      // hafızada (yapıştırılmış bültenler + tahminler) 100 ms'yi aşabiliyor ve kaydet düğmesine
+      // basıldığı karede iki kez çalışıyordu. Önce bir kare boyanır, sonra kopya kuyruğun içinde
+      // bir kez alınır. Tazelik denetimleri await'lerden sonra aynen korunur.
+      await nextPaintSlice();
+      if (!databaseSyncReady || firebaseAccount?.uid !== account.uid) return false;
+      let snapshot = JSON.parse(JSON.stringify(state));
+      if (!snapshot || snapshot.localUpdatedAt !== state.localUpdatedAt) return false;
       let cloudSnapshot = await prepareMemoryImagesForDatabase(snapshot, account);
       if (firebaseAccount?.uid !== account.uid || snapshot.localUpdatedAt !== state.localUpdatedAt) return false;
       state = { ...state, bulletins: cloudSnapshot.bulletins };
@@ -2203,15 +2213,23 @@ function scheduleBulletinStatus(delay = 300) {
 function omniAnalyze(text) {
   return window.RaceErrorBoundary?.guard("omniPaste", () => window.RaceOmniPaste?.analyze?.(String(text || "")), null) || null;
 }
+// v336 — TEK KUTU AYRIMI MEMOİZE: `splitWorkout` büyük TJK kopyasında (300 KB) ~190 ms sürüyor
+// ve yapıştırma sırasında aynı metin için 4 kez çağrılıyordu (idman bloğu + program gövdesi).
+// Sonuç metne bağlı olarak bir kez hesaplanır; dönen nesne yalnızca okunur.
+let omniSplitCache = { source: null, result: null };
 function omniSplitFor(text) {
-  const omni = omniAnalyze(text);
-  const program = omni?.ok ? omni.programText : String(text || "");
+  const source = String(text || "");
+  if (omniSplitCache.source === source && omniSplitCache.result) return omniSplitCache.result;
+  const omni = omniAnalyze(source);
+  const program = omni?.ok ? omni.programText : source;
   const legacy = window.RaceWorkoutBulletin?.splitWorkout?.(program) || { bulletin: program, workoutText: "" };
-  return {
+  const result = {
     omni,
     bulletin: String(legacy.bulletin || "").trim() || program,
     workoutText: String(omni?.workoutText || legacy.workoutText || "").trim()
   };
+  omniSplitCache = { source, result };
+  return result;
 }
 function programBulletinText(text) {
   try {
@@ -2262,6 +2280,34 @@ function recoverResultRaces(races, text) {
   return { races, report, recovered: true };
 }
 
+// v336 — AYRIŞTIRMA MEMOİZE: aynı metin (ör. 300 KB'lık TJK sayfa kopyası) için
+// `parseRacesDetailed` yapıştırma sırasında 3-5 kez çalışıyordu (~250 ms/çağrı). Dönen ayrıntı
+// yalnızca okunur: `parseRaces` her çağrıda taze koşu/at nesneleri üretir ve hipodrom alanlarını
+// kendisi yazar, bu yüzden paylaşım güvenlidir. Parser `options` içinden yalnız `resultContext`
+// okur; anahtar metin parmak izi + sonuç bağlamıdır. En fazla 2 kayıt tutulur.
+const detailParseCache = new Map();
+const DETAIL_PARSE_CACHE_LIMIT = 2;
+function fastTextKey(text) {
+  const value = String(text || "");
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return `${value.length}:${hash.toString(16)}`;
+}
+function parseBulletinDetailed(parseText, options = {}) {
+  const key = `${fastTextKey(parseText)}|${options.resultContext ? 1 : 0}`;
+  const cached = detailParseCache.get(key);
+  if (cached && cached.source === parseText) return cached.detailed;
+  const detailed = window.RaceParser.parseRacesDetailed(parseText, options);
+  detailParseCache.set(key, { source: parseText, detailed });
+  if (detailParseCache.size > DETAIL_PARSE_CACHE_LIMIT) {
+    detailParseCache.delete(detailParseCache.keys().next().value);
+  }
+  return detailed;
+}
+
 function parseRaces(text, options = {}) {
   // Result tables never carry a workout block; program bulletins may.
   const source = options.resultContext || options.alreadySplit ? text : programBulletinText(text);
@@ -2271,7 +2317,7 @@ function parseRaces(text, options = {}) {
   } catch (error) {
     console.error("Foreign AGF continuation cleanup failed:", error);
   }
-  const detailed = window.RaceParser.parseRacesDetailed(parseText, options);
+  const detailed = parseBulletinDetailed(parseText, options);
   const activeVenue = options.venue || null;
   let races = detailed.races.map((race) => {
     const raceType = normalize(race.raceType || "");
@@ -2297,7 +2343,9 @@ function parseRaces(text, options = {}) {
     };
   });
   let structuralWarnings = detailed.warnings || [];
-  const parserNotes = detailed.notes || [];
+  // Kopya: memoize edilen ayrıntı nesnesinin `notes` dizisi paylaşılır; adaptör notu eklemek
+  // önbellekteki kaydı kirletmemeli.
+  const parserNotes = [...(detailed.notes || [])];
   if (options.resultContext) {
     const recovery = recoverResultRaces(races, parseText);
     races = recovery.races;
@@ -5055,10 +5103,13 @@ async function runAnalysis(onProgress) {
   // kendi analizini iptal ederdi.
   resetBulletinSession();
   const runToken = analysisRenderToken;
-  const input = $("hamBultenInput").value.trim();
+  const bulletinRawInput = $("hamBultenInput").value;
+  const input = bulletinRawInput.trim();
   // v301: tek kutuda bülten + (varsa) idman bloğu. İdman bloğu ayrıştırmadan ÖNCE ayrılır;
   // böylece parser idman satırlarını at saymaz ve hipodrom/tarih idman başlığından etkilenmez.
-  const workoutSplit = omniSplitFor(input);
+  // v336: ayrım HAM metinle yapılır — şerit denetimi de ham metni kullandığı için memoize
+  // edilmiş ayrım yeniden kullanılır (300 KB kopyada ~190 ms tasarruf).
+  const workoutSplit = omniSplitFor(bulletinRawInput);
   const omni = workoutSplit.omni;
   const bulletinText = String(workoutSplit.bulletin || "").trim() || input;
   const workoutText = String(workoutSplit.workoutText || "").trim();
@@ -5955,6 +6006,44 @@ let resultVenueSyncTimer = null;
 function scheduleResultVenueSync() {
   clearTimeout(resultVenueSyncTimer);
   resultVenueSyncTimer = window.setTimeout(syncResultVenueFromText, 200);
+}
+// v336 — sonuç metni taslağı da tuş başına yazılmaz: 300 KB'lık bir sonuç sayfasında her
+// karakter `state.bulletins` dizisini kopyalayıp kayıt zamanlayıcısını sıfırlıyordu. 200 ms
+// debounce uygulanır; sayfa kapanırken/gizlenirken bekleyen taslak hemen yazılır ve kaydet
+// düğmesi kutunun güncel değerini doğrudan okur (taslak gecikmesi kaydı etkilemez).
+let resultDraftTimer = null;
+function resultDraftPayload() {
+  return {
+    text: $("sonucluBultenInput")?.value || "",
+    date: $("resultsDateInput")?.value || "",
+    city: $("resultsCityInput")?.value.trim() || ""
+  };
+}
+function flushResultDraft() {
+  clearTimeout(resultDraftTimer);
+  resultDraftTimer = null;
+  if (!$("sonucluBultenInput")) return;
+  saveBulletinDraft("result", resultDraftPayload());
+}
+// Program taslağı 700 ms'ye kadar kuyrukta bekleyebilir (büyük bülten); sekme kapanırken
+// bekleyen metin kaybolmasın diye hemen yazılır.
+function flushBulletinDraft() {
+  const input = $("hamBultenInput");
+  if (!input) return;
+  saveBulletinDraft("program", { text: input.value });
+}
+// Yalnızca gerçekten bekleyen taslak yazılır; boş kutuya "draft" kaydı açılmaz.
+function flushPendingDrafts() {
+  if (venueDetectTimer) {
+    clearTimeout(venueDetectTimer);
+    venueDetectTimer = null;
+    flushBulletinDraft();
+  }
+  if (resultDraftTimer) flushResultDraft();
+}
+function scheduleResultDraft(delay = 200) {
+  clearTimeout(resultDraftTimer);
+  resultDraftTimer = window.setTimeout(flushResultDraft, Math.max(60, delay));
 }
 function syncResultVenueFromText() {
   const text = $("sonucluBultenInput")?.value.trim() || "";
@@ -7663,10 +7752,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   // böylece bülten tuş başına değil, bir kez ayrıştırılır.
   const scheduleBulletinWork = (delay = 300) => {
     clearTimeout(venueDetectTimer);
-    venueDetectTimer = window.setTimeout(() => {
+    venueDetectTimer = window.setTimeout(async () => {
       const text = $("hamBultenInput")?.value || "";
       saveBulletinDraft("program", { text });
       syncVenueFromBulletin(text);
+      // v336 — İKİNCİ AĞIR ADIM AYRI GÖREVDE: şerit denetimi tam bülten ayrıştırması yapar ve
+      // 300 KB'lık TJK kopyasında ~0,5 s sürüyordu. Bir kare beklendikten sonra çalışır; böylece
+      // yazma karesi ve ilk boya kilitlenmez (tek 900 ms'lik uzun görev yerine iki kısa görev).
+      await nextPaintSlice();
       updateBulletinStatusStrip();
       // Analiz edilmiş metin değişmediyse taze analizi/kuponu geçersizleştirme.
       if (text.trim() !== String(lastAnalyzedBulletin || "").trim()) invalidateAnalyzedCoupon();
@@ -7675,12 +7768,24 @@ document.addEventListener("DOMContentLoaded", async () => {
   const scheduleVenueDetection = (delay) => scheduleBulletinWork(delay);
   const scheduleBulletinStatus = (delay) => scheduleBulletinWork(delay);
   let previousBulletinText = $("hamBultenInput")?.value || "";
+  // v336 — BÜYÜK YAPIŞTIRMADA DAHA UZUN KUYRUK: 120 KB üstü TJK kopyasında tam ayrıştırma
+  // ~300 ms sürüyor. Eşik altında 300 ms debounce korunur; üstünde 700 ms beklenir, böylece
+  // yazma akışı hiç kesilmez (taslak pagehide'da yine yazılır).
+  const LARGE_BULLETIN_CHARS = 120000;
+  // Yapıştırma kendi kuyruğunu (0 ms) kurar; ardından gelen `input` olayı bu kuyruğu daha uzun
+  // bir gecikmeyle EZMEZ — aksi hâlde büyük kopyada şerit denetimi analiz başlarken iptal edilirdi.
+  let pasteQueuePending = false;
   $("hamBultenInput")?.addEventListener("input", () => {
     const bulletinText = $("hamBultenInput").value;
     // Typing the first character of a new bulletin is a new card: detection takes over again.
     if (!previousBulletinText.trim() && bulletinText.trim()) resetUnitPriceAuto();
     previousBulletinText = bulletinText;
-    scheduleBulletinWork(300);
+    if (pasteQueuePending) {
+      pasteQueuePending = false;
+      return;
+    }
+    if (bulletinText.length > LARGE_BULLETIN_CHARS) scheduleBulletinWork(700);
+    else scheduleBulletinWork(300);
   });
   let autoAnalyzeTimer;
   const tryAutoAnalyze = () => {
@@ -7700,6 +7805,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // A pasted card replaces the previous one, so a manual price from the old card must not
     // survive: domestic 1.25 TL and foreign 1.00 TL are detected again for this bulletin.
     resetUnitPriceAuto();
+    pasteQueuePending = true;
     scheduleVenueDetection(0);
     scheduleBulletinStatus(0);
     clearTimeout(autoAnalyzeTimer);
@@ -7837,14 +7943,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("sonucluBultenInput")?.addEventListener("input", () => {
       scheduleResultVenueSync();
-      saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
+      scheduleResultDraft();
   });
   $("resultsDateInput")?.addEventListener("change", () => {
-    saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
+    flushResultDraft();
   });
   $("resultsCityInput")?.addEventListener("input", () => {
     resultsVenueTouched = true;
-    saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim() });
+    scheduleResultDraft();
   });
   $("manualCouponForm")?.addEventListener("submit", addManualCoupon);
   $("analyzeButton")?.addEventListener("click", () => void analyze());
