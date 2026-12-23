@@ -2,10 +2,10 @@
 
 Bu dosya `npm run gate:summary` tarafından üretilir. Arşiv büyüdükçe (yeni `data/archive-domestic.json.gz`) zamanlanmış iş yeniden çalışır ve yalnızca ölçümler değişince yeni bir geçmiş satırı ekler. Elle düzenlemeyin.
 
-- Üretildi: 2026-12-18T10:52:59.669Z
+- Üretildi: 2026-12-23T11:56:34.391Z
 - Arşiv: 1349 satır · 1349 puanlanan koşu · 290 havuz · 2026-09-06 → 2026-12-06
-- Parmak izi: `2b4fadb4faac1223`
-- Özet: model piyasayı geçmiyor · canlı 5/6+ tüm arşiv %19.93 · test %17.36 · kupon değişikliği gerekçesiz · sinyal kapsamı hazır 0/3
+- Parmak izi: `3bd4d067295202f6`
+- Özet: model piyasayı geçmiyor · canlı 5/6+ tüm arşiv %20.73 · test %18.88 · kupon değişikliği gerekçesiz · sinyal kapsamı hazır 0/3
 
 ## Model vs piyasa
 
@@ -20,12 +20,12 @@ Eşleşmiş McNemar: top-1 p=0.6137 · top-3 p=0.0614 · hüküm: **model piyasa
 
 | Politika | Tüm arşiv 4/6+ · 5/6+ · 6/6 | Test 4/6+ · 5/6+ · 6/6 |
 | --- | --- | --- |
-| live | 48.19% · 19.93% · 4.71% | 44.44% · 17.36% · 4.86% |
+| live | 48.73% · 20.73% · 4.73% | 45.45% · 18.88% · 4.9% |
 | union | 45.38% · 18.85% · 3.85% | 39.57% · 16.55% · 3.6% |
 | market | 45.7% · 18.75% · 3.91% | 38.97% · 16.91% · 3.68% |
 | break | 46.9% · 18.62% · 3.1% | 41.18% · 18.3% · 3.27% |
 
-Eşleşmiş test: union-vs-live 5/6+ p=0.7744 · market-vs-live p=1 · break-vs-live p=1
+Eşleşmiş test: union-vs-live 5/6+ p=0.3877 · market-vs-live p=0.7744 · break-vs-live p=1
 
 Kupon adayı: **hazır değil (in-sample fark dış örnekleme taşınmıyor)** · gizleme doğrulandı
 
@@ -41,6 +41,7 @@ Kupon adayı: **hazır değil (in-sample fark dış örnekleme taşınmıyor)** 
 
 | Tarih | Satır | Havuz | Model top-3 | Piyasa top-3 | Canlı 5/6+ | Test canlı 5/6+ | Aday |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 | 1349 | 290 | 61.01% | 63% | 20.73% | 18.88% | hayır |
 | 2026-12-18 | 1349 | 290 | 61.01% | 63% | 19.93% | 17.36% | hayır |
 | 2026-12-17 | 1349 | 290 | 61.01% | 63% | 19.57% | 18.06% | hayır |
 | 2026-12-17 | 1349 | 290 | 61.01% | 63% | 17.71% | 17.02% | hayır |
