@@ -45,10 +45,10 @@ test('a budget/unit change renders the coupon on the next frame, not inside the 
   assert.match(script, /couponRecalcTimer = setTimeout\(refreshKurgu, 400\);/);
 });
 
-test('the UI change ships as v332.0 with an aligned cache name and badge', () => {
-  assert.match(script, /const APP_VERSION = "v332\.0";/);
-  assert.match(html, /Sürüm v332\.0/);
-  assert.match(sw, /const CACHE_NAME = "race-analysis-shell-v332\.0";/);
+test('the UI change ships as v333.0 with an aligned cache name and badge', () => {
+  assert.match(script, /const APP_VERSION = "v333\.0";/);
+  assert.match(html, /Sürüm v333\.0/);
+  assert.match(sw, /const CACHE_NAME = "race-analysis-shell-v333\.0";/);
 });
 
 test('the UI change does not touch the scoring or coupon core', () => {

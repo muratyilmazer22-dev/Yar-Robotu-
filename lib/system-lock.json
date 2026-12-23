@@ -30,7 +30,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "48168aba3098ab894271a28d97971eb0b5e383359677556f4413c94fa8a5e181",
+    "index.html": "0f63b214a54a386c2a2a68439993cbe90c8e21facba200eb5d2b034b3bc9c1ab",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -120,6 +120,7 @@
     "lib/feature-flags.js": "c54823c3baf9ab268169dea6c58154436bf776ddba58d1e49a3e8c26a479808a",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
     "lib/foreign-engine.js": "6c199dae7d558e040ed036f2d1cce9e73291974526b09da57800eac1c0aa91ba",
+    "lib/foreign-scoring-helper.js": "c75b7c4fd18f500303c84ac1a3158fc51607e8a5fd115394096508ada0ed4419",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
     "lib/intelligence/bloodline.js": "afff7fa4fc62fa5c3592edd4615b05ad2865e1760bd5c11ffd35c7aaec32f607",
@@ -214,7 +215,7 @@
     "parser.js": "2e4413ca36b4a900622ecaed577a0478ca59886ed53eae25c428b507dcfd6dd1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "01965611f50ce2f666baaf158809e39361f2a67b3573107a83eab33eaef3a867",
-    "script.js": "117dedac17a44669e568458fae0996b24cb2cbc0086d95722af1046a432c63df",
+    "script.js": "bbf57fab11647b1099d8cd0c23b488ade9ac10df68a9a6c423ce41845ce3a67e",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -241,7 +242,7 @@
     "scripts/ui-health-check.js": "ab148fddd6fc183f65a8038c1e4ac8c7606e66c880c304412e5bae5780aad895",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "b0808a3b4809b27b8a3505ca6cc8083665a0d041d1267195c9095317845e0857",
+    "service-worker.js": "d750b41592d741d0767b96250940690dd2e037b9987b13b4c1fb18b709f9982d",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -8086,6 +8087,41 @@
       "approvedBy": "kullanici",
       "date": "2026-12-23",
       "reason": "v332.0 UI: kapali details govdeleri (8 robot dokumu + kupon gerekcesi) tembel kurulur, butce degisiminde kupon cizimi requestAnimationFrame'e alinir; puanlama/kupon/birim fiyat/arsiv degismedi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "0f63b214a54a386c2a2a68439993cbe90c8e21facba200eb5d2b034b3bc9c1ab",
+      "approvedBy": "kullanici",
+      "date": "2026-12-23",
+      "reason": "v333.0 izole yabanci puanlama duzeltmesi: yeni lib/foreign-scoring-helper.js (KGS 45-120 korumasi, Dinclik/Gizli Kalite bonusu, AGF->HP/Son6 agirlik dengesi, eksik veri normalizasyonu, N-1 HEPSI (H) kilidi) yalniz isForeignRace kartta calisir; script.js iki kablolama + surum, index.html script/rozet, service-worker onbellege; yerli cekirdek ve scoring.js/parser.js/coupon-protection.js/column-allocation.js/coupon-optimizer.js/pipeline.js diff yok"
+    },
+    {
+      "file": "lib/foreign-scoring-helper.js",
+      "sha256": "c75b7c4fd18f500303c84ac1a3158fc51607e8a5fd115394096508ada0ed4419",
+      "approvedBy": "kullanici",
+      "date": "2026-12-23",
+      "reason": "v333.0 izole yabanci puanlama duzeltmesi: yeni lib/foreign-scoring-helper.js (KGS 45-120 korumasi, Dinclik/Gizli Kalite bonusu, AGF->HP/Son6 agirlik dengesi, eksik veri normalizasyonu, N-1 HEPSI (H) kilidi) yalniz isForeignRace kartta calisir; script.js iki kablolama + surum, index.html script/rozet, service-worker onbellege; yerli cekirdek ve scoring.js/parser.js/coupon-protection.js/column-allocation.js/coupon-optimizer.js/pipeline.js diff yok"
+    },
+    {
+      "file": "script.js",
+      "sha256": "7d54ecceacdfec962de7d54aaad4d949e6c441b2d6f809646b6c1c3d17ce394f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-23",
+      "reason": "v333.0 izole yabanci puanlama duzeltmesi: yeni lib/foreign-scoring-helper.js (KGS 45-120 korumasi, Dinclik/Gizli Kalite bonusu, AGF->HP/Son6 agirlik dengesi, eksik veri normalizasyonu, N-1 HEPSI (H) kilidi) yalniz isForeignRace kartta calisir; script.js iki kablolama + surum, index.html script/rozet, service-worker onbellege; yerli cekirdek ve scoring.js/parser.js/coupon-protection.js/column-allocation.js/coupon-optimizer.js/pipeline.js diff yok"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "d750b41592d741d0767b96250940690dd2e037b9987b13b4c1fb18b709f9982d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-23",
+      "reason": "v333.0 izole yabanci puanlama duzeltmesi: yeni lib/foreign-scoring-helper.js (KGS 45-120 korumasi, Dinclik/Gizli Kalite bonusu, AGF->HP/Son6 agirlik dengesi, eksik veri normalizasyonu, N-1 HEPSI (H) kilidi) yalniz isForeignRace kartta calisir; script.js iki kablolama + surum, index.html script/rozet, service-worker onbellege; yerli cekirdek ve scoring.js/parser.js/coupon-protection.js/column-allocation.js/coupon-optimizer.js/pipeline.js diff yok"
+    },
+    {
+      "file": "script.js",
+      "sha256": "bbf57fab11647b1099d8cd0c23b488ade9ac10df68a9a6c423ce41845ce3a67e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-23",
+      "reason": "v333.0: kupon kartinda gorunur HEPSI (H) notu (uygulanan ayak / butce yetmeyen ayak gerekcesi) eklendi; kalan kablolama degismedi"
     }
   ]
 }
