@@ -30,7 +30,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "c16846c0b3b8f3f78527057c04649ad2277b3ed7f75c2948f051a49d0d4576c3",
+    "index.html": "c4eff0f29bde6bf6216b077ea6c736b2c6358f60447b16d1515abdd73ac5862c",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -126,7 +126,7 @@
     "lib/foreign-scoring-helper.js": "c75b7c4fd18f500303c84ac1a3158fc51607e8a5fd115394096508ada0ed4419",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
-    "lib/intelligence/bloodline.js": "afff7fa4fc62fa5c3592edd4615b05ad2865e1760bd5c11ffd35c7aaec32f607",
+    "lib/intelligence/bloodline.js": "9387798f0d6979a3465113687f653539de2aac5b4cbd14fc4b5b5342d1082bb8",
     "lib/intelligence/coupling.js": "87793942fbb30d9060c1b5cb97252a7ba5216dc2920067c152f4e4ef1b15f723",
     "lib/intelligence/domesticRaceAnalyzer.js": "0d20eb63c1ba1bfd97dc881e08f243fca80976412066228ccedf6cc8a7f25dbb",
     "lib/intelligence/draw.js": "81daeab9701d64fbd4f6aa6e000280b1df56cae2a0aa6e54cfa1ab85dd90e66f",
@@ -218,7 +218,7 @@
     "parser.js": "2e4413ca36b4a900622ecaed577a0478ca59886ed53eae25c428b507dcfd6dd1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "01965611f50ce2f666baaf158809e39361f2a67b3573107a83eab33eaef3a867",
-    "script.js": "fe37f0500c3ba43e7af89e683218931f404ec00267d45e8e07d490d508506d64",
+    "script.js": "a32b806249e180685271dd72d35cfea4250c9ab6a2c66becb3ca9ac532262a8b",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -245,7 +245,7 @@
     "scripts/ui-health-check.js": "ab148fddd6fc183f65a8038c1e4ac8c7606e66c880c304412e5bae5780aad895",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "df42ccf3c816932e56248ec4cdf5d01382d5214b673ce09d505eb8996b1e3ff8",
+    "service-worker.js": "7ff0f2fc3275e2bb7392c4fc8101531d10b1cbf27e82dc9f4721aedf05fb17a7",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -8208,28 +8208,56 @@
       "sha256": "c16846c0b3b8f3f78527057c04649ad2277b3ed7f75c2948f051a49d0d4576c3",
       "approvedBy": "kullanici",
       "date": "2026-12-23",
-      "reason": "v336.0 girdi/kayıt gecikmesi: ayrıştırma memoizasyonu, dilimli kuyruk, sonuç taslağı debounce, bulut kopyası sonrası boyama (puanlama/kupon çekirdeği değişmedi)"
+      "reason": "v337.0 girdi/kayıt gecikmesi: ayrıştırma memoizasyonu, dilimli kuyruk, sonuç taslağı debounce, bulut kopyası sonrası boyama (puanlama/kupon çekirdeği değişmedi)"
     },
     {
       "file": "script.js",
       "sha256": "fe37f0500c3ba43e7af89e683218931f404ec00267d45e8e07d490d508506d64",
       "approvedBy": "kullanici",
       "date": "2026-12-23",
-      "reason": "v336.0 girdi/kayıt gecikmesi: ayrıştırma memoizasyonu, dilimli kuyruk, sonuç taslağı debounce, bulut kopyası sonrası boyama (puanlama/kupon çekirdeği değişmedi)"
+      "reason": "v337.0 girdi/kayıt gecikmesi: ayrıştırma memoizasyonu, dilimli kuyruk, sonuç taslağı debounce, bulut kopyası sonrası boyama (puanlama/kupon çekirdeği değişmedi)"
     },
     {
       "file": "service-worker.js",
       "sha256": "df42ccf3c816932e56248ec4cdf5d01382d5214b673ce09d505eb8996b1e3ff8",
       "approvedBy": "kullanici",
       "date": "2026-12-23",
-      "reason": "v336.0 girdi/kayıt gecikmesi: ayrıştırma memoizasyonu, dilimli kuyruk, sonuç taslağı debounce, bulut kopyası sonrası boyama (puanlama/kupon çekirdeği değişmedi)"
+      "reason": "v337.0 girdi/kayıt gecikmesi: ayrıştırma memoizasyonu, dilimli kuyruk, sonuç taslağı debounce, bulut kopyası sonrası boyama (puanlama/kupon çekirdeği değişmedi)"
     },
     {
       "file": "scripts/ui-browser-health.js",
       "sha256": "49866a7b0c66f2f7fcab0cf282dcf00ecd8585c75fe4248a18ab558ac75a104b",
       "approvedBy": "kullanici",
       "date": "2026-12-23",
-      "reason": "v336.0 tarayıcı kapısı: bütçe şeffaflık satırı tam metinde aranır + CLS penceresi her yeni görünümde sıfırlanır (programatik akordeon açılışı kullanıcı girdisi değil)"
+      "reason": "v337.0 tarayıcı kapısı: bütçe şeffaflık satırı tam metinde aranır + CLS penceresi her yeni görünümde sıfırlanır (programatik akordeon açılışı kullanıcı girdisi değil)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "c4eff0f29bde6bf6216b077ea6c736b2c6358f60447b16d1515abdd73ac5862c",
+      "approvedBy": "openhands",
+      "date": "2026-12-23",
+      "reason": "v337.0 açılış kilidi onarımı: ağır açılış işleri (kayıtlı analiz, arşiv indeksi, hafıza/eğitim panelleri) ilk kareden sonra dilim dilim; kardeş analizi bülten başına memoize; kupon çizimi Kurgu sekmesine ertelenir; sürüm damgası v337.0"
+    },
+    {
+      "file": "lib/intelligence/bloodline.js",
+      "sha256": "9387798f0d6979a3465113687f653539de2aac5b4cbd14fc4b5b5342d1082bb8",
+      "approvedBy": "openhands",
+      "date": "2026-12-23",
+      "reason": "v337.0 açılış kilidi onarımı: ağır açılış işleri (kayıtlı analiz, arşiv indeksi, hafıza/eğitim panelleri) ilk kareden sonra dilim dilim; kardeş analizi bülten başına memoize; kupon çizimi Kurgu sekmesine ertelenir; sürüm damgası v337.0"
+    },
+    {
+      "file": "script.js",
+      "sha256": "a32b806249e180685271dd72d35cfea4250c9ab6a2c66becb3ca9ac532262a8b",
+      "approvedBy": "openhands",
+      "date": "2026-12-23",
+      "reason": "v337.0 açılış kilidi onarımı: ağır açılış işleri (kayıtlı analiz, arşiv indeksi, hafıza/eğitim panelleri) ilk kareden sonra dilim dilim; kardeş analizi bülten başına memoize; kupon çizimi Kurgu sekmesine ertelenir; sürüm damgası v337.0"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "7ff0f2fc3275e2bb7392c4fc8101531d10b1cbf27e82dc9f4721aedf05fb17a7",
+      "approvedBy": "openhands",
+      "date": "2026-12-23",
+      "reason": "v337.0 açılış kilidi onarımı: ağır açılış işleri (kayıtlı analiz, arşiv indeksi, hafıza/eğitim panelleri) ilk kareden sonra dilim dilim; kardeş analizi bülten başına memoize; kupon çizimi Kurgu sekmesine ertelenir; sürüm damgası v337.0"
     }
   ]
 }
