@@ -537,6 +537,29 @@ async function main() {
       `display=${engineRow.display} · visible=${engineRow.visible}`);
     assert('v309 badges stay capped at two per horse row', await evalJs(`Array.from(document.querySelectorAll('#kosuSonucAlani .horse')).every((row) => row.querySelectorAll('.v309-badge').length <= 2)`),
       `badges=${v309Dom.badges}`);
+    // v332: kapalı blokların gövdesi ekrana gelirken kurulmaz; açılınca tek seferde basılır.
+    const lazy = await evalJs(`(async () => {
+      const drawers = Array.from(document.querySelectorAll('#kosuSonucAlani .v309-drawer'));
+      const emptyBefore = drawers.length > 0 && drawers.every((d) => d.querySelectorAll('li').length === 0);
+      const drawer = drawers[0] || null;
+      const notes = document.querySelector('#kurguCoupons .coupon-notes');
+      const notesEmpty = notes ? notes.querySelectorAll('p, table').length === 0 : true;
+      if (drawer) { drawer.open = true; drawer.dispatchEvent(new Event('toggle')); }
+      if (notes) { notes.open = true; notes.dispatchEvent(new Event('toggle')); }
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return {
+        emptyBefore,
+        notesEmpty,
+        hasNotes: Boolean(notes),
+        drawerRows: drawer ? drawer.querySelectorAll('li').length : 0,
+        notesParagraphs: notes ? notes.querySelectorAll('p, table').length : 0,
+        stillEmpty: drawers.filter((d) => d.querySelectorAll('li').length === 0).length,
+        filled: document.querySelectorAll('[data-lazy-filled="1"]').length
+      };
+    })()`);
+    assert('collapsed drawer and coupon bodies are built only when opened',
+      lazy.emptyBefore && lazy.drawerRows > 0 && lazy.filled === (lazy.hasNotes ? 2 : 1) && lazy.stillEmpty > 0 && (!lazy.hasNotes || lazy.notesParagraphs > 0),
+      `rows=${lazy.drawerRows} · filled=${lazy.filled} · stillEmpty=${lazy.stillEmpty} · notes=${lazy.notesParagraphs}`);
 
     const switchBack = await evalJs(`(async () => {
       const before = document.querySelectorAll('#kosuSonucAlani .v309-drawer').length;

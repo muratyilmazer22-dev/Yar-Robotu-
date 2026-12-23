@@ -9,7 +9,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-const VERSION = 'v331.0';
+const VERSION = 'v332.0';
 const NEW_CLIENT_FILES = ['lib/learning-storage.js', 'lib/robot-telemetry.js', 'lib/learning-engine.js', 'lib/learning-diagnostics.js'];
 
 test('v326.2 sürümü index rozeti, service worker ve script.js içinde aynıdır', () => {

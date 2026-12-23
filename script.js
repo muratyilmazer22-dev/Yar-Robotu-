@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v331.0";
+const APP_VERSION = "v332.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -2689,6 +2689,44 @@ function loadAnalysisTable(details) {
   body.innerHTML = analysisTableMarkup(ranked);
   details.dataset.tableLoaded = "1";
 }
+// v332 — TEMBEL GÖVDE: kapalı <details> bloklarının ağır içeriği (robot dökümü, kupon
+// gerekçesi) artık ekrana gelirken DOM'a yazılmaz. Kullanıcı bloğu ilk kez açtığında tek
+// seferde basılır, ardından önbellek girdisi silinir. Böylece kart çizimi sırasında kurulan
+// düğüm sayısı düşer (mobilde insert/layout süresi kısalır) ve kapanışta bellek kalmaz.
+// Kapsam ayrıdır: kupon çizimi analiz panelinin bekleyen gövdelerini geçersiz kılmaz.
+const lazyBodyCaches = { analysis: new Map(), coupon: new Map() };
+const lazyBodySequences = { analysis: 0, coupon: 0 };
+function lazyBodySlot(markup, scope = "analysis") {
+  if (!markup) return "";
+  const cache = lazyBodyCaches[scope] || lazyBodyCaches.analysis;
+  const key = `${scope === "coupon" ? "lc" : "la"}${lazyBodySequences[scope]++}`;
+  cache.set(key, markup);
+  return `<div data-lazy-body="${key}"></div>`;
+}
+function fillLazyBody(slot) {
+  if (!slot || slot.dataset.lazyFilled === "1") return;
+  const key = slot.getAttribute("data-lazy-body");
+  const cache = String(key).startsWith("lc") ? lazyBodyCaches.coupon : lazyBodyCaches.analysis;
+  const markup = cache.get(key);
+  if (markup === undefined) return;
+  slot.innerHTML = markup;
+  slot.dataset.lazyFilled = "1";
+  cache.delete(key);
+}
+function fillLazyBodiesIn(details) {
+  if (!details || details.tagName !== "DETAILS" || !details.open) return;
+  details.querySelectorAll("[data-lazy-body]").forEach(fillLazyBody);
+}
+function resetLazyBodies(scope) {
+  const scopes = scope ? [scope] : Object.keys(lazyBodyCaches);
+  scopes.forEach((name) => {
+    if (!lazyBodyCaches[name]) return;
+    lazyBodyCaches[name].clear();
+    lazyBodySequences[name] = 0;
+  });
+}
+document.addEventListener("toggle", (event) => fillLazyBodiesIn(event.target), true);
+
 function formatHistoricalPace(timePace) {
   const pace = Number(timePace);
   if (!Number.isFinite(pace) || pace <= 0) return "Geçmiş derece verisi yok";
@@ -3298,7 +3336,8 @@ function v309DetailMarkup(horse) {
     ["Pusu robotu", ambush.hasData ? `${v309Number(ambush.score, 1)}${ambush.valueRank ? ` · aday #${ambush.valueRank}` : ""}` : "veri yok"]
   ];
   const flags = Array.isArray(payload.flags) && payload.flags.length ? payload.flags.join(" · ") : "bayrak yok";
-  return `<details class="v309-drawer"><summary>8 robot dökümü</summary><ul>${layers.map(([label, value]) => `<li><strong>${escapeHtml(label)}:</strong> ${value}</li>`).join("")}</ul><p class="hint">Bayraklar: ${escapeHtml(flags)} · yan sinyal tavanı ±4,0 puan. Simülasyon 10.000 çekiliş, sabit tohum.</p></details>`;
+  // v332 — gövde tembel: kapalı döküm 62 at × 21 düğüm yerine açıldığında kurulur.
+  return `<details class="v309-drawer"><summary>8 robot dökümü</summary>${lazyBodySlot(`<ul>${layers.map(([label, value]) => `<li><strong>${escapeHtml(label)}:</strong> ${value}</li>`).join("")}</ul><p class="hint">Bayraklar: ${escapeHtml(flags)} · yan sinyal tavanı ±4,0 puan. Simülasyon 10.000 çekiliş, sabit tohum.</p>`)}</details>`;
 }
 function v309StrategyMarkup(ranked) {
   if (activeEngineMode() !== "v309") return "";
@@ -3483,6 +3522,7 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
     showMessage($("bultenUyariAlani"), "Analiz sonuç alanı bulunamadı; sayfayı yenileyip yeniden deneyin.", "error");
     return;
   }
+  resetLazyBodies("analysis");
   // Bülten izolasyonu: aktif kimlikle eşleşmeyen (önceki bültene ait) analiz ekrana basılmaz.
   const raceBulletinId = String(races?.[0]?.bulletinId || "");
   if (raceBulletinId && activeBulletinId && !bulletinSession()?.isActive(activeBulletinId, raceBulletinId)) {
@@ -4213,7 +4253,7 @@ function formatCoupon(coupon, poolTitle, races = []) {
   const budgetFillMarkup = budgetFillNote
     ? `<p class="coupon-intro coupon-budget-usage">${escapeHtml(budgetFillNote)}</p>`
     : "";
-  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${budgetUsage} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}${dataFallbackNote}</header>${budgetFillMarkup}${budgetFitNote}${economyNote}${longshotNote}${warning}${chaosBudgetNote}${auditReportMarkup(coupon)}<ol class="coupon-legs">${legs}</ol>${commentary}<details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${detailNotes}${extraSuggestions}</details></article>${safeFloorCard}`;
+  return `<article class="card coupon-detail"><header><h3>${escapeHtml(poolTitle)}</h3><div class="coupon-total"><strong>${coupon.columns} kolon · ${coupon.total.toFixed(2)} TL</strong><span>${budgetUsage} · gerçek bahis yapılmaz</span></div><p class="coupon-intro">${couponIntro}</p>${poolConfidence ? `<p class="coupon-auto-mode">${escapeHtml(poolConfidence)}</p>` : ""}${dataFallbackNote}</header>${budgetFillMarkup}${budgetFitNote}${economyNote}${longshotNote}${warning}${chaosBudgetNote}${auditReportMarkup(coupon)}<ol class="coupon-legs">${legs}</ol>${commentary}<details class="coupon-notes"><summary>Kupon gerekçesi, kapsam ve ek öneriler</summary>${lazyBodySlot(`${detailNotes}${extraSuggestions}`, "coupon")}</details></article>${safeFloorCard}`;
 }
 const POOL_KEYS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const POOL_ORDINALS = ["Birinci", "İkinci", "Üçüncü", "Dördüncü", "Beşinci", "Altıncı"];
@@ -4683,6 +4723,7 @@ function marketPendingNote() {
 function renderKurguCouponsSafe() {
   const target = $("kurguCoupons");
   if (!target) return;
+  resetLazyBodies("coupon");
   renderTrackerRobotBadge();
   renderRankingChangeWarning();
   // Bülten izolasyonu: Kurgu yalnız aktif bültenin analiziyle eşleşen kuponu gösterir.
@@ -7528,10 +7569,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   // v331: `invalidateAnalyzedCoupon` artık 300 ms kuyruğunun içinde çağrılır; tuş başına
   // DOM temizliği/yeniden çizim yok.
   let couponRecalcTimer;
+  let couponRenderFrame = 0;
   const refreshKurgu = () => {
     if (analysisInProgress) return;
     if (!lastAnalyzedBulletin || !lastAnalysis.length) return;
-    renderKurguCoupons();
+    // v332 — ağır kupon çizimi giriş karesinden SONRAYA bırakılır: yazma/dokunma karesi
+    // kilitlenmez, çizim bir sonraki karede tek seferde yapılır (önceki kare iptal edilir).
+    if (couponRenderFrame) cancelAnimationFrame(couponRenderFrame);
+    couponRenderFrame = requestAnimationFrame(() => {
+      couponRenderFrame = 0;
+      if (analysisInProgress || !lastAnalyzedBulletin || !lastAnalysis.length) return;
+      renderKurguCoupons();
+    });
   };
   $("butceInput")?.addEventListener("input", () => {
     saveBulletinDraft("program", { text: $("hamBultenInput").value, budget: $("butceInput").value });
