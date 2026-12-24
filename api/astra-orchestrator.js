@@ -176,18 +176,20 @@ function classifyProviderFailure(status, payload) {
   return 'provider_error';
 }
 
-async function callModel({ env, fetchImpl, payload, model, useJsonMode, signal }) {
+async function callModel({ env, fetchImpl, payload, model, variant = 'full', signal }) {
   const baseUrl = String(env.ASTRA_BASE_URL || env.OPENAI_BASE_URL || DEFAULT_BASE_URL).replace(/\/+$/, '');
   const body = {
     model,
-    temperature: 0.2,
-    max_tokens: 900,
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
       { role: 'user', content: `OrchestratorInput (JSON):\n${JSON.stringify(payload)}` }
     ]
   };
-  if (useJsonMode) body.response_format = { type: 'json_object' };
+  if (variant === 'full') {
+    body.temperature = 0.2;
+    body.max_tokens = 900;
+    body.response_format = { type: 'json_object' };
+  }
   const response = await fetchImpl(`${baseUrl}/chat/completions`, {
     method: 'POST',
     headers: {
@@ -360,23 +362,30 @@ function createAstraOrchestratorHandler(options = {}) {
     });
     try {
       const scopedEnv = { ...env, OPENAI_API_KEY: apiKey };
-      const attempt = callModel({ env: scopedEnv, fetchImpl, payload, model, useJsonMode: true, signal: controller?.signal });
-      let result;
-      try {
-        result = await Promise.race([attempt, timeout]);
-      } catch (error) {
-        // Model yok / JSON modu desteklenmiyor: yedek modelle BİR kez daha dene.
-        if (error?.reason === 'model_unavailable' || error?.reason === 'response_format_unsupported') {
+      const attempts = [
+        { model, variant: 'full' },
+        { model, variant: 'minimal' }
+      ];
+      if (fallbackModel !== model) attempts.push({ model: fallbackModel, variant: 'minimal' });
+      let result = null;
+      let lastError = null;
+      for (const attempt of attempts) {
+        try {
           result = await Promise.race([
-            callModel({ env: scopedEnv, fetchImpl, payload, model: fallbackModel, useJsonMode: false, signal: controller?.signal }),
+            callModel({ env: scopedEnv, fetchImpl, payload, model: attempt.model, variant: attempt.variant, signal: controller?.signal }),
             timeout
           ]);
-        } else {
-          throw error;
+          break;
+        } catch (error) {
+          lastError = error;
+          if (error?.reason === 'timeout') break;
         }
       }
+      if (!result) throw lastError || providerError('provider_error', 0);
       let parsed = null;
-      try { parsed = JSON.parse(result.content); } catch { parsed = null; }
+      // Bazı modeller JSON'u ```json çiti içinde döndürür; çit temizlenir (içerik uydurulmaz).
+      const cleaned = String(result.content).replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim();
+      try { parsed = JSON.parse(cleaned); } catch { parsed = null; }
       if (!parsed || typeof parsed !== 'object') {
         return res.status(200).json({ ok: false, fallback: true, reason: 'invalid_output', model: result.model });
       }
@@ -390,6 +399,8 @@ function createAstraOrchestratorHandler(options = {}) {
         ok: false,
         fallback: true,
         reason,
+        // Teşhis: sağlayıcı HTTP durumu (gizli bilgi yok). İstemci yalnız günlük/etiket için okur.
+        status: Number(error?.status) || null,
         message: reason === 'timeout'
           ? 'Baş Orkestratör 12 saniyede yanıt veremedi; deterministik çıktılar kullanılabilir.'
           : 'Baş Orkestratör şu an yanıt veremiyor; deterministik çıktılar kullanılabilir.'
