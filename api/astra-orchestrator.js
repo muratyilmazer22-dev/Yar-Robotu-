@@ -78,6 +78,39 @@ function localCoreReport(input, reason = 'server-local') {
   try { return LOCAL_CORE.buildReport(input, reason); } catch { return null; }
 }
 
+// v340.0 — Canlı modda da panelin kapsam bloğunu basabilmesi için özet (tam rapor değil).
+// Sayılar yerel uzmanın kendi hesabıdır; canlı Şef bunları denetler, kupon matematiğine dokunmaz.
+function localCoreSummary(report) {
+  if (!report) return null;
+  const coverage = report.coverage && typeof report.coverage === 'object' ? report.coverage : null;
+  return {
+    engine: report.engine,
+    verdict: report.verdict,
+    traps: (report.favoriteRisks || []).length,
+    sleepers: (report.sleepers || []).length,
+    flexible: report.flexible ? { initiatives: (report.flexible.initiatives || []).length } : null,
+    coverage: coverage
+      ? {
+        unitPrice: coverage.unitPrice,
+        budget: coverage.budget,
+        columnsNow: coverage.columnsNow,
+        columnsSuggested: coverage.columnsSuggested,
+        costNow: coverage.costNow,
+        costSuggested: coverage.costSuggested,
+        withinBudget: coverage.withinBudget,
+        rows: (coverage.rows || []).slice(0, 8).map((row) => ({
+          leg: row.leg,
+          mode: clip(row.mode, 40),
+          risk: row.risk,
+          countNow: row.countNow,
+          countSuggested: row.countSuggested,
+          reason: clip(row.reason, 120)
+        }))
+      }
+      : null
+  };
+}
+
 function localCoreDigest(report) {
   if (!report) return null;
   return {
@@ -465,9 +498,7 @@ function createAstraOrchestratorHandler(options = {}) {
         modelEvaluated: true,
         usage: result.usage || null,
         // Denetim izi: canlı Şef'in gördüğü yerel uzman özeti istemciye de döner (panelde gösterilir).
-        localCore: localReport
-          ? { engine: localReport.engine, verdict: localReport.verdict, traps: (localReport.favoriteRisks || []).length, sleepers: (localReport.sleepers || []).length }
-          : null
+        localCore: localCoreSummary(localReport)
       });
     } catch (error) {
       const reason = error?.reason || 'provider_error';
@@ -493,6 +524,7 @@ function createAstraOrchestratorHandler(options = {}) {
 module.exports = createAstraOrchestratorHandler();
 module.exports.createAstraOrchestratorHandler = createAstraOrchestratorHandler;
 module.exports.promptPayload = promptPayload;
+module.exports.localCoreSummary = localCoreSummary;
 module.exports.localCoreReport = localCoreReport;
 module.exports.localCoreDigest = localCoreDigest;
 module.exports.sanitizeReport = sanitizeReport;

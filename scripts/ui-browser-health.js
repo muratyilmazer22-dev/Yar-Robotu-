@@ -114,7 +114,9 @@ function apiResponse(pathname) {
         favoriteRisks: [], sleepers: [],
         coupon: { anchors: [], coreRaces: [], sleeperMoves: [], advice: ['Stub danışmanlık'] },
         notes: ['stub']
-      }
+      },
+      // v340.0: canlı modda da yerel uzmanın kapsam özeti döner (panel bu bloğu basar).
+      localCore: { engine: 'localAstraCore', verdict: { status: 'dikkat', confidence: 50, summary: 'stub' }, traps: 0, sleepers: 0, flexible: { initiatives: 0 }, coverage: localCoreStubReport().coverage }
     };
   }
   return {};
@@ -726,6 +728,19 @@ async function main() {
     assert('canlı Şef motoru rozeti gpt-6.3-astra olarak işaretlenir',
       astra.engine === 'gpt-6.3-astra' && astra.badge,
       `engine=${astra.engine} · badge=${astra.badge}`);
+    const liveCoverage = await evalJs(`(() => {
+      const text = document.querySelector('#astraPanelKurgu')?.textContent || '';
+      return {
+        block: /Esnek tartım & ayak kapsamı/.test(text),
+        local: text.indexOf('yerel uzman ölçümü (canlı Şef denetledi)') >= 0,
+        advise: /kapsamı genişlet|kapsamı daralt|genişletme|daraltma/i.test(text),
+        summary: (() => { const at = text.indexOf('Kolon '); return at >= 0 ? text.slice(at, at + 120) : ''; })(),
+        hasLocalCo: Boolean(document.querySelector('#astraPanelKurgu .astra-card'))
+      };
+    })()`);
+    assert('canlı modda da esnek tartım & kapsam özeti yerel uzman ölçümüyle görünür',
+      liveCoverage.block && liveCoverage.local,
+      `block=${liveCoverage.block} · local=${liveCoverage.local} · summary=${JSON.stringify(liveCoverage.summary)} · card=${liveCoverage.hasLocalCo}`);
 
     // v340.0 — YEREL UZMAN KOPYASI devri: API anahtarı/kota yoksa panel BOŞ kalmaz; aynı rapor
     // şeması + 4 adımlı muhakeme izi + "Aktif motor: localAstraCore" rozeti gösterilir.
