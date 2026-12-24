@@ -7608,13 +7608,19 @@ function feedRawBulletinResults() {
   return result;
 }
 
+let learningUpdateToken = 0;
 function scheduleLearningUpdate(delay = 1200) {
   if (!ensureLearningState()) return;
   clearTimeout(learningUpdateTimer);
-  learningUpdateTimer = window.setTimeout(() => {
-    learningUpdateTimer = null;
+  learningUpdateTimer = null;
+  // v341 — ÖĞRENME GÜNCELLEMESİ BOŞTA: analizden ~1,2 s sonra ana iş parçacığına giren arşiv
+  // taraması canlıda ~1,5 s'lik tek blok üretiyordu (kullanıcı tam o anda sekme değiştiriyordu).
+  // Aynı hesap, aynı kayıt; yalnız tarayıcı boştayken çalışır ve eskiyen plan iptal edilir.
+  const token = ++learningUpdateToken;
+  scheduleIdleTask(() => {
+    if (token !== learningUpdateToken) return;
     void runLearningUpdate();
-  }, delay);
+  }, Math.max(delay, 1500));
 }
 
 async function runLearningUpdate() {
@@ -7633,12 +7639,14 @@ async function runLearningUpdate() {
       previousState: state.learningState,
       baseWeights: BASE_WEIGHTS
     });
+    await nextPaintSlice();
     const ledger = engine.learnFromTelemetry({
       ledger: state.robotLedger,
       outcomes: state.outcomes,
       previousState: archive.state
     });
     state.learningState = ledger.state;
+    await nextPaintSlice();
     await saveState({ updateViews: false });
     await persistLearningState();
   } catch (error) {
