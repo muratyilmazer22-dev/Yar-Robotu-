@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "note": "Çekirdek parmak izi. Aşama 2 (Astra üst katmanı) bu dosyaların hiçbirini değiştirmez; `npm run core:verify` ile kanıtlanır. Değişiklik ancak bilinçli, onaylı bir çekirdek sürümüyle olur.",
+  "createdAt": "2026-12-24",
+  "files": {
+    "scoring.js": "01965611f50ce2f666baaf158809e39361f2a67b3573107a83eab33eaef3a867",
+    "parser.js": "2e4413ca36b4a900622ecaed577a0478ca59886ed53eae25c428b507dcfd6dd1",
+    "lib/coupon-optimizer.js": "8dec8035382883209bffe0734a0a2c84ab10846817e0b46e56449a58cd99b4fb",
+    "lib/pipeline.js": "73202a8d67b5f53b35ca5028adc9839170178f9aa66abc94671a981b4bb50c48",
+    "lib/ekuri.js": "0dc2e76c718b976ebb8e2f271f34b7fb92b141330320a9a4bcbdb515a67bfe4d",
+    "lib/small-kurgu.js": "bce5cfd3ba20c3cf7b1c72deaa71e973bd9286958dd92f1a7082458e9fe77180",
+    "lib/probability-calibration.js": "37de888e4b249df0c8f1a046940359ea45c1406b2bacf1aa4dbe98abcf7096e4",
+    "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
+    "lib/jockey-pair.js": "987e4c4c40bbe8f2f135087b8d37ff5c0d97add76415af53724dfc8fe846b119",
+    "lib/coupon-protection.js": "1584e921ba62d4ec5700c6d9a7df84738ff74fde5a49d5ddc61d8432cca4acbd",
+    "scripts/model-gate.js": "421a3e5283487c27c0532c875e10ec5bd736f5710a1780141ce0e5da9f9ea007",
+    "lib/engine/normalize.js": "85e3f3e866660f7d44767f71f292d62d60d4a80e5ddbc830e1a490ec8d821364",
+    "lib/engine/scoring-robot.js": "b8f07c5a6cdc34ca16c3cfe1a997ec5ea803d42cfdafcabb3bc73c0ff5f374ff",
+    "lib/engine/coupon-budget-robot.js": "3735637849e448c21043cbec91bd40661f26d6d09a13f0303f64e5c12c7c8449",
+    "lib/engine/index.js": "a01f428a7b1b51975ee154e0b3f5c047da6b2352371678eed24f783a728dbaa2",
+    "lib/state-schema.js": "f222515253a79272a697ed4ba542275e0c99e33bbb48af0c54181572455098d2",
+    "lib/chaos-legs.js": "e2208ea8db11a7b19213ebe155e449654eb017ea56bdec89ad038b4684bca9bf",
+    "lib/column-allocation.js": "1dfdcd40768219efcd2c0815770a87d9da41d4f000366b6bc6ba24d4c1802386",
+    "lib/parser-guard.js": "2a797d1ba408b90cd911c49dfd7927fd94313078dd9a03fca90bcce1347ddc28",
+    "lib/master-audit-gate.js": "6d77854d7ee35280f01c9989b812a5e639b44e119eb29b924d6191d17e52dcb9",
+    "lib/unit-price.js": "866d396adb1ac126fdf600d6667b4ca75ac30345328a9121be8180bbbfcd8977",
+    "lib/learning-storage.js": "6313c62599554cd3141615f00b60bf0c7748de36ae82dde550e233b6010901f1",
+    "lib/learning-engine.js": "10d950661f59ae5e0edfa0c5bd10beb4a8890a9575965c4a634e6bead2b26574",
+    "api/learning-sync.js": "2fe8d5de85db669091ef7bfadbb11753b77110ad42399bddaf4b96da0ff20540",
+    "config/rules.json": "394dbc7ced8bb31e1daad1ce9f82119795ed96e26a8578571b2b66c6d9efff65"
+  }
+}
