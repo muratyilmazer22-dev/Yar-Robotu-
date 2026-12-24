@@ -351,10 +351,34 @@ test('v338 API: model yoksa yedek modelle bir kez denenir', async () => {
   const handler = api.createAstraOrchestratorHandler({ env: { OPENAI_API_KEY: 'k' }, fetchImpl });
   const res = mockRes();
   await handler({ method: 'POST', headers: {}, body: { input } }, res);
-  assert.deepEqual(models, ['gpt-6.3-astra', 'gpt-4o-mini']);
+  // Deneme zinciri: tam gövde → AYNI model minimal gövde (parametre uyumluluğu) → yedek model.
+  assert.deepEqual(models, ['gpt-6.3-astra', 'gpt-6.3-astra', 'gpt-4o-mini']);
   assert.equal(res.body.ok, true);
   assert.equal(res.body.model, 'gpt-4o-mini');
   assert.equal(res.body.report.verdict.summary, 'yedek model');
+});
+
+test('v338 API: yeni model aileleri temperature/max_tokens/response_format reddederse minimal gövdeyle devam eder', async () => {
+  const { input } = realInput();
+  const bodies = [];
+  const fetchImpl = async (url, init) => {
+    const body = JSON.parse(init.body);
+    bodies.push(body);
+    if ('temperature' in body || 'max_tokens' in body || 'response_format' in body) {
+      return {
+        ok: false, status: 400,
+        json: async () => ({ error: { code: 'invalid_request_error', message: "Unsupported parameter: 'max_tokens' is not supported with this model. Use 'max_completion_tokens' instead." } })
+      };
+    }
+    return openAiResponse({ verdict: { status: 'onay', confidence: 70, summary: 'minimal gövde' }, favorite_risks: [], sleepers: [], coupon: {}, notes: [] }, body.model);
+  };
+  const handler = api.createAstraOrchestratorHandler({ env: { OPENAI_API_KEY: 'k', ASTRA_MODEL: 'yeni-model' }, fetchImpl });
+  const res = mockRes();
+  await handler({ method: 'POST', headers: {}, body: { input } }, res);
+  assert.equal(bodies.length, 2, 'ilk istek reddedilir, ikincisi minimal gövdeyle gider');
+  assert.deepEqual(Object.keys(bodies[1]).sort(), ['messages', 'model']);
+  assert.equal(res.body.ok, true);
+  assert.equal(res.body.report.verdict.summary, 'minimal gövde');
 });
 
 test('v338 API: 429/geçersiz JSON/zaman aşımı sessiz yedeğe düşer', async () => {

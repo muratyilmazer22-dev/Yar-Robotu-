@@ -9,7 +9,7 @@
     ".github/workflows/pages-sync.yml": "51e7704ab83d870dd9920bc0065bb90901e56eedbaacba2174f5d92c90205688",
     ".github/workflows/regression-lock.yml": "9eb7e33501c9e71bbbaaf27e5661f8f4efb3182df2f1fdac45c4196960fcdc51",
     ".github/workflows/test.yml": "ac8ee5ebed3f4cab697bd50620a5bb1d7aa782956119d3790cc8eba3cc6abfe2",
-    "api/astra-orchestrator.js": "82f0ebcfefb1f83bf60a2796b339e7a7b57a385c4a0d3dfc77e6f90b6571a002",
+    "api/astra-orchestrator.js": "e8f16310e94e63a399bf441e89646d5cd259d78578a2450a617eb95d5d71297f",
     "api/backtest.js": "c8ea4ea571c9744805235c5e31d084c5e2988209cfad574b407e4a29437e465f",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
@@ -8338,6 +8338,13 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-24",
       "reason": "v338.0 CI onarımı: Astra zaman aşımı sayacı referanslı (unref kaldırıldı) — Node 22 test koşucusunda askıda söz hatası üretiyordu; davranış aynı"
+    },
+    {
+      "file": "api/astra-orchestrator.js",
+      "sha256": "e8f16310e94e63a399bf441e89646d5cd259d78578a2450a617eb95d5d71297f",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v338.0 Astra ucu sağlayıcı uyumluluğu: tam gövde → aynı model minimal gövde → yedek model deneme zinciri, JSON çiti temizliği ve teşhis için sağlayıcı HTTP durumu"
     }
   ]
 }
