@@ -21,9 +21,11 @@
 const DEFAULT_MODEL = 'gpt-6.3-astra';
 const DEFAULT_FALLBACK_MODEL = 'gpt-4o-mini';
 const DEFAULT_BASE_URL = 'https://api.openai.com/v1';
-// İstemci 12 s'de deterministik yedeğe düşer ve isteği ABORT ETMEZ; sunucu 26 s'ye kadar
-// çalışıp geç cevabı döndürebilir (panel `astra-late` ile tazelenir). Fonksiyon tavanı 30 s.
-const TIMEOUT_MS = 26_000;
+// İstemci 12 s'de deterministik yedeğe düşer ve isteği ABORT ETMEZ; sunucu 50 s'ye kadar
+// çalışıp geç cevabı döndürebilir (panel `astra-late` ile tazelenir). Fonksiyon tavanı 60 s.
+// Ölçüm: küçük özet 6,3 s / 333 çıktı tokenı; gerçek 6 ayaklık kart 26 s'yi aşıyor, bu yüzden
+// çıktı `max_tokens=500` + "kısa yanıt" kuralıyla sınırlandı ve bütçe 50 s'ye çıkarıldı.
+const TIMEOUT_MS = 50_000;
 const MAX_BODY_BYTES = 64 * 1024;
 const MAX_PROMPT_CHARS = 24_000;
 const MAX_LEGS = 12;
@@ -157,7 +159,9 @@ const SYSTEM_PROMPT = [
   ' "sleepers":[{"leg":1,"number":7,"confidence":0-100,"evidence":["..."],"note":"..."}],',
   ' "coupon":{"anchors":[{"leg":1,"number":3}],"core_races":[1,2],"sleeper_moves":[{"leg":1,"number":7}],"advice":["..."]},',
   ' "notes":["..."]}',
-  '7. Türkçe, kısa ve somut yaz. Kanıt yoksa liste boş kalsın; boş liste uydurmaktan iyidir.'
+  '7. Türkçe, kısa ve somut yaz. Kanıt yoksa liste boş kalsın; boş liste uydurmaktan iyidir.',
+  '8. KISA YANIT ZORUNLU: en fazla 2 favorite_risks, 2 sleepers; her maddede en fazla 2 kanıt cümlesi,',
+  '   summary ve note en fazla 1 cümle, advice ve notes en fazla 2 madde. Uzun açıklama yazma.'
 ].join('\n');
 
 // ---------------------------------------------------------------- provider
@@ -189,7 +193,7 @@ async function callModel({ env, fetchImpl, payload, model, variant = 'full', sig
   };
   if (variant === 'full') {
     body.temperature = 0.2;
-    body.max_tokens = 900;
+    body.max_tokens = 500;
     body.response_format = { type: 'json_object' };
   }
   const response = await fetchImpl(`${baseUrl}/chat/completions`, {
