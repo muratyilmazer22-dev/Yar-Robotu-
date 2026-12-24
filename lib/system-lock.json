@@ -31,7 +31,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "f517007441e3eff9729b03ba2a3efdfd16629ef749f8860fb4ecfb9b39b852a9",
+    "index.html": "b0e4b112ee2d35f1306d5285ac4f89e8f24ee8a8b0866ecd02a1dc40498a2d6d",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -8401,6 +8401,20 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-24",
       "reason": "v338.0 ONARIM: Supabase learning_state bulut YAZMA yolu (lib/learning-storage.js PUT ?key=) — canlıda her yazma 400 invalid_key dönüyordu; onarım sonrası 200. Ayrıca CORE_LOCK onay defteri (scripts/core-lock.js) ve yeni regresyon testi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "b75922bdfde61d46c239c68ac17cb8ad26f801f3309f6843abab65d18340acf5",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v338.0 CLS onarımı: bülten ipucu satırları boşken gizlenmiyor, yerleri ayrılıyor (ölçülen ilk yük CLS 0,3574 → hedef <0,02)."
+    },
+    {
+      "file": "index.html",
+      "sha256": "b0e4b112ee2d35f1306d5285ac4f89e8f24ee8a8b0866ecd02a1dc40498a2d6d",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v338.0 CLS onarımı: mobil başlık satırı 137 px rezerve + durum rozeti 2 satır kırpma/sabit genişlik + birim ipucu 2 satır rezerve. Ölçüm: ilk yük CLS 0,3574 (bazen 0,7156) → 0,0121; tarayıcı kapısı 2/2 PASS."
     }
   ]
 }
