@@ -39,6 +39,30 @@ function contentType(file) {
   }[ext] || 'application/octet-stream';
 }
 
+// v339.0 — Astra uç noktası iki modda taklit edilir: canlı Şef ve YEREL UZMAN KOPYASI.
+// Test, modu `/api/__mode?astra=local` ile değiştirir ve paneli yeniden doldurur.
+let astraStubMode = 'live';
+function localCoreStubReport() {
+  return {
+    engine: 'localAstraCore',
+    engineLabel: 'Orijinal Uzman Kopyası (localAstraCore)',
+    version: 'local-astra-core-1.0.0',
+    deterministic: true,
+    reason: 'no_api_key',
+    verdict: { status: 'riskli', confidence: 52, summary: 'Stub yerel uzman raporu.' },
+    favoriteRisks: [{ leg: 1, number: 2, name: 'STUB', rank: 1, severity: 'yüksek', riskScore: 1.3, evidenceCount: 2, risks: ['ağır sıklet + uzun mesafe (62 kg · saha medyanı 56 kg · 1900 m)'] }],
+    sleepers: [{ leg: 1, number: 7, name: 'STUB SÜRPRİZ', rank: 6, sleeperScore: 74, evidenceCount: 2, evidence: ['sevdiği mesafe (mesafe uyumu 72 · 1900 m)', 'formda jokey (jokey uyumu 66)'] }],
+    coupon: { anchors: [], coreRaces: [1], sleeperMoves: [{ leg: 1, number: 7 }], advice: ['1. ayakta favori zayıf karnı: #2 — ağır sıklet + uzun mesafe.'] },
+    steps: {
+      contradictionAudit: { count: 1, rows: [{ leg: 1, kind: 'model-piyasa', level: 'orta', detail: 'Model lideri piyasa sırasında 4.' }] },
+      tempoModel: { legs: [{ leg: 1, scenario: 'yuksek-tempo', label: 'Yüksek tempo (kapanışçı avantajı)', front: 3, closer: 2 }] },
+      matching: { rows: [{ leg: 1, trap: 2, sleeper: 7 }] },
+      output: { anchors: 0, coreRaces: 1, sleeperMoves: 1 }
+    },
+    learning: { source: 'empty', factors: { sleeper: 1, trap: 1 }, notes: ['Öğrenme çarpanı uygulanmadı: 12+ örneklemli robot karnesi yok.'] },
+    notes: ['Deterministik uzman kopyası (localAstraCore) çalıştı: 1 ayak.']
+  };
+}
 function apiResponse(pathname) {
   if (pathname === '/api/firebase-config') return { apiKey: '', authDomain: '', projectId: '', appId: '' };
   if (pathname === '/api/race-history') return { rows: [], total: 0, scope: 'domestic', sources: { file: { quality: 'empty' } } };
@@ -49,6 +73,9 @@ function apiResponse(pathname) {
   if (pathname === '/api/fiction-documents') return { documents: [] };
   if (pathname === '/api/backtest') return { ok: true, evaluatedRaces: 0 };
   if (pathname === '/api/astra-orchestrator') {
+    if (astraStubMode === 'local') {
+      return { ok: false, fallback: true, reason: 'no_api_key', engine: 'localAstraCore', report: localCoreStubReport() };
+    }
     return {
       ok: true,
       model: 'gpt-6.3-astra',
@@ -67,6 +94,13 @@ function startServer() {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const url = new URL(req.url, 'http://127.0.0.1');
+      if (url.pathname === '/api/__mode') {
+        if (url.searchParams.get('astra') === 'local') astraStubMode = 'local';
+        else if (url.searchParams.get('astra') === 'live') astraStubMode = 'live';
+        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+        res.end(JSON.stringify({ ok: true, astra: astraStubMode }));
+        return;
+      }
       if (url.pathname.startsWith('/api/')) {
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
         res.end(JSON.stringify(apiResponse(url.pathname)));
@@ -626,6 +660,8 @@ async function main() {
       return {
         state,
         source: card?.getAttribute('data-astra-source') || '',
+        engine: card?.getAttribute('data-astra-engine') || '',
+        badge: /Aktif motor:/.test(kurgu?.textContent || ''),
         title: /Baş Orkestratör Şef/.test(kurgu?.textContent || ''),
         analizHas: Boolean(analiz?.querySelector('.astra-card')),
         radar: /Gizli Sürpriz Radarı/.test(kurgu?.textContent || ''),
@@ -635,6 +671,45 @@ async function main() {
     assert('Baş Orkestratör Şef paneli arka planda dolar (kurgu + analiz)',
       astra.state === 'done' && astra.source === 'astra' && astra.title && astra.analizHas && astra.radar && astra.notice,
       `state=${astra.state} · source=${astra.source} · radar=${astra.radar} · analiz=${astra.analizHas}`);
+    assert('canlı Şef motoru rozeti gpt-6.3-astra olarak işaretlenir',
+      astra.engine === 'gpt-6.3-astra' && astra.badge,
+      `engine=${astra.engine} · badge=${astra.badge}`);
+
+    // v339.0 — YEREL UZMAN KOPYASI devri: API anahtarı/kota yoksa panel BOŞ kalmaz; aynı rapor
+    // şeması + 4 adımlı muhakeme izi + "Aktif motor: localAstraCore" rozeti gösterilir.
+    // Önbellek devre dışı bırakılır: aksi hâlde ikinci çağrı 12 saatlik önbellekten (canlı kayıt)
+    // döner ve yerel uzman devrini sınamaz. Bu bir test dikişidir; üretim davranışı değişmez.
+    await evalJs(`(async () => {
+      try { astraLocalStore = { get: async () => null, set: async () => null }; } catch { /* yok */ }
+      astraCloudStore = null;
+      await fetch('/api/__mode?astra=local');
+      await runAstraRefresh();
+      return true;
+    })()`);
+    const localCore = await evalJs(`(async () => {
+      const deadline = Date.now() + 8000;
+      let engine = '';
+      while (Date.now() < deadline) {
+        const card = document.querySelector('#astraPanelKurgu .astra-card');
+        engine = card?.getAttribute('data-astra-engine') || '';
+        if (engine === 'localAstraCore') break;
+        await new Promise((resolve) => setTimeout(resolve, 150));
+      }
+      const text = document.querySelector('#astraPanelKurgu')?.textContent || '';
+      return {
+        engine,
+        source: document.querySelector('#astraPanelKurgu .astra-card')?.getAttribute('data-astra-source') || '',
+        steps: /Uzman kopyasının 4 adımı/.test(text),
+        badge: /Aktif motor: Orijinal Uzman Kopyası/.test(text),
+        sleeper: /gizli kazanılan|gizli kazanan/i.test(text),
+        learning: /Öğrenme \(Supabase learning_state\)/.test(text),
+        analizHas: Boolean(document.querySelector('#astraPanelAnaliz .astra-card'))
+      };
+    })()`);
+    assert('yerel uzman kopyası devralınca panel 4 adım + motor rozetiyle dolar',
+      localCore.engine === 'localAstraCore' && localCore.source === 'local-core' && localCore.steps && localCore.badge && localCore.analizHas,
+      `engine=${localCore.engine} · source=${localCore.source} · steps=${localCore.steps} · badge=${localCore.badge} · analiz=${localCore.analizHas}`);
+    await evalJs("fetch('/api/__mode?astra=live')");
 
     assert('zero browser console errors', consoleErrors.length === 0, consoleErrors.join(' | ') || '0');
     assert('zero unhandled browser exceptions', exceptions.length === 0, exceptions.join(' | ') || '0');
