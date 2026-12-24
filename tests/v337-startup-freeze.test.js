@@ -141,9 +141,9 @@ test('bulletin-wide sibling analysis is computed once per bulletin (and invalida
 });
 
 test('v338.0 ships with aligned version markers and an unchanged frozen core', () => {
-  assert.match(script, /const APP_VERSION = "v342\.0";/);
-  assert.match(html, /Sürüm v342\.0/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v342\.0";/);
+  assert.match(script, /const APP_VERSION = "v343\.0";/);
+  assert.match(html, /Sürüm v343\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v343\.0";/);
   const frozen = JSON.parse(read('lib/frozen-manifest.json'));
   const files = frozen.files || frozen;
   assert.ok(Object.keys(files).length >= 20, 'dondurulmuş çekirdek 20 dosya');
