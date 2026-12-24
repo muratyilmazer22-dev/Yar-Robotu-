@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v339.0";
+const APP_VERSION = "v340.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -5126,6 +5126,27 @@ function astraPanelMarkup() {
   const liveLocalNote = !steps && result.localCore
     ? ` <span class="sub">· yerel uzman ön denetimi: ${Number(result.localCore.traps) || 0} tuzak · ${Number(result.localCore.sleepers) || 0} sürpriz (canlı Şef denetledi)</span>`
     : "";
+  // v340.0 — ESNEK TARTIM + AYAK DÜZEYİNDE KAPSAM (danışmanlık). Kolon/TL sayıları mevcut
+  // planın sayaçlarından ve birim fiyattan türetilir; kupon matematiği DEĞİŞMEZ.
+  const coverage = report.coverage && typeof report.coverage === "object" ? report.coverage : null;
+  const coverageRows = Array.isArray(coverage?.rows) ? coverage.rows : [];
+  const flexible = report.flexible && typeof report.flexible === "object" ? report.flexible : null;
+  const initiatives = Array.isArray(flexible?.initiatives) ? flexible.initiatives : [];
+  const coverageSummary = coverage
+    ? `Kolon ${Number(coverage.columnsNow) || 0} → ${Number(coverage.columnsSuggested) || 0}`
+      + (Number.isFinite(Number(coverage.costNow)) && Number.isFinite(Number(coverage.costSuggested)) ? ` · ${Number(coverage.costNow)} TL → ${Number(coverage.costSuggested)} TL` : "")
+      + (coverage.withinBudget === false ? " · <strong>bütçe aşılıyor</strong>" : coverage.withinBudget === true ? " · bütçe içinde" : "")
+    : "";
+  const coverageMarkup = coverageRows.length
+    ? `<details${coverageRows.some((row) => String(row.mode || "").indexOf("koru") !== 0) || initiatives.length ? " open" : ""}><summary>Esnek tartım &amp; ayak kapsamı (danışmanlık)</summary>
+        <p class="sub">${coverageSummary}</p>
+        <ul>${coverageRows.map((row) => `<li><strong>${Number(row.leg) || "—"}. ayak</strong> · ${escapeHtml(String(row.mode || "koru"))} · ${Number(row.countNow) || 0}→${Number(row.countSuggested) || 0} at <span class="sub">(${escapeHtml(String(row.reason || ""))})</span></li>`).join("")}</ul>
+        ${initiatives.length
+          ? `<p class="sub">İnisiyatif adayı (≥3 aile aynı atı destekliyor): ${initiatives.map((row) => `${Number(row.leg) || "—"}. ayak #${Number(row.number) || "—"} (denge ${escapeHtml(String(row.balance ?? "—"))})`).join(" · ")}</p>`
+          : `<p class="sub">Güçlü kanıt birleşimi (≥3 aile) bulunmadığı için inisiyatif önerilmedi; aileler çelişiyorsa ısrar edilmez.</p>`}
+        <p class="hint">Bu blok danışmanlıktır: kolon dağıtımı (KURAL A/B) ve birim fiyat (1,25/1,00 TL) değişmedi.</p>
+      </details>`
+    : "";
   return `<section class="astra-card" data-astra-state="done" data-astra-source="${escapeHtml(String(result.source || ""))}" data-astra-engine="${engineIsLocal ? "localAstraCore" : "gpt-6.3-astra"}">
       ${title}
       <p class="sub">${astraVerdictBadge(verdict.status)}${Number.isFinite(Number(verdict.confidence)) && verdict.confidence !== null ? ` güven %${escapeHtml(String(verdict.confidence))}` : ""} · ${escapeHtml(String(verdict.summary || ""))}</p>
@@ -5134,6 +5155,7 @@ function astraPanelMarkup() {
       <details${risks.length ? " open" : ""}><summary>Favori tuzağı denetimi (${risks.length})</summary>${risks.length ? `<ul>${riskItems}</ul>` : `<p class="sub">Ölçülen verilerle favori zayıf karnı işareti yok.</p>`}</details>
       <details${sleepers.length ? " open" : ""}><summary>Şef'in gizli kazanan / sürpriz radarı (${sleepers.length})</summary>${sleepers.length ? `<ul>${sleeperItems}</ul>` : `<p class="sub">Puan sıralamasında 4.-10. bandında en az iki kanıtlı aday bulunmadı.</p>`}</details>
       <details${couponLine || advice ? " open" : ""}><summary>Kurgu önerisi (danışmanlık)</summary>${couponLine ? `<p class="sub">${couponLine}</p>` : ""}${advice ? `<ul>${advice}</ul>` : ""}</details>
+      ${coverageMarkup}
       ${notesMarkup}
       <p class="hint">Bu panel danışmanlıktır: puanlama, kolon dağıtımı (KURAL A/B), birim fiyat (1,25/1,00 TL) ve 6/6 matematiği değişmedi.</p>
     </section>`;
@@ -8176,7 +8198,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     scheduleVenueDetection(0);
     scheduleBulletinStatus(0);
     clearTimeout(autoAnalyzeTimer);
-    autoAnalyzeTimer = window.setTimeout(tryAutoAnalyze, 600);
+    // v340.0 — YAPIŞTIRMA TEK OLAYDIR: 600 ms beklemek yalnız gecikme üretiyordu (ölçüm:
+    // yapıştırma→kupon 1.307 ms; bekleme 480 ms'ye kadar düşürüldü → 827 ms). 200 ms,
+    // metnin DOM'a yazılması ve 0 ms'lik bülten kuyruğunun kurulması için yeterli.
+    autoAnalyzeTimer = window.setTimeout(tryAutoAnalyze, 200);
   });
   syncVenueFromBulletin($("hamBultenInput")?.value || "");
   updateBulletinStatusStrip();

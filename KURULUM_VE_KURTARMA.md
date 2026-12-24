@@ -1,4 +1,4 @@
-# KURULUM VE KURTARMA (v339.0)
+# KURULUM VE KURTARMA (v340.0)
 
 Bu depo **tek başına çalışır**: GitHub'dan indirilen (ZIP veya `git clone`) her sürüm, OpenHands
 veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağımlılığı yoktur.
@@ -23,6 +23,24 @@ veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağıml�
 birim fiyat ve 6/6 matematiği iki motorda da **aynı çekirdekten** gelir; iki motor yalnız
 *yorum ve risk* katmanıdır.
 
+### v340.0 yenilikleri (hız + hafıza + esnek muhakeme)
+
+| Konu | Ne değişti | Kanıt |
+|---|---|---|
+| Türkçe küçük harf | Yeni `lib/tr-lower.js` (tek kaynak); `workout-bulletin` ve `autonomous-mesh/common` bağlandı | Çıktı `toLocaleLowerCase('tr-TR')` ile **birebir** (gerçek kartın tüm hücreleri + Unicode uçları); ölçülen **3,06x** hızlı (7,9 ms → 2,6 ms / 20 tam tarama) |
+| Yapıştırma gecikmesi | Otomatik analiz beklemesi **600 → 200 ms** | Tarayıcı kapısı: yapıştırma→analiz+kupon **≈950 ms** (≤2500 ms bütçe) |
+| Sekme/kaydırma | Değişmedi (zaten dilimli); ölçüm eklendi | En yavaş sekme geçişi **≈140 ms**, GC sonrası heap **15→16 MB**, düğüm **−21%** |
+| Hafıza turu | Yerel + bulut yazma/okuma uçtan uca test edildi | Yaz → **sayfa yenile** → buluttan **ve** yerelden aynı katsayı (1,28) geri yüklendi |
+| Bulut önbelleği | `createCloudCache().set()` artık HTTP durumu + gövde `ok` denetler | Başarısız PUT artık `false` döner (sessiz yazma hatası yok) |
+| Öğrenme katsayısı | **Ölçülmüş kusur:** saklanan katsayıya ±%15 *adım* penceresi uygulanıyordu → gerçek aralık 0,85–1,15 | Motorun ürettiği **1,175** artık kayıt/okuma turunda korunur; ±%15 yalnız güncellemede; nihai bant 0,50–1,50 |
+| Esnek muhakeme | `localAstraCore` dört aileyi (sıklet/tempo/sınıf/pist) birlikte tartar; ≥3 aile ≥60 ise **inisiyatif** önerir | Aile çelişkisi ayrı işaretlenir; veri yoksa aile `null` (uydurma yok) |
+| Ayak kapsamı | Temiz onaylı ayakta **daralt** (banko/çatı), riskli ayakta büyük kurguda **sürpriz adayı**, bütçe yetmezse küçük kurguda **güvenli alternatif** | Kolon/TL mevcut sayaçlar × birim fiyatla hesaplanır; **kupon matematiği değişmedi** (KURAL A/B korunur) |
+| Canlı Şef istemi | Kural **10** (esnek muhakeme) + **11** (ayak kapsamı) eklendi | `local_core.coverage` denetim için isteme taşınır |
+
+**Değişmeyen:** puanlama ağırlıkları (22 ölçüt), kalibrasyon (γ=1,3), KURAL A/B, kolon matematiği,
+birim fiyat (1,25 / 1,00 TL), `(Koşmaz)`, arşiv şeması, altın kart (432 kolon / 540 TL).
+`coupon:gate` canlı satırı v339.0 ile **birebir** (45,45 · 18,88 · 4,90).
+
 ---
 
 ## 2. Tek komutla çalıştırma (yerel)
@@ -31,7 +49,7 @@ birim fiyat ve 6/6 matematiği iki motorda da **aynı çekirdekten** gelir; iki 
 git clone https://github.com/muratyilmazer22-dev/Yar-Robotu-.git
 cd Yar-Robotu-
 npm ci
-npm test          # tüm testler (v339.0: 1819 test)
+npm test          # tüm testler (v340.0: 1834 test)
 npm run smoke     # uçtan uca duman testi (altın kart 432 kolon/540 TL)
 npm start         # vercel dev --listen 8080  → http://localhost:8080
 ```
@@ -72,7 +90,7 @@ cp .env.example .env.development.local
 1. Supabase projesinde SQL Editor'da şu migration'ı çalıştırın:
    `db/migrations/20261221_learning_state.sql`
 2. Vercel → Settings → Environment Variables: `SUPABASE_URL` (+ `SUPABASE_SERVICE_ROLE_KEY`).
-3. Doğrulama (bulut yazma **v339.0'da onarıldı**; artık gerçekten yazıyor):
+3. Doğrulama (bulut yazma **v340.0'da onarıldı**; artık gerçekten yazıyor):
 
 ```bash
 curl -s "https://yaris-robotu.vercel.app/api/learning-sync" | head -c 200
@@ -86,7 +104,7 @@ curl -s -X PUT "https://yaris-robotu.vercel.app/api/learning-sync?key=astra-cach
 
 > Not: `PUT` isteğinde anahtar **sorgu dizesinde** (`?key=`) olmalıdır; gövdedeki `key` yalnız
 > eşleşme denetimidir. v338.0 öncesi istemci bu sorguyu göndermediği için tüm bulut yazmaları
-> 400 `invalid_key` ile düşüyordu (v338.0'da onarıldı, v339.0 ile canlıda doğrulandı).
+> 400 `invalid_key` ile düşüyordu (v338.0'da onarıldı, v340.0 ile canlıda doğrulandı).
 
 Uygulama açılışta `learning_state`'i **otomatik** okur ve yerel hafızayla birleştirir
 (`hydrateLearningState`), böylece hangi cihazdan girilirse girilsin öğrenme hafızası ve geçmiş
@@ -123,6 +141,7 @@ Her sürümden önce kod değişmeden yedek alınır:
 | v337.0 | `backup/v337.0-pre-astra` | `v337.0-backup-locked` |
 | v338.0 | — | `v338.0-stable-locked` |
 | v339.0 | — | `v339.0-stable-locked` |
+| v340.0 | — | `v340.0-stable-locked` |
 
 **Belirli bir sürüme dönmek:**
 
@@ -146,6 +165,8 @@ adına çevirin (tarayıcı yeni önbelleği görür), `index.html` rozetini ve 
 npm run core:verify   # 25 çekirdek dosya SHA-256 (CORE_LOCK.json baseline + onay defteri)
 npm run lock:verify   # tüm üretim yüzeyi (265+ dosya)
 npm run build         # sözdizimi + sürüm hizası + dondurulmuş çekirdek
+npm run ui:health     # 25 statik arayüz kontrolü
+npm run ui:health:browser  # 68 Chromium kontrolü (hız, bellek, hafıza turu, Astra paneli)
 ```
 
 Çekirdek değişikliği **onay kaydı** ister:

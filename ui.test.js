@@ -253,7 +253,7 @@ test('the Kurgu tab waits for the analysis before rendering coupons', () => {
   assert.match(script, /formatCoupon\(coupon, title, pool\.legs\)/);
   assert.match(script, /const refreshKurgu = \(\) => \{\s*if \(analysisInProgress\) return;\s*if \(!lastAnalyzedBulletin \|\| !lastAnalysis\.length\) return;/);
   assert.match(script, /const tryAutoAnalyze = \(\) => \{/);
-  assert.match(script, /addEventListener\("paste", \(\) => \{[\s\S]*?setTimeout\(tryAutoAnalyze, 600\)/);
+  assert.match(script, /addEventListener\("paste", \(\) => \{[\s\S]*?setTimeout\(tryAutoAnalyze, 200\)/);
   assert.match(script, /tryAutoAnalyze[\s\S]*?void analyze\(\)/);
   // A completed analysis always lands on Kurgu; the score table is a manual check.
   // v338.0: Kurgu'ya geçtikten sonra Baş Orkestratör Şef çağrısı yalnız PLANLANIR (await yok).

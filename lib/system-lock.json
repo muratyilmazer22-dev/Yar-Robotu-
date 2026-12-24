@@ -9,7 +9,7 @@
     ".github/workflows/pages-sync.yml": "51e7704ab83d870dd9920bc0065bb90901e56eedbaacba2174f5d92c90205688",
     ".github/workflows/regression-lock.yml": "9eb7e33501c9e71bbbaaf27e5661f8f4efb3182df2f1fdac45c4196960fcdc51",
     ".github/workflows/test.yml": "ac8ee5ebed3f4cab697bd50620a5bb1d7aa782956119d3790cc8eba3cc6abfe2",
-    "api/astra-orchestrator.js": "1fd8d27e9b66ce529499eed225cba54876cdd82138bec2260c7ddc1f75b8cba2",
+    "api/astra-orchestrator.js": "a4e4becb622c90ded9ca593467d3261405fc914c0dc62ab0555b945a84d5c0cb",
     "api/backtest.js": "c8ea4ea571c9744805235c5e31d084c5e2988209cfad574b407e4a29437e465f",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
@@ -31,7 +31,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "8507264635018b1fa6f65041ca339694439d1f246bb497807f361e0bd6fd0b8a",
+    "index.html": "9ff772513b205f3b9daba3ce70278f76aa0fd4b498d2bb5154d90de8fa090fa0",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -50,7 +50,7 @@
     "lib/archive-repair.js": "2abb1a6d6d9e98efb0f63e05b3e7b415e054f5ba95ead2103a7026d58fc2c33b",
     "lib/archive-scoring.js": "468716507bf1303e402c8aecab5aae22d57f7f3dc87cabd6e2611270c3a068a9",
     "lib/archive-validation.js": "8d90a92ab40878fd9b16b144fddd6f875f52869e0a02bf0e55feedd351aea98f",
-    "lib/astra-orchestrator.js": "6387f2e8fcfb11ae3a831c3dd8bac54b0a966017c393495db0b18f6252c76073",
+    "lib/astra-orchestrator.js": "b14e5aa9226f0c58371e5265fc3f9afa08881997c070c2d8dfcd35612a2b84cf",
     "lib/audit-report.js": "7ca5f45a1a91da3b6d95632ba1c771d83d0ff127b44aacfad8e5940ae038275a",
     "lib/automatic-learning.js": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
     "lib/autonomous-mesh/apprentice-weight-bot.js": "c4c9add192a59621ddeeea3902c1c5d14308e461af59d212bc76ab97132a3b05",
@@ -60,7 +60,7 @@
     "lib/autonomous-mesh/calibration.js": "31d2e7c0880d0455ad4e818df7e12e8392dab2a94c4486d740a205a815b988a4",
     "lib/autonomous-mesh/circuit-guardian-bot.js": "17422a044ff1883b6a4cac10e6938556ee7911b7ccb813d1b2b55f8c102cc1fa",
     "lib/autonomous-mesh/class-delta-bot.js": "0df17a5803f8be26c8a646bbe341e754ececa920ee8df699fbf01269617edf3a",
-    "lib/autonomous-mesh/common.js": "489fd6ea58724346de073db21f77ce9928e1714805c68d313a8e7a47f7964356",
+    "lib/autonomous-mesh/common.js": "27088f04353be7fe691acd5eaa5638d9063116b7fb226542052f13c2dbf07579",
     "lib/autonomous-mesh/conditional-bot.js": "bd129dbd857f2d8b746715cf6528cd41490838883a7b55d8cb205a13b25a870e",
     "lib/autonomous-mesh/domestic-weight-bot.js": "8e8779a7c98c9d90ddbf5cacaa4f590815d6b2350dfabef471100f7cad7e1b42",
     "lib/autonomous-mesh/equipment-pedigree-bot.js": "34ea8096421ff6350d391665b316db0040557da990ee41a1c06e1f0db09655b9",
@@ -142,8 +142,8 @@
     "lib/learning-diagnostics.js": "984fd4b4a0241801fe087914bc0af0808b82e0a1bc7816eb8cb5fd25006dc6d9",
     "lib/learning-engine.js": "10d950661f59ae5e0edfa0c5bd10beb4a8890a9575965c4a634e6bead2b26574",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
-    "lib/learning-storage.js": "52ca6b2e054b25a798a4a5acb304ec31fe218c12bcf1dde9e31ec704cd77092e",
-    "lib/local-astra-core.js": "579cfb96f34be8f95f128ea3f055d93273546b556f89f77bcb0ea8ac74a7db2f",
+    "lib/learning-storage.js": "f4de0aaa67f244920b5ca55c8970521925cbe4fdb8716402b373d0ca0fd399a8",
+    "lib/local-astra-core.js": "985a0c22270e667661c0adf55852d48e9f819e84dae14f1f6df7a45d3345857c",
     "lib/maiden-protection.js": "c72c4d4931f397e7f0440bcea4e8582261f0910ccc2a3386aa1b222858e25450",
     "lib/master-audit-gate.js": "6d77854d7ee35280f01c9989b812a5e639b44e119eb29b924d6191d17e52dcb9",
     "lib/memory-compact.js": "3d9ac303708735ecd39bc4f5dbbebc5dc2582354269595f5ca541740b0e45c75",
@@ -206,6 +206,7 @@
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
     "lib/tjk-csv.js": "aaa2284703e01134695a805eecda86251ec26aa45a7f0b9d3dec5c8dd343f60c",
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
+    "lib/tr-lower.js": "16c3555d22f333e70c987600fa4a64913b10e3aeedde0e27e684cb0cdc1dda0d",
     "lib/unit-price.js": "866d396adb1ac126fdf600d6667b4ca75ac30345328a9121be8180bbbfcd8977",
     "lib/v290-locks.js": "bf072fd0bffe669d7ccb8596d563e61fc7d20658bb994e15b4d5998f5b8f1a78",
     "lib/v290-orchestrator.js": "7435255eacedb4d54fffde10e1f6003b8317e9305c81c253639a4da64932fb8e",
@@ -213,7 +214,7 @@
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
     "lib/walk-forward-store.js": "d05daa283cb28b477bacd7c03b3260ab636d5a639f9bad37643defeee179b3f4",
-    "lib/workout-bulletin.js": "ff2f0db27b9f488e738fdd897762a00caede6146cea1a58018de22ad59073a7e",
+    "lib/workout-bulletin.js": "22de5bd79895d321f46caae676f20b6397e20519ec2d7c80c4648a80ba18ca1c",
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "manifest.webmanifest": "5bdf9ea505fc50d80a04714417cd298e4b9227ce2f91f02d4144f2d12327d53f",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
@@ -221,9 +222,9 @@
     "parser.js": "2e4413ca36b4a900622ecaed577a0478ca59886ed53eae25c428b507dcfd6dd1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "01965611f50ce2f666baaf158809e39361f2a67b3573107a83eab33eaef3a867",
-    "script.js": "067494207a3845315f744f4ed796f6201b573e476024d9a64885ba7ea2e96fe2",
+    "script.js": "30316c706b820b0810bb8d065ec593cef70e47fdabb7ae57e20fc9603536374c",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
-    "scripts/astra-blind-backtest.js": "af8d25aeeeca2bc3053d04b6acd199795fb2ed81682071be99996770af6ee6bc",
+    "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
     "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
@@ -240,18 +241,18 @@
     "scripts/gate-summary.js": "81447ddaa4dc90dbd07b480a29804878d40bdcc94883d6c1f9883b972f20d919",
     "scripts/import-foreign-bulletins.js": "7a49908c774aa024c1a88606a51630d3230e43a85e30cc84e14d5c89a5a8050f",
     "scripts/inspect-bulletin-memory.js": "5dafeae2acbe8db0c237fc29c3f4f1e957d0a68df3d28dd1a3bce380ee312f01",
-    "scripts/live-astra-probe.js": "05121e208c589cf987605c832ac1b8e86cf10730862c34ae256eabf27e5eb031",
+    "scripts/live-astra-probe.js": "f59c17e2ebfa690efafcbd4fce5cb97541b3ae88be8967cb462b71297a0ec419",
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/model-gate.js": "421a3e5283487c27c0532c875e10ec5bd736f5710a1780141ce0e5da9f9ea007",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
-    "scripts/ui-browser-health.js": "d9b2d0476336f333d0b4942f3d330637428fbf915936e83bf0612b6ca2cbb559",
+    "scripts/ui-browser-health.js": "1791f4a5a0009961254b3be23fbc0f4f369d09ef8a197b89fe1a887a3ad0eb4d",
     "scripts/ui-health-check.js": "ab148fddd6fc183f65a8038c1e4ac8c7606e66c880c304412e5bae5780aad895",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "8e2b5e302fad6c8eaabf85b503247de85cafc7bfabe5e6a17b07993aa492f078",
+    "service-worker.js": "33e37fa862283ce2a7cb2f2f87bf36fb714e277c12d77028344c6a2fdae027b2",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -8488,6 +8489,97 @@
       "approvedBy": "kullanici (v339.0 brief)",
       "date": "2026-12-24",
       "reason": "v339.0: canli DOM sondasi scripts/live-astra-probe.js + AGENTS canli dogrulama kaydi."
+    },
+    {
+      "file": "api/astra-orchestrator.js",
+      "sha256": "a4e4becb622c90ded9ca593467d3261405fc914c0dc62ab0555b945a84d5c0cb",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v340.0 · HIZ + HAFIZA + ESNEK MUHakeme: yeni lib/tr-lower.js (Türkçe küçük harf tek kaynak, 3,06x hızlı, çıktı toLocaleLowerCase(tr-TR) ile birebir) + workout-bulletin/common bağlandı; yapıştırma otomatik analizi 600→200 ms (ölçüm 1307→~950 ms); Astra bulut önbelleği yazma yanıtını denetler (sessiz hata yok); local-astra-core esnek tartım + ayak kapsamı (danışmanlık, kupon matematiği değişmedi); canlı Şef istemi kural 10-11; panel kapsam bloğu; sürüm v340.0."
+    },
+    {
+      "file": "index.html",
+      "sha256": "9ff772513b205f3b9daba3ce70278f76aa0fd4b498d2bb5154d90de8fa090fa0",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v340.0 · HIZ + HAFIZA + ESNEK MUHakeme: yeni lib/tr-lower.js (Türkçe küçük harf tek kaynak, 3,06x hızlı, çıktı toLocaleLowerCase(tr-TR) ile birebir) + workout-bulletin/common bağlandı; yapıştırma otomatik analizi 600→200 ms (ölçüm 1307→~950 ms); Astra bulut önbelleği yazma yanıtını denetler (sessiz hata yok); local-astra-core esnek tartım + ayak kapsamı (danışmanlık, kupon matematiği değişmedi); canlı Şef istemi kural 10-11; panel kapsam bloğu; sürüm v340.0."
+    },
+    {
+      "file": "lib/astra-orchestrator.js",
+      "sha256": "b14e5aa9226f0c58371e5265fc3f9afa08881997c070c2d8dfcd35612a2b84cf",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v340.0 · HIZ + HAFIZA + ESNEK MUHakeme: yeni lib/tr-lower.js (Türkçe küçük harf tek kaynak, 3,06x hızlı, çıktı toLocaleLowerCase(tr-TR) ile birebir) + workout-bulletin/common bağlandı; yapıştırma otomatik analizi 600→200 ms (ölçüm 1307→~950 ms); Astra bulut önbelleği yazma yanıtını denetler (sessiz hata yok); local-astra-core esnek tartım + ayak kapsamı (danışmanlık, kupon matematiği değişmedi); canlı Şef istemi kural 10-11; panel kapsam bloğu; sürüm v340.0."
+    },
+    {
+      "file": "lib/autonomous-mesh/common.js",
+      "sha256": "27088f04353be7fe691acd5eaa5638d9063116b7fb226542052f13c2dbf07579",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v340.0 · HIZ + HAFIZA + ESNEK MUHakeme: yeni lib/tr-lower.js (Türkçe küçük harf tek kaynak, 3,06x hızlı, çıktı toLocaleLowerCase(tr-TR) ile birebir) + workout-bulletin/common bağlandı; yapıştırma otomatik analizi 600→200 ms (ölçüm 1307→~950 ms); Astra bulut önbelleği yazma yanıtını denetler (sessiz hata yok); local-astra-core esnek tartım + ayak kapsamı (danışmanlık, kupon matematiği değişmedi); canlı Şef istemi kural 10-11; panel kapsam bloğu; sürüm v340.0."
+    },
+    {
+      "file": "lib/learning-storage.js",
+      "sha256": "f4de0aaa67f244920b5ca55c8970521925cbe4fdb8716402b373d0ca0fd399a8",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v340.0 · HIZ + HAFIZA + ESNEK MUHakeme: yeni lib/tr-lower.js (Türkçe küçük harf tek kaynak, 3,06x hızlı, çıktı toLocaleLowerCase(tr-TR) ile birebir) + workout-bulletin/common bağlandı; yapıştırma otomatik analizi 600→200 ms (ölçüm 1307→~950 ms); Astra bulut önbelleği yazma yanıtını denetler (sessiz hata yok); local-astra-core esnek tartım + ayak kapsamı (danışmanlık, kupon matematiği değişmedi); canlı Şef istemi kural 10-11; panel kapsam bloğu; sürüm v340.0."
+    },
+    {
+      "file": "lib/local-astra-core.js",
+      "sha256": "985a0c22270e667661c0adf55852d48e9f819e84dae14f1f6df7a45d3345857c",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v340.0 · HIZ + HAFIZA + ESNEK MUHakeme: yeni lib/tr-lower.js (Türkçe küçük harf tek kaynak, 3,06x hızlı, çıktı toLocaleLowerCase(tr-TR) ile birebir) + workout-bulletin/common bağlandı; yapıştırma otomatik analizi 600→200 ms (ölçüm 1307→~950 ms); Astra bulut önbelleği yazma yanıtını denetler (sessiz hata yok); local-astra-core esnek tartım + ayak kapsamı (danışmanlık, kupon matematiği değişmedi); canlı Şef istemi kural 10-11; panel kapsam bloğu; sürüm v340.0."
+    },
+    {
+      "file": "lib/tr-lower.js",
+      "sha256": "16c3555d22f333e70c987600fa4a64913b10e3aeedde0e27e684cb0cdc1dda0d",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v340.0 · HIZ + HAFIZA + ESNEK MUHakeme: yeni lib/tr-lower.js (Türkçe küçük harf tek kaynak, 3,06x hızlı, çıktı toLocaleLowerCase(tr-TR) ile birebir) + workout-bulletin/common bağlandı; yapıştırma otomatik analizi 600→200 ms (ölçüm 1307→~950 ms); Astra bulut önbelleği yazma yanıtını denetler (sessiz hata yok); local-astra-core esnek tartım + ayak kapsamı (danışmanlık, kupon matematiği değişmedi); canlı Şef istemi kural 10-11; panel kapsam bloğu; sürüm v340.0."
+    },
+    {
+      "file": "lib/workout-bulletin.js",
+      "sha256": "22de5bd79895d321f46caae676f20b6397e20519ec2d7c80c4648a80ba18ca1c",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v340.0 · HIZ + HAFIZA + ESNEK MUHakeme: yeni lib/tr-lower.js (Türkçe küçük harf tek kaynak, 3,06x hızlı, çıktı toLocaleLowerCase(tr-TR) ile birebir) + workout-bulletin/common bağlandı; yapıştırma otomatik analizi 600→200 ms (ölçüm 1307→~950 ms); Astra bulut önbelleği yazma yanıtını denetler (sessiz hata yok); local-astra-core esnek tartım + ayak kapsamı (danışmanlık, kupon matematiği değişmedi); canlı Şef istemi kural 10-11; panel kapsam bloğu; sürüm v340.0."
+    },
+    {
+      "file": "script.js",
+      "sha256": "30316c706b820b0810bb8d065ec593cef70e47fdabb7ae57e20fc9603536374c",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v340.0 · HIZ + HAFIZA + ESNEK MUHakeme: yeni lib/tr-lower.js (Türkçe küçük harf tek kaynak, 3,06x hızlı, çıktı toLocaleLowerCase(tr-TR) ile birebir) + workout-bulletin/common bağlandı; yapıştırma otomatik analizi 600→200 ms (ölçüm 1307→~950 ms); Astra bulut önbelleği yazma yanıtını denetler (sessiz hata yok); local-astra-core esnek tartım + ayak kapsamı (danışmanlık, kupon matematiği değişmedi); canlı Şef istemi kural 10-11; panel kapsam bloğu; sürüm v340.0."
+    },
+    {
+      "file": "scripts/astra-blind-backtest.js",
+      "sha256": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v340.0 · HIZ + HAFIZA + ESNEK MUHakeme: yeni lib/tr-lower.js (Türkçe küçük harf tek kaynak, 3,06x hızlı, çıktı toLocaleLowerCase(tr-TR) ile birebir) + workout-bulletin/common bağlandı; yapıştırma otomatik analizi 600→200 ms (ölçüm 1307→~950 ms); Astra bulut önbelleği yazma yanıtını denetler (sessiz hata yok); local-astra-core esnek tartım + ayak kapsamı (danışmanlık, kupon matematiği değişmedi); canlı Şef istemi kural 10-11; panel kapsam bloğu; sürüm v340.0."
+    },
+    {
+      "file": "scripts/live-astra-probe.js",
+      "sha256": "f59c17e2ebfa690efafcbd4fce5cb97541b3ae88be8967cb462b71297a0ec419",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v340.0 · HIZ + HAFIZA + ESNEK MUHakeme: yeni lib/tr-lower.js (Türkçe küçük harf tek kaynak, 3,06x hızlı, çıktı toLocaleLowerCase(tr-TR) ile birebir) + workout-bulletin/common bağlandı; yapıştırma otomatik analizi 600→200 ms (ölçüm 1307→~950 ms); Astra bulut önbelleği yazma yanıtını denetler (sessiz hata yok); local-astra-core esnek tartım + ayak kapsamı (danışmanlık, kupon matematiği değişmedi); canlı Şef istemi kural 10-11; panel kapsam bloğu; sürüm v340.0."
+    },
+    {
+      "file": "scripts/ui-browser-health.js",
+      "sha256": "1791f4a5a0009961254b3be23fbc0f4f369d09ef8a197b89fe1a887a3ad0eb4d",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v340.0 · HIZ + HAFIZA + ESNEK MUHakeme: yeni lib/tr-lower.js (Türkçe küçük harf tek kaynak, 3,06x hızlı, çıktı toLocaleLowerCase(tr-TR) ile birebir) + workout-bulletin/common bağlandı; yapıştırma otomatik analizi 600→200 ms (ölçüm 1307→~950 ms); Astra bulut önbelleği yazma yanıtını denetler (sessiz hata yok); local-astra-core esnek tartım + ayak kapsamı (danışmanlık, kupon matematiği değişmedi); canlı Şef istemi kural 10-11; panel kapsam bloğu; sürüm v340.0."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "33e37fa862283ce2a7cb2f2f87bf36fb714e277c12d77028344c6a2fdae027b2",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v340.0 · HIZ + HAFIZA + ESNEK MUHakeme: yeni lib/tr-lower.js (Türkçe küçük harf tek kaynak, 3,06x hızlı, çıktı toLocaleLowerCase(tr-TR) ile birebir) + workout-bulletin/common bağlandı; yapıştırma otomatik analizi 600→200 ms (ölçüm 1307→~950 ms); Astra bulut önbelleği yazma yanıtını denetler (sessiz hata yok); local-astra-core esnek tartım + ayak kapsamı (danışmanlık, kupon matematiği değişmedi); canlı Şef istemi kural 10-11; panel kapsam bloğu; sürüm v340.0."
     }
   ]
 }

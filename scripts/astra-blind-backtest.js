@@ -1,4 +1,4 @@
-// v339.0 — ASTRA KÖR TESTİ (BLIND BACKTEST).
+// v340.0 — ASTRA KÖR TESTİ (BLIND BACKTEST).
 //
 // Arşivdeki GERÇEK tamamlanmış yarışlardan örnek koşular seçer, **kazanan ve tüm yarış sonu
 // alanlarını gizler**, koşuyu hem yerel uzman kopyasına (`localAstraCore`) hem — istenirse —

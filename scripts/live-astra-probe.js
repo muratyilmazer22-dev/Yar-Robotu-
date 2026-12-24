@@ -1,4 +1,4 @@
-// Canlı üretim DOM sondası (v339.0): gerçek bülteni yapıştırır, Şef panelini bekler ve
+// Canlı üretim DOM sondası (v340.0): gerçek bülteni yapıştırır, Şef panelini bekler ve
 // motor rozetini/sürpriz radarını/4 adım bloğunu okur. Konsol hataları ve istisnalar toplanır.
 const { spawn } = require('child_process');
 const fs = require('fs');
