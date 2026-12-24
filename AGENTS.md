@@ -11,7 +11,8 @@
   3. **Tek çizim garantisi:** `startupHeavyPromise` + `resolveStartupHeavy`; `startupHeavyDone` artık `finally`'de. `applyLateStartupRestore` ağır kuyruğu **bekler**, sonra içerik imzasını karşılaştırır (değişmediyse yeniden çizmez).
   4. **Açılışta çift ayrıştırma yok:** kayıtlı taslak varsa hipodrom/birim fiyat + şerit denetimi ağır kuyruğa taşınır (`startupStripRefresh`), şerit ayrı görevde tazelenir (`stage: "strip"`).
   5. **Boşta zamanlama:** yeni `scheduleIdleTask(fn, timeout)`; eğitim raporu idle (`timeout 1200`), öğrenme hidrasyonu idle (`timeout 2500`) — sabit 150 ms zamanlayıcı kaldırıldı.
-  6. **Hafıza hijyeni:** `hydrateLearningState` **tek uçuş** (`learningHydrationPromise`) → mükerrer GET/render yok; `renderLearningCenter` **imza kapılı** (`learningCenterSignature`: durum sürümü + kaynak + sayaçlar) → aynı girdiyle ikinci DOM yazımı yok.
+  6. **Öğrenme güncellemesi boşta:** `scheduleLearningUpdate` artık `scheduleIdleTask` (taban **1500 ms**) kullanır; `runLearningUpdate` iki motor arasında ve kayıttan önce kare bırakır, eskiyen plan `learningUpdateToken` ile iptal edilir. Canlı ölçümde analizden ~1,2 s sonra ana iş parçacığına giren arşiv taraması **~1,5 s tek blok** üretiyordu (kullanıcı tam o anda sekme değiştiriyordu); hesap ve kayıt aynı.
+  7. **Hafıza hijyeni:** `hydrateLearningState` **tek uçuş** (`learningHydrationPromise`) → mükerrer GET/render yok; `renderLearningCenter` **imza kapılı** (`learningCenterSignature`: durum sürümü + kaynak + sayaçlar) → aynı girdiyle ikinci DOM yazımı yok.
 - **ÖLÇÜM (aynı hafıza, aynı kart; long task toplamı / en büyük tek blok):**
 
   | senaryo | v340.0 | v341.0 |

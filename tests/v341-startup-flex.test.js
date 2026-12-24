@@ -80,6 +80,11 @@ test('v341 ağır yan işler boşta çalışır: eğitim raporu ve öğrenme hid
   const run = sliceBetween(script, 'async function runStartupHeavyWork()', 'function flushStartupCouponRender()');
   assert.match(run, /scheduleIdleTask\(\(\) => \{\n      renderTrainingReport\(\);/, 'eğitim raporu boşta');
   assert.match(script, /scheduleIdleTask\(\(\) => \{ void hydrateLearningState\(\); \}, 2500\)/, 'hidrasyon boşta');
+  // Öğrenme güncellemesi (arşiv taraması) analizden sonra boşta çalışır; eskiyen plan iptal edilir.
+  assert.match(script, /scheduleIdleTask\(\(\) => \{\n    if \(token !== learningUpdateToken\) return;\n    void runLearningUpdate\(\);\n  \}, Math\.max\(delay, 1500\)\)/, 'öğrenme güncellemesi boşta');
+  const learn = sliceBetween(script, 'async function runLearningUpdate() {', 'function percentText(value)');
+  assert.match(learn, /await nextPaintSlice\(\);\n    const ledger = engine\.learnFromTelemetry/, 'iki motor arasında kare');
+  assert.match(learn, /await nextPaintSlice\(\);\n    await saveState\(\{ updateViews: false \}\);/, 'kayıttan önce kare');
   assert.doesNotMatch(script, /setTimeout\(\(\) => void hydrateLearningState\(\), 150\)/, 'sabit 150 ms zamanlayıcı kaldırıldı');
 });
 
