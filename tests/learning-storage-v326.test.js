@@ -27,8 +27,11 @@ test('v326.0 normalize edilmemiş kayıt güvenli ve deterministik duruma çevri
     processed: ['a', 'a', 5, 'b']
   });
   assert.equal(state.robotScorecards.maiden.contexts['izmir|kum|maiden|yerli'].factor, 1.09);
-  assert.equal(state.robotScorecards.maiden.overall.factor, 1.15);
-  assert.equal(state.orchestrator.overall.factor, 0.85);
+  // v340.0: saklanan katsayı NİHAİ bantla (0,50–1,50) sınırlanır; ±%15 adım sınırı yalnız
+  // güncelleme anında uygulanır. Önce burada 1,15 / 0,85 bekleniyordu çünkü adım sınırı
+  // saklanan değere de uygulanıyordu → öğrenilmiş katsayı her kayıtta sessizce kırpılıyordu.
+  assert.equal(state.robotScorecards.maiden.overall.factor, 1.5);
+  assert.equal(state.orchestrator.overall.factor, 0.5);
   assert.equal(state.riskThresholds['maiden|kum|izmir'].minPicks, 6);
   assert.equal(state.ledger.length, 1);
   assert.deepEqual(state.processed, ['a', 'b']);

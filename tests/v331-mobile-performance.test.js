@@ -33,7 +33,7 @@ test('bulletin input is debounced once (300 ms) and never saves/parses per keyst
   // Yapıştırma akışı korunur: elle fiyat kilidi sıfırlanır, otomatik analiz 600 ms'de tetiklenir.
   const paste = script.slice(script.indexOf('addEventListener("paste", () => {'));
   assert.ok(paste.indexOf('resetUnitPriceAuto();') > -1 && paste.indexOf('resetUnitPriceAuto();') < paste.indexOf('scheduleVenueDetection(0);'));
-  assert.match(paste.slice(0, 900), /setTimeout\(tryAutoAnalyze, 600\)/);
+  assert.match(paste.slice(0, 900), /setTimeout\(tryAutoAnalyze, 200\)/);
 });
 
 test('analysis loop yields per race with a paint-aware slice and a real progress meter', () => {
@@ -87,14 +87,14 @@ test('PWA installs full screen: manifest + iOS metas + relative service worker s
   assert.match(html, /<link rel="manifest" href="\.\/manifest\.webmanifest">/);
   // SW göreli kayıt: GitHub Pages alt dizininde de aynı kapsamla çalışır.
   assert.match(script, /navigator\.serviceWorker\.register\("\.\/service-worker\.js"/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v339\.0";/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v340\.0";/);
 });
 
 test('version stamps agree and the scoring/coupon core is untouched', () => {
-  assert.match(script, /const APP_VERSION = "v339\.0";/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v339\.0";/);
-  assert.match(html, /id="buildVersion"[^>]*>Sürüm v339\.0</);
-  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v339\.0`/);
+  assert.match(script, /const APP_VERSION = "v340\.0";/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v340\.0";/);
+  assert.match(html, /id="buildVersion"[^>]*>Sürüm v340\.0</);
+  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v340\.0`/);
   // Frozen çekirdek hash'leri manifestle birebir: puanlama/kupon dosyaları bu sürümde değişmedi.
   const frozen = JSON.parse(read('lib/frozen-manifest.json'));
   const entries = Array.isArray(frozen) ? frozen : Object.entries(frozen.files || frozen);

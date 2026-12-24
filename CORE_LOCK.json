@@ -30,8 +30,8 @@
   "approvals": [
     {
       "file": "lib/learning-storage.js",
-      "sha256": "52ca6b2e054b25a798a4a5acb304ec31fe218c12bcf1dde9e31ec704cd77092e",
-      "reason": "ÖLÇÜLMÜŞ GERÇEK KUSUR: bulut adaptörü PUT isteğini ?key= sorgusu olmadan gönderiyordu; /api/learning-sync anahtarı sorgudan okuduğu için HER Supabase learning_state yazması 400 invalid_key ile düşüyordu (GET çalıştığı için okuma varmış gibi görünüyordu). Kanıt: PUT /api/learning-sync → 400; sorgu eklendikten sonra 200. Yalnız tek satır URL; puanlama/kupon/parser/birim fiyat çekirdeği (20 dondurulmuş dosya) DEĞİŞMEDİ.",
+      "sha256": "f4de0aaa67f244920b5ca55c8970521925cbe4fdb8716402b373d0ca0fd399a8",
+      "reason": "v340.0 ÖLÇÜLMÜŞ GERÇEK KUSUR: normalizeBucket saklanan katsayıya ±%15 ADIM penceresini uyguluyordu (clampFactor). Sonuç: ulaşılabilir katsayı aralığı 0,50-1,50 değil 0,85-1,15 oluyordu ve öğrenilmiş değer her normalize/save/load turunda sessizce kırpılıyordu. Kanıt (gerçek motor, 40 kusursuz gözlem): motor 1,175 üretti → save sonrası 1,15; 0,80 katsayı 0,85'e yükseltiliyordu. Düzeltme: saklanan değer yalnız nihai bantla (finalFactor 0,50-1,50) sınırlanır; ±%15 adım sınırı güncelleme yolunda (learning-engine stepFactor) aynen kalır. Puanlama ağırlıkları, KURAL A/B, kolon matematiği ve birim fiyat DEĞİŞMEDİ. Regresyon: tests/v340-perf-memory.test.js.",
       "by": "muratyilmazer22-dev",
       "date": "2026-12-24"
     }
@@ -58,7 +58,7 @@
     "lib/parser-guard.js": "2a797d1ba408b90cd911c49dfd7927fd94313078dd9a03fca90bcce1347ddc28",
     "lib/master-audit-gate.js": "6d77854d7ee35280f01c9989b812a5e639b44e119eb29b924d6191d17e52dcb9",
     "lib/unit-price.js": "866d396adb1ac126fdf600d6667b4ca75ac30345328a9121be8180bbbfcd8977",
-    "lib/learning-storage.js": "52ca6b2e054b25a798a4a5acb304ec31fe218c12bcf1dde9e31ec704cd77092e",
+    "lib/learning-storage.js": "f4de0aaa67f244920b5ca55c8970521925cbe4fdb8716402b373d0ca0fd399a8",
     "lib/learning-engine.js": "10d950661f59ae5e0edfa0c5bd10beb4a8890a9575965c4a634e6bead2b26574",
     "api/learning-sync.js": "2fe8d5de85db669091ef7bfadbb11753b77110ad42399bddaf4b96da0ff20540",
     "config/rules.json": "394dbc7ced8bb31e1daad1ce9f82119795ed96e26a8578571b2b66c6d9efff65"

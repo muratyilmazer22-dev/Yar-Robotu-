@@ -67,7 +67,7 @@ function clip(value, length = 240) {
 // ---------------------------------------------------------------- prompt
 // Yalnız sayı/etiket taşır. Uzunluk sınırı aşılırsa at sayısı ve ayak sayısı kırpılır:
 // kota koruması, "ham bülten gönderme" kuralının ikinci ayağıdır.
-// v339.0 — YEREL UZMAN KOPYASI (`localAstraCore`). Uç, canlı modelden ÖNCE deterministik
+// v340.0 — YEREL UZMAN KOPYASI (`localAstraCore`). Uç, canlı modelden ÖNCE deterministik
 // uzman raporunu üretir: (a) modele denetlenecek somut kanıt olarak verilir, (b) model/anahtar/
 // kota/zaman aşımı yoksa AYNI rapor istemciye döner (kesintisiz devir teslim).
 let LOCAL_CORE = null;
@@ -87,7 +87,26 @@ function localCoreDigest(report) {
     contradictions: (report.steps?.contradictionAudit?.rows || []).slice(0, 6),
     traps: (report.favoriteRisks || []).slice(0, 6).map((row) => ({ leg: row.leg, number: row.number, severity: row.severity, riskScore: row.riskScore, risks: (row.risks || []).slice(0, 2) })),
     sleepers: (report.sleepers || []).slice(0, 6).map((row) => ({ leg: row.leg, number: row.number, sleeperScore: row.sleeperScore, evidence: (row.evidence || []).slice(0, 3) })),
-    coupon: report.coupon
+    coupon: report.coupon,
+    // v340.0: esnek tartım + ayak kapsamı (canlı Şef bunları denetler; matematik değişmez).
+    flexible: report.flexible
+      ? {
+        initiatives: (report.flexible.initiatives || []).slice(0, 4).map((row) => ({ leg: row.leg, number: row.number, balance: row.balance, families: row.families })),
+        conflicts: (report.flexible.legs || []).map((entry) => ({ leg: entry.leg, conflicts: (entry.conflicts || []).slice(0, 3) }))
+      }
+      : null,
+    coverage: report.coverage
+      ? {
+        unitPrice: report.coverage.unitPrice,
+        budget: report.coverage.budget,
+        columnsNow: report.coverage.columnsNow,
+        columnsSuggested: report.coverage.columnsSuggested,
+        costNow: report.coverage.costNow,
+        costSuggested: report.coverage.costSuggested,
+        withinBudget: report.coverage.withinBudget,
+        rows: (report.coverage.rows || []).map((row) => ({ leg: row.leg, mode: row.mode, risk: row.risk, countNow: row.countNow, countSuggested: row.countSuggested, reason: clip(row.reason, 90) }))
+      }
+      : null
   };
 }
 
@@ -189,7 +208,14 @@ const SYSTEM_PROMPT = [
   '8. KISA YANIT ZORUNLU: en fazla 2 favorite_risks, 2 sleepers; her maddede en fazla 2 kanıt cümlesi,',
   '   summary ve note en fazla 1 cümle, advice ve notes en fazla 2 madde. Uzun açıklama yazma.',
   '9. `local_core` alanı yerel uzman kopyasının (deterministik) bulgularıdır. Onu DENETLE: katılmadığın',
-  '   maddeyi gerekçesiyle düzelt, katıldığın maddeyi kanıtıyla güçlendir. Veride olmayan at/ayak ekleme.'
+  '   maddeyi gerekçesiyle düzelt, katıldığın maddeyi kanıtıyla güçlendir. Veride olmayan at/ayak ekleme.',
+  '10. ESNEK MUHAKEME (v340.0): ağır sıklet, tempo baskısı, sınıf farkı ve pist şartlarını TEK bir kurala',
+  '   bağlı kalarak değerlendirme; aileleri BİRLİKTE tart. En az üç aile aynı atı destekliyorsa (ör. hafif kilo +',
+  '   tempodan fayda + pist/mesafe uyumu) inisiyatif al ve gerekçeyi sayıyla yaz. Aileler çelişiyorsa ısrar etme;',
+  '   çelişkiyi ve hangi verinin eksik olduğunu söyle. Veri yoksa o aileyi hiç kullanma.',
+  '11. AYAK KAPSAMI (v340.0): `local_core.coverage` ayak bazında kapsam önerisidir (temiz onaylı ayakta',
+  '   daraltma/banko, riskli ayakta sürpriz adayı veya güvenli alternatif). Onu DENETLE ve hangi ayakta kapsamın',
+  '   daraltılması/genişletilmesi gerektiğini söyle. Kolon sayısını, bütçeyi ve kupon matematiğini SEN değiştirme.'
 ].join('\n');
 
 // ---------------------------------------------------------------- provider

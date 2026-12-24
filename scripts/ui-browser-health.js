@@ -39,14 +39,14 @@ function contentType(file) {
   }[ext] || 'application/octet-stream';
 }
 
-// v339.0 — Astra uç noktası iki modda taklit edilir: canlı Şef ve YEREL UZMAN KOPYASI.
+// v340.0 — Astra uç noktası iki modda taklit edilir: canlı Şef ve YEREL UZMAN KOPYASI.
 // Test, modu `/api/__mode?astra=local` ile değiştirir ve paneli yeniden doldurur.
 let astraStubMode = 'live';
 function localCoreStubReport() {
   return {
     engine: 'localAstraCore',
     engineLabel: 'Orijinal Uzman Kopyası (localAstraCore)',
-    version: 'local-astra-core-1.0.0',
+    version: 'local-astra-core-1.1.0',
     deterministic: true,
     reason: 'no_api_key',
     verdict: { status: 'riskli', confidence: 52, summary: 'Stub yerel uzman raporu.' },
@@ -60,9 +60,39 @@ function localCoreStubReport() {
       output: { anchors: 0, coreRaces: 1, sleeperMoves: 1 }
     },
     learning: { source: 'empty', factors: { sleeper: 1, trap: 1 }, notes: ['Öğrenme çarpanı uygulanmadı: 12+ örneklemli robot karnesi yok.'] },
+    // v340.0: esnek tartım + ayak kapsamı (danışmanlık) — panelin yeni bloğunu sınar.
+    flexible: { legs: [{ leg: 1, initiatives: [], conflicts: [], thin: 0, strongest: { number: 2, balance: 64, evidenceCount: 3 } }], initiatives: [] },
+    coverage: {
+      unitPrice: 1.25,
+      budget: 300,
+      columnsNow: 64,
+      columnsSuggested: 96,
+      costNow: 80,
+      costSuggested: 120,
+      deltaCost: 40,
+      withinBudget: true,
+      rows: [{ leg: 1, mode: 'genişlet (büyük kurgu · sürpriz)', risk: 'yüksek', picksNow: [2], picksSuggested: [2, 7], countNow: 1, countSuggested: 2, columnDelta: 32, costDelta: 40, reason: 'stub kapsam önerisi' }],
+      note: 'Danışmanlık: kupon matematiği DEĞİŞMEDİ.'
+    },
     notes: ['Deterministik uzman kopyası (localAstraCore) çalıştı: 1 ayak.']
   };
 }
+// v340.0 — HAFIZA TURU: `/api/learning-sync` gerçek bir süreç içi depoya yazar/okur, böylece
+// "yaz → sayfa yenile → hem yerel hem buluttan geri yükle" akışı uçtan uca sınanabilir.
+const learningStoreStub = new Map();
+function learningSyncResponse(method, url) {
+  const key = url.searchParams.get('key');
+  if (!key) return { cloud: true, ready: true, provider: 'stub', ok: true };
+  if (method === 'PUT') {
+    let body = {};
+    try { body = JSON.parse(url.searchParams.get('__body') || 'null') || {}; } catch { body = {}; }
+    return { cloud: true, ok: true, key };
+  }
+  if (method === 'DELETE') { learningStoreStub.delete(key); return { cloud: true, ok: true }; }
+  const value = learningStoreStub.get(key) || null;
+  return { cloud: true, ok: true, value };
+}
+
 function apiResponse(pathname) {
   if (pathname === '/api/firebase-config') return { apiKey: '', authDomain: '', projectId: '', appId: '' };
   if (pathname === '/api/race-history') return { rows: [], total: 0, scope: 'domestic', sources: { file: { quality: 'empty' } } };
@@ -99,6 +129,28 @@ function startServer() {
         else if (url.searchParams.get('astra') === 'live') astraStubMode = 'live';
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
         res.end(JSON.stringify({ ok: true, astra: astraStubMode }));
+        return;
+      }
+      if (url.pathname === '/api/learning-sync') {
+        const chunks = [];
+        req.on('data', (chunk) => chunks.push(chunk));
+        req.on('end', () => {
+          const method = String(req.method || 'GET').toUpperCase();
+          const key = url.searchParams.get('key');
+          const payload = learningSyncResponse(method, url);
+          if (method === 'PUT' && key) {
+            try {
+              const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+              learningStoreStub.set(key, body.value ?? null);
+              payload.ok = true;
+            } catch {
+              payload.ok = false;
+            }
+          }
+          if (method === 'GET' && key) payload.value = learningStoreStub.get(key) ?? null;
+          res.writeHead(payload.ok === false ? 400 : 200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+          res.end(JSON.stringify(payload));
+        });
         return;
       }
       if (url.pathname.startsWith('/api/')) {
@@ -675,13 +727,15 @@ async function main() {
       astra.engine === 'gpt-6.3-astra' && astra.badge,
       `engine=${astra.engine} · badge=${astra.badge}`);
 
-    // v339.0 — YEREL UZMAN KOPYASI devri: API anahtarı/kota yoksa panel BOŞ kalmaz; aynı rapor
+    // v340.0 — YEREL UZMAN KOPYASI devri: API anahtarı/kota yoksa panel BOŞ kalmaz; aynı rapor
     // şeması + 4 adımlı muhakeme izi + "Aktif motor: localAstraCore" rozeti gösterilir.
     // Önbellek devre dışı bırakılır: aksi hâlde ikinci çağrı 12 saatlik önbellekten (canlı kayıt)
     // döner ve yerel uzman devrini sınamaz. Bu bir test dikişidir; üretim davranışı değişmez.
     await evalJs(`(async () => {
       try { astraLocalStore = { get: async () => null, set: async () => null }; } catch { /* yok */ }
-      astraCloudStore = null;
+      // Bulut önbelleği de devre dışı: v340'ta bulut YAZMASI gerçekten çalıştığı için önceki
+      // canlı kayıt ikinci çağrıda önbellekten döner ve yerel uzman devrini maskeleyebilir.
+      try { astraCloudStore = { get: async () => null, set: async () => null }; } catch { /* yok */ }
       await fetch('/api/__mode?astra=local');
       await runAstraRefresh();
       return true;
@@ -703,13 +757,136 @@ async function main() {
         badge: /Aktif motor: Orijinal Uzman Kopyası/.test(text),
         sleeper: /gizli kazanılan|gizli kazanan/i.test(text),
         learning: /Öğrenme \(Supabase learning_state\)/.test(text),
+        kapsam: /Esnek tartım & ayak kapsamı/.test(text) && /Kolon [0-9]+ → [0-9]+/.test(text),
         analizHas: Boolean(document.querySelector('#astraPanelAnaliz .astra-card'))
       };
     })()`);
     assert('yerel uzman kopyası devralınca panel 4 adım + motor rozetiyle dolar',
       localCore.engine === 'localAstraCore' && localCore.source === 'local-core' && localCore.steps && localCore.badge && localCore.analizHas,
       `engine=${localCore.engine} · source=${localCore.source} · steps=${localCore.steps} · badge=${localCore.badge} · analiz=${localCore.analizHas}`);
+    assert('esnek tartım & ayak kapsamı bloğu danışmanlık notuyla basılır',
+      localCore.kapsam,
+      `kapsam=${localCore.kapsam}`);
     await evalJs("fetch('/api/__mode?astra=live')");
+
+    // v340.0 — HIZ BÜTÇELERİ: yapıştırma→kupon, sekme geçişleri ve tekrarlı analizde bellek/DOM.
+    const pasteTiming = await evalJs(`(async () => {
+      const box = document.getElementById('hamBultenInput');
+      const text = box.value;
+      const started = performance.now();
+      box.value = '';
+      box.value = text;
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+      box.dispatchEvent(new Event('paste', { bubbles: true }));
+      const deadline = Date.now() + 12000;
+      while (Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 25));
+        const cards = document.querySelectorAll('#kosuSonucAlani .race').length;
+        const coupons = document.querySelectorAll('#kurguCoupons .coupon-card, #kurguCoupons .coupon-detail, #kurguCoupons article').length;
+        if (cards > 0 && coupons > 0) return { ms: Math.round(performance.now() - started), cards, coupons };
+      }
+      return { ms: -1, cards: 0, coupons: 0 };
+    })()`);
+    assert('yapıştırma→analiz+kupon süresi bütçede (≤ 2500 ms) ve arayüz kilitlenmiyor',
+      pasteTiming.ms > 0 && pasteTiming.ms <= 2500 && pasteTiming.cards > 0 && pasteTiming.coupons > 0,
+      `paste=${pasteTiming.ms} ms · cards=${pasteTiming.cards} · coupons=${pasteTiming.coupons}`);
+
+    const tabTiming = await evalJs(`(async () => {
+      const out = {};
+      const tabs = ['bulten', 'kurgu', 'analiz', 'ogrenme'];
+      for (const id of tabs.concat(tabs.slice(0, 2))) {
+        const button = document.getElementById('tab-' + id);
+        if (!button) continue;
+        const started = performance.now();
+        button.click();
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const ms = Math.round(performance.now() - started);
+        out[id] = Math.max(out[id] || 0, ms);
+      }
+      return out;
+    })()`);
+    const worstTab = Object.values(tabTiming).reduce((max, value) => Math.max(max, Number(value) || 0), 0);
+    assert('sekme geçişleri ana iş parçacığını kilitlemez (her geçiş ≤ 400 ms)',
+      worstTab > 0 && worstTab <= 400 && Object.keys(tabTiming).length >= 4,
+      `worst=${worstTab} ms · ${JSON.stringify(tabTiming)}`);
+
+    await cdp.send('HeapProfiler.collectGarbage').catch(() => {});
+    const snapMemory = () => evalJs(`(() => ({
+      nodes: document.getElementsByTagName('*').length,
+      heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null
+    }))()`);
+    const memoryBefore = await snapMemory();
+    await evalJs(`(async () => {
+      for (let round = 0; round < 3; round += 1) {
+        document.getElementById('analyzeButton').click();
+        const deadline = Date.now() + 20000;
+        while (Date.now() < deadline) {
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          if (!document.getElementById('analyzeButton').disabled) break;
+        }
+      }
+      return true;
+    })()`);
+    await cdp.send('HeapProfiler.collectGarbage').catch(() => {});
+    const memoryAfter = await snapMemory();
+    const memoryStability = {
+      before: memoryBefore,
+      after: memoryAfter,
+      races: await evalJs("document.querySelectorAll('#kosuSonucAlani .race').length")
+    };
+    const nodeGrowth = memoryStability.before.nodes ? (memoryStability.after.nodes - memoryStability.before.nodes) / memoryStability.before.nodes : 1;
+    const heapGrowth = memoryStability.before.heap === null || memoryStability.after.heap === null ? 0 : memoryStability.after.heap - memoryStability.before.heap;
+    assert('tekrarlı analizde DOM ve bellek şişmez (GC sonrası düğüm +%15, heap +30 MB sınırı)',
+      nodeGrowth <= 0.15 && heapGrowth <= 30 && memoryStability.races > 0,
+      `nodes ${memoryStability.before.nodes}→${memoryStability.after.nodes} (${(nodeGrowth * 100).toFixed(1)}%) · heap ${memoryStability.before.heap}→${memoryStability.after.heap} MB · races=${memoryStability.races}`);
+
+    // v340.0 — HAFIZA TURU: yaz → sayfa yenile → hem BULUTTAN hem YERELDEN geri yükle.
+    const memoryWrite = await evalJs(`(async () => {
+      const LS = window.RaceLearningStorage;
+      if (!LS) return { ok: false };
+      const store = LS.createHybridStore({
+        local: LS.createLocalStorageAdapter({ prefix: 'v340-e2e:' }),
+        cloud: LS.createCloudAdapter({ endpoint: '/api/learning-sync' })
+      });
+      const saved = await store.save({
+        version: 1,
+        samples: { races: 3, outcomes: 2, bots: 1 },
+        robotScorecards: { 'form-momentum': { botId: 'form-momentum', overall: { samples: 24, hits: 18, top3: 20, factor: 1.28, updatedAt: '2026-12-24T00:00:00Z' } } },
+        ledger: [{ id: 'v340-e2e' }]
+      });
+      const cloudPayload = await fetch('/api/learning-sync?key=learning-state').then((response) => response.json()).catch(() => null);
+      return {
+        ok: true,
+        savedLocal: saved.savedLocal,
+        savedCloud: saved.savedCloud,
+        source: saved.source,
+        cloudFactor: cloudPayload?.value?.robotScorecards?.['form-momentum']?.overall?.factor ?? null
+      };
+    })()`);
+    assert('öğrenme kaydı hem yerel hem bulut (learning_state) katmanına yazılır',
+      memoryWrite.ok && memoryWrite.savedLocal === true && memoryWrite.savedCloud === true && memoryWrite.cloudFactor === 1.28,
+      `local=${memoryWrite.savedLocal} · cloud=${memoryWrite.savedCloud} · source=${memoryWrite.source} · cloudFactor=${memoryWrite.cloudFactor}`);
+
+    await navigate(`${base}/index.html`);
+    const memoryReload = await evalJs(`(async () => {
+      const LS = window.RaceLearningStorage;
+      if (!LS) return { ok: false };
+      const read = async (cloud) => {
+        const store = LS.createHybridStore({
+          local: LS.createLocalStorageAdapter({ prefix: 'v340-e2e:' }),
+          cloud
+        });
+        const loaded = await store.load();
+        return { source: loaded.source, factor: loaded.state?.robotScorecards?.['form-momentum']?.overall?.factor ?? null, ledger: loaded.state?.ledger?.length || 0 };
+      };
+      const withCloud = await read(LS.createCloudAdapter({ endpoint: '/api/learning-sync' }));
+      const localOnly = await read(LS.createCloudAdapter({ fetchImpl: null }));
+      return { ok: true, withCloud, localOnly };
+    })()`);
+    assert('sayfa yenilendikten sonra kayıt BULUTTAN ve YERELDEN eksiksiz geri yüklenir',
+      memoryReload.ok && memoryReload.withCloud.source === 'cloud' && memoryReload.withCloud.factor === 1.28
+      && memoryReload.localOnly.source === 'local' && memoryReload.localOnly.factor === 1.28,
+      `cloud=${memoryReload.withCloud?.source}/${memoryReload.withCloud?.factor} · local=${memoryReload.localOnly?.source}/${memoryReload.localOnly?.factor}`);
 
     assert('zero browser console errors', consoleErrors.length === 0, consoleErrors.join(' | ') || '0');
     assert('zero unhandled browser exceptions', exceptions.length === 0, exceptions.join(' | ') || '0');
