@@ -523,14 +523,26 @@ test('v338: istemci ucunun çağırdığı API yolları gerçek fonksiyonlara ç
 });
 
 // ------------------------------------------------------------------ çekirdek değişmezliği
-test('v338: ÇEKİRDEK HASH DEĞİŞMEDİ — CORE_LOCK.json birebir (Aşama 1 kanıtı)', () => {
+test('v338: ÇEKİRDEK HASH DEĞİŞMEDİ — baseline korunur, istisnalar onay defterinde', () => {
   const { verify } = require('../scripts/core-lock');
   const result = verify();
-  assert.equal(result.ok, true, `değişen: ${result.changed.join(', ')}`);
+  assert.equal(result.ok, true, `değişen: ${result.changed.join(', ')} · onaysız: ${(result.unapproved || []).join(', ')}`);
   assert.equal(Object.keys(result.files).length, 25);
   // Dondurulmuş 20 dosyanın hash'i frozen-manifest ile de birebir olmalı.
   const frozen = JSON.parse(read('lib/frozen-manifest.json')).files;
   for (const [file, hash] of Object.entries(frozen)) {
     assert.equal(result.files[file], hash, `${file} frozen hash birebir`);
   }
+  // BASELINE (Aşama 1) korunur; her sapma TAM hash'li bir onay kaydı taşır.
+  const lock = JSON.parse(read('CORE_LOCK.json'));
+  assert.equal(Object.keys(lock.baseline).length, 25);
+  const drifted = Object.keys(lock.baseline).filter((file) => lock.baseline[file] !== lock.files[file]);
+  for (const file of drifted) {
+    const approval = (lock.approvals || []).find((entry) => entry.file === file && entry.sha256 === lock.files[file]);
+    assert.ok(approval && approval.reason && approval.by && approval.date, `${file}: onay kaydı eksik`);
+  }
+  // Deterministik MOTOR çekirdeği sapamaz (puanlama/parser/kupon/kolon/birim fiyat).
+  const engineCore = ['scoring.js', 'parser.js', 'lib/coupon-protection.js', 'lib/column-allocation.js',
+    'lib/coupon-optimizer.js', 'lib/pipeline.js', 'lib/chaos-legs.js', 'lib/ekuri.js', 'lib/unit-price.js'];
+  for (const file of engineCore) assert.ok(!drifted.includes(file), `motor çekirdeği değişmiş: ${file}`);
 });
