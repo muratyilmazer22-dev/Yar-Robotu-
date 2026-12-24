@@ -48,6 +48,18 @@ function apiResponse(pathname) {
   if (pathname === '/api/user-memory') return { memory: null };
   if (pathname === '/api/fiction-documents') return { documents: [] };
   if (pathname === '/api/backtest') return { ok: true, evaluatedRaces: 0 };
+  if (pathname === '/api/astra-orchestrator') {
+    return {
+      ok: true,
+      model: 'gpt-6.3-astra',
+      report: {
+        verdict: { status: 'dikkat', confidence: 61, summary: 'Stub Şef raporu: favori ağır sıklette.' },
+        favoriteRisks: [], sleepers: [],
+        coupon: { anchors: [], coreRaces: [], sleeperMoves: [], advice: ['Stub danışmanlık'] },
+        notes: ['stub']
+      }
+    };
+  }
   return {};
 }
 
@@ -597,6 +609,32 @@ async function main() {
     })()`);
     assert('cross-coupon insurance is reported for two altılı pools', insurance.present && /Çapraz Kupon Sigortası/.test(insurance.text),
       `pools=${insurance.pools} · ${insurance.text}`);
+
+    // v338 — Baş Orkestratör Şef: deterministik çıktı çizildikten sonra kendi panelini doldurur,
+    // iki sekmede de aynı kart vardır ve kaynak etiketi Astra ucunu gösterir (ağ yolu gerçek).
+    const astra = await evalJs(`(async () => {
+      const deadline = Date.now() + 8000;
+      let state = '';
+      while (Date.now() < deadline) {
+        state = document.querySelector('#astraPanelKurgu .astra-card')?.getAttribute('data-astra-state') || '';
+        if (state === 'done') break;
+        await new Promise((resolve) => setTimeout(resolve, 150));
+      }
+      const kurgu = document.querySelector('#astraPanelKurgu');
+      const analiz = document.querySelector('#astraPanelAnaliz');
+      const card = kurgu?.querySelector('.astra-card');
+      return {
+        state,
+        source: card?.getAttribute('data-astra-source') || '',
+        title: /Baş Orkestratör Şef/.test(kurgu?.textContent || ''),
+        analizHas: Boolean(analiz?.querySelector('.astra-card')),
+        radar: /Gizli Sürpriz Radarı/.test(kurgu?.textContent || ''),
+        notice: /matematiği değişmedi/i.test(kurgu?.textContent || '')
+      };
+    })()`);
+    assert('Baş Orkestratör Şef paneli arka planda dolar (kurgu + analiz)',
+      astra.state === 'done' && astra.source === 'astra' && astra.title && astra.analizHas && astra.radar && astra.notice,
+      `state=${astra.state} · source=${astra.source} · radar=${astra.radar} · analiz=${astra.analizHas}`);
 
     assert('zero browser console errors', consoleErrors.length === 0, consoleErrors.join(' | ') || '0');
     assert('zero unhandled browser exceptions', exceptions.length === 0, exceptions.join(' | ') || '0');

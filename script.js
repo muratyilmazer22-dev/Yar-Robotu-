@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v337.0";
+const APP_VERSION = "v338.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -831,6 +831,8 @@ function resetBulletinSession() {
   $("bultenOnizleme")?.replaceChildren();
   $("dogrulamaRaporuAlani")?.replaceChildren();
   $("kurguCoupons")?.replaceChildren();
+  // v338.0 — Baş Orkestratör Şef paneli de önceki bültene ait veri göstermez.
+  astraResetPanels();
   renderTrackerRobotBadge();
   renderRankingChangeWarning();
 }
@@ -4970,6 +4972,187 @@ function renderTrackerRobotBadge() {
     target.innerHTML = hasBulletin ? trackerRobotBadgeMarkup() + trackerRobotBotsMarkup() : "";
   }
 }
+// ============================================================================
+// v338.0 — BAŞ ORKESTRATÖR ŞEF (GPT-6.3 Astra) · ÜST KATMAN / DANIŞMANLIK
+// ----------------------------------------------------------------------------
+// Deterministik robot çıktıları ÖNCE çizilir; Şef çağrısı arka planda (12 s zaman aşımı)
+// çalışır ve YALNIZ kendi panelini yazar. Puanlama, kolon matematiği (KURAL A/B), birim
+// fiyat ve arşiv DEĞİŞMEZ. Aynı özet ikinci kez API'ye sorulmaz (IndexedDB + Supabase).
+let astraLocalStore = null;
+let astraCloudStore = null;
+let astraView = { status: "idle", result: null, input: null };
+let astraRequestToken = 0;
+let astraRefreshTimer = null;
+
+function astraModule() {
+  return window.RaceAstraOrchestrator || null;
+}
+function astraTargets() {
+  return [$("astraPanelAnaliz"), $("astraPanelKurgu")].filter(Boolean);
+}
+function astraBrowserStorage() {
+  try {
+    const probe = "__astra_probe__";
+    window.localStorage.setItem(probe, "1");
+    window.localStorage.removeItem(probe);
+    return window.localStorage;
+  } catch { return null; }
+}
+function astraLocalCache() {
+  const module = astraModule();
+  if (!module || astraLocalStore) return astraLocalStore;
+  astraLocalStore = module.createCache({ indexedDB: window.indexedDB, storage: astraBrowserStorage() });
+  return astraLocalStore;
+}
+function astraCloudCache() {
+  const module = astraModule();
+  if (!module || astraCloudStore) return astraCloudStore;
+  // Supabase `learning_state` yalnız gerçekten bağlıysa ikinci önbellek olarak kullanılır.
+  astraCloudStore = module.createCloudCache({ enabled: lastLearningSource === "cloud" });
+  return astraCloudStore;
+}
+function astraAnalysisRaces() {
+  return (Array.isArray(lastParsedRaces) ? lastParsedRaces : [])
+    .filter((race) => race && !race.finished)
+    .slice(0, 12);
+}
+function astraBuildInput() {
+  const module = astraModule();
+  if (!module) return null;
+  const races = astraAnalysisRaces();
+  if (!races.length) return null;
+  const rankedByRace = races.map((race) => scoreRace(race, { snapshot: analysisSnapshot }));
+  let context = null;
+  try { context = couponContext(); } catch { context = null; }
+  return module.buildInput({
+    races,
+    rankedByRace,
+    coupons: Object.values(lastCoupons || {}),
+    meta: {
+      city: context?.city || races[0]?.city || "",
+      date: context?.date || races[0]?.date || "",
+      country: context?.metadata?.countryCode || races[0]?.countryCode || "",
+      foreign: Boolean(bulletinIsForeign),
+      unitPrice: parseNumber($("birimInput")?.value),
+      budget: parseBudgetAmount($("butceInput")?.value),
+      poolOrdinals: (context?.poolPlan || []).map((pool) => pool.ordinal)
+    },
+    learningState: state.learningState,
+    ledger: state.robotLedger
+  });
+}
+function astraResetPanels() {
+  astraRequestToken += 1;
+  astraView = { status: "idle", result: null, input: null };
+  astraTargets().forEach((target) => { target.innerHTML = ""; });
+}
+function astraVerdictBadge(status) {
+  const label = status === "onay" ? "Onay" : status === "riskli" ? "Riskli" : "Dikkat";
+  const tone = status === "onay" ? "good" : "warn";
+  return `<span class="intel-badge ${tone}">${escapeHtml(label)}</span>`;
+}
+function astraHorseName(legNo, number) {
+  const leg = (astraView.input?.legs || []).find((item) => Number(item.leg) === Number(legNo));
+  const horse = (leg?.horses || []).find((item) => Number(item.n) === Number(number));
+  return horse ? escapeHtml(String(horse.name || "")) : "";
+}
+function astraPickText(pick) {
+  return `${Number(pick.leg) || "—"}. ayak #${Number(pick.number) || "—"}`;
+}
+function astraPanelMarkup() {
+  if (!astraView || astraView.status === "idle") return "";
+  const title = `<h3>Baş Orkestratör Şef (GPT-6.3 Astra) · Onay, Favori Riski &amp; Gizli Sürpriz Radarı</h3>`;
+  if (astraView.status === "loading") {
+    return `<section class="astra-card" data-astra-state="loading">${title}<p class="sub">Şef arka planda çalışıyor… Deterministik analiz ve kupon hazır; bu panel bağımsız dolar ve arayüzü kilitlemez.</p></section>`;
+  }
+  const result = astraView.result || {};
+  const report = result.report || {};
+  const sourceLabel = result.source === "astra"
+    ? `Astra · ${escapeHtml(String(result.model || ""))}`
+    : result.source && result.source.startsWith("cache")
+      ? `Önbellek (${escapeHtml(String(result.source))}) · ${escapeHtml(String(result.model || "Astra"))}`
+      : `Deterministik yedek (${escapeHtml(String(result.reason || "çevrimdışı"))})`;
+  const verdict = report.verdict || {};
+  const risks = Array.isArray(report.favoriteRisks) ? report.favoriteRisks : [];
+  const sleepers = Array.isArray(report.sleepers) ? report.sleepers : [];
+  const coupon = report.coupon || {};
+  const notes = Array.isArray(report.notes) ? report.notes : [];
+  const deterministic = astraView.input?.deterministic || {};
+  const riskItems = risks.map((row) => {
+    const name = astraHorseName(row.leg, row.number);
+    const severity = row.severity === "yüksek" ? `<span class="intel-badge warn">yüksek risk</span>` : `<span class="intel-badge">${escapeHtml(String(row.severity || "orta"))}</span>`;
+    const detail = (Array.isArray(row.risks) ? row.risks : []).map((item) => escapeHtml(String(item))).join(" · ");
+    const note = row.note ? `<br><span class="sub">${escapeHtml(String(row.note))}</span>` : "";
+    return `<li><strong>${Number(row.leg) || "—"}. ayak · #${Number(row.number) || "—"} ${name}</strong> ${severity}<br>${detail}${note}</li>`;
+  }).join("");
+  const sleeperItems = sleepers.map((row) => {
+    const name = astraHorseName(row.leg, row.number);
+    const evidence = (Array.isArray(row.evidence) ? row.evidence : []).map((item) => escapeHtml(String(item))).join(" · ");
+    const note = row.note ? `<br><span class="sub">${escapeHtml(String(row.note))}</span>` : "";
+    return `<li><strong>${Number(row.leg) || "—"}. ayak · #${Number(row.number) || "—"} ${name}</strong> <span class="intel-badge good">gizli kazanan</span><br><span class="astra-evidence">${evidence}</span>${note}</li>`;
+  }).join("");
+  const advice = (Array.isArray(coupon.advice) ? coupon.advice : []).map((item) => `<li>${escapeHtml(String(item))}</li>`).join("");
+  const anchors = (Array.isArray(coupon.anchors) ? coupon.anchors : []).map(astraPickText);
+  const moves = (Array.isArray(coupon.sleeperMoves) ? coupon.sleeperMoves : []).map(astraPickText);
+  const coreRaces = (Array.isArray(coupon.coreRaces) ? coupon.coreRaces : []).map((leg) => `${leg}. ayak`);
+  const couponLine = [
+    anchors.length ? `Çatı/banko: ${escapeHtml(anchors.join(", "))}` : "",
+    coreRaces.length ? `Ciddi rakip ayakları: ${escapeHtml(coreRaces.join(", "))}` : "",
+    moves.length ? `Sürpriz hamlesi: ${escapeHtml(moves.join(", "))}` : ""
+  ].filter(Boolean).join("<br>");
+  const notesMarkup = notes.length ? `<ul>${notes.map((item) => `<li>${escapeHtml(String(item))}</li>`).join("")}</ul>` : "";
+  return `<section class="astra-card" data-astra-state="done" data-astra-source="${escapeHtml(String(result.source || ""))}">
+      ${title}
+      <p class="sub">${astraVerdictBadge(verdict.status)}${Number.isFinite(Number(verdict.confidence)) && verdict.confidence !== null ? ` güven %${escapeHtml(String(verdict.confidence))}` : ""} · ${escapeHtml(String(verdict.summary || ""))}</p>
+      <p class="astra-source">Kaynak: ${sourceLabel} · ön tarama: ${(deterministic.favoriteRisks || []).length} favori riski · ${(deterministic.sleepers || []).length} sürpriz adayı · öğrenme örneği ${Number(astraView.input?.learning?.samples) || 0}</p>
+      <details${risks.length ? " open" : ""}><summary>Favori tuzağı denetimi (${risks.length})</summary>${risks.length ? `<ul>${riskItems}</ul>` : `<p class="sub">Ölçülen verilerle favori zayıf karnı işareti yok.</p>`}</details>
+      <details${sleepers.length ? " open" : ""}><summary>Şef'in gizli kazanan / sürpriz radarı (${sleepers.length})</summary>${sleepers.length ? `<ul>${sleeperItems}</ul>` : `<p class="sub">Puan sıralamasında 4.-10. bandında en az iki kanıtlı aday bulunmadı.</p>`}</details>
+      <details${couponLine || advice ? " open" : ""}><summary>Kurgu önerisi (danışmanlık)</summary>${couponLine ? `<p class="sub">${couponLine}</p>` : ""}${advice ? `<ul>${advice}</ul>` : ""}</details>
+      ${notesMarkup}
+      <p class="hint">Bu panel danışmanlıktır: puanlama, kolon dağıtımı (KURAL A/B), birim fiyat (1,25/1,00 TL) ve 6/6 matematiği değişmedi.</p>
+    </section>`;
+}
+function renderAstraPanels() {
+  const markup = astraPanelMarkup();
+  astraTargets().forEach((target) => { target.innerHTML = markup; });
+}
+function scheduleAstraRefresh(delay = 900) {
+  if (!astraModule()) return;
+  window.clearTimeout(astraRefreshTimer);
+  // Kare bırakılır: çağıran render yolu Şef'i BEKLEMEZ, deterministik çıktı önce boyanır.
+  astraRefreshTimer = window.setTimeout(() => {
+    astraRefreshTimer = null;
+    void runAstraRefresh();
+  }, Math.max(0, Number(delay) || 0));
+}
+async function runAstraRefresh() {
+  const module = astraModule();
+  if (!module) return;
+  const input = window.RaceErrorBoundary?.guard("astraInput", () => astraBuildInput(), null) ?? null;
+  if (!input || !Array.isArray(input.legs) || !input.legs.length) {
+    astraResetPanels();
+    return;
+  }
+  const token = ++astraRequestToken;
+  astraView = { status: "loading", result: null, input };
+  renderAstraPanels();
+  let result = null;
+  try {
+    result = await module.analyze({
+      input,
+      cache: astraLocalCache(),
+      cloudCache: astraCloudCache(),
+      timeoutMs: 12000
+    });
+  } catch (error) {
+    // Sessiz yedek: Şef çöktüyse deterministik rapor gösterilir, analiz/kupon etkilenmez.
+    result = { ok: false, source: "fallback", reason: "exception", report: module.fallbackReport(input, "exception") };
+  }
+  if (token !== astraRequestToken) return;
+  astraView = { status: "done", result: result || { source: "fallback", report: module.fallbackReport(input, "empty") }, input };
+  renderAstraPanels();
+}
+
 function renderKurguCoupons() {
   // A broken coupon view must never take the scoring screen down with it.
   try {
@@ -5112,6 +5295,9 @@ function renderKurguCouponsSafe() {
   if (adviceTarget) adviceTarget.innerHTML = sixOfSixMarkup();
   archiveCouponRecords(recommendation, hasUserBudget ? userBudget : null, unit);
   recommendation.pools.forEach((pool) => { if (pool.complete) renderPoolValueResult(pool.poolKey); });
+  // v338.0 — bütçe/birim değişiminde Şef paneli yeniden basılır; AĞA ÇIKILMAZ (kota koruması).
+  // Yeni Şef çağrısı yalnız yeni analizde yapılır.
+  if (astraView.status === "done") renderAstraPanels();
 }
 
 // v322.0 — Robot 4A/4B: yerli ve yabancı kurguları AYRI listelerde, eski kayıtları ezmeden arşivler.
@@ -5585,6 +5771,9 @@ async function runAnalysis(onProgress) {
   }
   // Kurgu is the landing tab: the coupon is the product, and the score table is a manual check.
   setTab("kurgu");
+  // v338.0 — deterministik analiz + kupon ÇİZİLDİKTEN sonra Şef arka planda çağrılır.
+  // `void`/setTimeout: render yolu beklemez, arayüz kilitlenmez.
+  scheduleAstraRefresh(400);
 }
 
 function softmaxScores(horses, weights) {

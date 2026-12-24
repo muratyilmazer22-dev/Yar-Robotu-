@@ -1,4 +1,4 @@
-// v337.0 — SEC SEÇİM KATMANI: kör test kanıtına dayalı, ŞEKLE DOKUNMAYAN hibrit.
+// v338.0 — SEC SEÇİM KATMANI: kör test kanıtına dayalı, ŞEKLE DOKUNMAYAN hibrit.
 //
 // Kanıt (1.349 koşu / 290 havuz): şekil önerisi 6/6'yı düşürdü; AGF 3-4. sıra "gizli piyasa"
 // terfisi tabanın üstünde; 5.+ sıra terfisi isabetsiz; AGF 1. sıra "şişkin AGF" %7,7 kazandı.
@@ -153,13 +153,13 @@ test('v335: the archive keeps pre-race odds when asked (learning can calibrate G
   assert.match(read('script.js'), /odds: Number\.isFinite\(odds\) && odds > 0 \? odds : null/);
 });
 
-test('v335: the sec layer is wired into the live coupon, UI and service worker at v337.0', () => {
+test('v335: the sec layer is wired into the live coupon, UI and service worker at v338.0', () => {
   const script = read('script.js');
   const html = read('index.html');
   const worker = read('service-worker.js');
-  assert.match(script, /const APP_VERSION = "v337\.0";/);
-  assert.match(html, /Sürüm v337\.0/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v337\.0";/);
+  assert.match(script, /const APP_VERSION = "v338\.0";/);
+  assert.match(html, /Sürüm v338\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v338\.0";/);
   assert.match(worker, /\.\/lib\/coupon-context-selection\.js/);
   const contextIdx = html.indexOf('/lib/contextual-learning.js');
   const secIdx = html.indexOf('/lib/coupon-context-selection.js');

@@ -8,6 +8,8 @@
     "import:foreign": "node scripts/import-foreign-bulletins.js",
     "compare:scopes": "node scripts/compare-archive-scopes.js",
     "lock:verify": "node scripts/lock-system.js",
+    "core:verify": "node scripts/core-lock.js",
+    "core:write": "node scripts/core-lock.js --write",
     "rules:sync": "node scripts/sync-rules.js",
     "rules:check": "node scripts/sync-rules.js --check",
     "pace:gate": "node scripts/pace-ablation.js",

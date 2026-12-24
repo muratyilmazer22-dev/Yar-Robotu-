@@ -1,4 +1,4 @@
-// v337.0 — BAĞLAMSAL MUHAKEME + KENDİ KENDİNE ÖĞRENEN BAĞLAM HAFIZASI regresyon testi.
+// v338.0 — BAĞLAMSAL MUHAKEME + KENDİ KENDİNE ÖĞRENEN BAĞLAM HAFIZASI regresyon testi.
 //
 // Fikstür: 23.12.2026 Valparaiso (CHI) kartı, kullanıcının yapıştırdığı GERÇEK bülten.
 // Kart 8 koşu / 88 at taşır, yabancıdır (birim 1.00 TL) ve 2. Altılı 3–8. koşulardır.
@@ -251,14 +251,14 @@ test('v334: learning outside the advice path cannot touch the deterministic coup
   assert.ok(!files.includes('lib/contextual-learning.js'));
 });
 
-test('v334: the layer ships as v337.0 with UI, learning-status and service-worker wiring', () => {
+test('v334: the layer ships as v338.0 with UI, learning-status and service-worker wiring', () => {
   const script = read('script.js');
   const html = read('index.html');
   const worker = read('service-worker.js');
 
-  assert.match(script, /const APP_VERSION = "v337\.0";/);
-  assert.match(html, /Sürüm v337\.0/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v337\.0";/);
+  assert.match(script, /const APP_VERSION = "v338\.0";/);
+  assert.match(html, /Sürüm v338\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v338\.0";/);
   assert.match(worker, /\.\/lib\/contextual-reasoning\.js/);
   assert.match(worker, /\.\/lib\/contextual-learning\.js/);
 
