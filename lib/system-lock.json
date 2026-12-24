@@ -246,7 +246,7 @@
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
-    "scripts/ui-browser-health.js": "32d995cc55ec7d7d00beb9bd2eef9803021b91953cb135110ac46776e2917824",
+    "scripts/ui-browser-health.js": "d9b2d0476336f333d0b4942f3d330637428fbf915936e83bf0612b6ca2cbb559",
     "scripts/ui-health-check.js": "ab148fddd6fc183f65a8038c1e4ac8c7606e66c880c304412e5bae5780aad895",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
@@ -8473,6 +8473,13 @@
       "approvedBy": "kullanici (v339.0 brief)",
       "date": "2026-12-24",
       "reason": "v339.0 cift motor: yeni lib/local-astra-core.js + scripts/astra-blind-backtest.js; Astra istemci/API yerel uzman devri; motor rozeti + 4 adim blogu; surum v339.0 ve onbellege eklendi; package.json astra:blind. Cekirdek (CORE_LOCK 25 dosya) degismedi."
+    },
+    {
+      "file": "scripts/ui-browser-health.js",
+      "sha256": "d9b2d0476336f333d0b4942f3d330637428fbf915936e83bf0612b6ca2cbb559",
+      "approvedBy": "kullanici (v339.0 brief)",
+      "date": "2026-12-24",
+      "reason": "v339.0: tarayici saglik kapisi 62 kontrol (canli motor rozeti + yerel uzman kopyasi devri, onbellek test dikisi)."
     }
   ]
 }
