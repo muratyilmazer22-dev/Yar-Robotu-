@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v341.0";
+const APP_VERSION = "v342.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -679,13 +679,15 @@ async function applyLateStartupRestore(restoredState, revisionAtFallback) {
   // v337 — ÇİFT AĞIR İŞ YOK: ağır açılış kuyruğu hâlâ çalışıyorsa panelleri o kuyruk zaten
   // güncel `state` ile çizer. İçerik imzası değişmediyse (IndexedDB kopyası yerel kopyayla aynı)
   // yeniden çizmek gereksizdir; ikinci 2,6 s'lik blok tam olarak buradan geliyordu.
+  // v342 — ÖĞRENME HİDRASYONU BOŞTA: uzak hafıza okuması ve panel çizimi kullanıcının ilk
+  // dokunuşuyla yarışmasın; içerik aynı, yalnız zamanlama değişti.
   if (startupHeavyScheduled && !startupHeavyDone) {
-    void hydrateLearningState();
+    scheduleIdleTask(() => { void hydrateLearningState(); }, 1500);
     markLateStartupRestoreStatus();
     return;
   }
   if (bootRenderedSignature && stateContentSignature() === bootRenderedSignature && !localChangesExist) {
-    void hydrateLearningState();
+    scheduleIdleTask(() => { void hydrateLearningState(); }, 1500);
     markLateStartupRestoreStatus();
     return;
   }
@@ -698,7 +700,7 @@ async function applyLateStartupRestore(restoredState, revisionAtFallback) {
   renderCouponHistory();
   await nextPaintSlice();
   renderLearningCenter();
-  void hydrateLearningState();
+  scheduleIdleTask(() => { void hydrateLearningState(); }, 1500);
   if (localChangesExist) {
     void persistStateLocally().then((saved) => {
       if (!saved) showMessage($("ogrenmeLogAlani"), "Gecikmeli hafıza birleştirildi ancak kalıcı kayıt doğrulanamadı; yedeği indirin.", "error");
@@ -707,12 +709,11 @@ async function applyLateStartupRestore(restoredState, revisionAtFallback) {
   markLateStartupRestoreStatus();
 }
 function markLateStartupRestoreStatus() {
+  // v342 — HAZIR DURUMU KORUNUR: geç hafıza birleşmesi bitince durum metni "Hazır"dan
+  // "Yerel hafıza yüklendi"ye çekiliyordu ve 5 s boyunca hazır görünmüyordu. Bilgi artık
+  // yalnız ipucu (title) olarak yazılır; kullanıcı hazır durumunu kaybetmez.
   const appStatus = $("appStatus");
-  if (!appStatus) return;
-  appStatus.textContent = "● Yerel hafıza yüklendi";
-  window.setTimeout(() => {
-    if (appStatus.textContent === "● Yerel hafıza yüklendi") appStatus.textContent = "● Hazır";
-  }, 5000);
+  if (appStatus) appStatus.title = "Yerel hafıza arka planda yüklendi; arayüz hazır.";
 }
 let state = normalizeState(null);
 let stateDb = null;
@@ -2186,7 +2187,14 @@ function panelMemoryTight() {
   const deviceMemory = Number(window.navigator?.deviceMemory || 0);
   const heap = Number(window.performance?.memory?.usedJSHeapSize || 0);
   const limit = Number(window.performance?.memory?.jsHeapSizeLimit || 0);
-  return isStandalonePwa() || (deviceMemory > 0 && deviceMemory <= 4) || (limit > 0 && heap / limit > 0.6);
+  // v342 — SEKME GEÇİŞİ ANLIK (UNMOUNT/REMOUNT YOK): DOM'u atıp geri dönüşte yeniden kurmak her
+  // sekme geçişinde planlama + çizim maliyeti üretiyordu (ölçüm: yapıştırma sonrası Kurgu
+  // dönüşü ~70 ms, mobilde daha fazla). Gizli panel zaten `display:none` olduğu için boyama
+  // maliyeti yoktur; DOM yalnız GERÇEK bellek baskısında atılır: yığın sınırın %75'ini geçtiğinde
+  // veya cihaz belleği ≤ 2 GB olduğunda. Aksi hâlde panel ağacı korunur.
+  const heapPressure = limit > 0 && heap / limit > 0.75;
+  const veryLowMemory = deviceMemory > 0 && deviceMemory <= 2;
+  return heapPressure || (isStandalonePwa() && veryLowMemory);
 }
 function pruneInactivePanelDom(activePanel) {
   if (!panelMemoryTight()) return;
@@ -5307,13 +5315,44 @@ function withLocalCoverage(result, input) {
   }
 }
 
+// v342 — MÜKERRER ÇİZİM YOK (SEKME GEÇİŞİ ANLIK): Kurgu sekmesine her basış aynı kuponu
+// yeniden planlıyor, tüm kupon DOM'unu yeniden kuruyor, kupon arşivini yeniden yazıyor ve
+// durumu diske kaydediyordu (ölçüm: ~70 ms). Çizim imzası değişmediyse ve hedef hâlâ dolu ise
+// yeniden çizilmez. Planlama/kolon matematiği DEĞİŞMEZ: yalnız aynı girdinin ikinci çizimi atlanır.
+let couponViewRenderedSignature = "";
+function couponViewSignature() {
+  const firstRun = Array.isArray(lastAnalysis) && lastAnalysis.length ? lastAnalysis[0] : null;
+  return [
+    activeBulletinId || "",
+    String(lastAnalyzedBulletin || "").length,
+    Array.isArray(lastAnalysis) ? lastAnalysis.length : 0,
+    Array.isArray(lastParsedRaces) ? lastParsedRaces.length : 0,
+    String(firstRun?.runId || ""),
+    String($("butceInput")?.value ?? ""),
+    String($("birimInput")?.value ?? ""),
+    String($("smallSixMode")?.value ?? ""),
+    $("fullFillToggle")?.checked ? "1" : "0",
+    activeEngineMode(),
+    String(astraView?.status || "")
+  ].join("|");
+}
 function renderKurguCoupons() {
+  // Teşhis: kaç kez gerçek kupon çizimi yapıldığı (tarayıcı kapısı mükerrer çizimi buradan ölçer).
+  const target = $("kurguCoupons");
+  const signature = couponViewSignature();
+  if (target && target.childElementCount > 0
+    && target.dataset.couponSignature === signature
+    && couponViewRenderedSignature === signature) {
+    return;
+  }
+  window.__yrCouponRenders = (window.__yrCouponRenders || 0) + 1;
   // A broken coupon view must never take the scoring screen down with it.
   try {
     renderKurguCouponsSafe();
+    couponViewRenderedSignature = signature;
+    if (target) target.dataset.couponSignature = signature;
   } catch (error) {
     console.error("Coupon render failed:", error);
-    const target = $("kurguCoupons");
     if (target) target.innerHTML = `<div class="alert error">Kupon görünümü oluşturulamadı; analiz sonuçları korunuyor. Sayfayı yenileyip yeniden deneyin.</div>`;
   }
 }
@@ -8195,6 +8234,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     state = normalizeState(null);
     restoreFailed = true;
   }
+  // v342 — ANINDA ETKİLEŞİM: yerel kopya okunur okunmaz kabuk `inert`ten çıkar ve ağır açılış
+  // işleri (kayıtlı analiz, arşiv indeksleri, hafıza/öğrenme panelleri) planlanır. Bu işler
+  // iki kare + boşta kalan zamandan sonra dilim dilim çalışır; kabuk beklemez. Önceki sürümde
+  // `inert` yalnızca işleyicinin SONUNDA kaldırılıyordu, yani tüm teller bağlanana kadar
+  // arayüz kilitliydi.
+  document.querySelector(".shell")?.removeAttribute("inert");
+  window.__bootInertAt = performance.now();
+  scheduleStartupHeavyWork();
   setBootStep("● Arayüz hazırlanıyor…", 40);
   initializeMemoryNotes();
   // v341 — ÖĞRENME HİDRASYONU BOŞTA: sabit 150 ms zamanlayıcı, kullanıcının ilk dokunuşuyla
@@ -8424,6 +8471,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("smallSixMode")?.addEventListener("change", refreshKurgu);
   // P0-1: "Bütçeyi tam doldur" anahtarı kuponu yeniden kurar (varsayılan kapalı).
   $("fullFillToggle")?.addEventListener("change", refreshKurgu);
+  // v342 — ZAMANLAYICI HİJYENİ: sekme kapanırken bekleyen çizim/analiz/kuyruk zamanlayıcıları
+  // iptal edilir. Önceki sürümde bu zamanlayıcılar kapanan sayfada da tetiklenebiliyordu;
+  // taslak yazımı global `flushPendingDrafts` ile aynen korunur (bu dinleyici ondan sonra çalışır).
+  window.addEventListener("pagehide", () => {
+    clearTimeout(autoAnalyzeTimer);
+    clearTimeout(invalidateTimer);
+    clearTimeout(couponRecalcTimer);
+    clearTimeout(venueDetectTimer);
+    if (couponRenderFrame) cancelAnimationFrame(couponRenderFrame);
+    couponRenderFrame = 0;
+  }, { once: true });
   const onPoolValueInput = (event) => {
     const input = event.target;
     if (!(input instanceof HTMLInputElement)) return;
@@ -8625,33 +8683,38 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
   initializeMemoryBroadcastChannel();
-  // v337 — KABUK BURADA ETKİLEŞİME AÇILIR; ağır açılış işleri (kayıtlı analizin geri yüklenmesi,
-  // arşiv indeksleri, hafıza/öğrenme panelleri) ilk kareden sonra dilim dilim çalışır.
-  document.querySelector(".shell")?.removeAttribute("inert");
-  window.__bootInertAt = performance.now();
-  scheduleStartupHeavyWork();
-  // IndexedDB restore continues after the first interactive paint. A 3 s status update makes a
-  // slow disk visible without ever blocking the interface; the late merge preserves local edits.
+  // v342 — KABUK ZATEN ETKİLEŞİMDE (açılış işleyicisinin başında `inert` kaldırıldı). Burada
+  // yalnız arka plan hafıza okuması planlanır; hiçbir ağır iş ilk dokunuşla yarışmaz.
   const revisionAtFallback = localStateRevision;
   let restoreSettled = false;
+  // v342 — "HAZIR"DAN GERİ DÖNÜŞ YOK: arka plan eşitlemesi durum metnini ve ilerlemeyi geri
+  // çekmiyordu (kullanıcı "Hazır" gördükten sonra tekrar "eşitleniyor" okuyordu). Yavaş disk
+  // bilgisi yalnız ipucu (title) olarak yazılır; arayüz etkileşimde kalır.
   const restoreStatusTimer = window.setTimeout(() => {
-    if (!restoreSettled) setBootStep("● Yerel hafıza · arka plan eşitleniyor", 70);
+    if (restoreSettled) return;
+    const status = $("appStatus");
+    if (status) status.title = "Yerel hafıza arka planda eşitleniyor; arayüz kullanılabilir.";
   }, 3000);
-  void restoreState().then((restoredState) => {
-    restoreSettled = true;
-    window.clearTimeout(restoreStatusTimer);
-    if (restoredState) void applyLateStartupRestore(restoredState, revisionAtFallback);
-    setBootStep("● Hazır", 100);
-  }).catch(() => {
-    restoreSettled = true;
-    window.clearTimeout(restoreStatusTimer);
-    const appStatus = $("appStatus");
-    if (appStatus) {
-      appStatus.textContent = "● Yerel yedek kullanılıyor";
-      appStatus.title = "Ana hafıza yüklenemedi; tarayıcı yedeğiyle devam ediliyor.";
-    }
-    setBootStep("", 100);
-  });
+  // v342 — HAFIZA TARAMASI İLK ETKİLEŞİMDEN SONRA: IndexedDB/Supabase okuması ve birleştirmesi
+  // ilk kareyi beklemez; boşta kalan zamanda (idle yoksa 600 ms sonra) başlar.
+  const startBackgroundMemoryRestore = () => {
+    void restoreState().then((restoredState) => {
+      restoreSettled = true;
+      window.clearTimeout(restoreStatusTimer);
+      if (restoredState) void applyLateStartupRestore(restoredState, revisionAtFallback);
+      setBootStep("● Hazır", 100);
+    }).catch(() => {
+      restoreSettled = true;
+      window.clearTimeout(restoreStatusTimer);
+      const appStatus = $("appStatus");
+      if (appStatus) {
+        appStatus.textContent = "● Yerel yedek kullanılıyor";
+        appStatus.title = "Ana hafıza yüklenemedi; tarayıcı yedeğiyle devam ediliyor.";
+      }
+      setBootStep("", 100);
+    });
+  };
+  scheduleIdleTask(startBackgroundMemoryRestore, 600);
   // v322.0 — İZOLE ÖĞRENME PANELLERİ: yerli ve yabancı arşiv AYRI değerlendirilir.
   function renderIsolatedLearning(scope) {
     const status = $("isolatedLearningStatus");

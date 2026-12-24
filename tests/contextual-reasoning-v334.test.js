@@ -251,14 +251,14 @@ test('v334: learning outside the advice path cannot touch the deterministic coup
   assert.ok(!files.includes('lib/contextual-learning.js'));
 });
 
-test('v334: the layer ships as v341.0 with UI, learning-status and service-worker wiring', () => {
+test('v334: the layer ships as v342.0 with UI, learning-status and service-worker wiring', () => {
   const script = read('script.js');
   const html = read('index.html');
   const worker = read('service-worker.js');
 
-  assert.match(script, /const APP_VERSION = "v341\.0";/);
-  assert.match(html, /Sürüm v341\.0/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v341\.0";/);
+  assert.match(script, /const APP_VERSION = "v342\.0";/);
+  assert.match(html, /Sürüm v342\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v342\.0";/);
   assert.match(worker, /\.\/lib\/contextual-reasoning\.js/);
   assert.match(worker, /\.\/lib\/contextual-learning\.js/);
 

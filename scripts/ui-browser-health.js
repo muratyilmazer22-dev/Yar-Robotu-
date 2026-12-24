@@ -252,6 +252,14 @@ async function main() {
     await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
       source: `
         window.__bootStart = performance.now(); window.__yrCls = 0; window.__yrClsEntries = []; window.__yrLong = [];
+        // v342 — HAZIR DURUMU GÜNLÜĞÜ: durum metni bir kez "Hazır" olduktan sonra geri düşmemeli.
+        window.__yrStatusLog = [];
+        document.addEventListener('DOMContentLoaded', () => {
+          const statusNode = document.getElementById('appStatus');
+          if (!statusNode) return;
+          window.__yrStatusLog.push(statusNode.textContent || '');
+          try { new MutationObserver(() => window.__yrStatusLog.push(statusNode.textContent || '')).observe(statusNode, { childList: true, characterData: true, subtree: true }); } catch {}
+        });
         try { new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) { window.__yrCls += e.value; window.__yrClsEntries.push({ value: e.value, sources: (e.sources || []).map((s) => ({ node: s.node?.nodeName || '', previousRect: s.previousRect, currentRect: s.currentRect })) }); } }).observe({ type: 'layout-shift', buffered: true }); } catch {}
         try { new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__yrLong.push(e.duration); }).observe({ type: 'longtask', buffered: true }); } catch {}
       `
@@ -359,6 +367,23 @@ async function main() {
     const normalBoot = await bootState();
     assert('hard refresh opens the UI under 800 ms after handler start', normalBoot.inert === false && normalBoot.handlerMs < 800, `handler=${normalBoot.handlerMs} ms · nav=${normalBoot.navMs} ms · ${normalBoot.status}`);
     assert('boot progress reaches 100 and fades', normalBoot.progress === '100' && (await evalJs(`document.getElementById('bootProgress')?.classList.contains('done')`)) === true, `progress=${normalBoot.progress}`);
+    // v342 — "HAZIR" DURUMU: arka plan eşitlemesi ve geç hafıza birleşmesi durum metnini geri
+    // çekmemeli. Durum günlüğü 3,2 s beklendikten sonra okunur (eski 3 s'lik zamanlayıcı burada
+    // "arka plan eşitleniyor"a düşürüyordu).
+    await new Promise((resolve) => setTimeout(resolve, 3200));
+    const bootStability = await evalJs(`(() => ({
+      log: window.__yrStatusLog || [],
+      status: document.getElementById('appStatus')?.textContent || '',
+      inert: document.querySelector('.shell')?.hasAttribute('inert')
+    }))()`);
+    // "Hazır" göründükten SONRA durum metni değişmemeli (eski kod "Yerel hafıza yüklendi"ye
+    // düşüp 5 s orada kalıyordu; 3 s'lik zamanlayıcı da "arka plan eşitleniyor"a çekiyordu).
+    const readyIndex = bootStability.log.findIndex((text) => /Hazır\s*$/.test(text) && !/Hazırlanıyor/.test(text));
+    const afterReady = readyIndex >= 0 ? bootStability.log.slice(readyIndex) : [];
+    assert('"Hazır" durumu geri düşmez ve arayüz ilk karede etkileşimdedir',
+      bootStability.inert === false && /Hazır/.test(bootStability.status) && readyIndex >= 0
+      && afterReady.every((text) => !/eşitleniyor|Yerel hafıza yüklendi|Başlatılıyor|Hazırlanıyor/i.test(text)),
+      `status=${bootStability.status} · log=${(bootStability.log || []).join(' › ')}`);
     const initialCls = await evalJs(`window.__yrCls || 0`);
     assert('initial layout shift stays below the 0.02 CLS budget', initialCls < 0.02, `CLS=${initialCls.toFixed(4)}`);
     await evalJs(`window.__yrCls = 0`);
@@ -902,6 +927,53 @@ async function main() {
       memoryReload.ok && memoryReload.withCloud.source === 'cloud' && memoryReload.withCloud.factor === 1.28
       && memoryReload.localOnly.source === 'local' && memoryReload.localOnly.factor === 1.28,
       `cloud=${memoryReload.withCloud?.source}/${memoryReload.withCloud?.factor} · local=${memoryReload.localOnly?.source}/${memoryReload.localOnly?.factor}`);
+
+    // v342 — SEKME GEÇİŞİ: mobil sınıfı cihazda (deviceMemory = 4 GB) panel DOM ağacı korunur
+    // (unmount/remount yok) ve Kurgu sekmesine tekrar basmak kuponu yeniden çizmez.
+    const lowMemory = await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `try { Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 4, configurable: true }); } catch {}`
+    });
+    await navigate(`${base}/index.html?tab=warm`);
+    await setBulletin(fs.readFileSync(path.join(root, 'fixtures/istanbul-2026-11-15-r1-r6.txt'), 'utf8'));
+    await waitForAnalysis();
+    const tabWarmth = await evalJs(`(async () => {
+      const waitSignature = async () => {
+        let previous = '';
+        for (let index = 0; index < 80; index += 1) {
+          const current = window.couponViewSignature?.() || '';
+          if (current && current === previous) return current;
+          previous = current;
+          await new Promise((resolve) => setTimeout(resolve, 150));
+        }
+        return previous;
+      };
+      await waitSignature();
+      document.getElementById('tab-kurgu').click();
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const pool = document.querySelector('#kurguCoupons .kurgu-pool');
+      const rendersBefore = window.__yrCouponRenders || 0;
+      document.getElementById('tab-analiz').click();
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      const hiddenChildren = document.getElementById('kurguCoupons')?.childElementCount || 0;
+      document.getElementById('tab-kurgu').click();
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      document.getElementById('tab-kurgu').click();
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return {
+        device: navigator.deviceMemory ?? null,
+        same: Boolean(pool) && pool === document.querySelector('#kurguCoupons .kurgu-pool'),
+        hiddenChildren,
+        rendersBefore,
+        rendersAfter: window.__yrCouponRenders || 0
+      };
+    })()`);
+    await cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: lowMemory.identifier });
+    assert('mobil sınıfı cihazda (4 GB) sekme geçişi panel DOM ağacını yeniden kurmaz',
+      tabWarmth.device === 4 && tabWarmth.same === true && tabWarmth.hiddenChildren > 0,
+      `device=${tabWarmth.device} GB · same=${tabWarmth.same} · nodesKept=${tabWarmth.hiddenChildren}`);
+    assert('Kurgu sekmesine tekrar basmak kuponu yeniden çizmez (mükerrer plan/DOM yok)',
+      tabWarmth.rendersAfter === tabWarmth.rendersBefore,
+      `renders=${tabWarmth.rendersBefore}→${tabWarmth.rendersAfter}`);
 
     assert('zero browser console errors', consoleErrors.length === 0, consoleErrors.join(' | ') || '0');
     assert('zero unhandled browser exceptions', exceptions.length === 0, exceptions.join(' | ') || '0');
