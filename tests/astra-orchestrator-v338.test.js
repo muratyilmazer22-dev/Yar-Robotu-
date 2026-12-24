@@ -446,6 +446,15 @@ test('v338 API: 429/geçersiz JSON/zaman aşımı sessiz yedeğe düşer', async
   assert.equal(slowRes.body.reason, 'timeout');
 });
 
+test('v338: sunucu yumuşak eşiği istemcinin 12 s yumuşak eşiğinden BÜYÜK (geç cevap dönebilir)', () => {
+  const vercel = JSON.parse(read('vercel.json'));
+  assert.ok(api.TIMEOUT_MS > astra.TIMEOUT_MS, `sunucu ${api.TIMEOUT_MS} > istemci ${astra.TIMEOUT_MS}`);
+  const func = vercel.functions['api/astra-orchestrator.js'];
+  assert.ok(func, 'astra fonksiyonu vercel.json içinde tanımlı');
+  assert.ok(func.maxDuration * 1000 > api.TIMEOUT_MS, 'fonksiyon tavanı sunucu eşiğinden büyük');
+  assert.ok(astra.GRACE_MS > astra.TIMEOUT_MS, 'sert tavan yumuşak eşikten büyük');
+});
+
 test('v338 API: yalnız POST kabul edilir ve gövde sınırı vardır', async () => {
   const handler = api.createAstraOrchestratorHandler({ env: {}, fetchImpl: async () => ({}) });
   const getRes = mockRes();
