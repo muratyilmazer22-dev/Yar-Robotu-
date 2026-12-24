@@ -1,4 +1,4 @@
-# KURULUM VE KURTARMA (v340.0)
+# KURULUM VE KURTARMA (v341.0)
 
 Bu depo **tek başına çalışır**: GitHub'dan indirilen (ZIP veya `git clone`) her sürüm, OpenHands
 veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağımlılığı yoktur.
@@ -22,6 +22,22 @@ veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağıml�
 “Aktif motor: Orijinal Uzman Kopyası (localAstraCore)” rozeti görünür. Puanlama, kolon dağıtımı,
 birim fiyat ve 6/6 matematiği iki motorda da **aynı çekirdekten** gelir; iki motor yalnız
 *yorum ve risk* katmanıdır.
+
+### v341.0 yenilikleri (güvenli performans: açılış donması kökten kaldırıldı)
+
+| Konu | Ne değişti | Ölçüm (390×844, gerçek hafıza: 52 tahmin / 841 KB) |
+|---|---|---|
+| Açılış donması | `restoreStoredAnalysis` **koşu başına dilim** (önce 6 koşu tek görevde); omni → ayrıştırma → idman eki → çizim arasında kare | En büyük tek blok: masaüstü **222 ms → 0 ms**, 4×CPU **938 ms → 166 ms** |
+| Açılışta çift ayrıştırma | Kayıtlı taslak varsa hipodrom/birim fiyat + şerit denetimi ağır kuyruğa taşındı (`startupStripRefresh`) | 4×CPU'da **421 ms** blok kalktı |
+| Mükerrer çizim | `startupHeavyDone` artık `finally`'de; geç hafıza birleşmesi `startupHeavyPromise`'i **bekler** | Açılışta analiz çizimi **2 → 1** (v309 puanlaması iki kez çalışmıyor) |
+| Ağır yan işler | Yeni `scheduleIdleTask`: eğitim raporu idle (1200 ms), öğrenme hidrasyonu idle (2500 ms; sabit 150 ms kaldırıldı) | İlk dokunuşla çakışma yok |
+| Hafıza hijyeni | `hydrateLearningState` **tek uçuş**; `renderLearningCenter` **imza kapılı** | Mükerrer GET + mükerrer DOM yazımı yok |
+| Toplam | — | Long task toplamı: masaüstü **308 → 0 ms**, 4×CPU **1.521 → 1.099 ms**; "Hazır" **345 → 322 ms**; yapıştırma→kupon **≈950 → 533 ms**; sekme **25–52 → 16–33 ms** |
+| Çekirdek | **Değişmedi** | `core:verify` **25 dosya birebir**; yeni test her koşuda 25 hash'i karşılaştırır; `test:golden` + altın kart 432 kolon / 540 TL aynı |
+| Esnek muhakeme & kapsam | v340.0 yolu (aile birleşimi + inisiyatif + banko/çatı daraltma + sürpriz/güvenli alternatif) **testle pinlendi** | `astra:blind --sample=1200`: top-1 %30,7 · top-3 %60,9 · tuzak %80,5/82,3/95,0 · sürpriz %7,9 vs %5,0 (1,58x) — v339/v340 ile **birebir** |
+
+> Kalan en büyük blok (4×CPU 166 ms) **tek koşunun puanlanmasıdır** (v309 çekirdeği); puanlama
+> çekirdeği dondurulmuş olduğu için bu blok bölünmez, artık **tek koşuyla** sınırlıdır.
 
 ### v340.0 yenilikleri (hız + hafıza + esnek muhakeme)
 
@@ -49,7 +65,7 @@ birim fiyat (1,25 / 1,00 TL), `(Koşmaz)`, arşiv şeması, altın kart (432 kol
 git clone https://github.com/muratyilmazer22-dev/Yar-Robotu-.git
 cd Yar-Robotu-
 npm ci
-npm test          # tüm testler (v340.0: 1835 test)
+npm test          # tüm testler (v341.0: 1844 test)
 npm run smoke     # uçtan uca duman testi (altın kart 432 kolon/540 TL)
 npm start         # vercel dev --listen 8080  → http://localhost:8080
 ```
@@ -141,7 +157,8 @@ Her sürümden önce kod değişmeden yedek alınır:
 | v337.0 | `backup/v337.0-pre-astra` | `v337.0-backup-locked` |
 | v338.0 | — | `v338.0-stable-locked` |
 | v339.0 | — | `v339.0-stable-locked` |
-| v340.0 | — | `v340.0-stable-locked` |
+| v340.0 | `v340.0-backup` | `v340.0-stable-locked` |
+| v341.0 | — | `v341.0-stable-locked` |
 
 **Belirli bir sürüme dönmek:**
 

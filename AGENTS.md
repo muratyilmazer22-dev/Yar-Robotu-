@@ -1,3 +1,35 @@
+## Current state (v341.0 · GÜVENLİ PERFORMANS: açılış donması kökten kaldırıldı, mükerrer çizim/hidrasyon kapandı, 2026-12-24)
+- Cache: `race-analysis-shell-v341.0`; rozet **v341.0**; `APP_VERSION` **v341.0**; etiket **v341.0-stable-locked**. **Çekirdek DEĞİŞMEDİ:** `CORE_LOCK.json` **25 dosya SHA-256 birebir** (`npm run core:verify`), puanlama ağırlıkları, kalibrasyon (γ=1,3), KURAL A/B, kolon matematiği, birim fiyat (1,25/1,00 TL), `(Koşmaz)`, arşiv şeması ve altın kart (432 kolon / 540 TL) **birebir**. Yeni test bu 25 hash'i her koşuda karşılaştırır (`tests/v341-startup-flex.test.js` → "çekirdek dokunulmadı").
+- **ÖLÇÜLEN KÖK NEDENLER (ölçüm olmadan hiçbir şey değiştirilmedi).** Chromium CDP, 390×844, gerçek hafıza (52 tahmin / 841 KB, IndexedDB) ve 4×CPU kısıtı; `PerformanceObserver('longtask')` + `Profiler` (200 µs) ile:
+  1. **`restoreStoredAnalysis` tek görevde 6 koşuyu birden puanlayıp çiziyordu** (v309 10.000 çekiliş dahil). Dilim eşiği `>6` olduğu için 6 koşuluk kart **tek** uzun görevdi: masaüstü **222 ms**, 4×CPU **938 ms**.
+  2. **Açılış işleyicisi kayıtlı taslağı İKİ kez ayrıştırıyordu:** `restoreBulletinDraftInputs` sonrası `syncVenueFromBulletin` + `updateBulletinStatusStrip` senkron çalışıp aynı metni yeniden okuyordu (4×CPU **421 ms** tek blok).
+  3. **Mükerrer çizim:** `startupHeavyDone` kuyruğun **başında** true oluyordu → geç hafıza birleşmesi (`applyLateStartupRestore`) "ağır iş çalışıyor" korumasını göremiyor, analizi **ikinci kez** çiziyordu (ölçüm: açılışta **2 çizim**, 2× v309 puanlaması).
+  4. **Ağır yan işler ilk dokunuşla çakışıyordu:** eğitim raporu (~80 ms) ve öğrenme hidrasyonu (sabit **150 ms** zamanlayıcı, mükerrer GET + mükerrer `renderLearningCenter`).
+- **ONARIMLAR (hepsi zamanlama/dilimleme; çıktı ve matematik birebir aynı).**
+  1. **Koşu başına dilim:** `renderAnalysis` `markupBatch = races.length > 1 ? 1 : 0` (önce `>24?1 : >6?2 : 0`). Aynı `buildRaceMarkup`, aynı sıra, **tek** DOM yazımı; yalnız koşular arasında kare bırakılır.
+  2. **`restoreStoredAnalysis` async + await edilebilir:** omni ayrımı → tam ayrıştırma → idman/tahmin eki → çizim arasında `nextPaintSlice()` (yalnız `startup` yolunda); `renderAnalysis` sözü döner, açılış kuyruğu bekler (`refreshMemoryViews` de sırayı korur).
+  3. **Tek çizim garantisi:** `startupHeavyPromise` + `resolveStartupHeavy`; `startupHeavyDone` artık `finally`'de. `applyLateStartupRestore` ağır kuyruğu **bekler**, sonra içerik imzasını karşılaştırır (değişmediyse yeniden çizmez).
+  4. **Açılışta çift ayrıştırma yok:** kayıtlı taslak varsa hipodrom/birim fiyat + şerit denetimi ağır kuyruğa taşınır (`startupStripRefresh`), şerit ayrı görevde tazelenir (`stage: "strip"`).
+  5. **Boşta zamanlama:** yeni `scheduleIdleTask(fn, timeout)`; eğitim raporu idle (`timeout 1200`), öğrenme hidrasyonu idle (`timeout 2500`) — sabit 150 ms zamanlayıcı kaldırıldı.
+  6. **Hafıza hijyeni:** `hydrateLearningState` **tek uçuş** (`learningHydrationPromise`) → mükerrer GET/render yok; `renderLearningCenter` **imza kapılı** (`learningCenterSignature`: durum sürümü + kaynak + sayaçlar) → aynı girdiyle ikinci DOM yazımı yok.
+- **ÖLÇÜM (aynı hafıza, aynı kart; long task toplamı / en büyük tek blok):**
+
+  | senaryo | v340.0 | v341.0 |
+  |---|---|---|
+  | masaüstü açılış (390×844) | 308 ms / **222 ms** | **0 ms / 0 ms** |
+  | 4×CPU açılış (mobil sınıfı) | 1.521 ms / **938 ms** | 1.099 ms / **166 ms** |
+  | açılışta analiz çizimi | **2** | **1** |
+  | "Hazır" anı | 345 ms | **322 ms** |
+  | yapıştırma→kupon (6 koşu) | ≈950 ms | **533 ms** (kapı bütçesi ≤2500) |
+  | sekme geçişi (kurgu/analiz/öğrenme/bülten) | 25–52 ms | **16–33 ms** |
+  | DOM düğümü / heap (açılış) | 3.293 / 26–28 MB | 3.293 / **11–28 MB** (GC sonrası 11 MB) |
+
+  Yorum: 4×CPU'da kalan en büyük blok **166 ms** = tek koşunun puanlanması (v309 çekirdeği); puanlama çekirdeği dondurulmuş olduğu için bu blok **bölünmez**, artık **tek** koşuyla sınırlı (938 ms'lik kart geneli donma yok).
+- **ESNEK MUHAKEME + AYAK KAPSAMI (brief 4) DOĞRULANDI:** v340.0'ın `flexibleWeighing` (sıklet/tempo/sınıf/pist aileleri; ≥3 aile ≥60 → "güçlü birleşim" + `initiative`) ve `coveragePlan` (temiz ayakta **banko/çatı daralt**, riskli ayakta **büyük kurguda sürpriz adayı**, **küçük kurguda güvenli alternatif**, sığmazsa dürüst "koru") yolu **canlı istem kuralları 10–11** ile birlikte testle pinlendi (`tests/v341-startup-flex.test.js`). Danışmanlık only: KURAL A/B ve kupon matematiği değişmez.
+- **YENİ TEST `tests/v341-startup-flex.test.js` (9 test):** koşu başına dilim + tek DOM yazımı, ağır kuyruk tamamlanma sözü (done bayrağı sonda, geç birleşme bekler), açılışta çift ayrıştırma yok (şerit kuyrukta + `strip` izi), dilimli/await edilebilir geri yükleme + `refreshMemoryViews` sırası, boşta zamanlama (eğitim raporu + hidrasyon 2500), tek uçuş hidrasyon + öğrenme merkezi imza kapısı, esnek muhakeme/kapsam (yerel çekirdek + canlı istem + `localCoreSummary` + `withLocalCoverage`), **CORE_LOCK 25 dosya hash birebir**, sürüm hizası. Sürüm pinli iki test (v337 dilim eşiği, v326.1 hidrasyon zamanlayıcısı) v341 sözleşmesine çekildi.
+- **KAPI ÖZETİ (2026-12-24, v341.0):** aşağıdaki "Gates" bölümüne bakın (npm test, test:golden, build, core:verify, lock:verify, verify:engine, smoke, ui:health, ui:health:browser, v290:health, astra:blind).
+- **DEĞİŞEN DOSYALAR:** `script.js` (dilimleme, boşta zamanlama, tek uçuş hidrasyon, imza kapısı, tamamlanma sözü, şerit erteleme, teşhis izleri `render`/`strip`/`coupon-end`/`learning-end`, sürüm), `index.html` (rozet), `service-worker.js` (cache), yeni `tests/v341-startup-flex.test.js`, `tests/v337-startup-freeze.test.js`, `tests/ui-performance-v3261.test.js`, `tests/local-astra-core-v339.test.js` (sürüm pinleri), `AGENTS.md`, `KURULUM_VE_KURTARMA.md`, `lib/system-lock.json` (onay). **`CORE_LOCK.json` ve `lib/frozen-manifest.json` değişmedi.**
+
 ## Current state (v340.0 · HIZ + HAFIZA SAĞLAMLIĞI + ESNEK MUHAKEME/AYAK KAPSAMI, 2026-12-24)
 - Cache: `race-analysis-shell-v340.0`; rozet **v340.0**; `APP_VERSION` **v340.0**; etiket **v340.0-stable-locked**. **Çekirdek DEĞİŞMEDİ (puanlama/kupon):** `CORE_LOCK.json` **25 dosya birebir**, tek onaylı istisna `lib/learning-storage.js` (aşağıdaki ölçülmüş kusur). Puanlama ağırlıkları, kalibrasyon (γ=1,3), KURAL A/B, kolon matematiği, birim fiyat (1,25/1,00 TL), `(Koşmaz)`, arşiv şeması ve altın kart (432 kolon / 540 TL) **birebir**; `coupon:gate` canlı satırı v339.0 ile **aynı** (45,45 · 18,88 · 4,90).
 - **1) HIZ — Türkçe küçük harf tek kaynak (`lib/tr-lower.js`).** Profilde `lib/workout-bulletin.js:lower` tek başına **38 ms**, `lib/autonomous-mesh/common.js:fold` **22 ms** yiyordu (paste→9 koşuluk kart). Yeni yardımcı `toLocaleLowerCase('tr-TR')` ile **BİREBİR aynı** çıktı üretir (gerçek kartın tüm hücreleri + `İ/I/ı`, `ẞ`, `É`, `Σ`, `ǅ` uçları testli) ve ICU'ya gitmez: ölçüm **7,9 ms → 2,6 ms (3,06x)** / 20 tam tarama. `index.html`'de `workout-bulletin`'den ÖNCE yüklenir, SW ön önbelleğinde; Node tarafında `require('./tr-lower')`, tarayıcıda `root.RaceTrLower` (fallback eski davranış).

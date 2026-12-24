@@ -252,7 +252,7 @@ test('v338→v339: API yoksa/kota biterse/zaman aşımında YEREL UZMAN KOPYASI 
   ];
   for (const [label, fetchImpl] of cases) {
     const result = await astra.analyze({ input, cache: null, fetchImpl, timeoutMs: 30 });
-    // v340.0: model yoksa akış DURMAZ; rapor yerel uzman kopyasından gelir (aynı şema).
+    // v341.0: model yoksa akış DURMAZ; rapor yerel uzman kopyasından gelir (aynı şema).
     assert.equal(result.ok, true, `${label}: kesintisiz devir teslim`);
     assert.equal(result.source, 'local-core');
     assert.equal(result.degraded, true);
@@ -291,7 +291,7 @@ test('v338: 12 s dolunca panel deterministik yedeğe düşer, geç gelen başar�
     json: async () => ({ ok: true, model: 'gpt-6.3-astra', report: { verdict: { status: 'onay', confidence: 66, summary: 'geç cevap' }, favoriteRisks: [], sleepers: [], coupon: {}, notes: [] } })
   }), 260));
   const first = await orchestrator.analyze({ input, fetchImpl, timeoutMs: 60, graceMs: 800, onLate: (value) => late.push(value) });
-  // v340.0: yumuşak eşik dolunca panel BOŞ kalmaz — yerel uzman kopyası raporu hemen hazırdır.
+  // v341.0: yumuşak eşik dolunca panel BOŞ kalmaz — yerel uzman kopyası raporu hemen hazırdır.
   assert.equal(first.ok, true);
   assert.equal(first.source, 'local-core');
   assert.equal(first.reason, 'timeout');
@@ -490,10 +490,10 @@ test('v338: panel, script sırası, ön önbellek ve sürüm hizası', () => {
   const scriptIndex = html.indexOf('/script.js" defer');
   assert.ok(moduleIndex > 0 && moduleIndex < scriptIndex, 'Şef modülü script.js\'ten önce yüklenir');
   assert.match(worker, /"\.\/lib\/astra-orchestrator\.js"/, 'modül ön önbellekte');
-  assert.match(script, /const APP_VERSION = "v340\.0";/);
-  assert.match(html, /Sürüm v340\.0/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v340\.0";/);
-  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v340\.0`/);
+  assert.match(script, /const APP_VERSION = "v341\.0";/);
+  assert.match(html, /Sürüm v341\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v341\.0";/);
+  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v341\.0`/);
 });
 
 test('v338: Şef çağrısı render yolunu KİLİTLEMEZ ve kuponu değiştirmez', () => {
