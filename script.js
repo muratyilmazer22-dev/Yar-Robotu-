@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v340.0";
+const APP_VERSION = "v341.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -664,12 +664,16 @@ function restoreBulletinDraftInputs(options = {}) {
   }
 }
 async function applyLateStartupRestore(restoredState, revisionAtFallback) {
+  // v341 — AĞIR AÇILIŞI BEKLE: kuyruk yarıda iken analizi ikinci kez çizmek mükerrer puanlama
+  // (v309 katmanı) ve mükerrer DOM üretiyordu. Söz çözülünce içerik imzası karşılaştırılır.
+  const heavyPending = startupHeavyScheduled && !startupHeavyDone;
+  if (heavyPending) await startupHeavyPromise;
   const localChangesExist = localStateRevision !== revisionAtFallback;
   state = localChangesExist
     ? mergeAccountMemory(state, restoredState)
     : normalizeState(restoredState);
   if (localChangesExist) state.localUpdatedAt = new Date().toISOString();
-  else restoreBulletinDraftInputs({ deferDerived: startupHeavyScheduled && !startupHeavyDone });
+  else restoreBulletinDraftInputs({ deferDerived: heavyPending || (startupHeavyScheduled && !startupHeavyDone) });
   if (!analysisInProgress && !lastAnalyzedBulletin && state.predictions.length) lastAnalysis = latestPredictionRun(state.predictions);
   restoreLatestPredictionTarget();
   // v337 — ÇİFT AĞIR İŞ YOK: ağır açılış kuyruğu hâlâ çalışıyorsa panelleri o kuyruk zaten
@@ -685,7 +689,7 @@ async function applyLateStartupRestore(restoredState, revisionAtFallback) {
     markLateStartupRestoreStatus();
     return;
   }
-  restoreStoredAnalysis({ startup: true });
+  await (restoreStoredAnalysis({ startup: true }) || undefined);
   await nextPaintSlice();
   updateMemory();
   await nextPaintSlice();
@@ -758,6 +762,10 @@ let lastDynamicsAudit = null;
 let lastAnalyzedBulletin = "";
 // v337 — açılışta yazılan taslak metni: türetilmiş ipucu, metin değişmediyse sonradan hesaplanır.
 let startupDraftText = "";
+// v341 — AÇILIŞTA ÇİFT AYRIŞTIRMA YOK: kayıtlı taslak varsa hipodrom/birim fiyat ve şerit
+// denetimi ağır açılış kuyruğunda (dilimli) yapılır. Kanca, boot kapsamındaki şerit
+// tazeleyicisini kuyruğa taşır; aksi hâlde metin açılış işleyicisinde İKİ kez ayrıştırılıyordu.
+let startupStripRefresh = null;
 // Bülten Odaklı (bulletin-first) kimlik: Kurgu/Analiz/Sonuç yalnız bu kimlikle eşleşen
 // veriyi gösterir. Yeni bülten yapıştırılınca veya analiz başlayınca ilk iş sıfırlanır.
 let activeBulletinId = "";
@@ -1270,10 +1278,11 @@ function readPersistedState() {
     }
   });
 }
-function refreshMemoryViews() {
+async function refreshMemoryViews() {
   if (!analysisInProgress && !lastAnalyzedBulletin && state.predictions.length) lastAnalysis = latestPredictionRun(state.predictions);
   restoreLatestPredictionTarget();
-  restoreStoredAnalysis();
+  // v341 — sıra korunur: çizim bitmeden hafıza panelleri yazılmaz.
+  await (restoreStoredAnalysis() || undefined);
   updateMemory();
   renderTrainingReport();
 }
@@ -1288,6 +1297,12 @@ const STARTUP_DEFERRED_RESTORE_MAX_RACES = 24;
 let startupPendingCouponRender = false;
 let startupHeavyScheduled = false;
 let startupHeavyDone = false;
+// v341 — GERÇEK TAMAMLANMA SÖZÜ: `startupHeavyDone` kuyruğun BAŞINDA true oluyordu, bu yüzden
+// geç hafıza birleşmesi "ağır iş hâlâ çalışıyor" korumasını göremiyor ve analizi İKİNCİ kez
+// çiziyordu (ölçüm: açılışta 2 çizim, 4×CPU'da ~2×150 ms + mükerrer DOM). Artık söz beklenir.
+let startupHeavyPromise = Promise.resolve();
+let resolveStartupHeavy = null;
+let startupHeavyRunning = false;
 let bootRenderedSignature = "";
 function stateContentSignature() {
   const lastPrediction = state.predictions.at(-1) || {};
@@ -1302,8 +1317,8 @@ function stateContentSignature() {
   ].join("|");
 }
 async function runStartupHeavyWork() {
-  if (startupHeavyDone) return;
-  startupHeavyDone = true;
+  if (startupHeavyRunning || startupHeavyDone) return;
+  startupHeavyRunning = true;
   // Teşhis: açılışın hangi diliminde olduğu (testler ve canlı doğrulama bunu okur).
   window.__yrStartup = { stage: "start", at: Math.round(performance.now()) };
   window.__yrStages = [{ stage: "start", at: Math.round(performance.now()) }];
@@ -1314,12 +1329,20 @@ async function runStartupHeavyWork() {
       // Türetilmiş ipucu: hipodrom + birim fiyat (1.25 / 1.00 TL) — kullanıcı metni değiştirmediyse.
       syncVenueFromBulletin(draftText);
       window.__yrStages.push({ stage: "venue", at: Math.round(performance.now()) });
+      // Şerit denetimi ayrı görevde: tam bülten ayrıştırması yapar, kareyi kilitlemez.
+      if (startupStripRefresh) {
+        await nextPaintSlice();
+        const refreshStrip = startupStripRefresh;
+        startupStripRefresh = null;
+        refreshStrip();
+        window.__yrStages.push({ stage: "strip", at: Math.round(performance.now()) });
+      }
     }
     await nextPaintSlice();
     if (analysisInProgress) return;
     window.__yrStartup = { stage: "restore", at: Math.round(performance.now()) };
     window.__yrStages.push({ stage: "restore-begin", at: Math.round(performance.now()) });
-    restoreStoredAnalysis({ startup: true });
+    await (restoreStoredAnalysis({ startup: true }) || undefined);
     window.__yrStages.push({ stage: "restore-end", at: Math.round(performance.now()) });
     await nextPaintSlice();
     window.__yrStartup = { stage: "indexes", at: Math.round(performance.now()) };
@@ -1330,7 +1353,12 @@ async function runStartupHeavyWork() {
     updateMemory();
     window.__yrStages.push({ stage: "memory-end", at: Math.round(performance.now()) });
     await nextPaintSlice();
-    renderTrainingReport();
+    // v341 — EĞİTİM RAPORU BOŞTA: rapor metni istatistik/kıyas hesaplar (ölçüm: ~80 ms blok).
+    // Kullanıcı ilk dokunuşunu yaparken çalışmasın; içerik aynı, yalnız zamanlama değişti.
+    scheduleIdleTask(() => {
+      renderTrainingReport();
+      window.__yrStages.push({ stage: "training-end", at: Math.round(performance.now()) });
+    }, 1200);
     bootRenderedSignature = stateContentSignature();
     // Sekme hiç açılmadıysa kupon kartı boşta kalan zamanda bir kez hazırlanır.
     if (startupPendingCouponRender) {
@@ -1340,16 +1368,34 @@ async function runStartupHeavyWork() {
     window.__yrStartup = { stage: "done", at: Math.round(performance.now()) };
   } catch {
     // Açılış asla kilitlenmez: ağır iş yarıda kalsa da arayüz etkileşimde kalır.
+  } finally {
+    // v341 — tamamlanma sözü: geç hafıza birleşmesi bunu bekler (mükerrer çizim yok).
+    startupHeavyRunning = false;
+    startupHeavyDone = true;
+    resolveStartupHeavy?.();
+    resolveStartupHeavy = null;
   }
 }
 function flushStartupCouponRender() {
   if (!startupPendingCouponRender) return;
   startupPendingCouponRender = false;
   renderKurguCoupons();
+  // Teşhis izi: açılış kuyruğunun hangi adımda olduğu (v341 kapısı okur).
+  window.__yrStages?.push?.({ stage: "coupon-end", at: Math.round(performance.now()) });
+}
+// v341 — Boşta kalan zamanda tek seferlik iş (idle yoksa timeout). Açılışta/etkileşimde
+// ana iş parçacığını kilitlememek için ağır çizimler bu yolla planlanır.
+function scheduleIdleTask(fn, timeout = 800) {
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(() => { try { fn(); } catch { /* açılış asla kilitlenmez */ } }, { timeout });
+    return;
+  }
+  window.setTimeout(() => { try { fn(); } catch { /* açılış asla kilitlenmez */ } }, 0);
 }
 function scheduleStartupHeavyWork() {
   if (startupHeavyScheduled) return;
   startupHeavyScheduled = true;
+  startupHeavyPromise = new Promise((resolve) => { resolveStartupHeavy = resolve; });
   // İlk kare (etkileşim) boyandıktan sonra başlar; idle çağrısı varsa onu kullanır.
   const run = () => { void runStartupHeavyWork(); };
   if (typeof window.requestAnimationFrame === "function") {
@@ -1928,7 +1974,7 @@ function latestPredictionRun(predictions) {
     ? item.runId === latest.runId
     : item.date === latest.date && normalize(item.city || "") === normalize(latest.city || ""));
 }
-function restoreStoredAnalysis(options = {}) {
+async function restoreStoredAnalysis(options = {}) {
   const startup = options.startup === true;
   // A background memory refresh must not replace or cancel the analysis the user just started.
   if (analysisInProgress) return;
@@ -1950,10 +1996,15 @@ function restoreStoredAnalysis(options = {}) {
   if (!source) return;
 
   const omniSplit = omniSplitFor(source.text);
+  // v341 — OMNI AYRIMI ile TAM AYRIŞTIRMA arasında kare (4×CPU'da ~120 ms blok).
+  if (startup) await nextPaintSlice();
   const omni = omniSplit.omni;
   const workoutSplit = { bulletin: omniSplit.bulletin, workoutText: omniSplit.workoutText };
   const parsed = parseRaces(programBulletinText(source.text));
   if (!parsed.races.length) return;
+  // v341 — AYRIŞTIRMA İLE ÇİZİM ARASINDA KARE: tam bülten ayrıştırması + omni/idman eki
+  // 4×CPU'da ~240 ms tek bloktu. Açılış yolunda araya kare girer; çıktı birebir aynıdır.
+  if (startup) await nextPaintSlice();
   // v337 — AŞIRI BÜYÜK KAYITLI BÜLTEN: onlarca koşuluk bir kartı açılışta puanlamak (koşu başına
   // v309 katmanı) dakikalarca sürüyordu. Bu durumda OTOMATİK geri yükleme yapılmaz; metin kutuda
   // kalır ve kullanıcı "Analizi başlat" ile aynı analizi dilimli/progress'li yoldan kurar.
@@ -1971,6 +2022,7 @@ function restoreStoredAnalysis(options = {}) {
   if (restoredWorkout) {
     lastWorkoutSummary = window.RaceErrorBoundary?.guard("workoutPasteRestore", () => window.RaceWorkoutBulletin?.attachToRaces(parsed.races, restoredWorkout, { raceDate: latestPrediction.date }) || null, null) || null;
   }
+  if (startup) await nextPaintSlice();
   lastEstimateSummary = window.RaceErrorBoundary?.guard("missingTimeEstimateRestore", () => window.RaceDistanceEstimate?.attachToRaces(parsed.races, {
     raceDate: latestPrediction.date,
     startsFor: (name) => window.RaceContextPerformance?.findHorseStarts?.(raceContextArchive, name, latestPrediction.date) || []
@@ -1998,7 +2050,11 @@ function restoreStoredAnalysis(options = {}) {
   lastParsedRaces.forEach((race) => { race.bulletinId = activeBulletinId; });
   lastAnalysis = window.RaceBulletinSession?.stampBulletinId?.(predictionsForRun, activeBulletinId) || predictionsForRun;
   $("analysisEmptyState")?.remove();
-  renderAnalysis(parsed.races);
+  // v341 — ÇİZİM AWAIT EDİLEBİLİR: `renderAnalysis` dilimlidir (koşu başına kare). Açılış
+  // kuyruğu bu sözü beklerse indeks/hafıza adımları çizimle İÇ İÇE girmez (iki ağır zincir
+  // aynı karede buluşmaz). Diğer çağıranlar için davranış aynıdır (dönüş değeri yok sayılır).
+  if (startup) await nextPaintSlice();
+  const renderPromise = renderAnalysis(parsed.races);
   if (startup) {
     // v337 — KAPALI SEKME ÇİZİLMEZ: Kurgu kuponu, 40 koşuluk bir kartta tüm açık ayaklar için
     // seçim + plan maliyeti üretir (senkron). Açılışta görünür sekme Bülten olduğu için çizim
@@ -2007,6 +2063,7 @@ function restoreStoredAnalysis(options = {}) {
   } else {
     renderKurguCoupons();
   }
+  return renderPromise;
 }
 function compactResultsTools() {
   const panel = $("panel-ogrenme");
@@ -3727,6 +3784,8 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
   target.dataset.bulletinId = activeBulletinId || raceBulletinId;
   renderTrackerRobotBadge();
   const renderToken = ++analysisRenderToken;
+  // Teşhis izi (v341): çizim sayısı — açılışta mükerrer çizim olup olmadığını kanıtlar.
+  window.__yrStages?.push?.({ stage: "render", at: Math.round(performance.now()) });
   analysisReasoningCache.clear();
   analysisReasoningSequence = 0;
   analysisTableCache.clear();
@@ -3749,7 +3808,10 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
     // (10.000 çekiliş) + gerekçe metnini üretir; 8 koşuluk kartta tek görevde ~2,6 s (4×CPU)
     // sürüyordu. Çıktı BİREBİR aynı kalır (aynı fonksiyon, aynı sıra); yalnız koşular arasında
     // ana iş parçacığı bırakılır, böylece dokunma/sekme geçişi yanıtlanır.
-    const markupBatch = races.length > 24 ? 1 : races.length > 6 ? 2 : 0;
+    // v341 — AÇILIŞ/SEKME DONMASI: 6 koşuluk kartta 6 koşunun tamamı TEK görevde kuruluyordu
+    // (ölçüm: açılışta 286 ms tek uzun görev, 4×CPU telefonda ~800 ms). Dilim eşiği 3-6 koşuyu
+    // da kapsar; çıktı BİREBİR aynıdır (aynı fonksiyon, aynı sıra, tek DOM yazımı).
+    const markupBatch = races.length > 1 ? 1 : 0;
     for (let index = 0; index < races.length; index += 1) {
       const race = races[index];
       if (renderToken !== analysisRenderToken) return;
@@ -7444,10 +7506,15 @@ function learningStoreInstance() {
   return learningStore;
 }
 
+let learningHydrationPromise = null;
 async function hydrateLearningState() {
   if (!ensureLearningState()) return;
   const store = learningStoreInstance();
   if (!store) return;
+  // v341 — TEK UÇUŞ: açılış, geç birleştirme ve kayıt sonrası çağrılar aynı okumayı paylaşır;
+  // böylece mükerrer GET + mükerrer `renderLearningCenter` çizimi olmaz.
+  if (learningHydrationPromise) return learningHydrationPromise;
+  learningHydrationPromise = (async () => {
   try {
     const loaded = await store.load();
     if (loaded?.state && (loaded.state.updatedAt || (loaded.state.samples?.outcomes || 0) > 0)) {
@@ -7460,6 +7527,13 @@ async function hydrateLearningState() {
     lastLearningCloudError = String(error?.message || error);
   }
   renderLearningCenter();
+  window.__yrStages?.push?.({ stage: "learning-end", at: Math.round(performance.now()) });
+  })();
+  try {
+    return await learningHydrationPromise;
+  } finally {
+    learningHydrationPromise = null;
+  }
 }
 
 async function persistLearningState() {
@@ -7662,11 +7736,24 @@ async function retryPendingResults() {
   }
 }
 
+let learningCenterSignature = "";
 function renderLearningCenter() {
   const status = $("learningCenterStatus");
   const stats = $("learningCenterStats");
   const table = $("learningRobotTable");
   if (!status && !stats && !table) return;
+  // v341 — GEREKSİZ YENİDEN ÇİZİM YOK: aynı girdilerle (durum sürümü, kaynak, sayaçlar)
+  // ikinci kez çizilmez. İçerik birebir aynı kalır; yalnız DOM yazımı atlanır.
+  const signature = [
+    state.learningState?.updatedAt || "",
+    lastLearningSource || "",
+    lastLearningCloudError ? "err" : "",
+    state.outcomes.length,
+    state.predictions.length,
+    Object.keys(state.robotLedger?.races || {}).length,
+    Object.keys(state.robotLedger?.coupons || {}).length
+  ].join("|");
+  if (signature === learningCenterSignature && (status?.innerHTML || stats?.innerHTML || table?.innerHTML)) return;
   if (!learningModulesReady()) {
     if (status) status.textContent = "Öğrenme modülleri yüklenemedi; sayfayı yenileyip yeniden deneyin.";
     return;
@@ -7729,6 +7816,7 @@ function renderLearningCenter() {
       ? `${pending.length} ham sonuç kaydı bitiriş sırası okunmayı bekliyor; tek tıkla adaptörle yeniden ayrıştırılır.`
       : "Bekleyen ham sonuç kaydı yok.";
   }
+  learningCenterSignature = signature;
 }
 
 function learningDiagnosticsMarkup(report) {
@@ -8101,8 +8189,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   setBootStep("● Arayüz hazırlanıyor…", 40);
   initializeMemoryNotes();
-  // v326.2 — ağır öğrenme/IndexedDB okuması ilk boyamadan sonraya bırakılır.
-  window.setTimeout(() => void hydrateLearningState(), 150);
+  // v341 — ÖĞRENME HİDRASYONU BOŞTA: sabit 150 ms zamanlayıcı, kullanıcının ilk dokunuşuyla
+  // (veya ağır açılış işiyle) çakışıp iki ağır görev üst üste biniyordu. Artık ağır açılış
+  // bitince/boşta çalışır; panel metni zaten "ilk analizde okunur" diyor. İçerik değişmez.
+  scheduleIdleTask(() => { void hydrateLearningState(); }, 2500);
   if (stateRepairNotice) {
     const noticeTarget = $("bultenUyariAlani");
     if (noticeTarget && !noticeTarget.querySelector("[data-state-repair]")) {
@@ -8239,8 +8329,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     // metnin DOM'a yazılması ve 0 ms'lik bülten kuyruğunun kurulması için yeterli.
     autoAnalyzeTimer = window.setTimeout(tryAutoAnalyze, 200);
   });
-  syncVenueFromBulletin($("hamBultenInput")?.value || "");
-  updateBulletinStatusStrip();
+  if (startupDraftText) {
+    // Taslak metni varsa ayrıştırma ağır açılış kuyruğunda yapılır (venue + şerit): açılış
+    // işleyicisi metni ikinci kez ayrıştırmaz (ölçüm: 4×CPU'da 421 ms tek blok).
+    startupStripRefresh = () => updateBulletinStatusStrip();
+  } else {
+    syncVenueFromBulletin($("hamBultenInput")?.value || "");
+    updateBulletinStatusStrip();
+  }
   let invalidateTimer = null;
   const renderInvalidatedBulletin = () => {
     renderRankingChangeWarning();

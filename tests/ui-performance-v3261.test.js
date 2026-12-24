@@ -38,8 +38,10 @@ test('v326.2 analiz listesi parçalı çizilir; küçük liste tek yazımda kal�
   assert.match(script, /target\.insertAdjacentHTML\("beforeend", markup\.join\(""\)\)/);
 });
 
-test('v326.2 öğrenme/IndexedDB okuması ilk boyamadan sonraya bırakılır', () => {
-  assert.match(script, /window\.setTimeout\(\(\) => void hydrateLearningState\(\), 150\)/);
+test('v326.2/v341 öğrenme/IndexedDB okuması ilk boyamadan sonraya bırakılır', () => {
+  // v341: sabit 150 ms zamanlayıcı yerine boşta çalışan planlayıcı (ilk dokunuşla çakışmaz).
+  assert.match(script, /scheduleIdleTask\(\(\) => \{ void hydrateLearningState\(\); \}, 2500\)/);
+  assert.doesNotMatch(script, /setTimeout\(\(\) => void hydrateLearningState\(\), 150\)/);
 });
 
 test('v326.2 kaydırma yolunda zorunlu düzen okuması ve bloklayan dinleyici yok', () => {

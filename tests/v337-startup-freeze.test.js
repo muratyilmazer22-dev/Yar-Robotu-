@@ -65,8 +65,8 @@ test('the deferred pipeline keeps the original order and yields between steps', 
 
 test('renderAnalysis scores races in slices without changing the output', () => {
   const block = sliceBetween(script, 'const markupBatch = races.length', 'await yieldToBrowser();');
-  // Küçük kart (≤6 koşu) tek görevde kalır: mevcut tek yazım yolu birebir korunur.
-  assert.match(block, /races\.length > 24 \? 1 : races\.length > 6 \? 2 : 0/, 'dilim boyutu koşu sayısına göre');
+  // v341: 3-6 koşuluk kart da dilimlenir (tek uzun görev donması); tek/iki koşu tek görevde kalır.
+  assert.match(block, /races\.length > 1 \? 1 : 0/, 'dilim boyutu: koşu başına bir görev (v341)');
   assert.match(block, /markup\.push\(buildRaceMarkup\(race, repeatedJockeyCount\)\)/, 'aynı iş, aynı sıra (çıktı birebir)');
   assert.match(block, /await nextPaintSlice\(\);/, 'koşular arasında kare bırakılmalı');
   assert.match(block, /if \(renderToken !== analysisRenderToken\) return;/, 'eskiyen çizim iptal edilmeli');
@@ -75,7 +75,7 @@ test('renderAnalysis scores races in slices without changing the output', () => 
 });
 
 test('an oversized stored bulletin is not auto-analysed at boot (note, no fake data)', () => {
-  const block = sliceBetween(script, 'function restoreStoredAnalysis(options = {})', 'function compactResultsTools()');
+  const block = sliceBetween(script, 'async function restoreStoredAnalysis(options = {})', 'function compactResultsTools()');
   assert.match(script, /const STARTUP_DEFERRED_RESTORE_MAX_RACES = 24;/, 'eşik: 24 koşu');
   assert.match(block, /if \(startup && parsed\.races\.length > STARTUP_DEFERRED_RESTORE_MAX_RACES\)/, 'yalnız açılış yolunda sınır');
   assert.match(block, /data-startup-restore-skipped="1"/, 'kullanıcıya dürüst not gösterilmeli');
@@ -98,7 +98,7 @@ test('the late IndexedDB merge does not redraw identical content (second block r
   const block = sliceBetween(script, 'async function applyLateStartupRestore(', 'function markLateStartupRestoreStatus()');
   assert.match(block, /if \(startupHeavyScheduled && !startupHeavyDone\) \{/, 'ağır kuyruk çalışırken ikinci kez çizilmez');
   assert.match(block, /if \(bootRenderedSignature && stateContentSignature\(\) === bootRenderedSignature && !localChangesExist\) \{/, 'içerik imzası aynıysa yeniden çizim yok');
-  assert.match(block, /restoreStoredAnalysis\(\{ startup: true \}\);/, 'geç birleşme de açılış sınırına uyar');
+  assert.match(block, /restoreStoredAnalysis\(\{ startup: true \}\)/, 'geç birleşme de açılış sınırına uyar');
   const yields = (block.match(/await nextPaintSlice\(\);/g) || []).length;
   assert.ok(yields >= 4, `geç birleşme de dilimlenmeli (bulunan ${yields})`);
   assert.match(script, /if \(restoredState\) void applyLateStartupRestore\(restoredState, revisionAtFallback\);/, 'asenkron çağrı await edilmemeli');
@@ -141,9 +141,9 @@ test('bulletin-wide sibling analysis is computed once per bulletin (and invalida
 });
 
 test('v338.0 ships with aligned version markers and an unchanged frozen core', () => {
-  assert.match(script, /const APP_VERSION = "v340\.0";/);
-  assert.match(html, /Sürüm v340\.0/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v340\.0";/);
+  assert.match(script, /const APP_VERSION = "v341\.0";/);
+  assert.match(html, /Sürüm v341\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v341\.0";/);
   const frozen = JSON.parse(read('lib/frozen-manifest.json'));
   const files = frozen.files || frozen;
   assert.ok(Object.keys(files).length >= 20, 'dondurulmuş çekirdek 20 dosya');
