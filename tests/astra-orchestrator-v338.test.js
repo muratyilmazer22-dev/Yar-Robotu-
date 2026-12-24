@@ -248,7 +248,7 @@ test('v338: API yoksa/kota biterse/zaman aşımında sessizce deterministik rapo
   const cases = [
     ['quota', async () => ({ ok: false, status: 429, json: async () => ({ ok: false, reason: 'quota' }) })],
     ['network', async () => { throw new Error('bağlantı yok'); }],
-    ['timeout', () => new Promise(() => {})]
+    ['timeout', () => new Promise((resolve) => setTimeout(() => resolve({ ok: false, status: 504, json: async () => ({}) }), 300))]
   ];
   for (const [label, fetchImpl] of cases) {
     const result = await astra.analyze({ input, cache: null, fetchImpl, timeoutMs: 30 });
@@ -258,6 +258,9 @@ test('v338: API yoksa/kota biterse/zaman aşımında sessizce deterministik rapo
     assert.ok(result.report.verdict.summary.length > 0, `${label}: dürüst deterministik özet`);
     assert.ok(Array.isArray(result.report.favoriteRisks));
   }
+  // Zaman aşımı yarışı bittiğinde arkada bekleyen bir söz kalmamalı (Node 22 koşucusu
+  // "Promise resolution is still pending" hatasıyla dosyayı düşürüyordu).
+  await new Promise((resolve) => setTimeout(resolve, 340));
 });
 
 // ------------------------------------------------------------------ API ucu
@@ -377,7 +380,7 @@ test('v338 API: 429/geçersiz JSON/zaman aşımı sessiz yedeğe düşer', async
 
   const slowHandler = api.createAstraOrchestratorHandler({
     env: { OPENAI_API_KEY: 'k', ASTRA_TIMEOUT_MS: '25' },
-    fetchImpl: () => new Promise(() => {})
+    fetchImpl: () => new Promise((resolve) => setTimeout(() => resolve({ ok: false, status: 504, json: async () => ({}) }), 300))
   });
   const slowRes = mockRes();
   await slowHandler({ method: 'POST', headers: {}, body: { input } }, slowRes);

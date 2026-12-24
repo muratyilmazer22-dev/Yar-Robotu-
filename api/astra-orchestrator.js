@@ -357,7 +357,6 @@ function createAstraOrchestratorHandler(options = {}) {
         try { controller?.abort(); } catch { /* ignore */ }
         reject(providerError('timeout', 0));
       }, Number(env.ASTRA_TIMEOUT_MS) || TIMEOUT_MS);
-      timer.unref?.();
     });
     try {
       const scopedEnv = { ...env, OPENAI_API_KEY: apiKey };

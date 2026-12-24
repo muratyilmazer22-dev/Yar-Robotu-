@@ -9,7 +9,7 @@
     ".github/workflows/pages-sync.yml": "51e7704ab83d870dd9920bc0065bb90901e56eedbaacba2174f5d92c90205688",
     ".github/workflows/regression-lock.yml": "9eb7e33501c9e71bbbaaf27e5661f8f4efb3182df2f1fdac45c4196960fcdc51",
     ".github/workflows/test.yml": "ac8ee5ebed3f4cab697bd50620a5bb1d7aa782956119d3790cc8eba3cc6abfe2",
-    "api/astra-orchestrator.js": "2545de7f6e4993c6a1992dddc4002107f938827bf10a0ec9f81c50a49aa1b174",
+    "api/astra-orchestrator.js": "82f0ebcfefb1f83bf60a2796b339e7a7b57a385c4a0d3dfc77e6f90b6571a002",
     "api/backtest.js": "c8ea4ea571c9744805235c5e31d084c5e2988209cfad574b407e4a29437e465f",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
@@ -50,7 +50,7 @@
     "lib/archive-repair.js": "2abb1a6d6d9e98efb0f63e05b3e7b415e054f5ba95ead2103a7026d58fc2c33b",
     "lib/archive-scoring.js": "468716507bf1303e402c8aecab5aae22d57f7f3dc87cabd6e2611270c3a068a9",
     "lib/archive-validation.js": "8d90a92ab40878fd9b16b144fddd6f875f52869e0a02bf0e55feedd351aea98f",
-    "lib/astra-orchestrator.js": "5bbdd80437e6a50315efdb7ddbe9d89992ac3eb89c947b6f10cd8617f433dc70",
+    "lib/astra-orchestrator.js": "4c7a0c1a62db928a54827050cbb350c6a623ad270fbd4e01b542092dba41053b",
     "lib/audit-report.js": "7ca5f45a1a91da3b6d95632ba1c771d83d0ff127b44aacfad8e5940ae038275a",
     "lib/automatic-learning.js": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
     "lib/autonomous-mesh/apprentice-weight-bot.js": "c4c9add192a59621ddeeea3902c1c5d14308e461af59d212bc76ab97132a3b05",
@@ -8324,6 +8324,20 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-24",
       "reason": "v338.0 Astra üst katmanı: tarayıcı sağlık kapısına Şef paneli kontrolü (stub Astra raporu, kurgu + analiz panelleri, kaynak etiketi) eklendi"
+    },
+    {
+      "file": "api/astra-orchestrator.js",
+      "sha256": "82f0ebcfefb1f83bf60a2796b339e7a7b57a385c4a0d3dfc77e6f90b6571a002",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v338.0 CI onarımı: Astra zaman aşımı sayacı referanslı (unref kaldırıldı) — Node 22 test koşucusunda askıda söz hatası üretiyordu; davranış aynı"
+    },
+    {
+      "file": "lib/astra-orchestrator.js",
+      "sha256": "4c7a0c1a62db928a54827050cbb350c6a623ad270fbd4e01b542092dba41053b",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v338.0 CI onarımı: Astra zaman aşımı sayacı referanslı (unref kaldırıldı) — Node 22 test koşucusunda askıda söz hatası üretiyordu; davranış aynı"
     }
   ]
 }
