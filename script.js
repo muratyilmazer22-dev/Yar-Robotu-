@@ -5128,8 +5128,14 @@ function astraPanelMarkup() {
     : "";
   // v340.0 — ESNEK TARTIM + AYAK DÜZEYİNDE KAPSAM (danışmanlık). Kolon/TL sayıları mevcut
   // planın sayaçlarından ve birim fiyattan türetilir; kupon matematiği DEĞİŞMEZ.
-  const coverage = report.coverage && typeof report.coverage === "object" ? report.coverage : null;
+  const liveCoreCoverage = result.localCore && typeof result.localCore === "object" && result.localCore.coverage && typeof result.localCore.coverage === "object"
+    ? result.localCore.coverage
+    : null;
+  const coverage = report.coverage && typeof report.coverage === "object"
+    ? report.coverage
+    : liveCoreCoverage;
   const coverageRows = Array.isArray(coverage?.rows) ? coverage.rows : [];
+  const coverageFromLocal = !(report.coverage && typeof report.coverage === "object") && Boolean(liveCoreCoverage);
   const flexible = report.flexible && typeof report.flexible === "object" ? report.flexible : null;
   const initiatives = Array.isArray(flexible?.initiatives) ? flexible.initiatives : [];
   const coverageSummary = coverage
@@ -5139,11 +5145,11 @@ function astraPanelMarkup() {
     : "";
   const coverageMarkup = coverageRows.length
     ? `<details${coverageRows.some((row) => String(row.mode || "").indexOf("koru") !== 0) || initiatives.length ? " open" : ""}><summary>Esnek tartım &amp; ayak kapsamı (danışmanlık)</summary>
-        <p class="sub">${coverageSummary}</p>
+        <p class="sub">${coverageSummary}${coverageFromLocal ? " · yerel uzman ölçümü (canlı Şef denetledi)" : ""}</p>
         <ul>${coverageRows.map((row) => `<li><strong>${Number(row.leg) || "—"}. ayak</strong> · ${escapeHtml(String(row.mode || "koru"))} · ${Number(row.countNow) || 0}→${Number(row.countSuggested) || 0} at <span class="sub">(${escapeHtml(String(row.reason || ""))})</span></li>`).join("")}</ul>
         ${initiatives.length
           ? `<p class="sub">İnisiyatif adayı (≥3 aile aynı atı destekliyor): ${initiatives.map((row) => `${Number(row.leg) || "—"}. ayak #${Number(row.number) || "—"} (denge ${escapeHtml(String(row.balance ?? "—"))})`).join(" · ")}</p>`
-          : `<p class="sub">Güçlü kanıt birleşimi (≥3 aile) bulunmadığı için inisiyatif önerilmedi; aileler çelişiyorsa ısrar edilmez.</p>`}
+          : `<p class="sub">${Number(result.localCore?.flexible?.initiatives) > 0 ? `${Number(result.localCore.flexible.initiatives)} inisiyatif adayı (yerel uzman); ayrıntı yerel kopya raporunda.` : "Güçlü kanıt birleşimi (≥3 aile) bulunmadığı için inisiyatif önerilmedi; aileler çelişiyorsa ısrar edilmez."}</p>`}
         <p class="hint">Bu blok danışmanlıktır: kolon dağıtımı (KURAL A/B) ve birim fiyat (1,25/1,00 TL) değişmedi.</p>
       </details>`
     : "";
@@ -5196,7 +5202,7 @@ async function runAstraRefresh() {
       onLate: (late) => {
         if (token !== astraRequestToken) return;
         if (!late || late.ok !== true) return;
-        astraView = { status: "done", result: late, input };
+        astraView = { status: "done", result: withLocalCoverage(late, input), input };
         renderAstraPanels();
       }
     });
@@ -5205,8 +5211,38 @@ async function runAstraRefresh() {
     result = { ok: false, source: "fallback", reason: "exception", report: module.fallbackReport(input, "exception") };
   }
   if (token !== astraRequestToken) return;
-  astraView = { status: "done", result: result || { source: "fallback", report: module.fallbackReport(input, "empty") }, input };
+  astraView = {
+    status: "done",
+    result: withLocalCoverage(result || { source: "fallback", report: module.fallbackReport(input, "empty") }, input),
+    input
+  };
   renderAstraPanels();
+}
+
+// v340.0 — AYAK KAPSAMI HER YOLDA GÖRÜNÜR: canlı rapor şemasında kapsam yoktur (deterministik
+// ölçümdür), sunucu/istemci önbelleği de özeti taşımayabilir. Bu yüzden istemci kendi yerel
+// uzman kopyasından kapsamı bir kez hesaplar (hızlı, saf) ve sonuca `localCore.coverage` olarak
+// iliştirir. Yalnız danışmanlıktır: kolon dağıtımı (KURAL A/B) ve kupon matematiği değişmez.
+function withLocalCoverage(result, input) {
+  if (!result || typeof result !== "object") return result;
+  if (result.localCore && result.localCore.coverage) return result;
+  const core = window.RaceLocalAstraCore;
+  if (!core || typeof core.buildReport !== "function") return result;
+  try {
+    const localReport = core.buildReport(input, "client-audit");
+    if (!localReport || !localReport.coverage) return result;
+    return {
+      ...result,
+      localCore: {
+        ...(result.localCore && typeof result.localCore === "object" ? result.localCore : {}),
+        engine: "localAstraCore",
+        coverage: localReport.coverage,
+        flexible: { initiatives: (localReport.flexible?.initiatives || []).length }
+      }
+    };
+  } catch {
+    return result;
+  }
 }
 
 function renderKurguCoupons() {

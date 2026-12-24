@@ -247,6 +247,44 @@ test('v340: canlı Şef istemi esnek muhakeme + ayak kapsamı kurallarını taş
   assert.ok(payload.local_core && payload.local_core.coverage, 'istem gövdesinde kapsam olmalı');
 });
 
+test('v340: canlı modda da kapsam özeti istemciye döner (panel bloğu boş kalmaz)', async () => {
+  const races = parser.parseRaces(read('fixtures/izmir-2026-09-12-r1-r6.txt'));
+  const ranked = races.map((race) => scoring.analyzeBulletinRace(race, []));
+  const payloadInput = astra.buildInput({
+    races,
+    rankedByRace: ranked,
+    coupons: [{ ordinal: 1, columns: 64, total: 80, picks: ranked.map((units) => ({ ranked: units.slice(0, 2).map((unit) => ({ number: unit.number })) })) }],
+    meta: { unitPrice: 1.25, budget: 300 }
+  });
+  const modelReport = {
+    verdict: { status: 'dikkat', confidence: 60, summary: 'stub Şef' },
+    favoriteRisks: [], sleepers: [],
+    coupon: { anchors: [], coreRaces: [], sleeperMoves: [], advice: ['kapsamı denetle'] },
+    notes: []
+  };
+  const fetchImpl = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ choices: [{ message: { content: JSON.stringify(modelReport) } }], model: 'gpt-6.3-astra' })
+  });
+  const handler = api.createAstraOrchestratorHandler({ env: { OPENAI_API_KEY: 'k' }, fetchImpl });
+  const calls = [];
+  const res = { status(code) { calls.push(code); return this; }, json(body) { this.body = body; return this; }, setHeader() { } };
+  await handler({ method: 'POST', body: { input: payloadInput, cacheKey: `v340-live-${Date.now()}` } }, res);
+  assert.equal(calls[0], 200);
+  assert.equal(res.body.ok, true);
+  assert.ok(res.body.localCore, 'canlı modda yerel uzman özeti dönmeli');
+  assert.ok(res.body.localCore.coverage, 'kapsam özeti canlı modda da dönmeli');
+  assert.equal(res.body.localCore.coverage.columnsNow, 64);
+  assert.ok(Array.isArray(res.body.localCore.coverage.rows) && res.body.localCore.coverage.rows.length === 6);
+  assert.ok(res.body.localCore.coverage.rows.every((row) => String(row.reason).length <= 120), 'gerekçe kırpılır');
+  assert.equal(typeof res.body.localCore.flexible?.initiatives, 'number');
+  // Panel canlı modda yerel kapsam ölçümünü kullanır ve bunu yazar.
+  const script = read('script.js');
+  assert.match(script, /yerel uzman ölçümü \(canlı Şef denetledi\)/);
+  assert.match(script, /result\.localCore\.coverage/);
+});
+
 // ---------------------------------------------------------------- 6) arayüz kablolaması
 test('v340: Şef paneli esnek tartım & ayak kapsamı bloğunu danışmanlık notuyla basar', () => {
   const script = read('script.js');

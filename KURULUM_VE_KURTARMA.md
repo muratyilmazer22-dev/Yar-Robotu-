@@ -49,7 +49,7 @@ birim fiyat (1,25 / 1,00 TL), `(Koşmaz)`, arşiv şeması, altın kart (432 kol
 git clone https://github.com/muratyilmazer22-dev/Yar-Robotu-.git
 cd Yar-Robotu-
 npm ci
-npm test          # tüm testler (v340.0: 1834 test)
+npm test          # tüm testler (v340.0: 1835 test)
 npm run smoke     # uçtan uca duman testi (altın kart 432 kolon/540 TL)
 npm start         # vercel dev --listen 8080  → http://localhost:8080
 ```
@@ -166,7 +166,7 @@ npm run core:verify   # 25 çekirdek dosya SHA-256 (CORE_LOCK.json baseline + on
 npm run lock:verify   # tüm üretim yüzeyi (265+ dosya)
 npm run build         # sözdizimi + sürüm hizası + dondurulmuş çekirdek
 npm run ui:health     # 25 statik arayüz kontrolü
-npm run ui:health:browser  # 68 Chromium kontrolü (hız, bellek, hafıza turu, Astra paneli)
+npm run ui:health:browser  # 69 Chromium kontrolü (hız, bellek, hafıza turu, Astra paneli)
 ```
 
 Çekirdek değişikliği **onay kaydı** ister:
