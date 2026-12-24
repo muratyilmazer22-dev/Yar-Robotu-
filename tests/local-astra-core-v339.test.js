@@ -1,4 +1,4 @@
-// v342.0 — YEREL UZMAN KOPYASI (`localAstraCore`) + ikili mimari testleri.
+// v343.0 — YEREL UZMAN KOPYASI (`localAstraCore`) + ikili mimari testleri.
 //
 // Kapsam: (1) determinizm ve saflık, (2) tempo kuralı `race-dynamics-engine` ile BİREBİR,
 // (3) favori tuzağı kanıtları, (4) sürpriz radarı bandı/eşiği, (5) Supabase `learning_state`
@@ -314,10 +314,10 @@ test('v339: kablolama — script sırası, ön önbellek, sürüm hizası', () =
   assert.ok(localIndex > 0 && astraIndex > localIndex, 'yerel kopya Astra istemcisinden önce yüklenmeli');
   assert.match(read('service-worker.js'), /".\/lib\/local-astra-core.js"/);
   const sw = read('service-worker.js').match(/CACHE_NAME = "([^"]+)"/)[1];
-  assert.equal(sw, 'race-analysis-shell-v342.0');
-  assert.match(read('script.js'), /const APP_VERSION = "v342.0";/);
-  assert.match(html, /Sürüm v342\.0/);
-  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v342\.0`/);
+  assert.equal(sw, 'race-analysis-shell-v343.0');
+  assert.match(read('script.js'), /const APP_VERSION = "v343.0";/);
+  assert.match(html, /Sürüm v343\.0/);
+  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v343\.0`/);
 });
 
 test('v339: arayüzde aktif motor rozeti ve 4 adım bloğu kablolu', () => {
@@ -335,6 +335,6 @@ test('v339: çekirdek kilit korunur (CORE_LOCK.json + onay defteri)', () => {
   assert.equal(result.ok, true, `çekirdek kilit kapalı: ${(result.unapproved || []).join(',')} ${(result.changed || []).join(',')}`);
   const lock = JSON.parse(read('CORE_LOCK.json'));
   assert.equal(Object.keys(lock.files).length, 25);
-  // v342.0 yeni çekirdek dosyası EKLEMEZ: çekirdek listesi v338.0 ile aynı kalmalı.
+  // v343.0 yeni çekirdek dosyası EKLEMEZ: çekirdek listesi v338.0 ile aynı kalmalı.
   assert.equal(Object.keys(lock.baseline).length, 25);
 });

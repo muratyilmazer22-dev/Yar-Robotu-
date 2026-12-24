@@ -1,4 +1,4 @@
-// v342.0 — SADECE ARAYÜZ (UI) AKICILIĞI: anında etkileşim, hazır durumu gecikmesi, sekme geçişi
+// v343.0 — SADECE ARAYÜZ (UI) AKICILIĞI: anında etkileşim, hazır durumu gecikmesi, sekme geçişi
 // ve girdi/zamanlayıcı hijyeni. Bu dosya YALNIZ arayüz sözleşmelerini pinler; puanlama ağırlıkları,
 // KURAL A/B bütçe dağıtımı, kupon matematiği, parser ve birim fiyat kararı DEĞİŞMEDİ
 // (CORE_LOCK 25 dosya hash birebir testi bunu kanıtlar).
@@ -160,8 +160,8 @@ test('v342 sürüm hizası ve çekirdek dokunulmadı: CORE_LOCK 25 dosya hash bi
   }
   const cache = worker.match(/CACHE_NAME\s*=\s*"race-analysis-shell-(v[0-9.]+)"/);
   assert.ok(cache, 'CACHE_NAME okunmalı');
-  assert.equal(cache[1], 'v342.0', 'sürüm v342.0');
-  assert.match(html, /Sürüm v342\.0/, 'rozet sürümü');
-  assert.match(script, /const APP_VERSION = "v342\.0";/, 'APP_VERSION');
-  assert.match(agents, /- Cache: `race-analysis-shell-v342\.0`/, 'AGENTS cache satırı');
+  assert.equal(cache[1], 'v343.0', 'sürüm v343.0');
+  assert.match(html, /Sürüm v343\.0/, 'rozet sürümü');
+  assert.match(script, /const APP_VERSION = "v343\.0";/, 'APP_VERSION');
+  assert.match(agents, /- Cache: `race-analysis-shell-v343\.0`/, 'AGENTS cache satırı');
 });
