@@ -21,7 +21,9 @@
 const DEFAULT_MODEL = 'gpt-6.3-astra';
 const DEFAULT_FALLBACK_MODEL = 'gpt-4o-mini';
 const DEFAULT_BASE_URL = 'https://api.openai.com/v1';
-const TIMEOUT_MS = 12_000;
+// İstemci 12 s'de deterministik yedeğe düşer ve isteği ABORT ETMEZ; sunucu 26 s'ye kadar
+// çalışıp geç cevabı döndürebilir (panel `astra-late` ile tazelenir). Fonksiyon tavanı 30 s.
+const TIMEOUT_MS = 26_000;
 const MAX_BODY_BYTES = 64 * 1024;
 const MAX_PROMPT_CHARS = 24_000;
 const MAX_LEGS = 12;
