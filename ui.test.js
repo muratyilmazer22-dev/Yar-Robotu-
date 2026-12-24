@@ -256,7 +256,9 @@ test('the Kurgu tab waits for the analysis before rendering coupons', () => {
   assert.match(script, /addEventListener\("paste", \(\) => \{[\s\S]*?setTimeout\(tryAutoAnalyze, 600\)/);
   assert.match(script, /tryAutoAnalyze[\s\S]*?void analyze\(\)/);
   // A completed analysis always lands on Kurgu; the score table is a manual check.
-  assert.match(script, /setTab\("kurgu"\);\s*\}\s*\n\nfunction softmaxScores/);
+  // v338.0: Kurgu'ya geçtikten sonra Baş Orkestratör Şef çağrısı yalnız PLANLANIR (await yok).
+  assert.match(script, /setTab\("kurgu"\);\s*\/\/ v338\.0[\s\S]*?scheduleAstraRefresh\(400\);\s*\}\s*\n\nfunction softmaxScores/);
+  assert.doesNotMatch(script, /await scheduleAstraRefresh/);
   assert.doesNotMatch(script, /setTab\(couponReady \?/);
   assert.match(script, /clearButton[\s\S]*?invalidateAnalyzedCoupon\(\{ immediate: true \}\)/);
 });

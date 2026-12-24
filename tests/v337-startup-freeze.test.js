@@ -1,4 +1,4 @@
-// v337.0 — AÇILIŞ KİLİTLENMESİ (STARTUP FREEZE) REGRESYONU.
+// v338.0 — AÇILIŞ KİLİTLENMESİ (STARTUP FREEZE) REGRESYONU.
 // Kök neden: `DOMContentLoaded` işleyicisi kabuğu `inert` bırakırken kayıtlı bülteni yeniden
 // ayrıştırıp TÜM koşuları tek görevde puanlıyordu (buildRaceMarkup → v309 10.000 çekiliş) ve
 // kardeş analizi her koşu için bültenin tamamını yeniden tarıyordu → 40 koşuluk kartta tek
@@ -140,10 +140,10 @@ test('bulletin-wide sibling analysis is computed once per bulletin (and invalida
   assert.equal(single.horses.length, 2);
 });
 
-test('v337.0 ships with aligned version markers and an unchanged frozen core', () => {
-  assert.match(script, /const APP_VERSION = "v337\.0";/);
-  assert.match(html, /Sürüm v337\.0/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v337\.0";/);
+test('v338.0 ships with aligned version markers and an unchanged frozen core', () => {
+  assert.match(script, /const APP_VERSION = "v338\.0";/);
+  assert.match(html, /Sürüm v338\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v338\.0";/);
   const frozen = JSON.parse(read('lib/frozen-manifest.json'));
   const files = frozen.files || frozen;
   assert.ok(Object.keys(files).length >= 20, 'dondurulmuş çekirdek 20 dosya');

@@ -209,6 +209,17 @@
     .edge-protection-badge{grid-column:2/-1;color:#ffd479;font-size:11px;font-variant-numeric:tabular-nums}
     .start-risk{border-left:3px solid #f5c451;padding-left:8px;color:#ffd98a}
     .coupon-start-risk{border-left:3px solid #f5c451;padding-left:8px;color:#ffd98a}
+    .astra-panel{margin:10px 0}
+    .astra-card{border:1px solid var(--line);border-left:3px solid #7bc4ff;border-radius:10px;background:var(--surface2);padding:11px 12px}
+    .astra-card h3{margin:0 0 4px;font-size:14px}
+    .astra-card .sub{margin:0 0 6px}
+    .astra-card ul{margin:4px 0 8px;padding-left:18px}
+    .astra-card li{margin:2px 0;font-size:12px;color:var(--muted)}
+    .astra-card details{margin:4px 0}
+    .astra-card summary{cursor:pointer;color:var(--accent);font-weight:650;font-size:12px}
+    .astra-risk-yüksek{color:#ff9d9d}
+    .astra-evidence{color:#bfe4ff}
+    .astra-source{margin:0;font-size:11px;color:var(--muted)}
     .horse-reasoning{grid-column:2/-1;border:1px solid var(--line);border-radius:9px;background:var(--surface2);padding:9px 11px;color:var(--muted);font-size:12px}
     .horse-reasoning summary{cursor:pointer;color:var(--accent);font-weight:700}
     .horse-reasoning-body{padding-top:4px}
@@ -404,6 +415,7 @@
         <label class="control" for="fullFillToggle"><small>Bütçeyi tam doldur (maksimum kapsam)</small><span class="checkbox-row"><input id="fullFillToggle" type="checkbox" autocomplete="off"> <span>Kolonları hedef bütçeye kadar kullan; kalan boşluğu kapatmak için sığmayan adımı atla.</span></span></label>
         <p class="hint">Varsayılan (kapalı): her koşunun model sıralaması sabittir ve bütçe artışı sayaçları tek yönlü artırır (KURAL A). Açık: “maksimum kapsam” modu, bütçeyi son kolona kadar kullanır; bu modda sayaçlar bütçeyle tek yönlü artmayabilir ve kupon kartı bunu yazar.</p>
       </details>
+      <div id="astraPanelKurgu" class="astra-panel" role="status" aria-live="polite"></div>
       <div id="sixOfSixAdvice" class="kurgu-coupons" aria-live="polite"></div>
     </section>
 
@@ -417,6 +429,7 @@
           <button class="btn secondary" id="goToBulletinButton" type="button">Bülteni ekle</button>
         </div>
         <div id="dogrulamaRaporuAlani"></div>
+        <div id="astraPanelAnaliz" class="astra-panel" role="status" aria-live="polite"></div>
         <div id="kosuSonucAlani"></div>
         <details class="card system-spec-card">
           <summary>Sistem şartnamesi · deterministik çekirdek</summary>
@@ -719,7 +732,8 @@
   <script src="/lib/six-of-six-optimizer.js"></script>
   <script src="/lib/race-dynamics-engine.js"></script>
   <script src="/lib/bulletin-auto-feeder.js"></script>
+  <script src="/lib/astra-orchestrator.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v337.0</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v338.0</div>
 </body>
 </html>
