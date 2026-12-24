@@ -243,7 +243,7 @@ test('v338: Supabase ikinci önbelleği yerel boşken kullanılır', async () =>
   assert.equal(result.report.verdict.summary, 'bulut');
 });
 
-test('v338: API yoksa/kota biterse/zaman aşımında sessizce deterministik rapora düşer', async () => {
+test('v338→v339: API yoksa/kota biterse/zaman aşımında YEREL UZMAN KOPYASI devralır', async () => {
   const { input } = realInput();
   const cases = [
     ['quota', async () => ({ ok: false, status: 429, json: async () => ({ ok: false, reason: 'quota' }) })],
@@ -252,8 +252,11 @@ test('v338: API yoksa/kota biterse/zaman aşımında sessizce deterministik rapo
   ];
   for (const [label, fetchImpl] of cases) {
     const result = await astra.analyze({ input, cache: null, fetchImpl, timeoutMs: 30 });
-    assert.equal(result.ok, false, `${label}: model yok`);
-    assert.equal(result.source, 'fallback');
+    // v339.0: model yoksa akış DURMAZ; rapor yerel uzman kopyasından gelir (aynı şema).
+    assert.equal(result.ok, true, `${label}: kesintisiz devir teslim`);
+    assert.equal(result.source, 'local-core');
+    assert.equal(result.degraded, true);
+    assert.equal(result.report.engine, 'localAstraCore');
     assert.equal(result.report.deterministic, true);
     assert.ok(result.report.verdict.summary.length > 0, `${label}: dürüst deterministik özet`);
     assert.ok(Array.isArray(result.report.favoriteRisks));
@@ -288,10 +291,12 @@ test('v338: 12 s dolunca panel deterministik yedeğe düşer, geç gelen başar�
     json: async () => ({ ok: true, model: 'gpt-6.3-astra', report: { verdict: { status: 'onay', confidence: 66, summary: 'geç cevap' }, favoriteRisks: [], sleepers: [], coupon: {}, notes: [] } })
   }), 260));
   const first = await orchestrator.analyze({ input, fetchImpl, timeoutMs: 60, graceMs: 800, onLate: (value) => late.push(value) });
-  assert.equal(first.ok, false);
-  assert.equal(first.source, 'fallback');
+  // v339.0: yumuşak eşik dolunca panel BOŞ kalmaz — yerel uzman kopyası raporu hemen hazırdır.
+  assert.equal(first.ok, true);
+  assert.equal(first.source, 'local-core');
   assert.equal(first.reason, 'timeout');
-  assert.ok(first.report, 'deterministik rapor hemen hazır');
+  assert.equal(first.report.engine, 'localAstraCore');
+  assert.ok(first.report, 'yerel uzman raporu hemen hazır');
   await new Promise((resolve) => setTimeout(resolve, 400));
   assert.equal(late.length, 1, 'geç cevap tek kez bildirilir');
   assert.equal(late[0].source, 'astra-late');
@@ -485,10 +490,10 @@ test('v338: panel, script sırası, ön önbellek ve sürüm hizası', () => {
   const scriptIndex = html.indexOf('/script.js" defer');
   assert.ok(moduleIndex > 0 && moduleIndex < scriptIndex, 'Şef modülü script.js\'ten önce yüklenir');
   assert.match(worker, /"\.\/lib\/astra-orchestrator\.js"/, 'modül ön önbellekte');
-  assert.match(script, /const APP_VERSION = "v338\.0";/);
-  assert.match(html, /Sürüm v338\.0/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v338\.0";/);
-  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v338\.0`/);
+  assert.match(script, /const APP_VERSION = "v339\.0";/);
+  assert.match(html, /Sürüm v339\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v339\.0";/);
+  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v339\.0`/);
 });
 
 test('v338: Şef çağrısı render yolunu KİLİTLEMEZ ve kuponu değiştirmez', () => {

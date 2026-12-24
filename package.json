@@ -27,7 +27,8 @@
     "v290:health": "node scripts/v290-health-check.js",
     "ui:health": "node scripts/ui-health-check.js",
     "ui:health:browser": "node scripts/ui-browser-health.js",
-    "weight:audit": "node scripts/domestic-weight-audit.js"
+    "weight:audit": "node scripts/domestic-weight-audit.js",
+    "astra:blind": "node scripts/astra-blind-backtest.js"
   },
   "engines": {
     "node": ">=22"

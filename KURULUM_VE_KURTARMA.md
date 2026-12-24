@@ -1,0 +1,188 @@
+# KURULUM VE KURTARMA (v339.0)
+
+Bu depo **tek başına çalışır**: GitHub'dan indirilen (ZIP veya `git clone`) her sürüm, OpenHands
+veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağımlılığı yoktur.
+
+---
+
+## 1. Ne var? (kısa mimari)
+
+| Katman | Dosya | Görev |
+|---|---|---|
+| Bülten ayrıştırıcı | `parser.js` | TJK program/sonuç/bülten → JSON (deterministik) |
+| Birim fiyat | `lib/unit-price.js` | Yerli **1,25 TL** / yabancı **1,00 TL** otomatik |
+| Puanlama çekirdeği | `scoring.js` | 22 ölçüt, mahsup/kapsam, olasılık |
+| Kupon çekirdeği | `lib/coupon-protection.js`, `lib/column-allocation.js` | KURAL A/B, kolon dağıtımı |
+| Öğrenme hafızası | `lib/learning-storage.js` + Supabase `learning_state` | Cihazlar arası senkron |
+| **Canlı Şef** | `api/astra-orchestrator.js` (`gpt-6.3-astra`) | Derin yorum + son onay |
+| **Yerel uzman kopyası** | `lib/local-astra-core.js` (`localAstraCore`) | Aynı rapor, **ücretsiz/çevrimdışı**, deterministik |
+
+**Çift motor kuralı:** Canlı Şef yoksa (anahtar yok, kota bitti, zaman aşımı, çevrimdışı) sistem
+**hata vermez**; rapor otomatik olarak yerel uzman kopyasından üretilir ve panelde
+“Aktif motor: Orijinal Uzman Kopyası (localAstraCore)” rozeti görünür. Puanlama, kolon dağıtımı,
+birim fiyat ve 6/6 matematiği iki motorda da **aynı çekirdekten** gelir; iki motor yalnız
+*yorum ve risk* katmanıdır.
+
+---
+
+## 2. Tek komutla çalıştırma (yerel)
+
+```bash
+git clone https://github.com/muratyilmazer22-dev/Yar-Robotu-.git
+cd Yar-Robotu-
+npm ci
+npm test          # tüm testler (v339.0: 1819 test)
+npm run smoke     # uçtan uca duman testi (altın kart 432 kolon/540 TL)
+npm start         # vercel dev --listen 8080  → http://localhost:8080
+```
+
+`npm start` Vercel CLI ister (`npm i -g vercel`). Alternatif: statik sunucu ile de arayüz açılır
+(`npx serve .`), ancak `/api/*` uçları yalnız Vercel'de (veya `vercel dev` ile) çalışır.
+
+---
+
+## 3. Ortam değişkenleri
+
+`.env.example` dosyasını `.env.development.local` olarak kopyalayın ve doldurun:
+
+```bash
+cp .env.example .env.development.local
+```
+
+**Zorunlu değil (hepsi opsiyonel):**
+
+| Değişken | Ne işe yarar | Yoksa |
+|---|---|---|
+| `OPENAI_API_KEY` | Canlı Şef (GPT-6.3 Astra) | Rapor **localAstraCore**'dan üretilir |
+| `ASTRA_MODEL` / `ASTRA_FALLBACK_MODEL` | Model adları | `gpt-6.3-astra` / `gpt-4o-mini` |
+| `ASTRA_BASE_URL` / `OPENAI_BASE_URL` | OpenAI uyumlu uç nokta | `https://api.openai.com/v1` |
+| `ASTRA_TIMEOUT_MS` | Sunucu üst sınırı | 50 000 ms (Vercel tavanı 60 s) |
+| `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` | `learning_state` bulut hafızası | Yerel IndexedDB + JSON yedeği |
+| `DATABASE_URL` / `NEON_DATABASE_URL` | Arşiv (Neon/Postgres) | Yerleşik `data/archive-domestic.json.gz` |
+| `LEARNING_SYNC_TOKEN` | `/api/learning-sync` yazma/silme koruması | Token yok: yalnız okuma + `learning-probe` silme |
+| `CRON_SECRET` | Cron uçları | Cron çağrıları 401 |
+| `OPENHANDS_BRIDGE_URL` / `..._TOKEN` | **Opsiyonel** dış bülten köprüsü (yabancı sonuçlar) | Köprü hiç çağrılmaz; yabancı satırlar yalnız Neon'dan okunur. `OPENHANDS_BRIDGE_DISABLED=1` ile tamamen kapatılabilir |
+
+**Önemli:** Sırlar yalnız ortam değişkeninde tutulur; hiçbir dosyaya yazılmaz.
+
+---
+
+## 4. Supabase `learning_state`
+
+1. Supabase projesinde SQL Editor'da şu migration'ı çalıştırın:
+   `db/migrations/20261221_learning_state.sql`
+2. Vercel → Settings → Environment Variables: `SUPABASE_URL` (+ `SUPABASE_SERVICE_ROLE_KEY`).
+3. Doğrulama (bulut yazma **v339.0'da onarıldı**; artık gerçekten yazıyor):
+
+```bash
+curl -s "https://yaris-robotu.vercel.app/api/learning-sync" | head -c 200
+# → {"cloud":true,"configured":true,"ready":true,"provider":"supabase"}
+
+curl -s -X PUT "https://yaris-robotu.vercel.app/api/learning-sync?key=astra-cache" \
+  -H 'Content-Type: application/json' \
+  -d '{"key":"astra-cache","value":{"entries":{}}}'
+# → {"ok":true,"cloud":true,"provider":"supabase",...}
+```
+
+> Not: `PUT` isteğinde anahtar **sorgu dizesinde** (`?key=`) olmalıdır; gövdedeki `key` yalnız
+> eşleşme denetimidir. v338.0 öncesi istemci bu sorguyu göndermediği için tüm bulut yazmaları
+> 400 `invalid_key` ile düşüyordu (v338.0'da onarıldı, v339.0 ile canlıda doğrulandı).
+
+Uygulama açılışta `learning_state`'i **otomatik** okur ve yerel hafızayla birleştirir
+(`hydrateLearningState`), böylece hangi cihazdan girilirse girilsin öğrenme hafızası ve geçmiş
+analizler kaldığı yerden devam eder.
+
+---
+
+## 5. Vercel'e yayın
+
+```bash
+vercel --prod
+```
+
+veya depoyu Vercel'e bağlayın: `main` dalına yapılan her merge otomatik yayına alınır
+(`.github/workflows/auto-deploy.yml` önce test + kilit kapılarını çalıştırır).
+
+Yayın doğrulaması:
+
+```bash
+curl -s https://yaris-robotu.vercel.app/service-worker.js | grep -o 'race-analysis-shell-v[0-9.]*' | head -1
+curl -s https://yaris-robotu.vercel.app/index.html | grep -o 'Sürüm v[0-9.]*' | head -1
+curl -s -X POST https://yaris-robotu.vercel.app/api/astra-orchestrator \
+  -H 'Content-Type: application/json' -d '{"input":{"legs":[]}}' | head -c 300
+```
+
+---
+
+## 6. Yedekler ve geri dönüş (kurtarma)
+
+Her sürümden önce kod değişmeden yedek alınır:
+
+| Sürüm | Yedek dal | Yedek etiket |
+|---|---|---|
+| v337.0 | `backup/v337.0-pre-astra` | `v337.0-backup-locked` |
+| v338.0 | — | `v338.0-stable-locked` |
+| v339.0 | — | `v339.0-stable-locked` |
+
+**Belirli bir sürüme dönmek:**
+
+```bash
+git fetch --all --tags
+git checkout v338.0-stable-locked        # inceleme (detached)
+# veya kalıcı geri dönüş:
+git reset --hard v338.0-stable-locked
+git push origin main --force-with-lease  # DİKKAT: yalnız bilinçli kurtarma
+```
+
+Yalnız istemciyi geri almak için: `service-worker.js` `CACHE_NAME` değerini geri alınan sürümün
+adına çevirin (tarayıcı yeni önbelleği görür), `index.html` rozetini ve `script.js`
+`APP_VERSION`'ını aynı sürüme getirin.
+
+---
+
+## 7. Kilitler (bilinçli değişiklik disiplini)
+
+```bash
+npm run core:verify   # 25 çekirdek dosya SHA-256 (CORE_LOCK.json baseline + onay defteri)
+npm run lock:verify   # tüm üretim yüzeyi (265+ dosya)
+npm run build         # sözdizimi + sürüm hizası + dondurulmuş çekirdek
+```
+
+Çekirdek değişikliği **onay kaydı** ister:
+
+```bash
+node scripts/core-lock.js --approve --file lib/learning-storage.js \
+  --reason "ölçülmüş kusur: ..." --by "ad-soyad"
+node scripts/lock-system.js --approve "gerekçe" --by "ad-soyad"
+```
+
+Onaysız değişiklikte `core:verify` / `lock:verify` / `npm test` **kırmızı** olur; yayın durur.
+
+---
+
+## 8. Kör test (blind backtest)
+
+Arşivdeki gerçek koşular, **kazanan ve tüm yarış sonu alanları gizlenerek** çift motora analiz
+ettirilir:
+
+```bash
+npm run astra:blind -- --sample=1200          # yalnız yerel uzman kopyası (ücretsiz)
+npm run astra:blind -- --sample=600 --live=4  # 4 havuz canlı GPT-6.3 Astra'ya da gönderilir
+```
+
+Sızıntı kontrolü yerleşiktir: her koşu maskeli ve tam satırla iki kez puanlanır; sıralama
+farklıysa araç **exit 2** ile durur.
+
+---
+
+## 9. Sorun giderme
+
+| Belirti | Neden | Çözüm |
+|---|---|---|
+| Panelde “Aktif motor: localAstraCore” | `OPENAI_API_KEY` yok / kota bitti / zaman aşımı | Beklenen davranış; anahtar ekleyin, kota açılınca otomatik canlıya döner |
+| `/api/learning-sync` 400 | `?key=` sorgusu eksik (eski istemci) | v338.0+ istemci kullanın |
+| `/api/workouts` 502 | TJK upstream kapalı | Uygulama yutar; veri eksik modu devreye girer |
+| `core:verify` kırmızı | Çekirdek dosya değişmiş | Değişiklik bilinçliyse `--approve`, değilse `git checkout` |
+| Arayüz açılmıyor / eski sürüm | Service worker önbelleği | Sekmeyi kapat-aç + `CACHE_NAME` sürümünü doğrula |
+| Kupon üretilmiyor | Bülten kısmi / engelleyici uyarı | Analiz sekmesindeki gerekçeyi okuyun (kısmi mod 1-5 koşu) |
+| Yabancı bülten “köprü yok” diyor | `OPENHANDS_BRIDGE_*` tanımsız | Beklenen davranış; yabancı arşiv Neon'dan okunur. Köprü zorunlu değildir |
