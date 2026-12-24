@@ -278,6 +278,39 @@ function openAiResponse(report, model = 'gpt-6.3-astra') {
   return { ok: true, status: 200, json: async () => ({ model, choices: [{ message: { content: JSON.stringify(report) } }], usage: { total_tokens: 120 } }) };
 }
 
+test('v338: 12 s dolunca panel deterministik yedeğe düşer, geç gelen başarılı cevap paneli tazeler', async () => {
+  const orchestrator = astra;
+  const { input } = realInput();
+  const late = [];
+  const fetchImpl = () => new Promise((resolve) => setTimeout(() => resolve({
+    ok: true,
+    status: 200,
+    json: async () => ({ ok: true, model: 'gpt-6.3-astra', report: { verdict: { status: 'onay', confidence: 66, summary: 'geç cevap' }, favoriteRisks: [], sleepers: [], coupon: {}, notes: [] } })
+  }), 260));
+  const first = await orchestrator.analyze({ input, fetchImpl, timeoutMs: 60, graceMs: 800, onLate: (value) => late.push(value) });
+  assert.equal(first.ok, false);
+  assert.equal(first.source, 'fallback');
+  assert.equal(first.reason, 'timeout');
+  assert.ok(first.report, 'deterministik rapor hemen hazır');
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  assert.equal(late.length, 1, 'geç cevap tek kez bildirilir');
+  assert.equal(late[0].source, 'astra-late');
+  assert.equal(late[0].report.verdict.summary, 'geç cevap');
+});
+
+test('v338: geç gelen HATALI cevap paneli tazelemez (sessiz yedek korunur)', async () => {
+  const orchestrator = astra;
+  const { input } = realInput();
+  const late = [];
+  const fetchImpl = () => new Promise((resolve) => setTimeout(() => resolve({
+    ok: false, status: 500, json: async () => ({ ok: false, reason: 'provider_error' })
+  }), 200));
+  const first = await orchestrator.analyze({ input, fetchImpl, timeoutMs: 50, graceMs: 600, onLate: (value) => late.push(value) });
+  assert.equal(first.reason, 'timeout');
+  await new Promise((resolve) => setTimeout(resolve, 320));
+  assert.deepEqual(late, [], 'başarısız geç cevap yok sayılır');
+});
+
 test('v338 API: OPENAI_API_KEY yokken 200 + ok:false (istemci deterministik yola devam eder)', async () => {
   const handler = api.createAstraOrchestratorHandler({ env: {}, fetchImpl: async () => { throw new Error('çağrılmamalı'); } });
   const res = mockRes();

@@ -5069,6 +5069,8 @@ function astraPanelMarkup() {
   const report = result.report || {};
   const sourceLabel = result.source === "astra"
     ? `Astra · ${escapeHtml(String(result.model || ""))}`
+    : result.source === "astra-late"
+      ? `Astra (geç yanıt) · ${escapeHtml(String(result.model || ""))}`
     : result.source && result.source.startsWith("cache")
       ? `Önbellek (${escapeHtml(String(result.source))}) · ${escapeHtml(String(result.model || "Astra"))}`
       : `Deterministik yedek (${escapeHtml(String(result.reason || "çevrimdışı"))})`;
@@ -5142,7 +5144,15 @@ async function runAstraRefresh() {
       input,
       cache: astraLocalCache(),
       cloudCache: astraCloudCache(),
-      timeoutMs: 12000
+      timeoutMs: 12000,
+      // Geç cevap: 12 s'de deterministik yedek gösterildi; sağlayıcı sonra yanıt verirse panel
+      // (yalnız aynı analiz için) Astra raporuyla tazelenir. Arayüz yine kilitlenmez.
+      onLate: (late) => {
+        if (token !== astraRequestToken) return;
+        if (!late || late.ok !== true) return;
+        astraView = { status: "done", result: late, input };
+        renderAstraPanels();
+      }
     });
   } catch (error) {
     // Sessiz yedek: Şef çöktüyse deterministik rapor gösterilir, analiz/kupon etkilenmez.

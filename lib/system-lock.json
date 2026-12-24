@@ -50,7 +50,7 @@
     "lib/archive-repair.js": "2abb1a6d6d9e98efb0f63e05b3e7b415e054f5ba95ead2103a7026d58fc2c33b",
     "lib/archive-scoring.js": "468716507bf1303e402c8aecab5aae22d57f7f3dc87cabd6e2611270c3a068a9",
     "lib/archive-validation.js": "8d90a92ab40878fd9b16b144fddd6f875f52869e0a02bf0e55feedd351aea98f",
-    "lib/astra-orchestrator.js": "4c7a0c1a62db928a54827050cbb350c6a623ad270fbd4e01b542092dba41053b",
+    "lib/astra-orchestrator.js": "b4031706fa5f818cadc84da2371d34f1b151f8903243a76359b560aea6d2a2b4",
     "lib/audit-report.js": "7ca5f45a1a91da3b6d95632ba1c771d83d0ff127b44aacfad8e5940ae038275a",
     "lib/automatic-learning.js": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
     "lib/autonomous-mesh/apprentice-weight-bot.js": "c4c9add192a59621ddeeea3902c1c5d14308e461af59d212bc76ab97132a3b05",
@@ -220,7 +220,7 @@
     "parser.js": "2e4413ca36b4a900622ecaed577a0478ca59886ed53eae25c428b507dcfd6dd1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "01965611f50ce2f666baaf158809e39361f2a67b3573107a83eab33eaef3a867",
-    "script.js": "de793887bfcfcc520bec7226490338ad311f1955296b7d4121581b6d269a9136",
+    "script.js": "c326da60481eaa7b24971c1d942471d77c0e1e8f2452cad54113815764cdb170",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
@@ -8345,6 +8345,20 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-24",
       "reason": "v338.0 Astra ucu sağlayıcı uyumluluğu: tam gövde → aynı model minimal gövde → yedek model deneme zinciri, JSON çiti temizliği ve teşhis için sağlayıcı HTTP durumu"
+    },
+    {
+      "file": "lib/astra-orchestrator.js",
+      "sha256": "b4031706fa5f818cadc84da2371d34f1b151f8903243a76359b560aea6d2a2b4",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v338.0 iki fazlı Şef çağrısı: 12 s yumuşak eşikte deterministik yedek gösterilir, istek abort edilmez ve 30 s içinde gelen başarılı cevap paneli tazeler (astra-late); sunucu yumuşak eşiği 26 s (maxDuration 30). Çekirdek değişmedi."
+    },
+    {
+      "file": "script.js",
+      "sha256": "c326da60481eaa7b24971c1d942471d77c0e1e8f2452cad54113815764cdb170",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v338.0 iki fazlı Şef çağrısı: 12 s yumuşak eşikte deterministik yedek gösterilir, istek abort edilmez ve 30 s içinde gelen başarılı cevap paneli tazeler (astra-late); sunucu yumuşak eşiği 26 s (maxDuration 30). Çekirdek değişmedi."
     }
   ]
 }
