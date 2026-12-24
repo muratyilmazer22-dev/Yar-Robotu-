@@ -240,6 +240,7 @@
     "scripts/gate-summary.js": "81447ddaa4dc90dbd07b480a29804878d40bdcc94883d6c1f9883b972f20d919",
     "scripts/import-foreign-bulletins.js": "7a49908c774aa024c1a88606a51630d3230e43a85e30cc84e14d5c89a5a8050f",
     "scripts/inspect-bulletin-memory.js": "5dafeae2acbe8db0c237fc29c3f4f1e957d0a68df3d28dd1a3bce380ee312f01",
+    "scripts/live-astra-probe.js": "05121e208c589cf987605c832ac1b8e86cf10730862c34ae256eabf27e5eb031",
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/model-gate.js": "421a3e5283487c27c0532c875e10ec5bd736f5710a1780141ce0e5da9f9ea007",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
@@ -8480,6 +8481,13 @@
       "approvedBy": "kullanici (v339.0 brief)",
       "date": "2026-12-24",
       "reason": "v339.0: tarayici saglik kapisi 62 kontrol (canli motor rozeti + yerel uzman kopyasi devri, onbellek test dikisi)."
+    },
+    {
+      "file": "scripts/live-astra-probe.js",
+      "sha256": "05121e208c589cf987605c832ac1b8e86cf10730862c34ae256eabf27e5eb031",
+      "approvedBy": "kullanici (v339.0 brief)",
+      "date": "2026-12-24",
+      "reason": "v339.0: canli DOM sondasi scripts/live-astra-probe.js + AGENTS canli dogrulama kaydi."
     }
   ]
 }
