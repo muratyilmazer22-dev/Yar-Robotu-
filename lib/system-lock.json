@@ -142,7 +142,7 @@
     "lib/learning-diagnostics.js": "984fd4b4a0241801fe087914bc0af0808b82e0a1bc7816eb8cb5fd25006dc6d9",
     "lib/learning-engine.js": "10d950661f59ae5e0edfa0c5bd10beb4a8890a9575965c4a634e6bead2b26574",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
-    "lib/learning-storage.js": "6313c62599554cd3141615f00b60bf0c7748de36ae82dde550e233b6010901f1",
+    "lib/learning-storage.js": "52ca6b2e054b25a798a4a5acb304ec31fe218c12bcf1dde9e31ec704cd77092e",
     "lib/maiden-protection.js": "c72c4d4931f397e7f0440bcea4e8582261f0910ccc2a3386aa1b222858e25450",
     "lib/master-audit-gate.js": "6d77854d7ee35280f01c9989b812a5e639b44e119eb29b924d6191d17e52dcb9",
     "lib/memory-compact.js": "3d9ac303708735ecd39bc4f5dbbebc5dc2582354269595f5ca541740b0e45c75",
@@ -228,7 +228,7 @@
     "scripts/build-check.js": "704c4d4d8d146dd3b1a070cef4a8dac4780d1555a2cd541b7751cf180eace28b",
     "scripts/build-v309-browser.js": "6900f96ee725a54e6799cd9df50bcc1f63c4a9616304da93f47baee9bbbc78fb",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
-    "scripts/core-lock.js": "a75bc158f6a73944d534f9662d0349da173dda4e38a1c0591d2a68b4898c8468",
+    "scripts/core-lock.js": "f27f46e2dfb1455082e5ac94f5000da287b4850cb8a7f17b426f78d2a26ed54f",
     "scripts/coupon-gate.js": "520596251967c5d0ff2abb2ccfee611418f3c6ba44a3bbf2ed1c810dd88c0b41",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
     "scripts/domestic-weight-audit.js": "7bc371425c0a43916331bb7764cb7afac0fb7d9837fd6cde5d187c1fa0f13d77",
@@ -8387,6 +8387,20 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-24",
       "reason": "v338.0 Astra bütçe/gecikme ayarı: sunucu 50 s (maxDuration 60), istemci geç-cevap penceresi 60 s, çıktı max_tokens 500 ve 'kısa yanıt' kuralı (gerçek kart 26 s'yi aşıyordu). Çekirdek değişmedi."
+    },
+    {
+      "file": "lib/learning-storage.js",
+      "sha256": "52ca6b2e054b25a798a4a5acb304ec31fe218c12bcf1dde9e31ec704cd77092e",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v338.0 ONARIM: Supabase learning_state bulut YAZMA yolu (lib/learning-storage.js PUT ?key=) — canlıda her yazma 400 invalid_key dönüyordu; onarım sonrası 200. Ayrıca CORE_LOCK onay defteri (scripts/core-lock.js) ve yeni regresyon testi."
+    },
+    {
+      "file": "scripts/core-lock.js",
+      "sha256": "f27f46e2dfb1455082e5ac94f5000da287b4850cb8a7f17b426f78d2a26ed54f",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-24",
+      "reason": "v338.0 ONARIM: Supabase learning_state bulut YAZMA yolu (lib/learning-storage.js PUT ?key=) — canlıda her yazma 400 invalid_key dönüyordu; onarım sonrası 200. Ayrıca CORE_LOCK onay defteri (scripts/core-lock.js) ve yeni regresyon testi."
     }
   ]
 }
