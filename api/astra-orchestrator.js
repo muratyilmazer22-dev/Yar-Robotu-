@@ -67,7 +67,31 @@ function clip(value, length = 240) {
 // ---------------------------------------------------------------- prompt
 // Yalnız sayı/etiket taşır. Uzunluk sınırı aşılırsa at sayısı ve ayak sayısı kırpılır:
 // kota koruması, "ham bülten gönderme" kuralının ikinci ayağıdır.
-function promptPayload(input) {
+// v339.0 — YEREL UZMAN KOPYASI (`localAstraCore`). Uç, canlı modelden ÖNCE deterministik
+// uzman raporunu üretir: (a) modele denetlenecek somut kanıt olarak verilir, (b) model/anahtar/
+// kota/zaman aşımı yoksa AYNI rapor istemciye döner (kesintisiz devir teslim).
+let LOCAL_CORE = null;
+try { LOCAL_CORE = require('../lib/local-astra-core.js'); } catch { LOCAL_CORE = null; }
+
+function localCoreReport(input, reason = 'server-local') {
+  if (!LOCAL_CORE || typeof LOCAL_CORE.buildReport !== 'function') return null;
+  try { return LOCAL_CORE.buildReport(input, reason); } catch { return null; }
+}
+
+function localCoreDigest(report) {
+  if (!report) return null;
+  return {
+    engine: report.engine,
+    verdict: report.verdict,
+    tempo: (report.steps?.tempoModel?.legs || []).map((leg) => ({ leg: leg.leg, scenario: leg.scenario, front: leg.front, closer: leg.closer })),
+    contradictions: (report.steps?.contradictionAudit?.rows || []).slice(0, 6),
+    traps: (report.favoriteRisks || []).slice(0, 6).map((row) => ({ leg: row.leg, number: row.number, severity: row.severity, riskScore: row.riskScore, risks: (row.risks || []).slice(0, 2) })),
+    sleepers: (report.sleepers || []).slice(0, 6).map((row) => ({ leg: row.leg, number: row.number, sleeperScore: row.sleeperScore, evidence: (row.evidence || []).slice(0, 3) })),
+    coupon: report.coupon
+  };
+}
+
+function promptPayload(input, localDigest = null) {
   const legs = Array.isArray(input?.legs) ? input.legs.slice(0, MAX_LEGS) : [];
   const compact = legs.map((leg) => ({
     leg: Number(leg?.leg) || 0,
@@ -121,6 +145,8 @@ function promptPayload(input) {
         favoriteRisks: (Array.isArray(input?.deterministic?.favoriteRisks) ? input.deterministic.favoriteRisks : []).slice(0, MAX_LEGS),
         sleepers: (Array.isArray(input?.deterministic?.sleepers) ? input.deterministic.sleepers : []).slice(0, MAX_LEGS)
       },
+      // Yerel uzman kopyasının bulguları: canlı model bunları DENETLER (çelişki arar), körü körüne kopyalamaz.
+      local_core: localDigest,
       learning: {
         recent_patterns: (Array.isArray(input?.learning?.recent_patterns) ? input.learning.recent_patterns : []).slice(0, 8),
         traps: (Array.isArray(input?.learning?.traps) ? input.learning.traps : []).slice(0, 8),
@@ -161,7 +187,9 @@ const SYSTEM_PROMPT = [
   ' "notes":["..."]}',
   '7. Türkçe, kısa ve somut yaz. Kanıt yoksa liste boş kalsın; boş liste uydurmaktan iyidir.',
   '8. KISA YANIT ZORUNLU: en fazla 2 favorite_risks, 2 sleepers; her maddede en fazla 2 kanıt cümlesi,',
-  '   summary ve note en fazla 1 cümle, advice ve notes en fazla 2 madde. Uzun açıklama yazma.'
+  '   summary ve note en fazla 1 cümle, advice ve notes en fazla 2 madde. Uzun açıklama yazma.',
+  '9. `local_core` alanı yerel uzman kopyasının (deterministik) bulgularıdır. Onu DENETLE: katılmadığın',
+  '   maddeyi gerekçesiyle düzelt, katıldığın maddeyi kanıtıyla güçlendir. Veride olmayan at/ayak ekleme.'
 ].join('\n');
 
 // ---------------------------------------------------------------- provider
@@ -328,7 +356,9 @@ function createAstraOrchestratorHandler(options = {}) {
       });
     }
     const input = body.input && typeof body.input === 'object' ? body.input : body;
-    const payload = promptPayload(input);
+    // Yerel uzman kopyası her istekte çalışır (deterministik, ~ms): modelin denetleyeceği kanıt.
+    const localReport = localCoreReport(input, 'server-local');
+    const payload = promptPayload(input, localCoreDigest(localReport));
     const cacheKey = clip(body.cacheKey, 64) || null;
     if (cacheKey) {
       const entry = cache.get(cacheKey);
@@ -342,7 +372,9 @@ function createAstraOrchestratorHandler(options = {}) {
         ok: false,
         fallback: true,
         reason: 'no_api_key',
-        message: 'OPENAI_API_KEY tanımlı değil; yalnız deterministik robot çıktıları kullanılabilir.'
+        engine: localReport ? 'localAstraCore' : null,
+        report: localReport,
+        message: 'OPENAI_API_KEY tanımlı değil; rapor yerel uzman kopyasından (localAstraCore) üretildi.'
       });
     }
     if (rememberFetch() > 30) {
@@ -350,11 +382,13 @@ function createAstraOrchestratorHandler(options = {}) {
         ok: false,
         fallback: true,
         reason: 'rate_limited',
-        message: 'Dakikada 30 istek sınırı aşıldı; deterministik çıktılar kullanılabilir.'
+        engine: localReport ? 'localAstraCore' : null,
+        report: localReport,
+        message: 'Dakikada 30 istek sınırı aşıldı; rapor yerel uzman kopyasından üretildi.'
       });
     }
     if (typeof fetchImpl !== 'function') {
-      return res.status(200).json({ ok: false, fallback: true, reason: 'no_fetch' });
+      return res.status(200).json({ ok: false, fallback: true, reason: 'no_fetch', engine: localReport ? 'localAstraCore' : null, report: localReport });
     }
     const model = String(env.ASTRA_MODEL || DEFAULT_MODEL);
     const fallbackModel = String(env.ASTRA_FALLBACK_MODEL || DEFAULT_FALLBACK_MODEL);
@@ -393,12 +427,22 @@ function createAstraOrchestratorHandler(options = {}) {
       const cleaned = String(result.content).replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim();
       try { parsed = JSON.parse(cleaned); } catch { parsed = null; }
       if (!parsed || typeof parsed !== 'object') {
-        return res.status(200).json({ ok: false, fallback: true, reason: 'invalid_output', model: result.model });
+        return res.status(200).json({ ok: false, fallback: true, reason: 'invalid_output', model: result.model, engine: localReport ? 'localAstraCore' : null, report: localReport });
       }
       const report = sanitizeReport(parsed, payload);
       if (cacheKey) cache.set(cacheKey, { at: clock(), model: result.model, report, modelEvaluated: true });
       if (cache.size > 200) cache.delete(cache.keys().next().value);
-      return res.status(200).json({ ok: true, model: result.model, report, modelEvaluated: true, usage: result.usage || null });
+      return res.status(200).json({
+        ok: true,
+        model: result.model,
+        report,
+        modelEvaluated: true,
+        usage: result.usage || null,
+        // Denetim izi: canlı Şef'in gördüğü yerel uzman özeti istemciye de döner (panelde gösterilir).
+        localCore: localReport
+          ? { engine: localReport.engine, verdict: localReport.verdict, traps: (localReport.favoriteRisks || []).length, sleepers: (localReport.sleepers || []).length }
+          : null
+      });
     } catch (error) {
       const reason = error?.reason || 'provider_error';
       return res.status(200).json({
@@ -407,9 +451,12 @@ function createAstraOrchestratorHandler(options = {}) {
         reason,
         // Teşhis: sağlayıcı HTTP durumu (gizli bilgi yok). İstemci yalnız günlük/etiket için okur.
         status: Number(error?.status) || null,
+        // Kesintisiz devir teslim: canlı model yoksa YEREL UZMAN KOPYASI raporu döner.
+        engine: localReport ? 'localAstraCore' : null,
+        report: localReport,
         message: reason === 'timeout'
-          ? 'Baş Orkestratör 12 saniyede yanıt veremedi; deterministik çıktılar kullanılabilir.'
-          : 'Baş Orkestratör şu an yanıt veremiyor; deterministik çıktılar kullanılabilir.'
+          ? 'Baş Orkestratör zamanında yanıt veremedi; rapor yerel uzman kopyasından üretildi.'
+          : 'Baş Orkestratör şu an yanıt veremiyor; rapor yerel uzman kopyasından üretildi.'
       });
     } finally {
       if (timer) clearTimeout(timer);
@@ -420,6 +467,8 @@ function createAstraOrchestratorHandler(options = {}) {
 module.exports = createAstraOrchestratorHandler();
 module.exports.createAstraOrchestratorHandler = createAstraOrchestratorHandler;
 module.exports.promptPayload = promptPayload;
+module.exports.localCoreReport = localCoreReport;
+module.exports.localCoreDigest = localCoreDigest;
 module.exports.sanitizeReport = sanitizeReport;
 module.exports.classifyProviderFailure = classifyProviderFailure;
 module.exports.findForbiddenKey = findForbiddenKey;

@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v338.0";
+const APP_VERSION = "v339.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -5067,10 +5067,17 @@ function astraPanelMarkup() {
   }
   const result = astraView.result || {};
   const report = result.report || {};
+  const reportEngine = String(report.engine || "");
+  const engineIsLocal = reportEngine === "localAstraCore" || result.source === "local-core";
+  const engineLabel = engineIsLocal
+    ? "Orijinal Uzman Kopyası (localAstraCore)"
+    : `Canlı GPT-6.3 Astra${result.model ? ` · ${escapeHtml(String(result.model))}` : ""}`;
   const sourceLabel = result.source === "astra"
     ? `Astra · ${escapeHtml(String(result.model || ""))}`
     : result.source === "astra-late"
       ? `Astra (geç yanıt) · ${escapeHtml(String(result.model || ""))}`
+    : result.source === "local-core"
+      ? `Uzman kopyası · çevrimdışı devir (${escapeHtml(String(result.reason || "offline"))})`
     : result.source && result.source.startsWith("cache")
       ? `Önbellek (${escapeHtml(String(result.source))}) · ${escapeHtml(String(result.model || "Astra"))}`
       : `Deterministik yedek (${escapeHtml(String(result.reason || "çevrimdışı"))})`;
@@ -5103,10 +5110,27 @@ function astraPanelMarkup() {
     moves.length ? `Sürpriz hamlesi: ${escapeHtml(moves.join(", "))}` : ""
   ].filter(Boolean).join("<br>");
   const notesMarkup = notes.length ? `<ul>${notes.map((item) => `<li>${escapeHtml(String(item))}</li>`).join("")}</ul>` : "";
-  return `<section class="astra-card" data-astra-state="done" data-astra-source="${escapeHtml(String(result.source || ""))}">
+  const steps = report.steps || null;
+  const learning = report.learning || null;
+  const stepMarkup = steps
+    ? `<details><summary>Uzman kopyasının 4 adımı (çelişki → tempo → eşleştirme → kurgu)</summary>
+        <ul>
+          <li><strong>1) Alt robot çelişki denetimi:</strong> ${Number(steps.contradictionAudit?.count) || 0} çelişki${(steps.contradictionAudit?.rows || []).slice(0, 3).map((row) => `<br><span class="sub">${Number(row.leg) || "—"}. ayak · ${escapeHtml(String(row.kind || ""))}: ${escapeHtml(String(row.detail || ""))}</span>`).join("")}</li>
+          <li><strong>2) Tempo modellemesi:</strong> ${(steps.tempoModel?.legs || []).slice(0, 6).map((leg) => `${Number(leg.leg) || "—"}. ayak ${escapeHtml(String(leg.label || leg.scenario || ""))}${Number.isFinite(Number(leg.front)) ? ` (${Number(leg.front)} kaçak)` : ""}`).join(" · ") || "veri yok"}</li>
+          <li><strong>3) Favori risk &amp; sürpriz eşleştirmesi:</strong> ${(steps.matching?.rows || []).length ? (steps.matching.rows || []).map((row) => `${Number(row.leg)}. ayak: risk #${Number(row.trap)} · sürpriz #${Number(row.sleeper)}`).join(" · ") : "aynı ayakta eşleşme yok"}</li>
+          <li><strong>4) Kurgu çıktısı:</strong> ${Number(steps.output?.anchors) || 0} çatı/banko · ${Number(steps.output?.coreRaces) || 0} ciddi rakip ayağı · ${Number(steps.output?.sleeperMoves) || 0} sürpriz hamlesi</li>
+        </ul>
+        ${learning ? `<p class="sub">Öğrenme (Supabase learning_state): ${escapeHtml(String(learning.source || "yok"))} · sürpriz çarpanı ${escapeHtml(String(learning.factors?.sleeper ?? 1))} · tuzak çarpanı ${escapeHtml(String(learning.factors?.trap ?? 1))}${(learning.notes || []).length ? ` · ${escapeHtml(String((learning.notes || [])[0]))}` : ""}</p>` : ""}
+      </details>`
+    : "";
+  const liveLocalNote = !steps && result.localCore
+    ? ` <span class="sub">· yerel uzman ön denetimi: ${Number(result.localCore.traps) || 0} tuzak · ${Number(result.localCore.sleepers) || 0} sürpriz (canlı Şef denetledi)</span>`
+    : "";
+  return `<section class="astra-card" data-astra-state="done" data-astra-source="${escapeHtml(String(result.source || ""))}" data-astra-engine="${engineIsLocal ? "localAstraCore" : "gpt-6.3-astra"}">
       ${title}
       <p class="sub">${astraVerdictBadge(verdict.status)}${Number.isFinite(Number(verdict.confidence)) && verdict.confidence !== null ? ` güven %${escapeHtml(String(verdict.confidence))}` : ""} · ${escapeHtml(String(verdict.summary || ""))}</p>
-      <p class="astra-source">Kaynak: ${sourceLabel} · ön tarama: ${(deterministic.favoriteRisks || []).length} favori riski · ${(deterministic.sleepers || []).length} sürpriz adayı · öğrenme örneği ${Number(astraView.input?.learning?.samples) || 0}</p>
+      <p class="astra-source"><span class="intel-badge ${engineIsLocal ? "warn" : "good"}">Aktif motor: ${engineIsLocal ? escapeHtml(engineLabel) : engineLabel}</span> · Kaynak: ${sourceLabel} · ön tarama: ${(deterministic.favoriteRisks || []).length} favori riski · ${(deterministic.sleepers || []).length} sürpriz adayı · öğrenme örneği ${Number(astraView.input?.learning?.samples) || 0}${liveLocalNote}</p>
+      ${stepMarkup}
       <details${risks.length ? " open" : ""}><summary>Favori tuzağı denetimi (${risks.length})</summary>${risks.length ? `<ul>${riskItems}</ul>` : `<p class="sub">Ölçülen verilerle favori zayıf karnı işareti yok.</p>`}</details>
       <details${sleepers.length ? " open" : ""}><summary>Şef'in gizli kazanan / sürpriz radarı (${sleepers.length})</summary>${sleepers.length ? `<ul>${sleeperItems}</ul>` : `<p class="sub">Puan sıralamasında 4.-10. bandında en az iki kanıtlı aday bulunmadı.</p>`}</details>
       <details${couponLine || advice ? " open" : ""}><summary>Kurgu önerisi (danışmanlık)</summary>${couponLine ? `<p class="sub">${couponLine}</p>` : ""}${advice ? `<ul>${advice}</ul>` : ""}</details>
