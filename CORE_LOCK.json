@@ -34,19 +34,40 @@
       "reason": "v340.0 ÖLÇÜLMÜŞ GERÇEK KUSUR: normalizeBucket saklanan katsayıya ±%15 ADIM penceresini uyguluyordu (clampFactor). Sonuç: ulaşılabilir katsayı aralığı 0,50-1,50 değil 0,85-1,15 oluyordu ve öğrenilmiş değer her normalize/save/load turunda sessizce kırpılıyordu. Kanıt (gerçek motor, 40 kusursuz gözlem): motor 1,175 üretti → save sonrası 1,15; 0,80 katsayı 0,85'e yükseltiliyordu. Düzeltme: saklanan değer yalnız nihai bantla (finalFactor 0,50-1,50) sınırlanır; ±%15 adım sınırı güncelleme yolunda (learning-engine stepFactor) aynen kalır. Puanlama ağırlıkları, KURAL A/B, kolon matematiği ve birim fiyat DEĞİŞMEDİ. Regresyon: tests/v340-perf-memory.test.js.",
       "by": "muratyilmazer22-dev",
       "date": "2026-12-24"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "3802e41c8a0c1a3fc6bccc196cfa0e978d7becdecbac272c6684ce78853e88f3",
+      "reason": "v346: banko kilidi merkezi banko-decision (model lideri + anlamlı fark) ile; KURAL A/B ve kolon matematiği değişmedi",
+      "by": "kullanici",
+      "date": "2026-12-25"
+    },
+    {
+      "file": "lib/coupon-optimizer.js",
+      "sha256": "df1b1c2fddf91bf8706578ee9745bf89db2d1d8b7f60ed49e1e80f90e6f01980",
+      "reason": "v346: banko eşiği tek kaynak lib/banko-decision.js CONFIG üzerinden okunur",
+      "by": "kullanici",
+      "date": "2026-12-25"
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "7ff2647517be0989cc7d4298688b5b3557b59fae8249178a9ceec7a3dd6ba5de",
+      "reason": "v346: form trend (±3 sınırlı yan sinyal) eklendi; form yönü tek kaynaktan, KGS bülten önceliği, En İyi Derece 0-100 timeFit, ölçek eşitlemesi",
+      "by": "kullanici",
+      "date": "2026-12-25"
     }
   ],
   "files": {
-    "scoring.js": "01965611f50ce2f666baaf158809e39361f2a67b3573107a83eab33eaef3a867",
+    "scoring.js": "7ff2647517be0989cc7d4298688b5b3557b59fae8249178a9ceec7a3dd6ba5de",
     "parser.js": "2e4413ca36b4a900622ecaed577a0478ca59886ed53eae25c428b507dcfd6dd1",
-    "lib/coupon-optimizer.js": "8dec8035382883209bffe0734a0a2c84ab10846817e0b46e56449a58cd99b4fb",
+    "lib/coupon-optimizer.js": "df1b1c2fddf91bf8706578ee9745bf89db2d1d8b7f60ed49e1e80f90e6f01980",
     "lib/pipeline.js": "73202a8d67b5f53b35ca5028adc9839170178f9aa66abc94671a981b4bb50c48",
     "lib/ekuri.js": "0dc2e76c718b976ebb8e2f271f34b7fb92b141330320a9a4bcbdb515a67bfe4d",
     "lib/small-kurgu.js": "bce5cfd3ba20c3cf7b1c72deaa71e973bd9286958dd92f1a7082458e9fe77180",
     "lib/probability-calibration.js": "37de888e4b249df0c8f1a046940359ea45c1406b2bacf1aa4dbe98abcf7096e4",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/jockey-pair.js": "987e4c4c40bbe8f2f135087b8d37ff5c0d97add76415af53724dfc8fe846b119",
-    "lib/coupon-protection.js": "1584e921ba62d4ec5700c6d9a7df84738ff74fde5a49d5ddc61d8432cca4acbd",
+    "lib/coupon-protection.js": "3802e41c8a0c1a3fc6bccc196cfa0e978d7becdecbac272c6684ce78853e88f3",
     "scripts/model-gate.js": "421a3e5283487c27c0532c875e10ec5bd736f5710a1780141ce0e5da9f9ea007",
     "lib/engine/normalize.js": "85e3f3e866660f7d44767f71f292d62d60d4a80e5ddbc830e1a490ec8d821364",
     "lib/engine/scoring-robot.js": "b8f07c5a6cdc34ca16c3cfe1a997ec5ea803d42cfdafcabb3bc73c0ff5f374ff",

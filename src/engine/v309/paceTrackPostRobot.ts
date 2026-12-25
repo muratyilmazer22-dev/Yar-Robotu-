@@ -14,6 +14,9 @@ export interface PaceField {
   closerCount: number;
   earlyPaceMeltdown: boolean;
   styleDataHorses: number;
+  /** Stil, viraj pozisyonu yerine kısa/uzun mesafe hız farkından TÜRETİLİR. */
+  styleLabel: string;
+  estimatedStyle: boolean;
   frontRunnerKeys: string[];
   closerKeys: string[];
 }
@@ -59,6 +62,9 @@ export function buildPaceField(figures: Map<string, SpeedFigure>, config: V309Co
     closerCount: closerKeys.length,
     earlyPaceMeltdown: frontRunnerKeys.length >= config.meltdownFrontRunners,
     styleDataHorses: deltas.length,
+    // v346 — Stil vekildir: "Tahmini Stil" etiketi ölçüm değil tahmin olduğunu yazar.
+    styleLabel: 'Tahmini Stil',
+    estimatedStyle: true,
     frontRunnerKeys,
     closerKeys
   };

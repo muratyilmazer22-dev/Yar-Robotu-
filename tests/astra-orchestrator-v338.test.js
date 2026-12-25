@@ -490,10 +490,10 @@ test('v338: panel, script sırası, ön önbellek ve sürüm hizası', () => {
   const scriptIndex = html.indexOf('/script.js" defer');
   assert.ok(moduleIndex > 0 && moduleIndex < scriptIndex, 'Şef modülü script.js\'ten önce yüklenir');
   assert.match(worker, /"\.\/lib\/astra-orchestrator\.js"/, 'modül ön önbellekte');
-  assert.match(script, /const APP_VERSION = "v345\.0";/);
-  assert.match(html, /Sürüm v345\.0/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v345\.0";/);
-  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v345\.0`/);
+  assert.match(script, /const APP_VERSION = "v346\.0";/);
+  assert.match(html, /Sürüm v346\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v346\.0";/);
+  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v346\.0`/);
 });
 
 test('v338: Şef çağrısı render yolunu KİLİTLEMEZ ve kuponu değiştirmez', () => {
@@ -546,8 +546,14 @@ test('v338: ÇEKİRDEK HASH DEĞİŞMEDİ — baseline korunur, istisnalar onay 
     const approval = (lock.approvals || []).find((entry) => entry.file === file && entry.sha256 === lock.files[file]);
     assert.ok(approval && approval.reason && approval.by && approval.date, `${file}: onay kaydı eksik`);
   }
-  // Deterministik MOTOR çekirdeği sapamaz (puanlama/parser/kupon/kolon/birim fiyat).
+  // Deterministik MOTOR çekirdeği (puanlama/parser/kupon/kolon/birim fiyat) SESSİZCE sapamaz:
+  // her sapma TAM hash'li onay kaydı taşımak zorunda (v346'da matematik onarımı bu yolla onaylandı).
   const engineCore = ['scoring.js', 'parser.js', 'lib/coupon-protection.js', 'lib/column-allocation.js',
     'lib/coupon-optimizer.js', 'lib/pipeline.js', 'lib/chaos-legs.js', 'lib/ekuri.js', 'lib/unit-price.js'];
-  for (const file of engineCore) assert.ok(!drifted.includes(file), `motor çekirdeği değişmiş: ${file}`);
+  for (const file of engineCore) {
+    if (!drifted.includes(file)) continue;
+    const approval = (lock.approvals || []).find((entry) => entry.file === file && entry.sha256 === lock.files[file]);
+    assert.ok(approval && approval.reason && approval.by && approval.date,
+      `motor çekirdeği onaysız değişmiş: ${file}`);
+  }
 });

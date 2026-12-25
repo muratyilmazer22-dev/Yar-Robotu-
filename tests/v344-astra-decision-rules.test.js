@@ -72,8 +72,15 @@ test('v344 Astra KURAL 3: 24.12.2026 İzmir üç atı gizli form adayı olarak y
   const advice = report.coupon.advice.join('\n');
   assert.match(advice, /gizli form/i);
   assert.match(advice, /son 1-2 slotuna ayır/i);
-  // Kaos ayağın sürpriz hamlesi olarak öne alınır.
-  assert.ok(report.coupon.sleeperMoves.some((move) => move.leg === 1 && move.number === 7), 'SİYAH PENÇE sürpriz hamlesi');
+  // Sürpriz hamleleri YALNIZ gizli form adaylarından seçilir (uydurma at yok).
+  // v346: form yönü düzeltildiği için aday sıralaması değişebilir; kural aynı kalır.
+  const hidden = new Set(report.decision.hiddenForm.map((row) => `${row.leg}:${row.number}`));
+  assert.ok(report.coupon.sleeperMoves.length > 0, 'en az bir sürpriz hamlesi');
+  for (const move of report.coupon.sleeperMoves) {
+    assert.ok(hidden.has(`${move.leg}:${move.number}`), `${move.leg}. ayak #${move.number} gizli form adayı olmalı`);
+  }
+  // SİYAH PENÇE kaos ayağın sürpriz adayı olarak tavsiyede adıyla geçer.
+  assert.match(advice, /SİYAH PENÇE/);
 });
 
 test('v344 Astra KURAL 1: kaos/riskli ayak tek yasağı ve bütçe kaydırma danışmanlığı', () => {
@@ -167,10 +174,10 @@ test('v344 Astra: Şef istemi 4 kuralı ve somut örnekleri taşır (tek kaynak)
 
 test('v344 Astra: sürüm hizası ve çekirdek (CORE_LOCK 25 dosya) DEĞİŞMEDİ', () => {
   const worker = read('service-worker.js').match(/CACHE_NAME = "([^"]+)"/)[1];
-  assert.equal(worker, 'race-analysis-shell-v345.0');
-  assert.match(read('index.html'), /Sürüm v345\.0/);
-  assert.match(read('script.js'), /const APP_VERSION = "v345.0";/);
-  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v345\.0`/);
+  assert.equal(worker, 'race-analysis-shell-v346.0');
+  assert.match(read('index.html'), /Sürüm v346\.0/);
+  assert.match(read('script.js'), /const APP_VERSION = "v346.0";/);
+  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v346\.0`/);
 
   const lock = JSON.parse(read('CORE_LOCK.json'));
   const files = lock.files || {};

@@ -71,7 +71,14 @@ test('v321 foreign engine: three overseas cards parse, price 1.00 TL and the nam
   assert.equal(oaklawn.planned.ok, true, oaklawn.planned.error);
   const diamond = couponEntry(oaklawn.picks, oaklawn.planned.plan, 'DIAMONDINTHEROUGH');
   const split = couponEntry(oaklawn.picks, oaklawn.planned.plan, 'SPLIT SUCCESS');
-  assert.ok(diamond?.inside, 'Oaklawn 3 (1) DIAMONDINTHEROUGH kuponda olmalı');
+  // v346 — Gny <= 3.50 atı ZORLA en üste çekilmez; yalnız sınırlı (+6) terfi alır. Bu yüzden
+  // 300 TL'de ilk ayak 3 at taşır ve DIAMOND (sıra 4) kapsam dışıdır; 1200 TL'de kapsanır.
+  assert.ok(diamond, 'DIAMONDINTHEROUGH havuzda olmalı');
+  assert.equal(diamond.inside, false, 'zorla terfi kaldırıldı: 300 TL ilk ayakta ilk 3 dışında');
+  const bigOaklawn = buildForeignPool(parseFixture(FIXTURES.oaklawn).guarded.races, 1200);
+  assert.equal(bigOaklawn.planned.ok, true, bigOaklawn.planned.error);
+  assert.ok(couponEntry(bigOaklawn.picks, bigOaklawn.planned.plan, 'DIAMONDINTHEROUGH')?.inside,
+    'geniş bütçede DIAMONDINTHEROUGH kupona girmeli');
   assert.ok(split?.inside, 'Oaklawn 5 (5) SPLIT SUCCESS kuponda olmalı');
 
   const penn = buildForeignPool(parseFixture(FIXTURES.penn).guarded.races, 300);
@@ -98,7 +105,11 @@ test('v321 rule 1: HP weight drops 60%, Gny <= 3.50 takes the top base, Gny <= 5
   const ranked3 = engine.applyToRanked(race3, scoring.analyzeRace(race3, { disableDynamicWeights: true }), {});
   const diamond = ranked3.find((horse) => String(horse.name).includes('DIAMONDINTHEROUGH'));
   assert.equal(diamond.foreignEngine.gnyTier, 'primary');
-  assert.equal(ranked3[0].name, diamond.name, 'Gny 3.00 atı en yüksek taban puanını almalı');
+  // v346 — "Zorla en üste çekme" kaldırıldı: terfi en fazla +RULE_TOTAL_CAP (5) puandır ve
+  // saha liderini ezmez. Gny 3.00 atı havuzda kalır ama model sıralaması korunur.
+  const base = scoring.weightedFeatureScore(diamond.features, scoring.BASE_WEIGHTS, scoring.BASE_WEIGHTS, diamond.marketAgreement).score;
+  assert.ok(diamond.score - base <= 5.01, `terfi sınırlı olmalı (baz ${base.toFixed(1)} → ${diamond.score})`);
+  assert.ok(ranked3.indexOf(diamond) < 5, 'Gny 3.00 atı ilk 5 içinde kalmalı');
 
   const race5 = guarded.races.find((race) => race.no === 5);
   const ranked5 = engine.applyToRanked(race5, scoring.analyzeRace(race5, { disableDynamicWeights: true }), {});

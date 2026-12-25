@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v345.0";
+const APP_VERSION = "v346.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -958,7 +958,6 @@ function applyV309Stage(race, ranked) {
     : null;
   const output = result && Array.isArray(result.horses) && result.horses.length ? result.horses : ranked;
   if (output !== ranked) {
-    output.marketFirst = ranked.marketFirst;
     output.v309RaceFlags = result.flags || null;
   }
   v309Memo.results.set(memoKey, output);
@@ -2820,8 +2819,11 @@ function scoreRace(race, options = {}) {
   cappedRanked.forEach((horse) => { horse.tempoProxy = tempoProxy; });
   // v309 — 8 robot + kalkan + 10.000 MC simülasyonu. Yalnızca bülten değişince çalışır (memoize).
   const engineRanked = applyV309Stage(race, cappedRanked);
-  const displayRanked = activeModel.source === "shared-validated" ? engineRanked : window.RaceScoring.sortByMarketRank(engineRanked);
-  if (activeModel.source !== "shared-validated") displayRanked.marketFirst = true;
+  // v346 — SIRALAMA TEK ANAHTAR: model puanı. Eskiden `shared-validated` olmadığı sürece
+  // tablo/sıralama AGF sırasına çevriliyor (sortByMarketRank) ve AGF'si olmayan atlar en sona
+  // atılıyordu. Piyasa artık YALNIZ puana etki eden ağırlıklı bir bileşendir; sıralamayı tek
+  // başına belirlemez. Yerli ve yabancı kartta ana sıralama anahtarı MODEL PUANIDIR.
+  const displayRanked = engineRanked;
   // v311 MODÜL 2 — ALT ANALİZ YEREL KALKANI: skor 0-100 / modelShare toplamı 1 denetimi,
   // eksik veri N/A işareti ve sınırlı maiden/KGS/form mantığı. Yan sinyaller ±4 puanla
   // sınırlıdır; normal kartta hiçbir kural tetiklenmezse sıralama bayt-eşit kalır.
@@ -2829,6 +2831,8 @@ function scoreRace(race, options = {}) {
     ? window.RaceErrorBoundary?.guard("analysisGuard", () => window.RaceAnalysisGuard.guardRanking(race, displayRanked, {
       weights: activeModel.modelWeights || BASE_WEIGHTS,
       coreScores: displayRanked,
+      // v346 — tam saha listesi: analiz tablosu ile kupon aynı saha medyanını kullanır.
+      field: displayRanked,
       annotate: true
     }), null)
     : null;
@@ -2858,13 +2862,13 @@ function scoreRace(race, options = {}) {
   let finalRanked = !bulletinIsForeign && window.RaceV344FormChaos?.applyHiddenFormBonus
     ? window.RaceErrorBoundary?.guard("v344HiddenForm", () => window.RaceV344FormChaos.applyHiddenFormBonus(foreignHelperRanked, {
       ranked: foreignHelperRanked,
+      field: foreignHelperRanked,
       raceType: race.type,
       distance: race.distance,
       surface: race.surface
     }), foreignHelperRanked) || foreignHelperRanked
     : foreignHelperRanked;
   if (analysisGuardResult?.report) analysisGuardReports.set(Number(race.no), analysisGuardResult.report);
-  if (activeModel.source !== "shared-validated") finalRanked.marketFirst = true;
   scoreCache.set(race, finalRanked);
   return finalRanked;
 }
@@ -3393,9 +3397,6 @@ function jockeyPairDetailMarkup(horse) {
   return `<p><strong>Jokey-at uyumu:</strong> ${escapeHtml(pair.jockey || horse.jockey || "")} ile ${pair.starts} start · ${pair.wins} galibiyet · ${pair.seconds} ikincilik · ${pair.thirds} üçüncülük (%${rate}).${bonus}</p>`;
 }
 function analysisTableMarkup(ranked) {
-  const marketFirstNote = ranked.marketFirst
-    ? `<p class="hint">Paylaşılan model doğrulanmadığı için bu tablo <strong>piyasa (AGF/oran) sırasına</strong> göre dizildi. "MODEL PUANI" sütunu modelin ikincil görüşüdür; tek başına sıralama kanıtı değildir.</p>`
-    : "";
   const leaderConfidence = window.RaceScoring.leaderConfidence(ranked);
   const confidenceNote = leaderConfidence.leader
     ? `<p class="hint">Model lideri #${Number.isSafeInteger(leaderConfidence.leader.number) ? leaderConfidence.leader.number : "—"} ${escapeHtml(leaderConfidence.leader.name || "İsimsiz at")}: lider farkı ${leaderConfidence.gap.toFixed(1)} puan, bağımsız kapsam %${leaderConfidence.coverage} → <strong>${leaderConfidence.label}</strong>. ${leaderConfidence.level === "low" ? "Piyasa favorisi daha güvenli; geniş ayakta 3-4 at kapsamı düşünün." : `Son validasyonda bu eşik ${leaderConfidence.level === "high" ? "37 koşuda %45.9" : "63 koşuda %39.7"} isabet etti; yine de garanti değil.`}</p>`
@@ -3437,7 +3438,7 @@ function analysisTableMarkup(ranked) {
   // başlık bunu söylemezse kullanıcı değeri "Model Puanı"nın bileşeni sanır.
   const weightPoints = window.RaceScoring?.BASE_WEIGHT_POINTS || {};
   const columnLabel = (column) => (Number(weightPoints[column.key]) === 0 ? `${column.label} · ağırlıksız` : column.label);
-  const headers = [ranked.marketFirst ? "Piyasa Sırası (AGF)" : "Model Sırası", "At no", "At adı", "Jokey", "Jokey-At", "Model Puanı", "Model %", "İkili %", ...visibleFeatures.map(columnLabel), "HP", "AGF", "Oran", "Son 6"];
+  const headers = ["Model Sırası", "At no", "At adı", "Jokey", "Jokey-At", "Model Puanı", "Model %", "İkili %", ...visibleFeatures.map(columnLabel), "HP", "AGF", "Oran", "Son 6"];
   const rawProbabilities = ranked.map((horse) => Number(horse.theoreticalProbability));
   const calibratedProbabilities = window.RaceProbabilityCalibration?.calibrate?.(rawProbabilities) || rawProbabilities;
   const secondPlaceProbabilities = window.RaceHarville?.secondPlace?.(calibratedProbabilities) || [];
@@ -3465,7 +3466,7 @@ function analysisTableMarkup(ranked) {
   const historyNote = noVerifiedHistory
     ? `<p class="hint">Bu koşuda doğrulanmış arşiv geçmişi yok (Veri: 0). Bu bir ceza değildir: eksik özellikler ağırlık dışı bırakılır, kalan bülten + pedigree + idman sinyalleri yeniden normalize edilir; skor yalnızca mevcut kanıta göre hesaplanır.</p>`
     : "";
-  return `${marketFirstNote}${confidenceNote}${historyNote}<p class="hint">Bülten HP, form, AGF/oran verileri; varsa yalnızca yarış tarihinden önceki doğrulanmış arşivden pist, hava, jokey/antrenör geçmişi, jokey-at uyumu, mesafe, kilo, takı, rakip ve soy hattı sinyalleri birlikte değerlendirilir. Eksik eşleşmeler puanlanmaz; veri yoksa alan bilinmiyor kalır. AGF ve oran uyuşmazsa piyasa etkisi düşürülür. Model %, γ=1,3 ile keskinleştirilmiş kalibre olasılıktır (arşivde kalibrasyon hatası 2,13 → 1,18 puan); İkili % ise Harville formülüyle ikinci olma olasılığıdır (arşivde 18,6 tahmin / 18,6 gerçek). İkisi de yalnızca gösterimdir; puanı, sıralamayı ve kuponu değiştirmez.</p><div class="analysis-table-wrap" role="region" aria-label="Atların detaylı analiz tablosu" tabindex="0"><table class="analysis-table"><thead><tr>${headers.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `${confidenceNote}${historyNote}<p class="hint">Bülten HP, form, AGF/oran verileri; varsa yalnızca yarış tarihinden önceki doğrulanmış arşivden pist, hava, jokey/antrenör geçmişi, jokey-at uyumu, mesafe, kilo, takı, rakip ve soy hattı sinyalleri birlikte değerlendirilir. Eksik eşleşmeler puanlanmaz; veri yoksa alan bilinmiyor kalır. AGF ve oran uyuşmazsa piyasa etkisi düşürülür. Model %, γ=1,3 ile keskinleştirilmiş kalibre olasılıktır (arşivde kalibrasyon hatası 2,13 → 1,18 puan); İkili % ise Harville formülüyle ikinci olma olasılığıdır (arşivde 18,6 tahmin / 18,6 gerçek). İkisi de yalnızca gösterimdir; puanı, sıralamayı ve kuponu değiştirmez.</p><div class="analysis-table-wrap" role="region" aria-label="Atların detaylı analiz tablosu" tabindex="0"><table class="analysis-table"><thead><tr>${headers.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function commentaryNotesMarkup(notes) {
   if (!Array.isArray(notes) || !notes.length) return "";
@@ -3693,9 +3694,6 @@ function buildRaceMarkup(race, repeatedJockeyCount) {
     }
     if (race.inProgress) return `<article class="race">${heading}<p class="alert">Yarış devam ediyor · sonuç bekleniyor. Bu ayak için tahmin gösterilmiyor.</p></article>`;
     const ranked = window.RaceEkuri.selectionUnits(scoreRace(race, { snapshot: analysisSnapshot }));
-    // scoreRace() marks its array with marketFirst, but selectionUnits() returns a new array and
-    // drops the flag, so the market-order note below would never render. Re-derive it from the model.
-    ranked.marketFirst = analysisSnapshot?.activeModel?.source !== "shared-validated";
     const contextualNote = contextualRaceMarkup(race, ranked);
     const leaderGap = ranked.length > 1 ? Number((ranked[0].score - ranked[1].score).toFixed(1)) : 0;
     const lowEvidenceLeader = Boolean(ranked[0] && (ranked[0].confidence === "Düşük" || Number(ranked[0].independentCoverage) < MIN_SINGLE_COVERAGE));
@@ -3739,11 +3737,8 @@ function buildRaceMarkup(race, repeatedJockeyCount) {
       metricTable = `<details class="analysis-details" data-analysis-table-key="${analysisTableKey}"><summary>Detaylı analiz tablosu</summary><div data-analysis-table-body></div></details>`;
     }
     const commentaryNote = raceCommentaryMarkup(race, ranked);
-    const orderNote = ranked.marketFirst
-      ? `<p class="hint order-note">Liste <strong>piyasa (AGF/oran) sırasına</strong> göre dizilir; yanındaki "MODEL PUANI" modelin ikincil görüşüdür, bu yüzden puanlar yukarıdan aşağıya her zaman azalmaz. Kupon ise model sırasını kullanır.</p>`
-      : "";
     const dynamicsNote = raceDynamicsMarkup(race, ranked);
-    return `<article class="race">${heading}${dynamicsNote}<p class="hint">${singleNote}</p>${orderNote}${commentaryNote}${v309StrategyMarkup(ranked)}${startRiskNote}${maidenProtectionNote}${edgeProtectionNote}${raceTypeLockNote}${tempoNote}${potentialNote}${intelligenceNote}${contextualNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small class="horse-jockey">Jokey: <strong>${escapeHtml(horse.jockey || "—")}</strong> ${jockeyPairBadge(horse)}</small><small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${Number.isFinite(horse.features?.classHistory) ? horse.features.classHistory.toFixed(1) : "—"} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${Number.isFinite(horse.features?.pedigree) ? `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}` : "verisi yok"}${horse.pedigreeSireSkipped ? " · genç aygır (<15 yavru), dam hattı kullanıldı" : ""}${horse.damLineProven ? ` · kanıtlanmış anne hattı${horse.damLineSibling?.name ? ` (${escapeHtml(horse.damLineSibling.name)})` : ""}` : ""}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>MODEL PUANI</small>${Number.isFinite(horse.score) ? horse.score.toFixed(1) : "—"}</span><small class="horse-meta">${horse.agf === null && !horseAgfValues(horse).length ? "AGF yok" : `AGF ${formatAgfPair(horse)}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small>${startExperienceBadge(horse)}${maidenProtectionBadge(horse)}${edgeProtectionBadge(horse)}${v290Badge(horse)}${v301Badge(horse)}${distanceWeightBadge(horse)}${meshSignalBadges(horse)}${v309Badges(horse)}${v309DetailMarkup(horse)}</div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
+    return `<article class="race">${heading}${dynamicsNote}<p class="hint">${singleNote}</p>${commentaryNote}${v309StrategyMarkup(ranked)}${startRiskNote}${maidenProtectionNote}${edgeProtectionNote}${raceTypeLockNote}${tempoNote}${potentialNote}${intelligenceNote}${contextualNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small class="horse-jockey">Jokey: <strong>${escapeHtml(horse.jockey || "—")}</strong> ${jockeyPairBadge(horse)}</small><small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${Number.isFinite(horse.features?.classHistory) ? horse.features.classHistory.toFixed(1) : "—"} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${Number.isFinite(horse.features?.pedigree) ? `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}` : "verisi yok"}${horse.pedigreeSireSkipped ? " · genç aygır (<15 yavru), dam hattı kullanıldı" : ""}${horse.damLineProven ? ` · kanıtlanmış anne hattı${horse.damLineSibling?.name ? ` (${escapeHtml(horse.damLineSibling.name)})` : ""}` : ""}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>MODEL PUANI</small>${Number.isFinite(horse.score) ? horse.score.toFixed(1) : "—"}</span><small class="horse-meta">${horse.agf === null && !horseAgfValues(horse).length ? "AGF yok" : `AGF ${formatAgfPair(horse)}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small>${startExperienceBadge(horse)}${maidenProtectionBadge(horse)}${edgeProtectionBadge(horse)}${v290Badge(horse)}${v301Badge(horse)}${distanceWeightBadge(horse)}${meshSignalBadges(horse)}${v309Badges(horse)}${v309DetailMarkup(horse)}</div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
 }
 function yieldToBrowser() {
   return new Promise((resolve) => window.setTimeout(resolve, 0));
@@ -3854,7 +3849,9 @@ async function renderAnalysis(races, targetId = "kosuSonucAlani") {
   }
 }
 function couponLegsForRaces(races) {
-  const marketFirst = analysisSnapshot?.activeModel?.source !== "shared-validated";
+  // v346 — Kupon da model sırasını kullanır; piyasa yalnız puana etki eder.
+  // v346 — Kupon sırası model sırasıdır (piyasa öncelikli sıralama kaldırıldı).
+  const marketFirst = false;
   return races.map((race) => {
     const ranked = window.RaceEkuri.selectionUnits(scoreRace(race, { snapshot: analysisSnapshot }));
     const countryCode = String(race.countryCode || race.country || "").toLocaleUpperCase("tr-TR");
@@ -3976,7 +3973,6 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
     }
     return { error: audit.error };
   }
-  const marketFirst = analysisSnapshot?.activeModel?.source !== "shared-validated";
   if (!Number.isFinite(unit) || unit <= 0) return { error: "Kolon birim fiyatı 0'dan büyük olmalı; Kupon ayarları bölümündeki “Kolon birim fiyatı (TL)” alanını doldurun." };
   const prepared = Array.isArray(options.picks)
     ? { picks: options.picks, openLegs: couponLegsForRaces(races) }

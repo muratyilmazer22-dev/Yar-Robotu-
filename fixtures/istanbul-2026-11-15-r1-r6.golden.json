@@ -10,7 +10,7 @@
     "horses": 9,
     "winner": 9,
     "winnerName": "ALWAYS HARD",
-    "winnerRank": 8,
+    "winnerRank": 7,
     "top3": [
       2,
       3,
@@ -23,14 +23,14 @@
     "counts": [
       3,
       3,
-      1,
+      2,
       4,
-      3,
-      4
+      2,
+      3
     ],
     "columns": 432,
     "total": 540,
-    "sixLegProbability": 0.05475596255999998,
+    "sixLegProbability": 0.06175802879999999,
     "budgetCoverageLimited": false
   },
   "scores": [
@@ -38,55 +38,55 @@
       "number": 2,
       "name": "DON ÇİÇİ",
       "score": 62.2,
-      "share": 0.179707688052
+      "share": 0.185381371316
     },
     {
       "number": 3,
       "name": "BEST LINE",
       "score": 60.3,
-      "share": 0.157719248948
+      "share": 0.163132811455
     },
     {
       "number": 5,
       "name": "DRAGON PRIME",
       "score": 50.9,
-      "share": 0.104737126144
-    },
-    {
-      "number": 1,
-      "name": "RECHARGE MY HEART",
-      "score": 47.9,
-      "share": 0.101292653992
+      "share": 0.106947048586
     },
     {
       "number": 4,
       "name": "MACAPA",
-      "score": 48.7,
-      "share": 0.098327938079
+      "score": 48.2,
+      "share": 0.098766448272
+    },
+    {
+      "number": 1,
+      "name": "RECHARGE MY HEART",
+      "score": 45.8,
+      "share": 0.097974060054
     },
     {
       "number": 7,
       "name": "BÜYÜK ATTİLA",
-      "score": 46.1,
-      "share": 0.093073385003
-    },
-    {
-      "number": 8,
-      "name": "MIO ZIO",
-      "score": 42.1,
-      "share": 0.090719698069
+      "score": 44.3,
+      "share": 0.091384962446
     },
     {
       "number": 9,
       "name": "ALWAYS HARD",
-      "score": 42.3,
-      "share": 0.088369037044
+      "score": 38.6,
+      "share": 0.086165553922
+    },
+    {
+      "number": 8,
+      "name": "MIO ZIO",
+      "score": 35.1,
+      "share": 0.085816626288
     },
     {
       "number": 6,
       "name": "OĞLUM DORA",
-      "score": 39.3,
-      "share": 0.08605322467
+      "score": 34.3,
+      "share": 0.084431117661
     }
   ],
   "notes": [

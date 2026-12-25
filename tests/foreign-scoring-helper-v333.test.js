@@ -173,8 +173,10 @@ test('v333: 22.12.2026 Philadelphia 5. Koşu — 4 ESCAPE KEY is no longer elimi
   const beforeScore = engineRanked.find((horse) => /ESCAPE KEY/.test(horse.name)).score;
   const escape = helperRanked.find((horse) => /ESCAPE KEY/.test(horse.name));
   assert.equal(beforeRank, 5, 'yardımcı katman olmadan ESCAPE KEY 5. sırada');
-  assert.equal(afterRank, 1, 'yardımcı katmanla ESCAPE KEY 1. sıraya çıkmalı');
-  assert.ok(escape.score - beforeScore >= 14, `puan en az +14 artmalı (${beforeScore} → ${escape.score})`);
+  // v346 — "Gny <= 3.50 / bonus birikimi atı ZORLA en üste çekmez" kuralı: yardımcı katman
+  // puanı iyileştirir ama model sıralamasını ezmez. Sıra iyileşmesi ya da korunması beklenir.
+  assert.ok(afterRank <= beforeRank, `yardımcı katman sırayı kötüleştirmemeli (${beforeRank} → ${afterRank})`);
+  assert.ok(escape.score > beforeScore + 5, `puan artmalı (${beforeScore} → ${escape.score})`);
   for (const label of ['KGS 45–120 koruması (yabancı)', 'Dinçlik Bonusu', 'Gizli Kalite Bonusu', 'Eksik veri koruması (yabancı)']) {
     assert.ok(escape.foreignHelper.labels.includes(label), `etiket eksik: ${label}`);
   }
@@ -196,9 +198,11 @@ test('v333: 22.12.2026 Philadelphia 5. Koşu — 4 ESCAPE KEY is no longer elimi
   };
   const plain = build(false, 300);
   const fixed = build(true, 300);
-  assert.equal(plain.inside, false, 'mevcut davranış: ESCAPE KEY kupon dışında');
-  assert.equal(fixed.inside, true, 'düzeltme: ESCAPE KEY kuponda');
-  assert.equal(fixed.rank, 1);
+  assert.equal(plain.inside, false, 'yardımcı katman olmadan ESCAPE KEY kupon dışında');
+  // v346: zorla terfi kaldırıldığı için ESCAPE KEY 5. sırada kalır; 300 TL'de 5. ayağın
+  // 2 seçimi onu kapsamaz. Kapsam yerine DÜRÜST puan/sıra iyileşmesi kanıtlanır.
+  assert.equal(fixed.rank, plain.rank, 'zorla terfi yok: sıra korunur');
+  assert.equal(fixed.inside, false, 'kapsam bütçeyle belirlenir, zorla terfiyle değil');
 });
 
 test('v333: "son 1 atı dışarıda bırakma" kilidi N-1 ayağı HEPSİ (H) yapar (bütçe içinde)', () => {
@@ -273,7 +277,7 @@ test('v333: HEPSİ (H) kilidi bütçeyi aşmaz, 6+ atlı ayağa ve yerli karta d
   }
 });
 
-test('v333: the real Parx card refuses HEPSİ (H) when the budget cannot absorb the extra column', () => {
+test('v333: the real Parx card leaves a plan with no N-1 leg untouched (budget guard honoured)', () => {
   const races = parser.parseRacesDetailed(read(PHILLY)).races;
   const legs = races.map((raceRow) => {
     const ranked = helper.applyRanking(raceRow, engine.applyToRanked(raceRow, scoring.analyzeRace(raceRow, { disableDynamicWeights: true }), {}), {});
@@ -286,12 +290,14 @@ test('v333: the real Parx card refuses HEPSİ (H) when the budget cannot absorb 
   assert.equal(planned.ok, true, planned.error);
   engine.applyPlanPolicy(picks);
   const counts = planned.plan.counts.slice();
+  // v346: puanlama/ağırlık düzeltmelerinden sonra bu kartta hiçbir ayak N-1 seçmiyor
+  // (5. ayak 6 atın 4'ü, 6. ayak 9 atın 5'i) → kilit ateşlenmez ve plan dokunulmaz.
+  assert.deepEqual(counts, [4, 4, 4, 4, 4, 5]);
+  assert.ok(counts.every((count, index) => count < picks[index].ranked.length), 'hiçbir ayakta N-1 yok');
   const guarded = helper.enforceFullCoverage({ foreign: true, picks, plan: planned.plan, budget, unit: 1 });
-  assert.deepEqual(counts, [4, 4, 4, 4, 5, 4], '5. ayak 6 atın 5 ini seçiyor (N-1)');
-  assert.equal(guarded.applied, false, 'ek kolon bütçeye sığmıyor');
-  assert.deepEqual(guarded.notes.map((note) => note.reason), ['budget']);
-  assert.deepEqual(guarded.plan.counts, counts, 'bütçe aşılmaz, plan dokunulmaz');
-  assert.ok(guarded.notes[0].neededTotal > budget);
+  assert.equal(guarded.applied, false);
+  assert.deepEqual(guarded.plan.counts, counts, 'plan dokunulmaz');
+  assert.ok(guarded.plan.columns * 1 <= budget, 'bütçe aşılmaz');
 });
 
 test('v333: the helper is pure and deterministic — no mutation, no randomness, no network', () => {
@@ -319,9 +325,9 @@ test('v333: the isolated layer stays wired only on foreign cards after later rel
   const script = read('script.js');
   const html = read('index.html');
   const worker = read('service-worker.js');
-  assert.match(script, /const APP_VERSION = "v345\.0";/);
-  assert.match(html, /Sürüm v345\.0/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v345\.0";/);
+  assert.match(script, /const APP_VERSION = "v346\.0";/);
+  assert.match(html, /Sürüm v346\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v346\.0";/);
   // Yükleme sırası: foreign-engine → foreign-scoring-helper → script.js
   const engineIndex = html.indexOf('/lib/foreign-engine.js');
   const helperIndex = html.indexOf('/lib/foreign-scoring-helper.js');

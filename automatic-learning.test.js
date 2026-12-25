@@ -64,7 +64,8 @@ test('archive training treats zero finish codes as no start, not as tenth', () =
   });
 
   assert.equal(example.horses.find((horse) => horse.number === 1).features.form, null);
-  assert.equal(example.horses.find((horse) => horse.number === 2).features.form, 90);
+  // v346: ağırlıklı form + n/(n+2) örneklem düzeltmesi → 6/6 galibiyet 87,5 (eskiden 90).
+  assert.equal(example.horses.find((horse) => horse.number === 2).features.form, 87.5);
   assert.equal(Object.hasOwn(example.horses[0].features, 'analystFit'), false);
 });
 
