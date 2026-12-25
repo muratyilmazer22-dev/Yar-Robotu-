@@ -614,24 +614,23 @@ test('the low-start risk layer is wired, visible and never scored', () => {
   assert.doesNotMatch(script, /BASE_WEIGHTS\s*=\s*\{[\s\S]{0,200}startExperience/);
 });
 
-test("the horse list explains that the visible order is the market order, not the score order", () => {
-  // Verified on the 13.12.2026 İzmir card: the list is market-sorted (24 score-order breaks in 8 races,
-  // and in race 6 the model leader #8 SALGUR 76.3 is not the first row because #5 KORGÜN is the AGF
-  // favourite). The coupon still uses the model order, so the card must say which order it shows.
+test("v346: the horse list is the model order, so no market-order note is rendered", () => {
+  // v116–v345 kartı piyasa sırasına dizip "liste piyasa sırasındadır" notunu basıyordu.
+  // v346 tek sıralama anahtarı model puanıdır: not ve piyasa-sırası başlığı kaldırıldı.
   const source = fs.readFileSync(require("node:path").join(__dirname, "script.js"), "utf8");
-  assert.match(source, /const orderNote = ranked\.marketFirst/);
-  assert.match(source, /piyasa \(AGF\/oran\) sırasına<\/strong> göre dizilir/);
-  assert.match(source, /Kupon ise model sırasını kullanır/);
-  assert.match(source, /\$\{orderNote\}\$\{commentaryNote\}\$\{v309StrategyMarkup\(ranked\)\}\$\{startRiskNote\}/);
+  assert.doesNotMatch(source, /const orderNote = ranked\.marketFirst/);
+  assert.doesNotMatch(source, /piyasa \(AGF\/oran\) sırasına<\/strong> göre dizilir/);
+  assert.match(source, /\$\{commentaryNote\}\$\{v309StrategyMarkup\(ranked\)\}\$\{startRiskNote\}/);
 });
 
-test("the market-order flag survives selectionUnits so the order note can render", () => {
-  // selectionUnits() returns a new array, which silently dropped scoreRace()'s marketFirst flag;
-  // the note was therefore dead. buildRaceMarkup must re-derive the flag from the active model.
+test("v346: the display is ordered by MODEL score, never by AGF/market rank", () => {
+  // v116, paylaşılan model doğrulanmadığı sürece tabloyu piyasa sırasına göre diziyordu
+  // (sortByMarketRank). v346 bu davranışı kaldırdı: tek sıralama anahtarı model puanıdır ve
+  // AGF'si olmayan atlar en sona atılmaz. Sıralama yalnız model puanı + deterministik eşitlik.
   const source = fs.readFileSync(require("node:path").join(__dirname, "script.js"), "utf8");
-  const at = source.indexOf("function buildRaceMarkup");
-  const body = source.slice(at, at + 2000);
-  assert.match(body, /ranked\.marketFirst = analysisSnapshot\?\.activeModel\?\.source !== "shared-validated"/);
+  assert.doesNotMatch(source, /sortByMarketRank\(/, "piyasa sıralaması sıralama anahtarı olamaz");
+  assert.doesNotMatch(source, /ranked\.marketFirst = /, "piyasa-sırası notu kaldırıldı");
+  assert.match(source, /const displayRanked = engineRanked;/, 'sıralama doğrudan model puanı sırasıdır');
 });
 
 test('the unit price is detected on paste and reset on paste and clear', () => {
@@ -925,7 +924,7 @@ test('v301: workout and missing-time layers are additive and never bypass the gu
   // gösterim sırası bu çıktıdan üretilir.
   assert.match(script, /const cappedRanked = window\.RaceEdgeProtection\?\.capSideSignals/);
   assert.match(script, /const engineRanked = applyV309Stage\(race, cappedRanked\)/);
-  assert.match(script, /const displayRanked = activeModel\.source === "shared-validated" \? engineRanked/);
+  assert.match(script, /const displayRanked = engineRanked;/);
   // Yapıştırılan idman ayrıştırmadan önce ayrılır; parser idman satırlarını at saymaz.
   assert.match(script, /omniSplitFor\(bulletinRawInput\)/);
   assert.match(script, /const parsed = parseRaces\(bulletinText, \{ venue, alreadySplit: true \}\)/);

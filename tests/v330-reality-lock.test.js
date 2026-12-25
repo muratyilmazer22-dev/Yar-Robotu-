@@ -229,8 +229,10 @@ test('weightFit ağırlığı ölçümsüz değiştirilemez (0 ve 3,5 kapıyı g
   assert.equal(scoring.BASE_WEIGHT_POINTS.weightFit, 7);
 });
 
-// ---------------------------------------------------------------- 7) EN İYİ D. VEKİLİ (KAPALI)
-test('En İyi D. timeFit vekili varsayılan KAPALI, açıldığında ±12 tavanlı ve deterministik', () => {
+// ------------------------------------------- 7) EN İYİ DERECE AKTİF KULLANIM (v346)
+test('En İyi Derece doğrudan timeFit olarak kullanılır; sahte süre/bonus üretilmez', () => {
+  // v330'da bayrak arkasında (varsayılan kapalı) ±12 tavanlı bir vekildi. v346: bültendeki
+  // "En İyi D." aynı pist/mesafe için AKTİF olarak puana girer (0-100 ölçek), bayrak kaldırıldı.
   const race = {
     distance: 1300,
     surface: 'Kum',
@@ -241,23 +243,28 @@ test('En İyi D. timeFit vekili varsayılan KAPALI, açıldığında ±12 tavanl
       { number: 3, name: 'YAVAŞ', hp: 50, agf: 20, last6: '333333', bestTime: '1.40.00' }
     ]
   };
-  const off = scoring.analyzeBulletinRace(JSON.parse(JSON.stringify(race)), []);
-  assert.ok(off.every((horse) => horse.features.timeFit === null && horse.features.timeFitProxy !== true), 'bayrak kapalıyken vekil yok');
-  globalThis.RACE_TIMEFIT_BESTTIME_PROXY = true;
+  globalThis.RACE_TIMEFIT_BESTTIME_PROXY = true; // eski bayrak artık hiçbir şey yapmaz
   try {
-    const on = scoring.analyzeBulletinRace(JSON.parse(JSON.stringify(race)), []);
-    on.forEach((horse) => {
-      assert.equal(horse.features.timeFitProxy, true);
-      assert.ok(horse.features.timeFit >= 38 && horse.features.timeFit <= 62, '±12 tavan (38-62)');
+    const ranked = scoring.analyzeBulletinRace(JSON.parse(JSON.stringify(race)), []);
+    ranked.forEach((horse) => {
+      assert.ok(Number.isFinite(horse.features.timeFit), 'her at derecesiyle puanlanmalı');
+      assert.equal(horse.features.timeFitProxy, undefined, 'vekil katmanı kaldırıldı');
     });
-    const fastest = on.find((horse) => horse.number === 1);
-    const slowest = on.find((horse) => horse.number === 3);
-    assert.ok(fastest.features.timeFit > slowest.features.timeFit, 'en iyi derece daha yüksek vekil almalı');
+    const fastest = ranked.find((horse) => horse.number === 1);
+    const slowest = ranked.find((horse) => horse.number === 3);
+    assert.equal(fastest.features.timeFit, 100, 'en hızlı derece 100');
+    assert.equal(slowest.features.timeFit, 0, 'en yavaş derece 0 (0-100 ölçek)');
     const again = scoring.analyzeBulletinRace(JSON.parse(JSON.stringify(race)), []);
-    assert.deepEqual(again.map((horse) => horse.score), on.map((horse) => horse.score), 'deterministik');
+    assert.deepEqual(again.map((horse) => horse.score), ranked.map((horse) => horse.score), 'deterministik');
   } finally {
     delete globalThis.RACE_TIMEFIT_BESTTIME_PROXY;
   }
+  // Derece YOKSA uydurma süre üretilmez (HP/s20'den tahmin kaldırıldı).
+  const noTimes = scoring.analyzeBulletinRace({ distance: 1300, type: 'HANDİKAP', horses: [
+    { number: 1, name: 'A', hp: 70, agf: 20, last6: '111111' },
+    { number: 2, name: 'B', hp: 40, agf: 20, last6: '222222' }
+  ] }, []);
+  assert.ok(noTimes.every((horse) => horse.features.timeFit === null), 'derece yoksa timeFit null kalır');
 });
 
 // ---------------------------------------------------------------- 8) KİLİT/KAYNAK SÖZLEŞMESİ

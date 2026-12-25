@@ -126,7 +126,12 @@ test('master audit passes the repaired Cranbourne legs and rejects the unrepaire
   });
   assert.equal(master.ok, true, master.failures.map((failure) => failure.code).join(' '));
 
-  const raw = [pickFor(guarded.races.find((race) => race.no === 4))];
+  // KGS riskli atı (10-PARI MOI, KGS 191 · AGF %8) dar ayağa ZORLA koyduğumuzda kalkan reddeder.
+  // v346: form yönü düzeltildiği için bu at artık ilk-3'te değil; risk kuralı sıralamaya bağlı değil.
+  const legFour = pickFor(guarded.races.find((race) => race.no === 4));
+  const riskyUnit = legFour.ranked.find((unit) => Number(unit.daysSinceLastRace) >= 120);
+  assert.ok(riskyUnit, 'KGS 191 atı kartta bulunmalı');
+  const raw = [{ ...legFour, ranked: [riskyUnit, ...legFour.ranked.filter((unit) => unit !== riskyUnit)] }];
   const rejected = masterGate.evaluate({
     picks: raw,
     plan: { counts: [3], columns: 3, total: 3 },

@@ -3,6 +3,16 @@
   if (typeof module === 'object' && module.exports) module.exports = engine;
   else root.RaceScoring = engine;
 })(typeof globalThis === 'undefined' ? this : globalThis, function () {
+  // v346 — FORM TEK KAYNAK: "Son 6" dizisinin yönü (sağdaki hane = en son koşu) ve
+  // ağırlıklı/küçük-örneklem düzeltmeli form puanı lib/form-parser.js'ten okunur. Modül
+  // yüklenmemişse aşağıdaki yerel yedek yalnız ESKİ davranışı korur (yön yine doğrudur).
+  function formParserModule() {
+    if (typeof require === 'function') {
+      try { return require('./lib/form-parser'); } catch { /* tarayıcı */ }
+    }
+    return globalThis.RaceFormParser || null;
+  }
+  const FORM_PARSER = formParserModule();
   function distanceBand(distance) {
     const value = Number(distance);
     if (!Number.isFinite(value) || value <= 0) return 'mesafe-belirsiz';
@@ -194,7 +204,11 @@
       ? available.reduce((sum, [key, value]) => sum + value * Number(effectiveWeights[key]), 0) / availableWeight
       : 50;
     const coverage = referenceWeight ? Math.min(1, availableWeight / referenceWeight) : 0;
-    const score = 50 + (rawScore - 50) * Math.sqrt(coverage);
+    // v346 EKSİK VERİ DÜZELTMESİ: karekök çekme, verisi eksik ZAYIF atı 50'ye yukarı çekip
+    // şişiriyordu (ham 20, kapsam %10 → 40,5). Artık çekme YALNIZ ortalamanın üstündeki atı
+    // temkinli tarafa çeker; ortalamanın altındaki at eksik veriden puan KAZANMAZ.
+    const shrink = Math.sqrt(coverage);
+    const score = rawScore >= 50 ? 50 + (rawScore - 50) * shrink : rawScore;
     return { score, rawScore, coverage: coverage * 100, availableWeight, referenceWeight };
   }
 
@@ -206,10 +220,21 @@
   // TJK form dizisinde "0" koşmadı/start almadı demektir; 10. sıra değildir. Yalnız 1-9
   // bitirişleri forma girer, böylece 0 hem form puanını aşağı çekmez hem start sayılmaz.
   function formPlaces(value) {
+    if (FORM_PARSER?.placesOf) return FORM_PARSER.placesOf(value);
     if (value === null || value === undefined || value === '') return [];
     return String(value).replace(/[^0-9]/g, '').slice(0, 6).split('')
       .map(Number)
       .filter((place) => place >= 1 && place <= 9);
+  }
+
+  // v346 — Ağırlıklı form puanı (en son koşu en yüksek ağırlık, n/(n+2) örneklem düzeltmesi).
+  function formScore(value) {
+    if (FORM_PARSER?.weightedScore) return FORM_PARSER.weightedScore(value);
+    const places = formPlaces(value);
+    if (!places.length) return null;
+    const mean = places.reduce((sum, place) => sum + ((10 - place) / 9) * 100, 0) / places.length;
+    const confidence = places.length / (places.length + 2);
+    return Math.round((50 + (mean - 50) * confidence) * 10) / 10;
   }
 
   function formStartCount(value) {
@@ -231,6 +256,18 @@
     if (Number.isFinite(coupling)) bonus += Math.max(0, Math.min(100, coupling)) / 100 * 1.0;
     if (Number.isFinite(family)) bonus += Math.max(0, Math.min(100, family)) / 100 * 0.75;
     return Math.min(3, bonus);
+  }
+
+  // v346 — FORM YÖNÜ (sınırlı yan sinyal): "Son 6" yönü tek kaynaktan (lib/form-parser.js) okunur.
+  // Formu iyileşen at (son 1-2 koşu daha eskilere göre daha iyi) küçük bir pozitif, kötüleşen at
+  // küçük bir negatif düzeltme alır. Toplam yan sinyal tavanı ±4 puanı AŞMAZ (v307 `capSideSignals`
+  // ile aynı sınıf) ve çekirdek ağırlıklara dokunmaz.
+  const FORM_TREND_BONUS = 3;
+  function formTrendAdjustment(horse) {
+    const trend = FORM_PARSER?.trend ? FORM_PARSER.trend(horse?.last6 ?? horse?.form) : null;
+    if (trend === 'up') return FORM_TREND_BONUS;
+    if (trend === 'down') return -FORM_TREND_BONUS;
+    return 0;
   }
 
   // İlk start / az start atı yalnız drawFit + weightFit ile 50'de kilitlememek için
@@ -504,22 +541,20 @@
     const medianTimePace = timePaces.length >= 2
       ? timePaces.length % 2 ? timePaces[middlePace] : (timePaces[middlePace - 1] + timePaces[middlePace]) / 2
       : null;
-    // v330 — EN İYİ D. VEKİLİ (bayrak varsayılan KAPALI). Arşiv geçmişi (timePace) yokken
-    // bültendeki `En İyi D.` sütunu yarış içinde normalize edilip `timeFit` vekili olarak
-    // kullanılabilir. Etkisi ±12 puanla sınırlıdır. Kanıt kapısı: arşivde `bestTime` kapsamı
-    // 0/14.680 olduğu için `coupon:gate` ölçümü YAPILAMADI; bu yüzden bayrak varsayılan KAPALI.
-    const timeProxyEnabled = globalThis.RACE_TIMEFIT_BESTTIME_PROXY === true;
     const bestTimeSeconds = (value) => {
       const parts = String(value ?? '').trim().split('.').filter((part) => /^\d+$/.test(part));
       if (parts.length < 2) return null;
       const seconds = Number(parts[0]) * 60 + Number(parts[1]) + (parts[2] ? Number(`0.${parts[2]}`) : 0);
       return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
     };
-    const proxyTimes = timeProxyEnabled
-      ? active.map((horse) => bestTimeSeconds(horse.bestTime ?? horse.bulletinWorkoutTime)).filter((value) => value !== null)
-      : [];
-    const proxyMin = proxyTimes.length >= 2 ? Math.min(...proxyTimes) : null;
-    const proxyMax = proxyTimes.length >= 2 ? Math.max(...proxyTimes) : null;
+    // v346 — BÜLTEN "En İyi Derece" AKTİF KULLANIM: geçmiş derece (timePace) yoksa aynı
+    // yarıştaki atların En İyi Derece'si yarış içi normalize edilir (en hızlı 100, en yavaş 0).
+    // En az 3 atın derecesi yoksa sinyal susar (uydurma yok).
+    const bulletinTimes = active
+      .map((horse) => bestTimeSeconds(horse.bestTime ?? horse.bulletinWorkoutTime))
+      .filter((value) => value !== null);
+    const bestTimeMin = bulletinTimes.length >= 3 ? Math.min(...bulletinTimes) : null;
+    const bestTimeMax = bulletinTimes.length >= 3 ? Math.max(...bulletinTimes) : null;
     const maxHp = Math.max(1, ...active.map((horse) => horse.hp || 0));
     const hpValues = active.map((horse) => horse.hp)
       .filter((value) => value !== null && value !== undefined && value !== '')
@@ -547,7 +582,6 @@
     const totalWeight = Object.values(weights).reduce((sum, weight) => sum + weight, 0) || 1;
     const marketWeights = marketWeightsFor(race);
     const ranked = active.map((horse) => {
-      const recent = formPlaces(horse.last6);
       const getProfileScore = profileScoreFn || (() => null);
       const sire = horse.sire ? getProfileScore(horse.sire, race.distance) : null;
       const dam = horse.dam ? getProfileScore(horse.dam, race.distance) : null;
@@ -572,12 +606,15 @@
       const marketAgreement = agfScore !== null && oddsScore !== null ? Math.max(0, 100 - Math.abs(agfScore - oddsScore)) : null;
       const features = {
         rating: horse.hp ? horse.hp / maxHp * 100 : null,
+        // v346 ÖLÇEK EŞİTLEME: hız alt puanı da diğer ölçütler gibi 0-100 ölçeğindedir
+        // (eskiden 50-100'e sıkıştırılıyordu; yayınlanan ağırlık yüzdesiyle uyuşmuyordu).
         speed: Number.isFinite(Number(horse.basicSpeed ?? horse.speedRating ?? horse.speed)) && minimumSpeed !== null
-          ? maximumSpeed === minimumSpeed ? 50 : 50 + (Number(horse.basicSpeed ?? horse.speedRating ?? horse.speed) - minimumSpeed) / (maximumSpeed - minimumSpeed) * 50
+          ? maximumSpeed === minimumSpeed ? 50 : Math.round((Number(horse.basicSpeed ?? horse.speedRating ?? horse.speed) - minimumSpeed) / (maximumSpeed - minimumSpeed) * 1000) / 10
           : null,
-        form: recent.length
-          ? recent.reduce((sum, place) => sum + (10 - place), 0) / recent.length * 10
-          : learnedForm,
+        form: (() => {
+          const computed = formScore(horse.last6 ?? horse.form);
+          return computed !== null ? computed : learnedForm;
+        })(),
         s20Fit: s20FitScore(horse.s20, minS20, maxS20),
         drawFit: drawFitScore(horse, race?.distance, active.length),
         market,
@@ -586,7 +623,20 @@
         rivalFit: horse.rivalFit !== null && horse.rivalFit !== undefined && Number.isFinite(Number(horse.rivalFit)) ? Number(horse.rivalFit) : null,
         timeFit: Number.isFinite(Number(horse.timePace)) && Number(horse.timePace) > 0 && medianTimePace !== null
           ? Math.max(0, Math.min(100, Math.round((50 + (medianTimePace - Number(horse.timePace)) / medianTimePace * 400) * 10) / 10))
-          : null,
+          : (() => {
+            // v346: En İyi Derece de 0-100 ölçeğinde (en hızlı 100, en yavaş 0) — `timePace`
+            // yolunun simetrik ölçeğiyle aynı; yayınlanan ağırlık yüzdesi gerçeği yansıtır.
+            const seconds = bestTimeSeconds(horse.bestTime ?? horse.bulletinWorkoutTime);
+            if (seconds === null || bestTimeMin === null || bestTimeMax === null) return null;
+            const span = bestTimeMax - bestTimeMin;
+            return span > 0 ? Math.round(((bestTimeMax - seconds) / span) * 100 * 10) / 10 : 50;
+          })(),
+        bestTimeFit: (() => {
+          const seconds = bestTimeSeconds(horse.bestTime ?? horse.bulletinWorkoutTime);
+          if (seconds === null || bestTimeMin === null || bestTimeMax === null) return null;
+          const span = bestTimeMax - bestTimeMin;
+          return span > 0 ? Math.round((50 + ((bestTimeMax - seconds) / span) * 50) * 10) / 10 : 50;
+        })(),
         classHistory: horse.classHistoryScore !== null && horse.classHistoryScore !== undefined && Number.isFinite(Number(horse.classHistoryScore)) ? Number(horse.classHistoryScore) : null,
         venueFit: horse.venueFit !== null && horse.venueFit !== undefined && Number.isFinite(Number(horse.venueFit)) ? Number(horse.venueFit) : null,
         weatherFit: horse.weatherFit !== null && horse.weatherFit !== undefined && Number.isFinite(Number(horse.weatherFit)) ? Number(horse.weatherFit) : null,
@@ -598,6 +648,8 @@
         // Gün sayısı bültendeki KGS'den (daysSinceLastRace) ya da arşiv bağlamından (restDays)
         // gelir; formül tek yerde (restFitScore) durur.
         restFit: (() => {
+          // v346 KGS EZİLME KORUMASI: bültende geçerli KGS varsa arşiv türevi (restDays)
+          // onun üzerine YAZMAZ; arşiv yalnız bülten değeri yokken kullanılır.
           const days = [horse.daysSinceLastRace, horse.restDays]
             .find((value) => value !== null && value !== undefined && value !== ''
               && Number.isFinite(Number(value)) && Number(value) >= 0);
@@ -624,19 +676,13 @@
           : marketMovementScore(horse),
         tackFit: horse.tackFit !== null && horse.tackFit !== undefined && Number.isFinite(Number(horse.tackFit)) ? Number(horse.tackFit) : null
       };
-      // v330 — Vekil yalnız gerçek geçmiş derecesi YOKKEN devreye girer; ±12 puan tavanı (38-62).
-      if (timeProxyEnabled && !Number.isFinite(features.timeFit) && proxyMin !== null) {
-        const seconds = bestTimeSeconds(horse.bestTime ?? horse.bulletinWorkoutTime);
-        if (seconds !== null) {
-          const base = proxyMax === proxyMin ? 50 : 50 + (proxyMax - seconds) / (proxyMax - proxyMin) * 50;
-          features.timeFit = Math.max(38, Math.min(62, Math.round(base * 10) / 10));
-          features.timeFitProxy = true;
-        }
-      }
+      // v346 — EN İYİ DERECE artık `timeFit` içinde doğrudan kullanılır (yukarıdaki geri dönüş).
+      // ±12 tavanlı vekil katmanı KALDIRILDI: aynı veriyi iki farklı ölçekle ikinci kez sayıyordu.
       const scoreResult = weightedFeatureScore(features, weights, weights, marketAgreement);
       const relationship = relationshipBonus(horse);
       const debutBase = debutBaseBonus(horse, features);
-      const adjustedScore = clampScore(scoreResult.score + relationship + debutBase);
+      const formTrend = formTrendAdjustment(horse);
+      const adjustedScore = clampScore(scoreResult.score + relationship + debutBase + formTrend);
       const independentKeys = Object.keys(weights).filter((key) => key !== "market" && Number.isFinite(features[key]) && Number(weights[key]) > 0);
       const independentWeight = independentKeys.reduce((sum, key) => sum + Number(weights[key]), 0);
       const performanceScore = independentWeight ? independentKeys.reduce((sum, key) => sum + features[key] * Number(weights[key]), 0) / independentWeight : null;
@@ -797,7 +843,14 @@
       const signalFields = ['pedigreeFit', 'dosageDistanceFit', 'groupFit', 'classHistoryScore', 'formScore', 'timePace', 'rivalFit', 'venueFit', 'weatherFit', 'trackFit', 'jockeyFit', 'jockeyPairFit', 'distanceFit', 'daysSinceLastRace', 'restDays', 'restFit', 'weightFit', 'tackFit', 'workoutFit', 'speed', 'basicSpeed', 'speedRating', 'startStall', 'owner', 'jockey', 'trainer', 'tack', 'age', 'sex', 'weightExtra', 's20', 'startFallbackScore', 'startStarts', 'familyFit', 'couplingFit', 'siblingFit'];
       for (const key of signalFields) {
         const value = history[key];
-        if (value !== null && value !== undefined && Number.isFinite(Number(value))) safeRunner[key] = Number(value);
+        if (value === null || value === undefined || !Number.isFinite(Number(value))) continue;
+        // v346 KGS EZİLME KORUMASI: bültende geçerli bir KGS (daysSinceLastRace) varsa
+        // arşiv türevi (restDays) onun yerine geçmez.
+        if (key === 'restDays' && safeRunner.daysSinceLastRace !== undefined && safeRunner.daysSinceLastRace !== null
+          && Number.isFinite(Number(safeRunner.daysSinceLastRace)) && Number(safeRunner.daysSinceLastRace) >= 0) continue;
+        if (key === 'daysSinceLastRace' && safeRunner.daysSinceLastRace !== undefined && safeRunner.daysSinceLastRace !== null
+          && Number.isFinite(Number(safeRunner.daysSinceLastRace))) continue;
+        safeRunner[key] = Number(value);
       }
       return safeRunner;
     });

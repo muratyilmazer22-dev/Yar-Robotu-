@@ -68,7 +68,7 @@ test('v344 kör test: altın kart 600 TL planı değişmedi (432 kolon / 540 TL)
   assert.equal(out.ok, true);
   assert.equal(out.plan.columns, 432, 'altın kart kolon');
   assert.equal(out.plan.total, 540, 'altın kart tutar');
-  assert.deepEqual(out.plan.counts, [3, 3, 1, 4, 3, 4], 'altın kart sayaçları');
+  assert.deepEqual(out.plan.counts, [3, 3, 2, 4, 2, 3], 'altın kart sayaçları');
 });
 
 test('v344 kör test: yabancı kart birim fiyatı 1,00 TL ve kolon×birim=tutar', () => {
@@ -138,10 +138,10 @@ test('v344 denetim: kaldırılan ölü kod geri gelmez (script.js)', () => {
 
 test('v344 denetim: sürüm hizası ve çekirdek (CORE_LOCK 25 dosya) DEĞİŞMEDİ', () => {
   const worker = read('service-worker.js').match(/CACHE_NAME = "([^"]+)"/)[1];
-  assert.equal(worker, 'race-analysis-shell-v345.0');
-  assert.match(read('index.html'), /Sürüm v345\.0/);
-  assert.match(read('script.js'), /const APP_VERSION = "v345.0";/);
-  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v345\.0`/);
+  assert.equal(worker, 'race-analysis-shell-v346.0');
+  assert.match(read('index.html'), /Sürüm v346\.0/);
+  assert.match(read('script.js'), /const APP_VERSION = "v346.0";/);
+  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v346\.0`/);
 
   const lock = JSON.parse(read('CORE_LOCK.json'));
   const files = lock.files || {};

@@ -309,12 +309,30 @@ test('zero in the recent form history means no start and is not scored as tenth'
 
   assert.equal(ranked[0].number, 2);
   assert.equal(ranked.find((horse) => horse.number === 1).features.form, null);
-  assert.equal(ranked.find((horse) => horse.number === 2).features.form, 90);
+  // v346: ağırlıklı form + küçük örneklem düzeltmesi (n/(n+2)). Altı galibiyet nötr 50'den
+  // yukarı çekilir ama artık 100'e yaklaşmaz (6/(6+2) = 0,75 güven).
+  assert.equal(ranked.find((horse) => horse.number === 2).features.form, 87.5);
 });
 
 test('a zero inside otherwise numeric form is ignored, not averaged as tenth', () => {
+  // v346: "655008" → bitirişler [6,5,5,8]; EN SON koşu sağdaki 8'dir. Ağırlıklı ortalama
+  // (en son 1.0 → 0.55) ve n/(n+2) örneklem düzeltmesi uygulanır; 0 hiç sayılmaz.
   const ranked = analyzeRace({ horses: [{ number: 1, last6: '655008' }, { number: 2, last6: '555555' }] });
-  assert.ok(Math.abs(ranked.find((horse) => horse.number === 1).features.form - 40) < 0.001);
+  const value = ranked.find((horse) => horse.number === 1).features.form;
+  assert.ok(Math.abs(value - 45.2) < 0.2, `beklenen ~45.2, gelen ${value}`);
+  assert.ok(value > 0, 'sıfır hanesi onuncu sıra gibi ortalamayı dibe çekmemeli');
+});
+
+test('form direction: the rightmost digit is the most recent race (improving beats declining)', () => {
+  const modelWeights = Object.fromEntries(Object.keys(require('./scoring').BASE_WEIGHTS).map((name) => [name, name === 'form' ? 1 : 0]));
+  const ranked = analyzeRace({
+    horses: [
+      { number: 1, last6: '987321' }, // en son 2,1 → formu İYİLEŞİYOR
+      { number: 2, last6: '123789' }  // en son 8,9 → formu KÖTÜLEŞİYOR
+    ]
+  }, { modelWeights });
+  assert.equal(ranked[0].number, 1);
+  assert.ok(ranked[0].features.form > ranked[1].features.form);
 });
 
 test('historical race-time performance influences ranking when available', () => {

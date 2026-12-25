@@ -31,13 +31,13 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "4f032c1f7e2b837a857dc629c206a0b5390eb38132b8f48a4f0ce36cf120260b",
+    "index.html": "c7e7990808738db89264a5beaf34cd97b2f075a08ee91cf7439ae785e9799221",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
     "lib/active-track.js": "0b91120d4f40b7431f7557a039229acb285681e285687a010d06b90058dbbb74",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
-    "lib/analysis-guard.js": "23937ac5f3a49ee983e4de6743d107f4eed841bbd441b1187ffa348682db0342",
+    "lib/analysis-guard.js": "3b970651ba7e310a7bb37dd649b630535d28ddad24101da314cde0393f8af31e",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
     "lib/archive-file.js": "8ed485af1762df63839394a77e339107896360c4b678ce2205c6c02f64152726",
     "lib/archive-learning-report.js": "4ad5bd77db8aa7f7bcca1c73674bbb215c6134bb9bc31bdf4071409b3dde6757",
@@ -89,6 +89,7 @@
     "lib/backtest-economics.js": "2e88862fff45cbc9a4c5e363e0960b2c09e9a52bb38d94ce8451ff848d143103",
     "lib/backtest-metrics.js": "1c1dbba842f21a1875aa91fc1f4116ef11d631c2e2e4e1c68687c0362c55dc90",
     "lib/banko-cap.js": "38548af82cca065ece06ad600f21ed241042b61debefa4ede124a7358e8f32e9",
+    "lib/banko-decision.js": "7c5bd0b19af499365e36fec6f5b2fbb181978cfe6045394014086deaf325221f",
     "lib/bridge-archive.js": "5a717e73755c1c396743125d2667191d970fa97ad9fd95b9d8d577f5e269f530",
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
     "lib/budget-fit-coupon.js": "333fc639b95537427c2dc71d44dafcfc26bb1822999b914a1eb630e59a6ee3d8",
@@ -105,15 +106,15 @@
     "lib/coupon-context-selection.js": "9abc5fcac516aa1f29ba31d905d7062264567e80ccd673fdd174e047820c4aa3",
     "lib/coupon-engine.js": "876dfa874febc1096511d14beef7939cbc9e92be8e63feb90c36962506c7e42b",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
-    "lib/coupon-optimizer.js": "8dec8035382883209bffe0734a0a2c84ab10846817e0b46e56449a58cd99b4fb",
-    "lib/coupon-protection.js": "1584e921ba62d4ec5700c6d9a7df84738ff74fde5a49d5ddc61d8432cca4acbd",
+    "lib/coupon-optimizer.js": "df1b1c2fddf91bf8706578ee9745bf89db2d1d8b7f60ed49e1e80f90e6f01980",
+    "lib/coupon-protection.js": "3802e41c8a0c1a3fc6bccc196cfa0e978d7becdecbac272c6684ce78853e88f3",
     "lib/coupon-results.js": "06747a1d91472484c580593ae084b978a94caba3b8e89c245e3876d20efd1c21",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/data-fallback.js": "e5bf0f26c2ecc23e8d2b589b24722e36e70e84ced9c07162696c55bb5d9a261f",
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
     "lib/db/index.js": "555bacac4f4e069b77c4803f9c9aa2f3727b327ba2dc5e78be402a94a3ef3e7d",
     "lib/db/schema.js": "0b0c36c63ddedaf1c6b70a0d118e2112a4ea4d18c4493b410a264c72591277b6",
-    "lib/distance-time-estimate.js": "2f82edbd56e7bbab78ea7a1f670292652c4d5cfe3da96a6d5ee69fb1a5445f20",
+    "lib/distance-time-estimate.js": "ef76cc789e16fd4fadd78f64942ebcdee16521f93a809654460cb724cfaf83ca",
     "lib/distance-weight-tracker.js": "9f9d8cb5c89a8f19c77e71e757fc3fb6d9e85a07fb7e28104d49accbbcbd121c",
     "lib/dosage-live.js": "098df2103380796c4146d0396a5fcbc343bb0102f2d3fdc01606926945d7dca1",
     "lib/ekuri.js": "0dc2e76c718b976ebb8e2f271f34b7fb92b141330320a9a4bcbdb515a67bfe4d",
@@ -124,8 +125,9 @@
     "lib/error-boundary.js": "1cb5e3dc584d010494340031301b73dfa3de4cd6ec1253e5af8c8b4782ff6fa5",
     "lib/feature-flags.js": "c54823c3baf9ab268169dea6c58154436bf776ddba58d1e49a3e8c26a479808a",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
-    "lib/foreign-engine.js": "6c199dae7d558e040ed036f2d1cce9e73291974526b09da57800eac1c0aa91ba",
-    "lib/foreign-scoring-helper.js": "c75b7c4fd18f500303c84ac1a3158fc51607e8a5fd115394096508ada0ed4419",
+    "lib/foreign-engine.js": "ab8258011a6db06f551c8c03242df45a9dac5194a09a580b8f54db8766d77a13",
+    "lib/foreign-scoring-helper.js": "c1f9618cb9bfaabf1aebd62c24d0a70c5074cac40c1d5cb183ca1ba2691c71c6",
+    "lib/form-parser.js": "a981c79448b488956306ef59ed45f967df158ef87a53fc69f706c67a70fdd531",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
     "lib/intelligence/bloodline.js": "9387798f0d6979a3465113687f653539de2aac5b4cbd14fc4b5b5342d1082bb8",
@@ -144,7 +146,7 @@
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
     "lib/learning-storage.js": "f4de0aaa67f244920b5ca55c8970521925cbe4fdb8716402b373d0ca0fd399a8",
     "lib/local-astra-core.js": "3b0df964ceee94143eba850d34734bffb0b53bf2b7b2e2f332375819e92e3a5f",
-    "lib/maiden-protection.js": "c72c4d4931f397e7f0440bcea4e8582261f0910ccc2a3386aa1b222858e25450",
+    "lib/maiden-protection.js": "ee87a39985e792209afe5715c5eb2e93d6a1fdee9eb819d4b1237b12dafc8580",
     "lib/master-audit-gate.js": "6d77854d7ee35280f01c9989b812a5e639b44e119eb29b924d6191d17e52dcb9",
     "lib/memory-compact.js": "3d9ac303708735ecd39bc4f5dbbebc5dc2582354269595f5ca541740b0e45c75",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
@@ -168,7 +170,7 @@
     "lib/program-snapshot.js": "279501a3b826fc655dbc1f0a08dba440b3175d7a022aad25fcf9dd1f78dd2d44",
     "lib/race-class-dynamics.js": "66936f8224c8d0113545ff5b2807f370f3bd92f5716aa1be4a89a56ce49ed19c",
     "lib/race-commentary.js": "d2b2b5a5087786bb1c1c3f4f14208a8a1f66ae163c6d34d080a87071b0492190",
-    "lib/race-context.js": "739bf2668135ea653c46e26dcaf20c4401ab20e7cf6ee90f43b50427336a0489",
+    "lib/race-context.js": "6670f9fb084e868550e3466ffb5495bd9fa9e0ffb56550fa465ce586db143628",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
     "lib/race-dynamics-engine.js": "977b88a57588688f653a7983d0059b7df06ad6d82c6e7791198e9c4ac7bfdb6b",
     "lib/race-edge-protection.js": "a3d25b9b89dd5feab37a9527bd9b42e373043652630bdcc285574edf2ac2eefb",
@@ -202,29 +204,29 @@
     "lib/state-schema.js": "f222515253a79272a697ed4ba542275e0c99e33bbb48af0c54181572455098d2",
     "lib/statistics.js": "25285eb8ee91a662aa651a271e67e9d227e7cc0175eaae1f13be1360d7ab9b64",
     "lib/system-lock.js": "a2a90a35c52b85c3fabb93d869091c2f4b471d1e099058d3298053e1fd1e223f",
-    "lib/tempo-proxy.js": "d2bd24fb8e6cdf2f7b54faccbe7c74ecdf5d663710edfb0a1c57af922a181250",
+    "lib/tempo-proxy.js": "5669252c5585472a094b32a11e8688ad83626b88c44e5a6a84a2e1fb39787a85",
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
     "lib/tjk-csv.js": "aaa2284703e01134695a805eecda86251ec26aa45a7f0b9d3dec5c8dd343f60c",
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
     "lib/tr-lower.js": "16c3555d22f333e70c987600fa4a64913b10e3aeedde0e27e684cb0cdc1dda0d",
     "lib/unit-price.js": "866d396adb1ac126fdf600d6667b4ca75ac30345328a9121be8180bbbfcd8977",
-    "lib/v290-locks.js": "bf072fd0bffe669d7ccb8596d563e61fc7d20658bb994e15b4d5998f5b8f1a78",
+    "lib/v290-locks.js": "3b88ed70499d4fffa45080e46715dcc16ac402e7a593f053daa3a23aac1cd697",
     "lib/v290-orchestrator.js": "7435255eacedb4d54fffde10e1f6003b8317e9305c81c253639a4da64932fb8e",
-    "lib/v309-engine.js": "a5c4783994a15a264141f01f269df68c2e42f46b443dd43b704e2f60303a2bca",
-    "lib/v344-form-chaos.js": "5efc47d4dd4380c7cecdfef5d3d992838691eca1305920dba50b82c904192a80",
+    "lib/v309-engine.js": "a647f33a259e5dc9f7d23d2d49385a605afb580a003842267c23aceba91b232f",
+    "lib/v344-form-chaos.js": "32ef7167f0784ff38a5074c8d7214156d316b335ca767c0795e3a49744683cf1",
     "lib/v345-kasa-guard.js": "63e72ab71ea835fa01b95256b857ad36b5a230f3ce71bb02864b98ba87770c72",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
     "lib/walk-forward-store.js": "d05daa283cb28b477bacd7c03b3260ab636d5a639f9bad37643defeee179b3f4",
-    "lib/workout-bulletin.js": "22de5bd79895d321f46caae676f20b6397e20519ec2d7c80c4648a80ba18ca1c",
-    "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
+    "lib/workout-bulletin.js": "a01d9642e1f1c3d453601b7a4eab7601d2e752e8e59426a208c66801edbe2abf",
+    "lib/workout.js": "4fa6421d3c46aeaf7ef9060e206e67d44c088f7672d52fc3f8e6a7de701ed778",
     "manifest.webmanifest": "5bdf9ea505fc50d80a04714417cd298e4b9227ce2f91f02d4144f2d12327d53f",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
     "package.json": "7a41d7855c8e8ead4ad443c331877185013a7035c26bd23918ebba23f98b905f",
     "parser.js": "2e4413ca36b4a900622ecaed577a0478ca59886ed53eae25c428b507dcfd6dd1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
-    "scoring.js": "01965611f50ce2f666baaf158809e39361f2a67b3573107a83eab33eaef3a867",
-    "script.js": "90c00c64e17411a54d75da867571cb1dfdf5f301d49ea91c4cad45d4710f7c2f",
+    "scoring.js": "7ff2647517be0989cc7d4298688b5b3557b59fae8249178a9ceec7a3dd6ba5de",
+    "script.js": "bbd03a346ba4de0d1812d4d226b9400a8b50e96c9feb1fc6d6cafba8ae9a88ed",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
@@ -251,11 +253,11 @@
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
     "scripts/ui-browser-health.js": "247b1a30e5f4a9b0bb7aa06bcfe1da5c90182d98ae528bfd80604cb2ad064afc",
-    "scripts/ui-health-check.js": "ab148fddd6fc183f65a8038c1e4ac8c7606e66c880c304412e5bae5780aad895",
+    "scripts/ui-health-check.js": "d52a4776104244cd9fd6dc42d40a5ed8296992622e60ae5ce1fcbd81404dad28",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
-    "service-worker.js": "65a31f634a7694e6dc80f13c40143c6797151e01c201391b6ead9fe2afb10661",
+    "service-worker.js": "9c9303e4a5d65a00ba315473cc5575fbe1d5130353328f3a7d8b0a77e4ffb9e6",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -265,7 +267,7 @@
     "src/engine/v309/index.ts": "41a9adc6afcc8735f56bc1a2cdbb121dea32003a0ab9ec7ac6af854bb7d4b5fe",
     "src/engine/v309/jockeyTrainerRobot.ts": "253064b4005b0e5bc58febc4667f078a83b53521593aac06fc3f448accfa7ebe",
     "src/engine/v309/masterOrchestrator.ts": "b03d7cb57cc06ce9f5e9eed8d848918e419d70cf26a52823290d81b9ef45d623",
-    "src/engine/v309/paceTrackPostRobot.ts": "ec040fea294598119b2e1e64f563c3b5202b350e0386c85f91b70ab74b1fceb5",
+    "src/engine/v309/paceTrackPostRobot.ts": "b1345d16d0d7a99b22fb44e2434dac7c8726a80440d14e2b1f401f480e382570",
     "src/engine/v309/package.json": "b4fea0fd4674886b0154983b9a892f0f07a5d6287d2f727a6a154632349711a5",
     "src/engine/v309/pedigreeClassRobot.ts": "c56f34720cf6ca35e0cbd9280f3098a83c235bca6450158f9d12847571e25363",
     "src/engine/v309/postRaceAudit.ts": "f41a59c60e445b43749fbbdc31ca88b7bd20448c6190ca05da9a24288752dca4",
@@ -8835,6 +8837,174 @@
       "approvedBy": "kullanici",
       "date": "2026-12-25",
       "reason": "v345.0 overfitting korumasi: NO-BET kasa koruma kalkani (lib/v345-kasa-guard.js), coklu fikstur + arsiv gun/hipodrom dogrulama (scripts/verify-multi-fixture.js), 20 gun code freeze protokolu ve FROZEN rozet. Puanlama agirliklari, CORE_LOCK 25 dosya ve kupon matematigi DEGISMEDI."
+    },
+    {
+      "file": "index.html",
+      "sha256": "df07fe0e2cfab9862305ba4f93d355ec9ebc68dea9a9727aa6a1a5c7b0613782",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "lib/analysis-guard.js",
+      "sha256": "3b970651ba7e310a7bb37dd649b630535d28ddad24101da314cde0393f8af31e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "lib/banko-decision.js",
+      "sha256": "7c5bd0b19af499365e36fec6f5b2fbb181978cfe6045394014086deaf325221f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "lib/coupon-optimizer.js",
+      "sha256": "df1b1c2fddf91bf8706578ee9745bf89db2d1d8b7f60ed49e1e80f90e6f01980",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "3802e41c8a0c1a3fc6bccc196cfa0e978d7becdecbac272c6684ce78853e88f3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "lib/distance-time-estimate.js",
+      "sha256": "ef76cc789e16fd4fadd78f64942ebcdee16521f93a809654460cb724cfaf83ca",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "lib/foreign-engine.js",
+      "sha256": "ab8258011a6db06f551c8c03242df45a9dac5194a09a580b8f54db8766d77a13",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "lib/foreign-scoring-helper.js",
+      "sha256": "c1f9618cb9bfaabf1aebd62c24d0a70c5074cac40c1d5cb183ca1ba2691c71c6",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "lib/form-parser.js",
+      "sha256": "a981c79448b488956306ef59ed45f967df158ef87a53fc69f706c67a70fdd531",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "lib/maiden-protection.js",
+      "sha256": "ee87a39985e792209afe5715c5eb2e93d6a1fdee9eb819d4b1237b12dafc8580",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "lib/race-context.js",
+      "sha256": "6670f9fb084e868550e3466ffb5495bd9fa9e0ffb56550fa465ce586db143628",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "lib/tempo-proxy.js",
+      "sha256": "5669252c5585472a094b32a11e8688ad83626b88c44e5a6a84a2e1fb39787a85",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "lib/v290-locks.js",
+      "sha256": "3b88ed70499d4fffa45080e46715dcc16ac402e7a593f053daa3a23aac1cd697",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "lib/v309-engine.js",
+      "sha256": "a647f33a259e5dc9f7d23d2d49385a605afb580a003842267c23aceba91b232f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "lib/v344-form-chaos.js",
+      "sha256": "32ef7167f0784ff38a5074c8d7214156d316b335ca767c0795e3a49744683cf1",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "lib/workout-bulletin.js",
+      "sha256": "a01d9642e1f1c3d453601b7a4eab7601d2e752e8e59426a208c66801edbe2abf",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "lib/workout.js",
+      "sha256": "4fa6421d3c46aeaf7ef9060e206e67d44c088f7672d52fc3f8e6a7de701ed778",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "520b8aa2c6cdb84ff9e69c14543d8a9794b8486c866c70f661d6e7b102c81fdc",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "script.js",
+      "sha256": "bbd03a346ba4de0d1812d4d226b9400a8b50e96c9feb1fc6d6cafba8ae9a88ed",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "9c9303e4a5d65a00ba315473cc5575fbe1d5130353328f3a7d8b0a77e4ffb9e6",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "src/engine/v309/paceTrackPostRobot.ts",
+      "sha256": "b1345d16d0d7a99b22fb44e2434dac7c8726a80440d14e2b1f401f480e382570",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 — puanlama/sıralama/banko matematik onarımı: form yönü, KGS ezilmesi, model-puanı sıralaması, tek banko eşiği, galop normalizasyonu, En İyi Derece aktif kullanımı, yabancı ağırlık/bonus tavanı, ölçek eşitlemesi, sabit isim listesi kaldırıldı"
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "7ff2647517be0989cc7d4298688b5b3557b59fae8249178a9ceec7a3dd6ba5de",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 matematik onarımı (form yönü + trend, KGS, model sıralaması, banko tek eşik, galop normalizasyonu, En İyi Derece, yabancı tavan, ölçek eşitlemesi, sabit liste kaldırıldı)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "c7e7990808738db89264a5beaf34cd97b2f075a08ee91cf7439ae785e9799221",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0 rozet (FROZEN) + AGENTS code freeze protokolü"
+    },
+    {
+      "file": "scripts/ui-health-check.js",
+      "sha256": "d52a4776104244cd9fd6dc42d40a5ed8296992622e60ae5ce1fcbd81404dad28",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0: ui-health altın kart dağılımı [3,3,2,4,2,3] olarak güncellendi (kolon/tutar aynı)"
     }
   ]
 }

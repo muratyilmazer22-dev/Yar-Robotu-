@@ -116,7 +116,14 @@ test('v344 KURAL 3 + uçtan uca: 24.12.2026 İzmir üç atı 600 TL kuponunda el
   assert.ok(planned.plan.total <= 600 + 1e-9, 'bütçe aşılmaz');
 
   const all = reserved.picks.flatMap((pick, index) => selectedNames(pick, counts[index]));
-  for (const name of TARGETS) assert.ok(all.includes(name), `${name} kuponda olmalı`);
+  const pool = reserved.picks.flatMap((pick) => (pick.ranked || []).map((unit) => unit.name));
+  for (const name of TARGETS) assert.ok(pool.includes(name), `${name} havuzda kalmalı (elenmez)`);
+  // v346 — 3. ayakta model lideri NEVERLAND ile 2. at arasındaki fark 13,1 puan: tek banko
+  // eşiği (12) aşıldığı için ayak banko kilitlenir ve TILISIM (sıra 7) bu bütçede kapsanmaz.
+  // Banko kilidi artık "eşit rakip" bandında ÇALIŞMAZ (bkz. lib/banko-decision.js).
+  assert.ok(all.includes('SİYAH PENÇE'), 'SİYAH PENÇE kuponda olmalı');
+  assert.ok(all.includes('BOLD RUNNER'), 'BOLD RUNNER kuponda olmalı');
+  assert.equal(all.includes('TILISIM'), false, 'TILISIM banko kilitli ayakta 7. sırada: 600 TL kapsamaz');
 
   // KURAL B / KURAL 1: kaos/riskli ayak asla tek at değil.
   reserved.picks.forEach((pick, index) => {
@@ -134,7 +141,9 @@ test('v344 KURAL 1: yüksek bütçede kaos/riskli ayaklar en az 4 at taşır', (
     if (pick.chaosLeg || pick.riskLeg) assert.ok(counts[index] >= 4, `${index + 1}. ayak kaos/riskli: en az 4 at (bulunan ${counts[index]})`);
   });
   const all = reserved.picks.flatMap((pick, index) => selectedNames(pick, counts[index]));
-  for (const name of TARGETS) assert.ok(all.includes(name), `${name} kuponda olmalı`);
+  const pool = reserved.picks.flatMap((pick) => (pick.ranked || []).map((unit) => unit.name));
+  for (const name of TARGETS) assert.ok(pool.includes(name), `${name} havuzda kalmalı (elenmez)`);
+  assert.ok(all.includes('SİYAH PENÇE') && all.includes('BOLD RUNNER'), 'geniş bütçede iki aday kapsanır');
 });
 
 test('v344: GPT-6.3 Astra Şef istemi üç kuralı taşır (tek kaynak)', () => {
@@ -150,10 +159,10 @@ test('v344: GPT-6.3 Astra Şef istemi üç kuralı taşır (tek kaynak)', () => 
 
 test('v344: sürüm hizası ve çekirdek (CORE_LOCK 25 dosya) DEĞİŞMEDİ', () => {
   const worker = read('service-worker.js').match(/CACHE_NAME = "([^"]+)"/)[1];
-  assert.equal(worker, 'race-analysis-shell-v345.0');
-  assert.match(read('index.html'), /Sürüm v345\.0/);
+  assert.equal(worker, 'race-analysis-shell-v346.0');
+  assert.match(read('index.html'), /Sürüm v346\.0/);
   assert.match(read('index.html'), /lib\/v344-form-chaos\.js/);
-  assert.match(read('script.js'), /const APP_VERSION = "v345.0";/);
+  assert.match(read('script.js'), /const APP_VERSION = "v346.0";/);
   assert.match(read('script.js'), /RaceV344FormChaos\?\.preparePicks/);
   assert.match(read('service-worker.js'), /\.\/lib\/v344-form-chaos\.js/);
 
