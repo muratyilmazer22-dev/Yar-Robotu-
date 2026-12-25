@@ -1,5 +1,5 @@
 {
-  "lockedAt": "2026-12-24",
+  "lockedAt": "2026-12-25",
   "files": {
     ".github/workflows/auto-deploy.yml": "76d7786c7e8fb95d7a6e561813ed46ee55362c8510f1047083c46fe400428979",
     ".github/workflows/ci-lock.yml": "8330606194e5918ef0e0caf346146bd45fca5869b7e54a9981a392362b1dc07b",
@@ -9,7 +9,7 @@
     ".github/workflows/pages-sync.yml": "51e7704ab83d870dd9920bc0065bb90901e56eedbaacba2174f5d92c90205688",
     ".github/workflows/regression-lock.yml": "9eb7e33501c9e71bbbaaf27e5661f8f4efb3182df2f1fdac45c4196960fcdc51",
     ".github/workflows/test.yml": "ac8ee5ebed3f4cab697bd50620a5bb1d7aa782956119d3790cc8eba3cc6abfe2",
-    "api/astra-orchestrator.js": "715f38d38c9210a6465e815530931853e72c9a9f10e034363b7aa07f910bdecc",
+    "api/astra-orchestrator.js": "d72803fa901312d5be04b1c6d5095be5bd714e3107456b99f6c2321d792f972c",
     "api/backtest.js": "c8ea4ea571c9744805235c5e31d084c5e2988209cfad574b407e4a29437e465f",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
@@ -31,7 +31,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "d415bfc6e429dd728612a2becd999733f71312e40e75627d26ca777a26fd670b",
+    "index.html": "a1a579bb6eb5d219abf7ab3d724247cedbe09759f18cad4a0a89fe4411020452",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -50,7 +50,7 @@
     "lib/archive-repair.js": "2abb1a6d6d9e98efb0f63e05b3e7b415e054f5ba95ead2103a7026d58fc2c33b",
     "lib/archive-scoring.js": "468716507bf1303e402c8aecab5aae22d57f7f3dc87cabd6e2611270c3a068a9",
     "lib/archive-validation.js": "8d90a92ab40878fd9b16b144fddd6f875f52869e0a02bf0e55feedd351aea98f",
-    "lib/astra-orchestrator.js": "a33374594d376d5c565d796ee6f9346189d78f6732ae695dbb6b882cb4b61c5c",
+    "lib/astra-orchestrator.js": "405b24c20f28b1c3b4ae7400737bc1c4d76ff9b8469eb5781ce5225334559324",
     "lib/audit-report.js": "7ca5f45a1a91da3b6d95632ba1c771d83d0ff127b44aacfad8e5940ae038275a",
     "lib/automatic-learning.js": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
     "lib/autonomous-mesh/apprentice-weight-bot.js": "c4c9add192a59621ddeeea3902c1c5d14308e461af59d212bc76ab97132a3b05",
@@ -143,7 +143,7 @@
     "lib/learning-engine.js": "10d950661f59ae5e0edfa0c5bd10beb4a8890a9575965c4a634e6bead2b26574",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
     "lib/learning-storage.js": "f4de0aaa67f244920b5ca55c8970521925cbe4fdb8716402b373d0ca0fd399a8",
-    "lib/local-astra-core.js": "985a0c22270e667661c0adf55852d48e9f819e84dae14f1f6df7a45d3345857c",
+    "lib/local-astra-core.js": "294c45462889864c1396319429827d8464e4cfc1fc5abf3bf7cc0b6cc73a25bb",
     "lib/maiden-protection.js": "c72c4d4931f397e7f0440bcea4e8582261f0910ccc2a3386aa1b222858e25450",
     "lib/master-audit-gate.js": "6d77854d7ee35280f01c9989b812a5e639b44e119eb29b924d6191d17e52dcb9",
     "lib/memory-compact.js": "3d9ac303708735ecd39bc4f5dbbebc5dc2582354269595f5ca541740b0e45c75",
@@ -211,6 +211,7 @@
     "lib/v290-locks.js": "bf072fd0bffe669d7ccb8596d563e61fc7d20658bb994e15b4d5998f5b8f1a78",
     "lib/v290-orchestrator.js": "7435255eacedb4d54fffde10e1f6003b8317e9305c81c253639a4da64932fb8e",
     "lib/v309-engine.js": "a5c4783994a15a264141f01f269df68c2e42f46b443dd43b704e2f60303a2bca",
+    "lib/v344-form-chaos.js": "5efc47d4dd4380c7cecdfef5d3d992838691eca1305920dba50b82c904192a80",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
     "lib/walk-forward-store.js": "d05daa283cb28b477bacd7c03b3260ab636d5a639f9bad37643defeee179b3f4",
@@ -222,7 +223,7 @@
     "parser.js": "2e4413ca36b4a900622ecaed577a0478ca59886ed53eae25c428b507dcfd6dd1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "01965611f50ce2f666baaf158809e39361f2a67b3573107a83eab33eaef3a867",
-    "script.js": "da6f99ba36e9b36615aded3ff8ffd019ee833fd8d1f5ed2775f86e862317ade9",
+    "script.js": "b2ee685b57c20462b004db05841f0dd9546c40ac22400adc320a3550e728acff",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
@@ -252,7 +253,7 @@
     "scripts/ui-health-check.js": "ab148fddd6fc183f65a8038c1e4ac8c7606e66c880c304412e5bae5780aad895",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "2847ea8dafd6e5baaa3e5058f5b87c351d115077eb020ad35882377d3d167eaf",
+    "service-worker.js": "6b0f1168659dcd430107e263a08305075439a8b74dbba90c089239d9a2b2c510",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -8692,6 +8693,76 @@
       "approvedBy": "kullanici",
       "date": "2026-12-24",
       "reason": "v343.0 denetim sertleştirmesi: script.js ölü kod temizliği (databaseMemoryVersion, lastRaceDynamics, learningUpdateTimer, activePanelName), index.html rozet v343.0, service-worker cache v343.0"
+    },
+    {
+      "file": "api/astra-orchestrator.js",
+      "sha256": "d72803fa901312d5be04b1c6d5095be5bd714e3107456b99f6c2321d792f972c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v344.0: kaos ayak tek yasağı + son yarış tuzağı (Gizli Form bonusu) + kaos ayakta sürpriz kontenjanı; yeni izole lib/v344-form-chaos.js, script.js kablolama, Astra istemi 12-14, sürüm v344.0"
+    },
+    {
+      "file": "index.html",
+      "sha256": "a1a579bb6eb5d219abf7ab3d724247cedbe09759f18cad4a0a89fe4411020452",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v344.0: kaos ayak tek yasağı + son yarış tuzağı (Gizli Form bonusu) + kaos ayakta sürpriz kontenjanı; yeni izole lib/v344-form-chaos.js, script.js kablolama, Astra istemi 12-14, sürüm v344.0"
+    },
+    {
+      "file": "lib/astra-orchestrator.js",
+      "sha256": "3a46e3181cf57b40a5822bdcb2df61e9e1b54e2b8f222536c3d312b055b54a3a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v344.0: kaos ayak tek yasağı + son yarış tuzağı (Gizli Form bonusu) + kaos ayakta sürpriz kontenjanı; yeni izole lib/v344-form-chaos.js, script.js kablolama, Astra istemi 12-14, sürüm v344.0"
+    },
+    {
+      "file": "lib/v344-form-chaos.js",
+      "sha256": "5efc47d4dd4380c7cecdfef5d3d992838691eca1305920dba50b82c904192a80",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v344.0: kaos ayak tek yasağı + son yarış tuzağı (Gizli Form bonusu) + kaos ayakta sürpriz kontenjanı; yeni izole lib/v344-form-chaos.js, script.js kablolama, Astra istemi 12-14, sürüm v344.0"
+    },
+    {
+      "file": "script.js",
+      "sha256": "d11cc505b62f80b06b450db236766da605ec1e2d34f09c8052c4a3b221f1a90a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v344.0: kaos ayak tek yasağı + son yarış tuzağı (Gizli Form bonusu) + kaos ayakta sürpriz kontenjanı; yeni izole lib/v344-form-chaos.js, script.js kablolama, Astra istemi 12-14, sürüm v344.0"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "6b0f1168659dcd430107e263a08305075439a8b74dbba90c089239d9a2b2c510",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v344.0: kaos ayak tek yasağı + son yarış tuzağı (Gizli Form bonusu) + kaos ayakta sürpriz kontenjanı; yeni izole lib/v344-form-chaos.js, script.js kablolama, Astra istemi 12-14, sürüm v344.0"
+    },
+    {
+      "file": "script.js",
+      "sha256": "b2ee685b57c20462b004db05841f0dd9546c40ac22400adc320a3550e728acff",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v344.0: yabanci kart izolasyonunu korumak icin v344 kurallari yalniz yerli karta sinirlandi"
+    },
+    {
+      "file": "lib/astra-orchestrator.js",
+      "sha256": "8cc562ef5b736ce98415aa96b5ac8d08c354502cb5601800b3818306d025a11d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v344.0 Astra karar katmani: kaos ayak tek yasagi + butce kaydirma, yabanci yaris (AGF>=45 guclu favori, KGS>=60 risk, ic kulvar/front), son yaris tuzagi (En Iyi Derece/4+ kg/KGS<=14), Maiden taze isim. Danismanlik; cekirdek ve kupon matematigi degismedi."
+    },
+    {
+      "file": "lib/local-astra-core.js",
+      "sha256": "294c45462889864c1396319429827d8464e4cfc1fc5abf3bf7cc0b6cc73a25bb",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v344.0 Astra karar katmani: kaos ayak tek yasagi + butce kaydirma, yabanci yaris (AGF>=45 guclu favori, KGS>=60 risk, ic kulvar/front), son yaris tuzagi (En Iyi Derece/4+ kg/KGS<=14), Maiden taze isim. Danismanlik; cekirdek ve kupon matematigi degismedi."
+    },
+    {
+      "file": "lib/astra-orchestrator.js",
+      "sha256": "405b24c20f28b1c3b4ae7400737bc1c4d76ff9b8469eb5781ce5225334559324",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v344.0 Astra karar katmani (yorum duzeltmesi dahil): dort kural, danismanlik; cekirdek ve kupon matematigi degismedi."
     }
   ]
 }

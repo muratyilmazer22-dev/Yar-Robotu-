@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v343.0";
+const APP_VERSION = "v344.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -2852,7 +2852,17 @@ function scoreRace(race, options = {}) {
       weights: activeModel.modelWeights || BASE_WEIGHTS
     }), foreignRanked) || foreignRanked
     : foreignRanked;
-  const finalRanked = foreignHelperRanked;
+  // v344.0 — KURAL 2 "Son yarış tuzağı": son 1-2 yarışında 6./7. kalmış ama en az iki kanıt
+  // (daha iyi En İyi Derece · sıklet avantajı · KGS<=14) taşıyan ata "Gizli Form / Derece Adayı"
+  // bonusu verir. Model lideri SABİT kalır (KURAL A); yalnız adayın aşırı form cezası dengelenir.
+  let finalRanked = !bulletinIsForeign && window.RaceV344FormChaos?.applyHiddenFormBonus
+    ? window.RaceErrorBoundary?.guard("v344HiddenForm", () => window.RaceV344FormChaos.applyHiddenFormBonus(foreignHelperRanked, {
+      ranked: foreignHelperRanked,
+      raceType: race.type,
+      distance: race.distance,
+      surface: race.surface
+    }), foreignHelperRanked) || foreignHelperRanked
+    : foreignHelperRanked;
   if (analysisGuardResult?.report) analysisGuardReports.set(Number(race.no), analysisGuardResult.report);
   if (activeModel.source !== "shared-validated") finalRanked.marketFirst = true;
   scoreCache.set(race, finalRanked);
@@ -3999,6 +4009,33 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
       maxColumns: Number.isFinite(unit) && unit > 0 ? Math.floor(Number(budget) / unit) : 0
     }), picks) || picks;
   }
+  // v344.0 — KURAL 1 (kaos/riskli ayak min 4, doğrulanmış banko ayağı 1'e iner) ve KURAL 3
+  // (kaos ayakta Gizli Form kontenjanı, plan öncesi sıralama). Sayaç/kolon matematiğine
+  // dokunmaz: yalnız `minPicks`/`maxPicks` alanları ve model lideri sabit tutan sıralama.
+  let v344Report = null;
+  if (!foreignCoupon && window.RaceV344FormChaos?.preparePicks) {
+    const maxColumns344 = Number.isFinite(Number(unit)) && Number(unit) > 0 && Number(budget) > 0
+      ? Math.floor(Number(budget) / Number(unit))
+      : Number.POSITIVE_INFINITY;
+    const baseFloors = picks.map((pick) => (window.RaceCouponProtection?.singleFloorOf
+      ? window.RaceCouponProtection.singleFloorOf(pick, Boolean(pick.chaosLeg || pick.noSingle))
+      : 2));
+    const prepared344 = window.RaceErrorBoundary?.guard?.("v344Prepare", () => window.RaceV344FormChaos.preparePicks(picks, {
+      maxColumns: maxColumns344,
+      baseFloors,
+      reserveSlots: 1
+    }), null) ?? null;
+    if (prepared344?.picks) {
+      picks = prepared344.picks;
+      v344Report = {
+        chaosAffordable: prepared344.chaosAffordable,
+        proposedColumns: prepared344.proposedColumns,
+        floors: prepared344.floors,
+        trimmedBanko: prepared344.trimmedBanko,
+        hiddenFormLegs: prepared344.hiddenFormLegs
+      };
+    }
+  }
   const smallSixMode = document.getElementById("smallSixMode")?.value || "form";
   const surpriseCount = smallSixMode === "form+surprise4" ? 4 : 2;
   // P0-1: opt-in "Bütçeyi tam doldur" anahtarı (varsayılan KAPALI ⇒ KURAL A korunur).
@@ -4234,13 +4271,23 @@ function buildCoupon(races, budget, unit, mode = "auto", poolOrdinal = 0, option
       };
     }
   }
+  // v344.0 — KURAL 3 (plan sonrası): kaos ayakta "Gizli Form / Derece adayı" kontenjanı. Yalnız
+  // SEÇİLEN at değişir; sayaç/kolon/bütçe AYNI kalır (kolon × birim = tutar korunur).
+  let v344Surprise = null;
+  if (!foreignCoupon && window.RaceV344FormChaos?.reserveSurpriseSlots && Array.isArray(plan?.counts)) {
+    const reserved = window.RaceErrorBoundary?.guard?.("v344Reserve", () => window.RaceV344FormChaos.reserveSurpriseSlots(picks, plan.counts, { reserveSlots: 1 }), null) ?? null;
+    if (reserved?.picks) {
+      picks = reserved.picks;
+      v344Surprise = reserved.moves;
+    }
+  }
   for (const pick of picks) {
     pick.budgetNarrowed = plan.budgetNarrowed;
     pick.excludedHorses = pick.ranked.slice(pick.count).flatMap((unit) => unit.members || [unit]);
   }
   const longshotSingles = window.CouponOptimizer.findLongshotSingles(picks);
   const smallKurgu = window.RaceSmallKurgu?.options(picks, unit, budget) || [];
-  return { picks, columns, total: plan.total, budget: plan.referenceBudget, unusedBudget: Number.isFinite(plan.unusedBudget) ? plan.unusedBudget : null, nextStep: plan.nextStep || null, fullFill: Boolean(plan.fullFill), v309Filled: Boolean(plan.v309Filled), v309FillRatio: Number.isFinite(Number(plan.v309FillRatio)) ? Number(plan.v309FillRatio) : null, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: selectedMode || plan.mode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, protectionFallback: Boolean(planned.fallback || planned.protectionFallback || openLegs.some((leg) => leg.protectionFallback)), protectionFallbackReason: planned.fallbackReason || planned.protectionFallbackReason || openLegs.find((leg) => leg.protectionFallback)?.protectionFallbackReason || "", marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode, economy: Boolean(planned.economy), economyReason: planned.economyReason || "", safeMinimumColumns: planned.safeMinimumColumns || null, safeMinimumCost: planned.safeMinimumCost || null, safeCoupon: planned.safeCoupon || null, auditReport, auditBadge: auditReport?.badge || masterResult?.badge || null, masterSafeFallback: false, masterDegraded: Boolean(masterResult?.degraded), masterAttempts: Number(masterResult?.attempts) || 0, engineLabels: picks.map((pick) => pick.engineLabel || ""), engineClasses: picks.map((pick) => pick.engineClass || ""), foreignFullCoverage: foreignFullCoverage || null, foreignFullCoverageSkipped: foreignFullCoverageSkipped || null, contextSelection: contextSelection || null, guardRepairs: auditReport?.repairs || [] };
+  return { picks, columns, total: plan.total, budget: plan.referenceBudget, unusedBudget: Number.isFinite(plan.unusedBudget) ? plan.unusedBudget : null, nextStep: plan.nextStep || null, fullFill: Boolean(plan.fullFill), v309Filled: Boolean(plan.v309Filled), v309FillRatio: Number.isFinite(Number(plan.v309FillRatio)) ? Number(plan.v309FillRatio) : null, maxColumns, budgetNarrowed: plan.budgetNarrowed, budgetCoverageLimited: plan.budgetCoverageLimited, budgetExceeded, finishedNos: [], mode: selectedMode || plan.mode, autoMode: mode === "auto", modeReason, modeMetrics: modeSelection.metrics || null, coverageByLeg: plan.coverageByLeg || null, marketCoverageByLeg: plan.marketCoverageByLeg || null, sixLegProbability: plan.sixLegProbability || null, protectionFallback: Boolean(planned.fallback || planned.protectionFallback || openLegs.some((leg) => leg.protectionFallback)), protectionFallbackReason: planned.fallbackReason || planned.protectionFallbackReason || openLegs.find((leg) => leg.protectionFallback)?.protectionFallbackReason || "", marketFloorApplied: picks.some((pick) => pick.marketFloorApplied), longshotSingles, longshotSingleCount: longshotSingles.length, wildcardApplied: Boolean(plan.wildcardApplied), wildcardByLeg: plan.wildcardByLeg || [], surpriseApplied: Boolean(plan.surpriseApplied), surpriseByLeg: plan.surpriseByLeg || [], smallKurgu, smallSixMode, economy: Boolean(planned.economy), economyReason: planned.economyReason || "", safeMinimumColumns: planned.safeMinimumColumns || null, safeMinimumCost: planned.safeMinimumCost || null, safeCoupon: planned.safeCoupon || null, auditReport, auditBadge: auditReport?.badge || masterResult?.badge || null, masterSafeFallback: false, masterDegraded: Boolean(masterResult?.degraded), masterAttempts: Number(masterResult?.attempts) || 0, engineLabels: picks.map((pick) => pick.engineLabel || ""), engineClasses: picks.map((pick) => pick.engineClass || ""), foreignFullCoverage: foreignFullCoverage || null, foreignFullCoverageSkipped: foreignFullCoverageSkipped || null, contextSelection: contextSelection || null, v344Report: v344Report || null, v344Surprise: v344Surprise || null, guardRepairs: auditReport?.repairs || [] };
 }
 function formatAgf(value) {
   const number = Number(value);

@@ -1,4 +1,4 @@
-// v343.0 — TAM DENETİM SERTLEŞTİRMESİ (audit hardening).
+// v344.0 — TAM DENETİM SERTLEŞTİRMESİ (audit hardening).
 // Bu dosya, denetim sırasında ÖLÇÜLEN ve kilitlenmesi gereken değişmezleri kör test eder:
 //   1) Bütçe merdiveni matematiği (kolon × birim = tutar, tutar ≤ bütçe) ve KURAL A monotonluğu
 //      üç gerçek fikstürde (yerli 1,25 TL · yabancı 1,00 TL · altın kart 1,25 TL).
@@ -44,7 +44,7 @@ function ladder(file, unit) {
   return rows;
 }
 
-test('v343 kör test: bütçe merdiveni matematiği ve KURAL A monotonluğu (yerli/yabancı/altın)', () => {
+test('v344 kör test: bütçe merdiveni matematiği ve KURAL A monotonluğu (yerli/yabancı/altın)', () => {
   const cases = [
     ['izmir-2026-09-12-r1-r6.txt', 1.25],
     ['tampa-bay-downs-2026-12-16-sim.txt', 1.0],
@@ -63,7 +63,7 @@ test('v343 kör test: bütçe merdiveni matematiği ve KURAL A monotonluğu (yer
   }
 });
 
-test('v343 kör test: altın kart 600 TL planı değişmedi (432 kolon / 540 TL)', () => {
+test('v344 kör test: altın kart 600 TL planı değişmedi (432 kolon / 540 TL)', () => {
   const out = pipeline.runAnalysisPipeline(fixture('istanbul-2026-11-15-r1-r6.txt'), { budget: 600, unit: 1.25 });
   assert.equal(out.ok, true);
   assert.equal(out.plan.columns, 432, 'altın kart kolon');
@@ -71,7 +71,7 @@ test('v343 kör test: altın kart 600 TL planı değişmedi (432 kolon / 540 TL)
   assert.deepEqual(out.plan.counts, [3, 3, 1, 4, 3, 4], 'altın kart sayaçları');
 });
 
-test('v343 kör test: yabancı kart birim fiyatı 1,00 TL ve kolon×birim=tutar', () => {
+test('v344 kör test: yabancı kart birim fiyatı 1,00 TL ve kolon×birim=tutar', () => {
   const out = pipeline.runAnalysisPipeline(fixture('tampa-bay-downs-2026-12-16-sim.txt'), { budget: 96, unit: 1.0 });
   assert.equal(out.ok, true);
   assert.ok(Math.abs(out.plan.columns * 1.0 - out.plan.total) < 1e-6);
@@ -81,7 +81,7 @@ test('v343 kör test: yabancı kart birim fiyatı 1,00 TL ve kolon×birim=tutar'
   assert.equal(unitPrice.resolveUnitPrice({ rawText: 'İZMİR 12.09.2026 Cumartesi\n1. Koşu' }).price, 1.25);
 });
 
-test('v343 kör test: parser bozuk/gürültülü girdide çökmez ve non-finite sayı sızdırmaz', () => {
+test('v344 kör test: parser bozuk/gürültülü girdide çökmez ve non-finite sayı sızdırmaz', () => {
   const cases = [
     '',
     'asdkjhasd lorem ipsum 12345 !!!',
@@ -105,7 +105,7 @@ test('v343 kör test: parser bozuk/gürültülü girdide çökmez ve non-finite 
   }
 });
 
-test('v343 kör test: dejenere at kümelerinde olasılık toplamı 1 ve NaN/Infinity yok', () => {
+test('v344 kör test: dejenere at kümelerinde olasılık toplamı 1 ve NaN/Infinity yok', () => {
   const weights = scoring.BASE_WEIGHTS;
   const sets = [
     [],
@@ -127,7 +127,7 @@ test('v343 kör test: dejenere at kümelerinde olasılık toplamı 1 ve NaN/Infi
   }
 });
 
-test('v343 denetim: kaldırılan ölü kod geri gelmez (script.js)', () => {
+test('v344 denetim: kaldırılan ölü kod geri gelmez (script.js)', () => {
   const script = read('script.js');
   // Denetimde kaldırılan vestigial durum/zamanlayıcı/fonksiyon adları yeniden eklenmemeli.
   assert.doesNotMatch(script, /\bdatabaseMemoryVersion\b/, 'databaseMemoryVersion ölü değişken geri gelmemeli');
@@ -136,18 +136,18 @@ test('v343 denetim: kaldırılan ölü kod geri gelmez (script.js)', () => {
   assert.doesNotMatch(script, /\bactivePanelName\b/, 'activePanelName ölü fonksiyon geri gelmemeli');
 });
 
-test('v343 denetim: sürüm hizası ve çekirdek (CORE_LOCK 25 dosya) DEĞİŞMEDİ', () => {
+test('v344 denetim: sürüm hizası ve çekirdek (CORE_LOCK 25 dosya) DEĞİŞMEDİ', () => {
   const worker = read('service-worker.js').match(/CACHE_NAME = "([^"]+)"/)[1];
-  assert.equal(worker, 'race-analysis-shell-v343.0');
-  assert.match(read('index.html'), /Sürüm v343\.0/);
-  assert.match(read('script.js'), /const APP_VERSION = "v343.0";/);
-  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v343\.0`/);
+  assert.equal(worker, 'race-analysis-shell-v344.0');
+  assert.match(read('index.html'), /Sürüm v344\.0/);
+  assert.match(read('script.js'), /const APP_VERSION = "v344.0";/);
+  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v344\.0`/);
 
   const lock = JSON.parse(read('CORE_LOCK.json'));
   const files = lock.files || {};
   assert.equal(Object.keys(files).length, 25, '25 çekirdek dosya');
   for (const [file, expected] of Object.entries(files)) {
     const actual = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, file))).digest('hex');
-    assert.equal(actual, expected, `${file} çekirdek hash birebir olmalı (v343 yalnız arayüz/temizlik)`);
+    assert.equal(actual, expected, `${file} çekirdek hash birebir olmalı (v344 yalnız arayüz/temizlik)`);
   }
 });

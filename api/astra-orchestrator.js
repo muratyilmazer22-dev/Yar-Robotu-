@@ -72,6 +72,9 @@ function clip(value, length = 240) {
 // kota/zaman aşımı yoksa AYNI rapor istemciye döner (kesintisiz devir teslim).
 let LOCAL_CORE = null;
 try { LOCAL_CORE = require('../lib/local-astra-core.js'); } catch { LOCAL_CORE = null; }
+// v344.0 — ÜÇ KURAL metni tek kaynaktan (lib/astra-orchestrator.js) sisteme eklenir.
+let ASTRA_LIB = null;
+try { ASTRA_LIB = require('../lib/astra-orchestrator.js'); } catch { ASTRA_LIB = null; }
 
 function localCoreReport(input, reason = 'server-local') {
   if (!LOCAL_CORE || typeof LOCAL_CORE.buildReport !== 'function') return null;
@@ -248,8 +251,10 @@ const SYSTEM_PROMPT = [
   '   çelişkiyi ve hangi verinin eksik olduğunu söyle. Veri yoksa o aileyi hiç kullanma.',
   '11. AYAK KAPSAMI (v340.0): `local_core.coverage` ayak bazında kapsam önerisidir (temiz onaylı ayakta',
   '   daraltma/banko, riskli ayakta sürpriz adayı veya güvenli alternatif). Onu DENETLE ve hangi ayakta kapsamın',
-  '   daraltılması/genişletilmesi gerektiğini söyle. Kolon sayısını, bütçeyi ve kupon matematiğini SEN değiştirme.'
-].join('\n');
+  '   daraltılması/genişletilmesi gerektiğini söyle. Kolon sayısını, bütçeyi ve kupon matematiğini SEN değiştirme.',
+  // v344.0 — 12-14: kaos ayak tek yasağı, son yarış tuzağı ve sürpriz kontenjanı (tek kaynak).
+  ASTRA_LIB && ASTRA_LIB.V344_CHAOS_RULES ? ASTRA_LIB.V344_CHAOS_RULES : ''
+].filter(Boolean).join('\n');
 
 // ---------------------------------------------------------------- provider
 function providerError(reason, status, detail = '') {
