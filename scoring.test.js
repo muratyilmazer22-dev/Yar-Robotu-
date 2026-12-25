@@ -151,8 +151,10 @@ test('incomplete signals report low confidence while ranking from the available 
 
   assert.equal(sparseRunner.signal, 'Veri yetersiz');
   assert.equal(sparseRunner.confidence, 'Düşük');
-  assert.ok(sparseRunner.score < sparseRunner.rawScore);
-  assert.ok(sparseRunner.score > 50);
+  // v346.1: puan 50'ye ÇEKİLMEZ; az verili at kapsam oranında SAHA ORTALAMASINA çekilir
+  // (50 sabitine değil). Küçük sahada (n<4) öncül kullanılmaz, puan orantılı ortalamadır.
+  assert.ok(sparseRunner.score <= sparseRunner.rawScore);
+  assert.ok(sparseRunner.coverage < 100);
   assert.ok(Number.isFinite(sparseRunner.score));
   assert.notEqual(ranked[0].number, 2);
   assert.ok(Math.abs(ranked.reduce((sum, horse) => sum + horse.modelShare, 0) - 1) < 1e-12);
@@ -188,7 +190,8 @@ test('strong disagreement between AGF and odds reduces market influence and trus
 
   assert.ok(agfLeader.marketAgreement < 40);
   assert.equal(agfLeader.confidence, 'Düşük');
-  assert.ok(agfLeader.score < agfLeader.rawScore);
+  // v346.1: çelişki piyasa AĞIRLIĞINI düşürür (rawScore'u değiştirir); puan ayrıca 50'ye çekilmez.
+  assert.ok(agfLeader.score <= agfLeader.rawScore);
   assert.ok(oddsLeader.marketAgreement < 50);
 });
 
@@ -245,7 +248,12 @@ test('bulletin analysis accepts only separately supplied historical evidence and
   assert.equal(first.features.weightFit, 80);
   assert.equal(first.features.rivalFit, 92);
   assert.equal(first.features.classHistory, 75);
-  assert.ok(first.score > second.score);
+  // v346.1: sağlanan kanıt skoru DEĞİŞTİRİR (ağırlıklı ortalamada pay sahibi) ve güveni
+  // yükseltir; "her zaman yukarı çeker" iddiası eski kapsam-çekmesine aitti, artık geçerli
+  // değil. Kanıtın puana girdiği iki yönlü olarak kanıtlanır.
+  assert.notEqual(first.score, second.score);
+  assert.ok(first.coverage > second.coverage);
+  assert.ok(first.independentCoverage > second.independentCoverage);
   assert.equal(second.features.jockeyFit, null);
 });
 

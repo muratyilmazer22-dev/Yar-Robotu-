@@ -204,11 +204,13 @@
       ? available.reduce((sum, [key, value]) => sum + value * Number(effectiveWeights[key]), 0) / availableWeight
       : 50;
     const coverage = referenceWeight ? Math.min(1, availableWeight / referenceWeight) : 0;
-    // v346 EKSİK VERİ DÜZELTMESİ: karekök çekme, verisi eksik ZAYIF atı 50'ye yukarı çekip
-    // şişiriyordu (ham 20, kapsam %10 → 40,5). Artık çekme YALNIZ ortalamanın üstündeki atı
-    // temkinli tarafa çeker; ortalamanın altındaki at eksik veriden puan KAZANMAZ.
-    const shrink = Math.sqrt(coverage);
-    const score = rawScore >= 50 ? 50 + (rawScore - 50) * shrink : rawScore;
+    // v346 EKSİK VERİ DÜZELTMESİ: puan artık 50'ye ÇEKİLMEZ. Eksik özellikler `available`
+    // süzgecinden düştüğü için ağırlıklar zaten mevcut bileşenler arasında orantılı dağılır;
+    // puan bu bileşenlerin ağırlıklı ortalamasıdır (ham). Eksik verinin bedeli puana değil
+    // OLASILIĞA yazılır: `raceWinProbabilities` sapması kapsamla büyür (7 + (100-kapsam)×0,08),
+    // yani az verili at aynı puanda daha geniş bir dağılım alır. Böylece karekök çekmenin
+    // "zayıf atı 50'ye şişirme" etkisi de, eksik veriyi cezalandırma etkisi de kalkar.
+    const score = rawScore;
     return { score, rawScore, coverage: coverage * 100, availableWeight, referenceWeight };
   }
 
@@ -353,11 +355,11 @@
       const item = present.get(key);
       const effectiveFactor = item?.factor || 0;
       const rawDerivative = item ? effectiveFactor * (item.value - rawScore) / availableWeight : 0;
-      const coverageDerivative = coverage < 1 && referenceWeight > 0
-        ? (effectiveFactor * referenceWeight - availableWeight) / (referenceWeight * referenceWeight)
-        : 0;
-      const scoreDerivative = Math.sqrt(coverage) * rawDerivative
-        + (rawScore - 50) * coverageDerivative / (2 * Math.sqrt(coverage));
+      // v346.1: puan 50'ye çekilmediği için türevde kapsam (coverage) terimi YOKTUR; puan
+      // yalnız mevcut bileşenlerin ağırlıklı ortalamasıdır (ağırlık artışı ortalamayı
+      // (değer − ortalama)/Σw kadar kaydırır). Öğrenme gradyanı da bunu izlemek zorunda,
+      // yoksa `Math.sqrt` terimi eski formüle göre yanlış yön verir.
+      const scoreDerivative = rawDerivative;
       return [key, Number.isFinite(scoreDerivative) ? scoreDerivative : 0];
     }));
   }
@@ -511,15 +513,34 @@
     });
   }
 
+  // v346 — TEK BANKO EŞİĞİ: 12 / 12,5 / 15 / 25 çelişkisi kaldırıldı. Lider güveni ve banko
+  // kararı aynı kaynaktan (`lib/banko-decision.js` CONFIG) okunur; modül yoksa CONFIG'in
+  // yayınlanmış varsayılanları kullanılır (tarayıcıda modül index.html'de scoring.js'ten önce
+  // yüklenir). Yakın fark bandındaki (±NEAR_TIE) lider "eşit rakip" sayılır ve banko sayılmaz.
+  const BANKO_DECISION = (() => {
+    try { return require('./lib/banko-decision'); } catch { /* tarayıcı */ }
+    return typeof globalThis !== 'undefined' ? globalThis.RaceBankoDecision : null;
+  })();
+  const BANKO_CONFIG = BANKO_DECISION?.CONFIG || {};
+  const LEADER_HIGH_GAP = BANKO_CONFIG.HARD_LOCK_GAP ?? 15;
+  const LEADER_GAP = BANKO_CONFIG.SINGLE_GAP ?? 12;
+  const LEADER_NEAR_TIE = BANKO_CONFIG.NEAR_TIE ?? 6;
+  const LEADER_COVERAGE_MIN = 50;
+
   function leaderConfidence(horses) {
     const sorted = [...(Array.isArray(horses) ? horses : [])].sort((a, b) => (Number(b?.score) || 0) - (Number(a?.score) || 0));
     if (!sorted.length) return { level: 'unknown', label: 'Belirsiz', gap: null, coverage: null, leader: null };
     const leader = sorted[0];
     const gap = sorted.length > 1 ? (Number(leader.score) || 0) - (Number(sorted[1].score) || 0) : 0;
     const coverage = Number(leader.independentCoverage) || 0;
-    const level = gap >= 15 && coverage >= 50 ? 'high' : gap >= 12.5 && coverage >= 50 ? 'medium-high' : 'low';
-    const label = level === 'high' ? 'Yüksek güven' : level === 'medium-high' ? 'Orta-yüksek güven' : 'Düşük güven';
-    return { level, label, gap, coverage, leader };
+    const level = gap >= LEADER_HIGH_GAP && coverage >= LEADER_COVERAGE_MIN
+      ? 'high'
+      : gap >= LEADER_GAP && coverage >= LEADER_COVERAGE_MIN ? 'medium-high' : 'low';
+    const label = level === 'high'
+      ? 'Yüksek güven'
+      : level === 'medium-high' ? 'Orta-yüksek güven' : 'Düşük güven';
+    const equalRival = !(gap > LEADER_NEAR_TIE);
+    return { level, label, gap, coverage, leader, equalRival, bankoLock: level !== 'low' && !equalRival };
   }
 
   function scoreRaceWithWeights(race, weights, profileScoreFn, sireProfileScoreFn) {
@@ -707,8 +728,42 @@
             : "Sinyaller uyumlu";
       return { ...horse, score: Math.round(score * 10) / 10, adjustedScore: Math.round(adjustedScore * 10) / 10, rawScore: Math.round(rawScore * 10) / 10, relationshipBonus: Math.round(relationship * 10) / 10, debutBaseBonus: Math.round(debutBase * 10) / 10, features, pedigreeSource, performanceScore, marketScore: features.market, marketAgreement, marketConflict, missingSignals, coverage, independentCoverage, confidence, signal };
     });
-    const shares = softmaxScores(ranked, weights);
-    return ranked
+    // v346.1 — EKSİK VERİ: 50'ye çekme yerine SAHA ORTALAMASINA çekme. Puan, mevcut
+    // bileşenlerin orantılı ağırlıklı ortalamasıdır (rawScore, yukarıda); burada yalnız
+    // kapsamı %100'ün altındaki at, GÜVENİLİR ATLARIN (kapsam >= %50) saha ortalamasına
+    // doğru kapsam oranında çekilir. Böylece (a) tek güçlü özelliği olan az verili at
+    // 100 puana fırlayıp "sahte favori" olmaz, (b) ortalamanın altındaki az verili at
+    // eksik veriden puan KAYBETMEZ (50 sabitine değil sahanın kendi ortalamasına çekilir),
+    // (c) tam verili at hiç değişmez. Belirsizlik ayrıca olasılık sapmasına yazılır.
+    const reliableScores = ranked.filter((horse) => Number(horse.coverage) >= 50).map((horse) => Number(horse.rawScore)).filter(Number.isFinite);
+    const fieldMean = reliableScores.length
+      ? reliableScores.reduce((sum, value) => sum + value, 0) / reliableScores.length
+      : (ranked.map((horse) => Number(horse.rawScore)).filter(Number.isFinite).reduce((sum, value, _, list) => sum + value / list.length, 0) || null);
+    // Saha ortalaması öncülü en az 3 atlı saha ister: 2 atlı kenar kartta "saha ortalaması"
+    // tek bilgili atın kendisi olur ve eksik verili atı ona eşitler; o yüzden 2 atlı saha
+    // puanı orantılı ortalama (raw) kalır.
+    const priorUsable = ranked.length >= 3;
+    const adjusted = priorUsable && Number.isFinite(fieldMean)
+      ? ranked.map((horse) => {
+        const coverageFactor = Math.min(1, Math.max(0, (Number(horse.coverage) || 0) / 100));
+        // Hiç ölçülebilir özelliği olmayan at (%0 kapsam) saha ortalamasını DEVRALMAZ: o at
+        // için puan nötr tabandır (rawScore = 50) ve belirsizlik olasılık sapmasındadır.
+        if (!(coverageFactor > 0) || !(coverageFactor < 1)) return horse;
+        const raw = Number(horse.rawScore);
+        // Yalnız ORTALAMANIN ÜSTÜNDEKİ sapma kapsam oranında ortalamaya çekilir; ortalamanın
+        // altındaki at ASLA yukarı çekilmez (eksik veriden puan kazanmaz).
+        const compressed = raw > fieldMean ? fieldMean + (raw - fieldMean) * coverageFactor : raw;
+        const bonus = Number(horse.adjustedScore) - Number(horse.score);
+        return {
+          ...horse,
+          score: Math.round(compressed * 10) / 10,
+          adjustedScore: Math.round((compressed + (Number.isFinite(bonus) ? bonus : 0)) * 10) / 10,
+          fieldMean: Math.round(fieldMean * 10) / 10
+        };
+      })
+      : ranked;
+    const shares = softmaxScores(adjusted, weights);
+    return adjusted
       .map((horse, index) => ({ ...horse, modelShare: shares[index] }))
       .sort(compareRankedHorses);
   }

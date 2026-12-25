@@ -210,7 +210,7 @@ check('claiming races are flagged and cannot be singled', () => {
 });
 
 console.log('\nCoupon protection on the golden card');
-check('golden plan stays 432 columns / 540 TL (v346 distribution [3,3,2,4,2,3])', () => {
+check('golden plan stays 432 columns / 540 TL (v346.1 distribution [3,3,2,4,2,3])', () => {
   const text = read('fixtures/istanbul-2026-11-15-r1-r6.txt');
   const context = JSON.parse(read('fixtures/istanbul-2026-11-15-r1-r6.context.json'));
   const run = pipeline.runAnalysisPipeline(text, { budget: 600, unit: 1.25, historicalSignals: context });

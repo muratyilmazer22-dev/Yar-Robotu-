@@ -1,6 +1,6 @@
 {
   "source": "fixtures/istanbul-2026-11-15-r1-r6.txt",
-  "note": "16.11.2026 Istanbul kartı arşivde yok; 15.11.2026 İstanbul gerçek kartı kullanıldı. 16.11.2026 Pazartesi TJK kartı yok. v292: gürültü temizliği (ağırlığı 0 olan 9 ölçüt) sonrası model payları yenilendi; plan ve ilk-5 sırası değişmedi.",
+  "note": "16.11.2026 Istanbul kartı arşivde yok; 15.11.2026 İstanbul gerçek kartı kullanıldı. 16.11.2026 Pazartesi TJK kartı yok. v292: gürültü temizliği (ağırlığı 0 olan 9 ölçüt) sonrası model payları yenilendi; plan ve ilk-5 sırası değişmedi. v346.1 (2026-12-25): eksik-veri karekök çekmesi kaldırıldı; az verili at 50 yerine SAHA ORTALAMASINA (kapsam oranında) çekilir, tam verili at değişmez. Plan [3,3,2,4,2,3] · 432 kolon / 540 TL korunur.",
   "races": 6,
   "horses": 62,
   "warnings": 0,
@@ -12,8 +12,8 @@
     "winnerName": "ALWAYS HARD",
     "winnerRank": 7,
     "top3": [
-      2,
       3,
+      2,
       5
     ]
   },
@@ -35,58 +35,58 @@
   },
   "scores": [
     {
-      "number": 2,
-      "name": "DON ÇİÇİ",
-      "score": 62.2,
-      "share": 0.185381371316
-    },
-    {
       "number": 3,
       "name": "BEST LINE",
-      "score": 60.3,
-      "share": 0.163132811455
+      "score": 56.1,
+      "share": 0.155898135077
+    },
+    {
+      "number": 2,
+      "name": "DON ÇİÇİ",
+      "score": 55.3,
+      "share": 0.155025788956
     },
     {
       "number": 5,
       "name": "DRAGON PRIME",
-      "score": 50.9,
-      "share": 0.106947048586
+      "score": 49.7,
+      "share": 0.115135060085
     },
     {
       "number": 4,
       "name": "MACAPA",
       "score": 48.2,
-      "share": 0.098766448272
+      "share": 0.108671378117
     },
     {
       "number": 1,
       "name": "RECHARGE MY HEART",
       "score": 45.8,
-      "share": 0.097974060054
+      "share": 0.10643956197
     },
     {
       "number": 7,
       "name": "BÜYÜK ATTİLA",
       "score": 44.3,
-      "share": 0.091384962446
+      "share": 0.097149815477
     },
     {
       "number": 9,
       "name": "ALWAYS HARD",
       "score": 38.6,
-      "share": 0.086165553922
+      "share": 0.088512743577
     },
     {
       "number": 8,
       "name": "MIO ZIO",
       "score": 35.1,
-      "share": 0.085816626288
+      "share": 0.087706440259
     },
     {
       "number": 6,
       "name": "OĞLUM DORA",
       "score": 34.3,
-      "share": 0.084431117661
+      "share": 0.085461076483
     }
   ],
   "notes": [

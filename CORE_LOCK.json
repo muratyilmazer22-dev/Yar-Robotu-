@@ -51,14 +51,14 @@
     },
     {
       "file": "scoring.js",
-      "sha256": "7ff2647517be0989cc7d4298688b5b3557b59fae8249178a9ceec7a3dd6ba5de",
-      "reason": "v346: form trend (±3 sınırlı yan sinyal) eklendi; form yönü tek kaynaktan, KGS bülten önceliği, En İyi Derece 0-100 timeFit, ölçek eşitlemesi",
+      "sha256": "3cc5bdfa5635391874baabddcdd04b911951799b069778451a87ec1353fcf523",
+      "reason": "v346.1: puan 50'ye cekilmiyor; az verili at kapsam oraninda saha ortalamasina cekilir (asimetrik: ortalama alti at yukari cekilmez)",
       "by": "kullanici",
       "date": "2026-12-25"
     }
   ],
   "files": {
-    "scoring.js": "7ff2647517be0989cc7d4298688b5b3557b59fae8249178a9ceec7a3dd6ba5de",
+    "scoring.js": "3cc5bdfa5635391874baabddcdd04b911951799b069778451a87ec1353fcf523",
     "parser.js": "2e4413ca36b4a900622ecaed577a0478ca59886ed53eae25c428b507dcfd6dd1",
     "lib/coupon-optimizer.js": "df1b1c2fddf91bf8706578ee9745bf89db2d1d8b7f60ed49e1e80f90e6f01980",
     "lib/pipeline.js": "73202a8d67b5f53b35ca5028adc9839170178f9aa66abc94671a981b4bb50c48",
