@@ -174,10 +174,10 @@ test('v344 Astra: Şef istemi 4 kuralı ve somut örnekleri taşır (tek kaynak)
 
 test('v344 Astra: sürüm hizası ve çekirdek (CORE_LOCK 25 dosya) DEĞİŞMEDİ', () => {
   const worker = read('service-worker.js').match(/CACHE_NAME = "([^"]+)"/)[1];
-  assert.equal(worker, 'race-analysis-shell-v346.0');
-  assert.match(read('index.html'), /Sürüm v346\.0/);
-  assert.match(read('script.js'), /const APP_VERSION = "v346.0";/);
-  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v346\.0`/);
+  assert.equal(worker, 'race-analysis-shell-v346.1');
+  assert.match(read('index.html'), /Sürüm v346\.1/);
+  assert.match(read('script.js'), /const APP_VERSION = "v346.1";/);
+  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v346\.1`/);
 
   const lock = JSON.parse(read('CORE_LOCK.json'));
   const files = lock.files || {};

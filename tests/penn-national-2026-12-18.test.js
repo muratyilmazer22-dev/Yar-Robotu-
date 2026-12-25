@@ -147,7 +147,17 @@ test('2nd Altılı never falls back to one horse per leg and passes the master g
     assert.equal(result.master.degraded, false, `${ordinal}. havuz kalkan uyarısına düşmemeli: ${result.master.failures.map((failure) => failure.code).join(' ')}`);
     assert.equal(result.master.ok, true);
     assert.equal(result.plan.counts.length, 6);
-    assert.equal(result.plan.counts.every((count) => count >= 2), true, `${ordinal}. havuzda her ayak en az 2 at: ${result.plan.counts}`);
+    // v346.1: tek at YASAK yalnız kaos / noSingle ayaklar için geçerlidir. Doğrulanmış banko
+    // (model lideri + 2. atla anlamlı fark) tek ata inebilir; bunun dışında taban 2'dir.
+    const bankoDecision = require('../lib/banko-decision');
+    result.picks.forEach((pick, index) => {
+      if (result.plan.counts[index] >= 2) return;
+      assert.equal(Boolean(pick.chaosLeg), false, `${ordinal}. havuz ${index + 1}. ayak kaos ve tek at`);
+      assert.equal(Boolean(pick.noSingle), false, `${ordinal}. havuz ${index + 1}. ayak noSingle ve tek at`);
+      const lock = pick.bankoLock || {};
+      assert.equal(lock.locked, true, `${ordinal}. havuz ${index + 1}. ayak tek at ama banko kanıtı yok`);
+      assert.ok(Number(lock.gap) >= bankoDecision.CONFIG.SINGLE_GAP, `${ordinal}. havuz ${index + 1}. ayak banko farkı yetersiz: ${lock.gap}`);
+    });
     assert.ok(result.plan.columns * unit.price <= 240 + 1e-9);
   }
 });

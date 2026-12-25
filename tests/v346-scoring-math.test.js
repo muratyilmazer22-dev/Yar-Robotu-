@@ -1,4 +1,4 @@
-// v346.0 — PUANLAMA / SIRALAMA / BANKO MATEMATİK ONARIMI (kör/kenar testler).
+// v346.1 — PUANLAMA / SIRALAMA / BANKO MATEMATİK ONARIMI (kör/kenar testler).
 //
 // Bu dosya BÖLÜM 1 ve BÖLÜM 2'de istenen düzeltmelerin her birini ayrı ayrı pinler:
 //   1) kullanıcının verdiği senaryo (İYİ 1. sırada, POPÜLER banko kilitlenmemiş),

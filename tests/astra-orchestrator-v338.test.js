@@ -490,10 +490,10 @@ test('v338: panel, script sırası, ön önbellek ve sürüm hizası', () => {
   const scriptIndex = html.indexOf('/script.js" defer');
   assert.ok(moduleIndex > 0 && moduleIndex < scriptIndex, 'Şef modülü script.js\'ten önce yüklenir');
   assert.match(worker, /"\.\/lib\/astra-orchestrator\.js"/, 'modül ön önbellekte');
-  assert.match(script, /const APP_VERSION = "v346\.0";/);
-  assert.match(html, /Sürüm v346\.0/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v346\.0";/);
-  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v346\.0`/);
+  assert.match(script, /const APP_VERSION = "v346\.1";/);
+  assert.match(html, /Sürüm v346\.1/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v346\.1";/);
+  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v346\.1`/);
 });
 
 test('v338: Şef çağrısı render yolunu KİLİTLEMEZ ve kuponu değiştirmez', () => {
