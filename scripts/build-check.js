@@ -80,7 +80,9 @@ notes.push(`ön önbellek: ${precache.size} girdi`);
 
 // 4) sürüm tutarlılığı
 const cacheName = (worker.match(/CACHE_NAME = "([^"]+)"/) || [])[1];
-const badge = (indexHtml.match(/id="buildVersion"[^>]*>Sürüm ([^<]+)</) || [])[1];
+const badgeRaw = (indexHtml.match(/id="buildVersion"[^>]*>Sürüm ([^<]+)</) || [])[1];
+// v345.0: rozet "v345.0 (FROZEN)" biçiminde olabilir; sürüm karşılaştırması sonek olmadan yapılır.
+const badge = badgeRaw ? badgeRaw.replace(/\s*\(FROZEN\)$/, '') : badgeRaw;
 const documented = (read('AGENTS.md').match(/- Cache: `([^`]+)`/) || [])[1];
 if (!cacheName) errors.push('service-worker.js CACHE_NAME yok');
 if (cacheName && badge !== cacheName.replace('race-analysis-shell-', '')) errors.push(`rozet ${badge} != ${cacheName}`);

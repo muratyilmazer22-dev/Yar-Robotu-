@@ -2,6 +2,17 @@
 
 Bülten tabanlı at yarışı analizi, olasılık kalibrasyonu ve kupon optimizasyonu.
 
+## CODE FREEZE PROTOKOLÜ (v345.0)
+
+**En az 20 farklı yarış günü boyunca puanlama ağırlıklarına ve kupon kurallarına tekil yarış sonucuna göre yeni istisna eklenmesi yasaktır.**
+
+- Tek bir yarış gününün sonucuna bakarak ağırlık, eşik veya kupon kuralı değiştirilmez.
+- Her aday değişiklik `npm run verify:multi` ile çoklu fikstür + arşiv gün/hipodrom kapısından geçirilir. Bir günü iyileştirip başka bir günü kötüleştiren değişiklik **OVERFIT** sayılır ve yayına alınmaz (`exit 1`).
+- Zorunlu hata onarımı yalnız ölçülmüş kanıt ve `CORE_LOCK.json` onayı ile yapılır.
+- Kasa koruma: 6 ayakta 3+ kaos/riskli ayak ve net banko adayı yoksa kupon ekranında ve Astra raporunda **"⛔ BUGÜN PAS GEÇ (YÜKSEK KAOS — KASA KORUMA MODU)"** uyarısı gösterilir; kupon üretimi engellenmez, yalnız oynamama tavsiyesi verilir.
+- Arayüz sürüm rozeti **`v345.0 (FROZEN)`** olarak sabitlenmiştir.
+
+
 ## Gereksinimler
 
 - Node.js 22+

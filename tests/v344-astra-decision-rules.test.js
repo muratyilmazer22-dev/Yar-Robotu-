@@ -1,4 +1,4 @@
-// v344.0 — GPT-6.3 Astra ÜST KATMAN KARAR KURALLARI (kör/kenar test).
+// v345.0 — GPT-6.3 Astra ÜST KATMAN KARAR KURALLARI (kör/kenar test).
 //
 // 24.12.2026 İzmir (SİYAH PENÇE · TILISIM · BOLD RUNNER) ve 24.12.2026 Tampa Bay Downs
 // (PINPOINT %60 AGF) sonuçlarından çıkan 4 kural YALNIZ Astra karar motorunda uygulanır:
@@ -167,10 +167,10 @@ test('v344 Astra: Şef istemi 4 kuralı ve somut örnekleri taşır (tek kaynak)
 
 test('v344 Astra: sürüm hizası ve çekirdek (CORE_LOCK 25 dosya) DEĞİŞMEDİ', () => {
   const worker = read('service-worker.js').match(/CACHE_NAME = "([^"]+)"/)[1];
-  assert.equal(worker, 'race-analysis-shell-v344.0');
-  assert.match(read('index.html'), /Sürüm v344\.0/);
-  assert.match(read('script.js'), /const APP_VERSION = "v344.0";/);
-  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v344\.0`/);
+  assert.equal(worker, 'race-analysis-shell-v345.0');
+  assert.match(read('index.html'), /Sürüm v345\.0/);
+  assert.match(read('script.js'), /const APP_VERSION = "v345.0";/);
+  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v345\.0`/);
 
   const lock = JSON.parse(read('CORE_LOCK.json'));
   const files = lock.files || {};

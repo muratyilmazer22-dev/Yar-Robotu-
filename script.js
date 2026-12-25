@@ -363,7 +363,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v344.0";
+const APP_VERSION = "v345.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -5195,6 +5195,11 @@ function astraPanelMarkup() {
   const risks = Array.isArray(report.favoriteRisks) ? report.favoriteRisks : [];
   const sleepers = Array.isArray(report.sleepers) ? report.sleepers : [];
   const coupon = report.coupon || {};
+  // v345.0 — KASA KORUMA: Astra raporunda PAS GEÇ uyarısı (danışmanlık; kuponu engellemez).
+  const kasa = report.kasa || {};
+  const kasaBanner = kasa.noBet
+    ? `<div class="alert kasa-guard" data-astra-no-bet="1" role="alert"><strong>${escapeHtml(String(kasa.message || ""))}</strong><br><span>${escapeHtml(String(kasa.detail || ""))}</span><br><span class="sub">${escapeHtml(String(kasa.note || ""))}</span></div>`
+    : "";
   const notes = Array.isArray(report.notes) ? report.notes : [];
   const deterministic = astraView.input?.deterministic || {};
   const riskItems = risks.map((row) => {
@@ -5265,6 +5270,7 @@ function astraPanelMarkup() {
     : "";
   return `<section class="astra-card" data-astra-state="done" data-astra-source="${escapeHtml(String(result.source || ""))}" data-astra-engine="${engineIsLocal ? "localAstraCore" : "gpt-6.3-astra"}">
       ${title}
+      ${kasaBanner}
       <p class="sub">${astraVerdictBadge(verdict.status)}${Number.isFinite(Number(verdict.confidence)) && verdict.confidence !== null ? ` güven %${escapeHtml(String(verdict.confidence))}` : ""} · ${escapeHtml(String(verdict.summary || ""))}</p>
       <p class="astra-source"><span class="intel-badge ${engineIsLocal ? "warn" : "good"}">Aktif motor: ${engineIsLocal ? escapeHtml(engineLabel) : engineLabel}</span> · Kaynak: ${sourceLabel} · ön tarama: ${(deterministic.favoriteRisks || []).length} favori riski · ${(deterministic.sleepers || []).length} sürpriz adayı · öğrenme örneği ${Number(astraView.input?.learning?.samples) || 0}${liveLocalNote}</p>
       ${stepMarkup}
@@ -5503,7 +5509,15 @@ function renderKurguCouponsSafe() {
     const defaultBudgetNote = hasUserBudget ? "" : `<p class="hint">Bütçe girilmedi; varsayılan ${DEFAULT_COUPON_BUDGET.toFixed(2)} TL ile hesaplandı. Bülten sekmesinden kendi bütçenizi girebilirsiniz.</p>`;
     return `<section class="kurgu-pool">${defaultBudgetNote}${formatCoupon(coupon, title, pool.legs)}${poolValueMarkup(pool.poolKey)}</section>`;
   }).join("");
-  target.innerHTML = marketPendingNote() + venueNote + insuranceMarkup() + poolsMarkup;
+  // v345.0 — KASA KORUMA (NO-BET): 3+ kaos/riskli ayak ve banko yoksa kupon ekranının en üstünde
+  // "BUGÜN PAS GEÇ" uyarısı. Kupon üretimini ENGELLEMEZ; yalnız kasa koruma tavsiyesidir.
+  const kasaGuard = window.RaceV345KasaGuard?.evaluate?.(
+    Object.values(lastCoupons).flatMap((coupon) => (Array.isArray(coupon?.picks) ? coupon.picks : []))
+  ) || null;
+  const kasaBanner = kasaGuard?.noBet
+    ? `<section class="alert kasa-guard" data-kasa-no-bet="1" role="alert"><strong>${escapeHtml(kasaGuard.message)}</strong><br><span>${escapeHtml(kasaGuard.detail)}</span><br><span class="sub">${escapeHtml(kasaGuard.note)}</span></section>`
+    : "";
+  target.innerHTML = kasaBanner + marketPendingNote() + venueNote + insuranceMarkup() + poolsMarkup;
   // v322.0 — PORTFÖY BÜTÇE MUHAFIZI: iki Altılı aynı bütçeyi ayrı kullanır; toplam görünür olur.
   const portfolioCoupons = Object.values(lastCoupons)
     .filter((coupon) => coupon && Number.isFinite(Number(coupon.total)))

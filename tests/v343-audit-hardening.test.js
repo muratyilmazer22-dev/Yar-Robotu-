@@ -1,4 +1,4 @@
-// v344.0 — TAM DENETİM SERTLEŞTİRMESİ (audit hardening).
+// v345.0 — TAM DENETİM SERTLEŞTİRMESİ (audit hardening).
 // Bu dosya, denetim sırasında ÖLÇÜLEN ve kilitlenmesi gereken değişmezleri kör test eder:
 //   1) Bütçe merdiveni matematiği (kolon × birim = tutar, tutar ≤ bütçe) ve KURAL A monotonluğu
 //      üç gerçek fikstürde (yerli 1,25 TL · yabancı 1,00 TL · altın kart 1,25 TL).
@@ -138,10 +138,10 @@ test('v344 denetim: kaldırılan ölü kod geri gelmez (script.js)', () => {
 
 test('v344 denetim: sürüm hizası ve çekirdek (CORE_LOCK 25 dosya) DEĞİŞMEDİ', () => {
   const worker = read('service-worker.js').match(/CACHE_NAME = "([^"]+)"/)[1];
-  assert.equal(worker, 'race-analysis-shell-v344.0');
-  assert.match(read('index.html'), /Sürüm v344\.0/);
-  assert.match(read('script.js'), /const APP_VERSION = "v344.0";/);
-  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v344\.0`/);
+  assert.equal(worker, 'race-analysis-shell-v345.0');
+  assert.match(read('index.html'), /Sürüm v345\.0/);
+  assert.match(read('script.js'), /const APP_VERSION = "v345.0";/);
+  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v345\.0`/);
 
   const lock = JSON.parse(read('CORE_LOCK.json'));
   const files = lock.files || {};

@@ -9,7 +9,7 @@
     ".github/workflows/pages-sync.yml": "51e7704ab83d870dd9920bc0065bb90901e56eedbaacba2174f5d92c90205688",
     ".github/workflows/regression-lock.yml": "9eb7e33501c9e71bbbaaf27e5661f8f4efb3182df2f1fdac45c4196960fcdc51",
     ".github/workflows/test.yml": "ac8ee5ebed3f4cab697bd50620a5bb1d7aa782956119d3790cc8eba3cc6abfe2",
-    "api/astra-orchestrator.js": "d72803fa901312d5be04b1c6d5095be5bd714e3107456b99f6c2321d792f972c",
+    "api/astra-orchestrator.js": "69f4671480f85e9dd2d6b8eea3e6b02badc9a98035c790572752b8ff3aa7b0c6",
     "api/backtest.js": "c8ea4ea571c9744805235c5e31d084c5e2988209cfad574b407e4a29437e465f",
     "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
@@ -31,7 +31,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "a1a579bb6eb5d219abf7ab3d724247cedbe09759f18cad4a0a89fe4411020452",
+    "index.html": "4f032c1f7e2b837a857dc629c206a0b5390eb38132b8f48a4f0ce36cf120260b",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -50,7 +50,7 @@
     "lib/archive-repair.js": "2abb1a6d6d9e98efb0f63e05b3e7b415e054f5ba95ead2103a7026d58fc2c33b",
     "lib/archive-scoring.js": "468716507bf1303e402c8aecab5aae22d57f7f3dc87cabd6e2611270c3a068a9",
     "lib/archive-validation.js": "8d90a92ab40878fd9b16b144fddd6f875f52869e0a02bf0e55feedd351aea98f",
-    "lib/astra-orchestrator.js": "405b24c20f28b1c3b4ae7400737bc1c4d76ff9b8469eb5781ce5225334559324",
+    "lib/astra-orchestrator.js": "d052cd6c316aa76beed8600ee3980aa553fc963512a6f76e58156aeb1765dcca",
     "lib/audit-report.js": "7ca5f45a1a91da3b6d95632ba1c771d83d0ff127b44aacfad8e5940ae038275a",
     "lib/automatic-learning.js": "c32f2f2c1ab757a2d7754e05020e3a9289287fda15b6f0811fd3dee6e4c2cc1a",
     "lib/autonomous-mesh/apprentice-weight-bot.js": "c4c9add192a59621ddeeea3902c1c5d14308e461af59d212bc76ab97132a3b05",
@@ -143,7 +143,7 @@
     "lib/learning-engine.js": "10d950661f59ae5e0edfa0c5bd10beb4a8890a9575965c4a634e6bead2b26574",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
     "lib/learning-storage.js": "f4de0aaa67f244920b5ca55c8970521925cbe4fdb8716402b373d0ca0fd399a8",
-    "lib/local-astra-core.js": "294c45462889864c1396319429827d8464e4cfc1fc5abf3bf7cc0b6cc73a25bb",
+    "lib/local-astra-core.js": "3b0df964ceee94143eba850d34734bffb0b53bf2b7b2e2f332375819e92e3a5f",
     "lib/maiden-protection.js": "c72c4d4931f397e7f0440bcea4e8582261f0910ccc2a3386aa1b222858e25450",
     "lib/master-audit-gate.js": "6d77854d7ee35280f01c9989b812a5e639b44e119eb29b924d6191d17e52dcb9",
     "lib/memory-compact.js": "3d9ac303708735ecd39bc4f5dbbebc5dc2582354269595f5ca541740b0e45c75",
@@ -212,6 +212,7 @@
     "lib/v290-orchestrator.js": "7435255eacedb4d54fffde10e1f6003b8317e9305c81c253639a4da64932fb8e",
     "lib/v309-engine.js": "a5c4783994a15a264141f01f269df68c2e42f46b443dd43b704e2f60303a2bca",
     "lib/v344-form-chaos.js": "5efc47d4dd4380c7cecdfef5d3d992838691eca1305920dba50b82c904192a80",
+    "lib/v345-kasa-guard.js": "63e72ab71ea835fa01b95256b857ad36b5a230f3ce71bb02864b98ba87770c72",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
     "lib/walk-forward-store.js": "d05daa283cb28b477bacd7c03b3260ab636d5a639f9bad37643defeee179b3f4",
@@ -219,17 +220,17 @@
     "lib/workout.js": "233b47c9407e6c0df68aa332b0b82f74959bf2ba2764a5af6de0f398302456db",
     "manifest.webmanifest": "5bdf9ea505fc50d80a04714417cd298e4b9227ce2f91f02d4144f2d12327d53f",
     "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
-    "package.json": "dabba22c57f104a4082e2971971f6e37ca872ec108f3d69dbc1782d8227a2194",
+    "package.json": "7a41d7855c8e8ead4ad443c331877185013a7035c26bd23918ebba23f98b905f",
     "parser.js": "2e4413ca36b4a900622ecaed577a0478ca59886ed53eae25c428b507dcfd6dd1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "01965611f50ce2f666baaf158809e39361f2a67b3573107a83eab33eaef3a867",
-    "script.js": "b2ee685b57c20462b004db05841f0dd9546c40ac22400adc320a3550e728acff",
+    "script.js": "90c00c64e17411a54d75da867571cb1dfdf5f301d49ea91c4cad45d4710f7c2f",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
     "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
-    "scripts/build-check.js": "704c4d4d8d146dd3b1a070cef4a8dac4780d1555a2cd541b7751cf180eace28b",
+    "scripts/build-check.js": "5ba82f88858108bbb6bb0f0fd128bc1b8b42d485b4fb29a03d6f209511b6cb54",
     "scripts/build-v309-browser.js": "6900f96ee725a54e6799cd9df50bcc1f63c4a9616304da93f47baee9bbbc78fb",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/core-lock.js": "f27f46e2dfb1455082e5ac94f5000da287b4850cb8a7f17b426f78d2a26ed54f",
@@ -253,7 +254,8 @@
     "scripts/ui-health-check.js": "ab148fddd6fc183f65a8038c1e4ac8c7606e66c880c304412e5bae5780aad895",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
-    "service-worker.js": "6b0f1168659dcd430107e263a08305075439a8b74dbba90c089239d9a2b2c510",
+    "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
+    "service-worker.js": "65a31f634a7694e6dc80f13c40143c6797151e01c201391b6ead9fe2afb10661",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -8763,6 +8765,76 @@
       "approvedBy": "kullanici",
       "date": "2026-12-25",
       "reason": "v344.0 Astra karar katmani (yorum duzeltmesi dahil): dort kural, danismanlik; cekirdek ve kupon matematigi degismedi."
+    },
+    {
+      "file": "api/astra-orchestrator.js",
+      "sha256": "69f4671480f85e9dd2d6b8eea3e6b02badc9a98035c790572752b8ff3aa7b0c6",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v345.0 overfitting korumasi: NO-BET kasa koruma kalkani (lib/v345-kasa-guard.js), coklu fikstur + arsiv gun/hipodrom dogrulama (scripts/verify-multi-fixture.js), 20 gun code freeze protokolu ve FROZEN rozet. Puanlama agirliklari, CORE_LOCK 25 dosya ve kupon matematigi DEGISMEDI."
+    },
+    {
+      "file": "index.html",
+      "sha256": "4f032c1f7e2b837a857dc629c206a0b5390eb38132b8f48a4f0ce36cf120260b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v345.0 overfitting korumasi: NO-BET kasa koruma kalkani (lib/v345-kasa-guard.js), coklu fikstur + arsiv gun/hipodrom dogrulama (scripts/verify-multi-fixture.js), 20 gun code freeze protokolu ve FROZEN rozet. Puanlama agirliklari, CORE_LOCK 25 dosya ve kupon matematigi DEGISMEDI."
+    },
+    {
+      "file": "lib/astra-orchestrator.js",
+      "sha256": "d052cd6c316aa76beed8600ee3980aa553fc963512a6f76e58156aeb1765dcca",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v345.0 overfitting korumasi: NO-BET kasa koruma kalkani (lib/v345-kasa-guard.js), coklu fikstur + arsiv gun/hipodrom dogrulama (scripts/verify-multi-fixture.js), 20 gun code freeze protokolu ve FROZEN rozet. Puanlama agirliklari, CORE_LOCK 25 dosya ve kupon matematigi DEGISMEDI."
+    },
+    {
+      "file": "lib/local-astra-core.js",
+      "sha256": "3b0df964ceee94143eba850d34734bffb0b53bf2b7b2e2f332375819e92e3a5f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v345.0 overfitting korumasi: NO-BET kasa koruma kalkani (lib/v345-kasa-guard.js), coklu fikstur + arsiv gun/hipodrom dogrulama (scripts/verify-multi-fixture.js), 20 gun code freeze protokolu ve FROZEN rozet. Puanlama agirliklari, CORE_LOCK 25 dosya ve kupon matematigi DEGISMEDI."
+    },
+    {
+      "file": "lib/v345-kasa-guard.js",
+      "sha256": "63e72ab71ea835fa01b95256b857ad36b5a230f3ce71bb02864b98ba87770c72",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v345.0 overfitting korumasi: NO-BET kasa koruma kalkani (lib/v345-kasa-guard.js), coklu fikstur + arsiv gun/hipodrom dogrulama (scripts/verify-multi-fixture.js), 20 gun code freeze protokolu ve FROZEN rozet. Puanlama agirliklari, CORE_LOCK 25 dosya ve kupon matematigi DEGISMEDI."
+    },
+    {
+      "file": "package.json",
+      "sha256": "7a41d7855c8e8ead4ad443c331877185013a7035c26bd23918ebba23f98b905f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v345.0 overfitting korumasi: NO-BET kasa koruma kalkani (lib/v345-kasa-guard.js), coklu fikstur + arsiv gun/hipodrom dogrulama (scripts/verify-multi-fixture.js), 20 gun code freeze protokolu ve FROZEN rozet. Puanlama agirliklari, CORE_LOCK 25 dosya ve kupon matematigi DEGISMEDI."
+    },
+    {
+      "file": "script.js",
+      "sha256": "90c00c64e17411a54d75da867571cb1dfdf5f301d49ea91c4cad45d4710f7c2f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v345.0 overfitting korumasi: NO-BET kasa koruma kalkani (lib/v345-kasa-guard.js), coklu fikstur + arsiv gun/hipodrom dogrulama (scripts/verify-multi-fixture.js), 20 gun code freeze protokolu ve FROZEN rozet. Puanlama agirliklari, CORE_LOCK 25 dosya ve kupon matematigi DEGISMEDI."
+    },
+    {
+      "file": "scripts/build-check.js",
+      "sha256": "5ba82f88858108bbb6bb0f0fd128bc1b8b42d485b4fb29a03d6f209511b6cb54",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v345.0 overfitting korumasi: NO-BET kasa koruma kalkani (lib/v345-kasa-guard.js), coklu fikstur + arsiv gun/hipodrom dogrulama (scripts/verify-multi-fixture.js), 20 gun code freeze protokolu ve FROZEN rozet. Puanlama agirliklari, CORE_LOCK 25 dosya ve kupon matematigi DEGISMEDI."
+    },
+    {
+      "file": "scripts/verify-multi-fixture.js",
+      "sha256": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v345.0 overfitting korumasi: NO-BET kasa koruma kalkani (lib/v345-kasa-guard.js), coklu fikstur + arsiv gun/hipodrom dogrulama (scripts/verify-multi-fixture.js), 20 gun code freeze protokolu ve FROZEN rozet. Puanlama agirliklari, CORE_LOCK 25 dosya ve kupon matematigi DEGISMEDI."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "65a31f634a7694e6dc80f13c40143c6797151e01c201391b6ead9fe2afb10661",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v345.0 overfitting korumasi: NO-BET kasa koruma kalkani (lib/v345-kasa-guard.js), coklu fikstur + arsiv gun/hipodrom dogrulama (scripts/verify-multi-fixture.js), 20 gun code freeze protokolu ve FROZEN rozet. Puanlama agirliklari, CORE_LOCK 25 dosya ve kupon matematigi DEGISMEDI."
     }
   ]
 }

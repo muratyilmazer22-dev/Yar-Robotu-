@@ -252,8 +252,10 @@ const SYSTEM_PROMPT = [
   '11. AYAK KAPSAMI (v340.0): `local_core.coverage` ayak bazında kapsam önerisidir (temiz onaylı ayakta',
   '   daraltma/banko, riskli ayakta sürpriz adayı veya güvenli alternatif). Onu DENETLE ve hangi ayakta kapsamın',
   '   daraltılması/genişletilmesi gerektiğini söyle. Kolon sayısını, bütçeyi ve kupon matematiğini SEN değiştirme.',
-  // v344.0 — 12-14: kaos ayak tek yasağı, son yarış tuzağı ve sürpriz kontenjanı (tek kaynak).
-  ASTRA_LIB && ASTRA_LIB.V344_CHAOS_RULES ? ASTRA_LIB.V344_CHAOS_RULES : ''
+  // v344.0 — 12-16: kaos ayak, son yarış tuzağı, sürpriz, yabancı ve Maiden (tek kaynak).
+  ASTRA_LIB && ASTRA_LIB.V344_CHAOS_RULES ? ASTRA_LIB.V344_CHAOS_RULES : '',
+  // v345.0 — 17: kasa koruma / PAS GEÇ (danışmanlık).
+  ASTRA_LIB && ASTRA_LIB.V345_KASA_RULES ? ASTRA_LIB.V345_KASA_RULES : ''
 ].filter(Boolean).join('\n');
 
 // ---------------------------------------------------------------- provider
