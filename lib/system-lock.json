@@ -31,7 +31,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "c7e7990808738db89264a5beaf34cd97b2f075a08ee91cf7439ae785e9799221",
+    "index.html": "49f04810842ab9036be3ccf33e548cfbc93298a211da8cb217aa46a4ed21eb6a",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -257,7 +257,7 @@
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
-    "service-worker.js": "9c9303e4a5d65a00ba315473cc5575fbe1d5130353328f3a7d8b0a77e4ffb9e6",
+    "service-worker.js": "5241dae1606923616b3d775d899078ff01a8b192ce6068a7e4bb28dfd0b9648e",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -9005,6 +9005,20 @@
       "approvedBy": "kullanici",
       "date": "2026-12-25",
       "reason": "v346.0: ui-health altın kart dağılımı [3,3,2,4,2,3] olarak güncellendi (kolon/tutar aynı)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "49f04810842ab9036be3ccf33e548cfbc93298a211da8cb217aa46a4ed21eb6a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0: lib/form-parser.js ve lib/banko-decision.js sayfaya + service worker ön önbelleğine eklendi (tek kaynak modüller yüklenmeden çalışmasın)"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "5241dae1606923616b3d775d899078ff01a8b192ce6068a7e4bb28dfd0b9648e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-25",
+      "reason": "v346.0: lib/form-parser.js ve lib/banko-decision.js sayfaya + service worker ön önbelleğine eklendi (tek kaynak modüller yüklenmeden çalışmasın)"
     }
   ]
 }
