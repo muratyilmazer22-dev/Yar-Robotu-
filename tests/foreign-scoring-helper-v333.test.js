@@ -325,9 +325,9 @@ test('v333: the isolated layer stays wired only on foreign cards after later rel
   const script = read('script.js');
   const html = read('index.html');
   const worker = read('service-worker.js');
-  assert.match(script, /const APP_VERSION = "v347\.1";/);
-  assert.match(html, /Sürüm v347\.1/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v347\.1";/);
+  assert.match(script, /const APP_VERSION = "v348\.0";/);
+  assert.match(html, /Sürüm v348\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v348\.0";/);
   // Yükleme sırası: foreign-engine → foreign-scoring-helper → script.js
   const engineIndex = html.indexOf('/lib/foreign-engine.js');
   const helperIndex = html.indexOf('/lib/foreign-scoring-helper.js');
@@ -335,12 +335,8 @@ test('v333: the isolated layer stays wired only on foreign cards after later rel
   assert.ok(engineIndex > 0 && helperIndex > engineIndex && scriptIndex > helperIndex, 'script sırası doğru olmalı');
   assert.match(worker, /\.\/lib\/foreign-scoring-helper\.js/);
   // Yalnız yabancı kartta çağrılır.
-  assert.match(script, /window\.RaceForeignScoringHelper\?\.applyRanking[\s\S]{0,400}RaceForeignEngine\?\.isForeignRace/);
-  assert.match(script, /enforceFullCoverage\(\{[\s\S]{0,120}foreign: true/);
-  assert.match(script, /foreignCoupon && window\.RaceForeignScoringHelper\?\.enforceFullCoverage/);
-  // Kartta görünür not: uygulanan ayak "HEPSİ (H)", bütçe yetmeyen ayak gerekçeli yazılır.
-  assert.match(script, /coupon\.foreignFullCoverage/);
-  assert.match(script, /coupon\.foreignFullCoverageSkipped/);
-  assert.match(script, /coupon-foreign-full/);
-  assert.match(script, /HEPSİ \(H\) için \$\{Number\(entry\.neededTotal\)\.toFixed\(2\)\} TL gerekir/);
+  const chain = read('lib/live-chain.js');
+  assert.match(chain, /if \(foreign\) \{\s*ranked = step\('foreignEngine'[\s\S]{0,200}step\('foreignScoringHelper'/);
+  // HEPSİ (H): en fazla 6 atlı yabancı ayakta tek at dışarıda kalmaz; merdivenin bir adımıdır.
+  assert.match(read('lib/coupon-ladder.js'), /HEPSİ \(H\)/);
 });

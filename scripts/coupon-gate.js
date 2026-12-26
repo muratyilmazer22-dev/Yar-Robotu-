@@ -6,22 +6,33 @@
 // candidate orderings on the SAME legs and budget, with a train/test split and exact McNemar.
 // It never changes a weight or a plan; it only answers "does the difference generalize?".
 //
+// The `live` line is the chain the app really runs: lib/live-chain.js (all robot layers, v309
+// included) + lib/coupon-ladder.js. `core` keeps the same coupon ladder on the bare scoring core.
+//
 // Usage: npm run coupon:gate [-- --json] [--budget=300] [--unit=1.25] [--limit=N]
 const path = require('node:path');
-const { analyzeRace } = require('../scoring');
+globalThis.RaceScoring = require('../scoring');
+globalThis.RaceContextPerformance = require('../lib/race-context');
+const { analyzeRace } = globalThis.RaceScoring;
 const { createArchiveIndexes, buildScoringRace } = require('../lib/archive-scoring');
 const { normalizeArchiveRows } = require('../lib/archive-normalization');
 const { selectionUnits } = require('../lib/ekuri');
 const coupon = require('../lib/coupon-optimizer');
 const pipeline = require('../lib/pipeline');
 const protection = require('../lib/coupon-protection');
+const liveChain = require('../lib/live-chain');
+const ladder = require('../lib/coupon-ladder');
+const v309 = require('../lib/v309-engine');
+const jockeyPair = require('../lib/jockey-pair');
 const { loadBacktestRows } = require('../lib/archive-file');
 const archiveNumbering = require('../lib/archive-numbering');
 
 const POST_RACE_HORSE_FIELDS = ['time', 'margin', 'marginLengths', 'finishPosition', 'speed', 'basicSpeed', 'speedRating'];
-const POLICIES = ['live', 'union', 'market', 'break'];
+const POLICIES = ['live', 'core', 'union', 'market', 'break'];
+// Canlı zincir tam satırla da çalıştırılıp maskeli sonuçla kıyaslanır; süre için her beşinci koşuda.
+const CHAIN_LEAK_STEP = 5;
 // Kıyas satırı: 'break' artık eski planlayıcıyı ölçer (canlı akış tek dağıtıcıya bağlı).
-const POLICY_LABELS = { live: 'live (canlı koruma)', union: 'union', market: 'market', break: 'break (eski planlayıcı · kıyas)' };
+const POLICY_LABELS = { live: 'live (canlı zincir)', core: 'core (yalnız çekirdek)', union: 'union', market: 'market', break: 'break (eski planlayıcı · kıyas)' };
 
 function argValue(name, fallback = null) {
   const hit = process.argv.find((arg) => arg.startsWith(`--${name}=`));
@@ -116,19 +127,53 @@ function buildPick(race, units, kind) {
   };
 }
 
+// Uygulamadaki `scoreRace` ile aynı sıra: çekirdek → robot katmanları → son puan.
+function liveRanking(row, indexes, layers) {
+  const { scoringRace, raceDate } = buildScoringRace(row, indexes);
+  scoringRace.horses = scoringRace.horses.map((horse) => ({ ...horse, jockeyPairFit: jockeyPair.record(layers.jockeyPairs, horse, raceDate)?.fitScore ?? null }));
+  const program = row.program || {};
+  const race = {
+    ...scoringRace,
+    no: Number(row.race_no),
+    date: String(row.race_date).slice(0, 10),
+    city: row.city,
+    countryCode: program.countryCode || 'TR',
+    raceType: program.raceType || program.title || '',
+    type: program.raceCategory || program.raceType || '',
+    trackCondition: program.trackCondition,
+    formKnown: (program.runners || []).some((horse) => String(horse.form || '').trim())
+  };
+  const ranked = analyzeRace(scoringRace);
+  if (!ranked.length) return { race, core: ranked, live: ranked };
+  const live = withBots(() => liveChain.rank(race, ranked, {
+    v309Stage: (target, list) => v309.orchestrateRace({ horses: list, race: target, index: layers.v309, config: v309.configFor('v309.1') }).horses
+  }).ranked);
+  return { race, core: ranked, live };
+}
+
+// Mikro robotlar tarayıcıda bu bayrakla çalışır; bayrak kapı dışına sızmasın diye geri alınır.
+function withBots(run) {
+  const previous = globalThis.RACE_BOTS_ENABLED;
+  globalThis.RACE_BOTS_ENABLED = true;
+  try { return run(); } finally { globalThis.RACE_BOTS_ENABLED = previous; }
+}
+
 function scoreArchive(rows) {
   const indexes = createArchiveIndexes(rows);
+  const layers = { v309: v309.buildIndex(rows), jockeyPairs: jockeyPair.createIndex(rows) };
   const scored = [];
   let leakage = 0;
   let omitted = 0;
   for (const row of rows) {
     const winner = winnerNumber(row);
     if (winner === null) { omitted += 1; continue; }
-    const masked = analyzeRace(buildScoringRace(maskRow(row), indexes).scoringRace);
+    const { race, core: masked, live } = liveRanking(maskRow(row), indexes, layers);
     if (!masked.length) { omitted += 1; continue; }
-    const full = analyzeRace(buildScoringRace(row, indexes).scoringRace);
-    if (masked.map(horseKey).join(',') !== full.map(horseKey).join(',')) leakage += 1;
-    scored.push({ row, scores: masked, winner });
+    const signature = (list) => list.map((horse) => `${horseKey(horse)}:${horse.score}`).join(',');
+    const checkChain = scored.length % CHAIN_LEAK_STEP === 0;
+    const full = checkChain ? liveRanking(row, indexes, layers) : null;
+    if (full && (signature(masked) !== signature(full.core) || signature(live) !== signature(full.live))) leakage += 1;
+    scored.push({ row, race, live, scores: masked, winner });
   }
   return { scored, leakage, omitted };
 }
@@ -149,22 +194,11 @@ function collectPools(scored, budget, unit) {
     if (entries.some((entry) => !entry)) continue;
     const units = entries.map((entry) => selectionUnits(entry.scores));
     const winners = entries.map((entry) => entry.winner);
-    // v307: canlı yol tam yarış nesnesini geçirir (raceType/type dâhil). Sınıf bilgisi olmadan
-    // zorlu ayak (Maiden/Şartlı 1/kalabalık Handikap) ağırlığı ölçülemiyordu; kapı artık üretimle
-    // aynı nesneyi kurar.
-    const liveLegs = entries.map((entry, index) => protection.buildLeg(
-      {
-        no: Number(window.races[index].race_no),
-        distance: Number(entry.row.program?.distance) || 0,
-        surface: entry.row.program?.surface || '',
-        raceType: entry.row.program?.raceType || entry.row.program?.title || '',
-        type: entry.row.program?.type || '',
-        title: entry.row.program?.title || ''
-      },
-      units[index],
-      { foreignContext: false }
-    ));
-    const livePicks = protection.legsToPicks(liveLegs);
+    const chainPicks = (key) => withBots(() => liveChain.picks(entries.map((entry) => entry.race), {
+      rankOf: (race) => entries.find((entry) => entry.race === race)[key]
+    }).picks);
+    const livePicks = chainPicks('live');
+    const corePicks = chainPicks('scores');
     const unionPicks = entries.map((entry, index) => buildPick(entry.row, units[index], 'union'));
     const marketPicks = entries.map((entry, index) => buildPick(entry.row, units[index], 'market'));
     const breakPicks = pipeline.legsToPicks(entries.map((entry, index) => pipeline.buildCouponLeg(
@@ -173,14 +207,15 @@ function collectPools(scored, budget, unit) {
       { foreignContext: false }
     )));
     const results = {
-      live: protection.planProtected(livePicks, budget, unit, {}),
+      live: ladder.plan(livePicks, budget, unit, { mode: 'form' }),
+      core: ladder.plan(corePicks, budget, unit, { mode: 'form' }),
       union: protection.planProtected(unionPicks, budget, unit, {}),
       market: protection.planProtected(marketPicks, budget, unit, {}),
       // ESKİ PLANLAYICI (KIYAS): canlı akış artık coupon-protection.planCoupon kullanır; bu satır
       // yalnız kıyas için eski kırılma planını ölçer (getBreakPlan doğrudan çağrılır).
       break: legacyBreakPlan(breakPicks, budget, unit)
     };
-    const picksBy = { live: livePicks, union: unionPicks, market: marketPicks, break: breakPicks };
+    const picksBy = { live: results.live.picks || livePicks, core: results.core.picks || corePicks, union: unionPicks, market: marketPicks, break: breakPicks };
     const outcome = { date: window.date, hits: {} };
     for (const policy of POLICIES) {
       const result = results[policy];
@@ -239,7 +274,7 @@ function paired(pools, challenger, baseline, threshold) {
 function isCandidateReady(testSummary, testPaired) {
   if (!testSummary || !testPaired) return false;
   const live = testSummary.live;
-  return ['union', 'market', 'break'].some((policy) => {
+  return ['core', 'union', 'market', 'break'].some((policy) => {
     const candidate = testSummary[policy];
     const prefix = policy === 'break' ? 'break' : policy;
     const wins5 = testPaired[`${prefix}_vs_live_5`];
@@ -267,7 +302,7 @@ function evaluate(options = {}) {
   const candidateStats = (subset) => {
     const live = summarize(subset).live;
     const stats = {};
-    for (const policy of ['union', 'market', 'break']) {
+    for (const policy of ['core', 'union', 'market', 'break']) {
       const summary = summarize(subset)[policy];
       stats[policy] = {
         rate4: summary.rate4,
@@ -281,6 +316,8 @@ function evaluate(options = {}) {
     return stats;
   };
   const testPaired = cut ? {
+    core_vs_live_4: paired(test, 'core', 'live', 4),
+    core_vs_live_5: paired(test, 'core', 'live', 5),
     union_vs_live_4: paired(test, 'union', 'live', 4),
     union_vs_live_5: paired(test, 'union', 'live', 5),
     market_vs_live_5: paired(test, 'market', 'live', 5),

@@ -70,7 +70,7 @@ test('R26 orijin: Maiden + ideal mesafe +1.5, kanıtsız nötr', () => {
 test('orkestratör R22-R26 robotlarını bağlar ve mustInclude taşır', () => {
   const health = mesh.health();
   assert.equal(health.bots, 29);
-  assert.equal(health.wiredCount, 27);
+  assert.equal(health.wiredCount, 26);
   for (const id of ['pace-style', 'apprentice-weight', 'market-liquidity', 'gallop-quality', 'pedigree-track']) {
     assert.ok(health.wiring.some((entry) => entry.id === id && entry.wired === true), id);
   }

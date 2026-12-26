@@ -11,7 +11,6 @@
     ".github/workflows/test.yml": "ac8ee5ebed3f4cab697bd50620a5bb1d7aa782956119d3790cc8eba3cc6abfe2",
     "api/astra-orchestrator.js": "69f4671480f85e9dd2d6b8eea3e6b02badc9a98035c790572752b8ff3aa7b0c6",
     "api/backtest.js": "c8ea4ea571c9744805235c5e31d084c5e2988209cfad574b407e4a29437e465f",
-    "api/fiction-documents.js": "bada9c48efb81a9eba5fdcfc13dc2be45a456a2eb081e5ce003af28c3ae1c03f",
     "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
     "api/learning-sync.js": "f0a9ddaa320d81e3b264791901b0186340b9e08a70f328a365907d885dcaac29",
     "api/model-refresh.js": "45012de5f6bea1fe333863d88f58c808ece8f34e2fb2d5e438ed95978bf3f229",
@@ -20,9 +19,8 @@
     "api/user-ancestors.js": "82443713d19b89c3fbc2ec4e7a442cf08d15897bbba7f1e5b06b400c02a2f2c2",
     "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
     "aygir_veritabani.json": "0ec9de5663a83ef9ea40bec5988601fae7d6f1953e40add9563747c6cbdfb28a",
-    "class-history.js": "b8ed4be39373a5316809af1f2b90ea6871c931cd5523472b8fede139486a75e2",
+    "class-history.js": "f1113ee994c469b439af8c1e48443986bc3e6cbea98c1d456f6b1680ad334d66",
     "config/rules.json": "394dbc7ced8bb31e1daad1ce9f82119795ed96e26a8578571b2b66c6d9efff65",
-    "db/migrations/20261204_bulletin_fiction_documents.sql": "6ad11fb50d6bb57e92bc2ad23e2f52ae9d88c5bcd3cda2ee0fa303f37b481283",
     "db/migrations/20261207_core_tables.sql": "a1d46f108dfbb00d59d2a9f9a1f1cd409fe8eb3938402eca053d82c620efde8f",
     "db/migrations/20261211_program_snapshots.sql": "2d3a85c0cc42a8081b2972a2f798da0d2c09fc410d137b7f1ee7842c89d2958e",
     "db/migrations/20261221_learning_state.sql": "b214f715c34af7fbaa7d23205145e07a07a005889be2ab71864886de9112fa28",
@@ -31,13 +29,10 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "2b7f7898f1a93bc46eb38257e117ac1e42e6db34b6150d6abf3f89d79e0c4278",
-    "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
-    "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
-    "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
+    "index.html": "49affaeeec1c77f48db9960d5710c56f511748418c5ce300b38c5f54cbb4bdfe",
     "lib/active-track.js": "0b91120d4f40b7431f7557a039229acb285681e285687a010d06b90058dbbb74",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
-    "lib/analysis-guard.js": "3b970651ba7e310a7bb37dd649b630535d28ddad24101da314cde0393f8af31e",
+    "lib/analysis-guard.js": "4e7976f15e48016bfff88573878be2bf23004e74516b176a18f7ebdc67c9b4d4",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
     "lib/archive-file.js": "8ed485af1762df63839394a77e339107896360c4b678ce2205c6c02f64152726",
     "lib/archive-learning-report.js": "4ad5bd77db8aa7f7bcca1c73674bbb215c6134bb9bc31bdf4071409b3dde6757",
@@ -59,8 +54,8 @@
     "lib/autonomous-mesh/bulletin-drift-bot.js": "15f2ef52dbf3c37cd8b0b8a7e17c4d89afc9fbe9fecefda4061224b20afb779c",
     "lib/autonomous-mesh/calibration.js": "31d2e7c0880d0455ad4e818df7e12e8392dab2a94c4486d740a205a815b988a4",
     "lib/autonomous-mesh/circuit-guardian-bot.js": "17422a044ff1883b6a4cac10e6938556ee7911b7ccb813d1b2b55f8c102cc1fa",
-    "lib/autonomous-mesh/class-delta-bot.js": "0df17a5803f8be26c8a646bbe341e754ececa920ee8df699fbf01269617edf3a",
-    "lib/autonomous-mesh/common.js": "27088f04353be7fe691acd5eaa5638d9063116b7fb226542052f13c2dbf07579",
+    "lib/autonomous-mesh/class-delta-bot.js": "5fbb1293f5c6021a2d7dc8a2aeae6146ace805a0b7f3071728615136a9184361",
+    "lib/autonomous-mesh/common.js": "a8ebf648959e5ffb769b49cd7faac0ea3fe4b2f8929071b31c3feaf150c0faac",
     "lib/autonomous-mesh/conditional-bot.js": "bd129dbd857f2d8b746715cf6528cd41490838883a7b55d8cb205a13b25a870e",
     "lib/autonomous-mesh/domestic-weight-bot.js": "8e8779a7c98c9d90ddbf5cacaa4f590815d6b2350dfabef471100f7cad7e1b42",
     "lib/autonomous-mesh/equipment-pedigree-bot.js": "34ea8096421ff6350d391665b316db0040557da990ee41a1c06e1f0db09655b9",
@@ -69,21 +64,21 @@
     "lib/autonomous-mesh/handicap-bot.js": "20745220ffc2dc2fde2d91be0ff8645d5f7daa856793ce1e8235f453a153ff03",
     "lib/autonomous-mesh/jockey-apprentice-bot.js": "cc291f78609ddf60bcf740992df97e17c7791764c1daa1a5f519b2d8b881d03c",
     "lib/autonomous-mesh/last6-context-bot.js": "7bdec5a09e948484663dbb11695b2338475d9a0469f5b43d0468b3ae2f518205",
-    "lib/autonomous-mesh/maiden-bot.js": "f19f2f2153b0e1ec331324e8f6176341fe2bdbdec421be2d514deb9b22954b35",
+    "lib/autonomous-mesh/maiden-bot.js": "aee139ec32a1027ac98e5bf262a0229f68e6b6cb3fc0295c337f54883546e055",
     "lib/autonomous-mesh/market-liquidity-bot.js": "93310812a405860d55b5369700f395a256b1943823ccf9fa84fec231f8720438",
     "lib/autonomous-mesh/mesh-kernel.js": "a19033c55d06ddcf006e9239eebfb0337cddbb58506ce819205fc7cbd3b9f56b",
     "lib/autonomous-mesh/noise-cleaner-bot.js": "86f101dc8e473195e714ecf6a778b6ff92eb8bae22598c6f67314feca588c1ee",
-    "lib/autonomous-mesh/orchestrator.js": "3e09929fac788865d390ee06a2751267e67335caf0a2ad844309da710029488d",
+    "lib/autonomous-mesh/orchestrator.js": "b44996133e4668382f3c1ff6b466b409b888e921741f70399cede1c71b486196",
     "lib/autonomous-mesh/pace-style-bot.js": "b8d7182f21b8017bc7e41abc459090421407d979c43508a2347e1caf7d7d7239",
-    "lib/autonomous-mesh/pedigree-track-bot.js": "16499c1cafc78f13d42059c34dd74102dc358e8ab783135446de8b693d8a911a",
+    "lib/autonomous-mesh/pedigree-track-bot.js": "25aea1a25b4d7d3a600c35338064aa34947a5cd960eee2f807877b5098772031",
     "lib/autonomous-mesh/price-classifier-bot.js": "c8b840438d1e8d61ce78baf2dd1a5b4dbe679df60794d9919f06198b524c6101",
-    "lib/autonomous-mesh/sales-apprentice-bot.js": "fe48e592d30c7263b43f26ef514e6480ccc8faa477877f7c4c32c44f8310b03a",
+    "lib/autonomous-mesh/sales-apprentice-bot.js": "e4556da79f7f04b638245b84c3cb1197376a29e86d0d7d92aabb3398eefa551d",
     "lib/autonomous-mesh/scratch-filter-bot.js": "a29f70a94b6756773e57a5116e7d1c709188b064c134bd179e07175a4507cb77",
     "lib/autonomous-mesh/slot-repair-bot.js": "fdd49ee962e75d28b8682279e54fed1d1f111bd09a6f6f615ee3c234a5953c10",
     "lib/autonomous-mesh/stakes-group-bot.js": "9ce94c0988526636cc95327c34773d41c872ff887825ecd8f041057aae146b2e",
     "lib/autonomous-mesh/timing-bot.js": "c31ad5fd55dc7e4f7283e28a2f8b3b320d3de7f6383c1dca48c479494de8981b",
-    "lib/autonomous-mesh/track-weather-bot.js": "317cb663a751811040d88ff463848b0cb7d53ab26ead1ecf6df62c52a8fa15f0",
-    "lib/autonomous-mesh/trackside-micro-signal-bot.js": "f9b2241f2bba9a1a29f976815a451975a5e6d5ca7319d11d8ce2ad5b65052d95",
+    "lib/autonomous-mesh/track-weather-bot.js": "c65903616c86030c46b1dc138b09ae3833db9ab96d9c2941b50edc6ab4cf72a0",
+    "lib/autonomous-mesh/trackside-micro-signal-bot.js": "1aa90099e9ed81b5fe7254c7e74bcece37f5bd9d6c62ef826f339495ea5fa434",
     "lib/autonomous-mesh/value-hunter-bot.js": "5bb586080f863e1ac5ec95193f4d76105c2615954a47fcf776893ea562240a4d",
     "lib/autonomous-mesh/workout-linker-bot.js": "3d59d8315c5033305de625406a6ccf7927417b94c5ac0f2ece97a7c127144337",
     "lib/backtest-economics.js": "2e88862fff45cbc9a4c5e363e0960b2c09e9a52bb38d94ce8451ff848d143103",
@@ -92,7 +87,6 @@
     "lib/banko-decision.js": "865eeec93dbc17fda97156ee16fa3a5e7fb86eb31ea72070da634a98182a86e2",
     "lib/bridge-archive.js": "5a717e73755c1c396743125d2667191d970fa97ad9fd95b9d8d577f5e269f530",
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
-    "lib/budget-fit-coupon.js": "333fc639b95537427c2dc71d44dafcfc26bb1822999b914a1eb630e59a6ee3d8",
     "lib/bulletin-auto-feeder.js": "4ab335fc20b30e1d10e5c590d6a13fc2560571d44976ff304d1fdef1031f0dc2",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
     "lib/bulletin-session.js": "1ffc3276b81f5e85ddef2e40dca5667e0d355198fb176f874b23254af8914a01",
@@ -100,20 +94,21 @@
     "lib/card-origin-guard.js": "25ebf9cd3a605659e94fe7cff91e3a2bb0f32281a3d0da1a6197b8164fe1fc6e",
     "lib/chaos-legs.js": "e2208ea8db11a7b19213ebe155e449654eb017ea56bdec89ad038b4684bca9bf",
     "lib/column-allocation.js": "1dfdcd40768219efcd2c0815770a87d9da41d4f000366b6bc6ba24d4c1802386",
-    "lib/contextual-learning.js": "0749e6bb7e860aa68c809267dfefec06a568c59d8661cd8b247116abaef10da0",
-    "lib/contextual-reasoning.js": "4e349112582dc85cfe88065f98d6e1658b1cba313fec503388ac5677da81eaee",
+    "lib/contextual-learning.js": "e6e63a264af4e4a1e430038d4094012aeda09425dc43fb9ae7726e2af585f247",
+    "lib/contextual-reasoning.js": "c5776db49b24c452c5d7a2d4736a202f898b98088dc2c442804cc754de9cffef",
     "lib/coupon-archive.js": "2bfae8afdf9fbbd83b071da0c4d3271a25c95ead405bca2b49d6dc3d7c3a042f",
-    "lib/coupon-context-selection.js": "9abc5fcac516aa1f29ba31d905d7062264567e80ccd673fdd174e047820c4aa3",
-    "lib/coupon-engine.js": "876dfa874febc1096511d14beef7939cbc9e92be8e63feb90c36962506c7e42b",
+    "lib/coupon-context-selection.js": "91279a6ee6e99d6aca189dfb2d7e80b67b9c2e9efcd53c809a3f2679b733ba85",
+    "lib/coupon-engine.js": "5f833280eedbeb15c0aaab3b559d2eb732742e03c2a98161235d1fc6bffc939b",
+    "lib/coupon-ladder.js": "acfb182ddc7b7ecd2bb03a4ae5fea4f648c7e7d96577408fd669cebd11f1c6a3",
     "lib/coupon-learning.js": "7a9f0a9a9f9b06d77c1ab3fe49068c1ed9ebb10e302e5cd4b61fdf9b2dc46624",
-    "lib/coupon-optimizer.js": "df1b1c2fddf91bf8706578ee9745bf89db2d1d8b7f60ed49e1e80f90e6f01980",
-    "lib/coupon-protection.js": "3802e41c8a0c1a3fc6bccc196cfa0e978d7becdecbac272c6684ce78853e88f3",
+    "lib/coupon-optimizer.js": "d7d057824279e741fbe8ee5f41940a14a2af73898fcb4fcfab5b6a7a68ce3b6f",
+    "lib/coupon-protection.js": "81d8fbace7f20ad40c61fa7ee033b740dd7d08eacd703b6a62a8eb269872b0cd",
     "lib/coupon-results.js": "06747a1d91472484c580593ae084b978a94caba3b8e89c245e3876d20efd1c21",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/data-fallback.js": "e5bf0f26c2ecc23e8d2b589b24722e36e70e84ced9c07162696c55bb5d9a261f",
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
     "lib/db/index.js": "555bacac4f4e069b77c4803f9c9aa2f3727b327ba2dc5e78be402a94a3ef3e7d",
-    "lib/db/schema.js": "0b0c36c63ddedaf1c6b70a0d118e2112a4ea4d18c4493b410a264c72591277b6",
+    "lib/db/schema.js": "ed0066c57c7d0928873e3d9bda155d9e4dafadaaf4709bcf668d47257a111d16",
     "lib/distance-time-estimate.js": "ef76cc789e16fd4fadd78f64942ebcdee16521f93a809654460cb724cfaf83ca",
     "lib/distance-weight-tracker.js": "9f9d8cb5c89a8f19c77e71e757fc3fb6d9e85a07fb7e28104d49accbbcbd121c",
     "lib/dosage-live.js": "098df2103380796c4146d0396a5fcbc343bb0102f2d3fdc01606926945d7dca1",
@@ -142,12 +137,13 @@
     "lib/intelligence/surprise.js": "8620b609717531ac490b73615d080157c042fb0eb0eb9e5dac1f738b34fc37d8",
     "lib/jockey-pair.js": "987e4c4c40bbe8f2f135087b8d37ff5c0d97add76415af53724dfc8fe846b119",
     "lib/learning-diagnostics.js": "984fd4b4a0241801fe087914bc0af0808b82e0a1bc7816eb8cb5fd25006dc6d9",
-    "lib/learning-engine.js": "10d950661f59ae5e0edfa0c5bd10beb4a8890a9575965c4a634e6bead2b26574",
+    "lib/learning-engine.js": "0ba1749060e7aed29f9d4a4e5fd0a7901e2da0916e4a79a2977c5dc8ce7048b6",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
-    "lib/learning-storage.js": "cda853fcdff70b61f4ff9f41e7cea4b6d8bcd9d086093aa7bc86aa1556acfd09",
+    "lib/learning-storage.js": "861e1c0f4bfbba1e4760602a711d8360ae05d9a27f6a2fe8080bda3b02218174",
+    "lib/live-chain.js": "d59dd7a8f8cab244598b8eb4dbb2cc1624a97dfed65cc48de3d6653a9ab8abaa",
     "lib/local-astra-core.js": "3b0df964ceee94143eba850d34734bffb0b53bf2b7b2e2f332375819e92e3a5f",
     "lib/maiden-protection.js": "ee87a39985e792209afe5715c5eb2e93d6a1fdee9eb819d4b1237b12dafc8580",
-    "lib/master-audit-gate.js": "6d77854d7ee35280f01c9989b812a5e639b44e119eb29b924d6191d17e52dcb9",
+    "lib/master-audit-gate.js": "87a3aa2f708299a9d78d5a6e3254c582d995dbea9c38da448962b30ca45ed6f2",
     "lib/memory-compact.js": "5665779c33d0e7e72ce580bb3d273cd5a8f0bcfb90ecdd7f34765de302af6879",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "74c0ef1145499953f8fb80c95294dc2cd77a83f329dfbcc72c53b4107d1c360b",
@@ -169,16 +165,19 @@
     "lib/program-fields.js": "f34443dec993b8ce4b1f60d16e4f6e8910182efefcea8eaf1e255b9909936edd",
     "lib/program-snapshot.js": "279501a3b826fc655dbc1f0a08dba440b3175d7a022aad25fcf9dd1f78dd2d44",
     "lib/race-class-dynamics.js": "66936f8224c8d0113545ff5b2807f370f3bd92f5716aa1be4a89a56ce49ed19c",
-    "lib/race-commentary.js": "d2b2b5a5087786bb1c1c3f4f14208a8a1f66ae163c6d34d080a87071b0492190",
+    "lib/race-class-hierarchy.js": "39d7fbbbf83b1a198ebaf3bf381daf45435320ef35dd7212197c7c1aad95d904",
+    "lib/race-commentary.js": "cc04975b7efe95654362affdfa465bd917fc503f6472f3ff8c9f82e555db3cd4",
     "lib/race-context.js": "6670f9fb084e868550e3466ffb5495bd9fa9e0ffb56550fa465ce586db143628",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
+    "lib/race-day.js": "568652cd8aa7844a393fe323a412cb02e2d2dd03f1167cf88cf2eee7affa0a51",
     "lib/race-dynamics-engine.js": "977b88a57588688f653a7983d0059b7df06ad6d82c6e7791198e9c4ac7bfdb6b",
     "lib/race-edge-protection.js": "a3d25b9b89dd5feab37a9527bd9b42e373043652630bdcc285574edf2ac2eefb",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
-    "lib/race-type-lock.js": "f5b75179f324f6d41647a278d959be683aa39be91efc0af4b5c94396bb97a7ee",
+    "lib/race-type-lock.js": "6025ee7060a79e00d9759c380e9cbf007183ca3adc8ce3aadc981bc5fb31c10c",
     "lib/ranking-change-watch.js": "3e961df000108300201eee300a035dc57c584a6bdeb51551de4dfac86b753aec",
     "lib/reality-guard.js": "fc09544bf91023b4c5eee7b19813219775dc77dcf9e9aa2505d5def8e3fc6581",
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
+    "lib/rest-policy.js": "7cb1372d70960ff9366f4ac2716a33da8f7e43393981503e987238e473a3c455",
     "lib/result-context.js": "b8c752eaa2fccc5219cde7685183825982a3ea6c4a9d9841c2892c6d658eaf2d",
     "lib/result-evidence.js": "ba9d12a21084aadc854e978555707696a0bdf0fe4a5a99550f7074367b4f7a34",
     "lib/result-format-adapter.js": "dc53d4c0bcbe33e1511d2efce0af0d1e40d2dc6730878b4fd9f8087154b781ce",
@@ -197,37 +196,36 @@
     "lib/shadow-signal-learning.js": "281c6a970715c80eff6a218e173e7fa9b4ad3e8b9ced6e31e898635eea51559d",
     "lib/sire-profiles.js": "1ce4fd9c6dacb44908364043d3ba8fb4b602e210f3416d3530f065f57049e5b8",
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
-    "lib/six-leg-plan-backtest.js": "d88aad3f01c5b210c7d87a23796f0cb74966881490dbb5465996a1dcad8383c7",
+    "lib/six-leg-plan-backtest.js": "b734ffd518d92d54bada5d58a78b694bbaebf0084917087fbea59303722f1320",
     "lib/six-of-six-optimizer.js": "d885aed1946ceafc69dee743ae5fc596a89df1564fd733bcfb536dcacbf01e88",
-    "lib/small-kurgu.js": "bce5cfd3ba20c3cf7b1c72deaa71e973bd9286958dd92f1a7082458e9fe77180",
-    "lib/smart-paste.js": "8d838afe0136cda76835c582206e6b3cab46fbd236304475881644f4461e91e5",
+    "lib/smart-paste.js": "dff315cdcbce2f943888bf740695c3048c571a8973643e1986932356d78f84e5",
     "lib/start-experience.js": "c23c8d4e200e81d427a8c7b7e99da09bb372d2cea574d91a1d79d9f8eea378b8",
     "lib/state-schema.js": "f222515253a79272a697ed4ba542275e0c99e33bbb48af0c54181572455098d2",
     "lib/statistics.js": "25285eb8ee91a662aa651a271e67e9d227e7cc0175eaae1f13be1360d7ab9b64",
     "lib/system-lock.js": "a2a90a35c52b85c3fabb93d869091c2f4b471d1e099058d3298053e1fd1e223f",
     "lib/tempo-proxy.js": "5669252c5585472a094b32a11e8688ad83626b88c44e5a6a84a2e1fb39787a85",
     "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
-    "lib/tjk-csv.js": "aaa2284703e01134695a805eecda86251ec26aa45a7f0b9d3dec5c8dd343f60c",
+    "lib/tjk-csv.js": "debcfa80bd2973d8dfcca01c6250184ac7c2e0bdbef4465fdb6b90ca6d5e16d5",
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
     "lib/tr-lower.js": "16c3555d22f333e70c987600fa4a64913b10e3aeedde0e27e684cb0cdc1dda0d",
     "lib/unit-price.js": "866d396adb1ac126fdf600d6667b4ca75ac30345328a9121be8180bbbfcd8977",
     "lib/v290-locks.js": "3b88ed70499d4fffa45080e46715dcc16ac402e7a593f053daa3a23aac1cd697",
     "lib/v290-orchestrator.js": "7435255eacedb4d54fffde10e1f6003b8317e9305c81c253639a4da64932fb8e",
-    "lib/v309-engine.js": "a647f33a259e5dc9f7d23d2d49385a605afb580a003842267c23aceba91b232f",
+    "lib/v309-engine.js": "0428b47741e6cd3fb791f37d47742e874307bd0c06a4b03359c39a2eefb3c454",
     "lib/v344-form-chaos.js": "32ef7167f0784ff38a5074c8d7214156d316b335ca767c0795e3a49744683cf1",
     "lib/v345-kasa-guard.js": "63e72ab71ea835fa01b95256b857ad36b5a230f3ce71bb02864b98ba87770c72",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
     "lib/walk-forward-store.js": "d05daa283cb28b477bacd7c03b3260ab636d5a639f9bad37643defeee179b3f4",
-    "lib/workout-bulletin.js": "a01d9642e1f1c3d453601b7a4eab7601d2e752e8e59426a208c66801edbe2abf",
+    "lib/workout-bulletin.js": "5dc547985ad290d40dfaa46a32080b6bcf71b945c4900757f0d7efcea6e52e3c",
     "lib/workout.js": "4fa6421d3c46aeaf7ef9060e206e67d44c088f7672d52fc3f8e6a7de701ed778",
-    "manifest.webmanifest": "5bdf9ea505fc50d80a04714417cd298e4b9227ce2f91f02d4144f2d12327d53f",
+    "manifest.webmanifest": "e844433144adec41536f9b28e1f1c66b3bacc95446aaecdc90bbd290c53b6e19",
     "package-lock.json": "00f702df9f33c114ae08289d887c1f3e3cbc48d8883aeca7c8bcd23f4ab80bf7",
     "package.json": "a3d3d223c33ca114ebb2e24a0adad4ec419584879094a2fef69a4966d9443d07",
-    "parser.js": "2e4413ca36b4a900622ecaed577a0478ca59886ed53eae25c428b507dcfd6dd1",
+    "parser.js": "be469b087a6b0c3718aeeccdd414f21f0e196a45dbc2c0a3c7ad8a20a096883d",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "b5ca79e4bf3bc7ddde3f55ca6a3d127095516d2e140afc14199d8af0f1d77637",
+    "script.js": "af4caa626920b8d9669a4b0bf04e0fddff9c164ad7bd4311e7a8aa7f33c25092",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
@@ -236,8 +234,8 @@
     "scripts/build-check.js": "5ba82f88858108bbb6bb0f0fd128bc1b8b42d485b4fb29a03d6f209511b6cb54",
     "scripts/build-v309-browser.js": "6900f96ee725a54e6799cd9df50bcc1f63c4a9616304da93f47baee9bbbc78fb",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
-    "scripts/core-lock.js": "f27f46e2dfb1455082e5ac94f5000da287b4850cb8a7f17b426f78d2a26ed54f",
-    "scripts/coupon-gate.js": "520596251967c5d0ff2abb2ccfee611418f3c6ba44a3bbf2ed1c810dd88c0b41",
+    "scripts/core-lock.js": "952e46974367c4090235da044246257512e12c1c108dabdb566c48ffce4156da",
+    "scripts/coupon-gate.js": "73d251700b6c86bfa5ecc1914db74c25d79bba02a437d56a9c5abf356c5ed698",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
     "scripts/dev-server.js": "f706768959d625567bb13234a872125915716e1c6b1fd257714f9c3fbb43c1b6",
     "scripts/domestic-weight-audit.js": "7bc371425c0a43916331bb7764cb7afac0fb7d9837fd6cde5d187c1fa0f13d77",
@@ -252,12 +250,12 @@
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
-    "scripts/ui-browser-health.js": "247b1a30e5f4a9b0bb7aa06bcfe1da5c90182d98ae528bfd80604cb2ad064afc",
+    "scripts/ui-browser-health.js": "38cafc56a24f6dce52b3d4988a50392f0623a37c6bb66731a56e7aaa00e8cfc6",
     "scripts/ui-health-check.js": "7378c1d3ccd3dabf88c3c81da8db830418c250aa75981b8a9f6a4f483ace5e62",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
-    "service-worker.js": "2fc2eed550fabfc32434cf6d84e5b307bba17fd7cd04f8ba73c669a0bdf310d9",
+    "service-worker.js": "46142bdbd9f68aefd555057834f0c4dbd35160bae1481c7287b7081729aff854",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -266,7 +264,7 @@
     "src/engine/v309/crossCouponInsurance.ts": "30bbda23d1f6bd23b2ed70624e2976364561250b18386ab1f5c50a22bf4a6e94",
     "src/engine/v309/index.ts": "41a9adc6afcc8735f56bc1a2cdbb121dea32003a0ab9ec7ac6af854bb7d4b5fe",
     "src/engine/v309/jockeyTrainerRobot.ts": "253064b4005b0e5bc58febc4667f078a83b53521593aac06fc3f448accfa7ebe",
-    "src/engine/v309/masterOrchestrator.ts": "b03d7cb57cc06ce9f5e9eed8d848918e419d70cf26a52823290d81b9ef45d623",
+    "src/engine/v309/masterOrchestrator.ts": "28eef08b459d80d1be6f90f475d27a10b7ef333472fb30be4442a542a9195840",
     "src/engine/v309/paceTrackPostRobot.ts": "b1345d16d0d7a99b22fb44e2434dac7c8726a80440d14e2b1f401f480e382570",
     "src/engine/v309/package.json": "b4fea0fd4674886b0154983b9a892f0f07a5d6287d2f727a6a154632349711a5",
     "src/engine/v309/pedigreeClassRobot.ts": "c56f34720cf6ca35e0cbd9280f3098a83c235bca6450158f9d12847571e25363",
@@ -9264,6 +9262,342 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-26",
       "reason": "v347.1: tam sayfa kopyasinda ilk kosu basligi kirpilmasin (omni-paste-parser)"
+    },
+    {
+      "file": "class-history.js",
+      "sha256": "8ffbdd6e5d715f9e39c93071ae0137b846d981d367110bdba33dd8c522cca3d3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "49affaeeec1c77f48db9960d5710c56f511748418c5ce300b38c5f54cbb4bdfe",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/analysis-guard.js",
+      "sha256": "35305aa7dd1e5daa96bea25709d3c7733d46efdac2d9412126bc6dab098edf37",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/autonomous-mesh/class-delta-bot.js",
+      "sha256": "5fbb1293f5c6021a2d7dc8a2aeae6146ace805a0b7f3071728615136a9184361",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/autonomous-mesh/common.js",
+      "sha256": "a8ebf648959e5ffb769b49cd7faac0ea3fe4b2f8929071b31c3feaf150c0faac",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/autonomous-mesh/maiden-bot.js",
+      "sha256": "aee139ec32a1027ac98e5bf262a0229f68e6b6cb3fc0295c337f54883546e055",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/autonomous-mesh/orchestrator.js",
+      "sha256": "b44996133e4668382f3c1ff6b466b409b888e921741f70399cede1c71b486196",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/autonomous-mesh/pedigree-track-bot.js",
+      "sha256": "25aea1a25b4d7d3a600c35338064aa34947a5cd960eee2f807877b5098772031",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/autonomous-mesh/sales-apprentice-bot.js",
+      "sha256": "e4556da79f7f04b638245b84c3cb1197376a29e86d0d7d92aabb3398eefa551d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/autonomous-mesh/track-weather-bot.js",
+      "sha256": "c65903616c86030c46b1dc138b09ae3833db9ab96d9c2941b50edc6ab4cf72a0",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/autonomous-mesh/trackside-micro-signal-bot.js",
+      "sha256": "1aa90099e9ed81b5fe7254c7e74bcece37f5bd9d6c62ef826f339495ea5fa434",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/contextual-learning.js",
+      "sha256": "e6e63a264af4e4a1e430038d4094012aeda09425dc43fb9ae7726e2af585f247",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/contextual-reasoning.js",
+      "sha256": "c5776db49b24c452c5d7a2d4736a202f898b98088dc2c442804cc754de9cffef",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/coupon-context-selection.js",
+      "sha256": "91279a6ee6e99d6aca189dfb2d7e80b67b9c2e9efcd53c809a3f2679b733ba85",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/coupon-engine.js",
+      "sha256": "5f833280eedbeb15c0aaab3b559d2eb732742e03c2a98161235d1fc6bffc939b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/coupon-ladder.js",
+      "sha256": "acfb182ddc7b7ecd2bb03a4ae5fea4f648c7e7d96577408fd669cebd11f1c6a3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/coupon-optimizer.js",
+      "sha256": "d7d057824279e741fbe8ee5f41940a14a2af73898fcb4fcfab5b6a7a68ce3b6f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/coupon-protection.js",
+      "sha256": "81d8fbace7f20ad40c61fa7ee033b740dd7d08eacd703b6a62a8eb269872b0cd",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/db/schema.js",
+      "sha256": "ed0066c57c7d0928873e3d9bda155d9e4dafadaaf4709bcf668d47257a111d16",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/learning-engine.js",
+      "sha256": "0ba1749060e7aed29f9d4a4e5fd0a7901e2da0916e4a79a2977c5dc8ce7048b6",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/learning-storage.js",
+      "sha256": "861e1c0f4bfbba1e4760602a711d8360ae05d9a27f6a2fe8080bda3b02218174",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/live-chain.js",
+      "sha256": "d59dd7a8f8cab244598b8eb4dbb2cc1624a97dfed65cc48de3d6653a9ab8abaa",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/master-audit-gate.js",
+      "sha256": "87a3aa2f708299a9d78d5a6e3254c582d995dbea9c38da448962b30ca45ed6f2",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/race-class-hierarchy.js",
+      "sha256": "ca4cabd904850bcb027110ae78caa2c6a06bc81033a185fde1f8222624b55c89",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/race-commentary.js",
+      "sha256": "cc04975b7efe95654362affdfa465bd917fc503f6472f3ff8c9f82e555db3cd4",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/race-day.js",
+      "sha256": "568652cd8aa7844a393fe323a412cb02e2d2dd03f1167cf88cf2eee7affa0a51",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/race-type-lock.js",
+      "sha256": "6025ee7060a79e00d9759c380e9cbf007183ca3adc8ce3aadc981bc5fb31c10c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/rest-policy.js",
+      "sha256": "7cb1372d70960ff9366f4ac2716a33da8f7e43393981503e987238e473a3c455",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/six-leg-plan-backtest.js",
+      "sha256": "b734ffd518d92d54bada5d58a78b694bbaebf0084917087fbea59303722f1320",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/smart-paste.js",
+      "sha256": "baf9941c579b2a34bb3363b684cc4736bd3ca05e3271a2a2c32be26a46e027ee",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/tjk-csv.js",
+      "sha256": "debcfa80bd2973d8dfcca01c6250184ac7c2e0bdbef4465fdb6b90ca6d5e16d5",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/v309-engine.js",
+      "sha256": "0428b47741e6cd3fb791f37d47742e874307bd0c06a4b03359c39a2eefb3c454",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "lib/workout-bulletin.js",
+      "sha256": "5dc547985ad290d40dfaa46a32080b6bcf71b945c4900757f0d7efcea6e52e3c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "e844433144adec41536f9b28e1f1c66b3bacc95446aaecdc90bbd290c53b6e19",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "parser.js",
+      "sha256": "be469b087a6b0c3718aeeccdd414f21f0e196a45dbc2c0a3c7ad8a20a096883d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "9ce2e3ed169660ebfc7dfae80250d15acc4fc9516a6eea70847b70d9073afc90",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "scripts/core-lock.js",
+      "sha256": "952e46974367c4090235da044246257512e12c1c108dabdb566c48ffce4156da",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "scripts/coupon-gate.js",
+      "sha256": "2268169ae7e7daf287a3dc24ee711b6476aac1cc9a1b45bd83d274a25225e94d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "scripts/ui-browser-health.js",
+      "sha256": "a25913717338bf7e64b2ae3cda150cc55ded0c4eccc02427c4b7259e36d25d7d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "46142bdbd9f68aefd555057834f0c4dbd35160bae1481c7287b7081729aff854",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "src/engine/v309/masterOrchestrator.ts",
+      "sha256": "28eef08b459d80d1be6f90f475d27a10b7ef333472fb30be4442a542a9195840",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)"
+    },
+    {
+      "file": "class-history.js",
+      "sha256": "f1113ee994c469b439af8c1e48443986bc3e6cbea98c1d456f6b1680ad334d66",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0 onaylı denetim onarımı"
+    },
+    {
+      "file": "lib/analysis-guard.js",
+      "sha256": "4e7976f15e48016bfff88573878be2bf23004e74516b176a18f7ebdc67c9b4d4",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0 onaylı denetim onarımı"
+    },
+    {
+      "file": "lib/race-class-hierarchy.js",
+      "sha256": "39d7fbbbf83b1a198ebaf3bf381daf45435320ef35dd7212197c7c1aad95d904",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0 onaylı denetim onarımı"
+    },
+    {
+      "file": "lib/smart-paste.js",
+      "sha256": "dff315cdcbce2f943888bf740695c3048c571a8973643e1986932356d78f84e5",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0 onaylı denetim onarımı"
+    },
+    {
+      "file": "script.js",
+      "sha256": "af4caa626920b8d9669a4b0bf04e0fddff9c164ad7bd4311e7a8aa7f33c25092",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0 onaylı denetim onarımı"
+    },
+    {
+      "file": "scripts/coupon-gate.js",
+      "sha256": "73d251700b6c86bfa5ecc1914db74c25d79bba02a437d56a9c5abf356c5ed698",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0 onaylı denetim onarımı"
+    },
+    {
+      "file": "scripts/ui-browser-health.js",
+      "sha256": "38cafc56a24f6dce52b3d4988a50392f0623a37c6bb66731a56e7aaa00e8cfc6",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v348.0 onaylı denetim onarımı"
     }
   ]
 }

@@ -37,7 +37,7 @@ Anayasayı değiştirmek serbesttir; çekirdeği ve kilidi değiştirmek **onay 
 ### 1.4 Kupon optimizasyonu, KURAL A monotonluk ve bütçe dengesi
 - **Model lideri asla düşmez:** bir ayakta `modelShare` sırası 1. olan at, bütçe veya altılı seçimi değiştiğinde kupondan çıkarılmaz. Kuponun ilk N atı her zaman modelin ilk N atıdır (`lib/coupon-protection.js` `rankUnits`: `modelShare → score → ad(tr-TR) → indeks`).
 - **Kaos ayak tek ata inmez (KURAL B):** `noSingle` / `chaosLeg` / `preventSingle` işaretli ayağa 1 at yazılmaz. Kaos kümesi tek kaynaktan gelir: `lib/chaos-legs.js`.
-- **KURAL A monotonluk:** varsayılan modda bütçe artınca hiçbir ayağın at sayısı **azalmaz**. Genişleme adım listesi bütçeden bağımsızdır ve sığmayan ilk adımda durulur (`lib/column-allocation.js` `stepList` / `allocate`). Atlama (skip) yalnız opt-in "Bütçeyi tam doldur" (`fillAllocate`) yolunda yapılır.
+- **KURAL A monotonluk:** varsayılan modda bütçe artınca hiçbir ayağın at sayısı **azalmaz**. Adım listesi, robot adayları ve özel seçimler bütçeden ÖNCE belirlenir; sığmayan ilk adımda durulur (`lib/coupon-ladder.js`). "Bütçeyi tam doldur" dahil bütün modlarda hiçbir at düşmez.
 - **Bütçe şeffaflığı:** plan `unusedBudget` + `nextStep` döndürür; kart `Kullanılmayan: X TL · bir sonraki adım Y TL (N. ayak a→b)` yazar. `total + unused === budget` değişmezi korunur.
 - **Orta bütçede gerçek banko + zorlu ayağa yükleme (v307):** net üstünlük (`AGF lideri ≥ %45` **veya** model farkı ≥ 25 ve lider payı ≥ %40), `noSingle`/kaos değilse ayak **1 ata kilitlenir** (`bankoLocked`). Kilitli ayak `bankoCandidate` olarak işaretlenir, 3. atı 0,25 katsayısıyla geri plana düşer; tasarruf edilen kolonlar `riskLeg` (2,5 katsayı) zorlu ayaklara — **Şartlı 1 / Maiden / kalabalık Handikap** — yazılır. Korumalı taban (model #2 = piyasa #2 ve ilk-2 AGF ≥ %60; 1900 m+ Kum en yüksek HP) **her zaman üstündür**. En fazla **2** banko (`lib/banko-cap.js`).
 - **Etiket ↔ at sayısı:** `Banko=1 · Daha net=2-3 · Zorlu=3-4 · Kaos≥4`; "Kaos ayak" etiketi 4'ten az atlı ayağa verilemez (`lib/v290-locks.js` `labelForCount`).
@@ -49,7 +49,7 @@ Anayasayı değiştirmek serbesttir; çekirdeği ve kilidi değiştirmek **onay 
 2. **Uydurma mod/terim yasağı.** Kullanıcının yazdığı kısaltmaları yanlış yorumlayıp koda hayali modlar ("V-A / V-B Modu" gibi) ekleme. Sistemde olmayan ekran/panel/özellik uydurma.
 3. **Sıfır/boş veri ve aşırı bonus yasağı.** Panelde görünen her metrik gerçek hesaplamadan gelir. Yan sinyal katmanlarının (`lib/race-edge-protection.js` `edgeModeD`/idman-jokey, `lib/pedigree-signals.js`) bir ata eklediği **toplam** puan farkı en fazla **±4.0** puandır (`MAX_SIDE_DELTA`, `capSideSignals`). Çekirdek sıralama ezilmez.
 4. **Yorum kanıtı korunur.** `lib/race-commentary.js` Türkçe kanıt cümleleri aynen korunur; veri yoksa cümle **yazılmaz** (uydurma yok).
-5. **Dondurulmuş çekirdek (18 dosya).** `lib/frozen-manifest.json`: `scoring.js`, `parser.js`, `lib/coupon-optimizer.js`, `lib/pipeline.js`, `lib/ekuri.js`, `lib/small-kurgu.js`, `lib/probability-calibration.js`, `lib/harville.js`, `lib/jockey-pair.js`, `lib/coupon-protection.js`, `scripts/model-gate.js`, `lib/engine/*.js`, `lib/state-schema.js`, `lib/chaos-legs.js`, `lib/column-allocation.js`. Hash değişecekse manifest **aynı commit'te** bilinçli güncellenir.
+5. **Dondurulmuş çekirdek (18 dosya).** `lib/frozen-manifest.json`: `scoring.js`, `parser.js`, `lib/coupon-optimizer.js`, `lib/pipeline.js`, `lib/ekuri.js`, `lib/coupon-ladder.js`, `lib/probability-calibration.js`, `lib/harville.js`, `lib/jockey-pair.js`, `lib/coupon-protection.js`, `scripts/model-gate.js`, `lib/engine/*.js`, `lib/state-schema.js`, `lib/chaos-legs.js`, `lib/column-allocation.js`. Hash değişecekse manifest **aynı commit'te** bilinçli güncellenir.
 6. **Sistem kilidi.** Üretim yüzeyinin tamamı `lib/system-lock.json` ile hash'lenir. Onaylı değişiklik: `node scripts/lock-system.js --approve "<gerekçe>" --by "<onaylayan>"`. Onaysız değişiklik `lock:verify` ve `npm test` kırmızı olur.
 7. **Birim fiyat kilidi.** Yerli **1.25 TL** / yabancı **1.00 TL** otomatik algılaması elle seçime veya etikete bağlanamaz; yalnız `lib/unit-price.js` karar verir.
 8. **Sürüm hizası.** `service-worker.js` `CACHE_NAME`, `index.html` rozeti (`Sürüm vNNN`), `script.js` `APP_VERSION` ve `AGENTS.md` `- Cache:` satırı **aynı** sürümü taşır (`lib/release-guards.test.js` pinler). İstemci varlığı değiştiyse üçü birlikte artırılır; yalnız `.md`/test değiştiyse artırılmaz.
@@ -60,7 +60,7 @@ Anayasayı değiştirmek serbesttir; çekirdeği ve kilidi değiştirmek **onay 
 
 ### 3.1 İstemci ve yayın
 - `index.html` — tek sayfa arayüzü; sekmeler Bülten → Kurgu → Analiz → Sonuç; sürüm rozeti `#buildVersion`.
-- `script.js` — canlı akış: parse → `scoreRace` → `maiden` → `race-edge-protection` → `capSideSignals` → `legsToPicks` → kupon; arayüz render, kayıt, birim fiyat ipucu.
+- `script.js` — canlı akış: parse → `scoreRace` → `lib/live-chain.js` (`rank`, `picks`) → `lib/coupon-ladder.js` (`plan`); arayüz render, kayıt, birim fiyat ipucu.
 - `service-worker.js` — `CACHE_NAME = race-analysis-shell-vNNN`; her dosyayı ayrı önbelleğe alır, `skipWaiting`/`claim`.
 - `vercel.json` — 8 serverless fonksiyon + gateway rewrite'ları (Hobby sınırı 12).
 - `package.json` — komutlar: `test`, `build`, `lock:verify`, `coupon:gate`, `verify:engine`, `ui:health`, `ui:health:browser`, `smoke`, `v290:health`, `rules:check`.
@@ -87,6 +87,9 @@ Anayasayı değiştirmek serbesttir; çekirdeği ve kilidi değiştirmek **onay 
 - `lib/pipeline.js` — **tek orkestratör**: `buildCouponLeg → legsToPicks → planCoupon`; `runAnalysisPipeline` (test/smoke yolu), `ANALYSIS_STAGES`, `stageErrors`.
 - `lib/coupon-protection.js` — canlı kupon çekirdeği: `rankUnits`, `bankoLockOf`, `singleFloorOf`, `legsToPicks`, `planProtected`, `planCoupon`, `budgetScalingViolations`.
 - `lib/column-allocation.js` — KURAL A monoton dağıtıcı: `stepList`, `allocate`, `fillAllocate`; `BANKO_PRIORITY = 0.25`, `RISK_PRIORITY = 2.5`.
+- `lib/live-chain.js` — canlı sıralama zinciri; toplam robot etkisi ±4, PUAN ve Model % aynı son puandan. `scripts/coupon-gate.js` aynı zinciri ölçer.
+- `lib/coupon-ladder.js` — canlı kupon merdiveni (4 kurgu modu + tam dolgu, KURAL A).
+- `lib/rest-policy.js` — uzun ara (KGS) puanı, tek kaynak. `lib/race-class-hierarchy.js` — koşu türü sırası, tek kaynak. `lib/race-day.js` — biten koşular ve altılı durumu.
 - `lib/chaos-legs.js` — kaos kümesi (tek kaynak).
 - `lib/banko-cap.js` — en fazla 2 banko.
 - `lib/v290-locks.js` — `labelForCount`, değer/sahte favori, tempo çakışması.

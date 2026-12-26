@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "Yarış Robotu — Analiz ve Kurgu",
+  "name": "Yarış Robotu",
   "short_name": "Yarış Robotu",
   "description": "Yarış bülteni analizi ve kurgu senaryoları.",
   "start_url": "/?source=pwa",

@@ -10,7 +10,7 @@ test('index.html keeps element IDs unique and retains the coupon result controls
   assert.deepEqual([...new Set(duplicates)], []);
   assert.match(html, /id="manualCouponForm"/);
   assert.match(html, /id="ogrenmeLogAlani"/);
-  assert.equal((html.match(/<option value="(?:first|second|third|fourth|fifth|sixth)"/g) || []).length, 6);
+  assert.equal((html.match(/<option value="(?:first|second|third|fourth|fifth|sixth)"/g) || []).length, 2, 'yalnız 1. ve 2. Altılı');
   assert.match(html, /<option value="suggested">/);
 });
 
@@ -74,7 +74,6 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(serviceWorker, /lib\/pedigree-dosage\.js/);
   assert.match(serviceWorker, /lib\/result-context\.js/);
   assert.match(serviceWorker, /lib\/pre-race-check\.js/);
-  assert.match(serviceWorker, /kurgu\/app\.js/);
   assert.match(serviceWorker, /race-analysis-shell-v\d+/);
   assert.doesNotMatch(html, /id="recalculateCouponButton"/);
   assert.doesNotMatch(html, /id="couponModeInput"/);
@@ -89,7 +88,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.doesNotMatch(kurguPanel, /id="butceInput"/);
   assert.doesNotMatch(kurguPanel, /id="budgetLadderInput"/);
   assert.doesNotMatch(html, /id="kuponAlani"|id="couponBuilderCard"|id="couponCreateStatus"/);
-  assert.match(script, /window\.RacePipeline\.planCoupon/);
+  assert.match(script, /window\.RaceCouponLadder\.plan/);
   // P0-2: tek dağıtıcı — pipeline artık canlı koruma planlayıcısına delege eder; eski
   // coupon-optimizer planlayıcıları canlı akışta çağrılmaz (yalnız six-leg-plan-backtest kıyası).
   assert.match(pipelineSource, /protection\.planCoupon\(picks, budget, unit, mode, options\)/);
@@ -104,7 +103,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /Kupon planları · bütçeli geçmiş test/);
   // The backtest must report the LIVE coupon (coupon-protection planProtected), not only the older
   // balanced/hunter plans, so its hit rate matches the coupon the app actually prints.
-  assert.match(script, /Kupon koruması \(canlı kupon\)/);
+  assert.match(script, /Kupon koruması \(canlı kurucu\)/);
   assert.match(script, /const guarded = row\.guarded \|\| \{\}/);
   assert.doesNotMatch(html, /id="venueSelect"/);
   assert.doesNotMatch(html, /Otomatik algıla/);
@@ -175,24 +174,6 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(html, /\.commentary-horse p,\.coupon-leg-reason,\.pool-value-line\{content-visibility:auto/);
 });
 
-test('main app links to the Kurgu Studio and its assets are present', () => {
-  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
-  const studioHtml = fs.readFileSync(require('node:path').join(__dirname, 'kurgu/index.html'), 'utf8');
-  const studioApp = fs.readFileSync(require('node:path').join(__dirname, 'kurgu/app.js'), 'utf8');
-
-  assert.match(html, /href="\/kurgu\/"/);
-  assert.match(studioHtml, /id="outlineButton"/);
-  assert.match(studioHtml, /id="createDraftButton"/);
-  assert.match(studioHtml, /id="googleSignInButton"/);
-  assert.match(studioHtml, /id="passwordInput"/);
-  assert.match(studioHtml, /id="passwordSignInButton"/);
-  assert.match(studioHtml, /id="passwordSignUpButton"/);
-  assert.match(studioApp, /signInWithGoogle/);
-  assert.match(studioApp, /signInWithPassword/);
-  assert.match(studioApp, /createUserWithPassword/);
-  assert.match(studioApp, /async function createDraftText/);
-  assert.match(studioApp, /elements\.createDraftButton\.addEventListener\('click', createDraftText\)/);
-});
 
 test('only release branches are merged to main and trigger Vercel production', () => {
   const workflow = fs.readFileSync(require('node:path').join(__dirname, '.github/workflows/auto-deploy.yml'), 'utf8');
@@ -365,19 +346,11 @@ test('the coupon card states whether the market is concentrated or diffuse', () 
   assert.match(html, /\.coupon-auto-mode\{/);
 });
 
-test('the protected coupon is labelled Kupon koruması, never Kırılma kurgusu', () => {
+test('the coupon card explains itself once and never as an old plan mode', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  // planProtected sets plan.mode = "break" only so its single-horse legs pass verifyPlan; the
-  // descriptive label must come from selectedMode ("guarded"). Reading plan.mode first made the
-  // protected coupon call itself "Kırılma kurgusu" while its own description said "Kupon koruması".
-  assert.match(script, /mode: selectedMode \|\| plan\.mode/);
-  assert.doesNotMatch(script, /mode: plan\.mode \|\| selectedMode/);
-  // Exactly one explanation per mode: the guarded plan gets the "Kupon koruması" note and no
-  // duplicate "Sistem seçimi" line; fallback modes get the "Sistem seçimi" line and no false
-  // "Kupon koruması" claim.
-  assert.match(script, /coupon\.autoMode && coupon\.mode !== "guarded"/);
-  assert.match(script, /coupon\.mode === "guarded"/);
-  assert.match(script, /<strong>Kupon koruması\.<\/strong>/);
+  assert.match(script, /mode: planned\.selectedMode/);
+  assert.match(script, /"Maksimum kapsam\." : "Kupon koruması\."/);
+  assert.doesNotMatch(script, /Kırılma kurgusu|coupon\.mode === "(?:break|sixHunter)"/);
 });
 
 test('the archive and learning panels never open with a loading label that cannot resolve', () => {
@@ -441,12 +414,9 @@ test('the tempo proxy labels the field from timePace without inventing style dat
   assert.match(sw, /\.\/lib\/tempo-proxy\.js/);
 });
 
-test('the coupon card states the fixed top-N protection rule', () => {
+test('the coupon card states the monotone rule (KURAL A)', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  assert.match(script, /Kupon koruması/);
-  assert.match(script, /model puanına göre sabittir/);
-  assert.match(script, /Kolonlar AGF kapsamına göre en geniş ayağa yığılır/);
-  assert.match(script, /güçlü piyasa favorileri tek-iki ata iner/);
+  assert.match(script, /Her ayağın at sırası bütçeden bağımsızdır; bütçe artınca yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz\./);
 });
 
 test('the archive sync pages at 500 rows and labels a snapshot fallback', () => {
@@ -551,7 +521,7 @@ test('coupon protection, ranking-change warning and post-race self-audit are wir
   assert.doesNotMatch(html, /V-A|V-B|couponProtectionMode/);
   assert.doesNotMatch(script, /V-A|V-B|couponProtectionMode|protectionMode/);
   assert.match(html, /id="rankingChangeWarning"/);
-  assert.match(script, /window\.RaceCouponProtection/);
+  assert.match(script, /window\.RaceCouponLadder/);
   assert.match(script, /window\.RaceRankingWatch/);
   assert.match(script, /updateRankingChangeWarning\(lastAnalysis/);
   assert.match(script, /window\.RaceCouponSelfAudit/);
@@ -579,21 +549,14 @@ test('the detailed table shows real galop, tempo, ideal distance and history val
   assert.match(fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8'), /lib\/dosage-live\.js/);
 });
 
-test('a budget below the two-pick floor builds a budget-fit coupon and the safe-floor card', () => {
+test('a budget below the two-pick floor still shows a coupon plus the safe-floor card', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  // v310: the protected planner refuses below the safe floor (Cranbourne 80 TL / 144 columns).
-  // The UI must not dead-end a small budget: it builds the budget-fit plan (economy, high risk)
-  // and attaches the protected safe-floor coupon as a second card.
-  assert.match(script, /const floorBlocked = Number\.isFinite\(planned\.minimumColumns\) && Number\.isFinite\(planned\.maxColumns\)/);
-  assert.match(script, /window\.RaceBudgetFit\.build\(picks, budget, unit\)/);
-  assert.match(script, /economy: true,/);
-  assert.match(script, /safeMinimumColumns/);
+  assert.match(script, /if \(planned\.economy\) \{/);
   assert.match(script, /safeCoupon/);
   assert.match(script, /Girilen bütçe güvenli tabanın/);
   assert.match(script, /Önerilen Güvenli Taban Kuponu/);
   assert.match(script, /data-budget-fit="1"/);
   assert.match(script, /Ekonomik kurgu · yüksek risk/);
-  assert.match(script, /Ekonomik kurgu\.<\/strong> Bütçe iki-at güvenli tabanının altında/);
 });
 
 
@@ -633,7 +596,7 @@ test("v346: the display is ordered by MODEL score, never by AGF/market rank", ()
   const source = fs.readFileSync(require("node:path").join(__dirname, "script.js"), "utf8");
   assert.doesNotMatch(source, /sortByMarketRank\(/, "piyasa sıralaması sıralama anahtarı olamaz");
   assert.doesNotMatch(source, /ranked\.marketFirst = /, "piyasa-sırası notu kaldırıldı");
-  assert.match(source, /const displayRanked = engineRanked;/, 'sıralama doğrudan model puanı sırasıdır');
+  assert.match(source, /const finalRanked = chain\.ranked;/, 'gösterim ve kupon aynı son puan sırasını okur');
 });
 
 test('the unit price is detected on paste and reset on paste and clear', () => {
@@ -755,7 +718,7 @@ test('the intelligence layer is loaded, isolated and rendered behind a guard', (
   assert.match(script, /window\.RaceActiveTrack\?\.resolve\?\.\(text, \{ venues \}\)/);
   assert.match(script, /window\.RaceForeignRace\?\.applyScratches\?\.\(parsed\.races\)/);
   assert.match(script, /window\.RaceForeignRace\?\.applyPoolAgf/);
-  assert.match(script, /buildCoupon\(pool\.legs, effectiveBudget, unit, "auto", pool\.ordinal, prepared\?\.picks \? \{ picks: prepared\.picks \} : \{\}\)/);
+  assert.match(script, /buildCoupon\(pool\.legs, effectiveBudget, unit, pool\.ordinal\)/);
   assert.match(script, /Kulvar \+ kilo/);
   assert.match(script, /Yabancı yarış sinyali/);
   assert.match(script, /Satış koşusu:/);
@@ -777,10 +740,10 @@ test('the edge protection layer is visible, isolated and loaded before script.js
   assert.match(worker, /"\.\/lib\/race-edge-protection\.js"/);
   assert.match(html, /\.edge-protection\{/);
   assert.match(html, /\.edge-protection-badge\{/);
-  assert.match(script, /const edgeProtectedRanked = window\.RaceFeatureFlags && window\.RaceFeatureFlags\.isEnabled\("raceEdgeProtection"\) === false/);
-  assert.match(script, /window\.RaceErrorBoundary\?\.guard\("raceEdgeProtection", \(\) => window\.RaceEdgeProtection\?\.protectRanking/);
-  assert.match(script, /window\.RaceErrorBoundary\?\.guard\("raceEdgeProtectionLeg", \(\) => window\.RaceEdgeProtection\?\.protectLeg/);
-  assert.match(script, /window\.RaceErrorBoundary\?\.guard\("raceEdgeProtectionPicks", \(\) => window\.RaceEdgeProtection\.applyToPicks/);
+  const chain = fs.readFileSync(path.join(__dirname, 'lib/live-chain.js'), 'utf8');
+  assert.match(chain, /step\('raceEdgeProtection', 'raceEdgeProtection'/);
+  assert.match(chain, /safely\('raceEdgeProtectionLeg'/);
+  assert.match(chain, /safely\('raceEdgeProtectionPicks'/);
   assert.match(script, /const edgeProtectionNote = edgeProtectionMarkup\(ranked\)/);
   assert.match(script, /\$\{edgeProtectionNote\}/);
   assert.match(script, /\$\{edgeProtectionBadge\(horse\)\}/);
@@ -821,14 +784,11 @@ test('the coupon card reports the unused budget and the opt-in full-fill toggle 
   assert.match(script, /Kullanılmayan: \$\{unused\.toFixed\(2\)\} TL · bir sonraki adım \$\{next\.cost\.toFixed\(2\)\} TL \(\$\{next\.leg\}\. ayak \$\{next\.from\}→\$\{next\.to\}\)/);
   assert.match(script, /const budgetFillMarkup = budgetFillNote/);
   assert.match(script, /\$\{budgetFillMarkup\}/);
-  assert.match(script, /unusedBudget: Number\.isFinite\(plan\.unusedBudget\) \? plan\.unusedBudget : null, nextStep: plan\.nextStep \|\| null, fullFill: Boolean\(plan\.fullFill\)/);
+  assert.match(script, /unusedBudget: plan\.unusedBudget,\s*nextStep: plan\.nextStep,\s*fullFill: plan\.fullFill/);
   // P0-1: opt-in anahtar (varsayılan KAPALI) ve planOptions'a taşınması.
   assert.match(html, /id="fullFillToggle" type="checkbox"/);
   assert.match(html, /Bütçeyi tam doldur \(maksimum kapsam\)/);
-  assert.match(script, /const fullFill = document\.getElementById\("fullFillToggle"\)\?\.checked === true/);
-  // v309 dolguyu devralır: anahtar v300 fillAllocate yerine DP hedefini sıkılaştırır.
-  assert.match(script, /const v309Filling = activeEngineMode\(\) === "v309" && Boolean\(window\.RaceV309\?\.fillBudget\)/);
-  assert.match(script, /const planOptions = \{ smallSix: smallSixMode, surpriseCount, fullFill: v309Filling \? false : fullFill \};/);
+  assert.match(script, /fullFill: document\.getElementById\("fullFillToggle"\)\?\.checked === true/);
   assert.match(script, /\$\("fullFillToggle"\)\?\.addEventListener\("change", refreshKurgu\)/);
   // Varsayılan koruma notu hâlâ yazılı (KURAL A kapanmıyor).
   assert.match(html, /KURAL A/);
@@ -897,7 +857,7 @@ test('v303: deterministic race commentary is wired into analysis and coupon card
   assert.match(html, /\.commentary-horse/);
 });
 
-test('v303 final: analysis starts without waiting for the archive and caps banko legs at two', () => {
+test('v303 final: the first analysis waits for the archive within a bound and caps banko legs at two', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const script = fs.readFileSync(path.join(__dirname, 'script.js'), 'utf8');
@@ -905,9 +865,10 @@ test('v303 final: analysis starts without waiting for the archive and caps banko
   const commentary = fs.readFileSync(path.join(__dirname, 'lib/race-commentary.js'), 'utf8');
   assert.match(bankoCap, /const MAX_BANKO_LEGS = 2/);
   assert.match(bankoCap, /slice\(0, MAX_BANKO_LEGS\)/);
-  assert.match(script, /window\.RaceBankoCap\.cap\(picks\)/);
-  assert.match(script, /Arşiv arka planda hazırlanacak; analiz başlıyor/);
-  assert.doesNotMatch(script, /archiveTimedOut|Geçmiş analiz verisi hazırlanıyor/);
+  assert.match(fs.readFileSync(path.join(__dirname, 'lib/live-chain.js'), 'utf8'), /bankoCap\?\.cap\(list\)/);
+  // İlk analiz at geçmişiyle yapılır; arşiv gecikirse süre sınırı analizi kilitlemez ve not yazılır.
+  assert.match(script, /await waitForArchive\(/);
+  assert.match(script, /data-archive-late/);
   assert.match(script, /if \(!workoutText\) \{\s*await enrichWithWorkouts/);
   assert.match(script, /raceSummary\?\.\(race, ranked, \{ foreign, venue: lastCommentaryVenue \}\)/);
   assert.match(script, /couponCommentary\?\.\(coupon, commentaryRaces, \{ foreign, venue: lastCommentaryVenue \}\)/);
@@ -920,14 +881,9 @@ test('v301: workout and missing-time layers are additive and never bypass the gu
   const path = require('node:path');
   const script = fs.readFileSync(path.join(__dirname, 'script.js'), 'utf8');
   // İdman katmanı v290'dan SONRA, kupon/eküri yolundan ÖNCE çalışır ve hata sınırıyla sarılır.
-  assert.match(script, /const workoutRanked = window\.RaceFeatureFlags\?\.isEnabled\?\.\("workoutBoost"\) === false/);
-  assert.match(script, /guard\("workoutBoost", \(\) => window\.RaceWorkoutBulletin\?\.protectRanking/);
-  assert.match(script, /guard\("missingTimeEstimate", \(\) => window\.RaceDistanceEstimate\?\.protectRanking/);
-  // v307: yan sinyal tavanı (capSideSignals) idman/tahmin katmanlarından SONRA uygulanır ve
-  // gösterim sırası bu çıktıdan üretilir.
-  assert.match(script, /const cappedRanked = window\.RaceEdgeProtection\?\.capSideSignals/);
-  assert.match(script, /const engineRanked = applyV309Stage\(race, cappedRanked\)/);
-  assert.match(script, /const displayRanked = engineRanked;/);
+  const chain = fs.readFileSync(path.join(__dirname, 'lib/live-chain.js'), 'utf8');
+  assert.ok(chain.indexOf("step('v290Marks'") < chain.indexOf("step('workoutBoost'"), 'idman katmanı v290 rozetinden sonra çalışır');
+  assert.ok(chain.indexOf("step('missingTimeEstimate'") < chain.indexOf("safely('settle'"), 'toplam ±4 tavanı en son uygulanır');
   // Yapıştırılan idman ayrıştırmadan önce ayrılır; parser idman satırlarını at saymaz.
   assert.match(script, /omniSplitFor\(bulletinRawInput\)/);
   assert.match(script, /const parsed = parseRaces\(bulletinText, \{ venue, alreadySplit: true \}\)/);

@@ -1,4 +1,4 @@
-# KURULUM VE KURTARMA (v347.1)
+# KURULUM VE KURTARMA (v348.0)
 
 Bu depo **tek başına çalışır**: GitHub'dan indirilen (ZIP veya `git clone`) her sürüm, OpenHands
 veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağımlılığı yoktur.
@@ -12,7 +12,8 @@ veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağıml�
 | Bülten ayrıştırıcı | `parser.js` | TJK program/sonuç/bülten → JSON (deterministik) |
 | Birim fiyat | `lib/unit-price.js` | Yerli **1,25 TL** / yabancı **1,00 TL** otomatik |
 | Puanlama çekirdeği | `scoring.js` | 22 ölçüt, mahsup/kapsam, olasılık |
-| Kupon çekirdeği | `lib/coupon-protection.js`, `lib/column-allocation.js` | KURAL A/B, kolon dağıtımı |
+| Canlı sıralama | `lib/live-chain.js` | Robot katmanları, ±4 tavan, Model % |
+| Kupon çekirdeği | `lib/coupon-ladder.js`, `lib/coupon-protection.js`, `lib/column-allocation.js` | KURAL A/B, kurgu modları |
 | Öğrenme hafızası | `lib/learning-storage.js` + Supabase `learning_state` | Cihazlar arası senkron |
 | **Canlı Şef** | `api/astra-orchestrator.js` (`gpt-6.3-astra`) | Derin yorum + son onay |
 | **Yerel uzman kopyası** | `lib/local-astra-core.js` (`localAstraCore`) | Aynı rapor, **ücretsiz/çevrimdışı**, deterministik |
@@ -22,6 +23,17 @@ veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağıml�
 “Aktif motor: Orijinal Uzman Kopyası (localAstraCore)” rozeti görünür. Puanlama, kolon dağıtımı,
 birim fiyat ve 6/6 matematiği iki motorda da **aynı çekirdekten** gelir; iki motor yalnız
 *yorum ve risk* katmanıdır.
+
+### v348.0 yenilikleri (17 maddelik denetim onarımı)
+
+| Konu | Ne değişti |
+|---|---|
+| Yarış günü | Biten koşular bülteni bloke etmez; başlamış altılı "Süresi Geçti / Tamamlandı" olur, bütçe açık altılıya gider. |
+| Kupon | Kurgu modları ve tam dolgu gerçekten çalışır; bütçe artınca hiçbir at düşmez. Yalnız 1. ve 2. Altılı. |
+| Puanlama | `scoring.js` değişmedi. Robot katmanlarının toplam etkisi ±4 puan; PUAN ve Model % aynı sırada. |
+| Sınıf | G1 … Satış 1 sıralaması tek kaynakta; sınıf düşen/çıkan atlar muhakeme ve yorumda yazılır. |
+| Öğrenme | Aynı koşu iki kez sayılmaz; robot isabeti şans payıyla kıyaslanır; arşiv karnesi eklendi. |
+| Kaldırılan | `/kurgu/` hikâye sayfası ve API'si. Veritabanındaki eski taslak tablosuna dokunulmadı. |
 
 ### v347.0 yenilikleri (okuma kutusu + hafıza + yerel kurulum)
 

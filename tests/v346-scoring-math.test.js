@@ -143,7 +143,7 @@ test('v346 KGS: bültende geçerli KGS varsa arşiv hesabı onu EZMEZ, arşivde 
 test('v346 SIRALAMA: model puanı tek anahtar, piyasa sıralaması kaldırıldı', () => {
   const script = read('script.js');
   assert.doesNotMatch(script, /sortByMarketRank\(/, 'piyasa sıralaması sıralama anahtarı olamaz');
-  assert.match(script, /const displayRanked = engineRanked;/, 'gösterim sırası model puanı sırasıdır');
+  assert.match(script, /const finalRanked = chain\.ranked;/, 'gösterim ve kupon aynı son puan sırasını okur');
 
   // AGF'si olmayan at sona ATILMAZ: puanı yüksekse üste çıkar.
   const race = {

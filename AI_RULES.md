@@ -9,7 +9,7 @@ kapılarıyla makine tarafından da denetlenir.
 ## KURAL 1 — Çekirdek motor kilitli
 Kullanıcı açıkça **"KİLİDİ AÇ"** demedikçe `lib/engine/` altındaki hiçbir dosyaya dokunma.
 Aynı kilit `lib/state-schema.js`, `lib/coupon-protection.js`, `scoring.js`, `parser.js`,
-`lib/coupon-optimizer.js`, `lib/pipeline.js`, `lib/ekuri.js`, `lib/small-kurgu.js`,
+`lib/coupon-optimizer.js`, `lib/pipeline.js`, `lib/ekuri.js`, `lib/coupon-ladder.js`,
 `lib/probability-calibration.js`, `lib/harville.js`, `lib/jockey-pair.js` ve
 `scripts/model-gate.js` için de geçerlidir (bkz. `lib/frozen-manifest.json`).
 

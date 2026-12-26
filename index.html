@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="./horse-icon-192.png">
   <link rel="apple-touch-icon" sizes="512x512" href="./horse-icon-512.png">
   <meta name="description" content="Yarış Robotu: deterministik bülten analizi, kupon kurgusu ve sonuç öğrenmesi.">
-  <title>Yarış Robotu — Analiz ve Kurgu</title>
+  <title>Yarış Robotu</title>
   <style>
     :root{color-scheme:dark;--bg:#0b1220;--surface:#111c2e;--surface2:#16243a;--line:#26364e;--text:#edf3fb;--muted:#9aabc1;--accent:#68a9ff;--green:#35c793;--amber:#f3b84f;--red:#f07474}
     *{box-sizing:border-box}
@@ -367,7 +367,6 @@
     <header class="topbar">
       <div class="brand"><div class="mark" aria-hidden="true">YR</div><div><p class="eyebrow">Yarış Robotu</p><h1>Analiz ve Kurgu</h1></div></div>
       <div class="actions">
-        <a class="btn secondary" href="/kurgu/">Kurgu stüdyosu</a>
         <button class="btn secondary" id="installAppBtn" type="button" aria-label="Uygulamayı ana ekrana ekle" hidden>Ana ekrana ekle</button>
         <span class="status" id="appStatus" role="status" aria-live="polite">● Başlatılıyor…</span>
       </div>
@@ -424,9 +423,9 @@
       </section>
       <details class="card kurgu-advanced-card">
         <summary>Gelişmiş kurgu ayarı</summary>
-        <label class="control"><small>Küçük 6/6 modu</small><select id="smallSixMode"><option value="form" selected>Form wildcard (önerilen)</option><option value="form+surprise">Form + Sürpriz adayı (2)</option><option value="form+surprise4">Form + Sürpriz adayı (4)</option><option value="standard">Standart (en ucuz)</option></select></label>
-        <label class="control" for="fullFillToggle"><small>Bütçeyi tam doldur (maksimum kapsam)</small><span class="checkbox-row"><input id="fullFillToggle" type="checkbox" autocomplete="off"> <span>Kolonları hedef bütçeye kadar kullan; kalan boşluğu kapatmak için sığmayan adımı atla.</span></span></label>
-        <p class="hint">Varsayılan (kapalı): her koşunun model sıralaması sabittir ve bütçe artışı sayaçları tek yönlü artırır (KURAL A). Açık: “maksimum kapsam” modu, bütçeyi son kolona kadar kullanır; bu modda sayaçlar bütçeyle tek yönlü artmayabilir ve kupon kartı bunu yazar.</p>
+        <label class="control"><small>Kurgu modu</small><select id="smallSixMode"><option value="form" selected>Form wildcard (önerilen)</option><option value="form+surprise">Form + Sürpriz adayı (2)</option><option value="form+surprise4">Form + Sürpriz adayı (4)</option><option value="standard">Standart (yalnız model sırası)</option></select></label>
+        <label class="control" for="fullFillToggle"><small>Bütçeyi tam doldur (maksimum kapsam)</small><span class="checkbox-row"><input id="fullFillToggle" type="checkbox" autocomplete="off"> <span>Her adımda kolon başına en çok kapsam kazandıran atı ekler; bütçe artınca seçili at düşmez.</span></span></label>
+        <p class="hint">Varsayılan (kapalı): her koşunun model sıralaması sabittir ve bütçe artışı sayaçları tek yönlü artırır (KURAL A). Açık: bütçeye sığan en geniş kademe kullanılır. İki durumda da bütçe artınca önceki kupondaki hiçbir at çıkmaz.</p>
       </details>
       <div id="astraPanelKurgu" class="astra-panel" role="status" aria-live="polite"></div>
       <div id="sixOfSixAdvice" class="kurgu-coupons" aria-live="polite"></div>
@@ -560,7 +559,7 @@
             <div class="controls">
               <label class="control"><small>Tarih</small><input type="date" id="manualCouponDate" required></label>
               <label class="control"><small>Hipodrom</small><input type="text" id="manualCouponCity" maxlength="80" placeholder="Örn. Dundalk"></label>
-              <label class="control"><small>Altılı</small><select id="manualCouponPool"><option value="first">Birinci altılı</option><option value="second">İkinci altılı</option><option value="third">Üçüncü altılı</option><option value="fourth">Dördüncü altılı</option><option value="fifth">Beşinci altılı</option><option value="sixth">Altıncı altılı</option></select></label>
+              <label class="control"><small>Altılı</small><select id="manualCouponPool"><option value="first">Birinci altılı</option><option value="second">İkinci altılı</option></select></label>
               <label class="control"><small>Kupon maliyeti (TL)</small><input type="text" id="manualCouponCost" inputmode="decimal" required></label>
               <label class="control"><small>Durum</small><select id="manualCouponStatus"><option value="suggested">Öneri · oynanmadı</option><option value="pending">Oynandı · sonuç bekleniyor</option><option value="won">Ödeme aldı</option><option value="lost">İsabetsiz</option><option value="carryover">Devretti</option></select></label>
               <label class="control"><small>Alınan ödeme (TL)</small><input type="text" id="manualCouponPayout" inputmode="decimal" value="0" required></label>
@@ -644,6 +643,8 @@
   <script src="/lib/form-parser.js"></script>
   <script src="/lib/banko-decision.js"></script>
   <script src="/scoring.js"></script>
+  <script src="/lib/race-class-hierarchy.js"></script>
+  <script src="/lib/rest-policy.js"></script>
   <script src="/class-history.js"></script>
   <script src="/lib/pedigree-history.js"></script>
   <script src="/lib/pedigree-signals.js"></script>
@@ -668,10 +669,10 @@
   <script src="/lib/distance-time-estimate.js"></script>
   <script src="/lib/bulletin-status.js"></script>
   <script src="/lib/bulletin-session.js"></script>
-  <script src="/lib/budget-fit-coupon.js"></script>
   <script src="/lib/race-commentary.js"></script>
   <script src="/lib/pipeline.js"></script>
   <script src="/lib/coupon-protection.js"></script>
+  <script src="/lib/coupon-ladder.js"></script>
   <script src="/lib/banko-cap.js"></script>
   <script src="/lib/state-schema.js"></script>
   <script src="/lib/engine/normalize.js"></script>
@@ -714,7 +715,6 @@
   <script src="/lib/pre-race-check.js"></script>
   <script src="/lib/result-context.js"></script>
   <script src="/firebase-memory-loader.js"></script>
-  <script src="/lib/small-kurgu.js"></script>
   <script src="/lib/archive-numbering.js"></script>
   <script src="/lib/pool-value.js"></script>
   <script src="/lib/maiden-protection.js"></script>
@@ -753,7 +753,9 @@
   <script src="/lib/astra-orchestrator.js"></script>
   <script src="/lib/v344-form-chaos.js"></script>
   <script src="/lib/v345-kasa-guard.js"></script>
+  <script src="/lib/live-chain.js"></script>
+  <script src="/lib/race-day.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v347.1 (FROZEN)</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v348.0 (FROZEN)</div>
 </body>
 </html>

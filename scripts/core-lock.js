@@ -27,7 +27,7 @@ const CORE_FILES = [
   'lib/coupon-optimizer.js',
   'lib/pipeline.js',
   'lib/ekuri.js',
-  'lib/small-kurgu.js',
+  'lib/coupon-ladder.js',
   'lib/probability-calibration.js',
   'lib/harville.js',
   'lib/jockey-pair.js',

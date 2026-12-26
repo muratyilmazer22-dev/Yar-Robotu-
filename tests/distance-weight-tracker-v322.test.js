@@ -149,9 +149,9 @@ test('v322.0 kablolama: skorlama yolu salt-okur çağırır, rozet basılır, s�
   const moduleAt = html.indexOf('<script src="/lib/distance-weight-tracker.js">');
   const scriptAt = html.indexOf('<script src="/script.js"');
   assert.ok(moduleAt > -1 && scriptAt > -1 && moduleAt < scriptAt, 'modül script.js\'ten önce yüklenmeli');
-  assert.match(html, /Sürüm v347\.1/);
+  assert.match(html, /Sürüm v348\.0/);
   const sw = read('service-worker.js');
-  assert.match(sw, /const CACHE_NAME = "race-analysis-shell-v347\.1"/);
+  assert.match(sw, /const CACHE_NAME = "race-analysis-shell-v348\.0"/);
   assert.ok(sw.includes('./lib/distance-weight-tracker.js'), 'modül ön önbellekte olmalı');
-  assert.match(script, /const APP_VERSION = "v347\.1"/);
+  assert.match(script, /const APP_VERSION = "v348\.0"/);
 });

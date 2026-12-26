@@ -1,8 +1,8 @@
 (function (root, factory) {
-  const api = factory();
+  const api = factory(typeof module === "object" && module.exports ? require("./lib/race-class-hierarchy") : root.RaceClassHierarchy);
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.RaceClassHistory = api;
-})(typeof globalThis === "undefined" ? this : globalThis, function () {
+})(typeof globalThis === "undefined" ? this : globalThis, function (hierarchy) {
   function normalizeName(value) {
     return String(value || "").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[^a-z0-9]+/g, " ").trim();
   }
@@ -47,20 +47,15 @@
     if (text.includes("kv") || text.includes("kisa vade") || text.includes("short term")) return level ? `Kısa Vade ${level}` : "Kısa Vade";
     if (text.includes("grup") || text.includes("group")) return level ? `Grup ${level}` : "Grup";
     if (text.includes("acik") || text.includes("open") || /\bg\s*\d/.test(text)) return level ? `Açık-${level} (G${level})` : "Açık";
+    if (/^\s*a\s*[- ]?[23]\b/.test(text)) return "A2/A3";
     return "Diğer";
   }
 
+  // Sınıf basamağı TEK KAYNAK: lib/race-class-hierarchy.js (G1 … Satış 1), 5–35 ölçeğinde.
+  // Sıralamada tanımlı olmayan tür (ör. Şartlı 19) null kalır; tahmin edilmez.
   function classRank(value) {
-    const text = classText(value);
-    const numbered = text.match(/(?:handikap|handicap|kv|kisa vade|sartli|acik|open|grup|g)\s*[- ]?(\d{1,2})(?!\d)/);
-    const level = Number(numbered?.[1]);
-    if (text.includes("maiden")) return 5;
-    if (text.includes("satis") || text.includes("selling")) return 10;
-    if (text.includes("sartli") || text.includes("conditions")) return level >= 4 ? 18 : level >= 2 ? 16 : level === 1 ? 12 : null;
-    if (text.includes("handikap") || text.includes("handicap")) return level >= 21 ? 22 : level >= 16 ? 17 : level >= 13 ? 15 : level >= 1 ? 14 : null;
-    if (text.includes("kv") || text.includes("kisa vade") || text.includes("short term")) return level === 6 ? 20 : level === 7 ? 21 : level === 8 ? 23 : level === 9 ? 24 : level ? 20 + level : null;
-    if (text.includes("acik") || text.includes("open") || text.includes("grup") || /\bg\s*\d/.test(text)) return level ? 31 + (10 - level) : null;
-    return null;
+    const { level } = hierarchy.classify(value);
+    return level === null ? null : 5 + (level - 1) / (hierarchy.ORDER.length - 1) * 30;
   }
 
   function createIndex(archive) {
@@ -103,7 +98,7 @@
     if (!recent.length) return null;
     const performances = recent.map(({ rank, place }, index) => {
       const finishScore = Math.max(0, 100 - (place - 1) * 10);
-      const classAdjustment = Math.max(-6, Math.min(6, (rank - targetRank) * 0.6));
+      const classAdjustment = rank === null ? 0 : Math.max(-6, Math.min(6, (rank - targetRank) * 0.6));
       const recencyWeight = 1 / (index + 1);
       return { score: Math.max(0, Math.min(100, finishScore + classAdjustment)), weight: recencyWeight };
     });
@@ -121,11 +116,14 @@
     const index = archive instanceof Map ? archive : createIndex(archive);
     const previous = (index.get(name) || []).find((start) => (!cutoff || start.date < cutoff) && start.rank !== null);
     if (!previous) return null;
-    const difference = targetRank - previous.rank;
+    const move = hierarchy.transition(previous.raceType, typeof targetClass === "string" ? targetClass : hierarchy.classify(targetClass).label);
+    if (!move) return null;
     return {
-      direction: difference > 0 ? "yükseliş" : difference < 0 ? "düşüş" : "aynı seviye",
-      fromType: classTypeLabel(previous.raceType),
-      toType: classTypeLabel(targetClass),
+      direction: move.direction === "rise" ? "yükseliş" : move.direction === "drop" ? "düşüş" : "aynı seviye",
+      steps: move.steps,
+      lastPlace: previous.place,
+      fromType: move.from,
+      toType: move.to,
       date: previous.date,
       fromRank: previous.rank,
       toRank: targetRank

@@ -160,23 +160,18 @@ test('v335: the sec layer is wired into the live coupon, UI and service worker a
   const script = read('script.js');
   const html = read('index.html');
   const worker = read('service-worker.js');
-  assert.match(script, /const APP_VERSION = "v347\.1";/);
-  assert.match(html, /Sürüm v347\.1/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v347\.1";/);
+  assert.match(script, /const APP_VERSION = "v348\.0";/);
+  assert.match(html, /Sürüm v348\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v348\.0";/);
   assert.match(worker, /\.\/lib\/coupon-context-selection\.js/);
   const contextIdx = html.indexOf('/lib/contextual-learning.js');
   const secIdx = html.indexOf('/lib/coupon-context-selection.js');
   const scriptIdx = html.indexOf('/script.js');
   assert.ok(contextIdx > 0 && secIdx > contextIdx && scriptIdx > secIdx, 'yükleme sırası doğru');
-  // Canlı kupon yolu: şekil kilidi + seçim katmanı.
-  const buildBody = script.slice(script.indexOf('function buildCoupon('), script.indexOf('function formatAgf('));
-  assert.match(buildBody, /window\.RaceContextSelection\.apply/);
-  assert.match(buildBody, /secResult\.counts\.join\(","\) === countsBefore/);
-  assert.match(buildBody, /Number\(secResult\.columns\) === Number\(plan\.columns\)/);
-  assert.match(buildBody, /contextSelection: contextSelection \|\| null/);
-  // Şeffaf raporlama.
+  // Canlı kupon yolu: ipuçları merdivene BÜTÇEDEN ÖNCE girer; seçim sonradan değiştirilmez (KURAL A).
+  assert.match(script, /window\.RaceContextSelection\.hints/);
+  assert.doesNotMatch(script, /window\.RaceContextSelection\.apply/);
   assert.match(script, /Ana kupona uygulandı \(sec\)/);
-  assert.match(script, /ANA KUPONA UYGULANDI \(sec\)/);
   // Çekirdek/kilitli dosyalar değişmez: sec modülü frozen manifestte DEĞİL.
   const frozen = JSON.parse(read('lib/frozen-manifest.json'));
   const files = Object.keys(frozen.files || frozen);

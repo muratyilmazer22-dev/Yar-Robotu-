@@ -18,10 +18,11 @@ test('class labels are converted into ordered approximate tiers', () => {
   assert.equal(classTypeLabel('KV-8'), 'Kısa Vade 8');
   assert.equal(classTypeLabel('Handikap 1400 Kum'), 'Handikap');
   assert.equal(classRank('Handikap 1400 Kum'), null);
+  assert.equal(classRank('Şartlı 19'), null, 'sıralamada olmayan sınıf tahmin edilmez');
   assert.equal(classTypeLabel('Şartlı 3'), 'Şartlı 3');
   assert.equal(classTypeLabel('Satış 2'), 'Satış');
   assert.ok(classRank('Kısa Vade 8') > classRank('Handikap 15'));
-  const tiers = ['Maiden', 'Satış', 'Şartlı 1', 'Handikap 13-15', 'Şartlı 2-3', 'Handikap 16-17', 'Şartlı 4-5', 'KV-6', 'KV-7', 'Handikap 21-24', 'KV-8', 'KV-9', 'Açık-3 (G3)', 'Açık-2 (G2)', 'Açık-1 (G1)'];
+  const tiers = ['Satış 1', 'Satış 2', 'Satış 3', 'Satış 4', 'Maiden', 'Handikap 13', 'Handikap 14', 'Handikap 15', 'Handikap 16', 'Handikap 17', 'Handikap 21', 'Handikap 22', 'Şartlı 2', 'Şartlı 3', 'Şartlı 4', 'Şartlı 5', 'KV-6', 'KV-7', 'KV-8', 'KV-9', 'A2', 'G3', 'G2', 'G1'];
   assert.ok(tiers.every((type, index) => index === 0 || classRank(type) > classRank(tiers[index - 1])));
   assert.equal(classTypeLabel('Açık-3 (G3)'), 'Açık-3 (G3)');
   assert.equal(raceTypeCategory('G3'), 'Açık-3 (G3)');
@@ -57,7 +58,9 @@ test('reports the last completed class transition without same-day or future lea
 
   assert.equal(movement.direction, 'yükseliş');
   assert.equal(movement.fromType, 'Handikap 15');
-  assert.equal(movement.toType, 'Kısa Vade 8');
+  assert.equal(movement.toType, 'KV-8');
+  assert.equal(movement.steps, 11);
+  assert.equal(movement.lastPlace, 2);
   assert.equal(movement.date, '2026-11-01');
   assert.equal(classMovementForHorse(history, 'ŞAHİN KIZI', 'Handikap 15', '2026-11-01'), null);
 });

@@ -117,8 +117,19 @@ marketMovementFit.
   Bonus öncülden **sonra** eklenir. Form yönü `formTrendBonus` bayrağı arkasındadır ve
   **varsayılan kapalıdır** (arşivde form verisi olmadığı için katkısı ölçülemiyor).
 
+- **Robot katmanları (v348, `lib/live-chain.js`):** maiden/kenar koruması, mikro robotlar, idman, v309,
+  analiz kalkanı ve gizli form sırayla çalışır; çekirdek puana TOPLAM etkileri en sonda ±4 ile
+  sınırlanır. v290 (değer/sahte favori/tempo) yalnız rozet yazar.
+- **Uzun ara (KGS), tek kaynak `lib/rest-policy.js`:** 61-90 gün −1 · 91-119 gün −2 · 120+ gün −3;
+  son 14 günde iyi galop varsa 0.
+- **Sınıf sırası, tek kaynak `lib/race-class-hierarchy.js`:** G1 > G2 > G3 > A2/A3 > KV-9…6 > Şartlı 5…2 >
+  H22 > H21 > H17…H13 > altı > Maiden > Satış 4…1. Şartlı 1 giriş sınıfıdır (Maiden basamağı).
+  /DHÖW, /Dişi, /Y1, /Y2 seviyeyi değiştirmez. Sınıf geçişi ayrı puan vermez: arşivde (8.920 geçiş)
+  sınıf düşenler AGF beklentisinin 0,97, çıkanlar 1,13 katı kazandı.
+
 ### 3.5 Olasılık ve kalibrasyon
-- `μ_i = finalScore_i`, `σ_i = 7 + (100 − coveragePct) × 0,08`.
+- `μ_i = son puan`, `σ = 7 + (100 − sahanın ortalama kapsamı) × 0,08`. Belirsizlik saha geneli için
+  ortaktır; bu yüzden PUAN sırası ile Model % sırası aynıdır.
 - `P(X_i > max_{j≠i} X_j)` deterministik Simpson integraliyle hesaplanır ve toplam 1,0'a
   normalize edilir. Şartname alt sınırı M = 201 düğümdür; uygulama 1.200 aralık ve ±9σ
   kullanır (daha ince ızgara, aynı dağılım).
@@ -162,10 +173,8 @@ marketMovementFit.
 - Piyasa sırası: `min(AGF sırası, oran sırası)`; eşitlikte model sırası → isim.
 - **Piyasa favorisi:** piyasa sırası 1. **marketContender:** piyasa sırası 2 ve (AGF ≥ 20 veya
   oran ≤ 4,00 veya fark dar). **Korunan adaylar:** favori + contender.
-- **Ayak içi sıralama:** liste sırası açıksa (varsayılan) ilk 3 seçim 16 sinyalli liste
-  puanına göre (`AGF × 8` + kilo, jokey formu, son 6, pist, mesafe, sınıf, handikap, sprint,
-  start no, eküri, pedigri, ahır niyeti, akrabalık × 1), 4.+ seçimler piyasa (sonra model)
-  sırasına göre. Kapalıysa `piyasa ilk 2 → model ilk 2 → piyasa gerisi → model gerisi`.
+- **Ayak içi sıralama:** son model puanı. Form/sürpriz modunun ve gizli piyasa adayının atı en erken
+  4. seçimde girer; yeri bütçeden önce belirlenir.
 
 ### 4.4 Tek at (banko) doğrulama (`isValidatedSingle`)
 Tümü sağlanmalı:
@@ -187,22 +196,18 @@ Tümü sağlanmalı:
   tek başına yeterli değildir.)
 - **hard:** diğerleri.
 
-### 4.6 Mod seçimi (güncel: tek kupon koruma yolu)
-- **Canlı kupon her zaman `lib/coupon-protection.js` → `planProtected` ile kurulur**
-  (`selectedMode = guarded`). Arayüzde mod seçici / "Kırılma kurgusu" onay kutusu **yoktur**.
-- `selectCouponMode` (dengeli / 6/6 avcısı) ve `getBreakPlan` (kırılma) yalnızca **yedek yolda**
-  (koruma modülü yüklenemezse) ve geçmiş test karşılaştırmasında kullanılır; canlı kuponu belirlemez.
-- **Ekonomik yedek:** koruma planı iki-at güvenli tabanının altında reddederse klasik `getBreakPlan`
-  (`breakMode`) "Ekonomik kurgu · yüksek risk" etiketiyle kurulur; `break` modu yalnız bu yedektir.
-- Yedek yol kuralı: 6 açık koşu yoksa veya `maxKolon < 240` → dengeli; 6/6 avcısı yapısal tabanı
-  (`3^kaos × 2^(6−kaos)`) bütçeyi aşıyorsa → dengeli; (easy ≥ 2 ve chaos ≥ 2) veya
-  (easy ≥ 3 ve hard ≥ 2) → 6/6 avcısı; diğerleri → dengeli.
+### 4.6 Canlı kupon (`lib/coupon-ladder.js`)
+- Adım listesi bütçe görülmeden kurulur: tek at yasakları → koruyucu tabanlar → kapsam kazancı → kalan
+  atlar. Bütçe yalnız listenin nerede kesileceğini belirler; bu yüzden hiçbir at düşmez (KURAL A).
+- Modlar: standart · form wildcard · form + 2 sürpriz · form + 4 sürpriz; her biri "tam doldur" ile de çalışır.
+- Tek at yasak: şişkin AGF favorisi, 6+ startta galibiyetsiz Maiden lideri, ilk iki ayakta açık üstünlük yok.
+- Tek at yasaklarının tabanına yetmeyen bütçe "Ekonomik kurgu · yüksek risk" olarak kurulur.
+- Ortak ayaklarda iki altılı aynı sırayı kullanır (arşiv: en az bir 6/6 tutan gün 300 TL'de 8'e karşı 5).
+- Eski planlayıcılar (`getBreakPlan`, dengeli, 6/6 avcısı) yalnız geçmiş test kıyasındadır.
 
 ### 4.7 Kolon dağıtımı
-- **Canlı varsayılan (`planProtected`):** her ayak 1 attan başlar; kolonlar AGF kapsamı başına
-  marjinal maliyete göre en verimli (en geniş/kaos) ayağa eklenir (`optimizeCounts`); her ayağın
-  model sıralaması ve korunan favori/contender tabanı korunur; kaos ayağa tek at yazılmaz.
-  Aşağıdaki üç plan **yalnız yedek yol / geçmiş test** içindir.
+- **Canlı:** 4.6'daki merdiven; adım önceliği `Δln(AGF kapsamı) × mevcut at sayısı × ayak çarpanı`.
+  Aşağıdaki üç plan **yalnız geçmiş test kıyası** içindir.
 - **Dengeli (`getFlexibleCouponPlan`, yedek):** tam kapsam bütçeye sığıyorsa tüm saha; sığmıyorsa
   trap-duyarlı hedefler, sonra DP (`optimizeCouponCounts`):
   `allocationPriority = (1 + (1 − bağımsızKapsam/100)) × zorlukÇarpanı × (1 + max(0, 100 − ilk2AgfKapsamı)/100)`
@@ -216,8 +221,6 @@ Tümü sağlanmalı:
   alınır. Kırılma modunda tek at, `isValidatedSingle` şartlarını sağlamasa da oynanır (bilinçli
   "kırılma teki"); bu yüzden tek atlı ayaklar risklidir. `budgetCoverageLimited = false`; tam kapsam
   seçilemediyse `budgetNarrowed = true`.
-- **Yarış Robotu şablonu:** her ayak 2 at + en düşük AGF kapsamlı ayağa 3. at (96 kolon);
-  kullanıcı bütçesi varsa bütçeyi aşmayacak şekilde daraltılır.
 
 ### 4.8 Kupon doğrulama kalkanı
 Canlı koruma yolu `lib/coupon-protection.js` `verifyPlan` kullanır: 6 ayak, tekrarsız koşu,

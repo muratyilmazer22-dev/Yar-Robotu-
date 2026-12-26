@@ -246,7 +246,7 @@
   // The official TJK program CSV uses the same equipment codes as the result CSV parser
   // (lib/tjk-csv.js); a code missing here stays glued to the horse name and breaks archive
   // matching, so both lists must agree.
-  const TACK_CODES = new Set(['K', 'KG', 'DB', 'SK', 'SKG', 'G', 'GKR', 'YP', 'YPK', 'SG', 'SGK', 'BB', 'KB', 'GÖ', 'ÖG', 'DS']);
+  const TACK_CODES = new Set(['K', 'KG', 'DB', 'SK', 'SKG', 'G', 'GKR', 'YP', 'YPK', 'SG', 'SGK', 'BB', 'KB', 'GÖ', 'ÖG', 'DS', 'SGKR']);
 
   function parseTack(value) {
     return [...new Set(String(value || '').toLocaleUpperCase('tr-TR').match(/[A-ZÇĞİÖŞÜ]+/g) || [])]

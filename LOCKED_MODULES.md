@@ -1,6 +1,6 @@
-# Kilitli Modüller — v330.0
+# Kilitli Modüller — v348.0
 
-Bu dosya, Yarış Robotu'nun **v330.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v348.0** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -22,7 +22,7 @@ manifest **aynı commit'te** bilinçli olarak güncellenir; aksi hâlde `npm run
 | `lib/chaos-legs.js` | Kaos kümesi (tek kaynak) | `flags` (gerçek piyasa dağınıklığı, ≤2 ayak) · `singleBanned` (Satış/Handikap/Maiden tek-at yasağı) · `effectiveFlags` (birleşim, taban/doğrulama). **v330:** `noSingle` artık “Kaos ayak” damgası almaz |
 | `lib/ekuri.js` | Eküri birimleri | `selectionUnits`, `normalizeGroup` |
 | `lib/coupon-optimizer.js` | Kıyas planlayıcı | yalnız `coupon:gate` ve geri test kıyası |
-| `lib/small-kurgu.js` | Küçük kurgu menüsü | 2–6 ayak, 2–6 at. **v330:** `archive` yüzdeleri TARİHSEL (261 havuz, 2026-09/12); karta özel `livePlanProbability` yalnız bugünkü AGF paylarından (kalibrasyon ×0,75, piyasa yoksa `null`) |
+| `lib/coupon-ladder.js` | **Canlı kupon merdiveni (v348)** | `build`, `plan`, `droppedHorses`; adım listesi bütçeden bağımsız, hiçbir modda at düşmez (KURAL A) |
 | `lib/probability-calibration.js` | γ = 1,3 gösterim | sıralamayı değiştirmez |
 | `lib/harville.js` | İkincilik / ilk-3 | gösterim |
 | `lib/jockey-pair.js` | Jokey-at geçmişi | `jockeyPairFit` |
@@ -35,14 +35,13 @@ manifest **aynı commit'te** bilinçli olarak güncellenir; aksi hâlde `npm run
 
 ## 1a. Gerçeklik Kilidi — v330.0 (dondurulmuş çekirdekte bilinçli onay)
 
-`lib/frozen-manifest.json` bu dört dosyanın hash'ini **v330.0** için güncelledi:
+`lib/frozen-manifest.json` bu dosyaların hash'ini **v330.0** için güncelledi:
 
 | Modül | Değişiklik | Kapı |
 |---|---|---|
 | `scoring.js` | `En İyi D.` timeFit vekili (bayrak **KAPALI**) | `npm test`, `test:golden`, `coupon:gate` (arşivde `bestTime` 0/14.680 → ölçüm yapılamadı, bayrak kapalı) |
 | `lib/coupon-protection.js` | `numericChaos` (taban/doğrulama) vs `chaos.flags` (etiket) | `coupon:gate` live **48,73 · 20,73 · 4,73** (değişmedi) |
 | `lib/chaos-legs.js` | `singleBanned` + `effectiveFlags` | `npm test`, plan sayaçları birebir |
-| `lib/small-kurgu.js` | `livePlanProbability`, `MARKET_CALIBRATION` | `npm test`, `ui:health` |
 
 **Kilit kuralı:** bu dört dosyada yapılan her değişiklik `lib/frozen-manifest.json` hash'i ve
 `node scripts/lock-system.js --approve "<gerekçe>" --by "<onaylayan>"` kaydı ile **aynı commit'te**
@@ -210,7 +209,7 @@ Penn National, TJK kopyası) ve KURAL A merdiveni **birebir** korunur.
 
 ## 2. Sistem kilidi (tüm üretim yüzeyi)
 
-`lib/system-lock.json` istemci varlıklarını, `api/`, `lib/`, `scripts/`, `kurgu/`,
+`lib/system-lock.json` istemci varlıklarını, `api/`, `lib/`, `scripts/`,
 `db/migrations/`, `.github/workflows/`, `vercel.json`, `package-lock.json` ve
 `aygir_veritabani.json` dosyalarını hash'ler. Onaylı değişiklik:
 
@@ -285,9 +284,7 @@ Bu sürümde **üç çekirdek dosya** bilinçli olarak değişti; manifest ve ki
   iner; tasarruf zorlu/kaos ayaklara gider. Açık koşularda uygulanmaz. KURAL A/B korunur.
 
 Kilit dışı ama onaylı yüzey: `lib/coupon-engine.js` (KAOS_AGF 25→15, KAOS_SPREAD 8→6, tek at
-etiketi), `lib/v290-locks.js` (5+ at: kaos bayrağı yoksa `wide` / "Geniş tarama"), `lib/budget-fit-coupon.js`
-ve `lib/coupon-engine.js` `reduceToBudget` (KURAL B; canlı uygulama `globalThis.RACE_ENFORCE_CHAOS_FLOOR`
-ile açar), `lib/analysis-guard.js` (`missingData` arşiv ölçütlerini de raporlar), `script.js`
+etiketi), `lib/v290-locks.js` (5+ at: kaos bayrağı yoksa `wide` / "Geniş tarama"), `lib/analysis-guard.js` (`missingData` arşiv ölçütlerini de raporlar), `script.js`
 (motor rozeti basılmaz; plan etiketi tek kaynak).
 
 **Kural:** bu dosyalardan biri değişecekse `node scripts/lock-system.js --approve "<gerekçe>" --by "<onaylayan>"`

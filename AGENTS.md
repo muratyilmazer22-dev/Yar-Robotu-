@@ -1,3 +1,17 @@
+## Current state (v348.0 · 17 MADDELİK DENETİM ONARIMI + SINIF SIRALAMASI, 2026-12-26)
+- Cache: `race-analysis-shell-v348.0`; rozet **v348.0 (FROZEN)**; `APP_VERSION` **v348.0**. Kullanıcı onaylı. **`scoring.js` değişmedi**; `parser.js` yalnız `SGKR` takı kodunu öğrendi. Kilitler: frozen 20, `CORE_LOCK.json` 25 dosya (`lib/small-kurgu.js` çıktı, `lib/coupon-ladder.js` girdi).
+- **Tek zincir `lib/live-chain.js`.** Bütün robot katmanları sırayla burada; toplam etki EN SONDA ±4 (önceden v309, kalkan ve gizli form tavandan sonra ekleniyordu). "Model %" aynı son puandan. v290 yalnız rozet (puanı arşivde ilk sırayı bozuyordu, p=0,009). `scripts/coupon-gate.js` artık bu zinciri ölçer; önceki kapı canlı zinciri ölçmüyordu.
+- **Tek kupon kurucu `lib/coupon-ladder.js`.** Adım listesi, kurgu modu adayları ve yasaklar bütçeden önce belirlenir. Ölçüm (242 havuz, 100.672 plan, 20–60.000 TL): düşen at 0, bütçe hatası 0. Kalkan ve orkestratör kuponu yalnız denetler; onarım yapan yollar bütçeye bağlı olduğu için canlı akıştan çıktı. v309 sigortası ve DP dolgusu da çıktı (ortak ayaklarda aynı çekirdek).
+- **Yarış günü `lib/race-day.js`.** `splitWorkout` satır başı boş hücreyi silmiyor; biten koşular programa işlenir; başlamış altılı "Süresi Geçti / Tamamlandı"; yalnız sonuç yapıştırılırsa Sonuç sekmesi. En çok iki altılı.
+- **`lib/rest-policy.js`** KGS puanının, **`lib/race-class-hierarchy.js`** koşu türü sırasının tek kaynağı. /DHÖW artık Maiden sayılmıyor. Sınıf geçişi muhakeme ve yorumda; puan vermez (arşiv: düşenler AGF'nin 0,97, çıkanlar 1,13 katı).
+- **Öğrenme.** Arşiv ve karar defteri aynı koşuyu orkestratöre iki kez yazmıyor; robot isabeti artık işaretlediği at oranıyla (şans payı) kıyaslanır; Öğrenme Merkezi'nde arşiv karnesi. İlk analiz arşivi bekler (en çok 8 sn).
+- **Arşiv okuması.** `script.js:archiveRowToOutcome` sıklet, kulvar, jokey, KGS, s20 ve gerçek koşu türünü de taşır; "Son 6"sı olmayan arşiv satırı artık ilk start sayılmaz (`formKnown`). Form yokluğunda ekran da son altı startı kullanır. Aynı 1.341 koşuda ekran ilk-3 59,06 → 60,78 (oransız).
+- **Okuma kutusu.** Ayırıcı satır satır seçilir; aynı kartın web ve CSV kopyası birbirinin yerine geçer, geçmiş/karşılaştırma tablosu "başka kart" uyarısı üretmez.
+- **Kaldırılan:** `/kurgu/`, `api/fiction-documents.js` ve migration'ı (veritabanındaki tablo silinmedi), `lib/small-kurgu.js`, `lib/budget-fit-coupon.js`.
+- **ÖLÇÜM** (`coupon:gate`, 290 havuz, 4/6+ · 5/6+ · 6/6): 300 TL **49,66 · 19,31 · 3,45** (çekirdek tek başına 46,90 · 18,28 · 3,10); 600 TL **56,90 · 26,90 · 5,52** (53,45 · 24,83 · 5,52). Sıralama 1.349 koşu: ilk-1 29,80 / ilk-3 61,68 (AGF 29,80 / 62,49). Piyasa geçilmiyor.
+- **SINIR.** Tam dolgu bütçenin ~%90'ını kullanır (iç içe kuponlar her tutarı dolduramaz). Sürpriz modları form modundan zayıf (600 TL 4/6+ %50 - %54).
+- **YENİ TEST:** `tests/v348-audit-repairs.test.js` (17 madde + sınıf + kısmi gün + bütçe merdiveni + öğrenme).
+
 ## Current state (v347.1 · TAM SAYFA KOPYASINDA İLK KOŞU BAŞLIĞI, 2026-12-26)
 - Cache: `race-analysis-shell-v347.1`; rozet **v347.1 (FROZEN)**; `APP_VERSION` **v347.1**. Çekirdek değişmedi.
 - `omni-paste-parser` bülten başlığının ÜSTÜNDEKİ satırları kırpıyordu (menü araya girince): ilk koşu mesafe, pist, tür ve para birimi olmadan puanlanıyor, Antalya 5. koşu kopyası "birim fiyat" uyarısıyla bloke oluyordu. Artık yalnız yardımcı tablolar çıkarılır. Ölçüm (12 fikstür, 300 TL): Valparaiso ilk koşusu artık mesafesiyle puanlanıyor (kupon değişti), Antalya analiz ediliyor, diğer 10 kart aynı.

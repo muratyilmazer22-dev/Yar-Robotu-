@@ -100,7 +100,6 @@ function apiResponse(pathname) {
   if (pathname === '/api/model-memory') return { source: 'file', automaticModel: null, analysisEligibleRaces: 0, raceCount: 0 };
   if (pathname === '/api/workouts') return { rows: [] };
   if (pathname === '/api/user-memory') return { memory: null };
-  if (pathname === '/api/fiction-documents') return { documents: [] };
   if (pathname === '/api/backtest') return { ok: true, evaluatedRaces: 0 };
   if (pathname === '/api/astra-orchestrator') {
     if (astraStubMode === 'local') {
@@ -578,10 +577,10 @@ async function main() {
     assert('domestic analysis after a foreign one carries no foreign horse',
       domesticAgainRun.ok && !/WICKED LEGACY|DUELA DENT|DEBT CEILING/.test(domesticAgainRun.text), `len=${domesticAgainRun.text.length}`);
 
-    // v310 — DÜŞÜK BÜTÇE ÇİFT KURGU: 80 TL, güvenli taban 144 TL olan Cranbourne kartı.
+    // DÜŞÜK BÜTÇE ÇİFT KURGU: Cranbourne kartında tek at yasaklarının tabanına yetmeyen 20 TL.
     // Ekran boş kalmaz: üstte bilgi notu, altta bütçe içi kurgu + güvenli taban kartı.
     const cranbourne = fs.readFileSync(path.join(root, 'fixtures/cranbourne-2026-12-18-sim.txt'), 'utf8');
-    await evalJs(`(() => { const input = document.getElementById('butceInput'); input.value = '80'; input.dispatchEvent(new Event('input', { bubbles: true })); return input.value; })()`);
+    await evalJs(`(() => { const input = document.getElementById('butceInput'); input.value = '20'; input.dispatchEvent(new Event('input', { bubbles: true })); return input.value; })()`);
     await setBulletin(cranbourne);
     const lowRun = await waitForRenderedAnalysis();
     const lowCoupon = await evalJs(`(async () => {
@@ -599,17 +598,18 @@ async function main() {
       lowRun.ok && !lowCoupon.timeout && lowCoupon.errors === 0 && lowCoupon.cards.length >= 2,
       `${lowRun.ms} ms · cards=${lowCoupon.cards.length}`);
     assert('the budget-fit note names the safe floor and the fitted coupon',
-      lowCoupon.note && /Girilen bütçe güvenli tabanın \(144\.00 TL\) altındadır/.test(lowCoupon.text), 'budget-fit note');
+      lowCoupon.note && /Girilen bütçe güvenli tabanın \(\d+\.\d{2} TL\) altındadır/.test(lowCoupon.text), 'budget-fit note');
     const fitted = lowCoupon.cards
       .map((card) => /(\d+) kolon · (\d+\.\d{2}) TL/.exec(card))
       .filter(Boolean)
       .map((match) => ({ columns: Number(match[1]), total: Number(match[2]) }))
-      .find((entry) => entry.total <= 80 && Math.abs(entry.columns * 1 - entry.total) < 0.01);
-    assert('the budget-fit card fits the entered 80 TL',
-      Boolean(fitted) && fitted.total <= 80,
+      .find((entry) => entry.total <= 20 && Math.abs(entry.columns * 1 - entry.total) < 0.01);
+    assert('the budget-fit card fits the entered 20 TL',
+      Boolean(fitted) && fitted.total <= 20,
       fitted ? `${fitted.columns} kolon · ${fitted.total.toFixed(2)} TL` : 'no card within budget');
-    assert('the safe-floor card is offered at exactly 144.00 TL',
-      /Önerilen Güvenli Taban Kuponu \(144\.00 TL\)/.test(lowCoupon.text) && lowCoupon.cards.some((card) => /144 kolon · 144\.00 TL/.test(card)), '144 kolon / 144.00 TL');
+    const floorTotal = Number(/güvenli tabanın \((\d+\.\d{2}) TL\)/.exec(lowCoupon.text)?.[1]);
+    assert('the safe-floor card is offered at exactly the named floor',
+      floorTotal > 20 && lowCoupon.cards.some((card) => card.includes(`· ${floorTotal.toFixed(2)} TL`)), `${floorTotal} TL`);
 
     // v310 — (KOŞMAZ): satır başındaki işaretli at analiz listesine ve kupona girmez.
     const scratchedCard = cranbourne.replace(
@@ -711,17 +711,17 @@ async function main() {
     assert('engine switch turns the v309 layer off and back on', switchBack.before > 0 && switchBack.v308 === 0 && switchBack.v309 > 0 && switchBack.pressed === 'true',
       `${switchBack.before} -> ${switchBack.v308} -> ${switchBack.v309}`);
 
-    // İki havuzlu kart: çapraz kupon sigortası iki altılının ortak ayaklarını raporlamalı.
-    const twoPools = fs.readFileSync(path.join(root, 'fixtures/tjk-all-select-v302.txt'), 'utf8');
+    // İki havuzlu kart: ortak ayaklarda aynı çekirdek (dar seçim, geniş seçimin ilk atlarıdır).
+    const twoPools = fs.readFileSync(path.join(root, 'fixtures/tjk-all-select-v302.txt'), 'utf8').replaceAll(' (devam)', '');
     await setBulletin(twoPools);
     await waitForAnalysis();
-    const insurance = await evalJs(`(async () => {
+    const shared = await evalJs(`(async () => {
       await new Promise((resolve) => setTimeout(resolve, 600));
-      const card = document.querySelector('#kurguCoupons .kurgu-pool.insurance');
-      return { present: Boolean(card), text: (card?.textContent || '').slice(0, 200), pools: document.querySelectorAll('#kurguCoupons .kurgu-pool').length };
+      const [first, second] = Object.values(lastCoupons).map((coupon) => new Map((coupon.picks || []).map((pick) => [Number(pick.no), pick.ranked.slice(0, pick.count).map((horse) => horse.number)])));
+      const legs = [...(first || new Map()).keys()].filter((no) => second?.has(no));
+      return { legs: legs.length, same: legs.every((no) => { const a = first.get(no), b = second.get(no); const [small, big] = a.length <= b.length ? [a, b] : [b, a]; return small.every((number, index) => big[index] === number); }) };
     })()`);
-    assert('cross-coupon insurance is reported for two altılı pools', insurance.present && /Çapraz Kupon Sigortası/.test(insurance.text),
-      `pools=${insurance.pools} · ${insurance.text}`);
+    assert('both altılı coupons keep the same core on shared legs', shared.legs > 0 && shared.same, `ortak ayak=${shared.legs}`);
 
     // v338 — Baş Orkestratör Şef: deterministik çıktı çizildikten sonra kendi panelini doldurur,
     // iki sekmede de aynı kart vardır ve kaynak etiketi Astra ucunu gösterir (ağ yolu gerçek).

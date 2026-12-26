@@ -70,6 +70,23 @@ karşılaştırma ve sonuç tabloları tek tek ya da hepsi birden yapıştırıl
 kopyası eskisinin yerine geçer. Kutunun altındaki rozetler yüklü veriyi ve eksik/kesik satırları
 gösterir. Sonuç tabloları kayıtlı tahminlerle karşılaştırılıp öğrenmeye işlenir.
 
+### Yarış günü sürerken
+
+Kutuya program ve biten koşuların sonuçları birlikte yapıştırılabilir. Biten koşular sonuç olarak
+kaydedilir; bir ayağı koşulmuş altılı **"Süresi Geçti / Tamamlandı"** olur ve bütçenin tamamı henüz
+başlamamış altılıya gider. Yalnız sonuç yapıştırılırsa **Sonuç** sekmesi açılır.
+
+## Kupon kuralları
+
+- Yalnız **1. ve 2. Altılı Ganyan** kurulur. Birim fiyat yerli kartta 1,25 TL, yabancı kartta 1,00 TL.
+- **KURAL A:** bütçe artınca kupona yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz. Bu, bütün
+  kurgu modlarında geçerlidir. İç içe kuponlar bütçeyi kuruşu kuruşuna dolduramaz; "Bütçeyi tam
+  doldur" seçeneği arşivde bütçenin ortalama %90'ını kullanır.
+- Güvenli tabanın altındaki bütçede kupon yine kurulur ve "Ekonomik kurgu · yüksek risk" yazar.
+- İki altılının ortak ayaklarında aynı atlar kullanılır.
+- Koşu türü sırası: G1 > G2 > G3 > A2/A3 > KV-9…KV-6 > Şartlı 5…2 > Handikap 22…13 > Maiden >
+  Satış 4…1. Sınıf değiştiren atlar yorumda yazılır; geçiş ayrıca puan getirmez.
+
 ## Ortam değişkenleri
 
 Hepsi isteğe bağlıdır; tanımlı olmayan servis kapanır, uygulama yerel yoldan devam eder.
@@ -100,7 +117,7 @@ kimliklerini (`authDomain`, `projectId`, `appId` …) kendi projenizinkilerle de
 
 ## Veritabanı
 
-Dört migration'ın tamamını tek komut uygular; tekrar çalıştırılabilir:
+Üç migration'ın tamamını tek komut uygular; tekrar çalıştırılabilir:
 
 ```bash
 DATABASE_URL="postgres://..." npm run db:migrate
@@ -108,7 +125,6 @@ DATABASE_URL="postgres://..." npm run db:migrate
 
 | Dosya (`db/migrations/`) | İçerik |
 |---|---|
-| `20261204_bulletin_fiction_documents.sql` | Kurgu Studio belgeleri |
 | `20261207_core_tables.sql` | Yarış arşivi, model hafızası, kullanıcı hafızası, eğitim kayıtları |
 | `20261211_program_snapshots.sql` | Yarış günü program anlık görüntüleri |
 | `20261221_learning_state.sql` | Öğrenme hafızası (Supabase) |
@@ -125,7 +141,7 @@ döndürür.
 
 ## API yüzeyi
 
-Vercel Hobby planı dağıtım başına en fazla 12 Serverless Function kabul eder; `api/` altında 10
+Vercel Hobby planı dağıtım başına en fazla 12 Serverless Function kabul eder; `api/` altında 9
 fonksiyon vardır. Hafif salt-okunur yollar (`/api/race-history`, `/api/history`,
 `/api/model-memory`, `/api/firebase-config`, `/api/workouts`, `/api/shadow-signals`)
 `api/gateway.js` üzerinden `vercel.json` rewrite'larıyla servis edilir. Yeni bir yol eklerken

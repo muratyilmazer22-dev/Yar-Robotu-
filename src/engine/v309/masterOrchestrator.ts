@@ -26,16 +26,17 @@ import { computePedigree } from './pedigreeClassRobot.ts';
 import { computeJockeyTrainer } from './jockeyTrainerRobot.ts';
 import { ambushBonus, computeAmbush, parseFormPlaces, rankAmbush } from './ambushValueRobot.ts';
 
-// Maiden profili özellik ağırlıkları: kan hattı + jokey = 0.58 (spec bandı %55-%65),
-// form ve derece (timeFit) sıfır, piyasa korunur.
+// Maiden profili özellik ağırlıkları: kan hattı + jokey = 0.55 (spec bandı %55-%65), idman
+// (galop kalitesi) 0.15; form ve derece (timeFit) sıfır, piyasa korunur. Uzun ara (KGS) burada
+// yer almaz: tek kaynak lib/rest-policy.js'tir.
 const MAIDEN_WEIGHTS: Record<string, number> = {
   market: 0.2,
-  pedigree: 0.3,
-  jockeyFit: 0.28,
-  speed: 0.1,
-  weightFit: 0.06,
-  s20Fit: 0.04,
-  restFit: 0.02
+  pedigree: 0.28,
+  jockeyFit: 0.27,
+  workoutFit: 0.15,
+  speed: 0.05,
+  weightFit: 0.03,
+  s20Fit: 0.02
 };
 
 const EMPTY_SPEED: SpeedFigure = { hasData: false, figure: null, bestAdjusted: null, timedStarts: 0, speedTypeDelta: null };
@@ -56,7 +57,7 @@ const EMPTY_JOCKEY: JockeyResult = {
 
 export interface OrchestrateInput {
   horses: ScoredHorse[];
-  race: { date?: string; city?: string; raceNo?: number | string; distance?: number | null; surface?: string; trackCondition?: string };
+  race: { date?: string; city?: string; raceNo?: number | string; distance?: number | null; surface?: string; trackCondition?: string; formKnown?: boolean };
   index: V309Index;
   config: V309Config;
 }
@@ -263,7 +264,9 @@ export function orchestrateRace(input: OrchestrateInput): OrchestrationResult {
         : lineScore;
 
     const coreScore = Number.isFinite(Number(horse?.score)) ? Number(horse.score) : 50;
-    const maiden = starts <= config.maidenMaxStarts;
+    // Start sayısı yalnız bültende "Son 6" sütunu varsa bilinir. Sütun yoksa boş form "hiç
+    // koşmadı" demek değildir; deneyimli ata maiden profili uygulanmaz.
+    const maiden = race.formKnown !== false && starts <= config.maidenMaxStarts;
 
     // v309 özellik katmanı: v308'de boş olan hız/kan hattı/jokey sinyalleri doldurulur.
     const features: Record<string, any> = { ...(horse?.features || {}) };

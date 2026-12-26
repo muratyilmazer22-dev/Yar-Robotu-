@@ -6,8 +6,7 @@
 //   2) Havuz AGF'si değişince v309 önbelleği ve AGF gösterimi havuzla birlikte değişir.
 //   3) `noSingle` (tek at yasak) ile gerçek piyasa dağınıklığı ("Kaos ayak") ayrı etiketlenir;
 //      kupon sayaçları bu ayrımdan ETKİLENMEZ (KURAL A / KURAL B matematiği birebir).
-//   4) Alt kupon kartındaki 261 havuzluk yüzde "bu kuponun şansı" gibi gösterilemez; karta özel
-//      canlı olasılık AGF paylarından hesaplanır.
+//   4) Altılı dışı kurgu (eski "küçük kurgu" tablosu) geri gelemez.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -19,7 +18,6 @@ const trackside = require('../lib/autonomous-mesh/trackside-micro-signal-bot');
 const foreign = require('../lib/intelligence/foreignRaceAnalyzer');
 const chaos = require('../lib/chaos-legs');
 const locks = require('../lib/v290-locks');
-const smallKurgu = require('../lib/small-kurgu');
 const protection = require('../lib/coupon-protection');
 const scoring = require('../scoring');
 const parser = require('../parser');
@@ -156,28 +154,11 @@ test('plan: sayaçlar değişmez, "Kaos ayak" sayısı 2 ile sınırlı, tek at 
   }
 });
 
-// ---------------------------------------------------------------- 4) DONMUŞ YÜZDE
-test('küçük kurgu: "bu kart" olasılığı AGF paylarından hesaplanır, veri yoksa null', () => {
-  const picks = [
-    pick(1, [[40, 1], [30, 2], [20, 3], [10, 4]]),
-    pick(2, [[50, 1], [30, 2], [20, 3], [0, 4]])
-  ];
-  const withMarket = smallKurgu.options(picks, 1.25, 100);
-  const twoLeg = withMarket.find((plan) => plan.key === '2x2');
-  assert.ok(twoLeg, 'piyasa verisi varken 2x2 planı üretilmeli');
-  assert.ok(Number.isFinite(twoLeg.liveProbability) && twoLeg.liveProbability > 0 && twoLeg.liveProbability <= 100);
-  // 1. ayakta ilk 2 at %70, 2. ayakta ilk 2 at %80 → 0,56 × 0,75 kalibrasyon = %42
-  assert.equal(twoLeg.liveProbability, 42);
-  // Piyasa verisi yoksa canlı olasılık uydurulmaz.
-  const noMarket = smallKurgu.options([pick(1, [[0, 1], [0, 2], [0, 3], [0, 4]]), pick(2, [[0, 1], [0, 2], [0, 3], [0, 4]])], 1.25, 100);
-  noMarket.forEach((plan) => assert.equal(plan.liveProbability, null));
-});
-
-test('küçük kurgu arayüzü tarihsel yüzdeyi "bu kart" diye sunmaz', () => {
-  const script = read('script.js');
-  assert.match(script, /Bu kart<\/th><th>Tarihsel tam/);
-  assert.match(script, /261 havuzluk arşiv taramasıdır[\s\S]{0,120}bu kuponun şansı değildir/);
-  assert.match(script, /plan\.liveProbability/);
+// ---------------------------------------------------------------- 4) YALNIZ ALTILI
+test('altılı dışı kurgu önerisi yoktur (yalnız 1. ve 2. Altılı)', () => {
+  assert.equal(fs.existsSync(path.join(ROOT, 'lib/small-kurgu.js')), false);
+  assert.doesNotMatch(read('script.js'), /smallKurgu|Küçük kurgu|[345]'l[iıü] Ganyan/i);
+  assert.doesNotMatch(read('index.html'), /value="(?:third|fourth|fifth|sixth)"/);
 });
 
 test('6/6 kapsama tablosu mevcut kupon kolonunu ve farkı yazar', () => {

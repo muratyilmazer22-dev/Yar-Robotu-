@@ -45,13 +45,12 @@ test('R21 aynı antrenör/sahip grubunun en güçlü atı EKÜRİ_HEDEF_AT etike
   assert.equal(strongResult.advisory, true);
 });
 
-test('R21 KGS bantları: 0-7 gün tek yasak, 60-150 gün + galop dinçlik, 180+ gün tek yasak', () => {
+test('R21 KGS bantları: 0-7 gün tek yasak, 180+ gün tek yasak', () => {
   const short = trackside.adjust({ number: 1, daysSinceLastRace: 5 }, { distance: 1600 }, { ranked: [] });
   assert.equal(short.preventSingle, true);
   assert.ok(short.labels.includes('SIK_KOŞU_YIPRANMASI'));
   const fresh = trackside.adjust({ number: 2, daysSinceLastRace: 90, workoutFit: 75 }, { distance: 1600 }, { ranked: [] });
-  assert.equal(fresh.delta, 1.5);
-  assert.ok(fresh.labels.includes('DİNÇ_SINIF_ATI'));
+  assert.equal(fresh.delta, 0, 'uzun ara muhakemesi tek yerde: lib/rest-policy.js');
   const long = trackside.adjust({ number: 3, daysSinceLastRace: 200 }, { distance: 1600 }, { ranked: [] });
   assert.equal(long.preventSingle, true);
   assert.ok(long.labels.includes('UZUN_ARA_180'));

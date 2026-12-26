@@ -12,7 +12,6 @@ const appFiles = [
   'scoring.js',
   'service-worker.js',
   ...fs.readdirSync(path.join(root, 'lib')).filter((file) => file.endsWith('.js')).map((file) => `lib/${file}`),
-  ...fs.readdirSync(path.join(root, 'kurgu')).filter((file) => file.endsWith('.js')).map((file) => `kurgu/${file}`)
 ];
 
 test('abandoned scoring labels and legacy marketing claims stay out of the app', () => {
@@ -38,7 +37,7 @@ test('abandoned scoring labels and legacy marketing claims stay out of the app',
 test('every local asset loaded by the app is present in the service worker cache list', () => {
   const serviceWorker = read('service-worker.js');
   const cached = new Set([...serviceWorker.matchAll(/"\.\/([^"]+)"/g)].map((match) => match[1].replace(/\/$/, '')));
-  for (const htmlFile of ['index.html', 'kurgu/index.html']) {
+  for (const htmlFile of ['index.html']) {
     const html = read(htmlFile);
     const references = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
       .map((match) => match[1])

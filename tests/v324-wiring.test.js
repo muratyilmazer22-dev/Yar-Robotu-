@@ -16,8 +16,8 @@ test('v324.0 orkestratör 29 robotu tanır ve sekiz yeni robotu bağlı raporlar
   const health = mesh.health();
   assert.equal(health.ok, true);
   assert.equal(health.bots, 29);
-  assert.equal(health.wiredCount, 27);
-  assert.deepEqual(health.unwired, ['noise-cleaner', 'price-classifier']);
+  assert.equal(health.wiredCount, 26);
+  assert.deepEqual(health.unwired, ['noise-cleaner', 'price-classifier', 'timing']);
 });
 
 test('v324.0 orkestratör R19 sinyalini canlı yola taşır', () => {
@@ -37,14 +37,14 @@ test('v324.0 sayfa ve service worker yeni modülleri yükler', () => {
   const html = read('index.html');
   const script = read('script.js');
   const sw = read('service-worker.js');
-  assert.match(html, /Sürüm v347\.1/);
+  assert.match(html, /Sürüm v348\.0/);
   assert.ok(html.includes('<script src="/lib/race-type-lock.js"></script>'));
   assert.ok(html.indexOf('/lib/race-type-lock.js') < html.indexOf('/script.js'));
-  assert.match(script, /const APP_VERSION = "v347\.1"/);
-  assert.ok(script.includes('window.RaceTypeLock?.annotateLegs'));
+  assert.match(script, /const APP_VERSION = "v348\.0"/);
+  assert.match(read('lib/live-chain.js'), /typeLock\?\.annotateLegs\(legs\)/);
   assert.ok(script.includes('raceTypeLockMarkup(race, ranked)'));
   assert.ok(script.includes('meshSignalBadges(horse)'));
-  assert.match(sw, /race-analysis-shell-v347\.1/);
+  assert.match(sw, /race-analysis-shell-v348\.0/);
   for (const file of [
     './lib/race-type-lock.js',
     './lib/autonomous-mesh/class-delta-bot.js',

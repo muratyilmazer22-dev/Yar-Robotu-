@@ -237,13 +237,12 @@ test('v334: the learning memory counts signal hits, stays bounded and only re-or
 });
 
 test('v334: learning outside the advice path cannot touch the deterministic coupon', () => {
+  // Bağlam hafızası (öğrenilen çarpanlar) kupona girmez; kupon yalnız deterministik ipuçlarını okur.
   const script = read('script.js');
-  // Kupon kurma gövdesi bağlamsal katmanı çağırmaz: tek dağıtıcı ve bütçe matematiği korunur.
-  const buildCouponBody = script.slice(script.indexOf('function buildCoupon('), script.indexOf('function buildCoupon(') + 6000);
-  assert.ok(!/contextual/i.test(buildCouponBody), 'buildCoupon bağlamsal katmana bağlı değil');
-  const picksBody = script.slice(script.indexOf('function couponLegsForRaces('), script.indexOf('function buildCouponPicks('));
-  assert.ok(!/contextual/i.test(picksBody), 'ayak/seçim üretimi bağlamsal katmana bağlı değil');
-  // Çekirdek dosyalar dondurulmuş manifestte kalır; yeni modüller orada DEĞİL.
+  const start = script.indexOf('function buildCoupon(');
+  const body = script.slice(start, script.indexOf('\n}\n', start));
+  assert.doesNotMatch(body, /contextualMemory|RaceContextualLearning|learningState/);
+  assert.doesNotMatch(read('lib/coupon-ladder.js') + read('lib/live-chain.js'), /contextual-learning|learning-engine/);
   const frozen = JSON.parse(read('lib/frozen-manifest.json'));
   const files = Object.keys(frozen.files || frozen);
   assert.ok(files.length >= 18);
@@ -256,9 +255,9 @@ test('v334: the layer ships as v345.0 with UI, learning-status and service-worke
   const html = read('index.html');
   const worker = read('service-worker.js');
 
-  assert.match(script, /const APP_VERSION = "v347\.1";/);
-  assert.match(html, /Sürüm v347\.1/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v347\.1";/);
+  assert.match(script, /const APP_VERSION = "v348\.0";/);
+  assert.match(html, /Sürüm v348\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v348\.0";/);
   assert.match(worker, /\.\/lib\/contextual-reasoning\.js/);
   assert.match(worker, /\.\/lib\/contextual-learning\.js/);
 
