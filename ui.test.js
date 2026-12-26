@@ -194,10 +194,12 @@ test('main app links to the Kurgu Studio and its assets are present', () => {
   assert.match(studioApp, /elements\.createDraftButton\.addEventListener\('click', createDraftText\)/);
 });
 
-test('branch pushes are tested, merged to main, and can trigger Vercel production', () => {
+test('only release branches are merged to main and trigger Vercel production', () => {
   const workflow = fs.readFileSync(require('node:path').join(__dirname, '.github/workflows/auto-deploy.yml'), 'utf8');
 
-  assert.match(workflow, /branches-ignore:\s*\n\s*- main/);
+  assert.match(workflow, /push:\s*\n\s*branches:\s*\n\s*- 'release\/\*\*'\s*\n/);
+  assert.doesNotMatch(workflow, /branches-ignore/, 'a work-in-progress branch must never reach production');
+  assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /npm test/);
   assert.match(workflow, /git push origin main/);
   assert.match(workflow, /VERCEL_DEPLOY_HOOK/);

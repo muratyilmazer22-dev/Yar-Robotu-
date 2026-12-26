@@ -13,14 +13,20 @@
 //   * Hiçbiri tanımlı değilse: { cloud:false } döner; istemci IndexedDB +
 //     JSON yedek yoluna düşer ve kesintisiz çalışır.
 //
+// KİMLİK (v346.2): okuma ve yazma Firebase oturumu ister ve her hesap yalnız kendi kaydına
+// erişir. Oturumsuz ziyaretçi yalnız durum ucunu görür, öğrenme hafızası cihazında kalır.
+//
 // Bu uç nokta YALNIZ öğrenme kayıtlarını saklar; puanlama, kupon ve arşiv
 // verisine dokunmaz.
 // ============================================================================
+const crypto = require('node:crypto');
 const { cloudConfig } = require('../lib/learning-storage');
+const { verifyFirebaseIdToken } = require('../lib/history-import-security');
 
 const MAX_VALUE_BYTES = 1_500_000;
-// İstemcinin hafıza testi (probeAdapter) bu anahtarı yazar/siler; tek istisna budur.
-const PROBE_KEY = 'learning-probe';
+// v346.2'den önce tüm ziyaretçiler TEK ortak kaydı paylaşıyordu. Kendi kaydı henüz olmayan
+// hesap bu eski ortak kaydı bir kez başlangıç değeri olarak OKUR; ona bir daha yazılmaz.
+const LEGACY_SEED_KEYS = new Set(['learning-state']);
 const KEY_PATTERN = /^[A-Za-z0-9_-]{1,60}$/;
 const TABLE = 'learning_state';
 
@@ -35,6 +41,20 @@ function jsonBody(req) {
 function bearerToken(req) {
   const header = req?.headers?.authorization || req?.headers?.Authorization || '';
   return typeof header === 'string' && header.startsWith('Bearer ') ? header.slice(7) : '';
+}
+
+// Sabit zamanlı karşılaştırma: yönetici anahtarı uzunluk/önek sızdırmaz.
+function sameSecret(actual, expected) {
+  if (!actual || !expected) return false;
+  const left = Buffer.from(String(actual));
+  const right = Buffer.from(String(expected));
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
+}
+
+// Hesap kaydının depo anahtarı. KEY_PATTERN ":" kabul etmediği için hiçbir istemci sorgusu
+// başka bir hesabın kaydını adresleyemez.
+function accountKey(ownerId, key) {
+  return `u:${ownerId}:${key}`;
 }
 
 function valueBytes(value) {
@@ -145,6 +165,7 @@ function createLearningSyncHandler(options = {}) {
   const env = options.env || process.env;
   const fetchImpl = options.fetchImpl || globalThis.fetch;
   const clock = options.clock || (() => Date.now());
+  const verifyToken = options.verifyToken || verifyFirebaseIdToken;
   let storePromise = null;
 
   function store() {
@@ -172,7 +193,12 @@ function createLearningSyncHandler(options = {}) {
       return res.status(405).json({ error: 'Method not allowed.' });
     }
     const expectedToken = String(env.LEARNING_SYNC_TOKEN || '');
-    if (expectedToken && bearerToken(req) !== expectedToken) {
+    // v346.2 — KİMLİK: (a) LEARNING_SYNC_TOKEN = yönetici, ortak ham kaydı görür; (b) Firebase
+    // oturumu = yalnız kendi hesabının kaydı; (c) oturumsuz = yalnız durum ucu.
+    const token = bearerToken(req);
+    const isAdmin = sameSecret(token, expectedToken);
+    const ownerId = token && !isAdmin ? await verifyToken(token) : null;
+    if (expectedToken && !isAdmin && !ownerId) {
       return res.status(401).json({ error: 'Öğrenme senkronizasyonu için yetki gerekli.' });
     }
     const query = req.query || {};
@@ -222,8 +248,15 @@ function createLearningSyncHandler(options = {}) {
       if (!KEY_PATTERN.test(key)) {
         return res.status(400).json({ cloud: true, error: 'Geçersiz anahtar.', code: 'invalid_key' });
       }
+      const storeKey = isAdmin ? key : ownerId ? accountKey(ownerId, key) : null;
       if (method === 'GET') {
-        const record = await activeStore.get(key);
+        if (!storeKey) {
+          return res.status(200).json({
+            cloud: true, provider: activeStore.provider, key, value: null, updatedAt: null, code: 'login_required'
+          });
+        }
+        let record = await activeStore.get(storeKey);
+        if (!record && ownerId && LEGACY_SEED_KEYS.has(key)) record = await activeStore.get(key);
         return res.status(200).json({
           cloud: true,
           provider: activeStore.provider,
@@ -233,24 +266,28 @@ function createLearningSyncHandler(options = {}) {
         });
       }
       if (method === 'DELETE') {
-        // v330 — YETKİSİZ SİLME KAPATILDI. Öğrenme durumu `owner_key` ile tek kayıttır; token
-        // tanımlı değilken DELETE herkese açık olsaydı dışarıdan tek çağrıyla tüm öğrenme
-        // hafızası silinebilirdi. Kural (fail-closed):
-        //   * LEARNING_SYNC_TOKEN tanımlıysa Bearer eşleşmesi ZATEN yukarıda zorunlu;
-        //   * tanımlı değilse yalnız kendi kendini test anahtarı (learning-probe) silinebilir.
-        const tokenConfigured = Boolean(expectedToken);
-        const isProbeKey = key === PROBE_KEY;
-        if (!tokenConfigured && !isProbeKey) {
+        // v330/v346.2 — YETKİSİZ SİLME KAPALI (fail-closed): hesap yalnız kendi kaydını,
+        // yönetici anahtarı ham kaydı silebilir.
+        if (!storeKey) {
           return res.status(403).json({
             cloud: true,
             provider: activeStore.provider,
             key,
-            error: 'Yetkisiz silme reddedildi. Öğrenme kaydını silmek için LEARNING_SYNC_TOKEN tanımlayıp Bearer anahtarı gönderin.',
+            error: 'Yetkisiz silme reddedildi. Öğrenme kaydını silmek için hesabınıza giriş yapın.',
             code: 'delete_requires_token'
           });
         }
-        await activeStore.del(key);
+        await activeStore.del(storeKey);
         return res.status(200).json({ ok: true, cloud: true, provider: activeStore.provider, key });
+      }
+      if (!storeKey) {
+        return res.status(401).json({
+          cloud: true,
+          provider: activeStore.provider,
+          key,
+          error: 'Buluta kaydetmek için hesabınıza giriş yapın; kayıt bu cihazda korunuyor.',
+          code: 'login_required'
+        });
       }
       const body = jsonBody(req);
       if (!body || typeof body !== 'object' || body.key !== key) {
@@ -262,7 +299,7 @@ function createLearningSyncHandler(options = {}) {
       if (valueBytes(body.value) > MAX_VALUE_BYTES) {
         return res.status(413).json({ cloud: true, error: 'Öğrenme kaydı boyut sınırını aştı.', code: 'value_too_large' });
       }
-      const updatedAt = await activeStore.put(key, body.value);
+      const updatedAt = await activeStore.put(storeKey, body.value);
       return res.status(200).json({ ok: true, cloud: true, provider: activeStore.provider, key, updatedAt });
     } catch (error) {
       const code = error?.code || 'cloud_error';
@@ -285,5 +322,6 @@ module.exports = createLearningSyncHandler();
 module.exports.createLearningSyncHandler = createLearningSyncHandler;
 module.exports.createPostgresStore = createPostgresStore;
 module.exports.createSupabaseStore = createSupabaseStore;
+module.exports.accountKey = accountKey;
 module.exports.jsonBody = jsonBody;
 module.exports.MAX_VALUE_BYTES = MAX_VALUE_BYTES;

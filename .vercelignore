@@ -1,0 +1,8 @@
+# Canlı sitede servis edilmesi gerekmeyen geliştirme dosyaları (depoda kalırlar).
+# scripts/ BİLEREK burada değil: Vercel derlemesi `npm run build` → scripts/build-check.js çalıştırır.
+# data/, config/, docs/ ve aygir_veritabani.json uygulama tarafından okunur; eklemeyin.
+/tmp
+/tests
+/fixtures
+*.test.js
+*.test.ts

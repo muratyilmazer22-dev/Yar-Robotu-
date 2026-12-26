@@ -188,13 +188,13 @@
     .intel-note>summary{color:var(--accent)}
     .intel-line{margin:5px 0}
     .intel-badge{display:inline-block;padding:1px 6px;border-radius:10px;background:#68a9ff22;color:var(--accent);font-size:11px;font-weight:650}
-    .intel-badge.good{background:#4ade8022;color:#15803d}
-    .intel-badge.warn{background:#f59e0b26;color:#b45309}
+    .intel-badge.good{background:#4ade8022;color:#4ade80}
+    .intel-badge.warn{background:#f59e0b26;color:#fbbf24}
     .pending-market{margin:8px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
     .v290-badges{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
     .v290-badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:650;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-    .v290-badge.good{background:#4ade8022;color:#15803d}
-    .v290-badge.warn{background:#f59e0b26;color:#b45309}
+    .v290-badge.good{background:#4ade8022;color:#4ade80}
+    .v290-badge.warn{background:#f59e0b26;color:#fbbf24}
     .intel-strong{color:var(--amber);font-weight:650}
     .horse{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--line)}
     .horse:last-child{border-bottom:0}
@@ -448,8 +448,8 @@
           <summary>Sistem şartnamesi · deterministik çekirdek</summary>
           <p class="sub">Puanlama, kupon ve sıralama deterministik modüllerle çalışır; <code>Math.random</code> ve üretken AI yalnızca izole OCR adaptörü dışında kullanılmaz.</p>
           <ul class="sub">
-            <li>23 ölçüt (14'ü aktif ağırlıklı, 9'u devre dışı); eksik veri <code>null</code> kalır, skor kapsam oranı kadar 50'ye büzüşür.</li>
-            <li>Piyasa = AGF %35 + oran %65; model walk-forward doğrulanmadıkça tablo piyasa sırasına dizilir.</li>
+            <li>23 ölçüt (14'ü aktif ağırlıklı, 9'u devre dışı); eksik veri <code>null</code> kalır ve ağırlığı mevcut ölçütlere dağılır. Saha ortalamasının üstündeki az verili at, kapsamı oranında ortalamaya çekilir; ortalamanın altındaki at yukarı çekilmez.</li>
+            <li>Piyasa = AGF %35 + oran %65 (yabancı kartta %90 + %10). Tablo, kart ve kupon tek sırayı kullanır: model puanı. Piyasa sırası bilgi olarak yanında yazar.</li>
             <li>Kupon: kupon koruması (her ayağın model sıralaması sabit, kolonlar AGF kapsamına göre en geniş/kaos ayağa yığılır), korunan piyasa favorisi ve <code>kolon × birim = tutar ≤ bütçe</code> kontrolü.</li>
             <li>6/6 tahmini piyasa kapsamı × 0,75; ikramiye beklentisi TJK kesintisi %52,5 ile hesaplanır.</li>
             <li>Tüm geçmiş sorguları <code>record.date &lt; race.date</code> koşuluyla sızdırmazdır.</li>
@@ -753,6 +753,6 @@
   <script src="/lib/v344-form-chaos.js"></script>
   <script src="/lib/v345-kasa-guard.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v346.1 (FROZEN)</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v346.2 (FROZEN)</div>
 </body>
 </html>

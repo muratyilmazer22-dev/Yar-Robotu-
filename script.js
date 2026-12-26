@@ -363,11 +363,13 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v346.1";
+const APP_VERSION = "v346.2";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
 const featureFlags = window.RaceFeatureFlags?.resolve(window.RACE_FEATURE_FLAGS) || {};
+// v346.2 — form yönü ±3 düzeltmesi ölçüm kapısını geçmedi; varsayılan kapalı (scoring.js okur).
+window.RACE_FORM_TREND_BONUS = featureFlags.formTrendBonus === true;
   const MODEL_VERSION = window.RaceModelVersion.MODEL_VERSION;
   const PERSONAL_LEARNING_SOURCE = "user-bulletins-reviewed-v2";
   const MODEL_MIN_RACES = 30;
@@ -1637,6 +1639,9 @@ async function initializeFirebaseMemory() {
     } catch {
       databaseSyncReady = false;
       setFirebaseStatus("Neon verisi okunamadı. Bu cihazdaki kayıtlar korundu; bağlantı açılınca yeniden eşitleyin.", true);
+    } finally {
+      // Öğrenme kaydı Neon'dan bağımsızdır (Supabase); Neon kapalıyken de hesaba eşitlenir.
+      if (firebaseAccount?.uid === user.uid) void syncLearningWithAccount();
     }
   });
   if (emailLinkInUrl && savedEmail) {
@@ -5114,7 +5119,7 @@ function astraCloudCache() {
   const module = astraModule();
   if (!module || astraCloudStore) return astraCloudStore;
   // Supabase `learning_state` yalnız gerçekten bağlıysa ikinci önbellek olarak kullanılır.
-  astraCloudStore = module.createCloudCache({ enabled: lastLearningSource === "cloud" });
+  astraCloudStore = module.createCloudCache({ enabled: lastLearningSource === "cloud", getAuthToken: learningAuthToken });
   return astraCloudStore;
 }
 function astraAnalysisRaces() {
@@ -7589,9 +7594,27 @@ function learningStoreInstance() {
   if (!window.RaceLearningStorage) return null;
   learningStore = window.RaceLearningStorage.createHybridStore({
     local: resilientLearningLocalAdapter(),
-    cloud: window.RaceLearningStorage.createCloudAdapter({ endpoint: "/api/learning-sync" })
+    cloud: window.RaceLearningStorage.createCloudAdapter({ endpoint: "/api/learning-sync", getAuthToken: learningAuthToken })
   });
   return learningStore;
+}
+
+// v346.2 — bulut öğrenme kaydı hesaba bağlıdır. Oturum yoksa null döner (ağ beklemesi yok);
+// öğrenme hafızası bu cihazda çalışmaya devam eder. YAZMA, hesabın bulut kaydı okunup cihazdakiyle
+// birleştirilmeden açılmaz; aksi hâlde eksik yerel kayıt hesabın kaydını ezerdi.
+let learningMergedUid = null;
+async function learningAuthToken(purpose = "read") {
+  if (!firebaseAccount?.getIdToken) return null;
+  if (purpose === "write" && learningMergedUid !== firebaseAccount.uid) return null;
+  return firebaseAccount.getIdToken();
+}
+
+async function syncLearningWithAccount() {
+  // Oturum açılmadan başlamış okuma varsa onun bitmesi beklenir (hesap kaydını görmemiştir).
+  if (learningHydrationPromise) await learningHydrationPromise;
+  await hydrateLearningState();
+  if (firebaseAccount && learningMergedUid === firebaseAccount.uid) await persistLearningState();
+  renderLearningCenter();
 }
 
 let learningHydrationPromise = null;
@@ -7603,6 +7626,7 @@ async function hydrateLearningState() {
   // böylece mükerrer GET + mükerrer `renderLearningCenter` çizimi olmaz.
   if (learningHydrationPromise) return learningHydrationPromise;
   learningHydrationPromise = (async () => {
+  const accountUid = firebaseAccount?.uid || null;
   try {
     const loaded = await store.load();
     if (loaded?.state && (loaded.state.updatedAt || (loaded.state.samples?.outcomes || 0) > 0)) {
@@ -7610,6 +7634,7 @@ async function hydrateLearningState() {
     }
     lastLearningSource = loaded?.source || "empty";
     lastLearningCloudError = loaded?.cloudError || null;
+    if (accountUid && !lastLearningCloudError && firebaseAccount?.uid === accountUid) learningMergedUid = accountUid;
   } catch (error) {
     lastLearningSource = "error";
     lastLearningCloudError = String(error?.message || error);
@@ -7842,6 +7867,7 @@ function renderLearningCenter() {
     state.learningState?.updatedAt || "",
     lastLearningSource || "",
     lastLearningCloudError ? "err" : "",
+    firebaseAccount ? "account" : "",
     state.outcomes.length,
     state.predictions.length,
     Object.keys(state.robotLedger?.races || {}).length,
@@ -7861,7 +7887,9 @@ function renderLearningCenter() {
   const domesticSummary = pools.domestic || { calibratedRobots: 0, robots: 0, orchestrator: {} };
   const foreignSummary = pools.foreign || { calibratedRobots: 0, robots: 0, orchestrator: {} };
   const ledger = window.RaceRobotTelemetry.summarize(state.robotLedger);
-  const cloudLabel = lastLearningCloudError
+  const cloudLabel = !firebaseAccount
+    ? "Bu cihazda (yerel); buluta eşitlemek için hesabınıza giriş yapın"
+    : lastLearningCloudError
     ? "Bulut bağlı değil; yerel IndexedDB/JSON yedeği aktif"
     : lastLearningSource === "cloud"
       ? "Bulut DB bağlı"

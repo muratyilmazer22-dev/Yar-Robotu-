@@ -9,9 +9,9 @@ const script = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 
 test('v328.0 sürüm damgası, rozet ve ön önbellek hizalı', () => {
-  assert.match(script, /const APP_VERSION = "v346\.1"/);
-  assert.match(html, /Sürüm v346\.1/);
-  assert.match(sw, /race-analysis-shell-v346\.1/);
+  assert.match(script, /const APP_VERSION = "v346\.2"/);
+  assert.match(html, /Sürüm v346\.2/);
+  assert.match(sw, /race-analysis-shell-v346\.2/);
 });
 
 test('v328.0 index ve service worker OMNI ile R22-R26 dosyalarını yükler', () => {

@@ -264,8 +264,13 @@
   // Formu iyileşen at (son 1-2 koşu daha eskilere göre daha iyi) küçük bir pozitif, kötüleşen at
   // küçük bir negatif düzeltme alır. Toplam yan sinyal tavanı ±4 puanı AŞMAZ (v307 `capSideSignals`
   // ile aynı sınıf) ve çekirdek ağırlıklara dokunmaz.
+  // v346.2 — VARSAYILAN KAPALI: arşivde "Son 6" kapsamı 0/14.680 olduğu için bu ±3 düzeltmenin
+  // isabete katkısı ÖLÇÜLEMİYOR (yakınlık ağırlığı `features.form` içinde zaten var). Ölçüm kapısı
+  // geçilene kadar yalnız `globalThis.RACE_FORM_TREND_BONUS === true` ile (lib/feature-flags.js
+  // `formTrendBonus`) devreye girer.
   const FORM_TREND_BONUS = 3;
   function formTrendAdjustment(horse) {
+    if (globalThis.RACE_FORM_TREND_BONUS !== true) return 0;
     const trend = FORM_PARSER?.trend ? FORM_PARSER.trend(horse?.last6 ?? horse?.form) : null;
     if (trend === 'up') return FORM_TREND_BONUS;
     if (trend === 'down') return -FORM_TREND_BONUS;
@@ -703,7 +708,10 @@
       const relationship = relationshipBonus(horse);
       const debutBase = debutBaseBonus(horse, features);
       const formTrend = formTrendAdjustment(horse);
-      const adjustedScore = clampScore(scoreResult.score + relationship + debutBase + formTrend);
+      // Çekirdek ağırlıklara girmeyen, sınırlı yan katkıların TOPLAMI. Saha ortalaması öncülü
+      // (aşağıda) yalnız ham puanı çeker; bu toplam öncülden SONRA eklenir.
+      const sideBonus = relationship + debutBase + formTrend;
+      const adjustedScore = clampScore(scoreResult.score + sideBonus);
       const independentKeys = Object.keys(weights).filter((key) => key !== "market" && Number.isFinite(features[key]) && Number(weights[key]) > 0);
       const independentWeight = independentKeys.reduce((sum, key) => sum + Number(weights[key]), 0);
       const performanceScore = independentWeight ? independentKeys.reduce((sum, key) => sum + features[key] * Number(weights[key]), 0) / independentWeight : null;
@@ -726,7 +734,7 @@
           : features.market - performanceScore >= 15
             ? "Favori riski"
             : "Sinyaller uyumlu";
-      return { ...horse, score: Math.round(score * 10) / 10, adjustedScore: Math.round(adjustedScore * 10) / 10, rawScore: Math.round(rawScore * 10) / 10, relationshipBonus: Math.round(relationship * 10) / 10, debutBaseBonus: Math.round(debutBase * 10) / 10, features, pedigreeSource, performanceScore, marketScore: features.market, marketAgreement, marketConflict, missingSignals, coverage, independentCoverage, confidence, signal };
+      return { ...horse, score: Math.round(score * 10) / 10, adjustedScore: Math.round(adjustedScore * 10) / 10, rawScore: Math.round(rawScore * 10) / 10, relationshipBonus: Math.round(relationship * 10) / 10, debutBaseBonus: Math.round(debutBase * 10) / 10, formTrendBonus: formTrend, sideBonus, features, pedigreeSource, performanceScore, marketScore: features.market, marketAgreement, marketConflict, missingSignals, coverage, independentCoverage, confidence, signal };
     });
     // v346.1 — EKSİK VERİ: 50'ye çekme yerine SAHA ORTALAMASINA çekme. Puan, mevcut
     // bileşenlerin orantılı ağırlıklı ortalamasıdır (rawScore, yukarıda); burada yalnız
@@ -753,11 +761,15 @@
         // Yalnız ORTALAMANIN ÜSTÜNDEKİ sapma kapsam oranında ortalamaya çekilir; ortalamanın
         // altındaki at ASLA yukarı çekilmez (eksik veriden puan kazanmaz).
         const compressed = raw > fieldMean ? fieldMean + (raw - fieldMean) * coverageFactor : raw;
-        const bonus = Number(horse.adjustedScore) - Number(horse.score);
+        // v346.2 — SESSİZ BONUS KAYBI ONARIMI: v346.1 bonusu `adjustedScore - score` farkından
+        // okuyordu; ikisi yukarıda AYNI değerle yazıldığı için fark her zaman 0'dı ve aile/eküri/
+        // kardeşlik (≤ +3) ile ilk start (≤ +4) katkıları kapsamı %100'ün altındaki her atta
+        // skordan siliniyordu. Katkı artık açık `sideBonus` alanından eklenir.
+        const withBonus = Math.round(clampScore(compressed + (Number(horse.sideBonus) || 0)) * 10) / 10;
         return {
           ...horse,
-          score: Math.round(compressed * 10) / 10,
-          adjustedScore: Math.round((compressed + (Number.isFinite(bonus) ? bonus : 0)) * 10) / 10,
+          score: withBonus,
+          adjustedScore: withBonus,
           fieldMean: Math.round(fieldMean * 10) / 10
         };
       })

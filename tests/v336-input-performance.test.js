@@ -129,9 +129,9 @@ test('cloud sync deep copy runs inside the queue, after a paint slice, not in th
 });
 
 test('v336 ships with aligned version markers and an unchanged frozen core', () => {
-  assert.match(script, /const APP_VERSION = "v346\.1";/);
-  assert.match(html, /Sürüm v346\.1/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v346\.1";/);
+  assert.match(script, /const APP_VERSION = "v346\.2";/);
+  assert.match(html, /Sürüm v346\.2/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v346\.2";/);
   // Tarayıcı kapısı: bütçe şeffaflık satırı TAM metinde aranır (300 karakterlik dilim yanlış
   // kırmızı üretiyordu) ve CLS penceresi her yeni görünümde sıfırlanır (gezinme eşdeğeri).
   const gate = fs.readFileSync(path.join(root, 'scripts/ui-browser-health.js'), 'utf8');

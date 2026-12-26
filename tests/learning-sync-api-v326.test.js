@@ -16,6 +16,10 @@ function mockRes() {
   };
 }
 
+// v346.2: kayıt yazma/okuma/silme Firebase oturumu ister. Testte sahte doğrulayıcı kullanılır.
+const verifyToken = async (token) => (token.startsWith('uid-') ? token.slice(4) : null);
+const signedIn = (uid = 'ali') => ({ authorization: `Bearer uid-${uid}` });
+
 test('v326.0 bulut tanımlı değilken API 200 { cloud:false } döner (yerel yol kesintisiz)', async () => {
   const handler = createLearningSyncHandler({ env: {}, clock: () => 1766000000000 });
   const res = mockRes();
@@ -45,7 +49,7 @@ test('v326.0 Supabase REST yoluyla yazma, okuma ve silme çalışır', async () 
     return { ok: true, status: 200, json: async () => (row ? [{ value: row.value, updated_at: row.updated_at }] : []) };
   };
   const env = { SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'secret' };
-  const handler = createLearningSyncHandler({ env, fetchImpl, clock: () => 1766000000000 });
+  const handler = createLearningSyncHandler({ env, fetchImpl, verifyToken, clock: () => 1766000000000 });
 
   const statusRes = mockRes();
   await handler({ method: 'GET', headers: {}, query: {} }, statusRes);
@@ -53,25 +57,27 @@ test('v326.0 Supabase REST yoluyla yazma, okuma ve silme çalışır', async () 
   assert.equal(statusRes.body.provider, 'supabase');
 
   const putRes = mockRes();
-  await handler({ method: 'PUT', headers: {}, query: { key: 'learning-state' }, body: { key: 'learning-state', value: { samples: { races: 4 } } } }, putRes);
+  await handler({ method: 'PUT', headers: signedIn(), query: { key: 'learning-state' }, body: { key: 'learning-state', value: { samples: { races: 4 } } } }, putRes);
   assert.equal(putRes.statusCode, 200);
   assert.equal(putRes.body.ok, true);
 
   const getRes = mockRes();
-  await handler({ method: 'GET', headers: {}, query: { key: 'learning-state' } }, getRes);
+  await handler({ method: 'GET', headers: signedIn(), query: { key: 'learning-state' } }, getRes);
   assert.equal(getRes.body.cloud, true);
   assert.equal(getRes.body.value.samples.races, 4);
 
-  // v330 — TOKEN TANIMLI DEĞİLKEN asıl öğrenme kaydı silinemez (fail-closed).
+  assert.deepEqual([...rows.keys()], ['u:ali:learning-state'], 'kayıt hesaba özel anahtara yazılır');
+
+  // v330 — oturumsuz istek asıl öğrenme kaydını silemez (fail-closed).
   const delRes = mockRes();
   await handler({ method: 'DELETE', headers: {}, query: { key: 'learning-state' } }, delRes);
   assert.equal(delRes.statusCode, 403);
   assert.equal(delRes.body.code, 'delete_requires_token');
-  assert.equal(rows.has('learning-state'), true, 'yetkisiz silme kaydı düşürmemeli');
+  assert.equal(rows.has('u:ali:learning-state'), true, 'yetkisiz silme kaydı düşürmemeli');
 
-  // Kendi kendini test anahtarı (learning-probe) silinebilir: hafıza testi temizliği çalışır.
+  // Hafıza testi anahtarı da artık oturum ister; oturumluyken temizlik çalışır.
   const probeRes = mockRes();
-  await handler({ method: 'DELETE', headers: {}, query: { key: 'learning-probe' } }, probeRes);
+  await handler({ method: 'DELETE', headers: signedIn(), query: { key: 'learning-probe' } }, probeRes);
   assert.equal(probeRes.body.ok, true);
 
   // Token tanımlıyken doğru Bearer ile silme serbesttir.
@@ -87,18 +93,18 @@ test('v326.0 Supabase REST yoluyla yazma, okuma ve silme çalışır', async () 
 
 test('v326.0 API geçersiz anahtar, eksik gövde ve aşırı boyutu reddeder', async () => {
   const fetchImpl = async () => ({ ok: true, status: 200, json: async () => [] });
-  const handler = createLearningSyncHandler({ env: { SUPABASE_URL: 'https://x', SUPABASE_SERVICE_ROLE_KEY: 'k' }, fetchImpl });
+  const handler = createLearningSyncHandler({ env: { SUPABASE_URL: 'https://x', SUPABASE_SERVICE_ROLE_KEY: 'k' }, fetchImpl, verifyToken });
   const invalidKey = mockRes();
   await handler({ method: 'GET', headers: {}, query: { key: 'kötü anahtar!' } }, invalidKey);
   assert.equal(invalidKey.statusCode, 400);
   assert.equal(invalidKey.body.code, 'invalid_key');
 
   const invalidBody = mockRes();
-  await handler({ method: 'PUT', headers: {}, query: { key: 'learning-state' }, body: { key: 'other', value: {} } }, invalidBody);
+  await handler({ method: 'PUT', headers: signedIn(), query: { key: 'learning-state' }, body: { key: 'other', value: {} } }, invalidBody);
   assert.equal(invalidBody.statusCode, 400);
 
   const tooLarge = mockRes();
-  await handler({ method: 'PUT', headers: {}, query: { key: 'learning-state' }, body: { key: 'learning-state', value: { text: 'x'.repeat(MAX_VALUE_BYTES) } } }, tooLarge);
+  await handler({ method: 'PUT', headers: signedIn(), query: { key: 'learning-state' }, body: { key: 'learning-state', value: { text: 'x'.repeat(MAX_VALUE_BYTES) } } }, tooLarge);
   assert.equal(tooLarge.statusCode, 413);
   assert.equal(tooLarge.body.code, 'value_too_large');
 });

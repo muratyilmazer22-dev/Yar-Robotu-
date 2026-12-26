@@ -1,9 +1,11 @@
 name: Auto deploy to main
 
 on:
+  # Yalnız bilinçli yayın dalları canlıya çıkar. Diğer dallarda testler (test.yml, ci-lock.yml)
+  # koşar ama main'e birleştirme ve Vercel yayını YAPILMAZ.
   push:
-    branches-ignore:
-      - main
+    branches:
+      - 'release/**'
   workflow_dispatch:
 
 permissions:
