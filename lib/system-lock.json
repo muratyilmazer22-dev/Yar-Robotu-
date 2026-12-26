@@ -222,8 +222,8 @@
     "lib/workout-bulletin.js": "a01d9642e1f1c3d453601b7a4eab7601d2e752e8e59426a208c66801edbe2abf",
     "lib/workout.js": "4fa6421d3c46aeaf7ef9060e206e67d44c088f7672d52fc3f8e6a7de701ed778",
     "manifest.webmanifest": "5bdf9ea505fc50d80a04714417cd298e4b9227ce2f91f02d4144f2d12327d53f",
-    "package-lock.json": "c7295b0098ef52f4517c6d59d2ef549f474cb985d5328b507f3b67759bd0db93",
-    "package.json": "cc93c290dff412637fe1620e8313b6112f0393772c117bea237583c1656cd694",
+    "package-lock.json": "00f702df9f33c114ae08289d887c1f3e3cbc48d8883aeca7c8bcd23f4ab80bf7",
+    "package.json": "a3d3d223c33ca114ebb2e24a0adad4ec419584879094a2fef69a4966d9443d07",
     "parser.js": "2e4413ca36b4a900622ecaed577a0478ca59886ed53eae25c428b507dcfd6dd1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
@@ -9222,6 +9222,20 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-26",
       "reason": "v347.0: birikimli okuma kutusu (smart-paste), coklu karsilastirma/idman, bulletinFingerprint ezme onarimi, bulut boyut sinirlari, yerel dev sunucusu, arsiv parcalama"
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "00f702df9f33c114ae08289d887c1f3e3cbc48d8883aeca7c8bcd23f4ab80bf7",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-26",
+      "reason": "v347.0: package name sabitlendi (ZIP kurulumunda package-lock degismesin)"
+    },
+    {
+      "file": "package.json",
+      "sha256": "a3d3d223c33ca114ebb2e24a0adad4ec419584879094a2fef69a4966d9443d07",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-26",
+      "reason": "v347.0: package name sabitlendi (ZIP kurulumunda package-lock degismesin)"
     }
   ]
 }
