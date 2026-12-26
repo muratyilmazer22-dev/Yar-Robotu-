@@ -49,7 +49,14 @@ Hem Supabase hem Neon tanımlıysa öğrenme katmanı Supabase'i kullanır. Eski
 LEARNING_STORE=postgres
 ```
 
-## 3) Doğrulama
+## 3) Kimlik (v346.2)
+
+Kayıtları okumak, yazmak ve silmek Firebase oturumu ister; bunun için Vercel'de `apiKey` (Firebase
+Web API anahtarı) da tanımlı olmalıdır. Her hesap yalnız kendi satırına (`u:<hesap>:<anahtar>`)
+erişir. Oturumsuz istek yalnız durum ucunu görebilir. `LEARNING_SYNC_TOKEN` isteğe bağlı bir
+**yönetici** anahtarıdır; uygulamanın çalışması için gerekmez.
+
+## 4) Doğrulama
 
 Dağıtımdan sonra:
 
@@ -67,10 +74,10 @@ Tablo yoksa `cloud:false` + `cloud_table_missing`, anahtar yetkisizse
 `cloud:false` + `cloud_auth_failed` döner. Bu durumda uygulama yerel IndexedDB/JSON
 yedeğine düşer; veri kaybı olmaz.
 
-## 4) Notlar
+## 5) Notlar
 
 - `service_role` / `sb_secret_` anahtarı asla istemci koduna veya `NEXT_PUBLIC_` değişkenine
   konmaz; yalnızca Vercel sunucu ortamında tutulur.
 - `/api/learning-sync` yalnızca öğrenme kayıtlarını saklar; puanlama, kupon, KURAL A/B ve
   arşiv veri şemasına dokunmaz.
-- Vercel Hobby fonksiyon sınırı 12'dir; bu proje 9 fonksiyon kullanır.
+- Vercel Hobby fonksiyon sınırı 12'dir; bu proje 10 fonksiyon kullanır.

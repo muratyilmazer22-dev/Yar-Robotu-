@@ -25,7 +25,7 @@ Anayasayı değiştirmek serbesttir; çekirdeği ve kilidi değiştirmek **onay 
 ### 1.2 Veri ve puanlama bütünlüğü
 - Her atın skoru **deterministiktir**: aynı bülten → aynı puan, aynı sıra, aynı kupon. `Math.random` ve ağ erişimi çekirdekte yasaktır.
 - Hiçbir metrik (AGF, Ganyan, Form, Galop/İdman, Derece, HP/Handikap, Mesafe, Pist, Pedigree DI/CD, Jokey/Antrenör, KGS, Sıklet, s20, Kulvar) **sahte veya kopya** değerle doldurulmaz.
-- Eksik veri **0 değildir**: özellik `null` kalır, `weightedFeatureScore` yalnız mevcut ağırlıklarla ortalar ve `score = 50 + (ham − 50) × √kapsam` ile 50'ye çeker. Maiden / ilk start atında sistem çökmez; `lib/maiden-protection.js` ve `lib/data-fallback.js` güvenli taban verir.
+- Eksik veri **0 değildir**: özellik `null` kalır, `weightedFeatureScore` yalnız mevcut ağırlıklarla ortalar; 50'ye çekme yoktur (v346.1). Saha ortalamasının üstündeki az verili at kapsamı oranında ortalamaya çekilir. Maiden / ilk start atında sistem çökmez; `lib/maiden-protection.js` ve `lib/data-fallback.js` güvenli taban verir.
 - Ağırlıklar `scoring.js` `CORE_WEIGHT_CONFIG` içindedir (v2, aktif toplam 100: birincil %78,4 / ikincil %21,6). `lib/analysis-weights.js` **yoktur**; ağırlığın tek kaynağı `scoring.js`'tir.
 - Ağırlık veya yeni aktif özellik **yalnız** 5 katlı walk-forward + champion–challenger kapısı geçerse değişir; kanıtsız özellik ağırlık 0'da kalır (`bestTimeFit`, `marketResidual`, `jockeyVenueFit` gibi).
 
@@ -108,7 +108,7 @@ Anayasayı değiştirmek serbesttir; çekirdeği ve kilidi değiştirmek **onay 
 
 ### 3.6 7 matematiksel formül (korunacak)
 1. **Piyasa harmanı:** `market = AGF×0.35 + oran×0.65` (biri yoksa diğeri).
-2. **Ağırlıklı özellik + kapsam:** `ham = Σ(vᵢ·wᵢ)/Σwᵢ`, `skor = 50 + (ham−50)·√kapsam`.
+2. **Ağırlıklı özellik + kapsam:** `ham = Σ(vᵢ·wᵢ)/Σwᵢ`, `taban = ort + (ham−ort)·kapsam` (yalnız `ham > ort`), `skor = taban + yan bonus`.
 3. **Olasılık:** normal integral (μ = skor, σ = 7 + (100−kapsam)·0.08) + uniform shrink 0.75.
 4. **Kalibrasyon:** `p ∝ p^1.3` (gösterim; monoton).
 5. **Harville:** `P(2.|1.=i) = Pⱼ/(1−Pᵢ)`.
@@ -128,6 +128,6 @@ Anayasayı değiştirmek serbesttir; çekirdeği ve kilidi değiştirmek **onay 
    - `npm run ui:health`
    - `npm run ui:health:browser`
 4. **Kanıt sun.** Davranış değişikliğinde önce/sonra tablosu ver: ilk 4 ayak geçme, 4/6+, 5/6+, 6/6 (arşiv + dış örneklem). Ölçüm kazananı gizler; sızıntı doğrulaması `coupon:gate` içindedir.
-5. **Yayın yolu.** Doğrudan `main`'e push yok. Özellik dalı push edilir → `.github/workflows/auto-deploy.yml` testleri koşar, `main`'e merge eder, Vercel yayına alır. Sonra canlı doğrulanır: `https://yaris-robotu.vercel.app` üzerinde `service-worker.js` cache adı, rozet, ilgili modül 200 ve gerçek bültende analiz.
+5. **Yayın yolu.** Özellik dalında yalnız testler koşar. Yayın için `release/**` dalı push edilir → `.github/workflows/auto-deploy.yml` testleri koşar, `main`'e merge eder, Vercel yayına alır. Sonra canlı doğrulanır: `https://yaris-robotu.vercel.app` üzerinde `service-worker.js` cache adı, rozet, ilgili modül 200 ve gerçek bültende analiz.
 6. **AGENTS.md güncelle.** Sürüm, test sayısı, kilit sayısı, ölçüm ve değişen sözleşmeler aynı commit'te `AGENTS.md` "Current state" bölümüne yazılır.
 7. **Dürüstlük.** Ulaşılamayan veri (TJK 429, eksik kart) uydurulmaz; "ölçülemedi" yazılır. Puanlama ağırlığı, kalibrasyon ve 6/6 matematiği kanıtsız değiştirilmez.

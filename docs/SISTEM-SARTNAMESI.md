@@ -66,17 +66,22 @@ puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartname
 ### 3.1 Temel formüller (eksik/geçersiz girdi `null`, asla 0 değil)
 - `hpScore`: `maxHP > 0` ve `hp > 0` ise `(hp / maxHP) × 100`, aksi halde `null`.
 - `formScore`: `Son 6` içindeki **1-9** bitirişleri (`0` koşmadı demektir, 10. sıra değildir ve
-  forma girmez); geçerli bitiriş yoksa `null`, varsa `ortalama((10 − sıra) × 10)`.
+  forma girmez; en sağdaki hane en son koşudur). Geçerli bitiriş yoksa `null`; varsa
+  `(10 − sıra) / 9 × 100` değerlerinin yakınlık ağırlıklı (1 · 0,85 · 0,7 · 0,55 · 0,45 · 0,4)
+  ortalaması, `n / (n + 2)` güveniyle 50'ye çekilir (`lib/form-parser.js`).
 - `agfScore`: `maxAGF > 0` ve `agf > 0` ise `(agf / maxAGF) × 100`, aksi halde `null`.
 - `oddsScore`: `favoriteOdds > 1` ve `atOranı > 1` ise `(favoriteOdds / atOranı) × 100`.
-- `marketScore`: ikisi varsa `agfScore × 0,35 + oddsScore × 0,65`; biri varsa o; yoksa `null`.
+- `marketScore`: ikisi varsa yerli kartta `agfScore × 0,35 + oddsScore × 0,65`, yabancı kartta
+  `× 0,90 + × 0,10`; biri varsa o; yoksa `null`.
 - `degreeScore`: en az 2 geçerli `timePace` ve `medyanPace > 0` ise
-  `clamp(50 + ((medyanPace − atPace) / medyanPace) × 400, 0, 100)`.
+  `clamp(50 + ((medyanPace − atPace) / medyanPace) × 400, 0, 100)`. Atın `timePace` değeri yoksa ve
+  koşuda en az 3 atın `En İyi D.` değeri varsa yarış içi 0-100 ölçeği kullanılır (en hızlı 100).
 - `weightScore`: en az 2 geçerli kilo varsa `clamp(50 + (medyanKilo − atKilo) × 2,5, 35, 65)`.
 - `restScore` (KGS): 28 gün nötr **50**; `clamp(50 + (min(gün, 120) − 28) × 0,15, 35, 70)`
   (ölçüm: ≤15 gün 0,96x · 31-60 gün 1,08x — uzun ara ceza değil). KGS boşsa `null`.
   90+ gün ve hazırlık kanıtı varsa 65; s20 **ölçülmüş** ve < 13 ise 35, veri yoksa nötr 50.
-- `bestTimeFit`: v262'de ağırlıktan çıkarıldı; `En İyi D.` yalnız veri olarak saklanır (ağırlık yok).
+- `bestTimeFit`: ayrı bir ağırlığı yoktur, yalnız teşhistir; `En İyi D.` v346'dan beri yukarıdaki
+  `degreeScore` yedeği olarak puana girer.
 
 ### 3.2 Ağırlık tablosu (`BASE_WEIGHT_POINTS`, toplam 100)
 Aktif 14 ölçüt (toplam 100): rating 18,7 · form 11,7 · market 11,7 · timeFit 11,7 · classHistory 8,2 ·
@@ -99,11 +104,18 @@ marketMovementFit.
 - Mevcut özelliklerin etkili ağırlıkları 1,00'e normalize edilir:
   `w_i = effectiveWeight_i / Σ effectiveWeight_active`, `rawScore = Σ w_i × featureScore_i`.
 
-### 3.4 Kapsam ve eksik veri büzüştürmesi
+### 3.4 Kapsam ve eksik veri (saha ortalaması öncülü, v346.1)
 - `coverageRatio = Σ baseWeight_active / 100`.
 - `independentCoveragePct = Σ baseWeight_independent_active / Σ baseWeight_independent_all × 100`
   (market ve marketMove hariç 20 özellik).
-- `finalScore = 50 + (rawScore − 50) × √coverageRatio` (eksik veride 50'ye yakınsar).
+- `rawScore` 50'ye **çekilmez**. `fieldMean`, kapsamı ≥ %50 olan atların `rawScore` ortalamasıdır.
+- En az 3 atlı sahada, `0 < coverageRatio < 1` ve `rawScore > fieldMean` ise
+  `baseScore = fieldMean + (rawScore − fieldMean) × coverageRatio`; aksi hâlde `baseScore = rawScore`.
+  Ortalamanın altındaki at yukarı çekilmez; hiç verisi olmayan at nötr 50 alır.
+- **Yan bonus (v346.2):** `finalScore = clamp(baseScore + sideBonus, 0, 100)`,
+  `sideBonus = aile/eküri/kardeşlik (≤ +3) + ilk start (≤ +4) + form yönü (±3)`.
+  Bonus öncülden **sonra** eklenir. Form yönü `formTrendBonus` bayrağı arkasındadır ve
+  **varsayılan kapalıdır** (arşivde form verisi olmadığı için katkısı ölçülemiyor).
 
 ### 3.5 Olasılık ve kalibrasyon
 - `μ_i = finalScore_i`, `σ_i = 7 + (100 − coveragePct) × 0,08`.
@@ -113,8 +125,8 @@ marketMovementFit.
 - Uniform büzüştürme: `shrinkFactor = min(0,75; 0,75 × max(0, n − 2) / 6)`,
   `p_shrunk = (1 − shrinkFactor) × p + shrinkFactor × (1 / n)`.
 - Gösterim kalibrasyonu: `displayShare = normalize(p_shrunk ^ 1,3)` (monoton, sırayı bozmaz).
-- Sıralama: model doğrulanmışsa `modelShare ↓ → AGF ↓ → isim → atNo`; değilse tablo piyasa
-  sırasına göre dizilir, model skoru ikincil sütunda gösterilir.
+- Sıralama (v346.0): tablo, kart ve kupon her zaman model sırasını kullanır
+  (`modelShare ↓ → AGF ↓ → isim → atNo`); piyasa sırası yalnız bilgi olarak yazılır.
 
 ### 3.6 Güven, sinyal ve lider rozeti
 - **Güven:** Yüksek `coveragePct ≥ 70` ve `independentCoveragePct ≥ 60`; Orta `≥ 50` ve `≥ 35`;
@@ -122,8 +134,8 @@ marketMovementFit.
 - **Sinyal:** Veri yetersiz: bağımsız aktif özellik < 2 veya bağımsız kapsam < 35 veya
   kapsam < 40 veya piyasa yok. Sürpriz adayı: `performanceScore − marketScore ≥ 12`.
   Favori riski: `marketScore − performanceScore ≥ 15`. Aksi: Sinyaller uyumlu.
-- **Lider rozeti:** Yüksek: lider–ikinci ≥ 15 ve bağımsız kapsam ≥ 50. Orta-yüksek: ≥ 12,5 ve
-  ≥ 50. Aksi Düşük.
+- **Lider rozeti:** Yüksek: lider–ikinci ≥ 15 ve bağımsız kapsam ≥ 50. Orta-yüksek: ≥ 12
+  (`lib/banko-decision.js` `SINGLE_GAP`) ve ≥ 50. Aksi Düşük. Fark ≤ 6 ise "Eşit Rakip".
 
 ### 3.7 Öğrenme kapısı
 - `MODEL_VERSION = monte-carlo-analysis-v13-independent-group-fit`.
@@ -227,7 +239,7 @@ Yedek yol `verifyCouponPlan` ek olarak mod tabanını ve kırılma favorisini de
   yaklaşık göstergedir.
 - **Günlük kontrol listesi:**
   1. Okunan koşu/at sayısı bültenle birebir mi, bloklayıcı/sütun kayma uyarısı yok mu?
-  2. Düşük kapsamlı atların puanı 50'ye çekilmiş mi?
+  2. Saha ortalamasının üstündeki düşük kapsamlı atlar ortalamaya çekilmiş mi?
   3. `kolon × birim = tutar ≤ bütçe` ve korunan favoriler kuponda mı?
   4. Koruma planında her ayağın ilk atı model sıralamasının 1. atı ve korunan favori kuponda mı?
 

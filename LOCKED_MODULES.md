@@ -249,8 +249,8 @@ npm run ui:health
 npm run ui:health:browser
 ```
 
-`.github/workflows/ci-lock.yml`, `.github/workflows/test.yml` ve
-`.github/workflows/auto-deploy.yml` her `push` / `pull_request` işleminde **tam test
+`.github/workflows/ci-lock.yml` ve `.github/workflows/test.yml` her `push` / `pull_request`
+işleminde, `.github/workflows/auto-deploy.yml` ise yalnız `release/**` dallarında **tam test
 paketini + tüm altın testleri** çalıştırır. Tek bir test kırmızıysa `auto-deploy`
 `main`'e merge etmez ve Vercel yayına almaz.
 

@@ -1,4 +1,4 @@
-# KURULUM VE KURTARMA (v341.0)
+# KURULUM VE KURTARMA (v346.2)
 
 Bu depo **tek başına çalışır**: GitHub'dan indirilen (ZIP veya `git clone`) her sürüm, OpenHands
 veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağımlılığı yoktur.
@@ -22,6 +22,15 @@ veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağıml�
 “Aktif motor: Orijinal Uzman Kopyası (localAstraCore)” rozeti görünür. Puanlama, kolon dağıtımı,
 birim fiyat ve 6/6 matematiği iki motorda da **aynı çekirdekten** gelir; iki motor yalnız
 *yorum ve risk* katmanıdır.
+
+### v346.2 yenilikleri (sessiz bonus kaybı + bulut kimliği)
+
+| Konu | Ne değişti |
+|---|---|
+| Puanlama | v346.1'de skordan silinen aile/eküri/kardeşlik (≤ +3) ve ilk start (≤ +4) bonusları geri geldi. Form yönü (±3) `formTrendBonus` bayrağıyla kapalı. |
+| Bulut öğrenme | `/api/learning-sync` kayıtları Firebase oturumuna bağlandı; her hesap yalnız kendi kaydını görür. |
+| Yayın | Yalnız `release/**` dalları canlıya çıkar. |
+| Kurulum | README, `.env.example` ve bu belge güncellendi; `.vercelignore` eklendi. |
 
 ### v341.0 yenilikleri (güvenli performans: açılış donması kökten kaldırıldı)
 
@@ -65,12 +74,13 @@ birim fiyat (1,25 / 1,00 TL), `(Koşmaz)`, arşiv şeması, altın kart (432 kol
 git clone https://github.com/muratyilmazer22-dev/Yar-Robotu-.git
 cd Yar-Robotu-
 npm ci
-npm test          # tüm testler (v341.0: 1844 test)
+npm test          # tüm testler
 npm run smoke     # uçtan uca duman testi (altın kart 432 kolon/540 TL)
 npm start         # vercel dev --listen 8080  → http://localhost:8080
 ```
 
-`npm start` Vercel CLI ister (`npm i -g vercel`). Alternatif: statik sunucu ile de arayüz açılır
+`npm start` Vercel CLI ister (`npm i -g vercel`, ardından bir kez `vercel login`) ve `bash` kullanır;
+Windows'ta Git Bash veya WSL içinden çalıştırın. Alternatif: statik sunucu ile de arayüz açılır
 (`npx serve .`), ancak `/api/*` uçları yalnız Vercel'de (veya `vercel dev` ile) çalışır.
 
 ---
@@ -93,7 +103,10 @@ cp .env.example .env.development.local
 | `ASTRA_TIMEOUT_MS` | Sunucu üst sınırı | 50 000 ms (Vercel tavanı 60 s) |
 | `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` | `learning_state` bulut hafızası | Yerel IndexedDB + JSON yedeği |
 | `DATABASE_URL` / `NEON_DATABASE_URL` | Arşiv (Neon/Postgres) | Yerleşik `data/archive-domestic.json.gz` |
-| `LEARNING_SYNC_TOKEN` | `/api/learning-sync` yazma/silme koruması | Token yok: yalnız okuma + `learning-probe` silme |
+| `apiKey` | Firebase girişi; kişisel hafıza ve bulut öğrenme kaydı | Kayıtlar yalnız bu cihazda kalır |
+| `LEARNING_SYNC_TOKEN` | `/api/learning-sync` yönetici anahtarı (eski ortak kaydı okuma/silme) | Kayıtlar yine korunur: okuma/yazma/silme Firebase oturumu ister |
+| `GEMINI_API_KEY` / `GOOGLE_API_KEY` / `AI_GATEWAY_API_KEY` | Fotoğraftan sonuç okuma (OCR) | OCR kapalı |
+| `BLOB_READ_WRITE_TOKEN` | Sonuç fotoğraflarının özel depolaması | Fotoğraf yüklenmez |
 | `CRON_SECRET` | Cron uçları | Cron çağrıları 401 |
 | `OPENHANDS_BRIDGE_URL` / `..._TOKEN` | **Opsiyonel** dış bülten köprüsü (yabancı sonuçlar) | Köprü hiç çağrılmaz; yabancı satırlar yalnız Neon'dan okunur. `OPENHANDS_BRIDGE_DISABLED=1` ile tamamen kapatılabilir |
 
@@ -106,25 +119,28 @@ cp .env.example .env.development.local
 1. Supabase projesinde SQL Editor'da şu migration'ı çalıştırın:
    `db/migrations/20261221_learning_state.sql`
 2. Vercel → Settings → Environment Variables: `SUPABASE_URL` (+ `SUPABASE_SERVICE_ROLE_KEY`).
-3. Doğrulama (bulut yazma **v340.0'da onarıldı**; artık gerçekten yazıyor):
+3. Doğrulama (durum ucu herkese açıktır):
 
 ```bash
 curl -s "https://yaris-robotu.vercel.app/api/learning-sync" | head -c 200
 # → {"cloud":true,"configured":true,"ready":true,"provider":"supabase"}
-
-curl -s -X PUT "https://yaris-robotu.vercel.app/api/learning-sync?key=astra-cache" \
-  -H 'Content-Type: application/json' \
-  -d '{"key":"astra-cache","value":{"entries":{}}}'
-# → {"ok":true,"cloud":true,"provider":"supabase",...}
 ```
 
-> Not: `PUT` isteğinde anahtar **sorgu dizesinde** (`?key=`) olmalıdır; gövdedeki `key` yalnız
-> eşleşme denetimidir. v338.0 öncesi istemci bu sorguyu göndermediği için tüm bulut yazmaları
-> 400 `invalid_key` ile düşüyordu (v338.0'da onarıldı, v340.0 ile canlıda doğrulandı).
+4. Kayıtların korunduğunu doğrulayın; oturumsuz yazma **401 `login_required`** dönmelidir:
 
-Uygulama açılışta `learning_state`'i **otomatik** okur ve yerel hafızayla birleştirir
-(`hydrateLearningState`), böylece hangi cihazdan girilirse girilsin öğrenme hafızası ve geçmiş
-analizler kaldığı yerden devam eder.
+```bash
+curl -s -X PUT "https://yaris-robotu.vercel.app/api/learning-sync?key=learning-probe" \
+  -H 'Content-Type: application/json' \
+  -d '{"key":"learning-probe","value":{}}'
+```
+
+> Kayıtlar hesaba bağlıdır (v346.2). İstemci isteğe Firebase oturum anahtarını `Bearer` olarak ekler;
+> sunucu her hesabı `u:<hesap>:<anahtar>` satırında tutar. v346.2 öncesinin ortak `learning-state`
+> satırı değiştirilmez, yalnız kendi kaydı henüz olmayan hesaba başlangıç değeri olur.
+
+Uygulama, hesaba giriş yapılınca `learning_state` kaydını **otomatik** okur, cihazdaki hafızayla
+birleştirir ve hesaba yazar (`syncLearningWithAccount`). Aynı hesapla girilen her cihazda öğrenme
+hafızası kaldığı yerden devam eder. Giriş yapılmazsa hafıza yalnız o cihazda tutulur.
 
 ---
 
@@ -134,8 +150,9 @@ analizler kaldığı yerden devam eder.
 vercel --prod
 ```
 
-veya depoyu Vercel'e bağlayın: `main` dalına yapılan her merge otomatik yayına alınır
-(`.github/workflows/auto-deploy.yml` önce test + kilit kapılarını çalıştırır).
+veya depoyu Vercel'e bağlayın. Yayın dalı `release/**` adıyla push edilince
+`.github/workflows/auto-deploy.yml` önce test + kilit kapılarını çalıştırır, sonra commit'i `main`e
+birleştirip yayına alır. Diğer dallarda yalnız testler koşar.
 
 Yayın doğrulaması:
 
@@ -159,14 +176,17 @@ Her sürümden önce kod değişmeden yedek alınır:
 | v339.0 | — | `v339.0-stable-locked` |
 | v340.0 | `v340.0-backup` | `v340.0-stable-locked` |
 | v341.0 | — | `v341.0-stable-locked` |
+| v342.0 | — | `v342.0-ui-locked` |
+| v346.0 | — | `v346.0-stable` |
+| v346.1 | — | `v346.1-stable` |
 
 **Belirli bir sürüme dönmek:**
 
 ```bash
 git fetch --all --tags
-git checkout v338.0-stable-locked        # inceleme (detached)
+git checkout v346.1-stable               # inceleme (detached)
 # veya kalıcı geri dönüş:
-git reset --hard v338.0-stable-locked
+git reset --hard v346.1-stable
 git push origin main --force-with-lease  # DİKKAT: yalnız bilinçli kurtarma
 ```
 
@@ -183,7 +203,7 @@ npm run core:verify   # 25 çekirdek dosya SHA-256 (CORE_LOCK.json baseline + on
 npm run lock:verify   # tüm üretim yüzeyi (265+ dosya)
 npm run build         # sözdizimi + sürüm hizası + dondurulmuş çekirdek
 npm run ui:health     # 25 statik arayüz kontrolü
-npm run ui:health:browser  # 69 Chromium kontrolü (hız, bellek, hafıza turu, Astra paneli)
+npm run ui:health:browser  # 71 Chromium kontrolü (hız, bellek, hafıza turu, Astra paneli)
 ```
 
 Çekirdek değişikliği **onay kaydı** ister:
@@ -218,6 +238,7 @@ farklıysa araç **exit 2** ile durur.
 | Belirti | Neden | Çözüm |
 |---|---|---|
 | Panelde “Aktif motor: localAstraCore” | `OPENAI_API_KEY` yok / kota bitti / zaman aşımı | Beklenen davranış; anahtar ekleyin, kota açılınca otomatik canlıya döner |
+| `/api/learning-sync` 401 `login_required` | Hesaba giriş yapılmamış veya oturum süresi dolmuş | Sonuç sekmesinden giriş yapın; o zamana kadar kayıt cihazda korunur |
 | `/api/learning-sync` 400 | `?key=` sorgusu eksik (eski istemci) | v338.0+ istemci kullanın |
 | `/api/workouts` 502 | TJK upstream kapalı | Uygulama yutar; veri eksik modu devreye girer |
 | `core:verify` kırmızı | Çekirdek dosya değişmiş | Değişiklik bilinçliyse `--approve`, değilse `git checkout` |
