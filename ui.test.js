@@ -138,9 +138,6 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.match(script, /kupon hipodrom etiketi olmadan oluşturuluyor/);
   assert.doesNotMatch(script, /venueSelect/);
   assert.doesNotMatch(script, /bulletinText\.trim\(\) && !archiveSyncAttempted/);
-  assert.match(script, /isRecommendedUnitPrice/);
-  // v337 — taslak metni tek yerden okunur (startupDraftText) ve türetilmiş ipucu ertelenebilir.
-  assert.match(script, /syncVenueFromBulletin\(draftText\)/);
   assert.match(script, /venueDetectTimer/);
   assert.match(script, /singleRecommendationsMarkup/);
   assert.match(script, /Tek önerileri · Tek güven skoru/);
@@ -349,7 +346,7 @@ test('the coupon card states whether the market is concentrated or diffuse', () 
 test('the coupon card explains itself once and never as an old plan mode', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   assert.match(script, /mode: planned\.selectedMode/);
-  assert.match(script, /"Maksimum kapsam\." : "Kupon koruması\."/);
+  assert.match(script, /"En verimli dağıtım\." : "Kademeli dağıtım\."/);
   assert.doesNotMatch(script, /Kırılma kurgusu|coupon\.mode === "(?:break|sixHunter)"/);
 });
 
@@ -775,7 +772,7 @@ test('the service worker removes older shell caches after the new cache is compl
   assert.match(worker, /self\.clients\.claim\(\)/);
 });
 
-test('the coupon card reports the unused budget and the opt-in full-fill toggle exists', () => {
+test('the coupon card reports the unused budget and the full-fill toggle is on by default', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const script = fs.readFileSync(path.join(__dirname, 'script.js'), 'utf8');
@@ -785,9 +782,9 @@ test('the coupon card reports the unused budget and the opt-in full-fill toggle 
   assert.match(script, /const budgetFillMarkup = budgetFillNote/);
   assert.match(script, /\$\{budgetFillMarkup\}/);
   assert.match(script, /unusedBudget: plan\.unusedBudget,\s*nextStep: plan\.nextStep,\s*fullFill: plan\.fullFill/);
-  // P0-1: opt-in anahtar (varsayılan KAPALI) ve planOptions'a taşınması.
-  assert.match(html, /id="fullFillToggle" type="checkbox"/);
-  assert.match(html, /Bütçeyi tam doldur \(maksimum kapsam\)/);
+  // P0-1: anahtar (v350'den beri varsayılan AÇIK: kör testte daha çok 6/6) ve planOptions'a taşınması.
+  assert.match(html, /id="fullFillToggle" type="checkbox" checked/);
+  assert.match(html, /En verimli kolon dağıtımı \(önerilen\)/);
   assert.match(script, /fullFill: document\.getElementById\("fullFillToggle"\)\?\.checked === true/);
   assert.match(script, /\$\("fullFillToggle"\)\?\.addEventListener\("change", refreshKurgu\)/);
   // Varsayılan koruma notu hâlâ yazılı (KURAL A kapanmıyor).

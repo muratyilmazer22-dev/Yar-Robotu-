@@ -1441,7 +1441,7 @@
         // A text-joined line (in-cell continuation such as the second AGF line) legitimately
         // carries two values in one cell; the type check does not apply to it.
         const inCellContinuation = joinedLines.has(lineIndex) && !joinedCells.has(lineIndex);
-        const columnTypeBroken = !inCellContinuation && ((startColumnIndex >= 0 && rawCell(startColumnIndex) && !/^\d{1,2}(?:\s*DS)?$/i.test(rawCell(startColumnIndex)))
+        const columnTypeBroken = !inCellContinuation && ((startColumnIndex >= 0 && rawCell(startColumnIndex) && !/^\d{1,2}(?:\s*-?\s*DS)?$/i.test(rawCell(startColumnIndex)))
           || (hpIndex >= 0 && rawCell(hpIndex) && !/^\d{1,3}$/.test(rawCell(hpIndex)))
           || (s20Index >= 0 && rawCell(s20Index) && !/^\d{1,2}$/.test(rawCell(s20Index)))
           || (weightIndex >= 0 && rawCell(weightIndex) && !/^\d{1,3}(?:[.,]\d+)?(?:\s*\+\s*\d{1,2}(?:[.,]\d+)?)?$/.test(rawCell(weightIndex)))
@@ -1461,7 +1461,9 @@
           || (Number.isFinite(weight) && (weight < 20 || weight > 90))
           || (Number.isFinite(programStartNumber) && (programStartNumber < 0 || programStartNumber > 40))
           || (Number.isFinite(odds) && odds > 2000);
-        if (valueOutOfRange) {
+        // Çekilen at ABD kartlarında "SCRATCHED · kilo 0 · St 98" diye basılır; o satır kaymış
+        // sayılmaz (at zaten puanlanmaz) ve bütün kartı bloklamaz.
+        if (valueOutOfRange && !/ko[şs]maz|\bscratched\b/i.test(String(rowName))) {
           shiftedRowRaces.add(current.no);
           continue;
         }

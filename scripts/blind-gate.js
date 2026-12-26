@@ -1,0 +1,239 @@
+#!/usr/bin/env node
+// Kör test kapısı (v350): gerçek TJK programları, kazananlar GİZLİ, eski sürümle yan yana.
+//
+//   fixtures/blind/foreign-cards.json.gz  1 Eylül - 25 Aralık 2026 yabancı kartların program metni
+//   fixtures/blind/domestic-rows.json.gz  aynı dönemin yerli koşuları (Son 6, KGS, s20 dolu)
+//   fixtures/blind/baseline-v349.json.gz  v349.0'ın aynı kartlardaki sonucu (kendi koduyla ölçüldü)
+//
+// Yabancı kart uygulamanın kendi okuyucusundan geçer; sıralama ve kupon kurulana kadar kazanan
+// alanına hiç bakılmaz. Yerli satırda sonuç alanları silinir, geçmiş yalnız `date < koşu tarihi`.
+// Geri dönüş, TJK'nın o gün gerçekten ödediği altılı ikramiyesiyle hesaplanır.
+//
+// Kullanım: npm run blind:gate [-- --scope=foreign|domestic] [--step=N] [--from=YYYY-MM-DD] [--json]
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const zlib = require('node:zlib');
+const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
+
+const root = path.join(__dirname, '..');
+globalThis.RaceScoring = require('../scoring');
+globalThis.RaceContextPerformance = require('../lib/race-context');
+const parser = require('../parser');
+const { createArchiveIndexes, buildScoringRace } = require('../lib/archive-scoring');
+const { normalizeArchiveRows } = require('../lib/archive-normalization');
+const { loadBacktestRows } = require('../lib/archive-file');
+const liveChain = require('../lib/live-chain');
+const ladder = require('../lib/coupon-ladder');
+const foreignEngine = require('../lib/foreign-engine');
+const foreignRace = require('../lib/intelligence/foreignRaceAnalyzer');
+const optimizer = require('../lib/coupon-optimizer');
+const v309 = require('../lib/v309-engine');
+const jockeyPair = require('../lib/jockey-pair');
+const { poolWindows, mcnemarExact } = require('./coupon-gate');
+
+const BUDGETS = [100, 300, 600, 1200];
+const MIN_MASS = 50;
+const POST_RACE = ['time', 'margin', 'marginLengths', 'finishPosition', 'speed', 'basicSpeed', 'speedRating'];
+
+const read = (name) => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, 'fixtures', 'blind', name))));
+const numberOf = (horse) => Number(horse?.number ?? horse?.horseNumber ?? horse?.no);
+const massOf = (ranked) => ranked.reduce((sum, horse) => sum + (Number(horse.agf) || 0), 0);
+const covers = (unit, winners) => winners.includes(numberOf(unit)) || (unit.members || []).some((member) => winners.includes(numberOf(member)));
+
+function withBots(run) {
+  const previous = globalThis.RACE_BOTS_ENABLED;
+  globalThis.RACE_BOTS_ENABLED = true;
+  try { return run(); } finally { globalThis.RACE_BOTS_ENABLED = previous; }
+}
+
+function rankLive(race, core, index, foreign) {
+  return withBots(() => liveChain.rank(race, core, {
+    foreign,
+    v309Stage: (target, list) => v309.orchestrateRace({ horses: list, race: target, index, config: v309.configFor('v309.1') }).horses
+  }).ranked).filter((horse) => horse.scratched !== true);
+}
+
+// { key, date, unit, foreign, legs: [{ race, ranked }], winners() } — kazanan yalnız işlevle açılır.
+function foreignPools(cards, step) {
+  const index = v309.buildIndex(normalizeArchiveRows(loadBacktestRows({ scope: 'domestic' })));
+  const pools = [];
+  const races = [];
+  cards.forEach((card, position) => {
+    if (position % step) return;
+    const parsed = parser.parseRacesDetailed(card.program);
+    const plan = optimizer.getPoolPlan([...parsed.races].sort((a, b) => a.no - b.no), card.program);
+    for (const ordinal of [1, 2]) {
+      const starts = plan.filter((pool) => (pool.ordinal === 2 ? 2 : 1) === ordinal);
+      if (!starts.length) continue;
+      const list = JSON.parse(JSON.stringify(parsed.races));
+      foreignRace.applyPoolAgf(list, ordinal);
+      const ranked = new Map();
+      // 2. havuzda yalnız altılının kendi ayakları yeniden sıralanır (AGF'leri farklıdır).
+      const inPool = (race) => ordinal === 1 || starts.some(({ start }) => race.no >= start && race.no <= start + 5);
+      for (const race of list.filter(inPool)) {
+        const field = race.horses.filter((horse) => !horse.scratched);
+        if (field.length < 2 || massOf(field) <= MIN_MASS) continue;
+        const full = { ...race, date: card.date, city: card.venue, countryCode: 'XX', foreignCard: true, formKnown: race.horses.some((horse) => String(horse.form || '').trim()) };
+        const core = globalThis.RaceScoring.analyzeBulletinRace(full, full.horses.map(() => ({})));
+        ranked.set(race.no, { race: full, ranked: rankLive(full, core, index, true) });
+      }
+      for (const [no, entry] of ranked) {
+        const key = `${card.date}|${card.venue}|${no}`;
+        if (!races.some((item) => item.key === key)) races.push({ key, date: card.date, ranked: entry.ranked, winners: () => card.winners[no] });
+      }
+      for (const { start } of starts) {
+        const legs = [0, 1, 2, 3, 4, 5].map((offset) => ranked.get(start + offset));
+        if (legs.some((leg) => !leg)) continue;
+        pools.push({
+          key: `${card.date}|${card.venue}|${start}`, date: card.date, unit: 1, foreign: true, legs,
+          winners: () => legs.map((leg) => card.winners[leg.race.no]), payout: () => card.payouts[start + 5]
+        });
+      }
+    }
+  });
+  return { pools, races };
+}
+
+function domesticPools(data, from, keep = () => true) {
+  const rows = normalizeArchiveRows(data.rows);
+  const indexes = createArchiveIndexes(rows);
+  const index = v309.buildIndex(rows);
+  const pairs = jockeyPair.createIndex(rows);
+  const ranked = new Map();
+  const keyOf = (row) => `${row.race_date}|${row.city}|${row.race_no}`;
+  for (const row of rows) {
+    if (row.race_date < from || !keep(row.race_date)) continue;
+    const winners = row.results.runners.filter((horse) => Number(horse.finishPosition) === 1).map((horse) => Number(horse.horseNumber));
+    const runners = row.program.runners.map((horse) => {
+      const masked = { ...horse };
+      POST_RACE.forEach((field) => delete masked[field]);
+      return masked;
+    });
+    const { scoringRace, raceDate } = buildScoringRace({ ...row, results: undefined, program: { ...row.program, runners } }, indexes);
+    scoringRace.horses = scoringRace.horses.map((horse) => ({ ...horse, jockeyPairFit: jockeyPair.record(pairs, horse, raceDate)?.fitScore ?? null }));
+    const race = {
+      ...scoringRace, no: Number(row.race_no), date: row.race_date, city: row.city, countryCode: 'TR',
+      raceType: row.program.raceType, type: row.program.raceCategory || row.program.raceType, trackCondition: row.program.trackCondition, formKnown: true
+    };
+    const core = globalThis.RaceScoring.analyzeRace(scoringRace);
+    if (core.length) ranked.set(keyOf(row), { row, race, ranked: rankLive(race, core, index, false), winners });
+  }
+  const races = [...ranked].map(([key, entry]) => ({ key, date: entry.row.race_date, ranked: entry.ranked, winners: () => entry.winners }));
+  const pools = poolWindows([...ranked.values()].map((entry) => entry.row)).map((window) => {
+    const legs = window.races.map((row) => ranked.get(keyOf(row)));
+    const last = window.races.at(-1);
+    return {
+      key: `${window.date}|${last.city}|${window.races[0].race_no}`, date: window.date, unit: 1.25, foreign: false, legs,
+      winners: () => legs.map((leg) => leg.winners), payout: () => data.payouts[`${window.date}|${last.city}|${last.race_no}`]
+    };
+  });
+  return { pools, races };
+}
+
+function couponOf(pool, budget) {
+  const byRace = new Map(pool.legs.map((leg) => [leg.race, leg.ranked]));
+  const built = withBots(() => liveChain.picks(pool.legs.map((leg) => leg.race), { rankOf: (race) => byRace.get(race), foreignOf: () => pool.foreign }));
+  if (built.error) return null;
+  const picks = pool.foreign ? foreignEngine.applyToPicks(built.openLegs, built.picks, {}) : built.picks;
+  const planned = ladder.plan(picks, budget, pool.unit, { mode: 'form', fullFill: true, foreign: pool.foreign });
+  return planned.ok ? planned : null;
+}
+
+function measure({ pools, races }) {
+  const result = { races: {}, budgets: {} };
+  for (const race of races) {
+    const winners = race.winners();
+    if (winners?.length) result.races[race.key] = race.ranked.findIndex((horse) => covers(horse, winners)) + 1;
+  }
+  for (const budget of BUDGETS) {
+    result.budgets[budget] = {};
+    for (const pool of pools) {
+      const coupon = couponOf(pool, budget);
+      const winners = pool.winners();
+      if (!coupon || winners.some((list) => !list?.length)) continue;
+      const hit = coupon.picks.map((pick, index) => pick.ranked.slice(0, pick.count).some((unit) => covers(unit, winners[index])));
+      const singles = coupon.picks.map((pick, index) => (pick.count === 1 && pick.ranked.length > 1 ? Number(hit[index]) : null)).filter((value) => value !== null);
+      const hits = hit.filter(Boolean).length;
+      const payout = pool.payout();
+      result.budgets[budget][pool.key] = [hits, singles.length, singles.reduce((sum, value) => sum + value, 0), payout ? Math.round(coupon.plan.total) : 0, payout && hits === 6 ? Math.round(payout) : 0];
+    }
+  }
+  return result;
+}
+
+function compare(current, baseline, from = '') {
+  const pct = (value, total) => (total ? Math.round((value / total) * 1000) / 10 : null);
+  const raceKeys = Object.keys(current.races).filter((key) => key in baseline.races && key >= from);
+  const rate = (data, limit) => pct(raceKeys.filter((key) => data.races[key] >= 1 && data.races[key] <= limit).length, raceKeys.length);
+  const report = { races: raceKeys.length, top1: [rate(baseline, 1), rate(current, 1)], top3: [rate(baseline, 3), rate(current, 3)], budgets: {} };
+  for (const budget of BUDGETS) {
+    const keys = Object.keys(current.budgets[budget]).filter((key) => key in baseline.budgets[budget] && key >= from);
+    const side = (data) => {
+      const rows = keys.map((key) => data.budgets[budget][key]);
+      const sum = (index) => rows.reduce((total, row) => total + row[index], 0);
+      const count = (hits) => rows.filter((row) => row[0] >= hits).length;
+      return { hit6: count(6), hit5: count(5), hit4: count(4), singles: sum(1), singleHits: sum(2), singleRate: pct(sum(2), sum(1)), returnRate: pct(sum(4), sum(3)) };
+    };
+    const paired = (hits) => {
+      const wins = keys.filter((key) => current.budgets[budget][key][0] >= hits && baseline.budgets[budget][key][0] < hits).length;
+      const losses = keys.filter((key) => current.budgets[budget][key][0] < hits && baseline.budgets[budget][key][0] >= hits).length;
+      return { wins, losses, p: Math.round(mcnemarExact(wins, losses) * 10000) / 10000 };
+    };
+    report.budgets[budget] = { pools: keys.length, old: side(baseline), now: side(current), p6: paired(6), p5: paired(5), p4: paired(4) };
+  }
+  return report;
+}
+
+function run(options = {}) {
+  const scope = options.scope || 'foreign';
+  const [part, parts] = options.shard || [0, 1];
+  const data = scope === 'foreign'
+    ? foreignPools(read('foreign-cards.json.gz').filter((card, index) => card.date >= (options.from || '') && index % parts === part), options.step || 1)
+    : domesticPools(read('domestic-rows.json.gz'), options.from || '', (date) => Number(date.slice(-2)) % parts === part);
+  return measure(data);
+}
+
+// Aynı ölçüm, kartlar süreçlere bölünerek. Kartlar birbirinden bağımsızdır; sonuç birebir aynıdır.
+async function runParallel(options = {}) {
+  const parts = Math.max(1, Math.min(4, os.availableParallelism()));
+  const results = await Promise.all(Array.from({ length: parts }, (_, part) => new Promise((resolve, reject) => {
+    const worker = new Worker(__filename, { workerData: { ...options, shard: [part, parts] } });
+    worker.once('message', resolve);
+    worker.once('error', reject);
+  })));
+  return results.reduce((all, item) => {
+    Object.assign(all.races, item.races);
+    for (const budget of BUDGETS) all.budgets[budget] = { ...all.budgets[budget], ...item.budgets[budget] };
+    return all;
+  }, { races: {}, budgets: {} });
+}
+
+function baselineOf(scope) {
+  return JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, 'fixtures', 'blind', 'baseline-v349.json.gz'))))[scope];
+}
+
+function format(scope, report) {
+  const lines = [`${scope === 'foreign' ? 'YABANCI' : 'YERLİ'} · ${report.races} koşu · ilk-1 %${report.top1[0]} → %${report.top1[1]} · ilk-3 %${report.top3[0]} → %${report.top3[1]}`];
+  for (const budget of BUDGETS) {
+    const { pools, old, now, p6, p5, p4 } = report.budgets[budget];
+    lines.push(`  ${String(budget).padStart(4)} TL · ${pools} altılı · 6/6 ${old.hit6} → ${now.hit6} (p=${p6.p}) · 5/6+ ${old.hit5} → ${now.hit5} (p=${p5.p}) · 4/6+ ${old.hit4} → ${now.hit4} (p=${p4.p}) · tek ${old.singleHits}/${old.singles} → ${now.singleHits}/${now.singles} (%${now.singleRate}) · gerçek geri dönüş %${old.returnRate} → %${now.returnRate}`);
+  }
+  return lines.join('\n');
+}
+
+async function main() {
+  const arg = (name, fallback = '') => process.argv.find((value) => value.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
+  const scopes = arg('scope') ? [arg('scope')] : ['domestic', 'foreign'];
+  for (const scope of scopes) {
+    const current = await runParallel({ scope, step: Number(arg('step', 1)) || 1, from: arg('from') });
+    if (process.argv.includes('--raw')) { process.stdout.write(JSON.stringify(current)); continue; }
+    const report = compare(current, baselineOf(scope), arg('from'));
+    console.log(process.argv.includes('--json') ? JSON.stringify(report, null, 2) : format(scope, report));
+  }
+}
+
+if (!isMainThread && workerData?.shard) parentPort.postMessage(run(workerData));
+else if (require.main === module) main();
+
+module.exports = { BUDGETS, foreignPools, domesticPools, measure, compare, run, runParallel, baselineOf, format };

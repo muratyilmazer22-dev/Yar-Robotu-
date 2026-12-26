@@ -160,9 +160,9 @@ test('v335: the sec layer is wired into the live coupon, UI and service worker a
   const script = read('script.js');
   const html = read('index.html');
   const worker = read('service-worker.js');
-  assert.match(script, /const APP_VERSION = "v349\.0";/);
-  assert.match(html, /Sürüm v349\.0/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v349\.0";/);
+  assert.match(script, /const APP_VERSION = "v350\.0";/);
+  assert.match(html, /Sürüm v350\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v350\.0";/);
   assert.match(worker, /\.\/lib\/coupon-context-selection\.js/);
   const contextIdx = html.indexOf('/lib/contextual-learning.js');
   const secIdx = html.indexOf('/lib/coupon-context-selection.js');

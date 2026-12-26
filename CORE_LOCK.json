@@ -43,13 +43,6 @@
       "date": "2026-12-26"
     },
     {
-      "file": "parser.js",
-      "sha256": "be469b087a6b0c3718aeeccdd414f21f0e196a45dbc2c0a3c7ad8a20a096883d",
-      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)",
-      "by": "kullanici",
-      "date": "2026-12-26"
-    },
-    {
       "file": "lib/coupon-optimizer.js",
       "sha256": "d7d057824279e741fbe8ee5f41940a14a2af73898fcb4fcfab5b6a7a68ce3b6f",
       "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)",
@@ -59,13 +52,6 @@
     {
       "file": "lib/coupon-protection.js",
       "sha256": "81d8fbace7f20ad40c61fa7ee033b740dd7d08eacd703b6a62a8eb269872b0cd",
-      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)",
-      "by": "kullanici",
-      "date": "2026-12-26"
-    },
-    {
-      "file": "lib/master-audit-gate.js",
-      "sha256": "87a3aa2f708299a9d78d5a6e3254c582d995dbea9c38da448962b30ca45ed6f2",
       "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)",
       "by": "kullanici",
       "date": "2026-12-26"
@@ -83,11 +69,39 @@
       "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)",
       "by": "kullanici",
       "date": "2026-12-26"
+    },
+    {
+      "file": "parser.js",
+      "sha256": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
+      "reason": "v350.0 kullanıcı onaylı (kör testle ölçüldü): resmî CSV'de '12 - DS' start hücresi ve yabancı SCRATCHED satırı kartı bloke etmez",
+      "by": "kullanici",
+      "date": "2026-12-26"
+    },
+    {
+      "file": "lib/unit-price.js",
+      "sha256": "2109d1aadd303e17a58e749248b50deff3fcd4393d3476eebf279a51b8e6f1b4",
+      "reason": "v350.0 kullanıcı onaylı (kör testle ölçüldü): AED/SAR gibi yabancı para kodları yabancı kart sayılır (Dubai, Abu Dabi 1,00 TL)",
+      "by": "kullanici",
+      "date": "2026-12-26"
+    },
+    {
+      "file": "lib/coupon-ladder.js",
+      "sha256": "b64f11cf05958ef0b9947c90ad6adbebdce70a2ee080a57cd74ee4eeccf7c6c9",
+      "reason": "v350.0 kullanıcı onaylı (kör testle ölçüldü): ilk iki ayağa özel 1,5 kat puan tek yasağı kaldırıldı",
+      "by": "kullanici",
+      "date": "2026-12-26"
+    },
+    {
+      "file": "lib/master-audit-gate.js",
+      "sha256": "b2c2c7add8409826c7de7c6127d273d9021085bb6ccd425ddccce891539cb0bc",
+      "reason": "v350.0 kullanıcı onaylı (kör testle ölçüldü): ayak konumuna bağlı tek yasağı (EARLY_SINGLE_WEAK) kaldırıldı",
+      "by": "kullanici",
+      "date": "2026-12-26"
     }
   ],
   "files": {
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "parser.js": "be469b087a6b0c3718aeeccdd414f21f0e196a45dbc2c0a3c7ad8a20a096883d",
+    "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
     "lib/coupon-optimizer.js": "d7d057824279e741fbe8ee5f41940a14a2af73898fcb4fcfab5b6a7a68ce3b6f",
     "lib/pipeline.js": "73202a8d67b5f53b35ca5028adc9839170178f9aa66abc94671a981b4bb50c48",
     "lib/ekuri.js": "0dc2e76c718b976ebb8e2f271f34b7fb92b141330320a9a4bcbdb515a67bfe4d",
@@ -104,12 +118,12 @@
     "lib/chaos-legs.js": "e2208ea8db11a7b19213ebe155e449654eb017ea56bdec89ad038b4684bca9bf",
     "lib/column-allocation.js": "1dfdcd40768219efcd2c0815770a87d9da41d4f000366b6bc6ba24d4c1802386",
     "lib/parser-guard.js": "2a797d1ba408b90cd911c49dfd7927fd94313078dd9a03fca90bcce1347ddc28",
-    "lib/master-audit-gate.js": "87a3aa2f708299a9d78d5a6e3254c582d995dbea9c38da448962b30ca45ed6f2",
-    "lib/unit-price.js": "866d396adb1ac126fdf600d6667b4ca75ac30345328a9121be8180bbbfcd8977",
+    "lib/master-audit-gate.js": "b2c2c7add8409826c7de7c6127d273d9021085bb6ccd425ddccce891539cb0bc",
+    "lib/unit-price.js": "2109d1aadd303e17a58e749248b50deff3fcd4393d3476eebf279a51b8e6f1b4",
     "lib/learning-storage.js": "861e1c0f4bfbba1e4760602a711d8360ae05d9a27f6a2fe8080bda3b02218174",
     "lib/learning-engine.js": "0ba1749060e7aed29f9d4a4e5fd0a7901e2da0916e4a79a2977c5dc8ce7048b6",
     "api/learning-sync.js": "f0a9ddaa320d81e3b264791901b0186340b9e08a70f328a365907d885dcaac29",
     "config/rules.json": "394dbc7ced8bb31e1daad1ce9f82119795ed96e26a8578571b2b66c6d9efff65",
-    "lib/coupon-ladder.js": "acfb182ddc7b7ecd2bb03a4ae5fea4f648c7e7d96577408fd669cebd11f1c6a3"
+    "lib/coupon-ladder.js": "b64f11cf05958ef0b9947c90ad6adbebdce70a2ee080a57cd74ee4eeccf7c6c9"
   }
 }

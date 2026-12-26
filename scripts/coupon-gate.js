@@ -207,8 +207,8 @@ function collectPools(scored, budget, unit) {
       { foreignContext: false }
     )));
     const results = {
-      live: ladder.plan(livePicks, budget, unit, { mode: 'form' }),
-      core: ladder.plan(corePicks, budget, unit, { mode: 'form' }),
+      live: ladder.plan(livePicks, budget, unit, { mode: 'form', fullFill: true }),
+      core: ladder.plan(corePicks, budget, unit, { mode: 'form', fullFill: true }),
       union: protection.planProtected(unionPicks, budget, unit, {}),
       market: protection.planProtected(marketPicks, budget, unit, {}),
       // ESKİ PLANLAYICI (KIYAS): canlı akış artık coupon-protection.planCoupon kullanır; bu satır

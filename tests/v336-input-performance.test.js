@@ -129,14 +129,14 @@ test('cloud sync deep copy runs inside the queue, after a paint slice, not in th
 });
 
 test('v336 ships with aligned version markers and an unchanged frozen core', () => {
-  assert.match(script, /const APP_VERSION = "v349\.0";/);
-  assert.match(html, /Sürüm v349\.0/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v349\.0";/);
+  assert.match(script, /const APP_VERSION = "v350\.0";/);
+  assert.match(html, /Sürüm v350\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v350\.0";/);
   // Tarayıcı kapısı: bütçe şeffaflık satırı TAM metinde aranır (300 karakterlik dilim yanlış
   // kırmızı üretiyordu) ve CLS penceresi her yeni görünümde sıfırlanır (gezinme eşdeğeri).
   const gate = fs.readFileSync(path.join(root, 'scripts/ui-browser-health.js'), 'utf8');
   assert.match(gate, /return \{ text, head: text\.slice\(0, 300\)/);
-  assert.match(gate, /tüm ayaklar tam kapsamda\/\.test\(budget\.text\)/);
+  assert.match(gate, /tüm ayaklar tam kapsamda\/i\.test\(budget\.text\)/);
   assert.ok((gate.match(/window\.__yrCls = 0;/g) || []).length >= 3, 'CLS penceresi sıfırlamaları');
   // Aynı performans sözleşmesi mobil CSS'te korunur (ağır efekt yok).
   assert.doesNotMatch(html, /backdrop-filter\s*:\s*blur/);

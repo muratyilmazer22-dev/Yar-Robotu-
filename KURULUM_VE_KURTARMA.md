@@ -1,4 +1,4 @@
-# KURULUM VE KURTARMA (v349.0)
+# KURULUM VE KURTARMA (v350.0)
 
 Bu depo **tek başına çalışır**: GitHub'dan indirilen (ZIP veya `git clone`) her sürüm, OpenHands
 veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağımlılığı yoktur.
@@ -23,6 +23,16 @@ veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağıml�
 “Aktif motor: Orijinal Uzman Kopyası (localAstraCore)” rozeti görünür. Puanlama, kolon dağıtımı,
 birim fiyat ve 6/6 matematiği iki motorda da **aynı çekirdekten** gelir; iki motor yalnız
 *yorum ve risk* katmanıdır.
+
+### v350.0 yenilikleri (kör testle seçilmiş tek kuralı + yabancı kart)
+
+| Konu | Ne değişti |
+|---|---|
+| Tek at | Sıra ve AGF lideri aynı atsa ve AGF payı yerlide %50, yabancıda %55 üstündeyse ayak tek geçilir. Diğer ayaklar en az 2 at. |
+| Yabancı kart | Son puanın %90'ı AGF payından gelir; Dubai/Abu Dabi doğru fiyatlanır; boş 2. altılı AGF'si okunmaz. |
+| Bülten okuma | Resmî yerli CSV'deki `12 - DS` start hücresi ve yabancı `SCRATCHED` satırları kartı bloke etmez. |
+| Bülten kutusu | Her açılışta boş başlar; kayıtlı analiz ve arşiv silinmez. |
+| Ölçüm | `npm run blind:gate` eski ve yeni sürümü gerçek kartlarda, kazananlar gizli karşılaştırır. |
 
 ### v349.0 yenilikleri (gerçeklik denetimi + kapalı devre öğrenme)
 

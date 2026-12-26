@@ -50,14 +50,10 @@ test('v341 ağır açılış kuyruğu gerçek tamamlanma sözü verir (mükerrer
   assert.match(late, /if \(heavyPending\) await startupHeavyPromise;/, 'geç birleşme ağır işi bekler');
 });
 
-test('v341 açılışta kayıtlı taslak iki kez ayrıştırılmaz (şerit/hipodrom kuyruğa taşınır)', () => {
-  assert.match(script, /let startupStripRefresh = null;/);
-  const boot = sliceBetween(script, 'if (startupDraftText) {', 'let invalidateTimer = null;');
-  assert.match(boot, /startupStripRefresh = \(\) => updateBulletinStatusStrip\(\);/, 'taslak varsa senkron ayrıştırma yok');
-  assert.match(boot, /} else \{\n    syncVenueFromBulletin\(\$\("hamBultenInput"\)\?\.value \|\| ""\);\n    updateBulletinStatusStrip\(\);\n  \}/, 'boş kutu davranışı aynı');
+test('v341/v350 açılışta kayıtlı taslak hiç ayrıştırılmaz: kutu boş başlar', () => {
+  assert.doesNotMatch(script, /startupDraftText|startupStripRefresh/);
   const run = sliceBetween(script, 'async function runStartupHeavyWork()', 'function flushStartupCouponRender()');
-  assert.match(run, /await nextPaintSlice\(\);\n        const refreshStrip = startupStripRefresh;/, 'şerit ayrı görevde tazelenir');
-  assert.match(run, /window\.__yrStages\.push\(\{ stage: "strip"/, 'teşhis izi');
+  assert.doesNotMatch(run, /syncVenueFromBulletin|updateBulletinStatusStrip/);
 });
 
 test('v341 kayıttan geri yükleme dilimlidir ve await edilebilir', () => {

@@ -23,6 +23,7 @@
     "backfill:program": "node scripts/backfill-program-fields.js",
     "validate:signals": "node scripts/validate-signals.js",
     "model:gate": "node scripts/model-gate.js",
+    "blind:gate": "node scripts/blind-gate.js",
     "coupon:gate": "node scripts/coupon-gate.js",
     "signal:gate": "node scripts/signal-gate.js",
     "gate:summary": "node scripts/gate-summary.js",

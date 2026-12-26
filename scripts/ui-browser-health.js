@@ -455,26 +455,27 @@ async function main() {
     })()`);
     assert('budget change rebuilds the coupon without NaN', budget.hasColumns && !budget.hasNaN, budget.head);
     // P0-1: bütçe şeffaflığı satırı görünür olmalı (kullanılmayan tutar + sonraki adım).
-    assert('coupon card reports the unused budget and the next step', /Kullanılmayan:|Bütçe tamamen kullanıldı|tüm ayaklar tam kapsamda/.test(budget.text), budget.head);
+    assert('coupon card reports the unused budget and the next step', /kullanılmayan|bütçenin %100|Bütçe tamamen kullanıldı|tüm ayaklar tam kapsamda/i.test(budget.text), budget.head);
 
-    // P0-1: opt-in tam dolgu anahtarı varsayılan KAPALI; açılınca kupon bütçeyi daha çok kullanır
-    // ve bütçeyi asla aşmaz. Varsayılan plan (KURAL A) değişmez.
+    // v350: "en verimli dağıtım" anahtarı varsayılan AÇIK; kapatılınca kademeli dağıtıma döner,
+    // yeniden açılınca aynı kupon gelir ve bütçe hiçbir durumda aşılmaz (KURAL A).
     const fill = await evalJs(`(async () => {
       const read = () => ({
         text: document.getElementById('kurguCoupons')?.textContent || '',
         strong: document.querySelector('#kurguCoupons .coupon-total strong')?.textContent || ''
       });
       const toggle = document.getElementById('fullFillToggle');
+      const defaultOn = toggle.checked;
       const before = read();
-      toggle.checked = true;
-      toggle.dispatchEvent(new Event('change', { bubbles: true }));
-      await new Promise((resolve) => setTimeout(resolve, 700));
-      const after = read();
       toggle.checked = false;
       toggle.dispatchEvent(new Event('change', { bubbles: true }));
       await new Promise((resolve) => setTimeout(resolve, 700));
+      const after = read();
+      toggle.checked = true;
+      toggle.dispatchEvent(new Event('change', { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 700));
       const restored = read();
-      return { before, after, restored, hasNaN: /NaN|undefined/.test(after.text) };
+      return { defaultOn, before, after, restored, hasNaN: /NaN|undefined/.test(after.text) };
     })()`);
     const parseCard = (entry) => {
       const columns = Number((String(entry?.strong || '').match(/(\d+)\s*kolon/) || [])[1]);
@@ -484,12 +485,12 @@ async function main() {
     const fillBefore = parseCard(fill.before);
     const fillAfter = parseCard(fill.after);
     const fillRestored = parseCard(fill.restored);
-    assert('the full-fill toggle is opt-in and keeps the default plan when off',
-      fillBefore.columns > 0 && fillAfter.columns > 0 && fillRestored.columns > 0
+    assert('the efficient allocation toggle is on by default and switching it off and on is reversible',
+      fill.defaultOn && fillBefore.columns > 0 && fillAfter.columns > 0 && fillRestored.columns > 0
         && fillBefore.columns === fillRestored.columns && fillBefore.total === fillRestored.total,
       `${fillBefore.columns}/${fillBefore.total} -> ${fillAfter.columns}/${fillAfter.total} -> ${fillRestored.columns}/${fillRestored.total}`);
-    assert('the full-fill toggle never exceeds the budget and does not shrink coverage',
-      fillAfter.total > 0 && fillAfter.total <= 300 + 1e-6 && fillAfter.columns >= fillBefore.columns && !fill.hasNaN,
+    assert('both allocations stay inside the budget and the default one covers at least as much',
+      fillAfter.total > 0 && Math.max(fillBefore.total, fillAfter.total) <= 300 + 1e-6 && fillBefore.columns >= fillAfter.columns && !fill.hasNaN,
       `${fillAfter.columns} kolon · ${fillAfter.total} TL (varsayılan ${fillBefore.columns}/${fillBefore.total})`);
 
     await clickElement('#clearButton');

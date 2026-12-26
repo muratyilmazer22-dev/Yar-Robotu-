@@ -72,10 +72,10 @@ test('v321 foreign engine: three overseas cards parse, price 1.00 TL and the nam
   const diamond = couponEntry(oaklawn.picks, oaklawn.planned.plan, 'DIAMONDINTHEROUGH');
   const split = couponEntry(oaklawn.picks, oaklawn.planned.plan, 'SPLIT SUCCESS');
   // v346 — Gny <= 3.50 atı ZORLA en üste çekilmez; yalnız sınırlı (+6) terfi alır. Bu yüzden
-  // 300 TL'de ilk ayak 3 at taşır ve DIAMOND (sıra 4) kapsam dışıdır; 1200 TL'de kapsanır.
+  // 300 TL'de ilk ayak 3 at taşır ve DIAMOND (sıra 4) kapsam dışıdır; ayak 4 ata çıkınca (2400 TL) kapsanır.
   assert.ok(diamond, 'DIAMONDINTHEROUGH havuzda olmalı');
   assert.equal(diamond.inside, false, 'zorla terfi kaldırıldı: 300 TL ilk ayakta ilk 3 dışında');
-  const bigOaklawn = buildForeignPool(parseFixture(FIXTURES.oaklawn).guarded.races, 1200);
+  const bigOaklawn = buildForeignPool(parseFixture(FIXTURES.oaklawn).guarded.races, 2400);
   assert.equal(bigOaklawn.planned.ok, true, bigOaklawn.planned.error);
   assert.ok(couponEntry(bigOaklawn.picks, bigOaklawn.planned.plan, 'DIAMONDINTHEROUGH')?.inside,
     'geniş bütçede DIAMONDINTHEROUGH kupona girmeli');
@@ -180,16 +180,19 @@ test('v321 rule 4: data-missing/claiming legs never read "Daha net ayak"/"Tek" a
   const wide = pool.planned.plan.counts.filter((count) => count >= 3).length;
   assert.ok(wide >= 2, `bütçe elverdiğince 3-4 atlık tarama olmalı (bulunan ${wide})`);
 
-  // Baskın lider yalnız Gny <= 2.20 ve AGF >= %35 ise Tek/Banko adayıdır.
+  // v350: baskın lider yalnız AGF payı %55 ve üstündeyse Tek/Banko adayıdır (Gny şartı kör testte tutmadı).
   const race7 = guarded.races.find((race) => race.no === 7);
   const ranked7 = engine.applyToRanked(race7, scoring.analyzeRace(race7, { disableDynamicWeights: true }), {});
   const claim = ranked7.find((horse) => String(horse.name).includes('CLAIM KING'));
   assert.equal(claim.foreignEngine.gnyTier, 'primary');
   assert.ok(Number(claim.agf) >= 35 && Number(claim.odds) <= 2.2);
   const claimPick = pool.picks.find((pick) => pick.no === 7);
-  assert.equal(claimPick.foreignDominant, true, 'Gny 1.90 + AGF %40 baskın aday olmalı');
-  const claimIndex = pool.picks.indexOf(claimPick);
-  assert.ok(pool.planned.plan.counts[claimIndex] >= 2, 'satış/kaos ayağı KURAL B gereği tek ata inmez');
+  assert.notEqual(claimPick.foreignDominant, true, 'Gny 1.90 olsa da AGF %40 tek at için yetmez');
+  assert.ok(pool.planned.plan.counts[pool.picks.indexOf(claimPick)] >= 2);
+  const strong = { ...claimPick, ranked: claimPick.ranked.map((unit, index) => ({ ...unit, agf: index ? 5 : 80 })) };
+  engine.applyToPicks([{ race: race7 }], [strong], { maxColumns: 300 });
+  assert.equal(strong.foreignDominant, true, 'AGF payı %55 üstü lider tek at olabilir');
+  assert.equal(strong.minPicks, 1);
 });
 
 test('v321 isolation: the domestic card is returned by reference and 999.99 never throws', () => {

@@ -138,7 +138,7 @@ test('6 + 8 · toplam robot etkisi ±4 puan; PUAN sırası ile Model % sırası 
       const list = ranked.get(race);
       const before = new Map(core.get(race).map((horse) => [horse.number, horse.score]));
       list.forEach((horse, index) => {
-        if (!card.foreign) assert.ok(Math.abs(horse.score - before.get(horse.number)) <= 4.051, `${card.file} ${race.no} #${horse.number}`);
+        if (!card.foreign) assert.ok(Math.abs(horse.marketAnchor.modelScore - before.get(horse.number)) <= 4.051, `${card.file} ${race.no} #${horse.number}`);
         if (!index) return;
         assert.ok(list[index - 1].score >= horse.score, 'puan sırası');
         assert.ok(list[index - 1].modelShare >= horse.modelShare - 1e-9, `${card.file} ${race.no}: Model % sırası puanla çelişiyor`);

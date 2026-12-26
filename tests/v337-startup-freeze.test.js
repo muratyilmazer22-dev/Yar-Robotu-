@@ -28,7 +28,9 @@ function sliceBetween(source, startMarker, endMarker) {
 test('boot releases the shell before the heavy startup pipeline and never blocks it', () => {
   const boot = sliceBetween(script, 'document.addEventListener("DOMContentLoaded"', 'if ("serviceWorker" in navigator');
   // Hafif faz: yalnız taslak METNİ yazılır, türetilmiş ipucu ertelenir.
-  assert.match(boot, /restoreBulletinDraftInputs\(\{ deferDerived: true \}\)/, 'açılışta türetilmiş iş ertelenmeli');
+  // v350: bülten kutusu boş başlar; açılışta ayrıştırılacak taslak metni yoktur.
+  assert.match(boot, /restoreBulletinDraftInputs\(\);/);
+  assert.match(boot, /\$\("hamBultenInput"\)\.value = ""/, 'kutu her açılışta boş başlar');
   assert.doesNotMatch(boot, /^\s*restoreStoredAnalysis\(\);$/m, 'DOMContentLoaded kayıtlı analizi senkron geri yüklememeli');
   // Ağır işler (arşiv indeksi + hafıza panelleri) kabuk açılmadan ÖNCE çalışmamalı.
   const inertIndex = boot.indexOf('removeAttribute("inert")');
@@ -43,7 +45,7 @@ test('boot releases the shell before the heavy startup pipeline and never blocks
 
 test('the deferred pipeline keeps the original order and yields between steps', () => {
   const block = sliceBetween(script, 'async function runStartupHeavyWork()', 'function flushStartupCouponRender()');
-  const order = ['syncVenueFromBulletin(draftText)', 'restoreStoredAnalysis({ startup: true })', 'rebuildHistoricalIndexes()', 'updateMemory()', 'renderTrainingReport()'];
+  const order = ['restoreStoredAnalysis({ startup: true })', 'rebuildHistoricalIndexes()', 'updateMemory()', 'renderTrainingReport()'];
   let last = -1;
   for (const step of order) {
     const index = block.indexOf(step);
@@ -53,8 +55,7 @@ test('the deferred pipeline keeps the original order and yields between steps', 
   // Her ağır adım arasında ana iş parçacığı bırakılır (dokunma/sekme yanıtlanır).
   const yields = (block.match(/await nextPaintSlice\(\);/g) || []).length;
   assert.ok(yields >= 4, `adımlar arasında en az 4 kare bırakılmalı (bulunan ${yields})`);
-  // Türetilmiş ipucu yalnız metin kullanıcı tarafından değiştirilmediyse hesaplanır.
-  assert.match(block, /if \(draftText && \$\("hamBultenInput"\)\?\.value === draftText\)/, 'metin korunmalı: kullanıcı yazdıysa ezilmez');
+  assert.doesNotMatch(block, /hamBultenInput/, 'açılış kuyruğu kullanıcının kutusuna dokunmaz');
   // Teşhis izi (tarayıcı doğrulaması bu alanı okur).
   assert.match(block, /window\.__yrStartup = \{ stage: "done"/);
   // İlk kare iki rAF (boya) sonrası, boşta kalan zamanda başlar.
@@ -141,9 +142,9 @@ test('bulletin-wide sibling analysis is computed once per bulletin (and invalida
 });
 
 test('v338.0 ships with aligned version markers and an unchanged frozen core', () => {
-  assert.match(script, /const APP_VERSION = "v349\.0";/);
-  assert.match(html, /Sürüm v349\.0/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v349\.0";/);
+  assert.match(script, /const APP_VERSION = "v350\.0";/);
+  assert.match(html, /Sürüm v350\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v350\.0";/);
   const frozen = JSON.parse(read('lib/frozen-manifest.json'));
   const files = frozen.files || frozen;
   assert.ok(Object.keys(files).length >= 20, 'dondurulmuş çekirdek 20 dosya');

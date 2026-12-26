@@ -29,8 +29,8 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "27a36f0fffc5a37aa4b975185ac4e2bee7783d6fd0fff9bc7e5616c797862d34",
-    "lib/active-track.js": "0b91120d4f40b7431f7557a039229acb285681e285687a010d06b90058dbbb74",
+    "index.html": "e416e49c79d953942a3a107b2893979ca907cb9921c69a0fb336e4d56a3070af",
+    "lib/active-track.js": "2aaea7f3df12f5e7bf570991043a3923c44c2c3036a7b6588d10503edb480ba6",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "600f0407de583695bf2a07dd7e088b38199916f166d5ae48c8404bbd62eaebc5",
     "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
@@ -98,14 +98,14 @@
     "lib/contextual-reasoning.js": "c5776db49b24c452c5d7a2d4736a202f898b98088dc2c442804cc754de9cffef",
     "lib/coupon-archive.js": "bfbb4eb8b75a08ac347e153f4cb11094325724ecfac6142d18c8c33fb4427cd5",
     "lib/coupon-context-selection.js": "91279a6ee6e99d6aca189dfb2d7e80b67b9c2e9efcd53c809a3f2679b733ba85",
-    "lib/coupon-engine.js": "89ac1237db1b99dbfa131197c84a7566dba45ee045f98f60345430447943e8e3",
-    "lib/coupon-ladder.js": "acfb182ddc7b7ecd2bb03a4ae5fea4f648c7e7d96577408fd669cebd11f1c6a3",
+    "lib/coupon-engine.js": "394a29d7b6a49b16833dc7c26db3e16b7a56b13ea96e6b905ff66e3c29146327",
+    "lib/coupon-ladder.js": "b64f11cf05958ef0b9947c90ad6adbebdce70a2ee080a57cd74ee4eeccf7c6c9",
     "lib/coupon-learning.js": "b9b72e9b50a33b2871d7bb103c0cde61c0d140ffcdfc9178c8c0752dbc0ff272",
     "lib/coupon-optimizer.js": "d7d057824279e741fbe8ee5f41940a14a2af73898fcb4fcfab5b6a7a68ce3b6f",
     "lib/coupon-protection.js": "81d8fbace7f20ad40c61fa7ee033b740dd7d08eacd703b6a62a8eb269872b0cd",
     "lib/coupon-results.js": "06747a1d91472484c580593ae084b978a94caba3b8e89c245e3876d20efd1c21",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
-    "lib/criteria-report.js": "97a82a03527d5b6b1aab3c99a5cf1d264d3341d5588a710b63349fe86dbd666a",
+    "lib/criteria-report.js": "399d3acd5eda93776ee368c52e1e979c258c8db548b29edd872d18f6f73afaf3",
     "lib/data-fallback.js": "e5bf0f26c2ecc23e8d2b589b24722e36e70e84ced9c07162696c55bb5d9a261f",
     "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
     "lib/db/index.js": "555bacac4f4e069b77c4803f9c9aa2f3727b327ba2dc5e78be402a94a3ef3e7d",
@@ -119,9 +119,9 @@
     "lib/engine/normalize.js": "85e3f3e866660f7d44767f71f292d62d60d4a80e5ddbc830e1a490ec8d821364",
     "lib/engine/scoring-robot.js": "b8f07c5a6cdc34ca16c3cfe1a997ec5ea803d42cfdafcabb3bc73c0ff5f374ff",
     "lib/error-boundary.js": "1cb5e3dc584d010494340031301b73dfa3de4cd6ec1253e5af8c8b4782ff6fa5",
-    "lib/feature-flags.js": "9161144e57bfb9342376d9dd0bdad5a7cf38eb8c780239010711da405eaf24ab",
+    "lib/feature-flags.js": "52a16a83fd4e49d82e7a0dffa43c97fd75f5e23c91e05108aa4e2477b5a59ab0",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
-    "lib/foreign-engine.js": "ab8258011a6db06f551c8c03242df45a9dac5194a09a580b8f54db8766d77a13",
+    "lib/foreign-engine.js": "db4894338695e0e7fb32374e30bc9b63e26f8a3c6b5b561327cd160c85e0262e",
     "lib/foreign-scoring-helper.js": "e8b1c69e24792986f18734460dc12aa611206d04f0c826c5472779cd339b94b4",
     "lib/form-parser.js": "a981c79448b488956306ef59ed45f967df158ef87a53fc69f706c67a70fdd531",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
@@ -131,7 +131,7 @@
     "lib/intelligence/domesticRaceAnalyzer.js": "0d20eb63c1ba1bfd97dc881e08f243fca80976412066228ccedf6cc8a7f25dbb",
     "lib/intelligence/draw.js": "81daeab9701d64fbd4f6aa6e000280b1df56cae2a0aa6e54cfa1ab85dd90e66f",
     "lib/intelligence/drawWeightAnalyzer.js": "a60614830c1f2154d89bf7983f4f2584a869d38c4845ce13c1763ee62b53c9b8",
-    "lib/intelligence/foreignRaceAnalyzer.js": "ea55726af482672f0f6d80fa5ed6773c92305918a6ae9fba20368e7f79e61d04",
+    "lib/intelligence/foreignRaceAnalyzer.js": "c352fc2223a4dce48c955a3037b3b590f63b762238b70b72d4f94def8c9ad88b",
     "lib/intelligence/index.js": "3b3afc892ce9bb47a48ac80e948352e4a3c0b41c5409ebcbc83c0673bd27a284",
     "lib/intelligence/start-class.js": "b90ba26ba24b27569c5ae8d35b21dc0b423df040d145e1fb7b7e460d3f737cc5",
     "lib/intelligence/support.js": "741cc481c7b2f3be1cc8904c7485e17d45690decd87b2ac547d07eadaa526c49",
@@ -141,10 +141,10 @@
     "lib/learning-engine.js": "0ba1749060e7aed29f9d4a4e5fd0a7901e2da0916e4a79a2977c5dc8ce7048b6",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
     "lib/learning-storage.js": "861e1c0f4bfbba1e4760602a711d8360ae05d9a27f6a2fe8080bda3b02218174",
-    "lib/live-chain.js": "d59dd7a8f8cab244598b8eb4dbb2cc1624a97dfed65cc48de3d6653a9ab8abaa",
+    "lib/live-chain.js": "ec5d4af36dbc7f3ac3ff1a79fb32e4b72b8de6d3046c6fc5cef2234c51d51364",
     "lib/local-astra-core.js": "552b884d0fd91a0232316d3f5e2c72d6112b65dd55f98fd750fd2b1bf410c1ed",
     "lib/maiden-protection.js": "ee87a39985e792209afe5715c5eb2e93d6a1fdee9eb819d4b1237b12dafc8580",
-    "lib/master-audit-gate.js": "87a3aa2f708299a9d78d5a6e3254c582d995dbea9c38da448962b30ca45ed6f2",
+    "lib/master-audit-gate.js": "b2c2c7add8409826c7de7c6127d273d9021085bb6ccd425ddccce891539cb0bc",
     "lib/memory-compact.js": "289c050ce511d94c043aacec8ead7cbd93197dcdbc5d7c50e058ae499514ae22",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "74c0ef1145499953f8fb80c95294dc2cd77a83f329dfbcc72c53b4107d1c360b",
@@ -157,7 +157,7 @@
     "lib/pedigree-signals.js": "cfaae42728611d55126a475a118f6f99470f568f617737a77fdd5f2b9dee6dcf",
     "lib/personal-race-archive.js": "da274eb5e4ea4ebc9a5f7bfecb0ac4b447dae3ca3d9203ca1567d45402a2e157",
     "lib/pipeline.js": "73202a8d67b5f53b35ca5028adc9839170178f9aa66abc94671a981b4bb50c48",
-    "lib/pool-confidence.js": "f4a30409059d1075fbd6f194b339f6f44cf6da85a0918ef44da55bcbc59d0a88",
+    "lib/pool-confidence.js": "a1c67ce5712a92dbf6925f21ed2b2f636eab1e7f7ac6b8155d883cf6144df110",
     "lib/pool-value.js": "7565c5875b927512b37a421875d9ea9eeca4ae97aadc70c3cca3d247d5bd4a82",
     "lib/portfolio-budget.js": "87d80dbfdef15bf6a4e4b93a46cdac8737c92e32924c033eb960f88cf75988d9",
     "lib/pre-race-check.js": "ba1de460751438420396cdec206bcc3003dba974179719a10e99de375a9e702b",
@@ -209,7 +209,7 @@
     "lib/tjk-csv.js": "debcfa80bd2973d8dfcca01c6250184ac7c2e0bdbef4465fdb6b90ca6d5e16d5",
     "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
     "lib/tr-lower.js": "16c3555d22f333e70c987600fa4a64913b10e3aeedde0e27e684cb0cdc1dda0d",
-    "lib/unit-price.js": "866d396adb1ac126fdf600d6667b4ca75ac30345328a9121be8180bbbfcd8977",
+    "lib/unit-price.js": "2109d1aadd303e17a58e749248b50deff3fcd4393d3476eebf279a51b8e6f1b4",
     "lib/v290-locks.js": "3b88ed70499d4fffa45080e46715dcc16ac402e7a593f053daa3a23aac1cd697",
     "lib/v290-orchestrator.js": "7435255eacedb4d54fffde10e1f6003b8317e9305c81c253639a4da64932fb8e",
     "lib/v309-engine.js": "0428b47741e6cd3fb791f37d47742e874307bd0c06a4b03359c39a2eefb3c454",
@@ -220,23 +220,24 @@
     "lib/walk-forward-store.js": "d05daa283cb28b477bacd7c03b3260ab636d5a639f9bad37643defeee179b3f4",
     "lib/workout-bulletin.js": "5dc547985ad290d40dfaa46a32080b6bcf71b945c4900757f0d7efcea6e52e3c",
     "lib/workout.js": "4fa6421d3c46aeaf7ef9060e206e67d44c088f7672d52fc3f8e6a7de701ed778",
-    "manifest.webmanifest": "e068652d27a24878f8234469894189c494268b49f02aec71fc37cfd9480859e7",
+    "manifest.webmanifest": "8b274eb8ec470e64514a14cbffe5200a5073e9c8f328ce48e0ab8605ef4d6641",
     "package-lock.json": "00f702df9f33c114ae08289d887c1f3e3cbc48d8883aeca7c8bcd23f4ab80bf7",
-    "package.json": "a3d3d223c33ca114ebb2e24a0adad4ec419584879094a2fef69a4966d9443d07",
-    "parser.js": "be469b087a6b0c3718aeeccdd414f21f0e196a45dbc2c0a3c7ad8a20a096883d",
+    "package.json": "a159b306bb01122442e4ce1a4294a4da63a427dac07057a5c9b9f48b3655e0a9",
+    "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "535a7bb45660d4f9d11134cebc23618da4b3b135ed872a270c1b22eb0fceda2b",
+    "script.js": "fe0e4591e2ff372f5fd1ee348525a1e5accc04aa7e7ed514dc3d5d8b857aac29",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
     "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
     "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
+    "scripts/blind-gate.js": "643f40060faa718796062a786fdf48eb8fe31d808f82399d117bf083817140f8",
     "scripts/build-check.js": "5ba82f88858108bbb6bb0f0fd128bc1b8b42d485b4fb29a03d6f209511b6cb54",
     "scripts/build-v309-browser.js": "6900f96ee725a54e6799cd9df50bcc1f63c4a9616304da93f47baee9bbbc78fb",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/core-lock.js": "952e46974367c4090235da044246257512e12c1c108dabdb566c48ffce4156da",
-    "scripts/coupon-gate.js": "73d251700b6c86bfa5ecc1914db74c25d79bba02a437d56a9c5abf356c5ed698",
+    "scripts/coupon-gate.js": "537fb951641c424b588b25517d6d5bc2a2a998f95a6c73b3e4d8db5575ba4ff1",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
     "scripts/dev-server.js": "f706768959d625567bb13234a872125915716e1c6b1fd257714f9c3fbb43c1b6",
     "scripts/domestic-weight-audit.js": "7bc371425c0a43916331bb7764cb7afac0fb7d9837fd6cde5d187c1fa0f13d77",
@@ -251,12 +252,12 @@
     "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
-    "scripts/ui-browser-health.js": "38cafc56a24f6dce52b3d4988a50392f0623a37c6bb66731a56e7aaa00e8cfc6",
+    "scripts/ui-browser-health.js": "e42477c45a8466913245dbcd6c174973b2511c337896906c7b6eb1a76049f8bf",
     "scripts/ui-health-check.js": "7378c1d3ccd3dabf88c3c81da8db830418c250aa75981b8a9f6a4f483ace5e62",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
-    "service-worker.js": "45f59d8de7076779d782cdb5f57ffd9cbd2d31a455b0fbedd34e3883359da814",
+    "service-worker.js": "ae209d660b093521a0d0c9d1487e558b9e8b5ea8fc70a13e4b16b6900cf6cc4e",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -9830,6 +9831,153 @@
       "approvedBy": "kullanici",
       "date": "2026-12-26",
       "reason": "Kullanıcının 2026-12-26 denetim isteği (PWA güncelleme garantisi): ilk ziyaret oturumunda gelen yeni sürüm de sayfayı yeniler; süren işi kesmez."
+    },
+    {
+      "file": "index.html",
+      "sha256": "e416e49c79d953942a3a107b2893979ca907cb9921c69a0fb336e4d56a3070af",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "lib/active-track.js",
+      "sha256": "2aaea7f3df12f5e7bf570991043a3923c44c2c3036a7b6588d10503edb480ba6",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "lib/coupon-engine.js",
+      "sha256": "394a29d7b6a49b16833dc7c26db3e16b7a56b13ea96e6b905ff66e3c29146327",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "lib/coupon-ladder.js",
+      "sha256": "b64f11cf05958ef0b9947c90ad6adbebdce70a2ee080a57cd74ee4eeccf7c6c9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "lib/criteria-report.js",
+      "sha256": "399d3acd5eda93776ee368c52e1e979c258c8db548b29edd872d18f6f73afaf3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "lib/feature-flags.js",
+      "sha256": "52a16a83fd4e49d82e7a0dffa43c97fd75f5e23c91e05108aa4e2477b5a59ab0",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "lib/foreign-engine.js",
+      "sha256": "db4894338695e0e7fb32374e30bc9b63e26f8a3c6b5b561327cd160c85e0262e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "lib/intelligence/foreignRaceAnalyzer.js",
+      "sha256": "c352fc2223a4dce48c955a3037b3b590f63b762238b70b72d4f94def8c9ad88b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "lib/live-chain.js",
+      "sha256": "ec5d4af36dbc7f3ac3ff1a79fb32e4b72b8de6d3046c6fc5cef2234c51d51364",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "lib/master-audit-gate.js",
+      "sha256": "b2c2c7add8409826c7de7c6127d273d9021085bb6ccd425ddccce891539cb0bc",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "lib/pool-confidence.js",
+      "sha256": "a1c67ce5712a92dbf6925f21ed2b2f636eab1e7f7ac6b8155d883cf6144df110",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "lib/unit-price.js",
+      "sha256": "2109d1aadd303e17a58e749248b50deff3fcd4393d3476eebf279a51b8e6f1b4",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "8b274eb8ec470e64514a14cbffe5200a5073e9c8f328ce48e0ab8605ef4d6641",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "package.json",
+      "sha256": "a159b306bb01122442e4ce1a4294a4da63a427dac07057a5c9b9f48b3655e0a9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "parser.js",
+      "sha256": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "script.js",
+      "sha256": "154262a630e5cde5d597c679a302996e7af5573c3d45bd99d087bf4dd09d11c4",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "scripts/blind-gate.js",
+      "sha256": "643f40060faa718796062a786fdf48eb8fe31d808f82399d117bf083817140f8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "scripts/coupon-gate.js",
+      "sha256": "537fb951641c424b588b25517d6d5bc2a2a998f95a6c73b3e4d8db5575ba4ff1",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "ae209d660b093521a0d0c9d1487e558b9e8b5ea8fc70a13e4b16b6900cf6cc4e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: kör testle seçilen tek kuralı, piyasa çapası, yabancı kart ve bülten okuma onarımları, temiz giriş kutusu, blind:gate"
+    },
+    {
+      "file": "script.js",
+      "sha256": "fe0e4591e2ff372f5fd1ee348525a1e5accc04aa7e7ed514dc3d5d8b857aac29",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: yenilemede yabancı kart ve puan bağlamı korunur; tarayıcı kapısı yeni varsayılan dağıtıma göre"
+    },
+    {
+      "file": "scripts/ui-browser-health.js",
+      "sha256": "e42477c45a8466913245dbcd6c174973b2511c337896906c7b6eb1a76049f8bf",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v350.0: yenilemede yabancı kart ve puan bağlamı korunur; tarayıcı kapısı yeni varsayılan dağıtıma göre"
     }
   ]
 }

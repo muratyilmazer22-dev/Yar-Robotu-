@@ -424,8 +424,8 @@
       <details class="card kurgu-advanced-card">
         <summary>Gelişmiş kurgu ayarı</summary>
         <label class="control"><small>Kurgu modu</small><select id="smallSixMode"><option value="form" selected>Form wildcard (önerilen)</option><option value="form+surprise">Form + Sürpriz adayı (2)</option><option value="form+surprise4">Form + Sürpriz adayı (4)</option><option value="standard">Standart (yalnız model sırası)</option></select></label>
-        <label class="control" for="fullFillToggle"><small>Bütçeyi tam doldur (maksimum kapsam)</small><span class="checkbox-row"><input id="fullFillToggle" type="checkbox" autocomplete="off"> <span>Her adımda kolon başına en çok kapsam kazandıran atı ekler; bütçe artınca seçili at düşmez.</span></span></label>
-        <p class="hint">Varsayılan (kapalı): her koşunun model sıralaması sabittir ve bütçe artışı sayaçları tek yönlü artırır (KURAL A). Açık: bütçeye sığan en geniş kademe kullanılır. İki durumda da bütçe artınca önceki kupondaki hiçbir at çıkmaz.</p>
+        <label class="control" for="fullFillToggle"><small>En verimli kolon dağıtımı (önerilen)</small><span class="checkbox-row"><input id="fullFillToggle" type="checkbox" checked autocomplete="off"> <span>Her adımda kolon başına en çok kapsam kazandıran atı ekler; bütçe artınca seçili at düşmez.</span></span></label>
+        <p class="hint">Açık (varsayılan): kolonlar en çok kazanma payı getiren atlara gider; kör testte 6/6 sayısı eski dağıtımdan yüksek çıktı. Kapalı: eski kademeli dağıtım. İki durumda da bütçe artınca önceki kupondaki hiçbir at çıkmaz.</p>
       </details>
       <div id="astraPanelKurgu" class="astra-panel" role="status" aria-live="polite"></div>
       <div id="sixOfSixAdvice" class="kurgu-coupons" aria-live="polite"></div>
@@ -757,6 +757,6 @@
   <script src="/lib/live-chain.js"></script>
   <script src="/lib/race-day.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v349.0 (FROZEN)</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v350.0 (FROZEN)</div>
 </body>
 </html>

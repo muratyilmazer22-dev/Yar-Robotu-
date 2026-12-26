@@ -1,6 +1,6 @@
-# Kilitli Modüller — v349.0
+# Kilitli Modüller — v350.0
 
-Bu dosya, Yarış Robotu'nun **v349.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v350.0** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -12,9 +12,9 @@ manifest **aynı commit'te** bilinçli olarak güncellenir; aksi hâlde `npm run
 
 | Modül | Rol | v320.1 sözleşmesi |
 |---|---|---|
-| `parser.js` | Metin → JSON | `parseRacesDetailed`, `parseBulletinMetadata`, `canonicalRaceType`; 999.99/0/`-` oran null; `oddsRaw` taşınır |
+| `parser.js` | Metin → JSON | `parseRacesDetailed`, `parseBulletinMetadata`, `canonicalRaceType`; 999.99/0/`-` oran null; `oddsRaw` taşınır. **v350:** start hücresi `12 - DS` okunur, `SCRATCHED` satırı kartı bloke etmez |
 | `lib/parser-guard.js` | **Strict Parser & Normalizer (tek giriş katmanı)** | `guard(input, options)`, `guardWithRetry`; geçersiz HP/s20/İdman/AGF/oran null; ganyan `-` koşmaz; tek üyeli eküri eküri değil. **v320.1:** `isAgfContinuationLine`, `mergeAgfContinuationLines`, `hasPublishedMarket` (yayınlanmış AGF `%0` veridir; 999.99 yer tutucu değildir) — çift AGF devam satırı yarım kopyalama sayılmaz |
-| `lib/master-audit-gate.js` | Baş orkestratör son onay kilidi | `evaluate`, `run`; **1 at/ayak güvenli yedek mod YOK**; onarım yetmezse başlangıç planı korunur, `degraded` UYARI |
+| `lib/master-audit-gate.js` | Baş orkestratör son onay kilidi | `evaluate`, `run`; **1 at/ayak güvenli yedek mod YOK**; onarım yetmezse başlangıç planı korunur, `degraded` UYARI. **v350:** ayak konumuna bağlı tek yasağı kaldırıldı |
 | `scoring.js` | Puanlama çekirdeği | 22 özellik, `CORE_WEIGHT_CONFIG`, piyasa 0,35/0,65 (yerli) · 0,90/0,10 (yabancı), `PROBABILITY_SHRINK`; **v330:** `En İyi D.` timeFit vekili `globalThis.RACE_TIMEFIT_BESTTIME_PROXY` arkasında, **varsayılan KAPALI**, ±12 tavan (38-62) |
 | `lib/coupon-protection.js` | Canlı kupon çekirdeği | `rankUnits → buildLeg → legsToPicks → planProtected`; KURAL A/B, banko kilidi. **v330:** taban/doğrulama `chaos.numericFlags` (dağınıklık + tek at yasağı), **etiket** yalnız `chaos.flags` (gerçek dağınıklık) — sayaçlar birebir |
 | `lib/pipeline.js` | Tek orkestratör | `buildCouponLeg → legsToPicks → planCoupon`; aşama izolasyonu |
@@ -289,3 +289,14 @@ etiketi), `lib/v290-locks.js` (5+ at: kaos bayrağı yoksa `wide` / "Geniş tara
 
 **Kural:** bu dosyalardan biri değişecekse `node scripts/lock-system.js --approve "<gerekçe>" --by "<onaylayan>"`
 çalıştırılır; çekirdek dosyalarda ayrıca `lib/frozen-manifest.json` aynı commit'te güncellenir.
+
+## 11. v350.0 — Tek kuralı, piyasa çapası ve yabancı kart
+
+- **Tek (banko) kararının tek kaynağı** yerlide `lib/live-chain.js` `decideSingles` (AGF payı ≥ %50),
+  yabancıda `lib/foreign-engine.js` `dominantLeader` (≥ %55). Eski bölümlerde yazan koşu türü, Maiden
+  ve Gny ≤ 2,20 tek yasakları kupona artık uygulanmaz; `lib/race-type-lock.js` yalnız AGF kalkanı ve
+  sınıf etiketi verir.
+- `MARKET_ANCHOR` (yerli 0,2 · yabancı 0,9) robot tavanından sonra çalışır; `scoring.js` değişmedi.
+- `FOREIGN_ENGINE_LOCK`: `foreign-engine-1.2.0`. `DOMINANT_ODDS_MAX` kaldırıldı.
+- **Kapı:** bu kurallardan biri değişecekse önce `npm run blind:gate` çalışır; yerli ve yabancıda
+  6/6, 5/6+ ve tek isabeti v350 satırının altına düşen değişiklik yayına alınmaz.
