@@ -1,6 +1,6 @@
-# Kilitli Modüller — v348.0
+# Kilitli Modüller — v349.0
 
-Bu dosya, Yarış Robotu'nun **v348.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v349.0** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 

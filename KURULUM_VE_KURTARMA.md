@@ -1,4 +1,4 @@
-# KURULUM VE KURTARMA (v348.0)
+# KURULUM VE KURTARMA (v349.0)
 
 Bu depo **tek başına çalışır**: GitHub'dan indirilen (ZIP veya `git clone`) her sürüm, OpenHands
 veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağımlılığı yoktur.
@@ -23,6 +23,15 @@ veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağıml�
 “Aktif motor: Orijinal Uzman Kopyası (localAstraCore)” rozeti görünür. Puanlama, kolon dağıtımı,
 birim fiyat ve 6/6 matematiği iki motorda da **aynı çekirdekten** gelir; iki motor yalnız
 *yorum ve risk* katmanıdır.
+
+### v349.0 yenilikleri (gerçeklik denetimi + kapalı devre öğrenme)
+
+| Konu | Ne değişti |
+|---|---|
+| Öğrenme | Sonuç girilince robot karnesi gerçekten güncellenir (önceden tarih alanı eksik olduğu için hiç eşleşmiyordu). Kısmi sonuç girilebilir. |
+| Eksik veri | Eksik sıklet, KGS, AGF ve orijin 0 veya varsayılan sayı değil, "—" / "veri yok" kalır. |
+| Şeffaflık | Her koşuda "Analiz kriterleri" bloğu hangi ölçütün çalıştığını, hangisinin veri olmadığı için ağırlığını devrettiğini yazar. |
+| Güncelleme | Yeni sürüm gelince eski önbellek silinir ve sayfa yenilenir; süren analiz veya sonuç kaydı kesilmez. |
 
 ### v348.0 yenilikleri (17 maddelik denetim onarımı)
 

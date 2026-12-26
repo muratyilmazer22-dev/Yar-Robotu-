@@ -540,7 +540,7 @@ test('the detailed table shows real galop, tempo, ideal distance and history val
   assert.match(script, /key: "idealDistance", label: "İdeal mesafe"/);
   assert.match(script, /key: "veri", label: "Veri"/);
   assert.match(script, /horse\?\.tempoProxy\?\.label/);
-  assert.match(script, /horse\.pedigreeDosage\.idealDistance/);
+  assert.match(script, /finiteOrNull\(horse\?\.pedigreeDosage\?\.idealDistance\)/, 'kayıt yoksa ideal mesafe — kalır');
   assert.doesNotMatch(script, /label: "Form", value:[\s\S]{0,80}label: "Form", value:/);
   assert.match(script, /const dnaLabel = dna\?\.matched/);
   assert.match(script, /const dnaNote = !dna\?\.matched/);
