@@ -104,3 +104,11 @@ test('son satırın boş sütunları (sondaki sekmeler) biriktirmede korunur', (
   const merged = smart.accumulate(race(1, [ROWS[0]]), `\n${race(2, [row])}\n\n`);
   assert.ok(merged.text.endsWith(row));
 });
+
+test('tam sayfa kopyasında başlık ile tablo arasında menü olsa da koşu bilgisi kırpılmaz', () => {
+  const fs = require('node:fs');
+  const text = fs.readFileSync(require('node:path').join(__dirname, '..', 'fixtures', 'antalya-2026-12-18-r5.txt'), 'utf8');
+  const [first] = parser.parseRacesDetailed(omni.analyze(text).programText).races;
+  assert.deepEqual([first.no, first.distance, first.surface, first.raceType, first.currency, first.horses.length],
+    [5, 1300, 'Kum', 'Maiden', 'TL', 9]);
+});

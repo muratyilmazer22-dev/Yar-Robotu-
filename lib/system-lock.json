@@ -31,7 +31,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "a8bf5c885a9e3e21a97635e84b689f14d9e15c13bb2d5790bdf89abdb9cca47c",
+    "index.html": "2b7f7898f1a93bc46eb38257e117ac1e42e6db34b6150d6abf3f89d79e0c4278",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -152,7 +152,7 @@
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "74c0ef1145499953f8fb80c95294dc2cd77a83f329dfbcc72c53b4107d1c360b",
     "lib/model-version.js": "ac792e235970cb39f0e18bb7c06b0f7a0c5f2164ef809dba7d23e7d0ba39355f",
-    "lib/omni-paste-parser.js": "f57db74fff9aa54dd419cf896b25a0e51b6127a00004e30d0bbf98d32cfd6f9a",
+    "lib/omni-paste-parser.js": "697440aa61edd982089c739dfb59ce4f68cbcc86795e35336f29ab6f3be0742b",
     "lib/parser-guard.js": "2a797d1ba408b90cd911c49dfd7927fd94313078dd9a03fca90bcce1347ddc28",
     "lib/pedigree-dosage.js": "30f3c74a49c7fc9aba32710d155492a253f53f2c580950c54f7dbbfa508d5e8e",
     "lib/pedigree-guard.js": "e0d85fa98b75187cd643d0a3f15db9978fda963b1f64cc92ca15e710ad042788",
@@ -227,7 +227,7 @@
     "parser.js": "2e4413ca36b4a900622ecaed577a0478ca59886ed53eae25c428b507dcfd6dd1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "a2b3475dc4fcf3ae4c238d6f4cdf8e54299d64f334171e3cbf3554ad0d836478",
+    "script.js": "b5ca79e4bf3bc7ddde3f55ca6a3d127095516d2e140afc14199d8af0f1d77637",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
@@ -257,7 +257,7 @@
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
-    "service-worker.js": "de247c6165cfbc80b4b0584e4ff90644d9d18a8cd5f5f7245564801f20c52fb0",
+    "service-worker.js": "2fc2eed550fabfc32434cf6d84e5b307bba17fd7cd04f8ba73c669a0bdf310d9",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -9236,6 +9236,34 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-26",
       "reason": "v347.0: package name sabitlendi (ZIP kurulumunda package-lock degismesin)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "2b7f7898f1a93bc46eb38257e117ac1e42e6db34b6150d6abf3f89d79e0c4278",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-26",
+      "reason": "v347.1: tam sayfa kopyasinda ilk kosu basligi kirpilmasin (omni-paste-parser)"
+    },
+    {
+      "file": "lib/omni-paste-parser.js",
+      "sha256": "697440aa61edd982089c739dfb59ce4f68cbcc86795e35336f29ab6f3be0742b",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-26",
+      "reason": "v347.1: tam sayfa kopyasinda ilk kosu basligi kirpilmasin (omni-paste-parser)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "b5ca79e4bf3bc7ddde3f55ca6a3d127095516d2e140afc14199d8af0f1d77637",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-26",
+      "reason": "v347.1: tam sayfa kopyasinda ilk kosu basligi kirpilmasin (omni-paste-parser)"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "2fc2eed550fabfc32434cf6d84e5b307bba17fd7cd04f8ba73c669a0bdf310d9",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-26",
+      "reason": "v347.1: tam sayfa kopyasinda ilk kosu basligi kirpilmasin (omni-paste-parser)"
     }
   ]
 }

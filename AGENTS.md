@@ -1,3 +1,7 @@
+## Current state (v347.1 · TAM SAYFA KOPYASINDA İLK KOŞU BAŞLIĞI, 2026-12-26)
+- Cache: `race-analysis-shell-v347.1`; rozet **v347.1 (FROZEN)**; `APP_VERSION` **v347.1**. Çekirdek değişmedi.
+- `omni-paste-parser` bülten başlığının ÜSTÜNDEKİ satırları kırpıyordu (menü araya girince): ilk koşu mesafe, pist, tür ve para birimi olmadan puanlanıyor, Antalya 5. koşu kopyası "birim fiyat" uyarısıyla bloke oluyordu. Artık yalnız yardımcı tablolar çıkarılır. Ölçüm (12 fikstür, 300 TL): Valparaiso ilk koşusu artık mesafesiyle puanlanıyor (kupon değişti), Antalya analiz ediliyor, diğer 10 kart aynı.
+
 ## Current state (v347.0 · OKUMA KUTUSU + HAFIZA ONARIMI + TEK KOMUTLA YEREL KURULUM, 2026-12-26)
 - Cache: `race-analysis-shell-v347.0`; rozet **v347.0 (FROZEN)**; `APP_VERSION` **v347.0**. **Çekirdek DEĞİŞMEDİ:** `CORE_LOCK.json` 25 dosya ve frozen 20 dosya aynı; puanlama, kupon, birim fiyat ve `parser.js` dokunulmadı.
 - **HAFIZA (gerçek veri kaybı).** `script.js` içinde `bulletinFingerprint` iki kez tanımlıydı; metin anahtarı olan ikincisi arşiv parmak izini eziyor, her yeni bülten/sonuç kaydı bir öncekinin ÜZERİNE yazılıyordu (v323.1'den beri). İkincisi `bulletinTextKey` oldu; test tekrarlı işlev adını yasaklar. Üzerine yazılmış eski kayıtlar geri getirilemez (öğrenme hafızasının son ham bültenleri ayrıdır).

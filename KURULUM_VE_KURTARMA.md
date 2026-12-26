@@ -1,4 +1,4 @@
-# KURULUM VE KURTARMA (v347.0)
+# KURULUM VE KURTARMA (v347.1)
 
 Bu depo **tek başına çalışır**: GitHub'dan indirilen (ZIP veya `git clone`) her sürüm, OpenHands
 veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağımlılığı yoktur.

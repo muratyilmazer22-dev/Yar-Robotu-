@@ -314,10 +314,10 @@ test('v339: kablolama — script sırası, ön önbellek, sürüm hizası', () =
   assert.ok(localIndex > 0 && astraIndex > localIndex, 'yerel kopya Astra istemcisinden önce yüklenmeli');
   assert.match(read('service-worker.js'), /".\/lib\/local-astra-core.js"/);
   const sw = read('service-worker.js').match(/CACHE_NAME = "([^"]+)"/)[1];
-  assert.equal(sw, 'race-analysis-shell-v347.0');
-  assert.match(read('script.js'), /const APP_VERSION = "v347.0";/);
-  assert.match(html, /Sürüm v347\.0/);
-  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v347\.0`/);
+  assert.equal(sw, 'race-analysis-shell-v347.1');
+  assert.match(read('script.js'), /const APP_VERSION = "v347.1";/);
+  assert.match(html, /Sürüm v347\.1/);
+  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v347\.1`/);
 });
 
 test('v339: arayüzde aktif motor rozeti ve 4 adım bloğu kablolu', () => {

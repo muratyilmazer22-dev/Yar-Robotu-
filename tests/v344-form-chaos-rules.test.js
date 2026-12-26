@@ -159,10 +159,10 @@ test('v344: GPT-6.3 Astra Şef istemi üç kuralı taşır (tek kaynak)', () => 
 
 test('v344: sürüm hizası ve çekirdek (CORE_LOCK 25 dosya) DEĞİŞMEDİ', () => {
   const worker = read('service-worker.js').match(/CACHE_NAME = "([^"]+)"/)[1];
-  assert.equal(worker, 'race-analysis-shell-v347.0');
-  assert.match(read('index.html'), /Sürüm v347\.0/);
+  assert.equal(worker, 'race-analysis-shell-v347.1');
+  assert.match(read('index.html'), /Sürüm v347\.1/);
   assert.match(read('index.html'), /lib\/v344-form-chaos\.js/);
-  assert.match(read('script.js'), /const APP_VERSION = "v347.0";/);
+  assert.match(read('script.js'), /const APP_VERSION = "v347.1";/);
   assert.match(read('script.js'), /RaceV344FormChaos\?\.preparePicks/);
   assert.match(read('service-worker.js'), /\.\/lib\/v344-form-chaos\.js/);
 
