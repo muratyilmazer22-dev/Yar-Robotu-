@@ -7,6 +7,7 @@
       const configResponse = await fetch("/api/firebase-config", { cache: "no-store" });
       const config = await configResponse.json();
       if (!configResponse.ok) throw new Error(config.error || "Hesap yapılandırması alınamadı.");
+      if (config.configured === false) throw new Error(config.message);
 
       const [appSdk, authSdk] = await Promise.all([
         import(`${sdkBase}/firebase-app.js`),

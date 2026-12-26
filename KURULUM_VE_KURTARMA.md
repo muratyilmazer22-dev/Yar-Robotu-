@@ -1,4 +1,4 @@
-# KURULUM VE KURTARMA (v346.2)
+# KURULUM VE KURTARMA (v347.0)
 
 Bu depo **tek başına çalışır**: GitHub'dan indirilen (ZIP veya `git clone`) her sürüm, OpenHands
 veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağımlılığı yoktur.
@@ -22,6 +22,14 @@ veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağıml�
 “Aktif motor: Orijinal Uzman Kopyası (localAstraCore)” rozeti görünür. Puanlama, kolon dağıtımı,
 birim fiyat ve 6/6 matematiği iki motorda da **aynı çekirdekten** gelir; iki motor yalnız
 *yorum ve risk* katmanıdır.
+
+### v347.0 yenilikleri (okuma kutusu + hafıza + yerel kurulum)
+
+| Konu | Ne değişti |
+|---|---|
+| Hafıza | Her yeni bülten/sonuç bir öncekinin üzerine yazılıyordu; artık ayrı kayıt. Bulut kopyaları sunucu sınırına sığdırılır. |
+| Okuma kutusu | Yapıştırmalar birikir; bölünmüş kilo (59 5), çoklu karşılaştırma/idman tablosu ve sonuç tabloları okunur. |
+| Kurulum | `npm install && npm run dev`; Vercel CLI gerekmez. Puanlama matematiği değişmedi. |
 
 ### v346.2 yenilikleri (sessiz bonus kaybı + bulut kimliği)
 
@@ -70,18 +78,22 @@ birim fiyat (1,25 / 1,00 TL), `(Koşmaz)`, arşiv şeması, altın kart (432 kol
 
 ## 2. Tek komutla çalıştırma (yerel)
 
+Node.js 22.9+ yeterlidir; Git yerine GitHub'dan **Download ZIP** de kullanılabilir.
+
 ```bash
 git clone https://github.com/muratyilmazer22-dev/Yar-Robotu-.git
 cd Yar-Robotu-
-npm ci
-npm test          # tüm testler
-npm run smoke     # uçtan uca duman testi (altın kart 432 kolon/540 TL)
-npm start         # vercel dev --listen 8080  → http://localhost:8080
+npm install && npm run dev     # http://localhost:8080
 ```
 
-`npm start` Vercel CLI ister (`npm i -g vercel`, ardından bir kez `vercel login`) ve `bash` kullanır;
-Windows'ta Git Bash veya WSL içinden çalıştırın. Alternatif: statik sunucu ile de arayüz açılır
-(`npx serve .`), ancak `/api/*` uçları yalnız Vercel'de (veya `vercel dev` ile) çalışır.
+```bash
+npm run build     # bütünlük ve kilit denetimi
+npm test          # tüm testler
+npm run smoke     # uçtan uca duman testi (altın kart 432 kolon/540 TL)
+```
+
+`npm run dev` statik dosyaları ve `api/` uçlarını kendi sunar; Vercel CLI ve `bash` gerekmez.
+Vercel ortamını birebir denemek isterseniz: `npx vercel dev`.
 
 ---
 

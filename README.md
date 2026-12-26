@@ -19,8 +19,8 @@ içermez, bahis veya ödeme yapmaz.
 
 ## Hızlı kurulum
 
-Tek zorunlu gereksinim **Node.js 22+**. Hesap, veritabanı veya API anahtarı olmadan testler ve
-analiz arayüzü çalışır.
+Tek gereksinim **Node.js 22.9 veya üzeri** (<https://nodejs.org>). Hesap, veritabanı, API anahtarı
+veya Vercel CLI gerekmez. Windows, macOS ve Linux'ta aynı komutlar çalışır.
 
 **1. İndirin.** Git ile:
 
@@ -31,29 +31,44 @@ cd Yar-Robotu-
 
 Git yoksa GitHub sayfasında **Code → Download ZIP** seçin, arşivi açın ve terminalde o klasöre girin.
 
-**2. Bağımlılıkları kurun ve doğrulayın:**
+**2. Kurun ve çalıştırın:**
 
 ```bash
-npm ci
+npm install && npm run dev
+```
+
+Tarayıcıda <http://localhost:8080> adresini açın; durdurmak için `Ctrl+C`. Başka port:
+`PORT=3001 npm run dev` (PowerShell: `$env:PORT=3001; npm run dev`).
+
+**3. Doğrulayın (isteğe bağlı):**
+
+```bash
+npm run build
 npm test
 npm run smoke
 ```
 
-**3. Çalıştırın.** İki yol vardır:
+`build` sözdizimi, dosya bütünlüğü ve çekirdek kilitlerini denetler (derlenecek paket yoktur),
+`test` bütün testleri, `smoke` örnek bir kartta baştan sona analizi çalıştırır.
 
-| Yol | Komut | Ne çalışır |
+### Çevrimdışı (yerel) ve bulut modu
+
+| | Yerel mod (varsayılan) | Bulut modu |
 |---|---|---|
-| Yalnız arayüz (Windows/macOS/Linux) | `npx serve .` | Bülten ayrıştırma, puanlama, kupon, yerel hafıza. `/api/*` uçları yoktur; uygulama yerel yedeklere düşer. |
-| Arayüz + API | `npm start` | Yukarıdakiler ve `/api/*` uçları, <http://localhost:8080> |
+| Gereken | Hiçbir şey | `.env.development.local` içindeki anahtarlar |
+| Hafıza | Bu tarayıcıda (IndexedDB) + JSON yedeği | Ayrıca Firebase hesabınıza eşitlenir |
+| Arşiv | Depodaki `data/archive-domestic.json.gz` | PostgreSQL tanımlıysa oradan |
 
-`npm start` için önce Vercel CLI kurun ve bir kez giriş yapın:
+İnternet yoksa da bülten okuma, puanlama, kupon ve yerel hafıza çalışır; yalnız canlı idman
+verisi, yazı tipleri ve hesap girişi devre dışı kalır.
 
-```bash
-npm i -g vercel
-vercel login
-```
+## Okuma kutusu
 
-`npm start` bir `bash` komutudur; Windows'ta Git Bash veya WSL içinden çalıştırın.
+**Bülten** sekmesindeki tek kutuya TJK CSV programı, koşu bilgisi, idman, detaylı at
+karşılaştırma ve sonuç tabloları tek tek ya da hepsi birden yapıştırılır. Yapıştırmalar
+**Bülteni temizle**'ye basılana kadar birikir; aynı veri ikinci kez eklenmez, güncel koşu
+kopyası eskisinin yerine geçer. Kutunun altındaki rozetler yüklü veriyi ve eksik/kesik satırları
+gösterir. Sonuç tabloları kayıtlı tahminlerle karşılaştırılıp öğrenmeye işlenir.
 
 ## Ortam değişkenleri
 
@@ -63,7 +78,9 @@ Hepsi isteğe bağlıdır; tanımlı olmayan servis kapanır, uygulama yerel yol
 cp .env.example .env.development.local
 ```
 
-`npm start`, `npm test` ve `npm run import:tjk` bu dosyayı kendiliğinden okur. Canlı ortamda aynı
+Windows komut isteminde `cp` yerine `copy` yazın.
+
+`npm run dev`, `npm test` ve `npm run import:tjk` bu dosyayı kendiliğinden okur. Canlı ortamda aynı
 değişkenleri **Vercel → Project → Settings → Environment Variables** altına ekleyin.
 
 | Değişken | Ne açar | Yoksa |
@@ -130,7 +147,7 @@ DATABASE_URL="postgres://..." npm run import:tjk
 ## Canlıya alma
 
 1. Çalışma dalınızı push edin. Testler koşar, **yayın yapılmaz**.
-2. Yayınlamak için commit'i `release/` ile başlayan bir dala push edin (ör. `release/v346.2`).
+2. Yayınlamak için commit'i `release/` ile başlayan bir dala push edin (ör. `release/v347.0`).
    `.github/workflows/auto-deploy.yml` tüm kapıları çalıştırır, commit'i `main`e birleştirir, Vercel
    production dağıtımını tetikler ve yayındaki `service-worker.js` dosyasını doğrular.
 3. Aynı iş akışı **Actions → Auto deploy to main → Run workflow** ile elle de çalıştırılabilir.

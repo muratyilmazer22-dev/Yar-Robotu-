@@ -491,8 +491,9 @@ test('the simplified layout keeps advanced tools and the spec out of the primary
   assert.doesNotMatch(script, /consensusRankingMarkup/);
   assert.match(script, /createRecoveryFetch\(\{ maxRetries: 0 \}\)\("\/api\/model-memory"/);
   assert.doesNotMatch(script, /scope=foreign&summary=1/);
-  assert.match(script, /for \(let index = 0; index < usableArchive\.length; index \+= 40\)/);
-  assert.match(script, /setTimeout\(resolve, 0\)/);
+  // Arşiv taraması süreyle bölünür: her ~40 ms'de ana iş parçacığı bırakılır.
+  assert.match(script, /for \(const row of usableArchive\)[\s\S]{0,200}performance\.now\(\) - sliceStarted < 40/);
+  assert.match(script, /setTimeout\(resolve, analysisInProgress \? 200 : 0\)/);
   assert.match(script, /requestHistoricalArchiveSync\(\{ force: archiveSyncAttempted, deferOutcomes: true \}\)/);
   assert.match(script, /async function projectArchiveOutcomes/);
   assert.match(script, /scheduleArchiveProjection\(projectionContext, true\)/);

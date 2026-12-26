@@ -1,0 +1,6 @@
+# Satır sonları her işletim sisteminde LF kalır; aksi hâlde Windows kopyasında kilit
+# karmaları (core:verify, lock:verify, build) tutmaz.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.gz binary

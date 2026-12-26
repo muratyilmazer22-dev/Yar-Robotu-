@@ -26,12 +26,12 @@
     "db/migrations/20261207_core_tables.sql": "a1d46f108dfbb00d59d2a9f9a1f1cd409fe8eb3938402eca053d82c620efde8f",
     "db/migrations/20261211_program_snapshots.sql": "2d3a85c0cc42a8081b2972a2f798da0d2c09fc410d137b7f1ee7842c89d2958e",
     "db/migrations/20261221_learning_state.sql": "b214f715c34af7fbaa7d23205145e07a07a005889be2ab71864886de9112fa28",
-    "firebase-memory-loader.js": "75a38fd89781380ac527f5206e883a437789d86f2f682f8c1edf29eab515fc66",
+    "firebase-memory-loader.js": "9f7d40f9fe4501be650361d35a07d01ea29dc8135d3c83683ff05bea46cfb40a",
     "firestore.rules": "8ac251827789ba4a12b87306056917bdcb8281620c3b96662a6a89f0473b5db1",
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "d896fefed1e4673eecd77258b4dd600574f6b2d55fc0d6b53567fc7fa99af7e8",
+    "index.html": "a8bf5c885a9e3e21a97635e84b689f14d9e15c13bb2d5790bdf89abdb9cca47c",
     "kurgu/app.js": "c5ca0d3648ad057126c420f1a97942f70d282fde94dcc615d75be641842f58c3",
     "kurgu/index.html": "4365c04c6f60529b3f0eb91c86ae48b975f7d1a7293a7e3bd9c3833006f0a9d7",
     "kurgu/styles.css": "2a66f61010e598178d9dd7fa85256c60d7803cc944b5cbb90a2628fcef4c7d10",
@@ -93,7 +93,7 @@
     "lib/bridge-archive.js": "5a717e73755c1c396743125d2667191d970fa97ad9fd95b9d8d577f5e269f530",
     "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
     "lib/budget-fit-coupon.js": "333fc639b95537427c2dc71d44dafcfc26bb1822999b914a1eb630e59a6ee3d8",
-    "lib/bulletin-auto-feeder.js": "4147b64ade71a140e40b4255e73940d9974fd683dee8c2acaf6cddac8699fbed",
+    "lib/bulletin-auto-feeder.js": "4ab335fc20b30e1d10e5c590d6a13fc2560571d44976ff304d1fdef1031f0dc2",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
     "lib/bulletin-session.js": "1ffc3276b81f5e85ddef2e40dca5667e0d355198fb176f874b23254af8914a01",
     "lib/bulletin-status.js": "79aa3d718d1ce035cddc34bf071c9c2367ebf5ed9f54a916bb6f806dcc614203",
@@ -148,11 +148,11 @@
     "lib/local-astra-core.js": "3b0df964ceee94143eba850d34734bffb0b53bf2b7b2e2f332375819e92e3a5f",
     "lib/maiden-protection.js": "ee87a39985e792209afe5715c5eb2e93d6a1fdee9eb819d4b1237b12dafc8580",
     "lib/master-audit-gate.js": "6d77854d7ee35280f01c9989b812a5e639b44e119eb29b924d6191d17e52dcb9",
-    "lib/memory-compact.js": "3d9ac303708735ecd39bc4f5dbbebc5dc2582354269595f5ca541740b0e45c75",
+    "lib/memory-compact.js": "5665779c33d0e7e72ce580bb3d273cd5a8f0bcfb90ecdd7f34765de302af6879",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "74c0ef1145499953f8fb80c95294dc2cd77a83f329dfbcc72c53b4107d1c360b",
     "lib/model-version.js": "ac792e235970cb39f0e18bb7c06b0f7a0c5f2164ef809dba7d23e7d0ba39355f",
-    "lib/omni-paste-parser.js": "e267f01a709fe4db43d440aac65d6fddb2ab94c8a9dc2831ce4aabf270be9871",
+    "lib/omni-paste-parser.js": "f57db74fff9aa54dd419cf896b25a0e51b6127a00004e30d0bbf98d32cfd6f9a",
     "lib/parser-guard.js": "2a797d1ba408b90cd911c49dfd7927fd94313078dd9a03fca90bcce1347ddc28",
     "lib/pedigree-dosage.js": "30f3c74a49c7fc9aba32710d155492a253f53f2c580950c54f7dbbfa508d5e8e",
     "lib/pedigree-guard.js": "e0d85fa98b75187cd643d0a3f15db9978fda963b1f64cc92ca15e710ad042788",
@@ -200,6 +200,7 @@
     "lib/six-leg-plan-backtest.js": "d88aad3f01c5b210c7d87a23796f0cb74966881490dbb5465996a1dcad8383c7",
     "lib/six-of-six-optimizer.js": "d885aed1946ceafc69dee743ae5fc596a89df1564fd733bcfb536dcacbf01e88",
     "lib/small-kurgu.js": "bce5cfd3ba20c3cf7b1c72deaa71e973bd9286958dd92f1a7082458e9fe77180",
+    "lib/smart-paste.js": "8d838afe0136cda76835c582206e6b3cab46fbd236304475881644f4461e91e5",
     "lib/start-experience.js": "c23c8d4e200e81d427a8c7b7e99da09bb372d2cea574d91a1d79d9f8eea378b8",
     "lib/state-schema.js": "f222515253a79272a697ed4ba542275e0c99e33bbb48af0c54181572455098d2",
     "lib/statistics.js": "25285eb8ee91a662aa651a271e67e9d227e7cc0175eaae1f13be1360d7ab9b64",
@@ -221,12 +222,12 @@
     "lib/workout-bulletin.js": "a01d9642e1f1c3d453601b7a4eab7601d2e752e8e59426a208c66801edbe2abf",
     "lib/workout.js": "4fa6421d3c46aeaf7ef9060e206e67d44c088f7672d52fc3f8e6a7de701ed778",
     "manifest.webmanifest": "5bdf9ea505fc50d80a04714417cd298e4b9227ce2f91f02d4144f2d12327d53f",
-    "package-lock.json": "60e2d11a431b80f4b9867978e52cd197eefc53b231f048294de49e66f71fec5a",
-    "package.json": "7a41d7855c8e8ead4ad443c331877185013a7035c26bd23918ebba23f98b905f",
+    "package-lock.json": "c7295b0098ef52f4517c6d59d2ef549f474cb985d5328b507f3b67759bd0db93",
+    "package.json": "cc93c290dff412637fe1620e8313b6112f0393772c117bea237583c1656cd694",
     "parser.js": "2e4413ca36b4a900622ecaed577a0478ca59886ed53eae25c428b507dcfd6dd1",
     "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "7e5734a0e5bb301adfa2b0df3623b70e9733c59b0b28117e53eb9aa60078e0c6",
+    "script.js": "a2b3475dc4fcf3ae4c238d6f4cdf8e54299d64f334171e3cbf3554ad0d836478",
     "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
@@ -238,14 +239,13 @@
     "scripts/core-lock.js": "f27f46e2dfb1455082e5ac94f5000da287b4850cb8a7f17b426f78d2a26ed54f",
     "scripts/coupon-gate.js": "520596251967c5d0ff2abb2ccfee611418f3c6ba44a3bbf2ed1c810dd88c0b41",
     "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
+    "scripts/dev-server.js": "f706768959d625567bb13234a872125915716e1c6b1fd257714f9c3fbb43c1b6",
     "scripts/domestic-weight-audit.js": "7bc371425c0a43916331bb7764cb7afac0fb7d9837fd6cde5d187c1fa0f13d77",
     "scripts/e2e-smoke.js": "cb0b2e2787228a1370681dedfd027f9d442ad338446f2a19094ea91aab2a3718",
-    "scripts/edge-simulation.js": "09b36ae4b234cf90efef8764ef58fae1429e0942fdc77213e0b4eedc88c73684",
     "scripts/export-archive-file.js": "0e9b5c919fe4f3c0e97dd1afe91a0cb78ed640bcd3a5ef50114e0f71fa4170d4",
     "scripts/gate-summary.js": "81447ddaa4dc90dbd07b480a29804878d40bdcc94883d6c1f9883b972f20d919",
     "scripts/import-foreign-bulletins.js": "7a49908c774aa024c1a88606a51630d3230e43a85e30cc84e14d5c89a5a8050f",
     "scripts/inspect-bulletin-memory.js": "5dafeae2acbe8db0c237fc29c3f4f1e957d0a68df3d28dd1a3bce380ee312f01",
-    "scripts/live-astra-probe.js": "f59c17e2ebfa690efafcbd4fce5cb97541b3ae88be8967cb462b71297a0ec419",
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/model-gate.js": "421a3e5283487c27c0532c875e10ec5bd736f5710a1780141ce0e5da9f9ea007",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
@@ -257,7 +257,7 @@
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
-    "service-worker.js": "ea03907a8d44e9b3fe3b4e928194c90772ae99fb5116c6a387bf346eaacbbbde",
+    "service-worker.js": "de247c6165cfbc80b4b0584e4ff90644d9d18a8cd5f5f7245564801f20c52fb0",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -9145,6 +9145,83 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-26",
       "reason": "v346.2: sessiz bonus kaybı onarımı, hesaba bağlı bulut öğrenme kaydı, release/** yayın hattı, rozet kontrastı ve belge düzeltmeleri (kullanıcı onayı 2026-12-26)"
+    },
+    {
+      "file": "firebase-memory-loader.js",
+      "sha256": "9f7d40f9fe4501be650361d35a07d01ea29dc8135d3c83683ff05bea46cfb40a",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-26",
+      "reason": "v347.0: birikimli okuma kutusu (smart-paste), coklu karsilastirma/idman, bulletinFingerprint ezme onarimi, bulut boyut sinirlari, yerel dev sunucusu, arsiv parcalama"
+    },
+    {
+      "file": "index.html",
+      "sha256": "a8bf5c885a9e3e21a97635e84b689f14d9e15c13bb2d5790bdf89abdb9cca47c",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-26",
+      "reason": "v347.0: birikimli okuma kutusu (smart-paste), coklu karsilastirma/idman, bulletinFingerprint ezme onarimi, bulut boyut sinirlari, yerel dev sunucusu, arsiv parcalama"
+    },
+    {
+      "file": "lib/bulletin-auto-feeder.js",
+      "sha256": "4ab335fc20b30e1d10e5c590d6a13fc2560571d44976ff304d1fdef1031f0dc2",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-26",
+      "reason": "v347.0: birikimli okuma kutusu (smart-paste), coklu karsilastirma/idman, bulletinFingerprint ezme onarimi, bulut boyut sinirlari, yerel dev sunucusu, arsiv parcalama"
+    },
+    {
+      "file": "lib/memory-compact.js",
+      "sha256": "5665779c33d0e7e72ce580bb3d273cd5a8f0bcfb90ecdd7f34765de302af6879",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-26",
+      "reason": "v347.0: birikimli okuma kutusu (smart-paste), coklu karsilastirma/idman, bulletinFingerprint ezme onarimi, bulut boyut sinirlari, yerel dev sunucusu, arsiv parcalama"
+    },
+    {
+      "file": "lib/omni-paste-parser.js",
+      "sha256": "f57db74fff9aa54dd419cf896b25a0e51b6127a00004e30d0bbf98d32cfd6f9a",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-26",
+      "reason": "v347.0: birikimli okuma kutusu (smart-paste), coklu karsilastirma/idman, bulletinFingerprint ezme onarimi, bulut boyut sinirlari, yerel dev sunucusu, arsiv parcalama"
+    },
+    {
+      "file": "lib/smart-paste.js",
+      "sha256": "8d838afe0136cda76835c582206e6b3cab46fbd236304475881644f4461e91e5",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-26",
+      "reason": "v347.0: birikimli okuma kutusu (smart-paste), coklu karsilastirma/idman, bulletinFingerprint ezme onarimi, bulut boyut sinirlari, yerel dev sunucusu, arsiv parcalama"
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "c7295b0098ef52f4517c6d59d2ef549f474cb985d5328b507f3b67759bd0db93",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-26",
+      "reason": "v347.0: birikimli okuma kutusu (smart-paste), coklu karsilastirma/idman, bulletinFingerprint ezme onarimi, bulut boyut sinirlari, yerel dev sunucusu, arsiv parcalama"
+    },
+    {
+      "file": "package.json",
+      "sha256": "cc93c290dff412637fe1620e8313b6112f0393772c117bea237583c1656cd694",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-26",
+      "reason": "v347.0: birikimli okuma kutusu (smart-paste), coklu karsilastirma/idman, bulletinFingerprint ezme onarimi, bulut boyut sinirlari, yerel dev sunucusu, arsiv parcalama"
+    },
+    {
+      "file": "script.js",
+      "sha256": "a2b3475dc4fcf3ae4c238d6f4cdf8e54299d64f334171e3cbf3554ad0d836478",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-26",
+      "reason": "v347.0: birikimli okuma kutusu (smart-paste), coklu karsilastirma/idman, bulletinFingerprint ezme onarimi, bulut boyut sinirlari, yerel dev sunucusu, arsiv parcalama"
+    },
+    {
+      "file": "scripts/dev-server.js",
+      "sha256": "f706768959d625567bb13234a872125915716e1c6b1fd257714f9c3fbb43c1b6",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-26",
+      "reason": "v347.0: birikimli okuma kutusu (smart-paste), coklu karsilastirma/idman, bulletinFingerprint ezme onarimi, bulut boyut sinirlari, yerel dev sunucusu, arsiv parcalama"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "de247c6165cfbc80b4b0584e4ff90644d9d18a8cd5f5f7245564801f20c52fb0",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-26",
+      "reason": "v347.0: birikimli okuma kutusu (smart-paste), coklu karsilastirma/idman, bulletinFingerprint ezme onarimi, bulut boyut sinirlari, yerel dev sunucusu, arsiv parcalama"
     }
   ]
 }
