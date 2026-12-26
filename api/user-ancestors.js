@@ -1,8 +1,8 @@
-const { asc, eq } = require('drizzle-orm');
-const { userUnknownAncestors } = require('../lib/db/schema');
+const { createCloudStore } = require('../lib/cloud-store');
 const { verifyFirebaseIdToken: defaultVerifyToken } = require('../lib/history-import-security');
 
 const ALLOWED_ROLES = new Set(['sire', 'damSire']);
+const MAX_QUEUE = 5000;
 
 function cleanEntries(entries) {
   if (!Array.isArray(entries) || entries.length < 1 || entries.length > 500) return [];
@@ -17,7 +17,7 @@ function cleanEntries(entries) {
   return [...unique.values()];
 }
 
-function createUserAncestorsHandler({ database, verifyToken = defaultVerifyToken } = {}) {
+function createUserAncestorsHandler({ store, verifyToken = defaultVerifyToken } = {}) {
   return async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -32,29 +32,23 @@ function createUserAncestorsHandler({ database, verifyToken = defaultVerifyToken
     if (!ownerId) return res.status(401).json({ error: 'Kişisel pedigri kuyruğu için geçerli hesap oturumu gerekli.' });
 
     try {
-      const activeDatabase = database || require('../lib/db').db;
-      if (req.method === 'GET') {
-        const entries = await activeDatabase.select({
-          normalizedName: userUnknownAncestors.normalizedName,
-          displayName: userUnknownAncestors.displayName,
-          roles: userUnknownAncestors.roles,
-          createdAt: userUnknownAncestors.createdAt
-        }).from(userUnknownAncestors)
-          .where(eq(userUnknownAncestors.ownerId, ownerId))
-          .orderBy(asc(userUnknownAncestors.normalizedName));
-        return res.status(200).json({ entries });
-      }
+      const activeStore = store || createCloudStore();
+      if (!activeStore) throw Object.assign(new Error('Supabase yapılandırılmadı.'), { code: 'cloud_not_configured' });
+      const key = `u:${ownerId}:unknown-ancestors`;
+      const current = (await activeStore.get(key))?.value?.entries || [];
+      if (req.method === 'GET') return res.status(200).json({ entries: current });
 
-      const entries = cleanEntries(req.body?.entries);
-      if (!entries.length) return res.status(200).json({ added: 0 });
-      const inserted = await activeDatabase.insert(userUnknownAncestors)
-        .values(entries.map((entry) => ({ ...entry, ownerId })))
-        .onConflictDoNothing()
-        .returning({ normalizedName: userUnknownAncestors.normalizedName });
-      return res.status(200).json({ added: inserted.length });
+      const known = new Set(current.map((entry) => entry.normalizedName));
+      const added = cleanEntries(req.body?.entries).filter((entry) => !known.has(entry.normalizedName));
+      if (added.length) {
+        const entries = [...current, ...added.map((entry) => ({ ...entry, createdAt: new Date().toISOString() }))].slice(-MAX_QUEUE)
+          .sort((a, b) => a.normalizedName.localeCompare(b.normalizedName, 'tr'));
+        await activeStore.put([{ key, value: { entries } }]);
+      }
+      return res.status(200).json({ added: added.length });
     } catch (error) {
-      console.error('[user-ancestors] Database operation failed:', error?.code || error?.name || 'USER_ANCESTORS_FAILED');
-      return res.status(503).json({ error: 'Neon pedigri kuyruğu şu anda kullanılamıyor.' });
+      console.error('[user-ancestors] Supabase işlemi başarısız:', error?.code || error?.name || 'USER_ANCESTORS_FAILED');
+      return res.status(503).json({ error: 'Supabase pedigri kuyruğu şu anda kullanılamıyor.' });
     }
   };
 }

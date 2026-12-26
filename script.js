@@ -369,7 +369,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v350.0";
+const APP_VERSION = "v351.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -437,6 +437,7 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
       signalStatus.textContent = `Kapsam: ${syncedRaceHistoryRows.length.toLocaleString("tr-TR")} ortak arşiv koşusu · ${personalRows.length.toLocaleString("tr-TR")} kişisel bülten/sonuç koşusu · arşivde ${pedigreeRows.toLocaleString("tr-TR")} soy bilgili ve ${jockeyRows.toLocaleString("tr-TR")} jokey bilgili at kaydı. Bu alanlarda eşleşmeyen veya eksik veri tahmin edilmez.`;
     }
     scoreCache = new WeakMap();
+    absorbPersonalResults(personalRows);
     return personalRows;
   }
   function captureAnalysisSnapshot() {
@@ -528,7 +529,8 @@ function openStateDatabase() {
 const ARCHIVE_CACHE_DB = "race-analysis-archive";
 const ARCHIVE_CACHE_STORE = "snapshot";
 const ARCHIVE_CACHE_KEY = "domestic";
-const ARCHIVE_CACHE_VERSION = 2;
+// v351: 3 = resmî CSV'lerden yeniden kurulan arşiv; eski önbellekteki kaymış numaralar kullanılmaz.
+const ARCHIVE_CACHE_VERSION = 3;
 const ARCHIVE_CACHE_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 let archiveCacheDbPromise = null;
 function openArchiveCacheDatabase() {
@@ -568,7 +570,7 @@ async function readArchiveCache() {
     } catch { resolve(null); }
   });
 }
-function writeArchiveCache({ rows, quality, foreignSummary }) {
+function writeArchiveCache({ rows }) {
   return openArchiveCacheDatabase().then((database) => {
     if (!database) return false;
     return new Promise((resolve) => {
@@ -578,9 +580,7 @@ function writeArchiveCache({ rows, quality, foreignSummary }) {
           id: ARCHIVE_CACHE_KEY,
           version: ARCHIVE_CACHE_VERSION,
           savedAt: Date.now(),
-          quality: quality || "",
-          rows,
-          foreignSummary: foreignSummary || null
+          rows
         });
         transaction.oncomplete = () => resolve(true);
         transaction.onerror = () => resolve(false);
@@ -1037,7 +1037,7 @@ window.addEventListener("racerobot:recovery-succeeded", (event) => {
 window.addEventListener("racerobot:recovery-failed", (event) => {
   recordRecoveryDiagnostic("recovery-exhausted", event.detail);
   const path = String(event.detail?.path || "");
-  const optionalArchive = /^\/api\/(?:race-history|history|backtest|shadow-signals|model-memory)(?:\/|$)/.test(path);
+  const optionalArchive = /^\/api\/(?:race-history|history|backtest|model-memory)(?:\/|$)/.test(path);
   if (optionalArchive) {
     showRecoveryStatus("● Arşiv servisi geçici olarak kullanılamıyor; yerel analiz çalışır", false);
     return;
@@ -1427,7 +1427,7 @@ function queueDatabaseMemorySync(immediate = false) {
           if (firebaseAccount?.uid !== account.uid) return false;
           databaseMemoryUpdatedAt = updatedAt;
           lastDatabaseSyncSucceeded = true;
-          setFirebaseStatus(`Hafıza Neon veritabanı ve bu cihazla eşitlendi: ${account.email || account.uid}`);
+          setFirebaseStatus(`Hafıza Supabase hesabınız ve bu cihazla eşitlendi: ${account.email || account.uid}`);
           return true;
         } catch (error) {
           if (error?.status !== 409 || !error.payload) throw error;
@@ -1452,7 +1452,7 @@ function queueDatabaseMemorySync(immediate = false) {
       return false;
     }).catch((error) => {
       lastDatabaseSyncSucceeded = false;
-      setFirebaseStatus(error?.message || "Neon eşitlemesi başarısız. Bu cihazdaki kayıt korunuyor; bağlantıyı kontrol edin.", true);
+      setFirebaseStatus(error?.message || "Supabase eşitlemesi başarısız. Bu cihazdaki kayıt korunuyor; bağlantıyı kontrol edin.", true);
       return false;
     });
     databaseSyncChain.then(resolveSync);
@@ -1562,11 +1562,11 @@ async function initializeFirebaseMemory() {
       } else if (emailLinkInUrl) {
         setFirebaseStatus("E-posta bağlantısı doğrulanıyor…");
       } else {
-        setFirebaseStatus("Google, e-posta bağlantısı veya e-posta/şifre ile giriş yapınca kişisel hafızanız Neon veritabanına otomatik eşitlenir.");
+        setFirebaseStatus("Google, e-posta bağlantısı veya e-posta/şifre ile giriş yapınca kişisel hafızanız Supabase'e otomatik eşitlenir.");
       }
       return;
     }
-    setFirebaseStatus("Neon kişisel hafızası okunuyor…");
+    setFirebaseStatus("Supabase kişisel hafızası okunuyor…");
     try {
       const loadedMemory = await api.loadMemory(user);
       if (firebaseAccount?.uid !== user.uid) return;
@@ -1585,7 +1585,7 @@ async function initializeFirebaseMemory() {
       const cloudMemory = await prepareMemoryImagesForDatabase(JSON.parse(JSON.stringify(state)), user);
       state = { ...state, bulletins: cloudMemory.bulletins };
       await persistStateLocally();
-      if (!(await queueDatabaseMemorySync(true))) throw new Error("İlk Neon eşitlemesi tamamlanamadı; cihaz kayıtları korundu.");
+      if (!(await queueDatabaseMemorySync(true))) throw new Error("İlk Supabase eşitlemesi tamamlanamadı; cihaz kayıtları korundu.");
       try {
         const savedRaces = state.bulletins
           .filter((bulletin) => bulletin.kind === "program" && bulletin.status === "saved" && bulletin.analysisStatus === "complete")
@@ -1596,12 +1596,12 @@ async function initializeFirebaseMemory() {
         setFirebaseStatus("Hafıza eşitlendi ancak bilinmeyen pedigri adları kuyruğa eklenemedi.", true);
       }
       applySavedResultDraftImage();
-      setFirebaseStatus(`Kişisel analiz hafızası Neon veritabanında hesabınızla eşitlendi: ${user.email || user.uid}`);
+      setFirebaseStatus(`Kişisel analiz hafızası Supabase'te hesabınızla eşitlendi: ${user.email || user.uid}`);
     } catch {
       databaseSyncReady = false;
-      setFirebaseStatus("Neon verisi okunamadı. Bu cihazdaki kayıtlar korundu; bağlantı açılınca yeniden eşitleyin.", true);
+      setFirebaseStatus("Supabase verisi okunamadı. Bu cihazdaki kayıtlar korundu; bağlantı açılınca yeniden eşitleyin.", true);
     } finally {
-      // Öğrenme kaydı Neon'dan bağımsızdır (Supabase); Neon kapalıyken de hesaba eşitlenir.
+      // Öğrenme kaydı ayrı uçtan gider; analiz hafızası okunamasa da hesaba eşitlenir.
       if (firebaseAccount?.uid === user.uid) void syncLearningWithAccount();
     }
   });
@@ -4756,16 +4756,6 @@ function renderPoolValueResult(poolKey) {
     .filter(Boolean);
   resultEl.innerHTML = lines.length ? lines.join("") : `<p class="hint">Kupon hesaplanmadı.</p>`;
 }
-function couponProbabilityLabel(coupon, value) {
-  if (!Number.isFinite(value) || value <= 0) return "";
-  const coverages = Array.isArray(coupon?.marketCoverageByLeg) ? coupon.marketCoverageByLeg : [];
-  // v330 — etiket, sayının üretildiği kaynağı söyler (plan.probabilitySource); kapsam varlığı
-  // tek başına yeterli değil, AGF kütlesi eşiğin altındaysa sayı modelden gelir.
-  const marketBased = coupon?.probabilitySource
-    ? coupon.probabilitySource === 'market'
-    : (coverages.length > 0 && coverages.every((entry) => Number.isFinite(entry) && entry > 0));
-  return `${marketBased ? "piyasa bazlı" : "model kapsamına göre"} tahmini 6/6 %${(value * 100).toFixed(2)}`;
-}
 function formatTryAmount(value) {
   if (!Number.isFinite(value) || value <= 0) return "";
   if (value >= 1e6) return `${(value / 1e6).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} mn TL`;
@@ -5722,7 +5712,7 @@ async function runAnalysis(onProgress) {
       .then((queuedAncestors) => {
         if (queuedAncestors) setFirebaseStatus(`${queuedAncestors} bilinmeyen aygır/anne-babası adı kişisel hafızaya eklendi.`);
       })
-      .catch(() => setFirebaseStatus("Bülten ve tahminler kaydedildi ancak bilinmeyen pedigri adları Neon kuyruğuna yazılamadı.", true));
+      .catch(() => setFirebaseStatus("Bülten ve tahminler kaydedildi ancak bilinmeyen pedigri adları Supabase kuyruğuna yazılamadı.", true));
   }
   $("analysisEmptyState")?.remove();
   const analyzeButton = $("analyzeButton");
@@ -5733,11 +5723,11 @@ async function runAnalysis(onProgress) {
     ? "HATA: Analiz üretildi ancak tarayıcı hafızasına yazma doğrulanamadı; yedeği hemen indirin."
     : firebaseAccount && databaseSyncReady
       ? lastDatabaseSyncSucceeded === true
-        ? "Bülten ve tahminler Neon veritabanında hesabınızla saklandı."
+        ? "Bülten ve tahminler Supabase'te hesabınızla saklandı."
         : lastDatabaseSyncSucceeded === false
-          ? "Bu cihazdaki kayıt korundu ancak Neon eşitlemesi başarısız oldu; bağlantı düzelince yeniden eşitlenecek."
+          ? "Bu cihazdaki kayıt korundu ancak Supabase eşitlemesi başarısız oldu; bağlantı düzelince yeniden eşitlenecek."
           : "Bülten ve tahminler bu cihaza kaydedildi; hesap eşitlemesi arka planda sürüyor."
-      : "Bülten ve tahminler bu cihazda saklandı. Neon hesabına giriş yapınca diğer cihazlarla eşitlenir.";
+      : "Bülten ve tahminler bu cihazda saklandı. Hesabınıza giriş yapınca diğer cihazlarla eşitlenir.";
   const partialModeNote = openRaces.length > 0 && openRaces.length <= 5
     ? ` Kısmi Program Modu (${openRaces.length} Koşu Analiz Edildi); Altılı kuponu için en az 6 koşu gerekir.`
     : "";
@@ -5926,7 +5916,6 @@ function archiveRowToOutcome(row) {
   const results = row.results || {};
   const runners = Array.isArray(program.runners) ? program.runners : [];
   const resultRunners = Array.isArray(results.runners) ? results.runners : [];
-  const finishByNumber = new Map(resultRunners.map((runner) => [Number(runner.horseNumber ?? runner.no), Number(runner.finishPosition)]));
   const winners = resultRunners.filter((runner) => Number(runner.finishPosition) === 1);
   const winner = Number(winners[0]?.horseNumber ?? winners[0]?.no);
   const programNumbers = runners.map((runner) => Number(runner.horseNumber ?? runner.no));
@@ -6018,10 +6007,10 @@ async function refreshRemoteMemory() {
   try {
     const response = await window.RaceRobotRecovery.createRecoveryFetch({ maxRetries: 0 })("/api/model-memory", { headers: { Accept: "application/json" } });
     const memory = await response.json();
-    if (!response.ok) throw new Error(memory.error || "Neon hafızası alınamadı.");
+    if (!response.ok) throw new Error(memory.error || "Supabase hafızası alınamadı.");
   sharedAutomaticModel = memory.automaticModel && typeof memory.automaticModel === "object" ? memory.automaticModel : null;
   sharedModelVersion = typeof memory.model === "string" ? memory.model : null;
-  latestModelTrainingRun = memory.latestTrainingRun || (Array.isArray(memory.recentTrainingRuns) ? memory.recentTrainingRuns[0] || null : null);
+  latestModelTrainingRun = Array.isArray(memory.recentTrainingRuns) ? memory.recentTrainingRuns[0] || null : null;
   scoreCache = new WeakMap();
   renderTrainingReport();
     const automated = sharedAutomaticModel;
@@ -6038,10 +6027,10 @@ async function refreshRemoteMemory() {
         ? " · ortak aday model doğrulamayı geçemedi; kişisel model korunuyor"
         : " · henüz doğrulanmış ortak model yok; analiz kişisel model/temel ağırlıklarla sürüyor";
     const learnedContexts = Object.keys(automated?.contextWeights || {}).length;
-  target.textContent = `Kalıcı Neon hafızası: ${Number(memory.analysisEligibleRaces ?? memory.completedRaceCount ?? 0).toLocaleString("tr-TR")} analiz-edilebilir arşiv koşusu (${Number(memory.completedRaceCount || 0).toLocaleString("tr-TR")} kayıtlı, ${Number(memory.qualityExcludedRaces || 0).toLocaleString("tr-TR")} kalite dışı) · ${memory.firstDate || "—"} – ${memory.lastDate || "—"}${automatedStatus}. Otomatik model yalnızca geçmiş resmî yarış sonuçlarıyla güncellenir; değişiklikler ileri tarih doğrulamasından geçmedikçe etkinleşmez. ${learnedContexts} doğrulanmış bağlam modeli ortak hafızada. Mevcut arşiv ve kayıtlar korunur; kişisel analiz geçmişi giriş yaptıysanız eşitlenir, aksi halde bu cihazda kalır.`;
+  target.textContent = `Kalıcı arşiv: ${Number(memory.analysisEligibleRaces ?? memory.completedRaceCount ?? 0).toLocaleString("tr-TR")} analiz-edilebilir arşiv koşusu (${Number(memory.completedRaceCount || 0).toLocaleString("tr-TR")} kayıtlı, ${Number(memory.qualityExcludedRaces || 0).toLocaleString("tr-TR")} kalite dışı) · ${memory.firstDate || "—"} – ${memory.lastDate || "—"}${automatedStatus}. Otomatik model yalnızca geçmiş resmî yarış sonuçlarıyla güncellenir; değişiklikler ileri tarih doğrulamasından geçmedikçe etkinleşmez. ${learnedContexts} doğrulanmış bağlam modeli ortak hafızada. Mevcut arşiv ve kayıtlar korunur; kişisel analiz geçmişi giriş yaptıysanız eşitlenir, aksi halde bu cihazda kalır.`;
     return memory;
   } catch {
-    target.textContent = "Neon kalıcı hafızasına şu an ulaşılamıyor; bu cihazdaki kayıtlar korunuyor.";
+    target.textContent = "Kalıcı arşive şu an ulaşılamıyor; bu cihazdaki kayıtlar korunuyor.";
     return null;
   }
 }
@@ -6083,7 +6072,7 @@ function loadArchiveSummary() {
       );
       const foreignNote = foreignCount
         ? ` ${foreignCount.toLocaleString("tr-TR")} yabancı pist koşusu arşivde; yabancı satırlar yalnızca o gün/hipodrom istendiğinde okunur ve model eğitimine girmez.`
-        : " Neon arşivinde yabancı pist kaydı yok; yabancı kayıtlar AI Studio köprüsünden okunur.";
+        : " Arşiv yalnız yerli koşuları taşır; yabancı kayıtlar yapılandırılırsa AI Studio köprüsünden okunur.";
       if (status) status.textContent = `Arşiv özeti güncel: ${analysisEligible} analiz-edilebilir, ${needsReview} inceleme bekleyen koşu.${foreignNote} Geçmiş koşular analiz sırasında veya elle eşitleme isteğinde yüklenir.`;
       archiveSummaryLoaded = true;
       return true;
@@ -6147,7 +6136,7 @@ function scheduleArchiveProjection(context, defer) {
   window.setTimeout(start, 0);
   return Promise.resolve(true);
 }
-async function projectArchiveOutcomes({ usableArchive, foreignSummary, archiveFileQuality, archiveFromCache, suspectedCount, status }) {
+async function projectArchiveOutcomes({ usableArchive, archiveSource, archiveCloudError, archiveFromCache, suspectedCount, status }) {
   // Projecting 1.349 rows in one pass blocked the main thread for ~0.6 s on desktop and ~2.4 s on
   // a throttled phone, right after the coupon appeared. Her satır tam puanlama olduğu için
   // parça satır sayısıyla değil süreyle bölünür (40 satır ~1 sn kilit üretiyordu).
@@ -6169,20 +6158,10 @@ async function projectArchiveOutcomes({ usableArchive, foreignSummary, archiveFi
     if (!previousTjkKeys.has(outcomeKey(item))) freshCount += 1;
     mergedOutcomes.push(item);
   }
-  const correctedCount = 0;
   state.outcomes = mergedOutcomes;
   state.archiveRaceCount = converted.length;
   state.archiveLatestDate = usableArchive.map((row) => String(row.race_date || "").slice(0, 10)).sort().at(-1) || "";
   state.archiveSyncedAt = new Date().toISOString();
-  const domesticCount = usableArchive.length;
-  state.archiveDomesticCount = domesticCount;
-  state.archiveForeignCount = Number(foreignSummary?.total || 0);
-  state.archiveForeignCountries = (foreignSummary?.countries || [])
-    .map((row) => row.name || row.code || "Bilinmiyor")
-    .filter(Boolean)
-    .sort();
-  state.archiveForeignVenues = (foreignSummary?.venues || []).map((row) => row.city).slice(0, 12);
-  state.archiveForeignFirstDate = foreignSummary?.firstDate || "";
   const archiveChanged = freshCount > 0;
   // The projection runs after the coupon has painted. Persisting the memory and rebuilding the
   // large stats/history panels used to block the main thread for ~0.6 s desktop / ~2.5 s mobile
@@ -6194,44 +6173,14 @@ async function projectArchiveOutcomes({ usableArchive, foreignSummary, archiveFi
     await runWhenIdle(() => { renderTrainingReport(); updateMemory(); });
   }
   if (status) {
-    const foreignKnown = foreignSummary !== null;
-    const foreignLabel = foreignKnown ? `${state.archiveForeignCount.toLocaleString("tr-TR")} yabancı` : "yabancı bilinmiyor";
-    const scopeLine = ` (${domesticCount.toLocaleString("tr-TR")} yerli · ${foreignLabel})`;
-    const bridge = foreignSummary?.sources?.bridge;
-    const bridgeRaces = Number(foreignSummary?.bridgeTotal || 0);
-    const neonForeign = Number(foreignSummary?.sources?.neon?.foreign || 0);
-    const bridgeNote = !foreignSummary?.sources
-      ? ""
-      : !bridge || bridge.ok === false
-        ? bridge?.configured === false
-          ? " AI Studio köprüsü yapılandırılmadı; yabancı kayıtlar Neon'dan okunuyor."
-          : ` AI Studio köprüsüne ulaşılamadı (${bridge?.error || "bilinmiyor"}); yabancı kayıtlar yalnızca Neon'dan okundu.`
-        : bridgeRaces
-          ? ` AI Studio köprüsü ${bridgeRaces.toLocaleString("tr-TR")} yabancı koşu döndürdü${bridge.truncated ? " (sayfalama sınırında, tümü okunmadı)" : ""}.`
-          : " AI Studio köprüsünde de yabancı koşu bulunamadı.";
-    const foreignNote = !foreignKnown
-      ? " Yabancı arşiv yalnızca o gün/hipodrom istendiğinde okunur; model eğitimine girmez."
-      : state.archiveForeignCount
-        ? ` Yabancı arşiv ${state.archiveForeignCount.toLocaleString("tr-TR")} koşu (${state.archiveForeignCountries.slice(0, 6).join(", ")}${state.archiveForeignCountries.length > 6 ? "…" : ""}); yabancı satırlar yalnızca o gün/hipodrom istendiğinde okunur, model eğitimine girmez.${neonForeign ? "" : bridgeNote}`
-        : ` Neon arşivinde yabancı pist kaydı yok.${bridgeNote}`;
     const sourceLabel = archiveFromCache
-      ? "Yerleşik arşiv önbelleğinden"
-      : archiveFileQuality === "complete"
-        ? "Yerleşik arşiv dosyasından"
-        : archiveFileQuality
-          ? "Yerleşik arşiv anlık görüntüsünden (kısmi)"
-          : "Neon arşivinden";
-    const snapshotNote = archiveFileQuality
-      ? (archiveFileQuality === "complete"
-        ? " Neon kapalı; yerleşik tam arşiv dosyası kullanıldı."
-        : ` Neon kapalı; yerleşik anlık görüntü kısmi${suspectedCount ? ` (${suspectedCount.toLocaleString("tr-TR")} numaralandırma şüpheli koşu bağlama alınmadı)` : ""}.`)
-      : "";
-    const foreignForFile = archiveFileQuality
-      ? " Yerleşik anlık görüntü yalnızca yerli koşuları taşır; yabancı arşiv Neon açılınca okunur."
-      : foreignNote;
-    status.textContent = `${sourceLabel} ${converted.length.toLocaleString("tr-TR")} sonuçlu koşu alındı${scopeLine}; ${freshCount.toLocaleString("tr-TR")} yeni koşu eklendi; ${correctedCount.toLocaleString("tr-TR")} eski sonuç düzeltildi. Son arşiv tarihi: ${state.archiveLatestDate || "bilinmiyor"}.${foreignForFile}${snapshotNote} ${state.trainingReport?.updated ? "Ayrılmış doğrulamada iyileşme görüldü; öğrenilmiş ağırlıklar etkin." : `Ağırlıklar ${MODEL_MIN_RACES} yarış ve ayrılmış doğrulama şartıyla güncellenir.`} ${persistence ? resultPersistenceNote(persistence) : "Kayıtlı sonuçlar zaten güncel; kişisel hafızada değişiklik yapılmadı."}`;
+      ? "Bu cihazdaki arşiv önbelleğinden"
+      : archiveSource.includes("supabase") ? "Yerleşik arşiv ve Supabase'den" : "Yerleşik arşivden";
+    const cloudNote = archiveCloudError ? ` Supabase'e şu an ulaşılamadı (${archiveCloudError}); yalnız yerleşik arşiv kullanıldı.` : "";
+    const suspectedNote = suspectedCount ? ` At numarası şüpheli ${suspectedCount.toLocaleString("tr-TR")} koşu kullanılmadı.` : "";
+    status.textContent = `${sourceLabel} ${converted.length.toLocaleString("tr-TR")} sonuçlu yerli koşu alındı; ${freshCount.toLocaleString("tr-TR")} yeni. Son arşiv tarihi: ${state.archiveLatestDate || "bilinmiyor"}.${cloudNote}${suspectedNote} Yabancı koşular yalnızca o gün/hipodrom istendiğinde okunur ve model eğitimine girmez. ${state.trainingReport?.updated ? "Ayrılmış doğrulamada iyileşme görüldü; öğrenilmiş ağırlıklar etkin." : `Ağırlıklar ${MODEL_MIN_RACES} yarış ve ayrılmış doğrulama şartıyla güncellenir.`} ${persistence ? resultPersistenceNote(persistence) : "Kayıtlı sonuçlar zaten güncel; kişisel hafızada değişiklik yapılmadı."}`;
   }
-  return { convertedCount: converted.length, freshCount, correctedCount, persistence };
+  return { convertedCount: converted.length, freshCount, persistence };
 }
 async function syncHistoricalArchive(deferOutcomes = false, { force = false } = {}) {
   if (archiveSyncInProgress) return;
@@ -6251,34 +6200,37 @@ async function syncHistoricalArchive(deferOutcomes = false, { force = false } = 
     // behind them but play no part in scoring, so they are reported as a summary and read
     // row-by-row when a date or racecourse needs them (loadArchivedResults).
     let archive = [];
-    // Vercel yanıt sınırı 4,5 MB: 500 satırlık sayfalar hem Neon hem dosya yedeği için güvenli.
+    // Vercel yanıt sınırı 4,5 MB: 500 satırlık sayfalar güvenlidir.
     const pageSize = 500;
-    let archiveFileQuality = "";
-    let foreignSummary = null;
+    let archiveSource = "";
+    let archiveCloudError = "";
     let archiveFromCache = false;
     let archiveCacheSavedAt = 0;
     if (!force) {
       const cached = await readArchiveCache();
       if (cached) {
         archive = cached.rows;
-        archiveFileQuality = cached.quality || "";
-        foreignSummary = cached.foreignSummary || null;
         archiveFromCache = true;
         archiveCacheSavedAt = cached.savedAt;
       }
     }
     if (!archiveFromCache) {
-      for (let offset = 0; ; offset += pageSize) {
+      const readPage = async (offset) => {
         const response = await window.RaceRobotRecovery.createRecoveryFetch()(`/api/race-history?scope=domestic&limit=${pageSize}&offset=${offset}&compact=1`, { headers: { Accept: "application/json" } });
         const page = await response.json();
         if (!response.ok) throw new Error(page.error || "Arşiv hizmetine ulaşılamadı.");
         if (!Array.isArray(page)) throw new Error("Arşiv yanıt biçimi beklenmiyor.");
-        const quality = response.headers.get("X-Archive-File-Quality");
-        if (quality) archiveFileQuality = quality;
-        archive.push(...page);
-        if (page.length < pageSize) break;
-      }
-      void writeArchiveCache({ rows: archive, quality: archiveFileQuality, foreignSummary });
+        return { page, headers: response.headers };
+      };
+      // İlk sayfa toplam satırı söyler; kalan sayfalar aynı anda okunur (sırayla okumak ilk
+      // kuponu geciktiriyordu).
+      const first = await readPage(0);
+      archiveSource = first.headers.get("X-Archive-Source") || "";
+      archiveCloudError = first.headers.get("X-Archive-Cloud-Error") || "";
+      const total = Number(first.headers.get("X-Archive-Total")) || first.page.length;
+      const offsets = Array.from({ length: Math.max(0, Math.ceil(total / pageSize) - 1) }, (_, index) => (index + 1) * pageSize);
+      archive = [first, ...await Promise.all(offsets.map(readPage))].flatMap(({ page }) => page);
+      void writeArchiveCache({ rows: archive });
     }
     // A snapshot can carry finish-order numbers; those rows must not feed the model context.
     const suspectedCount = archive.filter((row) => window.RaceArchiveNumbering?.suspected(row)).length;
@@ -6289,27 +6241,19 @@ async function syncHistoricalArchive(deferOutcomes = false, { force = false } = 
     archiveCacheLoaded = true;
     // Metadata the UI can show before the (expensive) outcome projection finishes. Scoring only
     // needs the rebuilt indexes above, so the analysis must not wait for this projection.
-    state.archiveDomesticCount = usableArchive.length;
     state.archiveRaceCount = usableArchive.length;
     state.archiveLatestDate = usableArchive.map((row) => String(row.race_date || "").slice(0, 10)).sort().at(-1) || "";
     state.archiveSyncedAt = new Date(archiveFromCache ? archiveCacheSavedAt : Date.now()).toISOString();
-    state.archiveForeignCount = Number(foreignSummary?.total || 0);
-    state.archiveForeignCountries = (foreignSummary?.countries || [])
-      .map((row) => row.name || row.code || "Bilinmiyor")
-      .filter(Boolean)
-      .sort();
-    state.archiveForeignVenues = (foreignSummary?.venues || []).map((row) => row.city).slice(0, 12);
-    state.archiveForeignFirstDate = foreignSummary?.firstDate || "";
-    const projectionContext = { usableArchive, foreignSummary, archiveFileQuality, archiveFromCache, suspectedCount, status };
+    const projectionContext = { usableArchive, archiveSource, archiveCloudError, archiveFromCache, suspectedCount, status };
     if (deferOutcomes) {
-      if (status) status.textContent = `${archiveFromCache ? "Yerleşik arşiv önbelleğinden" : "Yerleşik arşivden"} ${usableArchive.length.toLocaleString("tr-TR")} koşu alındı; sonuç özetleri arka planda hazırlanıyor.`;
+      if (status) status.textContent = `${archiveFromCache ? "Bu cihazdaki arşiv önbelleğinden" : "Arşivden"} ${usableArchive.length.toLocaleString("tr-TR")} koşu alındı; sonuç özetleri arka planda hazırlanıyor.`;
       scheduleArchiveProjection(projectionContext, true);
       return true;
     }
     await scheduleArchiveProjection(projectionContext, false);
     return true;
   } catch {
-    if (status) status.textContent = "Neon yarış arşivine şu an ulaşılamadı. Bu cihazdaki kayıtlar korunuyor; bağlantı kurulduğunda arşiv yeniden kontrol edilir.";
+    if (status) status.textContent = "Yarış arşivine şu an ulaşılamadı. Bu cihazdaki kayıtlar korunuyor; bağlantı kurulduğunda arşiv yeniden kontrol edilir.";
     return false;
   } finally {
     archiveSyncInProgress = false;
@@ -7271,7 +7215,7 @@ let lastLearningSource = "empty";
 let lastLearningCloudError = null;
 
 function learningModulesReady() {
-  return Boolean(window.RaceLearningStorage && window.RaceRobotTelemetry && window.RaceLearningEngine && window.RaceLearningDiagnostics);
+  return Boolean(window.RaceLearningRotation && window.RaceLearningStorage && window.RaceRobotTelemetry && window.RaceLearningEngine && window.RaceLearningDiagnostics);
 }
 
 // ============================================================================
@@ -7479,7 +7423,12 @@ async function persistLearningState() {
   const store = learningStoreInstance();
   if (!store) return null;
   try {
-    state.learningState.bulletins = window.RaceBulletinAutoFeeder?.pruneBulletins?.(state.learningState.bulletins) || state.learningState.bulletins;
+    // Öğrenerek kaydırma: pencereden çıkan bülten, öğrenilmemişse çıkmadan hemen önce öğrenilir.
+    state.learningState = window.RaceLearningRotation.rotate(state.learningState, {
+      engine: window.RaceLearningEngine,
+      inputs: window.RaceMemoryCompact.learningInputs,
+      now: new Date().toISOString()
+    }).state;
     const saved = await store.save(state.learningState);
     lastLearningSource = saved?.source || lastLearningSource;
     lastLearningCloudError = saved?.cloudError || null;
@@ -7542,9 +7491,25 @@ function feedRawBulletinResults() {
     state.learningState.bulletins = result.bulletins;
     state.learningState.updatedAt = now;
     state.lastBulletinFeed = { linked: result.linked, at: now };
-    void persistLearningState();
+    // Kayıt burada yapılmaz: hemen ardından gelen öğrenme güncellemesi önce bu sonucu öğrenir,
+    // sonra pencereyi kaydırıp tek seferde yazar.
   }
   return result;
+}
+
+// Kaydedilen her sonucun tam bitiriş sırası (at, jokey, pist) kalıcı öğrenme özetine işlenir.
+// Aynı koşu ikinci kez sayılmaz; bu yüzden açılışta ve her kayıttan sonra güvenle çağrılır.
+let personalResultRows = [];
+function absorbPersonalResults(rows) {
+  personalResultRows = rows;
+  if (!ensureLearningState()) return 0;
+  const result = window.RaceErrorBoundary?.guard("learningAbsorb", () => window.RaceLearningRotation.absorb(state.learningState.memory, rows, {
+    isForeign: (row) => window.RaceMemoryCompact.archiveRowIdentity(row).foreign
+  }), null) || null;
+  if (!result?.learned) return 0;
+  state.learningState = { ...state.learningState, memory: result.memory, updatedAt: new Date().toISOString() };
+  scheduleLearningUpdate();
+  return result.learned;
 }
 
 let learningUpdateToken = 0;
@@ -7585,6 +7550,8 @@ async function runLearningUpdate() {
       previousState: archive.state
     });
     state.learningState = ledger.state;
+    // Başka cihazın özeti birleşmiş olabilir; eksik kalan koşular ham kayıttan tamamlanır.
+    absorbPersonalResults(personalResultRows);
     await nextPaintSlice();
     await saveState({ updateViews: false });
     await persistLearningState();
@@ -7705,6 +7672,14 @@ function memoryTotals() {
   ];
 }
 
+// Kalıcı öğrenme özeti: pencereden çıkan bültenlerden geriye kalan bilgi, yerli ve yabancı ayrı.
+function learningRotationMarkup(rotation) {
+  return [["Yerli", rotation.domestic], ["Yabancı", rotation.foreign]].map(([label, scope]) => {
+    const jockeys = scope.topJockeys.map((row) => `${escapeHtml(row.name)} ${row.wins}/${row.starts}`).join(" · ");
+    return `<p class="hint" data-learning-rotation="${label}"><strong>${label} kalıcı özet:</strong> ${scope.races.toLocaleString("tr-TR")} sonuçlu koşu · ${scope.horses.toLocaleString("tr-TR")} at · ${scope.jockeys.toLocaleString("tr-TR")} jokey · ${scope.tracks} pist · pencereden çıkan ${scope.evicted} bülten (${scope.learnedAtExit} koşu çıkarken öğrenildi).${jockeys ? ` En çok kazananlar (10+ biniş): ${jockeys}.` : ""}</p>`;
+  }).join("");
+}
+
 let learningCenterSignature = "";
 function renderLearningCenter() {
   const status = $("learningCenterStatus");
@@ -7738,6 +7713,7 @@ function renderLearningCenter() {
   const domesticSummary = pools.domestic || { calibratedRobots: 0, robots: 0, orchestrator: {} };
   const foreignSummary = pools.foreign || { calibratedRobots: 0, robots: 0, orchestrator: {} };
   const ledger = window.RaceRobotTelemetry.summarize(state.robotLedger);
+  const rotation = window.RaceLearningRotation.summary(state.learningState);
   const cloudLabel = !firebaseAccount
     ? "Bu cihazda (yerel); buluta eşitlemek için hesabınıza giriş yapın"
     : lastLearningCloudError
@@ -7746,7 +7722,7 @@ function renderLearningCenter() {
       ? "Bulut DB bağlı"
       : "Yerel IndexedDB/JSON yedeği aktif";
   if (status) {
-    status.innerHTML = `<strong>Hafıza:</strong> ${escapeHtml(cloudLabel)} · <strong>Taranan:</strong> ${Number(state.outcomes.length).toLocaleString("tr-TR")} sonuç · ${Number(state.predictions.length).toLocaleString("tr-TR")} tahmin · <strong>Robot:</strong> ${summary.calibratedRobots}/${summary.robots} kalibre · <strong>Yerli:</strong> ${domesticSummary.calibratedRobots}/${domesticSummary.robots} · <strong>Yabancı:</strong> ${foreignSummary.calibratedRobots}/${foreignSummary.robots} · <strong>Orkestratör:</strong> ${summary.orchestrator.samples ? `${percentText(summary.orchestrator.top1Rate)} top-1 (${summary.orchestrator.samples} koşu)` : "örneklem bekliyor"} · <strong>Karar defteri:</strong> ${ledger.races} koşu / ${ledger.coupons} kupon · <strong>Ham bülten:</strong> ${Number(summary.bulletins) || 0} (${Number(summary.linkedBulletins) || 0} sonuç bağlı)`;
+    status.innerHTML = `<strong>Hafıza:</strong> ${escapeHtml(cloudLabel)} · <strong>Taranan:</strong> ${Number(state.outcomes.length).toLocaleString("tr-TR")} sonuç · ${Number(state.predictions.length).toLocaleString("tr-TR")} tahmin · <strong>Robot:</strong> ${summary.calibratedRobots}/${summary.robots} kalibre · <strong>Yerli:</strong> ${domesticSummary.calibratedRobots}/${domesticSummary.robots} · <strong>Yabancı:</strong> ${foreignSummary.calibratedRobots}/${foreignSummary.robots} · <strong>Orkestratör:</strong> ${summary.orchestrator.samples ? `${percentText(summary.orchestrator.top1Rate)} top-1 (${summary.orchestrator.samples} koşu)` : "örneklem bekliyor"} · <strong>Karar defteri:</strong> ${ledger.races} koşu / ${ledger.coupons} kupon · <strong>Ham bülten penceresi:</strong> yerli ${rotation.domestic.window}/${rotation.domestic.size} · yabancı ${rotation.foreign.window}/${rotation.foreign.size} (${rotation.domestic.linked + rotation.foreign.linked} sonuç bağlı)`;
   }
   if (stats) {
     const items = [
@@ -7757,7 +7733,8 @@ function renderLearningCenter() {
       ["Orkestratör top-1", summary.orchestrator.samples ? percentText(summary.orchestrator.top1Rate) : "—"],
       ["Karar kaydı", `${ledger.races} koşu`],
       ["Risk eşiği", String(summary.riskThresholds)],
-      ["Ham bülten", String(summary.bulletins ?? 0)],
+      ["Kalıcı özet (yerli)", `${rotation.domestic.races.toLocaleString("tr-TR")} koşu`],
+      ["Kalıcı özet (yabancı)", `${rotation.foreign.races.toLocaleString("tr-TR")} koşu`],
       ...memoryTotals(),
       ["Öğrenme güncellemesi", state.learningState?.updatedAt ? new Date(state.learningState.updatedAt).toLocaleString("tr-TR") : "henüz yok"]
     ];
@@ -7776,7 +7753,7 @@ function renderLearningCenter() {
     }
     const compensation = engine.compensationFor(latestForeign || {}, latestForeign?.horses || []);
     const compensationLine = `<p class="hint" data-foreign-compensation="1"><strong>Yabancı eksik veri kompanzasyonu:</strong> ${escapeHtml(compensation.note)}</p>`;
-    table.innerHTML = `${learningRobotRowsMarkup(domesticRows, 14, "Yerli Karnesi")}${learningRobotRowsMarkup(foreignRows, 14, "Yabancı Karnesi")}${archiveScorecardMarkup()}${compensationLine}${dynamicsLine}`;
+    table.innerHTML = `${learningRotationMarkup(rotation)}${learningRobotRowsMarkup(domesticRows, 14, "Yerli Karnesi")}${learningRobotRowsMarkup(foreignRows, 14, "Yabancı Karnesi")}${archiveScorecardMarkup()}${compensationLine}${dynamicsLine}`;
   }
   const pending = pendingResultRecords();
   const retryButton = $("retryPendingResultsBtn");
@@ -8034,7 +8011,7 @@ function initializeMemoryNotes() {
       updateMemoryNoteCharacterCount();
       const categoryLabel = MEMORY_NOTE_CATEGORIES[category] || MEMORY_NOTE_CATEGORIES.general;
       const savedLocation = firebaseAccount && databaseSyncReady
-        ? lastDatabaseSyncSucceeded === true ? "Bu cihaz ve Neon hesabınızla eşitlendi." : "Bu cihazda kaydedildi; Neon eşitleme durumu yukarıda gösteriliyor."
+        ? lastDatabaseSyncSucceeded === true ? "Bu cihaz ve Supabase hesabınızla eşitlendi." : "Bu cihazda kaydedildi; Supabase eşitleme durumu yukarıda gösteriliyor."
         : "Bu cihazda kaydedildi. Diğer cihazlarla eşitlemek için e-posta bağlantısıyla giriş yapın.";
       status.textContent = `${categoryLabel} notu hafıza bankasına eklendi. ${savedLocation} Bu not algoritmayı eğitmez; model durumu bölümünde yalnızca doğrulanmış sonuç eğitimini görebilirsiniz.`;
       status.classList.add("success");
@@ -8100,7 +8077,7 @@ function updateMemory() {
   const meanProbabilityBrier = probabilityFeedback.length ? probabilityFeedback.reduce((sum, value) => sum + value, 0) / probabilityFeedback.length : null;
   const statsArea = $("statsArea");
   if (statsArea) statsArea.innerHTML = n
-    ? `<div class="stats"><div class="stat"><b>${n}</b><span>ölçülen koşu</span></div><div class="stat"><b>%${Math.round(top3 / n * 100)}</b><span>ilk 3 içi isabet oranı</span></div><div class="stat"><b>%${Math.round(top1 / n * 100)}</b><span>model lideri isabeti</span></div></div><div class="meter" aria-label="İlk üç isabet oranı"><span style="width:${Math.round(top3 / n * 100)}%"></span></div><p class="hint">Kişisel karşılaştırmalar bu cihazdaki kayıtlarla, Neon resmi yarış arşiviyle birlikte değerlendirilir. ${trainable < MODEL_MIN_RACES ? `Ağırlık kalibrasyonu için ${MODEL_MIN_RACES} uygun yarış gerekir; şu an ${trainable} var.` : !report?.validatedAt ? "En az 5 ayrı tarihli eğitim/doğrulama ayrımı henüz oluşmadı; başlangıç ağırlıkları kullanılıyor." : report.updated ? `Ağırlıklar zamana göre ayrılmış doğrulama diliminde iyileşti (Brier ${report.baselineBrier.toFixed(3)} → ${report.validationBrier.toFixed(3)}; doğrulama ${report.validationRaces} koşu).` : "Ayrılmış tarih doğrulamasında en az %2 iyileşme görülmedi; başlangıç ağırlıkları korundu."} Tek seçim eşiği geçmişi: ${singleHits}/${singleResults}${singleResults < 30 ? " (örnek yetersiz: 30’dan az aday)" : ""}; doğrulanmış pist/koşu türü ağırlığı: ${contextCount}. ${meanProbabilityBrier === null ? "Henüz eşleşmiş analitik model sonucu yok." : `Eşleşmiş ${probabilityFeedback.length} yarışta çok sınıflı Brier ${meanProbabilityBrier.toFixed(3)} (düşük daha iyi); ${surpriseFeedbackCount} sürpriz kazananın tahmin anındaki özellik gerekçesi kaydedildi.`} Tahmin olasılığı garanti değildir.</p>`
+    ? `<div class="stats"><div class="stat"><b>${n}</b><span>ölçülen koşu</span></div><div class="stat"><b>%${Math.round(top3 / n * 100)}</b><span>ilk 3 içi isabet oranı</span></div><div class="stat"><b>%${Math.round(top1 / n * 100)}</b><span>model lideri isabeti</span></div></div><div class="meter" aria-label="İlk üç isabet oranı"><span style="width:${Math.round(top3 / n * 100)}%"></span></div><p class="hint">Kişisel karşılaştırmalar bu cihazdaki kayıtlarla ve resmî yarış arşiviyle birlikte değerlendirilir. ${trainable < MODEL_MIN_RACES ? `Ağırlık kalibrasyonu için ${MODEL_MIN_RACES} uygun yarış gerekir; şu an ${trainable} var.` : !report?.validatedAt ? "En az 5 ayrı tarihli eğitim/doğrulama ayrımı henüz oluşmadı; başlangıç ağırlıkları kullanılıyor." : report.updated ? `Ağırlıklar zamana göre ayrılmış doğrulama diliminde iyileşti (Brier ${report.baselineBrier.toFixed(3)} → ${report.validationBrier.toFixed(3)}; doğrulama ${report.validationRaces} koşu).` : "Ayrılmış tarih doğrulamasında en az %2 iyileşme görülmedi; başlangıç ağırlıkları korundu."} Tek seçim eşiği geçmişi: ${singleHits}/${singleResults}${singleResults < 30 ? " (örnek yetersiz: 30’dan az aday)" : ""}; doğrulanmış pist/koşu türü ağırlığı: ${contextCount}. ${meanProbabilityBrier === null ? "Henüz eşleşmiş analitik model sonucu yok." : `Eşleşmiş ${probabilityFeedback.length} yarışta çok sınıflı Brier ${meanProbabilityBrier.toFixed(3)} (düşük daha iyi); ${surpriseFeedbackCount} sürpriz kazananın tahmin anındaki özellik gerekçesi kaydedildi.`} Tahmin olasılığı garanti değildir.</p>`
     : `<p class="muted">Henüz ölçülmüş sonuç yok. Yüzde hesaplamak için tahminleri gerçek sonuçlarla karşılaştırın.</p>`;
   const historyArea = $("historyArea");
   if (historyArea) historyArea.innerHTML = n ? `<table class="table"><thead><tr><th>Hipodrom / koşu</th><th>Kazanan</th><th>İlk üç</th><th>Lider</th><th>Tarih</th></tr></thead><tbody>${state.outcomes.slice(-30).reverse().map((item) => `<tr><td>${escapeHtml(item.city || "Manuel")} · ${item.raceNo}</td><td>#${item.winner} ${escapeHtml(item.winnerName)}</td><td>${item.top3Hit ? "Evet" : "Hayır"}</td><td>${item.top1Hit ? "Evet" : "Hayır"}</td><td>${new Date(item.at).toLocaleDateString("tr-TR")}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Karşılaştırma geçmişi henüz yok.</p>`;

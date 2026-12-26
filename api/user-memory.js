@@ -1,5 +1,4 @@
-const { and, eq } = require('drizzle-orm');
-const { userRaceMemory } = require('../lib/db/schema');
+const { createCloudStore } = require('../lib/cloud-store');
 const { verifyFirebaseIdToken: defaultVerifyToken } = require('../lib/history-import-security');
 const { isArchiveOutcome } = require('../lib/memory-compact');
 
@@ -29,7 +28,7 @@ function cleanMemory(input) {
   return memory;
 }
 
-function createUserMemoryHandler({ database, verifyToken = defaultVerifyToken, clock = Date.now } = {}) {
+function createUserMemoryHandler({ store, verifyToken = defaultVerifyToken, clock = Date.now } = {}) {
   return async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -44,20 +43,12 @@ function createUserMemoryHandler({ database, verifyToken = defaultVerifyToken, c
     if (!ownerId) return res.status(401).json({ error: 'Kişisel hafıza için geçerli hesap oturumu gerekli.' });
 
     try {
-      const activeDatabase = database || require('../lib/db').db;
-      const loadCurrentRecord = async () => {
-        const [record] = await activeDatabase.select({
-          memory: userRaceMemory.memory,
-          updatedAt: userRaceMemory.updatedAt
-        }).from(userRaceMemory).where(eq(userRaceMemory.ownerId, ownerId)).limit(1);
-        return record || null;
-      };
+      const activeStore = store || createCloudStore();
+      if (!activeStore) throw Object.assign(new Error('Supabase yapılandırılmadı.'), { code: 'cloud_not_configured' });
+      const key = `u:${ownerId}:race-memory`;
       if (req.method === 'GET') {
-        const current = await loadCurrentRecord();
-        return res.status(200).json({
-          memory: current?.memory || null,
-          updatedAt: current?.updatedAt?.toISOString?.() || null
-        });
+        const current = await activeStore.get(key);
+        return res.status(200).json({ memory: current?.value || null, updatedAt: current?.updatedAt || null });
       }
 
       const memory = cleanMemory(req.body?.memory);
@@ -69,30 +60,21 @@ function createUserMemoryHandler({ database, verifyToken = defaultVerifyToken, c
       }
 
       const nextTimestamp = expectedDate ? expectedDate.getTime() + 1 : 0;
-      const updatedAt = new Date(Math.max(clock(), nextTimestamp));
-      let savedRecord;
-      if (expectedDate) {
-        [savedRecord] = await activeDatabase.update(userRaceMemory)
-          .set({ memory, updatedAt })
-          .where(and(eq(userRaceMemory.ownerId, ownerId), eq(userRaceMemory.updatedAt, expectedDate)))
-          .returning({ updatedAt: userRaceMemory.updatedAt });
-      } else {
-        [savedRecord] = await activeDatabase.insert(userRaceMemory)
-          .values({ ownerId, memory, updatedAt })
-          .onConflictDoNothing({ target: userRaceMemory.ownerId })
-          .returning({ updatedAt: userRaceMemory.updatedAt });
-      }
-      if (savedRecord) return res.status(200).json({ saved: true, updatedAt: savedRecord.updatedAt.toISOString() });
+      const updatedAt = new Date(Math.max(clock(), nextTimestamp)).toISOString();
+      const saved = expectedDate
+        ? await activeStore.replace(key, memory, { expectedUpdatedAt: expectedDate.toISOString(), updatedAt })
+        : await activeStore.insert(key, memory, updatedAt);
+      if (saved) return res.status(200).json({ saved: true, updatedAt });
 
-      const latest = await loadCurrentRecord();
+      const latest = await activeStore.get(key);
       return res.status(409).json({
         error: 'Hafıza başka bir sekmede güncellendi.',
-        memory: latest?.memory || null,
-        updatedAt: latest?.updatedAt?.toISOString?.() || null
+        memory: latest?.value || null,
+        updatedAt: latest?.updatedAt || null
       });
     } catch (error) {
-      console.error('[user-memory] Database operation failed:', error?.code || error?.name || 'USER_MEMORY_FAILED');
-      return res.status(503).json({ error: 'Neon kişisel hafızası şu anda kullanılamıyor.' });
+      console.error('[user-memory] Supabase işlemi başarısız:', error?.code || error?.name || 'USER_MEMORY_FAILED');
+      return res.status(503).json({ error: 'Supabase kişisel hafızası şu anda kullanılamıyor.' });
     }
   };
 }

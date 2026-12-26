@@ -36,13 +36,6 @@
       "date": "2026-12-26"
     },
     {
-      "file": "api/learning-sync.js",
-      "sha256": "f0a9ddaa320d81e3b264791901b0186340b9e08a70f328a365907d885dcaac29",
-      "reason": "v346.2 GÜVENLİK: oturumsuz PUT açıktı ve tüm ziyaretçiler tek kaydı paylaşıyordu. Okuma/yazma/silme Firebase oturumu ister; satır hesaba özeldir (u:<hesap>:<anahtar>). Durum ucu açık kalır. Regresyon: tests/v3462-side-bonus-and-cloud-auth.test.js.",
-      "by": "muratyilmazer22-dev",
-      "date": "2026-12-26"
-    },
-    {
       "file": "lib/coupon-optimizer.js",
       "sha256": "d7d057824279e741fbe8ee5f41940a14a2af73898fcb4fcfab5b6a7a68ce3b6f",
       "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)",
@@ -52,20 +45,6 @@
     {
       "file": "lib/coupon-protection.js",
       "sha256": "81d8fbace7f20ad40c61fa7ee033b740dd7d08eacd703b6a62a8eb269872b0cd",
-      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)",
-      "by": "kullanici",
-      "date": "2026-12-26"
-    },
-    {
-      "file": "lib/learning-storage.js",
-      "sha256": "861e1c0f4bfbba1e4760602a711d8360ae05d9a27f6a2fe8080bda3b02218174",
-      "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)",
-      "by": "kullanici",
-      "date": "2026-12-26"
-    },
-    {
-      "file": "lib/learning-engine.js",
-      "sha256": "0ba1749060e7aed29f9d4a4e5fd0a7901e2da0916e4a79a2977c5dc8ce7048b6",
       "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)",
       "by": "kullanici",
       "date": "2026-12-26"
@@ -97,6 +76,27 @@
       "reason": "v350.0 kullanıcı onaylı (kör testle ölçüldü): ayak konumuna bağlı tek yasağı (EARLY_SINGLE_WEAK) kaldırıldı",
       "by": "kullanici",
       "date": "2026-12-26"
+    },
+    {
+      "file": "lib/learning-storage.js",
+      "sha256": "d71421bbf879ff52e36fba246f4f57a06c43c6ae0fe169f246798c20f5bc7373",
+      "reason": "v351.0 kullanıcı onaylı: öğrenerek kaydırma penceresi ve kalıcı özet alanı; bulut yalnız Supabase (eski sağlayıcı adresleri kaldırıldı). Puanlama ve kupon değişmedi",
+      "by": "kullanici",
+      "date": "2026-12-26"
+    },
+    {
+      "file": "lib/learning-engine.js",
+      "sha256": "46ba76620613512a990102110e6563cee6afd17e217a8c5fea42ed741c51f210",
+      "reason": "v351.0 kullanıcı onaylı: raceKeyOf dışa açıldı; aynı koşunun iki kez öğrenilmesi aynı anahtarla engellenir. Öğrenme matematiği değişmedi",
+      "by": "kullanici",
+      "date": "2026-12-26"
+    },
+    {
+      "file": "api/learning-sync.js",
+      "sha256": "ad1ace13a9b9b9ffed15dc86b182b29e225a83b6a4af7115fb4602025489ace4",
+      "reason": "v351.0 kullanıcı onaylı: Supabase erişimi tek kapıya (lib/cloud-store.js) taşındı, PostgreSQL yolu kaldırıldı; kimlik kuralları aynı",
+      "by": "kullanici",
+      "date": "2026-12-26"
     }
   ],
   "files": {
@@ -120,9 +120,9 @@
     "lib/parser-guard.js": "2a797d1ba408b90cd911c49dfd7927fd94313078dd9a03fca90bcce1347ddc28",
     "lib/master-audit-gate.js": "b2c2c7add8409826c7de7c6127d273d9021085bb6ccd425ddccce891539cb0bc",
     "lib/unit-price.js": "2109d1aadd303e17a58e749248b50deff3fcd4393d3476eebf279a51b8e6f1b4",
-    "lib/learning-storage.js": "861e1c0f4bfbba1e4760602a711d8360ae05d9a27f6a2fe8080bda3b02218174",
-    "lib/learning-engine.js": "0ba1749060e7aed29f9d4a4e5fd0a7901e2da0916e4a79a2977c5dc8ce7048b6",
-    "api/learning-sync.js": "f0a9ddaa320d81e3b264791901b0186340b9e08a70f328a365907d885dcaac29",
+    "lib/learning-storage.js": "d71421bbf879ff52e36fba246f4f57a06c43c6ae0fe169f246798c20f5bc7373",
+    "lib/learning-engine.js": "46ba76620613512a990102110e6563cee6afd17e217a8c5fea42ed741c51f210",
+    "api/learning-sync.js": "ad1ace13a9b9b9ffed15dc86b182b29e225a83b6a4af7115fb4602025489ace4",
     "config/rules.json": "394dbc7ced8bb31e1daad1ce9f82119795ed96e26a8578571b2b66c6d9efff65",
     "lib/coupon-ladder.js": "b64f11cf05958ef0b9947c90ad6adbebdce70a2ee080a57cd74ee4eeccf7c6c9"
   }

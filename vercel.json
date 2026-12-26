@@ -5,7 +5,8 @@
       "includeFiles": "data/**"
     },
     "api/model-refresh.js": {
-      "maxDuration": 300
+      "maxDuration": 300,
+      "includeFiles": "data/**"
     },
     "api/backtest.js": {
       "maxDuration": 120,
@@ -83,10 +84,6 @@
     {
       "source": "/api/workouts",
       "destination": "/api/gateway?route=workouts"
-    },
-    {
-      "source": "/api/shadow-signals",
-      "destination": "/api/gateway?route=shadow-signals"
     },
     {
       "source": "/api/cron-prepare",

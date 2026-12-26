@@ -56,8 +56,8 @@ npm run smoke
 | | Yerel mod (varsayılan) | Bulut modu |
 |---|---|---|
 | Gereken | Hiçbir şey | `.env.development.local` içindeki anahtarlar |
-| Hafıza | Bu tarayıcıda (IndexedDB) + JSON yedeği | Ayrıca Firebase hesabınıza eşitlenir |
-| Arşiv | Depodaki `data/archive-domestic.json.gz` | PostgreSQL tanımlıysa oradan |
+| Hafıza | Bu tarayıcıda (IndexedDB) + JSON yedeği | Ayrıca Supabase'te hesabınıza eşitlenir (giriş: Firebase) |
+| Arşiv | Depodaki `data/archive-domestic.json.gz` | Aynı dosya + Supabase'e her gün eklenen koşular |
 
 İnternet yoksa da bülten okuma, puanlama, kupon ve yerel hafıza çalışır; yalnız canlı idman
 verisi, yazı tipleri ve hesap girişi devre dışı kalır.
@@ -103,8 +103,7 @@ değişkenleri **Vercel → Project → Settings → Environment Variables** alt
 | Değişken | Ne açar | Yoksa |
 |---|---|---|
 | `apiKey` | Firebase girişi, kişisel hafıza ve bulut öğrenme kaydı | Kayıtlar yalnız bu cihazda kalır |
-| `DATABASE_URL` / `NEON_DATABASE_URL` | Yarış arşivi, kişisel hafıza, model yenileme | Depodaki `data/archive-domestic.json.gz` okunur |
-| `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` | Hesaba bağlı öğrenme hafızası | Yerel IndexedDB + JSON yedeği |
+| `SUPABASE_URL` + `SUPABASE_SECRET_KEY` | Günlük büyüyen yarış arşivi, kişisel hafıza, öğrenme kaydı, model raporu | Depodaki arşiv dosyası, yerel IndexedDB ve JSON yedeği |
 | `CRON_SECRET` | Günlük arşiv/model yenilemesi | Cron çağrıları 401 alır |
 | `OPENAI_API_KEY` | Canlı "Şef" raporu | Rapor yerel uzman kopyasından üretilir |
 | `GEMINI_API_KEY` veya `AI_GATEWAY_API_KEY` | Fotoğraftan sonuç okuma (OCR) | Fotoğraf yalnız saklanır |
@@ -117,20 +116,21 @@ kimliklerini (`authDomain`, `projectId`, `appId` …) kendi projenizinkilerle de
 
 ## Veritabanı
 
-Üç migration'ın tamamını tek komut uygular; tekrar çalıştırılabilir:
+Tek bulut deposu Supabase, tek tablo `learning_state`. `db/migrations/20261221_learning_state.sql`
+dosyasını Supabase SQL Editor'da bir kez çalıştırın. Ayrıntı:
+[`docs/SUPABASE-VERCEL.md`](docs/SUPABASE-VERCEL.md).
 
-```bash
-DATABASE_URL="postgres://..." npm run db:migrate
-```
-
-| Dosya (`db/migrations/`) | İçerik |
+| Anahtar | İçerik |
 |---|---|
-| `20261207_core_tables.sql` | Yarış arşivi, model hafızası, kullanıcı hafızası, eğitim kayıtları |
-| `20261211_program_snapshots.sql` | Yarış günü program anlık görüntüleri |
-| `20261221_learning_state.sql` | Öğrenme hafızası (Supabase) |
+| `archive:<gün>:<hipodrom>` | O toplantının resmî sonuç ve program kaydı |
+| `u:<hesap>:<ad>` | Kişisel analiz hafızası, öğrenme kaydı, pedigri kuyruğu |
+| `shared:<ad>` | Günlük model ve geri test raporu |
 
-Öğrenme hafızası ayrı bir Supabase projesindeyse `20261221_learning_state.sql` dosyasını o projenin
-SQL Editor'ında bir kez çalıştırın. Ayrıntı: [`docs/SUPABASE-VERCEL.md`](docs/SUPABASE-VERCEL.md).
+### Öğrenerek kaydırma
+
+Ham bültenler sınırlı bir pencerede tutulur (yerli ve yabancı için ayrı 10 bülten). Yeni sonuç
+gelince önce kalıcı özete işlenir (at, jokey, pist, robot karnesi); pencereden çıkacak en eski bülten
+henüz işlenmemişse silinmeden önce o da işlenir. Öğrenilen hiçbir sonuç kaydırmayla kaybolmaz.
 
 ### Öğrenme hafızası kime açık?
 
@@ -143,21 +143,26 @@ döndürür.
 
 Vercel Hobby planı dağıtım başına en fazla 12 Serverless Function kabul eder; `api/` altında 9
 fonksiyon vardır. Hafif salt-okunur yollar (`/api/race-history`, `/api/history`,
-`/api/model-memory`, `/api/firebase-config`, `/api/workouts`, `/api/shadow-signals`)
+`/api/model-memory`, `/api/firebase-config`, `/api/workouts`)
 `api/gateway.js` üzerinden `vercel.json` rewrite'larıyla servis edilir. Yeni bir yol eklerken
 `api/` içine yeni dosya koymayın; `lib/serverless/` altına handler ekleyip gateway'e ve rewrite'a
 bağlayın.
 
 ## TJK arşivi
 
-`/api/model-refresh` her gün TJK'dan sonuçları çeker ve modeli tazeler; `DATABASE_URL` ve
-`CRON_SECRET` ister. Arşiv 18 ayrı günden azsa senkron `TJK_BOOTSTRAP_DAYS` (varsayılan 14) günlük
-pencereye genişler. Daha zengin CSV kayıtları mevcut koşuların üzerine yazılır.
+`/api/cron-prepare` her gün TJK'nın resmî günlük CSV dosyalarından (sonuç + program) son üç günü
+okur ve Supabase'e yazar; görev birkaç gün çalışmadıysa arşivin kaldığı günden devam eder.
+`/api/cron-refresh` model raporunu yeniler; aday ağırlıklar kör test kapısından geçmeden canlıya
+girmez. İkisi de `CRON_SECRET` ister. At numarası programla doğrulanamayan koşu yazılmaz.
 
-Elle geri doldurma:
+Elle doldurma ve depodaki dosyayı Supabase'ten yenileme:
 
 ```bash
-DATABASE_URL="postgres://..." npm run import:tjk
+npm run import:tjk -- --from=2026-12-01 --to=2026-12-07
+```
+
+```bash
+npm run archive:export
 ```
 
 ## Canlıya alma
@@ -169,7 +174,7 @@ DATABASE_URL="postgres://..." npm run import:tjk
 3. Aynı iş akışı **Actions → Auto deploy to main → Run workflow** ile elle de çalıştırılabilir.
 
 Kendi kopyanızı yayınlıyorsanız Vercel'de depoyu içe aktarın, ortam değişkenlerini ekleyin ve
-migration'ları çalıştırın. Deploy hook adresini GitHub'da `VERCEL_DEPLOY_HOOK` secret'ı olarak
+`learning_state` tablosunu oluşturun. Deploy hook adresini GitHub'da `VERCEL_DEPLOY_HOOK` secret'ı olarak
 tanımlayın; iş akışındaki `yaris-robotu.vercel.app` adresini kendi alan adınızla değiştirin.
 
 İstemci dosyaları (`script.js`, `index.html`, `lib/*` vb.) değiştiğinde `service-worker.js`
@@ -195,7 +200,8 @@ Onaylı değişikliğin nasıl kaydedildiği: [`KURULUM_VE_KURTARMA.md`](KURULUM
 - [`docs/SISTEM-SARTNAMESI.md`](docs/SISTEM-SARTNAMESI.md): puanlama ve kupon formülleri
 - [`docs/SUPABASE-VERCEL.md`](docs/SUPABASE-VERCEL.md): bulut öğrenme hafızası
 - [`LOCKED_MODULES.md`](LOCKED_MODULES.md), [`AI_RULES.md`](AI_RULES.md): kilitler ve çalışma kuralları
-- [`AGENTS.md`](AGENTS.md): sürüm geçmişi ve ölçüm kayıtları
+- [`AGENTS.md`](AGENTS.md): son sürüm ve geçerli kurallar
+- [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md): sürüm geçmişi ve ölçüm kayıtları
 
 ## Kurgu Studio
 

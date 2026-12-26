@@ -49,7 +49,7 @@ Anayasayı değiştirmek serbesttir; çekirdeği ve kilidi değiştirmek **onay 
 2. **Uydurma mod/terim yasağı.** Kullanıcının yazdığı kısaltmaları yanlış yorumlayıp koda hayali modlar ("V-A / V-B Modu" gibi) ekleme. Sistemde olmayan ekran/panel/özellik uydurma.
 3. **Sıfır/boş veri ve aşırı bonus yasağı.** Panelde görünen her metrik gerçek hesaplamadan gelir. Yan sinyal katmanlarının (`lib/race-edge-protection.js` `edgeModeD`/idman-jokey, `lib/pedigree-signals.js`) bir ata eklediği **toplam** puan farkı en fazla **±4.0** puandır (`MAX_SIDE_DELTA`, `capSideSignals`). Çekirdek sıralama ezilmez.
 4. **Yorum kanıtı korunur.** `lib/race-commentary.js` Türkçe kanıt cümleleri aynen korunur; veri yoksa cümle **yazılmaz** (uydurma yok).
-5. **Dondurulmuş çekirdek (18 dosya).** `lib/frozen-manifest.json`: `scoring.js`, `parser.js`, `lib/coupon-optimizer.js`, `lib/pipeline.js`, `lib/ekuri.js`, `lib/coupon-ladder.js`, `lib/probability-calibration.js`, `lib/harville.js`, `lib/jockey-pair.js`, `lib/coupon-protection.js`, `scripts/model-gate.js`, `lib/engine/*.js`, `lib/state-schema.js`, `lib/chaos-legs.js`, `lib/column-allocation.js`. Hash değişecekse manifest **aynı commit'te** bilinçli güncellenir.
+5. **Dondurulmuş çekirdek (20 dosya).** `lib/frozen-manifest.json`: `scoring.js`, `parser.js`, `lib/coupon-optimizer.js`, `lib/pipeline.js`, `lib/ekuri.js`, `lib/coupon-ladder.js`, `lib/probability-calibration.js`, `lib/harville.js`, `lib/jockey-pair.js`, `lib/coupon-protection.js`, `scripts/model-gate.js`, `lib/engine/*.js`, `lib/state-schema.js`, `lib/chaos-legs.js`, `lib/column-allocation.js`. Hash değişecekse manifest **aynı commit'te** bilinçli güncellenir.
 6. **Sistem kilidi.** Üretim yüzeyinin tamamı `lib/system-lock.json` ile hash'lenir. Onaylı değişiklik: `node scripts/lock-system.js --approve "<gerekçe>" --by "<onaylayan>"`. Onaysız değişiklik `lock:verify` ve `npm test` kırmızı olur.
 7. **Birim fiyat kilidi.** Yerli **1.25 TL** / yabancı **1.00 TL** otomatik algılaması elle seçime veya etikete bağlanamaz; yalnız `lib/unit-price.js` karar verir.
 8. **Sürüm hizası.** `service-worker.js` `CACHE_NAME`, `index.html` rozeti (`Sürüm vNNN`), `script.js` `APP_VERSION` ve `AGENTS.md` `- Cache:` satırı **aynı** sürümü taşır (`lib/release-guards.test.js` pinler). İstemci varlığı değiştiyse üçü birlikte artırılır; yalnız `.md`/test değiştiyse artırılmaz.
@@ -62,7 +62,7 @@ Anayasayı değiştirmek serbesttir; çekirdeği ve kilidi değiştirmek **onay 
 - `index.html` — tek sayfa arayüzü; sekmeler Bülten → Kurgu → Analiz → Sonuç; sürüm rozeti `#buildVersion`.
 - `script.js` — canlı akış: parse → `scoreRace` → `lib/live-chain.js` (`rank`, `picks`) → `lib/coupon-ladder.js` (`plan`); arayüz render, kayıt, birim fiyat ipucu.
 - `service-worker.js` — `CACHE_NAME = race-analysis-shell-vNNN`; her dosyayı ayrı önbelleğe alır, `skipWaiting`/`claim`.
-- `vercel.json` — 8 serverless fonksiyon + gateway rewrite'ları (Hobby sınırı 12).
+- `vercel.json` — 9 serverless fonksiyon + gateway rewrite'ları (Hobby sınırı 12).
 - `package.json` — komutlar: `test`, `build`, `lock:verify`, `coupon:gate`, `verify:engine`, `ui:health`, `ui:health:browser`, `smoke`, `v290:health`, `rules:check`.
 
 ### 3.2 Ayrıştırma ve veri
@@ -126,11 +126,12 @@ Anayasayı değiştirmek serbesttir; çekirdeği ve kilidi değiştirmek **onay 
    - `npm run lock:verify`
    - `npm test`
    - `npm run build`
+   - `npm run blind:gate`
    - `npm run coupon:gate`
    - `npm run verify:engine`
    - `npm run ui:health`
    - `npm run ui:health:browser`
 4. **Kanıt sun.** Davranış değişikliğinde önce/sonra tablosu ver: ilk 4 ayak geçme, 4/6+, 5/6+, 6/6 (arşiv + dış örneklem). Ölçüm kazananı gizler; sızıntı doğrulaması `coupon:gate` içindedir.
 5. **Yayın yolu.** Özellik dalında yalnız testler koşar. Yayın için `release/**` dalı push edilir → `.github/workflows/auto-deploy.yml` testleri koşar, `main`'e merge eder, Vercel yayına alır. Sonra canlı doğrulanır: `https://yaris-robotu.vercel.app` üzerinde `service-worker.js` cache adı, rozet, ilgili modül 200 ve gerçek bültende analiz.
-6. **AGENTS.md güncelle.** Sürüm, test sayısı, kilit sayısı, ölçüm ve değişen sözleşmeler aynı commit'te `AGENTS.md` "Current state" bölümüne yazılır.
+6. **AGENTS.md güncelle.** Sürüm, test sayısı, kilit sayısı, ölçüm ve değişen sözleşmeler aynı commit'te `AGENTS.md` "Current state" bölümüne kısaca yazılır; önceki sürümün bölümü `docs/SURUM-GECMISI.md` başına taşınır (`AGENTS.md` 16 KB'ı geçemez).
 7. **Dürüstlük.** Ulaşılamayan veri (TJK 429, eksik kart) uydurulmaz; "ölçülemedi" yazılır. Puanlama ağırlığı, kalibrasyon ve 6/6 matematiği kanıtsız değiştirilmez.

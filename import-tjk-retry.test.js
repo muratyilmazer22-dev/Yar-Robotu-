@@ -1,77 +1,38 @@
-const { test, after } = require('node:test');
+const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const http = require('node:http');
+const { fetchCsv } = require('./import-tjk-history');
 
-process.env.DATABASE_URL = process.env.DATABASE_URL || 'postgres://user:pass@127.0.0.1:1/test';
-
-const { getPage } = require('./import-tjk-history');
-const { pool } = require('./lib/db');
-
-function listen(handler) {
-  return new Promise((resolve) => {
-    const server = http.createServer(handler);
-    server.listen(0, '127.0.0.1', () => resolve(server));
-  });
+const fast = { timeoutMs: 40, retryDelayMs: 1 };
+function sequence(...answers) {
+  const calls = [];
+  return { calls, fetchImpl: async (url, init) => { calls.push(url); return answers[Math.min(calls.length, answers.length) - 1](init); } };
 }
+const reply = (status, body = '') => async () => ({ status, ok: status < 300, text: async () => body });
 
-function close(server) {
-  return new Promise((resolve) => server.close(resolve));
-}
-
-function urlFor(server) {
-  return `http://127.0.0.1:${server.address().port}/`;
-}
-
-test('getPage retries transient server errors', async () => {
-  let hits = 0;
-  const server = await listen((request, response) => {
-    hits += 1;
-    if (hits < 3) {
-      response.statusCode = 500;
-      response.end('fail');
-      return;
-    }
-    response.end('ok');
-  });
-  try {
-    const body = await getPage(urlFor(server), 'text/html', { attempts: 3, timeoutMs: 2000, retryDelayMs: 5 });
-    assert.equal(body, 'ok');
-    assert.equal(hits, 3);
-  } finally {
-    await close(server);
-  }
+test('fetchCsv retries transient server errors and rate limits', async () => {
+  const { calls, fetchImpl } = sequence(reply(500), reply(429), reply(200, 'ok'));
+  assert.equal(await fetchCsv('https://x', { ...fast, attempts: 3, fetchImpl }), 'ok');
+  assert.equal(calls.length, 3);
 });
 
-test('getPage does not retry client errors', async () => {
-  let hits = 0;
-  const server = await listen((request, response) => {
-    hits += 1;
-    response.statusCode = 404;
-    response.end('missing');
-  });
-  try {
-    await assert.rejects(getPage(urlFor(server), 'text/html', { attempts: 3, timeoutMs: 2000, retryDelayMs: 5 }), /HTTP 404/);
-    assert.equal(hits, 1);
-  } finally {
-    await close(server);
-  }
+test('a missing CSV means "no meeting that day": null, no retry', async () => {
+  const { calls, fetchImpl } = sequence(reply(404));
+  assert.equal(await fetchCsv('https://x', { ...fast, attempts: 3, fetchImpl }), null);
+  assert.equal(calls.length, 1);
 });
 
-test('getPage retries timeouts', async () => {
-  let hits = 0;
-  const server = await listen((request, response) => {
-    hits += 1;
-    response.on('error', () => {});
-    setTimeout(() => response.end('late'), 200);
-  });
-  try {
-    await assert.rejects(getPage(urlFor(server), 'text/html', { attempts: 2, timeoutMs: 40, retryDelayMs: 5 }));
-    assert.equal(hits, 2);
-  } finally {
-    await close(server);
-  }
+test('other client errors are not retried', async () => {
+  const { calls, fetchImpl } = sequence(reply(403));
+  await assert.rejects(fetchCsv('https://x', { ...fast, attempts: 3, fetchImpl }), /HTTP 403/);
+  assert.equal(calls.length, 1);
 });
 
-after(async () => {
-  await pool.end();
+test('timeouts are retried and then reported', async () => {
+  const hang = ({ signal }) => new Promise((resolve, reject) => {
+    const keepAlive = setTimeout(resolve, 5000);
+    signal.addEventListener('abort', () => { clearTimeout(keepAlive); reject(signal.reason); });
+  });
+  const { calls, fetchImpl } = sequence(hang);
+  await assert.rejects(fetchCsv('https://x', { ...fast, attempts: 2, fetchImpl }), { name: 'TimeoutError' });
+  assert.equal(calls.length, 2);
 });

@@ -1,6 +1,6 @@
-# Kilitli Modüller — v350.0
+# Kilitli Modüller — v351.0
 
-Bu dosya, Yarış Robotu'nun **v350.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v351.0** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -98,14 +98,15 @@ kendi öğrenme kayıtlarını saklar ve raporlar.
 
 | Dosya | Rol | v326.0 sözleşmesi |
 |---|---|---|
-| `lib/learning-storage.js` | Hibrit kalıcı hafıza | `createHybridStore`, IndexedDB/localStorage/bulut adaptörleri, `mergeLearningStates`, `exportJson/importJson`, `probeAdapter`; `SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_URL` + secret/publishable, `SUPABASE_POSTGRES_URL`/`POSTGRES_URL`; `LEARNING_STORE=postgres` |
+| `lib/learning-storage.js` | Hibrit kalıcı hafıza | `createHybridStore`, IndexedDB/localStorage/bulut adaptörleri, `mergeLearningStates`, `exportJson/importJson`, `probeAdapter`; `SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_URL` + gizli anahtar (tek bulut, v351) |
+| `lib/learning-rotation.js` | Öğrenerek kaydırma (v351) | Yerli/yabancı ayrı pencere; sonuç önce kalıcı özete işlenir, işlenmemiş bülten silinmeden önce öğrenilir, sonra pencere kayar |
 | `lib/robot-telemetry.js` | Karar defteri | 29 robotun ham delta/etiket/bayrağı (`captureBotDeltas`), Baş Orkestratör kupon/tek/banko/bütçe snapshot'ı; girdi mutasyonsuz |
 | `lib/learning-engine.js` | İstatistiksel öğrenme | Yerli/yabancı izole havuzlar, robot karnesi, EWMA (adım ±%15, katsayı 0.50–1.50, 3 örneklem), orkestratör sapması, kök neden, walk-forward, yabancı HP/İdman kompanzasyonu |
 | `lib/learning-diagnostics.js` | Teşhis | WRITE→READ→VERIFY→PERSIST→CLEANUP hafıza testi + kronolojik eğitim/test doğruluk testi |
 | `lib/six-of-six-optimizer.js` | 6/6 kapsama | Riskli ayakta tek at engeli, AGF/model mutabakatı, 4–6 at hedefi, 5/6 kök neden derinliği, canlı tazeleme; kupon matematiğine dokunmaz |
-| `lib/bulletin-auto-feeder.js` | Ham bülten hafızası | Normal analizde ham bülten + at metrikleri + 29 robot/orkestratör kararlarını saklar; sonuç yapıştırılınca tarih/hipodrom/kazanan ile eşler; saf, saat enjekte edilir |
+| `lib/bulletin-auto-feeder.js` | Ham bülten hafızası | Normal analizde ham bülten + at metrikleri + 29 robot/orkestratör kararlarını saklar; sonuç yapıştırılınca tarih/hipodrom/kazanan ile eşler; pencereyi `learning-rotation` kaydırır; saf, saat enjekte edilir |
 | `lib/race-dynamics-engine.js` | Yarış dinamiği | Gerçek timePace/start/kilo/sınıf/takı/KGS/jokey verisinden rol, tempo senaryosu, taktik niyet ve yerli/yabancı otopsi; veri yoksa `veri-yetersiz` |
-| `api/learning-sync.js` | Bulut senkronu | GET/PUT/DELETE; Postgres tablosu otomatik; Supabase REST; durum ucu tablo/anahtar yoklar (`cloud_table_missing`, `cloud_auth_failed`); yoksa `{cloud:false}` |
+| `api/learning-sync.js` | Bulut senkronu | GET/PUT/DELETE; `lib/cloud-store.js` (Supabase REST); durum ucu tablo/anahtar yoklar (`cloud_table_missing`, `cloud_auth_failed`); yoksa `{cloud:false}` |
 | `tests/*v326*.test.js` | Regresyon | Depolama, telemetri, öğrenme, teşhis, bulut API ve kablolama |
 
 ## 1e. Arayüz Performans Kilidi — `UI_PERF_LOCK` (v326.1)
@@ -300,3 +301,15 @@ etiketi), `lib/v290-locks.js` (5+ at: kaos bayrağı yoksa `wide` / "Geniş tara
 - `FOREIGN_ENGINE_LOCK`: `foreign-engine-1.2.0`. `DOMINANT_ODDS_MAX` kaldırıldı.
 - **Kapı:** bu kurallardan biri değişecekse önce `npm run blind:gate` çalışır; yerli ve yabancıda
   6/6, 5/6+ ve tek isabeti v350 satırının altına düşen değişiklik yayına alınmaz.
+
+## 12. v351.0 — Tek bulut kapısı, öğrenerek kaydırma ve temiz arşiv
+
+- Puanlama ve kupon çekirdeği (dondurulmuş 20 dosya) **değişmedi**. `CORE_LOCK.json` içinde yalnız
+  öğrenme katmanının üç dosyası onaylı güncellendi: `lib/learning-storage.js`,
+  `lib/learning-engine.js`, `api/learning-sync.js`.
+- `lib/cloud-store.js` Supabase'e tek erişim kapısıdır; başka dosya doğrudan `/rest/v1/` çağırmaz.
+  `lib/archive-store.js` yarış arşivinin tek okuma/yazma kapısıdır.
+- `lib/learning-rotation.js`: öğrenilmeyen ham bülten pencereden **çıkamaz**.
+- `import-tjk-history.js`: at numarası programla doğrulanamayan koşu arşive yazılmaz.
+- Günlük model görevi yalnız rapor üretir (`activation: blind-gate-required`); ağırlık değişikliği
+  `npm run blind:gate` geçmeden yayımlanmaz.

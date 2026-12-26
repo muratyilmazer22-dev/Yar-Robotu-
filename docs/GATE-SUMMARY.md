@@ -2,45 +2,47 @@
 
 Bu dosya `npm run gate:summary` tarafından üretilir. Arşiv büyüdükçe (yeni `data/archive-domestic.json.gz`) zamanlanmış iş yeniden çalışır ve yalnızca ölçümler değişince yeni bir geçmiş satırı ekler. Elle düzenlemeyin.
 
-- Üretildi: 2026-12-26T18:05:08.227Z
-- Arşiv: 1349 satır · 1349 puanlanan koşu · 290 havuz · 2026-09-06 → 2026-12-06
-- Parmak izi: `fb56aadd3c834a3a`
-- Özet: model piyasayı geçmiyor · canlı 5/6+ tüm arşiv %19.31 · test %15.03 · kupon değişikliği gerekçesiz · sinyal kapsamı hazır 0/3
+- Üretildi: 2026-12-26T23:49:33.489Z
+- Arşiv: 2008 satır · 2008 puanlanan koşu · 471 havuz · 2026-09-01 → 2026-12-26
+- Parmak izi: `fc76ac18c7a21353`
+- Özet: model piyasayı geçmiyor · canlı 5/6+ tüm arşiv %21.87 · test %21.43 · kupon adayı HAZIR · sinyal kapsamı hazır 3/3
 
 ## Model vs piyasa
 
 | | top-1 | top-3 |
 | --- | --- | --- |
-| Model | 29.4% | 61.09% |
-| Piyasa | 30.27% | 63% |
+| Model | 30.67% | 61.34% |
+| Piyasa | 31.73% | 64.33% |
 
-Eşleşmiş McNemar: top-1 p=0.3337 · top-3 p=0.0722 · hüküm: **model piyasayı geçmiyor**
+Eşleşmiş McNemar: top-1 p=0.1056 · top-3 p=0.0001 · hüküm: **model piyasayı geçmiyor**
 
 ## Kupon (canlı vs adaylar)
 
 | Politika | Tüm arşiv 4/6+ · 5/6+ · 6/6 | Test 4/6+ · 5/6+ · 6/6 |
 | --- | --- | --- |
-| live | 49.66% · 19.31% · 3.45% | 45.1% · 15.03% · 2.61% |
-| union | 45% · 18.85% · 4.23% | 38.85% · 16.55% · 4.32% |
-| market | 45.7% · 18.75% · 3.52% | 38.97% · 16.91% · 2.94% |
-| break | 46.21% · 19.66% · 3.45% | 39.87% · 18.95% · 3.27% |
+| live | 48.83% · 21.87% · 5.94% | 47.48% · 21.43% · 7.14% |
+| union | 52% · 22.12% · 5.65% | 47.39% · 19.91% · 6.16% |
+| market | 50.48% · 21.88% · 6.25% | 47.06% · 19.61% · 6.37% |
+| break | 54.78% · 23.57% · 5.52% | 54.62% · 22.69% · 6.3% |
 
-Eşleşmiş test: union-vs-live 5/6+ p=1 · market-vs-live p=1 · break-vs-live p=0.2101
+Eşleşmiş test: union-vs-live 5/6+ p=0.2962 · market-vs-live p=0.2005 · break-vs-live p=0.7493
 
-Kupon adayı: **hazır değil (in-sample fark dış örnekleme taşınmıyor)** · gizleme doğrulandı
+Kupon adayı: **HAZIR (test yarısında anlamlı)** · gizleme doğrulandı
 
 ## Sinyal kapsamı (KGS / form / En İyi D.)
 
 | Sinyal | At | Koşu | Gün | Hazır | Hüküm |
 | --- | --- | --- | --- | --- | --- |
-| kgs → restFit | 0 | — | — | hayır | yetersiz (0 at / 0 koşu / 0 gün) |
-| form → form | 0 | — | — | hayır | yetersiz (0 at / 0 koşu / 0 gün) |
-| bestTime → bestTimeFit | 0 | — | — | hayır | yetersiz (0 at / 0 koşu / 0 gün) |
+| kgs → restFit | 20194 | — | — | evet | KANIT YOK: ağırlık 0’da / mevcut ağırlıkta kalır |
+| form → form | 20194 | — | — | evet | KANIT YOK: ağırlık 0’da / mevcut ağırlıkta kalır |
+| bestTime → bestTimeFit | 11954 | — | — | evet | kapsam var, walk-forward sonucu yok |
 
 ## Geçmiş (yalnızca ölçüm değişince büyür)
 
 | Tarih | Satır | Havuz | Model top-3 | Piyasa top-3 | Canlı 5/6+ | Test canlı 5/6+ | Aday |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 | 2008 | 471 | 61.34% | 64.33% | 21.87% | 21.43% | HAZIR |
+| 2026-12-26 | 2008 | 471 | 61.65% | 64.33% | 22.08% | 21.43% | HAZIR |
 | 2026-12-26 | 1349 | 290 | 61.09% | 63% | 19.31% | 15.03% | hayır |
 | 2026-12-25 | 1349 | 290 | 61.09% | 63% | 20.29% | 16.67% | hayır |
 | 2026-12-23 | 1349 | 290 | 61.01% | 63% | 20.73% | 18.88% | hayır |

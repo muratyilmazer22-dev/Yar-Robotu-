@@ -5,49 +5,44 @@
     ".github/workflows/ci-lock.yml": "8330606194e5918ef0e0caf346146bd45fca5869b7e54a9981a392362b1dc07b",
     ".github/workflows/gate-summary.yml": "7d6cce886abb590bce25be7a09b05f434bde757bc30693c7b6293320c7db12c6",
     ".github/workflows/health-check.yml": "2afb7e4662676f34957e4b9f021c61e3faf244d141e25fc3fe8ca4ef464add17",
-    ".github/workflows/import-tjk.yml": "be91a710d7359249d9660f407888c24dd9da7470351a28e55e0123b49a247464",
     ".github/workflows/pages-sync.yml": "51e7704ab83d870dd9920bc0065bb90901e56eedbaacba2174f5d92c90205688",
     ".github/workflows/regression-lock.yml": "9eb7e33501c9e71bbbaaf27e5661f8f4efb3182df2f1fdac45c4196960fcdc51",
     ".github/workflows/test.yml": "ac8ee5ebed3f4cab697bd50620a5bb1d7aa782956119d3790cc8eba3cc6abfe2",
     "api/astra-orchestrator.js": "69f4671480f85e9dd2d6b8eea3e6b02badc9a98035c790572752b8ff3aa7b0c6",
-    "api/backtest.js": "c8ea4ea571c9744805235c5e31d084c5e2988209cfad574b407e4a29437e465f",
-    "api/gateway.js": "1dd78a854447995a0203a0a0797f0175317889fefc203acc5d432b17a315f753",
-    "api/learning-sync.js": "f0a9ddaa320d81e3b264791901b0186340b9e08a70f328a365907d885dcaac29",
-    "api/model-refresh.js": "45012de5f6bea1fe333863d88f58c808ece8f34e2fb2d5e438ed95978bf3f229",
+    "api/backtest.js": "99fa4ee592fd57dfaab85812fa779b50178d96fbc614f2b50c3502b826defc03",
+    "api/gateway.js": "c411ef364699e754c948969e3afdf372527d8b604fbaa8a1bfdf7475f0b62f49",
+    "api/learning-sync.js": "ad1ace13a9b9b9ffed15dc86b182b29e225a83b6a4af7115fb4602025489ace4",
+    "api/model-refresh.js": "e0b60d864d0ed062d892bbc8d6421e23593098343d07206057e87d136ca7ec1e",
     "api/result-image-ocr.js": "f114459614e49549000479a0661dcaa2d6d61c90159b3b1f7b229121c201f7ce",
     "api/result-image.js": "80c0e988a99cb4987ee2a5c6e900df974da4848acaf29a5e0647814fbd97943f",
-    "api/user-ancestors.js": "82443713d19b89c3fbc2ec4e7a442cf08d15897bbba7f1e5b06b400c02a2f2c2",
-    "api/user-memory.js": "e9b1e514d58c6f6c6a81203874359f460631045c012ad41b95a27fa885927dde",
+    "api/user-ancestors.js": "814bf68ec59ddfae233df98d73c06c9d95530f7f1d829ace14b4755cee6f9a49",
+    "api/user-memory.js": "e946602c06d0001880504d52b60303cd3d23aeceeef03e47a13a780d6a3f90a9",
     "aygir_veritabani.json": "0ec9de5663a83ef9ea40bec5988601fae7d6f1953e40add9563747c6cbdfb28a",
     "class-history.js": "f1113ee994c469b439af8c1e48443986bc3e6cbea98c1d456f6b1680ad334d66",
     "config/rules.json": "394dbc7ced8bb31e1daad1ce9f82119795ed96e26a8578571b2b66c6d9efff65",
-    "db/migrations/20261207_core_tables.sql": "a1d46f108dfbb00d59d2a9f9a1f1cd409fe8eb3938402eca053d82c620efde8f",
-    "db/migrations/20261211_program_snapshots.sql": "2d3a85c0cc42a8081b2972a2f798da0d2c09fc410d137b7f1ee7842c89d2958e",
-    "db/migrations/20261221_learning_state.sql": "b214f715c34af7fbaa7d23205145e07a07a005889be2ab71864886de9112fa28",
-    "firebase-memory-loader.js": "9f7d40f9fe4501be650361d35a07d01ea29dc8135d3c83683ff05bea46cfb40a",
+    "db/migrations/20261221_learning_state.sql": "b6c6ab38692e9a52ae95b3ac621b322855945dff528b417eda820450014a5405",
+    "firebase-memory-loader.js": "b7ed0d20a09daa45afa4355aa515e291ca9c46bf752547555ca6d16d94366369",
     "firestore.rules": "8ac251827789ba4a12b87306056917bdcb8281620c3b96662a6a89f0473b5db1",
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
-    "import-tjk-history.js": "5deec576582f24bac63e6885f9dc6f5ccce0e0a34bbf0eb20bec9596e9584331",
-    "index.html": "e416e49c79d953942a3a107b2893979ca907cb9921c69a0fb336e4d56a3070af",
+    "import-tjk-history.js": "b5cb0662d74ec33df73cbc6f97395ccc461a6f5ad27a756d85aae8237260a5c1",
+    "index.html": "60b68632132491dcb1d82efc45c3647460203ab6ba9ff3065494d57cd02d3cf0",
     "lib/active-track.js": "2aaea7f3df12f5e7bf570991043a3923c44c2c3036a7b6588d10503edb480ba6",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "600f0407de583695bf2a07dd7e088b38199916f166d5ae48c8404bbd62eaebc5",
-    "lib/archive-enrichment.js": "de3d27d9dcc8a54596a87eb22b319f2c333c0da039c0364a3328a56fd12dc04e",
+    "lib/archive-enrichment.js": "b47f0a284ee49862fa3e288ad8a238e7d54cc91699f9a17cb38b881c6bb99ffb",
     "lib/archive-file.js": "8ed485af1762df63839394a77e339107896360c4b678ce2205c6c02f64152726",
     "lib/archive-learning-report.js": "63cfa97b2b6825710447ccb897e49092b250690fb24685eb5848965293dfa3f9",
     "lib/archive-normalization.js": "48339b0e3faa86018282d14b81d5b405b4673b48220455049a423d08820596b0",
-    "lib/archive-numbering-report.js": "70f84cfbe6bc3e05e5ae4dba0c993fdc2beea58403d9b21165da578aba7dee73",
     "lib/archive-numbering.js": "779d7b1af052029003ff6664fd6f6b907a7e9931e9295b8458c38acae9a42293",
-    "lib/archive-quality-summary.js": "f18eac106dc4cd052079d1b4f9320e41d37d37aa3dc47d2ef10d290d24bd17f0",
-    "lib/archive-quality.js": "23936a266846e446d0ad2a5ac9cc61378baadd6f201ea31fae2c7764e28ba3f2",
-    "lib/archive-repair-db.js": "b6b5841447f7c24ef5b78c54b4b2e30445db52ea531ff4c0cfae8d1488f79948",
-    "lib/archive-repair.js": "2abb1a6d6d9e98efb0f63e05b3e7b415e054f5ba95ead2103a7026d58fc2c33b",
+    "lib/archive-quality-summary.js": "1b66308746a905d7ab7beaa9d5d0fd9980756c37b454d128aa58b6ffb92eead5",
+    "lib/archive-quality.js": "76a1405161bc42e363955c0ae457365d062f25154540b82a0b9bd8c938730840",
     "lib/archive-scoring.js": "468716507bf1303e402c8aecab5aae22d57f7f3dc87cabd6e2611270c3a068a9",
+    "lib/archive-store.js": "aaa1cce1542b8e1c61850d523c49fb210a7c6d483cadf30c2a941f4c27bf5176",
     "lib/archive-validation.js": "8d90a92ab40878fd9b16b144fddd6f875f52869e0a02bf0e55feedd351aea98f",
     "lib/astra-orchestrator.js": "67067032e84ef743872051ead14f3ffbb7ccf5aad68b050bc64de32f033ca7c8",
     "lib/audit-report.js": "7ca5f45a1a91da3b6d95632ba1c771d83d0ff127b44aacfad8e5940ae038275a",
-    "lib/automatic-learning.js": "0a6b011d7a18d7d4b0b0c6d595697761dcd640193671865117d2953ba7c5ae5d",
+    "lib/automatic-learning.js": "b2e7743294dfeef662c6b7e7b87718c38b7e10e2afe41226c3ea7d0a528c5db4",
     "lib/autonomous-mesh/apprentice-weight-bot.js": "c4c9add192a59621ddeeea3902c1c5d14308e461af59d212bc76ab97132a3b05",
     "lib/autonomous-mesh/blind-trainer-bot.js": "a7fb8f567b39163519ae49cffffd62710ecd036ed783dedc0b402ef369428015",
     "lib/autonomous-mesh/budget-balancer-bot.js": "8c486da6c6ee752c1af4d2b4f818db7bd14f554b0d1e3ccd241ed0459400e5b9",
@@ -85,14 +80,15 @@
     "lib/backtest-metrics.js": "1c1dbba842f21a1875aa91fc1f4116ef11d631c2e2e4e1c68687c0362c55dc90",
     "lib/banko-cap.js": "38548af82cca065ece06ad600f21ed241042b61debefa4ede124a7358e8f32e9",
     "lib/banko-decision.js": "865eeec93dbc17fda97156ee16fa3a5e7fb86eb31ea72070da634a98182a86e2",
-    "lib/bridge-archive.js": "5a717e73755c1c396743125d2667191d970fa97ad9fd95b9d8d577f5e269f530",
-    "lib/bridge-client.js": "4b7241e4223b5a25327edafe210108cefc28ffa8fb64511312c0581c9662fc02",
-    "lib/bulletin-auto-feeder.js": "0c792b9f9ba09f910552b8e73751e16e4d4accafcfc1182a287fcf33fab11c5f",
+    "lib/bridge-archive.js": "2e878c2d04e70784ba03e3df53563a928c5089986edce126f3264434c07a42a0",
+    "lib/bridge-client.js": "ca36b59bbfda104e52aea8b5108f8bdf9b5fcbbf068a57796989be50ef20118c",
+    "lib/bulletin-auto-feeder.js": "32dc6938147f0a014806b380310435f5526ffd3d00540786cf90f2dadcea3081",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
     "lib/bulletin-session.js": "1ffc3276b81f5e85ddef2e40dca5667e0d355198fb176f874b23254af8914a01",
     "lib/bulletin-status.js": "79aa3d718d1ce035cddc34bf071c9c2367ebf5ed9f54a916bb6f806dcc614203",
     "lib/card-origin-guard.js": "25ebf9cd3a605659e94fe7cff91e3a2bb0f32281a3d0da1a6197b8164fe1fc6e",
     "lib/chaos-legs.js": "e2208ea8db11a7b19213ebe155e449654eb017ea56bdec89ad038b4684bca9bf",
+    "lib/cloud-store.js": "7bb4d1bc2b1a63089ea57525c2ec87b82ab2b230289ccac9128ec1bd66b4eb7b",
     "lib/column-allocation.js": "1dfdcd40768219efcd2c0815770a87d9da41d4f000366b6bc6ba24d4c1802386",
     "lib/contextual-learning.js": "e6e63a264af4e4a1e430038d4094012aeda09425dc43fb9ae7726e2af585f247",
     "lib/contextual-reasoning.js": "c5776db49b24c452c5d7a2d4736a202f898b98088dc2c442804cc754de9cffef",
@@ -107,9 +103,6 @@
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/criteria-report.js": "399d3acd5eda93776ee368c52e1e979c258c8db548b29edd872d18f6f73afaf3",
     "lib/data-fallback.js": "e5bf0f26c2ecc23e8d2b589b24722e36e70e84ced9c07162696c55bb5d9a261f",
-    "lib/db/connection-string.js": "61d4061439f0ccc1f7ef67c31bae0912f716c2d1cbea80360a3139ba3d6cd288",
-    "lib/db/index.js": "555bacac4f4e069b77c4803f9c9aa2f3727b327ba2dc5e78be402a94a3ef3e7d",
-    "lib/db/schema.js": "ed0066c57c7d0928873e3d9bda155d9e4dafadaaf4709bcf668d47257a111d16",
     "lib/distance-time-estimate.js": "ef76cc789e16fd4fadd78f64942ebcdee16521f93a809654460cb724cfaf83ca",
     "lib/distance-weight-tracker.js": "5d2064d18d2780dd8170e643bab4d9db698eda472e08c1b19d14baceb346013f",
     "lib/dosage-live.js": "098df2103380796c4146d0396a5fcbc343bb0102f2d3fdc01606926945d7dca1",
@@ -138,9 +131,10 @@
     "lib/intelligence/surprise.js": "8620b609717531ac490b73615d080157c042fb0eb0eb9e5dac1f738b34fc37d8",
     "lib/jockey-pair.js": "987e4c4c40bbe8f2f135087b8d37ff5c0d97add76415af53724dfc8fe846b119",
     "lib/learning-diagnostics.js": "984fd4b4a0241801fe087914bc0af0808b82e0a1bc7816eb8cb5fd25006dc6d9",
-    "lib/learning-engine.js": "0ba1749060e7aed29f9d4a4e5fd0a7901e2da0916e4a79a2977c5dc8ce7048b6",
+    "lib/learning-engine.js": "46ba76620613512a990102110e6563cee6afd17e217a8c5fea42ed741c51f210",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
-    "lib/learning-storage.js": "861e1c0f4bfbba1e4760602a711d8360ae05d9a27f6a2fe8080bda3b02218174",
+    "lib/learning-rotation.js": "6237d7d67d87b26875417ade07f2c59a5ed7e7f8a088a643b0e862f5bff46143",
+    "lib/learning-storage.js": "d71421bbf879ff52e36fba246f4f57a06c43c6ae0fe169f246798c20f5bc7373",
     "lib/live-chain.js": "ec5d4af36dbc7f3ac3ff1a79fb32e4b72b8de6d3046c6fc5cef2234c51d51364",
     "lib/local-astra-core.js": "552b884d0fd91a0232316d3f5e2c72d6112b65dd55f98fd750fd2b1bf410c1ed",
     "lib/maiden-protection.js": "ee87a39985e792209afe5715c5eb2e93d6a1fdee9eb819d4b1237b12dafc8580",
@@ -163,12 +157,11 @@
     "lib/pre-race-check.js": "ba1de460751438420396cdec206bcc3003dba974179719a10e99de375a9e702b",
     "lib/private-result-images.js": "82ca8c242c7bc78b49d77f0f58ac4892174789cc279bbeba9c0f204947f5d17c",
     "lib/probability-calibration.js": "37de888e4b249df0c8f1a046940359ea45c1406b2bacf1aa4dbe98abcf7096e4",
-    "lib/program-fields.js": "f34443dec993b8ce4b1f60d16e4f6e8910182efefcea8eaf1e255b9909936edd",
-    "lib/program-snapshot.js": "279501a3b826fc655dbc1f0a08dba440b3175d7a022aad25fcf9dd1f78dd2d44",
+    "lib/program-fields.js": "cc17bea8740752e3ce38909a13744b0ffe0e11e77d584886b86d834bacd03d7f",
     "lib/race-class-dynamics.js": "66936f8224c8d0113545ff5b2807f370f3bd92f5716aa1be4a89a56ce49ed19c",
     "lib/race-class-hierarchy.js": "39d7fbbbf83b1a198ebaf3bf381daf45435320ef35dd7212197c7c1aad95d904",
     "lib/race-commentary.js": "cc04975b7efe95654362affdfa465bd917fc503f6472f3ff8c9f82e555db3cd4",
-    "lib/race-context.js": "6670f9fb084e868550e3466ffb5495bd9fa9e0ffb56550fa465ce586db143628",
+    "lib/race-context.js": "e82d9196da0af341b8d278bda1073891822721aa496727f04fcfa00d66f27d21",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
     "lib/race-day.js": "568652cd8aa7844a393fe323a412cb02e2d2dd03f1167cf88cf2eee7affa0a51",
     "lib/race-dynamics-engine.js": "faa8124a3de8efdbaddc53984d83dd2b6b8d87c297133b05f81693db6e188d0c",
@@ -180,7 +173,6 @@
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
     "lib/rest-policy.js": "7cb1372d70960ff9366f4ac2716a33da8f7e43393981503e987238e473a3c455",
     "lib/result-context.js": "b8c752eaa2fccc5219cde7685183825982a3ea6c4a9d9841c2892c6d658eaf2d",
-    "lib/result-evidence.js": "ba9d12a21084aadc854e978555707696a0bdf0fe4a5a99550f7074367b4f7a34",
     "lib/result-format-adapter.js": "dc53d4c0bcbe33e1511d2efce0af0d1e40d2dc6730878b4fd9f8087154b781ce",
     "lib/result-identity-guard.js": "12a77254e2c9cdffd7878aa9c1c691feec36dcfcba33cb50e337fade5028cf9c",
     "lib/result-verification.js": "19f4586a7949c87cf4f0bce70f525fefe08892898b0f0db5b078449912684f78",
@@ -188,13 +180,11 @@
     "lib/rules-config.js": "4a7ff5d561a4e0d1923dce8cf855d666a8d2092338cf085da25050078d754f5c",
     "lib/rules-version.js": "e3177b3a22e7cf8db046f0bc888ccffcc009b6b7c5a52aae15cc5a0fc79fcc6a",
     "lib/serverless/firebase-config.js": "7ad5796239e79656e460cfc295a22f4f2a0ad296e0ed3043f7adb98dcbf1dac9",
-    "lib/serverless/gateway.js": "567642ab95e9d8e8f85616c00179dc77563dd54e7292b5270742f4f04d8ff1f4",
-    "lib/serverless/history.js": "1830c4e3bfd1f9706335d9570c537a445fc8d87207504ad17645d19e6464ff9b",
-    "lib/serverless/model-memory.js": "f16021b4b9c431b573f44eb9677daeaef48ea153da631788b6826458b24ec10c",
-    "lib/serverless/race-history.js": "a8883c70a723dcdfd51fccf9927dba4f32779ce4be4f35eb778ccb4f9a421ccd",
-    "lib/serverless/shadow-signals.js": "ef9809630edfed32c019cbe916e4e866692130efe53305bb4017d251f7688da8",
+    "lib/serverless/gateway.js": "973348a367cdd09f1bff299b1953c75440537d63373f5dd06d4d630a067ca1e5",
+    "lib/serverless/history.js": "9e98fb0b70bf8813c5325e37dae9fb3296bef28daa942a7ef47b9a007a24f8e9",
+    "lib/serverless/model-memory.js": "92e16b76572a1a81874dba02135eb899a3cfff0c83b99e78711ef1a5912ddab0",
+    "lib/serverless/race-history.js": "f40957a79c09d55c8ab1fbcfce41f1f13a9ad28877f59eb40360b19b0c18ff28",
     "lib/serverless/workouts.js": "033968e43122d6252cf590128669a68de4f2e8080e760f1efa72fdbeb01b9326",
-    "lib/shadow-signal-learning.js": "281c6a970715c80eff6a218e173e7fa9b4ad3e8b9ced6e31e898635eea51559d",
     "lib/sire-profiles.js": "1ce4fd9c6dacb44908364043d3ba8fb4b602e210f3416d3530f065f57049e5b8",
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
     "lib/six-leg-plan-backtest.js": "b734ffd518d92d54bada5d58a78b694bbaebf0084917087fbea59303722f1320",
@@ -205,9 +195,8 @@
     "lib/statistics.js": "25285eb8ee91a662aa651a271e67e9d227e7cc0175eaae1f13be1360d7ab9b64",
     "lib/system-lock.js": "a2a90a35c52b85c3fabb93d869091c2f4b471d1e099058d3298053e1fd1e223f",
     "lib/tempo-proxy.js": "5669252c5585472a094b32a11e8688ad83626b88c44e5a6a84a2e1fb39787a85",
-    "lib/tjk-archive.js": "63011685872201a4142fd655e25ac26c78142d761e43a7c5b5a2f456ed535964",
-    "lib/tjk-csv.js": "debcfa80bd2973d8dfcca01c6250184ac7c2e0bdbef4465fdb6b90ca6d5e16d5",
-    "lib/tjk-sync.js": "23780be175a465cfc5a36d902156da71adc020ec5f82d9fd61ebab664e938ee7",
+    "lib/tjk-csv.js": "3890531fdc39ee09ea8edb3999f846045274e282d8a3cf8370eb9b34e5a56e5d",
+    "lib/tjk-sync.js": "c66398322b3d72fd4db3e34747fd8f30eb58287aa507ceaf9692f8d023a61209",
     "lib/tr-lower.js": "16c3555d22f333e70c987600fa4a64913b10e3aeedde0e27e684cb0cdc1dda0d",
     "lib/unit-price.js": "2109d1aadd303e17a58e749248b50deff3fcd4393d3476eebf279a51b8e6f1b4",
     "lib/v290-locks.js": "3b88ed70499d4fffa45080e46715dcc16ac402e7a593f053daa3a23aac1cd697",
@@ -217,39 +206,31 @@
     "lib/v345-kasa-guard.js": "63e72ab71ea835fa01b95256b857ad36b5a230f3ce71bb02864b98ba87770c72",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
-    "lib/walk-forward-store.js": "d05daa283cb28b477bacd7c03b3260ab636d5a639f9bad37643defeee179b3f4",
+    "lib/walk-forward-store.js": "ba8075ccc9fc7ec092646b9cb7301727e93e458f4aee78add0d106c7a4ab590f",
     "lib/workout-bulletin.js": "5dc547985ad290d40dfaa46a32080b6bcf71b945c4900757f0d7efcea6e52e3c",
     "lib/workout.js": "4fa6421d3c46aeaf7ef9060e206e67d44c088f7672d52fc3f8e6a7de701ed778",
-    "manifest.webmanifest": "8b274eb8ec470e64514a14cbffe5200a5073e9c8f328ce48e0ab8605ef4d6641",
-    "package-lock.json": "00f702df9f33c114ae08289d887c1f3e3cbc48d8883aeca7c8bcd23f4ab80bf7",
-    "package.json": "a159b306bb01122442e4ce1a4294a4da63a427dac07057a5c9b9f48b3655e0a9",
+    "manifest.webmanifest": "bb447b1b0ce44b44d1f3ce1b3535760d8d2c30fd2d38c2325bd64ca03a1a188a",
+    "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
+    "package.json": "9cf3bea2cc7fcb6134442007ef49746d08967d94d98b30d125c689cbbedd05fd",
     "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
-    "repair-archive.js": "71c0cbca470103fa16ebffbc3781cdfb38d07d43b413739316fa3fa9fbcfe2d0",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "fe0e4591e2ff372f5fd1ee348525a1e5accc04aa7e7ed514dc3d5d8b857aac29",
-    "scripts/apply-migrations.js": "53a6bec5e2635498b3a7b38eafebc49aece44f2438a3e6b6ec36fbb7afa309f9",
+    "script.js": "393264e0bfb7dabcb008ac94e6601c89df396bbe9f6b3d04a81a8aa69684d4d1",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
-    "scripts/audit-archive-countries.js": "5bf28dcc0f955da89f7f48a66140c93a76a9137dad3e86a7b1b9821fffdf02f2",
-    "scripts/backfill-program-fields.js": "c21be5e836cc49dca1a5f4e21f56de11f1044bf3e84017f66e2fcc65b37f472f",
     "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
-    "scripts/blind-gate.js": "643f40060faa718796062a786fdf48eb8fe31d808f82399d117bf083817140f8",
+    "scripts/blind-gate.js": "d10877da9e58fe3acd1d3e422aaf8e2aab3a6bf8a8672d37ea2c72ad71503d6b",
     "scripts/build-check.js": "5ba82f88858108bbb6bb0f0fd128bc1b8b42d485b4fb29a03d6f209511b6cb54",
     "scripts/build-v309-browser.js": "6900f96ee725a54e6799cd9df50bcc1f63c4a9616304da93f47baee9bbbc78fb",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/core-lock.js": "952e46974367c4090235da044246257512e12c1c108dabdb566c48ffce4156da",
     "scripts/coupon-gate.js": "537fb951641c424b588b25517d6d5bc2a2a998f95a6c73b3e4d8db5575ba4ff1",
-    "scripts/debug-tjk-html.js": "a8577da383fc4a02459d70412a3db26aca737651f1f3b83a14e1b1c499015430",
     "scripts/dev-server.js": "f706768959d625567bb13234a872125915716e1c6b1fd257714f9c3fbb43c1b6",
     "scripts/domestic-weight-audit.js": "7bc371425c0a43916331bb7764cb7afac0fb7d9837fd6cde5d187c1fa0f13d77",
     "scripts/e2e-smoke.js": "cb0b2e2787228a1370681dedfd027f9d442ad338446f2a19094ea91aab2a3718",
-    "scripts/export-archive-file.js": "0e9b5c919fe4f3c0e97dd1afe91a0cb78ed640bcd3a5ef50114e0f71fa4170d4",
+    "scripts/export-archive-file.js": "7c2aed426510ce6e7c9407a56027dcedb09b4e0ace2101068008b7df3a1a7f15",
     "scripts/gate-summary.js": "81447ddaa4dc90dbd07b480a29804878d40bdcc94883d6c1f9883b972f20d919",
-    "scripts/import-foreign-bulletins.js": "7a49908c774aa024c1a88606a51630d3230e43a85e30cc84e14d5c89a5a8050f",
-    "scripts/inspect-bulletin-memory.js": "5dafeae2acbe8db0c237fc29c3f4f1e957d0a68df3d28dd1a3bce380ee312f01",
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/model-gate.js": "421a3e5283487c27c0532c875e10ec5bd736f5710a1780141ce0e5da9f9ea007",
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
-    "scripts/restore-archive-metadata.js": "c10ddae9d50541ba3347c661f16d5a3ec8101203a2208ffc9c586fe91c003146",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
     "scripts/ui-browser-health.js": "e42477c45a8466913245dbcd6c174973b2511c337896906c7b6eb1a76049f8bf",
@@ -257,7 +238,7 @@
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
-    "service-worker.js": "ae209d660b093521a0d0c9d1487e558b9e8b5ea8fc70a13e4b16b6900cf6cc4e",
+    "service-worker.js": "25183b6ff535dbe29b06623aa6aae6211ca675240df581cdeb2809cb873eab5e",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -274,7 +255,7 @@
     "src/engine/v309/prng.ts": "89ec828db0d579b20098fc2c6eefd0d78e8892ccc571c6154757b56f2105cdfe",
     "src/engine/v309/types.ts": "45125bc2de7fd672f35c8b93ad453417e5c78359cfd1d498608321f8aa3046fe",
     "src/engine/v309/workoutSpeedRobot.ts": "87f3f7826b1c1a32c908c9264c3a851f36ccc1f3377167ef830ad132f21b9310",
-    "vercel.json": "d4173b120c8c05ca40ba6cf07bbec1f9cf7ded88cf2fae905b25d4d11b56602a"
+    "vercel.json": "7cbc9ba7cdd9bc3f462a81f9deba532e94bb27c827f5d9b171d4fc9f7883cff2"
   },
   "approvals": [
     {
@@ -9978,6 +9959,307 @@
       "approvedBy": "kullanici",
       "date": "2026-12-26",
       "reason": "v350.0: yenilemede yabancı kart ve puan bağlamı korunur; tarayıcı kapısı yeni varsayılan dağıtıma göre"
+    },
+    {
+      "file": "api/backtest.js",
+      "sha256": "99fa4ee592fd57dfaab85812fa779b50178d96fbc614f2b50c3502b826defc03",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "api/gateway.js",
+      "sha256": "c411ef364699e754c948969e3afdf372527d8b604fbaa8a1bfdf7475f0b62f49",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "api/learning-sync.js",
+      "sha256": "ad1ace13a9b9b9ffed15dc86b182b29e225a83b6a4af7115fb4602025489ace4",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "api/model-refresh.js",
+      "sha256": "e0b60d864d0ed062d892bbc8d6421e23593098343d07206057e87d136ca7ec1e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "api/user-ancestors.js",
+      "sha256": "814bf68ec59ddfae233df98d73c06c9d95530f7f1d829ace14b4755cee6f9a49",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "api/user-memory.js",
+      "sha256": "e946602c06d0001880504d52b60303cd3d23aeceeef03e47a13a780d6a3f90a9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "db/migrations/20261221_learning_state.sql",
+      "sha256": "b6c6ab38692e9a52ae95b3ac621b322855945dff528b417eda820450014a5405",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "firebase-memory-loader.js",
+      "sha256": "b7ed0d20a09daa45afa4355aa515e291ca9c46bf752547555ca6d16d94366369",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "import-tjk-history.js",
+      "sha256": "50357fb1839d8944d05ad1026a87bea5cf872c4abd48d5729419123858356df5",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "index.html",
+      "sha256": "60b68632132491dcb1d82efc45c3647460203ab6ba9ff3065494d57cd02d3cf0",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/archive-enrichment.js",
+      "sha256": "b47f0a284ee49862fa3e288ad8a238e7d54cc91699f9a17cb38b881c6bb99ffb",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/archive-quality-summary.js",
+      "sha256": "1b66308746a905d7ab7beaa9d5d0fd9980756c37b454d128aa58b6ffb92eead5",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/archive-quality.js",
+      "sha256": "76a1405161bc42e363955c0ae457365d062f25154540b82a0b9bd8c938730840",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/archive-store.js",
+      "sha256": "aaa1cce1542b8e1c61850d523c49fb210a7c6d483cadf30c2a941f4c27bf5176",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/automatic-learning.js",
+      "sha256": "b2e7743294dfeef662c6b7e7b87718c38b7e10e2afe41226c3ea7d0a528c5db4",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/bridge-archive.js",
+      "sha256": "2e878c2d04e70784ba03e3df53563a928c5089986edce126f3264434c07a42a0",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/bridge-client.js",
+      "sha256": "ca36b59bbfda104e52aea8b5108f8bdf9b5fcbbf068a57796989be50ef20118c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/bulletin-auto-feeder.js",
+      "sha256": "32dc6938147f0a014806b380310435f5526ffd3d00540786cf90f2dadcea3081",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/cloud-store.js",
+      "sha256": "7bb4d1bc2b1a63089ea57525c2ec87b82ab2b230289ccac9128ec1bd66b4eb7b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/learning-engine.js",
+      "sha256": "46ba76620613512a990102110e6563cee6afd17e217a8c5fea42ed741c51f210",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/learning-rotation.js",
+      "sha256": "6237d7d67d87b26875417ade07f2c59a5ed7e7f8a088a643b0e862f5bff46143",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/learning-storage.js",
+      "sha256": "d71421bbf879ff52e36fba246f4f57a06c43c6ae0fe169f246798c20f5bc7373",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/program-fields.js",
+      "sha256": "cc17bea8740752e3ce38909a13744b0ffe0e11e77d584886b86d834bacd03d7f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/race-context.js",
+      "sha256": "2e303839d25de2ea7ca0e3251a83e12520a32bd581103249b9a29d636c9a31e1",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/serverless/gateway.js",
+      "sha256": "973348a367cdd09f1bff299b1953c75440537d63373f5dd06d4d630a067ca1e5",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/serverless/history.js",
+      "sha256": "9e98fb0b70bf8813c5325e37dae9fb3296bef28daa942a7ef47b9a007a24f8e9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/serverless/model-memory.js",
+      "sha256": "92e16b76572a1a81874dba02135eb899a3cfff0c83b99e78711ef1a5912ddab0",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/serverless/race-history.js",
+      "sha256": "f40957a79c09d55c8ab1fbcfce41f1f13a9ad28877f59eb40360b19b0c18ff28",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/tjk-csv.js",
+      "sha256": "3890531fdc39ee09ea8edb3999f846045274e282d8a3cf8370eb9b34e5a56e5d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/tjk-sync.js",
+      "sha256": "c66398322b3d72fd4db3e34747fd8f30eb58287aa507ceaf9692f8d023a61209",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "lib/walk-forward-store.js",
+      "sha256": "ba8075ccc9fc7ec092646b9cb7301727e93e458f4aee78add0d106c7a4ab590f",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "bb447b1b0ce44b44d1f3ce1b3535760d8d2c30fd2d38c2325bd64ca03a1a188a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "package.json",
+      "sha256": "9cf3bea2cc7fcb6134442007ef49746d08967d94d98b30d125c689cbbedd05fd",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "script.js",
+      "sha256": "ce28df46b624e00b86918fd7a37acfcab5fe900fca425b0a4db64ff206ee0e29",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "scripts/blind-gate.js",
+      "sha256": "d10877da9e58fe3acd1d3e422aaf8e2aab3a6bf8a8672d37ea2c72ad71503d6b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "scripts/export-archive-file.js",
+      "sha256": "7c2aed426510ce6e7c9407a56027dcedb09b4e0ace2101068008b7df3a1a7f15",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "25183b6ff535dbe29b06623aa6aae6211ca675240df581cdeb2809cb873eab5e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "vercel.json",
+      "sha256": "9123a58ed277471364ee4ffcb2b223b1df2eec528743ea2e16e5d01195b1ae2e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 kullanıcı onaylı: tek bulut Supabase (cloud-store, archive-store), öğrenerek kaydırma (learning-rotation), resmî CSV içe aktarımı ve kullanılmayan modüllerin silinmesi. Puanlama ve kupon çekirdeği değişmedi, kör test v350 ile bayt-eşit"
+    },
+    {
+      "file": "import-tjk-history.js",
+      "sha256": "b5cb0662d74ec33df73cbc6f97395ccc461a6f5ad27a756d85aae8237260a5c1",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 son doğrulama"
+    },
+    {
+      "file": "lib/race-context.js",
+      "sha256": "e82d9196da0af341b8d278bda1073891822721aa496727f04fcfa00d66f27d21",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 son doğrulama"
+    },
+    {
+      "file": "script.js",
+      "sha256": "393264e0bfb7dabcb008ac94e6601c89df396bbe9f6b3d04a81a8aa69684d4d1",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 son doğrulama"
+    },
+    {
+      "file": "vercel.json",
+      "sha256": "7cbc9ba7cdd9bc3f462a81f9deba532e94bb27c827f5d9b171d4fc9f7883cff2",
+      "approvedBy": "kullanici",
+      "date": "2026-12-26",
+      "reason": "v351.0 son doğrulama"
     }
   ]
 }

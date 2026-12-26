@@ -3,18 +3,8 @@
 // anahtar/biçim/boyut doğrulaması ve silme.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createLearningSyncHandler, createSupabaseStore, MAX_VALUE_BYTES } = require('../api/learning-sync.js');
-
-function mockRes() {
-  return {
-    statusCode: 200,
-    headers: {},
-    body: null,
-    setHeader(key, value) { this.headers[key] = value; },
-    status(code) { this.statusCode = code; return this; },
-    json(body) { this.body = body; return this; }
-  };
-}
+const { createLearningSyncHandler, MAX_VALUE_BYTES } = require('../api/learning-sync.js');
+const { fakeSupabase, response: mockRes } = require('./helpers/fake-supabase.js');
 
 // v346.2: kayıt yazma/okuma/silme Firebase oturumu ister. Testte sahte doğrulayıcı kullanılır.
 const verifyToken = async (token) => (token.startsWith('uid-') ? token.slice(4) : null);
@@ -30,31 +20,14 @@ test('v326.0 bulut tanımlı değilken API 200 { cloud:false } döner (yerel yol
 });
 
 test('v326.0 Supabase REST yoluyla yazma, okuma ve silme çalışır', async () => {
-  const rows = new Map();
-  const fetchImpl = async (url, init = {}) => {
-    const method = init.method || 'GET';
-    const parsed = new URL(url);
-    if (method === 'POST') {
-      const body = JSON.parse(init.body);
-      rows.set(body.owner_key, { value: body.value, updated_at: body.updated_at });
-      return { ok: true, status: 201, json: async () => [body] };
-    }
-    if (method === 'DELETE') {
-      const key = decodeURIComponent(parsed.searchParams.get('owner_key') || '').replace(/^eq\./, '');
-      rows.delete(key);
-      return { ok: true, status: 204, json: async () => null };
-    }
-    const key = decodeURIComponent(parsed.searchParams.get('owner_key') || '').replace(/^eq\./, '');
-    const row = rows.get(key);
-    return { ok: true, status: 200, json: async () => (row ? [{ value: row.value, updated_at: row.updated_at }] : []) };
-  };
-  const env = { SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'secret' };
+  const { rows, env, fetchImpl } = fakeSupabase();
   const handler = createLearningSyncHandler({ env, fetchImpl, verifyToken, clock: () => 1766000000000 });
 
   const statusRes = mockRes();
   await handler({ method: 'GET', headers: {}, query: {} }, statusRes);
   assert.equal(statusRes.body.cloud, true);
   assert.equal(statusRes.body.provider, 'supabase');
+  assert.equal(statusRes.body.keyKind, 'secret');
 
   const putRes = mockRes();
   await handler({ method: 'PUT', headers: signedIn(), query: { key: 'learning-state' }, body: { key: 'learning-state', value: { samples: { races: 4 } } } }, putRes);
@@ -92,8 +65,8 @@ test('v326.0 Supabase REST yoluyla yazma, okuma ve silme çalışır', async () 
 });
 
 test('v326.0 API geçersiz anahtar, eksik gövde ve aşırı boyutu reddeder', async () => {
-  const fetchImpl = async () => ({ ok: true, status: 200, json: async () => [] });
-  const handler = createLearningSyncHandler({ env: { SUPABASE_URL: 'https://x', SUPABASE_SERVICE_ROLE_KEY: 'k' }, fetchImpl, verifyToken });
+  const { env, fetchImpl } = fakeSupabase();
+  const handler = createLearningSyncHandler({ env, fetchImpl, verifyToken });
   const invalidKey = mockRes();
   await handler({ method: 'GET', headers: {}, query: { key: 'kötü anahtar!' } }, invalidKey);
   assert.equal(invalidKey.statusCode, 400);
@@ -117,8 +90,13 @@ test('v326.0 LEARNING_SYNC_TOKEN tanımlıysa yetkisiz istek reddedilir', async 
 });
 
 test('v326.0 Supabase tablosu yoksa açıklayıcı 503 döner (sessiz veri kaybı yok)', async () => {
-  const store = createSupabaseStore({ url: 'https://x', key: 'k', fetchImpl: async () => ({ ok: false, status: 404, json: async () => ({}) }) });
-  await assert.rejects(() => store.get('learning-state'), (error) => error.code === 'cloud_table_missing');
+  const cloud = fakeSupabase();
+  cloud.fail({ status: 404 });
+  const handler = createLearningSyncHandler({ env: cloud.env, fetchImpl: cloud.fetchImpl, verifyToken });
+  const res = mockRes();
+  await handler({ method: 'GET', headers: signedIn(), query: { key: 'learning-state' } }, res);
+  assert.equal(res.statusCode, 503);
+  assert.equal(res.body.code, 'cloud_table_missing');
 });
 
 test('v326.2 NEXT_PUBLIC Supabase adlarıyla durum ucu tabloyu yoklar; eksik tablo cloud:false döner', async () => {

@@ -140,8 +140,8 @@ test('v326.0 bulut tanımlı değilse hibrit depo yalnız yerel adımları rapor
 
 test('v326.0 bulut yapılandırması ortam değişkenlerinden doğru okunur', () => {
   assert.deepEqual(storage.cloudConfig({}), { provider: null, configured: false });
-  assert.equal(storage.cloudConfig({ POSTGRES_URL: 'postgres://x' }).provider, 'postgres');
-  assert.equal(storage.cloudConfig({ DATABASE_URL: 'postgres://x' }).provider, 'postgres');
+  // v351: tek bulut Supabase'dir; eski doğrudan PostgreSQL adresleri artık okunmaz.
+  assert.equal(storage.cloudConfig({ POSTGRES_URL: 'postgres://x', DATABASE_URL: 'postgres://x' }).configured, false);
   assert.equal(storage.cloudConfig({ SUPABASE_URL: 'https://x', SUPABASE_SERVICE_ROLE_KEY: 'k' }).provider, 'supabase');
   assert.equal(storage.cloudConfig({ SUPABASE_URL: 'https://x' }).configured, false);
 });
@@ -164,13 +164,6 @@ test('v326.2 Supabase NEXT_PUBLIC adları ve yeni secret/publishable anahtarlar�
   assert.equal(secret.key, 'sb_secret_test');
   assert.equal(secret.keyKind, 'secret');
 
-  const both = storage.cloudConfig({
-    SUPABASE_URL: 'https://supabase.example',
-    SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_test',
-    DATABASE_URL: 'postgres://neon.example/db'
-  });
-  assert.equal(both.provider, 'supabase');
-
   const precedence = storage.cloudConfig({
     SUPABASE_URL: ' https://supabase.example ',
     SUPABASE_SERVICE_ROLE_KEY: 'old-service-role',
@@ -179,14 +172,6 @@ test('v326.2 Supabase NEXT_PUBLIC adları ve yeni secret/publishable anahtarlar�
   assert.equal(precedence.url, 'https://supabase.example');
   assert.equal(precedence.key, 'sb_secret_new');
   assert.equal(precedence.keyKind, 'secret');
-
-  const forced = storage.cloudConfig({
-    SUPABASE_URL: 'https://supabase.example',
-    SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_test',
-    DATABASE_URL: 'postgres://neon.example/db',
-    LEARNING_STORE: 'postgres'
-  });
-  assert.equal(forced.provider, 'postgres');
 });
 
 test('v326.0 modül kaynağı DOM/ağ/Math.random içermez; depolama adaptörleri enjekte edilir', () => {
@@ -197,5 +182,5 @@ test('v326.0 modül kaynağı DOM/ağ/Math.random içermez; depolama adaptörler
   assert.match(source, /createCloudAdapter/);
   assert.match(source, /createHybridStore/);
   assert.match(source, /SUPABASE_URL/);
-  assert.match(source, /POSTGRES_URL/);
+  assert.doesNotMatch(source, /POSTGRES_URL|DATABASE_URL/);
 });

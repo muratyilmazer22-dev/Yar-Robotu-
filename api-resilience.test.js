@@ -20,72 +20,34 @@ test('backtest identity handles archive no/number fields and normalizes fallback
   assert.equal(identity({ name: '  Vıctory—Gallop  ' }), 'name:VICTORY GALLOP');
 });
 
-test('backtest classifies a wrapped connection failure as unavailable and never echoes the SQL', () => {
-  const { classifyBacktestError } = require('./api/backtest');
-  const wrapped = Object.assign(new Error('Failed query: select "race_date" from "race_history"'), {
-    cause: Object.assign(new Error('Connection terminated due to connection timeout'), { code: 'ETIMEDOUT' })
+test('backtest and race history serve the committed archive when Supabase is unreachable', async (t) => {
+  const { clearArchiveCache } = require('./lib/archive-store');
+  const names = ['SUPABASE_URL', 'SUPABASE_SECRET_KEY'];
+  const saved = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+  const originalFetch = global.fetch;
+  Object.assign(process.env, { SUPABASE_URL: 'https://kapali.example', SUPABASE_SECRET_KEY: 'sb_secret_test' });
+  global.fetch = async () => { throw new Error('ağ kapalı'); };
+  clearArchiveCache();
+  t.after(() => {
+    global.fetch = originalFetch;
+    for (const name of names) if (saved[name] === undefined) delete process.env[name]; else process.env[name] = saved[name];
+    clearArchiveCache();
   });
-  const unavailable = classifyBacktestError(wrapped);
-  assert.equal(unavailable.status, 503);
-  assert.equal(unavailable.body.code, 'neon_unavailable');
-  assert.doesNotMatch(JSON.stringify(unavailable.body), /select|race_history|Failed query/i);
-  const generic = classifyBacktestError(new Error('Failed query: select "race_date" from "race_history"'));
-  assert.equal(generic.status, 500);
-  assert.equal(generic.body.error, 'Backtest failed.');
-  assert.doesNotMatch(JSON.stringify(generic.body), /select|race_history/i);
-  assert.equal(classifyBacktestError(Object.assign(new Error('quota exceeded'), { code: '53000' })).status, 503);
-});
 
-test('backtest serves the committed archive file when the database is not configured', async () => {
-  const saved = {
-    DATABASE_URL: process.env.DATABASE_URL,
-    SUPABASE_POSTGRES_URL: process.env.SUPABASE_POSTGRES_URL,
-    SUPABASE_POSTGRES_URL_NON_POOLING: process.env.SUPABASE_POSTGRES_URL_NON_POOLING
-  };
-  delete process.env.DATABASE_URL;
-  delete process.env.SUPABASE_POSTGRES_URL;
-  delete process.env.SUPABASE_POSTGRES_URL_NON_POOLING;
-  try {
-    const handler = require('./api/backtest');
-    const response = responseRecorder();
-    // v253: onarılmış export tam olduğu için veritabanı olmadan da dosyadan çalışır.
-    // Örnek küçük tutulur (limit 60) ki test yavaşlamasın; tam koşu ayrı doğrulanır.
-    await handler({ method: 'GET', query: { limit: '60' } }, response);
-    assert.equal(response.statusCode, 200);
-    assert.equal(response.body.archiveSource, 'file');
-    assert.ok(response.body.evaluatedRaces >= 30, `dosyadan örnek gelmeli (${response.body.evaluatedRaces})`);
-    assert.equal(response.body.sampleLimit, 60);
-    assert.ok(response.body.analysisEligibleRaces >= 30);
-    assert.ok(response.body.qualityExcludedRaces >= 0);
-  } finally {
-    for (const [key, value] of Object.entries(saved)) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
-  }
-});
+  const backtest = responseRecorder();
+  await require('./api/backtest')({ method: 'GET', query: { limit: '60', scope: 'domestic' } }, backtest);
+  assert.equal(backtest.statusCode, 200);
+  assert.equal(backtest.body.archiveSource, 'file');
+  assert.equal(backtest.body.sampleLimit, 60);
+  assert.ok(backtest.body.evaluatedRaces >= 30, `dosyadan örnek gelmeli (${backtest.body.evaluatedRaces})`);
+  assert.ok(backtest.body.analysisEligibleRaces >= 30);
+  assert.match(backtest.body.archiveDataQuality.from, /^2026-/, 'tarih aralığı boş kalmaz');
 
-test('race history reports an unavailable archive instead of throwing on an invalid database URL', async () => {
-  const saved = {
-    DATABASE_URL: process.env.DATABASE_URL,
-    SUPABASE_POSTGRES_URL: process.env.SUPABASE_POSTGRES_URL,
-    SUPABASE_POSTGRES_URL_NON_POOLING: process.env.SUPABASE_POSTGRES_URL_NON_POOLING
-  };
-  process.env.DATABASE_URL = 'not-a-postgres-url';
-  delete process.env.SUPABASE_POSTGRES_URL;
-  delete process.env.SUPABASE_POSTGRES_URL_NON_POOLING;
-  try {
-    const handler = require('./lib/serverless/race-history');
-    const response = responseRecorder();
-    await handler({ method: 'GET', query: {} }, response);
-    assert.equal(response.statusCode, 503);
-    assert.match(response.body.error, /temporarily unavailable/i);
-  } finally {
-    for (const [key, value] of Object.entries(saved)) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
-  }
+  const history = responseRecorder();
+  await require('./lib/serverless/race-history')({ method: 'GET', query: { limit: '5' } }, history);
+  assert.equal(history.statusCode, 200);
+  assert.equal(history.body.length, 5);
+  assert.equal(history.headers['X-Archive-Cloud-Error'], 'cloud_unavailable');
 });
 
 test('firebase config route loads as CommonJS and returns the public web configuration', async () => {
@@ -101,29 +63,5 @@ test('firebase config route loads as CommonJS and returns the public web configu
   } finally {
     if (saved === undefined) delete process.env.apiKey;
     else process.env.apiKey = saved;
-  }
-});
-
-test('an unreachable database falls back to the committed file instead of failing the backtest', async () => {
-  // v253b: classifyBacktestError nesne döndürüyor; string karşılaştırması yüzünden dosya yedeği
-  // hiç çalışmıyordu ve canlıda DATABASE_URL varken backtest 503 veriyordu.
-  const saved = { DATABASE_URL: process.env.DATABASE_URL, SUPABASE_POSTGRES_URL: process.env.SUPABASE_POSTGRES_URL, SUPABASE_POSTGRES_URL_NON_POOLING: process.env.SUPABASE_POSTGRES_URL_NON_POOLING };
-  process.env.DATABASE_URL = 'postgres://u:p@127.0.0.1:1/none';
-  delete process.env.SUPABASE_POSTGRES_URL;
-  delete process.env.SUPABASE_POSTGRES_URL_NON_POOLING;
-  try {
-    delete require.cache[require.resolve('./api/backtest')];
-    const handler = require('./api/backtest');
-    const response = responseRecorder();
-    await handler({ method: 'GET', query: { limit: '40', scope: 'domestic' } }, response);
-    assert.equal(response.statusCode, 200);
-    assert.equal(response.body.archiveSource, 'file');
-    assert.ok(response.body.evaluatedRaces >= 20);
-  } finally {
-    for (const [key, value] of Object.entries(saved)) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
-    delete require.cache[require.resolve('./api/backtest')];
   }
 });

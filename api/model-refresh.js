@@ -1,11 +1,10 @@
 const { timingSafeEqual } = require('node:crypto');
 const { refreshAutomaticModel } = require('../lib/automatic-learning');
-const { repairArchiveDatabase } = require('../lib/archive-repair-db');
 const { syncRecentTjkResults } = require('../lib/tjk-sync');
 const { MODEL_VERSION } = require('../lib/model-version');
 const { computeAndStoreWalkForward } = require('../lib/walk-forward-store');
 
-const STEPS = new Set(['all', 'prepare', 'sync', 'repair', 'refresh', 'walkforward']);
+const STEPS = new Set(['all', 'prepare', 'refresh', 'walkforward']);
 
 function isAuthorized(authorization, secret) {
   if (typeof authorization !== 'string' || typeof secret !== 'string' || !secret) return false;
@@ -18,7 +17,7 @@ function errorCode(error, fallback) {
   return error?.code || error?.name || fallback;
 }
 
-function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syncRecentTjkResults, repair = repairArchiveDatabase, walkForward = computeAndStoreWalkForward, getSecret = () => process.env.CRON_SECRET } = {}) {
+function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syncRecentTjkResults, walkForward = computeAndStoreWalkForward, getSecret = () => process.env.CRON_SECRET } = {}) {
   return async function modelRefreshHandler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -41,13 +40,11 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syn
     const elapsed = () => Date.now() - startedAt;
     let syncResult = null;
     let syncError = null;
-    let archiveRepair = null;
-    let repairError = null;
 
     // Each step is separately callable so one slow step can never starve the next one out of
-    // the 300s function budget: the daily cron runs prepare (sync+repair) and a later cron
+    // the 300s function budget: the daily cron runs prepare (TJK sync) and a later cron
     // runs refresh on its own.
-    if (requested === 'all' || requested === 'prepare' || requested === 'sync') {
+    if (requested === 'all' || requested === 'prepare') {
       const stepStart = elapsed();
       try {
         syncResult = await sync();
@@ -64,24 +61,6 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syn
         fetchedCompleteRaces: syncResult?.fetchedCompleteRaces ?? null,
         writtenRaces: syncResult?.writtenRaces ?? null,
         warningCount: syncResult?.warningCount ?? null
-      };
-    }
-
-    if (requested === 'all' || requested === 'prepare' || requested === 'repair') {
-      const stepStart = elapsed();
-      try {
-        archiveRepair = await repair();
-      } catch (error) {
-        repairError = errorCode(error, 'ARCHIVE_REPAIR_FAILED');
-        console.error('[model-refresh] Archive repair failed:', repairError);
-      }
-      steps.repair = {
-        ms: elapsed() - stepStart,
-        ok: !repairError,
-        error: repairError,
-        scanned: archiveRepair?.scanned ?? null,
-        repaired: archiveRepair?.repaired ?? null,
-        unresolved: archiveRepair?.unresolved ?? null
       };
     }
 
@@ -127,8 +106,6 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syn
           report: model.report,
           sync: syncResult,
           syncError,
-          archiveRepair,
-          repairError,
           walkForward: walkForwardResult,
           walkForwardError,
           steps,
@@ -145,8 +122,6 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syn
           code,
           sync: syncResult,
           syncError,
-          archiveRepair,
-          repairError,
           steps,
           durationMs: elapsed()
         });
@@ -154,12 +129,10 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syn
     }
 
     return res.status(200).json({
-      ok: !syncError && !repairError,
+      ok: !syncError,
       step: requested,
       sync: syncResult,
       syncError,
-      archiveRepair,
-      repairError,
       steps,
       durationMs: elapsed()
     });

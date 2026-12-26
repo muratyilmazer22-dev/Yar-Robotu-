@@ -104,13 +104,18 @@ test('v328.0 ham bülten kayıtları öğrenme durumunda normalize edilir ve bir
   assert.equal(learned.state.bulletins.length, 1);
 });
 
-test('v328.0 kayıt sınırı ve metin bütçesi uygulanır', () => {
+test('v351.0 kayıt sınırını besleyici değil öğrenerek kaydırma uygular', () => {
+  const rotation = require('../lib/learning-rotation.js');
+  const { learningInputs } = require('../lib/memory-compact.js');
   const rows = [];
-  for (let index = 0; index < feeder.MAX_BULLETINS + 5; index += 1) {
+  for (let index = 0; index < rotation.WINDOW_SIZE + 5; index += 1) {
     rows.push({ id: `b-${index}`, text: 'x', textLength: 1, savedAt: `2026-12-01T00:00:${String(index).padStart(2, '0')}.000Z` });
   }
   const normalized = storage.normalizeLearningState({ bulletins: rows });
-  assert.equal(normalized.bulletins.length <= feeder.MAX_BULLETINS, true);
+  assert.equal(normalized.bulletins.length, rows.length, 'normalize sessizce kayıt düşürmez');
+  const { state } = rotation.rotate(normalized, { engine, inputs: learningInputs, now: '2026-12-02T00:00:00.000Z' });
+  assert.equal(state.bulletins.length, rotation.WINDOW_SIZE);
+  assert.equal(state.bulletins[0].id, `b-${rows.length - 1}`);
 });
 
 test('v328.0 otomatik besleyici arayüz ve service worker içinde kablolanmıştır', () => {

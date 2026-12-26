@@ -116,7 +116,7 @@ test('v346 KGS: bültende geçerli KGS varsa arşiv hesabı onu EZMEZ, arşivde 
     program: { distance: 1400, runners: [{ horseNumber: 1, name: 'TARİHLİ' }] },
     results: { runners: [{ horseNumber: 1, finishPosition: place, time: '1.30.00' }] }
   });
-  // Dizi YENİDEN ESKİYE gelir (Neon sayfalama sırası): eski kod `prior.at(-1)` ile EN ESKİ
+  // Dizi YENİDEN ESKİYE gelir (arşiv sayfalama sırası): eski kod `prior.at(-1)` ile EN ESKİ
   // koşuyu "son koşu" sayıp KGS'yi yüzlerce gün şişiriyordu.
   const index = raceContext.createIndex([archiveRow('2026-12-01', 3), archiveRow('2026-01-01', 2)]);
   const context = raceContext.scoreForHorse(index, 'TARİHLİ', { city: 'İzmir' }, '2026-12-13');

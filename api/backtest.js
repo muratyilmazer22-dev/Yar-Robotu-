@@ -1,5 +1,3 @@
-const { and, desc, eq, gte, lte, not } = require('drizzle-orm');
-const { raceHistory, robotMemory } = require('../lib/db/schema');
 const { MODEL_KEY, MODEL_VERSION } = require('../lib/model-version');
 const rulesVersion = require('../lib/rules-version');
 const { analyzeRace, BASE_WEIGHTS, PROBABILITY_SHRINK, raceWinProbabilities } = require('../scoring');
@@ -10,8 +8,10 @@ const { evaluateWalkForward } = require('../lib/advanced-model-evaluation');
 const { walkForwardFingerprint } = require('../lib/walk-forward-report');
 const { readStoredWalkForward } = require('../lib/walk-forward-store');
 const { todayInTurkey } = require('../lib/race-dates');
-const { domesticCondition } = require('../lib/serverless/race-history');
-const { loadBacktestRows } = require('../lib/archive-file');
+const { loadArchive } = require('../lib/archive-store');
+const { createCloudStore } = require('../lib/cloud-store');
+const { filterArchiveRows } = require('../lib/archive-file');
+const { sharedKey } = require('../lib/automatic-learning');
 
 // The walk-forward refits the model for every fold; on the three-month archive that is far more
 // than one request should spend. Reuse the result for a few minutes on the same instance.
@@ -71,44 +71,17 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Use a valid archived date range that does not extend into the future.' });
   }
 
-  let database = null;
   try {
-    ({ db: database } = require('../lib/db'));
-  } catch {
-    database = null;
-  }
-  let archiveSource = database ? 'neon' : 'file';
-
-  try {
-    const scopeCondition = scope === 'domestic' ? domesticCondition : scope === 'foreign' ? not(domesticCondition) : null;
-    const conditions = [gte(raceHistory.raceDate, from), lte(raceHistory.raceDate, to)];
-    if (scopeCondition) conditions.push(scopeCondition);
-    // The archive now holds more than 10k foreign rows. Score the newest bounded sample so the
-    // 120s function can still answer; `sampled` tells the client the sample was capped.
-    let sampledDescending = null;
-    let storedAutomaticModel = null;
-    if (database) {
-      try {
-        sampledDescending = await database.select().from(raceHistory)
-          .where(and(...conditions))
-          .orderBy(desc(raceHistory.raceDate), desc(raceHistory.city), desc(raceHistory.raceNo))
-          .limit(limit);
-        [storedAutomaticModel] = await database.select({ memoryValue: robotMemory.memoryValue }).from(robotMemory).where(eq(robotMemory.memoryKey, MODEL_KEY)).limit(1);
-      } catch (error) {
-        // classifyBacktestError nesne döndürür ({status, code, body}); eskiden string ile
-        // karşılaştırıldığı için koşul her zaman doğruydu ve dosya yedeği hiç çalışmıyordu.
-        const classified = classifyBacktestError(error);
-        if (classified.status !== 503) throw error;
-        database = null;
-        archiveSource = 'file';
-      }
+    const archive = await loadArchive();
+    const archiveSource = archive.source;
+    // Kısmi arşiv (numarası doğrulanmamış satırlar) geri teste girmez.
+    if (!archive.rows.length || !archive.complete) {
+      return res.status(503).json({ error: 'The archive is temporarily unavailable.', code: 'archive_unavailable' });
     }
-    if (!database) {
-      sampledDescending = loadBacktestRows({ from, to, scope, limit });
-      if (!sampledDescending) {
-        return res.status(503).json({ error: 'The archive database is not configured or temporarily unavailable.', code: 'neon_unavailable' });
-      }
-    }
+    // En yeni sınırlı örneklem ölçülür; `sampled` istemciye sınırın uygulandığını söyler.
+    const sampledDescending = filterArchiveRows(archive.rows, { from, to, scope }).slice(0, limit);
+    const cloud = createCloudStore();
+    const storedAutomaticModel = await Promise.resolve(cloud?.get(sharedKey(MODEL_KEY))).catch(() => null);
     const rows = sampledDescending.reverse();
     const normalizedRows = normalizeArchiveRows(rows);
     // Numaralandırma şüphesi olan satırlarda program numarası bitiş sırasıdır; numarayı isme
@@ -118,15 +91,12 @@ module.exports = async function handler(req, res) {
     // The cron precomputes this report; the request only falls back to the 27 s refit when the
     // stored fingerprint does not match the exact sample it is scoring.
     const walkForwardKey = walkForwardFingerprint(analysisRows);
-    let storedWalkForward = null;
-    if (database) {
-      try { storedWalkForward = await readStoredWalkForward({ database }); } catch { storedWalkForward = null; }
-    }
+    const storedWalkForward = await readStoredWalkForward({ store: cloud }).catch(() => null);
     const qualityExclusionReasons = {};
     for (const row of qualityExcludedRows) {
       for (const issue of assessRaceQuality(row).issues) qualityExclusionReasons[issue] = (qualityExclusionReasons[issue] || 0) + 1;
     }
-    const automaticModel = storedAutomaticModel?.memoryValue || null;
+    const automaticModel = storedAutomaticModel?.value || null;
     const acceptedValidation = automaticModel?.lastAcceptedValidation || null;
     const automaticWeights = automaticModel?.weights;
     const hasValidatedAutomaticModel = Boolean(
@@ -501,28 +471,12 @@ module.exports = async function handler(req, res) {
       method: 'Ana rapor sabit temel ağırlıklarla form, piyasa, HP, pedigri, grup seviyesi/bitiriş, sınıf geçmişi, ülke/hipodrom, hava, pist ve derece sinyallerini değerlendirir. Ayrı otomatik-model karşılaştırması yalnızca modelin eğitiminde kullanılmamış, kabul edilmiş ileri tarih doğrulama aralığını kullanır. Walk-forward bölümündeki Plackett–Luce sıralama ölçümleri, mevcut kazanma olasılıklarını at gücü kabul ederek koşullu ilk-üç sıralama olasılığı üretir; ayrı eğitilmiş model değildir ve ana tahmini değiştirmez. Tüm arşiv indeksleri hedef tarihten önceki yarışlarla sınırlandırılır. 30’dan az eşik adayı sonuçları yön gösterici sayılmamalıdır. Sonuçlar kazanma garantisi değildir.'
     });
   } catch (error) {
-    const classified = classifyBacktestError(error);
-    if (classified.status === 503) {
-      console.error('backtest archive error', classified.code, String(error?.cause?.message || error?.message || error).slice(0, 300));
-    }
-    return res.status(classified.status).json(classified.body);
+    console.error('backtest error', error?.code || 'no_code', String(error?.message || error).slice(0, 300));
+    return res.status(500).json({ error: 'Backtest failed.' });
   }
 };
 
-// Drizzle wraps the driver error, so the connection code sits on `cause`; the wrapper message
-// carries the SQL, which must never reach the client.
-function classifyBacktestError(error) {
-  const unavailableCodes = new Set(['ECONNREFUSED', 'ECONNRESET', 'ENOTFOUND', 'ETIMEDOUT', 'EAI_AGAIN', '57P01', '57P02', '57P03', '53000', '53100', '53200', '53300']);
-  const code = String(error?.code || error?.cause?.code || '');
-  const message = String(error?.cause?.message || error?.message || '');
-  if (unavailableCodes.has(code) || /connection url is not configured|must use the postgres|temporarily unavailable|quota|too many connections/i.test(message)) {
-    return { status: 503, code: 'neon_unavailable', body: { error: 'The archive database is temporarily unavailable.', code: 'neon_unavailable' } };
-  }
-  return { status: 500, code: code || 'unknown', body: { error: 'Backtest failed.' } };
-}
-
 module.exports.parseBacktestQuery = parseBacktestQuery;
-module.exports.classifyBacktestError = classifyBacktestError;
 module.exports.identity = identity;
 module.exports.normalizeIdentityName = normalizeIdentityName;
 module.exports.archiveFormScore = archiveFormScore;

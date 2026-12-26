@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const feeder = require('../lib/bulletin-auto-feeder');
+const rotation = require('../lib/learning-rotation');
+const engine = require('../lib/learning-engine');
 const compact = require('../lib/memory-compact');
 const { createServer } = require('../scripts/dev-server');
 
@@ -35,9 +37,10 @@ test('öğrenme kaydı 20 büyük bültende bulut sınırının altında kalır 
       bulletins, text: `kart ${day}\n${'satır\n'.repeat(1500)}`, date: `2026-11-${String(day).padStart(2, '0')}`, city: 'İzmir',
       parsedRaces: races, analysis: races, now: `2026-11-${String(day).padStart(2, '0')}T10:00:00Z`
     }).bulletins;
+    bulletins = rotation.rotate({ bulletins }, { engine }).state.bulletins;
   }
-  assert.ok(size(bulletins) <= 900_000, `boyut ${size(bulletins)}`);
-  assert.ok(bulletins.length >= 10, `kayıt ${bulletins.length}`);
+  assert.ok(size(bulletins) <= rotation.WINDOW_BYTES + 100, `boyut ${size(bulletins)}`);
+  assert.ok(bulletins.length === rotation.WINDOW_SIZE, `kayıt ${bulletins.length}`);
   const oldest = bulletins.at(-1);
   assert.equal(oldest.analysis[0].horses[0].name, 'AT 1');
   const fed = feeder.feedResults({ bulletins, outcomes: [{ date: oldest.date, city: 'İzmir', raceNo: 1, winner: 1 }] });

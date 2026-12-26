@@ -144,14 +144,13 @@ cp .env.example .env.development.local
 | `ASTRA_MODEL` / `ASTRA_FALLBACK_MODEL` | Model adları | `gpt-6.3-astra` / `gpt-4o-mini` |
 | `ASTRA_BASE_URL` / `OPENAI_BASE_URL` | OpenAI uyumlu uç nokta | `https://api.openai.com/v1` |
 | `ASTRA_TIMEOUT_MS` | Sunucu üst sınırı | 50 000 ms (Vercel tavanı 60 s) |
-| `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` | `learning_state` bulut hafızası | Yerel IndexedDB + JSON yedeği |
-| `DATABASE_URL` / `NEON_DATABASE_URL` | Arşiv (Neon/Postgres) | Yerleşik `data/archive-domestic.json.gz` |
+| `SUPABASE_URL` + `SUPABASE_SECRET_KEY` (veya `SUPABASE_SERVICE_ROLE_KEY`) | Yarış arşivi, kişisel hafıza, öğrenme kaydı | Yerleşik `data/archive-domestic.json.gz`, IndexedDB ve JSON yedeği |
 | `apiKey` | Firebase girişi; kişisel hafıza ve bulut öğrenme kaydı | Kayıtlar yalnız bu cihazda kalır |
 | `LEARNING_SYNC_TOKEN` | `/api/learning-sync` yönetici anahtarı (eski ortak kaydı okuma/silme) | Kayıtlar yine korunur: okuma/yazma/silme Firebase oturumu ister |
 | `GEMINI_API_KEY` / `GOOGLE_API_KEY` / `AI_GATEWAY_API_KEY` | Fotoğraftan sonuç okuma (OCR) | OCR kapalı |
 | `BLOB_READ_WRITE_TOKEN` | Sonuç fotoğraflarının özel depolaması | Fotoğraf yüklenmez |
 | `CRON_SECRET` | Cron uçları | Cron çağrıları 401 |
-| `OPENHANDS_BRIDGE_URL` / `..._TOKEN` | **Opsiyonel** dış bülten köprüsü (yabancı sonuçlar) | Köprü hiç çağrılmaz; yabancı satırlar yalnız Neon'dan okunur. `OPENHANDS_BRIDGE_DISABLED=1` ile tamamen kapatılabilir |
+| `OPENHANDS_BRIDGE_URL` / `..._TOKEN` | **Opsiyonel** dış bülten köprüsü (yabancı sonuçlar) | Köprü hiç çağrılmaz; yabancı koşular yalnız yapıştırılan bültenden gelir. `OPENHANDS_BRIDGE_DISABLED=1` ile tamamen kapatılabilir |
 
 **Önemli:** Sırlar yalnız ortam değişkeninde tutulur; hiçbir dosyaya yazılmaz.
 
@@ -166,7 +165,7 @@ cp .env.example .env.development.local
 
 ```bash
 curl -s "https://yaris-robotu.vercel.app/api/learning-sync" | head -c 200
-# → {"cloud":true,"configured":true,"ready":true,"provider":"supabase"}
+# → {"cloud":true,"configured":true,"ready":true,"provider":"supabase","keyKind":"secret"}
 ```
 
 4. Kayıtların korunduğunu doğrulayın; oturumsuz yazma **401 `login_required`** dönmelidir:
@@ -287,4 +286,4 @@ farklıysa araç **exit 2** ile durur.
 | `core:verify` kırmızı | Çekirdek dosya değişmiş | Değişiklik bilinçliyse `--approve`, değilse `git checkout` |
 | Arayüz açılmıyor / eski sürüm | Service worker önbelleği | Sekmeyi kapat-aç + `CACHE_NAME` sürümünü doğrula |
 | Kupon üretilmiyor | Bülten kısmi / engelleyici uyarı | Analiz sekmesindeki gerekçeyi okuyun (kısmi mod 1-5 koşu) |
-| Yabancı bülten “köprü yok” diyor | `OPENHANDS_BRIDGE_*` tanımsız | Beklenen davranış; yabancı arşiv Neon'dan okunur. Köprü zorunlu değildir |
+| Yabancı bülten “köprü yok” diyor | `OPENHANDS_BRIDGE_*` tanımsız | Beklenen davranış; yabancı koşular yapıştırılan bültenden gelir. Köprü zorunlu değildir |

@@ -315,14 +315,6 @@ test('coupon payout and expected return come from the pool-value block, not a de
   assert.doesNotMatch(script, /function featureCoverageOf\(races\)/);
 });
 
-test('the coupon card names the source of its 6/6 estimate', () => {
-  const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  assert.match(script, /function couponProbabilityLabel\(coupon, value\)/);
-  assert.match(script, /marketBased \? "piyasa bazlı" : "model kapsamına göre"/);
-  assert.match(script, /coverages\.every\(\(entry\) => Number\.isFinite\(entry\) && entry > 0\)/);
-  assert.doesNotMatch(script, /`tahmini 6\/6 %\$\{\(probability \* 100\)\.toFixed\(2\)\}`/);
-});
-
 test('the coupon card states what full coverage would cost, from the live coverage note', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   // Coverage cost is rendered inline by coverageCostNote; the old couponCoverageGapLabel was
@@ -354,9 +346,9 @@ test('the archive and learning panels never open with a loading label that canno
   const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
   // Both panels are filled only when an analysis or a manual sync runs, so the opening text must
   // say when they load instead of "yükleniyor…" (which stayed on screen forever on a fresh page).
-  assert.match(html, /id="cloudMemoryArea"[^>]*>Neon kalıcı hafızası, ilk analiz başladığında/);
+  assert.match(html, /id="cloudMemoryArea"[^>]*>Kalıcı yarış arşivi, ilk analiz başladığında/);
   assert.doesNotMatch(html, /id="modelLearningStatus"/);
-  assert.doesNotMatch(html, /Neon kalıcı hafızası yükleniyor/);
+  assert.doesNotMatch(html, /Kalıcı yarış arşivi yükleniyor/);
   assert.doesNotMatch(html, /Öğrenme durumu yükleniyor/);
 });
 
@@ -416,19 +408,18 @@ test('the coupon card states the monotone rule (KURAL A)', () => {
   assert.match(script, /Her ayağın at sırası bütçeden bağımsızdır; bütçe artınca yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz\./);
 });
 
-test('the archive sync pages at 500 rows and labels a snapshot fallback', () => {
+test('the archive sync pages at 500 rows and names its source and a Supabase outage', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   assert.match(script, /const pageSize = 500;/);
   assert.doesNotMatch(script, /const pageSize = 5000;/);
-  assert.match(script, /X-Archive-File-Quality/);
-  assert.match(script, /Yerleşik arşiv anlık görüntüsünden/);
-  assert.match(script, /numaralandırma şüpheli koşu bağlama alınmadı/);
+  assert.match(script, /X-Archive-Source/);
+  assert.match(script, /X-Archive-Cloud-Error/);
+  assert.match(script, /Supabase'e şu an ulaşılamadı/);
   // The cold sync asks for compact rows and reuses the IndexedDB snapshot instead of reparsing
   // the full archive on every visit.
   assert.match(script, /scope=domestic&limit=\$\{pageSize\}&offset=\$\{offset\}&compact=1/);
   assert.match(script, /async function readArchiveCache/);
-  assert.match(script, /writeArchiveCache\(\{ rows: archive, quality: archiveFileQuality, foreignSummary \}\)/);
-  assert.match(script, /Yerleşik arşiv önbelleğinden/);
+  assert.match(script, /writeArchiveCache\(\{ rows: archive \}\)/);
   // Projection persistence and the large stats panel are moved out of the coupon paint.
   assert.match(script, /function runWhenIdle/);
   assert.match(script, /archiveChanged \? await runWhenIdle\(\(\) => persistCurrentMemory\(\)\)/);

@@ -42,7 +42,7 @@
           });
           const result = await response.json().catch(() => ({}));
           if (!response.ok) {
-            const error = new Error(result.error || "Neon veritabanı isteği tamamlanamadı.");
+            const error = new Error(result.error || "Supabase isteği tamamlanamadı.");
             error.status = response.status;
             error.payload = result;
             throw error;
@@ -85,7 +85,7 @@
         const result = await requestForUser("/api/user-memory", user);
         if (result.memory) return { memory: result.memory, updatedAt: result.updatedAt || null };
         try {
-          // Existing Firebase memory is imported only when this account has no Neon record.
+          // Existing Firebase memory is imported only when this account has no Supabase record.
           return { memory: await loadLegacyFirebaseMemory(user), updatedAt: result.updatedAt || null };
         } catch {
           return { memory: null, updatedAt: result.updatedAt || null };
@@ -97,7 +97,7 @@
           method: "PUT",
           body: JSON.stringify({ memory: state, expectedUpdatedAt })
         });
-        if (result.saved !== true || !result.updatedAt) throw new Error("Neon hafızası kaydedilemedi.");
+        if (result.saved !== true || !result.updatedAt) throw new Error("Supabase hafızası kaydedilemedi.");
         return result.updatedAt;
       }
 

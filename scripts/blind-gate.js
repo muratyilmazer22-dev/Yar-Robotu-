@@ -2,7 +2,8 @@
 // Kör test kapısı (v350): gerçek TJK programları, kazananlar GİZLİ, eski sürümle yan yana.
 //
 //   fixtures/blind/foreign-cards.json.gz  1 Eylül - 25 Aralık 2026 yabancı kartların program metni
-//   fixtures/blind/domestic-rows.json.gz  aynı dönemin yerli koşuları (Son 6, KGS, s20 dolu)
+//   fixtures/blind/domestic-rows.json.gz  aynı dönemin yerli koşuları; v351'de resmî CSV'lerden temiz kuruldu
+//                                         (adı olan koşular önceki koşuya karışmıyor, 1.990 koşu)
 //   fixtures/blind/baseline-v349.json.gz  v349.0'ın aynı kartlardaki sonucu (kendi koduyla ölçüldü)
 //
 // Yabancı kart uygulamanın kendi okuyucusundan geçer; sıralama ve kupon kurulana kadar kazanan

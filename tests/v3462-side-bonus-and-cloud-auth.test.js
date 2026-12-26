@@ -15,6 +15,7 @@ const flags = require('../lib/feature-flags.js');
 const storage = require('../lib/learning-storage.js');
 const astra = require('../lib/astra-orchestrator.js');
 const { createLearningSyncHandler, accountKey } = require('../api/learning-sync.js');
+const { fakeSupabase, response: mockRes } = require('./helpers/fake-supabase.js');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const card = (overrides = {}) => ({
@@ -68,30 +69,13 @@ test('form yönü ±3 düzeltmesi varsayılan KAPALI; açık bayrakla skora tam 
 });
 
 // ------------------------------------------------------------------ bulut kimliği
-function mockRes() {
-  return {
-    statusCode: 200, headers: {}, body: null,
-    setHeader(key, value) { this.headers[key] = value; },
-    status(code) { this.statusCode = code; return this; },
-    json(body) { this.body = body; return this; }
-  };
-}
-
 function server(extraEnv = {}) {
-  const rows = new Map();
-  const fetchImpl = async (url, init = {}) => {
-    const key = (new URL(url).searchParams.get('owner_key') || '').replace(/^eq\./, '');
-    if (init.method === 'POST') {
-      const body = JSON.parse(init.body);
-      rows.set(body.owner_key, body.value);
-      return { ok: true, status: 201, json: async () => [body] };
-    }
-    if (init.method === 'DELETE') { rows.delete(key); return { ok: true, status: 204, json: async () => null }; }
-    return { ok: true, status: 200, json: async () => (rows.has(key) ? [{ value: rows.get(key), updated_at: 't' }] : []) };
-  };
+  const cloud = fakeSupabase();
+  // Testler yalnız anahtar → değer ile ilgilenir.
+  const rows = { set: cloud.set, get: cloud.value, keys: () => cloud.rows.keys(), [Symbol.iterator]: () => [...cloud.rows].map(([key, row]) => [key, row.value])[Symbol.iterator]() };
   const handler = createLearningSyncHandler({
-    env: { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'k', ...extraEnv },
-    fetchImpl,
+    env: { ...cloud.env, ...extraEnv },
+    fetchImpl: cloud.fetchImpl,
     verifyToken: async (token) => (token.startsWith('uid-') ? token.slice(4) : null)
   });
   const call = async (method, key, token, value) => {
@@ -189,7 +173,7 @@ test('.env.example kodun okuduğu her yapılandırma değişkenini belgeler', ()
   const documented = read('.env.example');
   const internal = new Set(['NODE_ENV', 'VERCEL', 'CHROMIUM_PATH', 'PROBE_URL', 'ARCHIVE_FILE_PATH', 'SUPABASE_SERVICE_KEY', 'SUPABASE_PUBLISHABLE_KEY']);
   const root = path.join(__dirname, '..');
-  const files = ['api', 'lib', 'lib/db', 'lib/serverless'].flatMap((dir) => fs.readdirSync(path.join(root, dir))
+  const files = ['api', 'lib', 'lib/serverless'].flatMap((dir) => fs.readdirSync(path.join(root, dir))
     .filter((name) => name.endsWith('.js') && !name.endsWith('.test.js')).map((name) => `${dir}/${name}`));
   const missing = new Set();
   for (const file of files) {

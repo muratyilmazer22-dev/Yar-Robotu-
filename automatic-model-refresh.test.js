@@ -1,67 +1,26 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { refreshAutomaticModel, MODEL_VERSION } = require('./lib/automatic-learning');
-const { modelTrainingRuns, raceHistory, robotMemory } = require('./lib/db/schema');
+const { refreshAutomaticModel, sharedKey, MODEL_KEY, MODEL_VERSION } = require('./lib/automatic-learning');
+const { fakeSupabase } = require('./tests/helpers/fake-supabase');
 
-function createDatabase({ locked = true } = {}) {
-  const writes = [];
-  const database = {
-    insert(table) {
-      return { values(value) {
-        if (table === modelTrainingRuns) return { returning: async () => [{ id: 17 }] };
-        if (table === robotMemory) return { onConflictDoUpdate: async () => { writes.push({ table, value }); } };
-        throw new Error('Unexpected insert table');
-      } };
-    },
-    select() {
-      return { from(table) {
-        assert.ok([raceHistory, robotMemory].includes(table));
-        return {
-          where() {
-            return {
-              orderBy: async () => [],
-              limit: async () => []
-            };
-          }
-        };
-      } };
-    },
-    update(table) {
-      return { set(value) { return { where: async () => { writes.push({ table, value }); } }; } };
-    },
-    transaction(callback) {
-      return callback({
-        execute: async (statement) => {
-          assert.ok(statement);
-          return { rows: [{ locked }] };
-        },
-        insert: database.insert,
-        select: database.select,
-        update: database.update
-      });
-    },
-    writes
-  };
-  return database;
-}
+const now = new Date('2026-11-29T04:00:00.000Z');
 
-test('scheduled model refresh completes and retains baseline weights when archive samples are insufficient', async () => {
-  const database = createDatabase();
-  const result = await refreshAutomaticModel({ database, now: new Date('2026-11-29T04:00:00.000Z') });
-
-  assert.equal(result.runId, 17);
+test('the daily refresh stores its report and never activates weights by itself', async () => {
+  const cloud = fakeSupabase();
+  const archive = async () => ({ rows: [] });
+  const result = await refreshAutomaticModel({ store: cloud.store, archive, now });
+  assert.equal(result.runId, 1);
   assert.equal(result.model, MODEL_VERSION);
   assert.match(result.report.reason, /ayrı yarış günü/);
-  assert.equal(database.writes.some(({ table, value }) => table === modelTrainingRuns && value.metrics?.status === 'completed'), true);
+
+  await refreshAutomaticModel({ store: cloud.store, archive, now });
+  const stored = cloud.value(sharedKey(MODEL_KEY));
+  assert.deepEqual(stored.runs.map((run) => run.id), [2, 1]);
+  assert.equal(stored.activation, 'blind-gate-required');
+  assert.equal(stored.report.updated, false);
+  assert.equal(stored.weights, undefined, 'aday ağırlık canlı alanına yazılmaz');
 });
 
-test('a concurrent model refresh is skipped instead of queued behind the advisory lock', async () => {
-  const database = createDatabase({ locked: false });
-  const result = await refreshAutomaticModel({ database, now: new Date('2026-11-29T04:00:00.000Z') });
-
-  assert.equal(result.runId, 17);
-  assert.equal(result.skipped, true);
-  assert.equal(result.report.updated, false);
-  assert.equal(database.writes.some(({ table, value }) => table === modelTrainingRuns && value.metrics?.status === 'skipped'), true);
-  assert.equal(database.writes.some(({ table }) => table === robotMemory), false);
+test('the refresh reports a missing Supabase configuration instead of pretending to save', async () => {
+  await assert.rejects(refreshAutomaticModel({ store: null, now }), (error) => error.code === 'cloud_not_configured');
 });

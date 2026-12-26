@@ -9,7 +9,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-const VERSION = 'v350.0';
+const VERSION = 'v351.0';
 const NEW_CLIENT_FILES = ['lib/learning-storage.js', 'lib/robot-telemetry.js', 'lib/learning-engine.js', 'lib/learning-diagnostics.js'];
 
 test('v326.2 sürümü index rozeti, service worker ve script.js içinde aynıdır', () => {
@@ -56,13 +56,12 @@ test('v326.2 script.js telemetri, öğrenme ve teşhis çağrılarını kablolar
   assert.match(script, /persistLearningState/);
 });
 
-test('v326.2 bulut senkron API’si Supabase ve Postgres ortam değişkenlerini destekler', () => {
+test('v326.2 bulut senkron API’si tek bulut kapısı olan Supabase deposunu kullanır', () => {
   const api = read('api/learning-sync.js');
-  assert.match(api, /SUPABASE_URL/);
-  assert.match(api, /SUPABASE_SERVICE_ROLE_KEY/);
-  assert.match(api, /POSTGRES_URL/);
-  assert.match(api, /learning_state/);
-  assert.match(api, /create table if not exists/);
+  assert.match(api, /createCloudStore/);
+  assert.match(read('lib/learning-storage.js'), /SUPABASE_URL/);
+  assert.match(read('lib/cloud-store.js'), /learning_state/);
+  assert.doesNotMatch(api, /POSTGRES|postgres|\bpg\b/);
   assert.match(api, /cloud: false/);
 });
 

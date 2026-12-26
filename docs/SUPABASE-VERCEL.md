@@ -1,9 +1,8 @@
-# Supabase + Vercel öğrenme hafızası
+# Supabase + Vercel kurulumu
 
 Bu proje Next.js değil; vanilla istemci + Vercel Serverless kullanır. Bu yüzden
-`@supabase/ssr`, `middleware.ts` ve `page.tsx` eklenmez. Supabase bağlantısı
-`/api/learning-sync` üzerinden REST ile kurulur; istemci tarayıcısına servis anahtarı
-gönderilmez.
+`@supabase/ssr`, `middleware.ts` ve `page.tsx` eklenmez. Bütün sunucu uçları Supabase'e tek
+kapıdan (`lib/cloud-store.js`, REST) bağlanır; tarayıcıya gizli anahtar gönderilmez.
 
 ## 1) Supabase tablosu
 
@@ -22,32 +21,18 @@ Vercel → Project → Settings → Environment Variables (Production + Preview)
 
 ```text
 SUPABASE_URL=https://<proje>.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=<service_role veya sb_secret_...>
+SUPABASE_SECRET_KEY=<sb_secret_...>
 ```
 
 Alternatif adlar da okunur:
 
 ```text
 NEXT_PUBLIC_SUPABASE_URL=https://<proje>.supabase.co
-SUPABASE_SECRET_KEY=<sb_secret_...>
+SUPABASE_SERVICE_ROLE_KEY=<service_role>
 ```
 
 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` yalnızca tabloya özel bir RLS politikası
 eklenmişse çalışır; normalde önerilmez.
-
-Supabase PostgreSQL bağlantı adresi verirseniz tablo ilk kullanımda otomatik oluşur:
-
-```text
-SUPABASE_POSTGRES_URL=postgres://...
-# veya
-SUPABASE_DB_URL=postgres://...
-```
-
-Hem Supabase hem Neon tanımlıysa öğrenme katmanı Supabase'i kullanır. Eski davranış için:
-
-```text
-LEARNING_STORE=postgres
-```
 
 ## 3) Kimlik (v346.2)
 
@@ -67,7 +52,7 @@ curl -s https://yaris-robotu.vercel.app/api/learning-sync | jq
 Beklenen (tablo ve anahtar hazırsa):
 
 ```json
-{ "cloud": true, "configured": true, "ready": true, "provider": "supabase" }
+{ "cloud": true, "configured": true, "ready": true, "provider": "supabase", "keyKind": "secret" }
 ```
 
 Tablo yoksa `cloud:false` + `cloud_table_missing`, anahtar yetkisizse
@@ -78,6 +63,7 @@ yedeğine düşer; veri kaybı olmaz.
 
 - `service_role` / `sb_secret_` anahtarı asla istemci koduna veya `NEXT_PUBLIC_` değişkenine
   konmaz; yalnızca Vercel sunucu ortamında tutulur.
-- `/api/learning-sync` yalnızca öğrenme kayıtlarını saklar; puanlama, kupon, KURAL A/B ve
-  arşiv veri şemasına dokunmaz.
-- Vercel Hobby fonksiyon sınırı 12'dir; bu proje 10 fonksiyon kullanır.
+- Tablo anahtar → JSON kaydıdır: `archive:<gün>:<hipodrom>` resmî arşiv, `u:<hesap>:…` kişisel
+  kayıtlar, `shared:…` günlük raporlar. Puanlama ve kupon kuralları veritabanına bağlı değildir;
+  Supabase kapalıyken depodaki arşiv dosyası okunur.
+- Vercel Hobby fonksiyon sınırı 12'dir; bu proje 9 fonksiyon kullanır.
