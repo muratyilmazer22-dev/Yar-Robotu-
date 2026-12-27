@@ -1,6 +1,14 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v353.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v353.1)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v353.1 · GALOP ARŞİVİ, 2026-12-27
+- Kullanıcı onaylı ("Galop toplamayı hazırla"). `scoring.js`, `parser.js`, tek ve kupon kuralları, `CORE_LOCK.json` ve dondurulmuş 20 dosya **değişmedi**; arşiv dolu ya da boşken puanlar aynıdır (testli).
+- **Neden.** 27.12.2026 İzmir 5. koşuyu 7. sıradaki ADENYA kazandı. Galop puanı yoktu; v309 az koşmuş at profilinde galobun ağırlığı %15'tir ve veri gelmeyince boş kalır. Resmî arşivdeki 21.244 at satırının hiçbirinde idman yok, sinyal ölçülemiyor.
+- **ÖLÇÜLDÜ, ALINMADI: Maiden af kuralı.** Maiden, 1–3 start, hepsi 5.likten kötü, 20–45 gün ara, en ağırdan ≥ 3 kg hafif atlarda geçmiş kaynaklı düşük puanlar ve robot cezası silindi. 467 yerli altılı, 100/300/600/1200 TL 5/6+ 66/99/129/169: ceza silme ve +4 puan aynı; +8 puan 66/99/128/170 (orijini bilinmeyen dahil), 4/6+ 300 TL 228 → 226. Grup 177 at, 6 kazanan (AGF beklentisi 3,7). v309 maiden profilini kapatmak: 5/6+ 68/98/128/166, 300 TL 6/6 26 → 25.
+- **Kaynaklar.** Yapıştırılan İdman tablosu ve kayıtlı bültenlerin ham metni → `state.workoutArchive` (250 toplantı; cihaz, yedek ve hesap eşitlemesi). Günlük görev → `workout:<gün>:<hipodrom>`; günde en çok 6 eksik toplantı, yeniden eskiye.
+- **SINIR.** TJK idman sayfası hem geliştirme ortamına hem canlı sunucuya 429 veriyor (27.12.2026). Toplayıcı sayfayı zorlamaz; ret sürdükçe tek kaynak yapıştırmadır.
+- **YENİ TEST:** `tests/v353-workout-archive.test.js`.
 
 ## v353.0 · ROBOT DENETİMİ, ÜÇ DENETÇİ, GÖREV AYRIMI, 2026-12-27
 - Kullanıcı onaylı. `scoring.js`, `parser.js`, tek ve kupon kuralları, `CORE_LOCK.json` (25) ve dondurulmuş 20 dosya **değişmedi**.

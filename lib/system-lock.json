@@ -12,11 +12,11 @@
     "api/backtest.js": "99fa4ee592fd57dfaab85812fa779b50178d96fbc614f2b50c3502b826defc03",
     "api/gateway.js": "c411ef364699e754c948969e3afdf372527d8b604fbaa8a1bfdf7475f0b62f49",
     "api/learning-sync.js": "ad1ace13a9b9b9ffed15dc86b182b29e225a83b6a4af7115fb4602025489ace4",
-    "api/model-refresh.js": "b511a2eec8ca33f8b4ccf8a83430928551e10840bb6d610c069e09b5591c91c8",
+    "api/model-refresh.js": "c74ffe95e435cdc0812a9a6a6c8e2a1bc23cf5b52f1ba932b46ed36821d24901",
     "api/result-image-ocr.js": "f114459614e49549000479a0661dcaa2d6d61c90159b3b1f7b229121c201f7ce",
     "api/result-image.js": "80c0e988a99cb4987ee2a5c6e900df974da4848acaf29a5e0647814fbd97943f",
     "api/user-ancestors.js": "814bf68ec59ddfae233df98d73c06c9d95530f7f1d829ace14b4755cee6f9a49",
-    "api/user-memory.js": "35e5e2acc718358555d55f5f5129a849896c05abc514df1ec8abf895f684bc9f",
+    "api/user-memory.js": "671891933b2a2b17e3b199f0243e3baafffbb64dbb1cfb190ce2716d6255ab9e",
     "aygir_veritabani.json": "0ec9de5663a83ef9ea40bec5988601fae7d6f1953e40add9563747c6cbdfb28a",
     "class-history.js": "f1113ee994c469b439af8c1e48443986bc3e6cbea98c1d456f6b1680ad334d66",
     "config/rules.json": "394dbc7ced8bb31e1daad1ce9f82119795ed96e26a8578571b2b66c6d9efff65",
@@ -26,7 +26,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "c25dd8fedcf53770c00bbea7825b30eb8b5046ce7767964f9dfb72aad22d1770",
-    "index.html": "01cee0faadefe1aa6635c333cc303d57af9aa3a22a0869b4550c5aa6406517e3",
+    "index.html": "2773b8a8ae0ffa82457acfa2f22f7a31f8e455ffc11e12d3934d08450a6db45b",
     "lib/active-track.js": "2aaea7f3df12f5e7bf570991043a3923c44c2c3036a7b6588d10503edb480ba6",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "600f0407de583695bf2a07dd7e088b38199916f166d5ae48c8404bbd62eaebc5",
@@ -89,7 +89,7 @@
     "lib/bulletin-status.js": "79aa3d718d1ce035cddc34bf071c9c2367ebf5ed9f54a916bb6f806dcc614203",
     "lib/card-origin-guard.js": "25ebf9cd3a605659e94fe7cff91e3a2bb0f32281a3d0da1a6197b8164fe1fc6e",
     "lib/chaos-legs.js": "e2208ea8db11a7b19213ebe155e449654eb017ea56bdec89ad038b4684bca9bf",
-    "lib/cloud-store.js": "7bb4d1bc2b1a63089ea57525c2ec87b82ab2b230289ccac9128ec1bd66b4eb7b",
+    "lib/cloud-store.js": "27898627035a6de0ca71393127f2dc1ef4742662871185a912d236fa12086136",
     "lib/column-allocation.js": "1dfdcd40768219efcd2c0815770a87d9da41d4f000366b6bc6ba24d4c1802386",
     "lib/contextual-learning.js": "e6e63a264af4e4a1e430038d4094012aeda09425dc43fb9ae7726e2af585f247",
     "lib/contextual-reasoning.js": "c5776db49b24c452c5d7a2d4736a202f898b98088dc2c442804cc754de9cffef",
@@ -143,7 +143,7 @@
     "lib/local-astra-core.js": "c032e332285b1680870d9e67633afa5622bdf5cd070fe5e81fe9f126dfcaedea",
     "lib/maiden-protection.js": "ee87a39985e792209afe5715c5eb2e93d6a1fdee9eb819d4b1237b12dafc8580",
     "lib/master-audit-gate.js": "b2c2c7add8409826c7de7c6127d273d9021085bb6ccd425ddccce891539cb0bc",
-    "lib/memory-compact.js": "1d414c7d63bfa178e2eae340d7aa85396d8d824f123210cb77529a4f560d3411",
+    "lib/memory-compact.js": "e0188e7735d21d73e4280fc008ad5e7b6cd4399adfdfce176ab85d006ac3648c",
     "lib/memory-fifo.js": "d9f60d6d8e063f7ff18a51e7207ef3d0a8402c1d23aa540b5846ef97e7099883",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "100d2c503186ecb0080b62528efe9ef0a05492b0f3ba3e9508920a72f54ede45",
@@ -213,14 +213,16 @@
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
     "lib/walk-forward-store.js": "ba8075ccc9fc7ec092646b9cb7301727e93e458f4aee78add0d106c7a4ab590f",
+    "lib/workout-archive.js": "1dd603cad69228e6a9b33c6085feed1ede12b2779e31a00990cd07dbce891d67",
     "lib/workout-bulletin.js": "5dc547985ad290d40dfaa46a32080b6bcf71b945c4900757f0d7efcea6e52e3c",
-    "lib/workout.js": "4fa6421d3c46aeaf7ef9060e206e67d44c088f7672d52fc3f8e6a7de701ed778",
-    "manifest.webmanifest": "d647c4cfc963c8f21ad80f7e0e8d7acc495b2dc1ddd9dd9522490c619a59c0b0",
+    "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
+    "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
+    "manifest.webmanifest": "4f62a8a840f8d3be55e4273efec38d11063a1ce8fd560e724eafa8c038b9d1a5",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
-    "package.json": "9cf3bea2cc7fcb6134442007ef49746d08967d94d98b30d125c689cbbedd05fd",
+    "package.json": "cd30472c82b79762114e4a69c7fa1529a9b94627ee8c5c488d77fa3c018298d0",
     "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "0ef21ac03074620937db684e82855619cd92703e3aa3ca92a8046faaf02a215a",
+    "script.js": "87c0dbfdfb41ae2024f5fa651a6337189aab275a7fe63b855e914d37db6b6545",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
     "scripts/blind-gate.js": "daababdfbae58cfecb8ffbc685bb1bf19c0a4a778bb9e02196cfa6dd664ca0f7",
@@ -244,7 +246,8 @@
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
-    "service-worker.js": "0ac8a70a807992da443ab1fe89d50c7f32840770a5274efd0974bdd0a1211739",
+    "scripts/workout-status.js": "c4f81033d073c4fcc1de74e49a930ccc139812063d63e4592ad43105ba48c112",
+    "service-worker.js": "b7e19094590da6a7c6a9cc08f5086bda5f92bebe178e863a9bfb6ef08d04fcef",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -10595,6 +10598,97 @@
       "approvedBy": "kullanici",
       "date": "2026-12-27",
       "reason": "v353.0 robot denetimi: veri sagligi bekcisi, gecis/form robotu, ogrenme denetcisi, edge-leg-guard ayrimi, kor kapi gecmis onarimi, baglam adayi kaybi; puanlama cekirdegi ve kupon kurallari degismedi"
+    },
+    {
+      "file": "api/model-refresh.js",
+      "sha256": "c74ffe95e435cdc0812a9a6a6c8e2a1bc23cf5b52f1ba932b46ed36821d24901",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.1 galop arsivi (kullanici istegi: Galop toplamayi hazirla): yapistirilan idman tablolari ve gunluk toplayici; puanlama cekirdegi, tek ve kupon kurallari degismedi"
+    },
+    {
+      "file": "api/user-memory.js",
+      "sha256": "671891933b2a2b17e3b199f0243e3baafffbb64dbb1cfb190ce2716d6255ab9e",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.1 galop arsivi (kullanici istegi: Galop toplamayi hazirla): yapistirilan idman tablolari ve gunluk toplayici; puanlama cekirdegi, tek ve kupon kurallari degismedi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "2773b8a8ae0ffa82457acfa2f22f7a31f8e455ffc11e12d3934d08450a6db45b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.1 galop arsivi (kullanici istegi: Galop toplamayi hazirla): yapistirilan idman tablolari ve gunluk toplayici; puanlama cekirdegi, tek ve kupon kurallari degismedi"
+    },
+    {
+      "file": "lib/cloud-store.js",
+      "sha256": "27898627035a6de0ca71393127f2dc1ef4742662871185a912d236fa12086136",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.1 galop arsivi (kullanici istegi: Galop toplamayi hazirla): yapistirilan idman tablolari ve gunluk toplayici; puanlama cekirdegi, tek ve kupon kurallari degismedi"
+    },
+    {
+      "file": "lib/memory-compact.js",
+      "sha256": "e0188e7735d21d73e4280fc008ad5e7b6cd4399adfdfce176ab85d006ac3648c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.1 galop arsivi (kullanici istegi: Galop toplamayi hazirla): yapistirilan idman tablolari ve gunluk toplayici; puanlama cekirdegi, tek ve kupon kurallari degismedi"
+    },
+    {
+      "file": "lib/workout-archive.js",
+      "sha256": "1dd603cad69228e6a9b33c6085feed1ede12b2779e31a00990cd07dbce891d67",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.1 galop arsivi (kullanici istegi: Galop toplamayi hazirla): yapistirilan idman tablolari ve gunluk toplayici; puanlama cekirdegi, tek ve kupon kurallari degismedi"
+    },
+    {
+      "file": "lib/workout-collector.js",
+      "sha256": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.1 galop arsivi (kullanici istegi: Galop toplamayi hazirla): yapistirilan idman tablolari ve gunluk toplayici; puanlama cekirdegi, tek ve kupon kurallari degismedi"
+    },
+    {
+      "file": "lib/workout.js",
+      "sha256": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.1 galop arsivi (kullanici istegi: Galop toplamayi hazirla): yapistirilan idman tablolari ve gunluk toplayici; puanlama cekirdegi, tek ve kupon kurallari degismedi"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "4f62a8a840f8d3be55e4273efec38d11063a1ce8fd560e724eafa8c038b9d1a5",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.1 galop arsivi (kullanici istegi: Galop toplamayi hazirla): yapistirilan idman tablolari ve gunluk toplayici; puanlama cekirdegi, tek ve kupon kurallari degismedi"
+    },
+    {
+      "file": "package.json",
+      "sha256": "cd30472c82b79762114e4a69c7fa1529a9b94627ee8c5c488d77fa3c018298d0",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.1 galop arsivi (kullanici istegi: Galop toplamayi hazirla): yapistirilan idman tablolari ve gunluk toplayici; puanlama cekirdegi, tek ve kupon kurallari degismedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "87c0dbfdfb41ae2024f5fa651a6337189aab275a7fe63b855e914d37db6b6545",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.1 galop arsivi (kullanici istegi: Galop toplamayi hazirla): yapistirilan idman tablolari ve gunluk toplayici; puanlama cekirdegi, tek ve kupon kurallari degismedi"
+    },
+    {
+      "file": "scripts/workout-status.js",
+      "sha256": "c4f81033d073c4fcc1de74e49a930ccc139812063d63e4592ad43105ba48c112",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.1 galop arsivi (kullanici istegi: Galop toplamayi hazirla): yapistirilan idman tablolari ve gunluk toplayici; puanlama cekirdegi, tek ve kupon kurallari degismedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "b7e19094590da6a7c6a9cc08f5086bda5f92bebe178e863a9bfb6ef08d04fcef",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.1 galop arsivi (kullanici istegi: Galop toplamayi hazirla): yapistirilan idman tablolari ve gunluk toplayici; puanlama cekirdegi, tek ve kupon kurallari degismedi"
     }
   ]
 }
