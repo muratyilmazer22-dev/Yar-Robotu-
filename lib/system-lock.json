@@ -26,7 +26,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "c25dd8fedcf53770c00bbea7825b30eb8b5046ce7767964f9dfb72aad22d1770",
-    "index.html": "2773b8a8ae0ffa82457acfa2f22f7a31f8e455ffc11e12d3934d08450a6db45b",
+    "index.html": "3aec38d04f044888f1479ed23851ecb4a9a4293592e6c0dd146fe7e3a62e6859",
     "lib/active-track.js": "2aaea7f3df12f5e7bf570991043a3923c44c2c3036a7b6588d10503edb480ba6",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "600f0407de583695bf2a07dd7e088b38199916f166d5ae48c8404bbd62eaebc5",
@@ -148,7 +148,7 @@
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "100d2c503186ecb0080b62528efe9ef0a05492b0f3ba3e9508920a72f54ede45",
     "lib/model-version.js": "ac792e235970cb39f0e18bb7c06b0f7a0c5f2164ef809dba7d23e7d0ba39355f",
-    "lib/omni-paste-parser.js": "697440aa61edd982089c739dfb59ce4f68cbcc86795e35336f29ab6f3be0742b",
+    "lib/omni-paste-parser.js": "ac3f0ccb71ddbd4a2bb574a768819046b58c62e0adce995bcd15aa5a42c4350a",
     "lib/parser-guard.js": "2a797d1ba408b90cd911c49dfd7927fd94313078dd9a03fca90bcce1347ddc28",
     "lib/pedigree-dosage.js": "4a27b3c7491d4bb2dd4d15d5f76e7a6ee2afcc59582838eafebf86be3cd3de2c",
     "lib/pedigree-guard.js": "69af29149888b046457437b7967c48bc9aaefa1624a6f732f1e693137041c22b",
@@ -214,15 +214,15 @@
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
     "lib/walk-forward-store.js": "ba8075ccc9fc7ec092646b9cb7301727e93e458f4aee78add0d106c7a4ab590f",
     "lib/workout-archive.js": "1dd603cad69228e6a9b33c6085feed1ede12b2779e31a00990cd07dbce891d67",
-    "lib/workout-bulletin.js": "5dc547985ad290d40dfaa46a32080b6bcf71b945c4900757f0d7efcea6e52e3c",
+    "lib/workout-bulletin.js": "91bf43c9aacc4a370d7b138f57c21af7cf60670187efc411e2cb28a3db9a30ae",
     "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
     "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
-    "manifest.webmanifest": "4f62a8a840f8d3be55e4273efec38d11063a1ce8fd560e724eafa8c038b9d1a5",
+    "manifest.webmanifest": "c2b8fde47203d48ab710018fba7e91b2e8741f478aef12260eb6f9c7bf00ab54",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
     "package.json": "cd30472c82b79762114e4a69c7fa1529a9b94627ee8c5c488d77fa3c018298d0",
     "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "87c0dbfdfb41ae2024f5fa651a6337189aab275a7fe63b855e914d37db6b6545",
+    "script.js": "1971904d99a573af5bed97e9bae30b1ba15daff5143eaa2c8809e3f1f4c17ba7",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
     "scripts/blind-gate.js": "daababdfbae58cfecb8ffbc685bb1bf19c0a4a778bb9e02196cfa6dd664ca0f7",
@@ -247,7 +247,7 @@
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
     "scripts/workout-status.js": "c4f81033d073c4fcc1de74e49a930ccc139812063d63e4592ad43105ba48c112",
-    "service-worker.js": "b7e19094590da6a7c6a9cc08f5086bda5f92bebe178e863a9bfb6ef08d04fcef",
+    "service-worker.js": "084aacc1460977ceaeaa4e50e9e65fb7f4ade680f7ae079e8cbd4ddff1bef086",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -10689,6 +10689,48 @@
       "approvedBy": "kullanici",
       "date": "2026-12-27",
       "reason": "v353.1 galop arsivi (kullanici istegi: Galop toplamayi hazirla): yapistirilan idman tablolari ve gunluk toplayici; puanlama cekirdegi, tek ve kupon kurallari degismedi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "3aec38d04f044888f1479ed23851ecb4a9a4293592e6c0dd146fe7e3a62e6859",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.2: TJK İdman İstatistikleri tablosu bülten kutusunda tanınır (kullanıcı: 'Yoksa ekle'); puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "lib/omni-paste-parser.js",
+      "sha256": "ac3f0ccb71ddbd4a2bb574a768819046b58c62e0adce995bcd15aa5a42c4350a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.2: TJK İdman İstatistikleri tablosu bülten kutusunda tanınır (kullanıcı: 'Yoksa ekle'); puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "lib/workout-bulletin.js",
+      "sha256": "91bf43c9aacc4a370d7b138f57c21af7cf60670187efc411e2cb28a3db9a30ae",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.2: TJK İdman İstatistikleri tablosu bülten kutusunda tanınır (kullanıcı: 'Yoksa ekle'); puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "c2b8fde47203d48ab710018fba7e91b2e8741f478aef12260eb6f9c7bf00ab54",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.2: TJK İdman İstatistikleri tablosu bülten kutusunda tanınır (kullanıcı: 'Yoksa ekle'); puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "1971904d99a573af5bed97e9bae30b1ba15daff5143eaa2c8809e3f1f4c17ba7",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.2: TJK İdman İstatistikleri tablosu bülten kutusunda tanınır (kullanıcı: 'Yoksa ekle'); puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "084aacc1460977ceaeaa4e50e9e65fb7f4ade680f7ae079e8cbd4ddff1bef086",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.2: TJK İdman İstatistikleri tablosu bülten kutusunda tanınır (kullanıcı: 'Yoksa ekle'); puanlama ve kupon kuralı değişmedi"
     }
   ]
 }
