@@ -104,6 +104,8 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
 
   const records = [];
   const warnings = [];
+  const meetingCount = jobs.length;
+  let failedMeetings = 0;
   await Promise.all(Array.from({ length: PARALLEL }, async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {
       const { date, city } = job;
@@ -113,10 +115,17 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
         const programCsv = await fetchText(csvUrl('GunlukYarisProgrami', date, city));
         records.push(...buildMeeting({ resultCsv, programCsv, date, city, warnings }));
       } catch (error) {
+        failedMeetings += 1;
         warnings.push(`${date} ${city}: ${error?.message || 'okunamadı'}`);
       }
     }
   }));
+
+  // Yarış olmayan gün 404 ile null döner. Hiçbir istek yanıt alamadıysa bu "yarış yok" değil,
+  // TJK'ya ulaşılamadı demektir; 0 koşuyla başarı bildirilmez.
+  if (meetingCount && failedMeetings === meetingCount) {
+    throw Object.assign(new Error(`TJK sonuç dosyalarına ulaşılamadı (${failedMeetings} istek): ${warnings[0]}`), { code: 'TJK_UNREACHABLE' });
+  }
 
   const archive = await loadArchive({ store, maxAgeMs: 0 });
   fillDamSires(records, archive.rows);
@@ -134,6 +143,7 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
     existingRacesSkipped: skipped.length,
     writtenRaces,
     programFieldCoverage: programFields.coverageOf(records),
+    failedMeetings,
     warningCount: warnings.length,
     warningSamples: warnings.slice(0, 10)
   };

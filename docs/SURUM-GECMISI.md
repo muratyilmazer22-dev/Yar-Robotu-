@@ -1,6 +1,13 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v350)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v351.1)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v351.1 · SESSİZ HATA ONARIMI, 2026-12-27
+- Kullanıcı onaylı. Puanlama, tek ve kupon kuralları, `CORE_LOCK.json` (25) ve dondurulmuş 20 dosya **değişmedi**.
+- **Sonuç kişisel geçmişe girmiyordu.** v347'de gelen `RaceSmartPaste.splitResults`, sonuç tablosunu bültenden ayırıyor; `rebuildHistoricalIndexes` sonuç kaydını da bu süzgeçten geçirdiği için metin boş kalıyordu. Gerçek 26 Aralık Adana sonucu (9 koşu), üç TJK sütun düzeninde: kalıcı özete işlenen 0 → 9. Kazanan eşleştirme ve robot karnesi etkilenmemişti. Testler yalnız kod metnine baktığı için yakalamamıştı.
+- **İdman.** TJK'nın dağıtım ağı `/api/workouts` isteğine 429 + `Retry-After: 1800` dönüyor (27 Aralık). Sunucudan çözülemez; aşmaya çalışılmaz. Ekran eksikliği ve yapıştırma çözümünü yazar.
+- **Günlük arşiv görevi.** Hiçbir istek yanıt almazsa `TJK_UNREACHABLE`, bir bölümü okunamazsa `TJK_SYNC_INCOMPLETE`; `step=prepare` 502 döner. Okunabilen koşular yine yazılır; `step=all` model raporunu durdurmaz.
+- **YENİ TEST:** `tests/v351-silent-failures.test.js`.
 
 ## Current state (v350.0 · KÖR TESTLE SEÇİLMİŞ TEK KURALI + PİYASA ÇAPASI + YABANCI KART + TEMİZ KUTU, 2026-12-26)
 - Cache: `race-analysis-shell-v350.0`; rozet **v350.0 (FROZEN)**; `APP_VERSION` **v350.0**; manifest `version` 350.0. Kullanıcı onaylı. **`scoring.js` ve `lib/engine/` değişmedi.** Dondurulmuş üç dosya değişti: `parser.js`, `lib/coupon-ladder.js`, `lib/master-audit-gate.js` (+ `lib/unit-price.js`, `CORE_LOCK.json` onay defteri).

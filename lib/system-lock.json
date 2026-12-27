@@ -1,5 +1,5 @@
 {
-  "lockedAt": "2026-12-26",
+  "lockedAt": "2026-12-27",
   "files": {
     ".github/workflows/auto-deploy.yml": "9586aa63c38a8f33f7a2407745f41bc7298b349ea58264cefef79efe8200d51f",
     ".github/workflows/ci-lock.yml": "8330606194e5918ef0e0caf346146bd45fca5869b7e54a9981a392362b1dc07b",
@@ -12,7 +12,7 @@
     "api/backtest.js": "99fa4ee592fd57dfaab85812fa779b50178d96fbc614f2b50c3502b826defc03",
     "api/gateway.js": "c411ef364699e754c948969e3afdf372527d8b604fbaa8a1bfdf7475f0b62f49",
     "api/learning-sync.js": "ad1ace13a9b9b9ffed15dc86b182b29e225a83b6a4af7115fb4602025489ace4",
-    "api/model-refresh.js": "e0b60d864d0ed062d892bbc8d6421e23593098343d07206057e87d136ca7ec1e",
+    "api/model-refresh.js": "b511a2eec8ca33f8b4ccf8a83430928551e10840bb6d610c069e09b5591c91c8",
     "api/result-image-ocr.js": "f114459614e49549000479a0661dcaa2d6d61c90159b3b1f7b229121c201f7ce",
     "api/result-image.js": "80c0e988a99cb4987ee2a5c6e900df974da4848acaf29a5e0647814fbd97943f",
     "api/user-ancestors.js": "814bf68ec59ddfae233df98d73c06c9d95530f7f1d829ace14b4755cee6f9a49",
@@ -25,8 +25,8 @@
     "firestore.rules": "8ac251827789ba4a12b87306056917bdcb8281620c3b96662a6a89f0473b5db1",
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
-    "import-tjk-history.js": "b5cb0662d74ec33df73cbc6f97395ccc461a6f5ad27a756d85aae8237260a5c1",
-    "index.html": "60b68632132491dcb1d82efc45c3647460203ab6ba9ff3065494d57cd02d3cf0",
+    "import-tjk-history.js": "c25dd8fedcf53770c00bbea7825b30eb8b5046ce7767964f9dfb72aad22d1770",
+    "index.html": "0016eeccf4a51214e0da1d32ece3984e9bd1e16342edfcb874f6b6dd88d2c285",
     "lib/active-track.js": "2aaea7f3df12f5e7bf570991043a3923c44c2c3036a7b6588d10503edb480ba6",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "600f0407de583695bf2a07dd7e088b38199916f166d5ae48c8404bbd62eaebc5",
@@ -149,7 +149,7 @@
     "lib/pedigree-guard.js": "69af29149888b046457437b7967c48bc9aaefa1624a6f732f1e693137041c22b",
     "lib/pedigree-history.js": "58a63b9648c72edec579158b680870c633f2fe0d46205f09a82cf76b74267772",
     "lib/pedigree-signals.js": "cfaae42728611d55126a475a118f6f99470f568f617737a77fdd5f2b9dee6dcf",
-    "lib/personal-race-archive.js": "da274eb5e4ea4ebc9a5f7bfecb0ac4b447dae3ca3d9203ca1567d45402a2e157",
+    "lib/personal-race-archive.js": "66d9fbf19706d6ba93f32067bf368e875bb89ea04f671d1d382a53cd972c04fe",
     "lib/pipeline.js": "73202a8d67b5f53b35ca5028adc9839170178f9aa66abc94671a981b4bb50c48",
     "lib/pool-confidence.js": "a1c67ce5712a92dbf6925f21ed2b2f636eab1e7f7ac6b8155d883cf6144df110",
     "lib/pool-value.js": "7565c5875b927512b37a421875d9ea9eeca4ae97aadc70c3cca3d247d5bd4a82",
@@ -209,12 +209,12 @@
     "lib/walk-forward-store.js": "ba8075ccc9fc7ec092646b9cb7301727e93e458f4aee78add0d106c7a4ab590f",
     "lib/workout-bulletin.js": "5dc547985ad290d40dfaa46a32080b6bcf71b945c4900757f0d7efcea6e52e3c",
     "lib/workout.js": "4fa6421d3c46aeaf7ef9060e206e67d44c088f7672d52fc3f8e6a7de701ed778",
-    "manifest.webmanifest": "bb447b1b0ce44b44d1f3ce1b3535760d8d2c30fd2d38c2325bd64ca03a1a188a",
+    "manifest.webmanifest": "6ea1ac173dc896cb20780f76f8ac0b8a399484c1d4b88e9da2940b22d4f39f76",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
     "package.json": "9cf3bea2cc7fcb6134442007ef49746d08967d94d98b30d125c689cbbedd05fd",
     "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "393264e0bfb7dabcb008ac94e6601c89df396bbe9f6b3d04a81a8aa69684d4d1",
+    "script.js": "f51e8a38337248001cba00dfb5a31e3da7ac7fbca8949239fd3dc36eae6857c9",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
     "scripts/blind-gate.js": "d10877da9e58fe3acd1d3e422aaf8e2aab3a6bf8a8672d37ea2c72ad71503d6b",
@@ -238,7 +238,7 @@
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
-    "service-worker.js": "25183b6ff535dbe29b06623aa6aae6211ca675240df581cdeb2809cb873eab5e",
+    "service-worker.js": "9022128c79292553181c00f52cafd35e634531cd27bf0f7ef8b863d2af5e4a0c",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -10260,6 +10260,55 @@
       "approvedBy": "kullanici",
       "date": "2026-12-26",
       "reason": "v351.0 son doğrulama"
+    },
+    {
+      "file": "api/model-refresh.js",
+      "sha256": "b511a2eec8ca33f8b4ccf8a83430928551e10840bb6d610c069e09b5591c91c8",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v351.1 kullanıcı onaylı (\"Üç hatayı düzelt\"): TJK biçimli sonuç kişisel geçmişe işlenir, gelmeyen idman ekranda yazılır, ulaşılamayan TJK eşitlemesi 502 döner. Puanlama ve kupon değişmedi."
+    },
+    {
+      "file": "import-tjk-history.js",
+      "sha256": "c25dd8fedcf53770c00bbea7825b30eb8b5046ce7767964f9dfb72aad22d1770",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v351.1 kullanıcı onaylı (\"Üç hatayı düzelt\"): TJK biçimli sonuç kişisel geçmişe işlenir, gelmeyen idman ekranda yazılır, ulaşılamayan TJK eşitlemesi 502 döner. Puanlama ve kupon değişmedi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "0016eeccf4a51214e0da1d32ece3984e9bd1e16342edfcb874f6b6dd88d2c285",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v351.1 kullanıcı onaylı (\"Üç hatayı düzelt\"): TJK biçimli sonuç kişisel geçmişe işlenir, gelmeyen idman ekranda yazılır, ulaşılamayan TJK eşitlemesi 502 döner. Puanlama ve kupon değişmedi."
+    },
+    {
+      "file": "lib/personal-race-archive.js",
+      "sha256": "66d9fbf19706d6ba93f32067bf368e875bb89ea04f671d1d382a53cd972c04fe",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v351.1 kullanıcı onaylı (\"Üç hatayı düzelt\"): TJK biçimli sonuç kişisel geçmişe işlenir, gelmeyen idman ekranda yazılır, ulaşılamayan TJK eşitlemesi 502 döner. Puanlama ve kupon değişmedi."
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "6ea1ac173dc896cb20780f76f8ac0b8a399484c1d4b88e9da2940b22d4f39f76",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v351.1 kullanıcı onaylı (\"Üç hatayı düzelt\"): TJK biçimli sonuç kişisel geçmişe işlenir, gelmeyen idman ekranda yazılır, ulaşılamayan TJK eşitlemesi 502 döner. Puanlama ve kupon değişmedi."
+    },
+    {
+      "file": "script.js",
+      "sha256": "f51e8a38337248001cba00dfb5a31e3da7ac7fbca8949239fd3dc36eae6857c9",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v351.1 kullanıcı onaylı (\"Üç hatayı düzelt\"): TJK biçimli sonuç kişisel geçmişe işlenir, gelmeyen idman ekranda yazılır, ulaşılamayan TJK eşitlemesi 502 döner. Puanlama ve kupon değişmedi."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "9022128c79292553181c00f52cafd35e634531cd27bf0f7ef8b863d2af5e4a0c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v351.1 kullanıcı onaylı (\"Üç hatayı düzelt\"): TJK biçimli sonuç kişisel geçmişe işlenir, gelmeyen idman ekranda yazılır, ulaşılamayan TJK eşitlemesi 502 döner. Puanlama ve kupon değişmedi."
     }
   ]
 }
