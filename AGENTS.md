@@ -5,8 +5,10 @@ sürüm ve geçerli kurallar durur. Eski sürümlerin ayrıntısı ve bütün ö
 [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md). Bir fikri denemeden önce orada ara: ağırlık,
 pist, sıklet, pace, Kelly, Monte Carlo, kan hattı gibi pek çok fikir ölçülüp reddedildi.
 
-## Current state (v352.3 · ÜÇ KUPON DÜZELTMESİ; v352.2 · AĞIRLIK KAPISI; v352.1 · ÇOK GÜNLÜ ENTEGRASYON ONARIMI; v352.0 · TAM OTOMATİK FIFO HAFIZA; v351.1 · SESSİZ HATA ONARIMI; v351.0 · TEMİZ ARŞİV + ÖĞRENEREK KAYDIRMA + TEK BULUT SUPABASE, 2026-12-27)
-- Cache: `race-analysis-shell-v352.3`; rozet **v352.3 (FROZEN)**; `APP_VERSION` **v352.3**; manifest `version` 352.3. Dondurulmuş dosyalardan yalnız `lib/coupon-ladder.js` onaylı güncellendi; puanlama çekirdeği değişmedi.
+## Current state (v353.0 · ROBOT DENETİMİ + ÜÇ DENETÇİ; v352.3 · ÜÇ KUPON DÜZELTMESİ; v352.2 · AĞIRLIK KAPISI; v352.1 · ÇOK GÜNLÜ ENTEGRASYON ONARIMI; v352.0 · TAM OTOMATİK FIFO HAFIZA; v351.1 · SESSİZ HATA ONARIMI; v351.0 · TEMİZ ARŞİV + ÖĞRENEREK KAYDIRMA + TEK BULUT SUPABASE, 2026-12-27)
+- Cache: `race-analysis-shell-v353.0`; rozet **v353.0 (FROZEN)**; `APP_VERSION` **v353.0**; manifest `version` 353.0. Dondurulmuş 20 dosya, `CORE_LOCK.json`, puanlama ve kupon kuralları değişmedi.
+- **v353.0 — ROBOT DENETİMİ.** Üç yeni modül yalnız denetler/bilgi verir, puana girmez: `lib/data-sanity-bot.js` (yarım koşu, karışan iki kart, çift yapıştırılan koşu kuponu durdurur), `lib/transition-form-bot.js` (pist/mesafe geçişi ve derece yönü rozeti), `lib/learning-audit-bot.js` (sonuç bir sonraki bültenin geçmişine ulaştı mı). `lib/edge-leg-guard.js` ayak/kupon korumasını `race-edge-protection.js`'ten ayırır (bayt-eşit). 29 mesh robotundan 5'i veri gelmediği için etkisizdir (`health().waiting`); karşılaştırma tablosu bağlanınca yerli 6/6 dört bütçede de düştü, bağlanmadı. Öğrenilen bağlam adayları artık yenilemede kaybolmaz.
+- **KÖR KAPI ONARIMI (v353.0).** Yerli fikstür satırlarında kaynak adresi olmadığı için kapı at geçmişini hiç okumuyordu; canlı okuyor. Doğru yerli değerler (300 TL): 6/6 26, 5/6+ 99, 4/6+ 228, tek 190/333, ilk-1 %31,0, ilk-3 %62,2. Aşağıdaki v351 yerli satırı geçmişsiz ölçümdür (30/101/217); fark anlamlı değil (p ≥ 0,08). Yeni karşılaştırma bu değerlerle yapılır.
 - **v352.3 — ÜÇ DÜZELTME.** (1) Yabancı kartta 3 atlı ayak, öteki ayaklar 2 ata çıkmadan "HEPSİ" oluyordu; 1.171 altılının 16'sında 64–90 TL "ekonomik" sayılıyor, 2'sinde 80–120 TL'de hiç kupon çıkmıyordu. HEPSİ adımı artık tek at yasağından sonra. (2) "PAS GEÇ" bankosuz her kuponda çıkıyordu; artık her altılı ayrı, ölçüt 4+ ayakta ilk-2 AGF payı < %55. (3) Yabancı pist bonusu silindi: pist koşunun bütün atlarında aynı, sıra değiştiremez.
 - **v352.2 — AĞIRLIK KAPISI.** Canlı puan yalnız sabit temel ağırlığı ya da `lib/approved-weights.js` içindeki onaylı ağırlığı kullanır (şu an `null`). Cihazda öğrenilen `state.modelWeights` / `contextWeights` **adaydır**; silinmez, puana girmez. Ölçüm: `npm run blind:gate -- --weights=<yedek.json> [--approve]`; adayın eğitim günleri ölçümden çıkar, yerli/yabancı hiçbir bütçede 6/6, 5/6+ ve tek isabeti düşmemeli, en az biri artmalı.
 - **v352.1.** Açılıştaki geri yükleme, o sırada başlatılan analizi iptal edemez; ekrandaki analiz her kayıtta yeniden okunmaz; geri gelen analiz kurgu arşivine ikinci kopya yazmaz. Çok günlü uçtan uca test: `tests/v352-many-days.test.js` (`fixtures/days` resmî TJK programları).
@@ -36,7 +38,7 @@ pist, sıklet, pace, Kelly, Monte Carlo, kan hattı gibi pek çok fikir ölçül
 
 ## Mimari
 Vanilla JS (UMD) + Vercel. Akış: `parser.js` → `scoring.js` → `lib/live-chain.js` (robotlar, piyasa çapası, tek) →
-`lib/coupon-ladder.js` → `script.js` (ekran). Yabancı kart ayrıca `lib/foreign-engine.js`. Arşiv:
+`lib/coupon-ladder.js` → `script.js` (ekran). Okunan kart önce `lib/data-sanity-bot.js`'ten geçer. Yabancı kart ayrıca `lib/foreign-engine.js`. Arşiv:
 `lib/archive-store.js`. Öğrenme: `lib/bulletin-auto-feeder.js` → `lib/learning-rotation.js` →
 `lib/learning-engine.js` → `lib/learning-storage.js`. Modül rolleri ve kilitler: `LOCKED_MODULES.md`,
 çalışma kuralları: `AI_RULES.md`.

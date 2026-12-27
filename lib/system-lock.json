@@ -26,7 +26,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "c25dd8fedcf53770c00bbea7825b30eb8b5046ce7767964f9dfb72aad22d1770",
-    "index.html": "d70c166ce9c43ed070fb899f0720a1b8edcbae266bc5e857f2e535bcdbd11d98",
+    "index.html": "01cee0faadefe1aa6635c333cc303d57af9aa3a22a0869b4550c5aa6406517e3",
     "lib/active-track.js": "2aaea7f3df12f5e7bf570991043a3923c44c2c3036a7b6588d10503edb480ba6",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "600f0407de583695bf2a07dd7e088b38199916f166d5ae48c8404bbd62eaebc5",
@@ -64,7 +64,7 @@
     "lib/autonomous-mesh/market-liquidity-bot.js": "93310812a405860d55b5369700f395a256b1943823ccf9fa84fec231f8720438",
     "lib/autonomous-mesh/mesh-kernel.js": "a19033c55d06ddcf006e9239eebfb0337cddbb58506ce819205fc7cbd3b9f56b",
     "lib/autonomous-mesh/noise-cleaner-bot.js": "86f101dc8e473195e714ecf6a778b6ff92eb8bae22598c6f67314feca588c1ee",
-    "lib/autonomous-mesh/orchestrator.js": "b44996133e4668382f3c1ff6b466b409b888e921741f70399cede1c71b486196",
+    "lib/autonomous-mesh/orchestrator.js": "d0279176ef57f0cb4a3b560cf5da5a8dfce9416f47955c5d5d4ff91021b63c26",
     "lib/autonomous-mesh/pace-style-bot.js": "b8d7182f21b8017bc7e41abc459090421407d979c43508a2347e1caf7d7d7239",
     "lib/autonomous-mesh/pedigree-track-bot.js": "858e20502598d1a4c70874037a9b93f68eb190535aa63874322c3a875efeee6f",
     "lib/autonomous-mesh/price-classifier-bot.js": "c8b840438d1e8d61ce78baf2dd1a5b4dbe679df60794d9919f06198b524c6101",
@@ -104,16 +104,18 @@
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/criteria-report.js": "399d3acd5eda93776ee368c52e1e979c258c8db548b29edd872d18f6f73afaf3",
     "lib/data-fallback.js": "e5bf0f26c2ecc23e8d2b589b24722e36e70e84ced9c07162696c55bb5d9a261f",
+    "lib/data-sanity-bot.js": "402714b5865475180a320a2da7961a363f617538e59f1b8daa2ee5f6391a1998",
     "lib/distance-time-estimate.js": "ef76cc789e16fd4fadd78f64942ebcdee16521f93a809654460cb724cfaf83ca",
     "lib/distance-weight-tracker.js": "5d2064d18d2780dd8170e643bab4d9db698eda472e08c1b19d14baceb346013f",
     "lib/dosage-live.js": "098df2103380796c4146d0396a5fcbc343bb0102f2d3fdc01606926945d7dca1",
+    "lib/edge-leg-guard.js": "93388669f7bef4f61cb86fa0e229589f70e7d7b654574e8f30930d86669a426c",
     "lib/ekuri.js": "0dc2e76c718b976ebb8e2f271f34b7fb92b141330320a9a4bcbdb515a67bfe4d",
     "lib/engine/coupon-budget-robot.js": "3735637849e448c21043cbec91bd40661f26d6d09a13f0303f64e5c12c7c8449",
     "lib/engine/index.js": "a01f428a7b1b51975ee154e0b3f5c047da6b2352371678eed24f783a728dbaa2",
     "lib/engine/normalize.js": "85e3f3e866660f7d44767f71f292d62d60d4a80e5ddbc830e1a490ec8d821364",
     "lib/engine/scoring-robot.js": "b8f07c5a6cdc34ca16c3cfe1a997ec5ea803d42cfdafcabb3bc73c0ff5f374ff",
     "lib/error-boundary.js": "1cb5e3dc584d010494340031301b73dfa3de4cd6ec1253e5af8c8b4782ff6fa5",
-    "lib/feature-flags.js": "52a16a83fd4e49d82e7a0dffa43c97fd75f5e23c91e05108aa4e2477b5a59ab0",
+    "lib/feature-flags.js": "39ee006ca6cf2de8e01389ea9300892808d37d346108af2b1799688fe7d409ec",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
     "lib/foreign-engine.js": "19b0a3e45d3202f81616af076affa3729b7f06f4d79cb82af73c46f51c3ff0dd",
     "lib/foreign-scoring-helper.js": "e8b1c69e24792986f18734460dc12aa611206d04f0c826c5472779cd339b94b4",
@@ -131,6 +133,7 @@
     "lib/intelligence/support.js": "741cc481c7b2f3be1cc8904c7485e17d45690decd87b2ac547d07eadaa526c49",
     "lib/intelligence/surprise.js": "8620b609717531ac490b73615d080157c042fb0eb0eb9e5dac1f738b34fc37d8",
     "lib/jockey-pair.js": "987e4c4c40bbe8f2f135087b8d37ff5c0d97add76415af53724dfc8fe846b119",
+    "lib/learning-audit-bot.js": "1118d11c85e0ef501f9345b3a5bf4b2a868d36e31fa29549f68e0f841044c71c",
     "lib/learning-diagnostics.js": "984fd4b4a0241801fe087914bc0af0808b82e0a1bc7816eb8cb5fd25006dc6d9",
     "lib/learning-engine.js": "46ba76620613512a990102110e6563cee6afd17e217a8c5fea42ed741c51f210",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
@@ -167,7 +170,7 @@
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
     "lib/race-day.js": "568652cd8aa7844a393fe323a412cb02e2d2dd03f1167cf88cf2eee7affa0a51",
     "lib/race-dynamics-engine.js": "faa8124a3de8efdbaddc53984d83dd2b6b8d87c297133b05f81693db6e188d0c",
-    "lib/race-edge-protection.js": "a3d25b9b89dd5feab37a9527bd9b42e373043652630bdcc285574edf2ac2eefb",
+    "lib/race-edge-protection.js": "a4f7489fd5f534795ca13ef1e229710b79e3afaf3be26cd009816e82e468d501",
     "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
     "lib/race-type-lock.js": "6025ee7060a79e00d9759c380e9cbf007183ca3adc8ce3aadc981bc5fb31c10c",
     "lib/ranking-change-watch.js": "cd460930891bf3eb734942c552608da60db8bb3484f2763bb51e02b110ef8baf",
@@ -200,6 +203,7 @@
     "lib/tjk-csv.js": "3890531fdc39ee09ea8edb3999f846045274e282d8a3cf8370eb9b34e5a56e5d",
     "lib/tjk-sync.js": "c66398322b3d72fd4db3e34747fd8f30eb58287aa507ceaf9692f8d023a61209",
     "lib/tr-lower.js": "16c3555d22f333e70c987600fa4a64913b10e3aeedde0e27e684cb0cdc1dda0d",
+    "lib/transition-form-bot.js": "f3df5c10a1d18b27d15b65a51ef099de3e7464caf66ae99a61d11f94a1633ca4",
     "lib/unit-price.js": "2109d1aadd303e17a58e749248b50deff3fcd4393d3476eebf279a51b8e6f1b4",
     "lib/v290-locks.js": "3b88ed70499d4fffa45080e46715dcc16ac402e7a593f053daa3a23aac1cd697",
     "lib/v290-orchestrator.js": "7435255eacedb4d54fffde10e1f6003b8317e9305c81c253639a4da64932fb8e",
@@ -211,15 +215,15 @@
     "lib/walk-forward-store.js": "ba8075ccc9fc7ec092646b9cb7301727e93e458f4aee78add0d106c7a4ab590f",
     "lib/workout-bulletin.js": "5dc547985ad290d40dfaa46a32080b6bcf71b945c4900757f0d7efcea6e52e3c",
     "lib/workout.js": "4fa6421d3c46aeaf7ef9060e206e67d44c088f7672d52fc3f8e6a7de701ed778",
-    "manifest.webmanifest": "3d662e49e02dccc8f193db0077b9af6b4bba27398b792feabe785e28fa093906",
+    "manifest.webmanifest": "d647c4cfc963c8f21ad80f7e0e8d7acc495b2dc1ddd9dd9522490c619a59c0b0",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
     "package.json": "9cf3bea2cc7fcb6134442007ef49746d08967d94d98b30d125c689cbbedd05fd",
     "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "c447540fd762ca8371d71b492f48af5c53c6aa2970f11116068ed7c3cb300101",
+    "script.js": "0ef21ac03074620937db684e82855619cd92703e3aa3ca92a8046faaf02a215a",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
-    "scripts/blind-gate.js": "c2b56d9dc5ed20728b8bfbf45dfcfc64b6bce36c11914616bfb7ae6f514fd4be",
+    "scripts/blind-gate.js": "daababdfbae58cfecb8ffbc685bb1bf19c0a4a778bb9e02196cfa6dd664ca0f7",
     "scripts/build-check.js": "5ba82f88858108bbb6bb0f0fd128bc1b8b42d485b4fb29a03d6f209511b6cb54",
     "scripts/build-v309-browser.js": "6900f96ee725a54e6799cd9df50bcc1f63c4a9616304da93f47baee9bbbc78fb",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
@@ -240,7 +244,7 @@
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
-    "service-worker.js": "370e89a72cb8569067cfcdc6125a5c227e60f2a463cc9cf2bd2dc0237a6b50fa",
+    "service-worker.js": "0ac8a70a807992da443ab1fe89d50c7f32840770a5274efd0974bdd0a1211739",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -10507,6 +10511,90 @@
       "approvedBy": "kullanici",
       "date": "2026-12-27",
       "reason": "v352.3 kullanıcı onaylı: üç düzeltme (yabancı küçük bütçe kuponu, PAS GEÇ ölçütü 4+ dağınık ayak ve altılı başına, etkisiz yabancı pist bonusu silindi) + sürüm hizası"
+    },
+    {
+      "file": "index.html",
+      "sha256": "01cee0faadefe1aa6635c333cc303d57af9aa3a22a0869b4550c5aa6406517e3",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.0 robot denetimi: veri sagligi bekcisi, gecis/form robotu, ogrenme denetcisi, edge-leg-guard ayrimi, kor kapi gecmis onarimi, baglam adayi kaybi; puanlama cekirdegi ve kupon kurallari degismedi"
+    },
+    {
+      "file": "lib/autonomous-mesh/orchestrator.js",
+      "sha256": "d0279176ef57f0cb4a3b560cf5da5a8dfce9416f47955c5d5d4ff91021b63c26",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.0 robot denetimi: veri sagligi bekcisi, gecis/form robotu, ogrenme denetcisi, edge-leg-guard ayrimi, kor kapi gecmis onarimi, baglam adayi kaybi; puanlama cekirdegi ve kupon kurallari degismedi"
+    },
+    {
+      "file": "lib/data-sanity-bot.js",
+      "sha256": "402714b5865475180a320a2da7961a363f617538e59f1b8daa2ee5f6391a1998",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.0 robot denetimi: veri sagligi bekcisi, gecis/form robotu, ogrenme denetcisi, edge-leg-guard ayrimi, kor kapi gecmis onarimi, baglam adayi kaybi; puanlama cekirdegi ve kupon kurallari degismedi"
+    },
+    {
+      "file": "lib/edge-leg-guard.js",
+      "sha256": "93388669f7bef4f61cb86fa0e229589f70e7d7b654574e8f30930d86669a426c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.0 robot denetimi: veri sagligi bekcisi, gecis/form robotu, ogrenme denetcisi, edge-leg-guard ayrimi, kor kapi gecmis onarimi, baglam adayi kaybi; puanlama cekirdegi ve kupon kurallari degismedi"
+    },
+    {
+      "file": "lib/feature-flags.js",
+      "sha256": "39ee006ca6cf2de8e01389ea9300892808d37d346108af2b1799688fe7d409ec",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.0 robot denetimi: veri sagligi bekcisi, gecis/form robotu, ogrenme denetcisi, edge-leg-guard ayrimi, kor kapi gecmis onarimi, baglam adayi kaybi; puanlama cekirdegi ve kupon kurallari degismedi"
+    },
+    {
+      "file": "lib/learning-audit-bot.js",
+      "sha256": "1118d11c85e0ef501f9345b3a5bf4b2a868d36e31fa29549f68e0f841044c71c",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.0 robot denetimi: veri sagligi bekcisi, gecis/form robotu, ogrenme denetcisi, edge-leg-guard ayrimi, kor kapi gecmis onarimi, baglam adayi kaybi; puanlama cekirdegi ve kupon kurallari degismedi"
+    },
+    {
+      "file": "lib/race-edge-protection.js",
+      "sha256": "a4f7489fd5f534795ca13ef1e229710b79e3afaf3be26cd009816e82e468d501",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.0 robot denetimi: veri sagligi bekcisi, gecis/form robotu, ogrenme denetcisi, edge-leg-guard ayrimi, kor kapi gecmis onarimi, baglam adayi kaybi; puanlama cekirdegi ve kupon kurallari degismedi"
+    },
+    {
+      "file": "lib/transition-form-bot.js",
+      "sha256": "f3df5c10a1d18b27d15b65a51ef099de3e7464caf66ae99a61d11f94a1633ca4",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.0 robot denetimi: veri sagligi bekcisi, gecis/form robotu, ogrenme denetcisi, edge-leg-guard ayrimi, kor kapi gecmis onarimi, baglam adayi kaybi; puanlama cekirdegi ve kupon kurallari degismedi"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "d647c4cfc963c8f21ad80f7e0e8d7acc495b2dc1ddd9dd9522490c619a59c0b0",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.0 robot denetimi: veri sagligi bekcisi, gecis/form robotu, ogrenme denetcisi, edge-leg-guard ayrimi, kor kapi gecmis onarimi, baglam adayi kaybi; puanlama cekirdegi ve kupon kurallari degismedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "0ef21ac03074620937db684e82855619cd92703e3aa3ca92a8046faaf02a215a",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.0 robot denetimi: veri sagligi bekcisi, gecis/form robotu, ogrenme denetcisi, edge-leg-guard ayrimi, kor kapi gecmis onarimi, baglam adayi kaybi; puanlama cekirdegi ve kupon kurallari degismedi"
+    },
+    {
+      "file": "scripts/blind-gate.js",
+      "sha256": "daababdfbae58cfecb8ffbc685bb1bf19c0a4a778bb9e02196cfa6dd664ca0f7",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.0 robot denetimi: veri sagligi bekcisi, gecis/form robotu, ogrenme denetcisi, edge-leg-guard ayrimi, kor kapi gecmis onarimi, baglam adayi kaybi; puanlama cekirdegi ve kupon kurallari degismedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "0ac8a70a807992da443ab1fe89d50c7f32840770a5274efd0974bdd0a1211739",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v353.0 robot denetimi: veri sagligi bekcisi, gecis/form robotu, ogrenme denetcisi, edge-leg-guard ayrimi, kor kapi gecmis onarimi, baglam adayi kaybi; puanlama cekirdegi ve kupon kurallari degismedi"
     }
   ]
 }

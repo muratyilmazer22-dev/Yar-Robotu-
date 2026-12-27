@@ -1,6 +1,6 @@
-# Kilitli Modüller — v352.3
+# Kilitli Modüller — v353.0
 
-Bu dosya, Yarış Robotu'nun **v352.3** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v353.0** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -331,3 +331,21 @@ etiketi), `lib/v290-locks.js` (5+ at: kaos bayrağı yoksa `wide` / "Geniş tara
 `lib/memory-fifo.js` sistem kilidine eklendi (`lib/system-lock.json`). Dondurulmuş 20 dosya ve `CORE_LOCK.json`
 değişmedi. Puanlama modülleri bu dosyayı okumaz; geriye dönük kayıtlar (`retrospective: true`) ağırlık
 eğitimine ve isabet kıyasına girmez.
+
+## 15. v353.0 — Denetçi mikro-robotlar, görev ayrımı ve robot envanteri
+
+Dondurulmuş 20 dosya ve `CORE_LOCK.json` **değişmedi**. Yeni modüller saf ve izoledir (DOM, ağ, depolama yok), puana
+ve kupon matematiğine girmez; bayrakları `lib/feature-flags.js` içindedir.
+
+| Dosya | Rol | Sözleşme |
+|---|---|---|
+| `lib/data-sanity-bot.js` | **Veri Sağlığı Bekçisi** (`dataSanity`) | **Durdurur:** AGF toplamı %50 altında kalan yarım koşu, ikinci yarış günü başlığı veya geriye giden koşu saati, aynı atların iki koşuda okunması (≥4 at ve ≥%60). **Uyarır:** arada eksik koşu numarası, kartın tamamında boş HP (yerli), %90 altında sıklet/jokey. 870 gerçek kartta durduran yanlış alarm 0 |
+| `lib/transition-form-bot.js` | **Mesafe / Pist Geçiş ve Form İvmesi** (`transitionForm`) | Yalnız bilgi rozeti: pist değişimi, o pistte ilk kez, en uzun/en kısa mesafe (≥200 m), aynı pist ve ±200 m'de son 3 derece yönü. "İlk kez" için en az 3 kayıtlı start |
+| `lib/learning-audit-bot.js` | **Öğrenme ve Kalibrasyon Denetçisi** (`learningAudit`) | Son 10 sonuç gününün kazananları puanlamanın okuduğu at geçmişinde mi; yanlış tek, kaçan sürpriz, okunamayan sonuç, kullanılan ağırlık ve bekleyen aday |
+| `lib/edge-leg-guard.js` | **Ayak ve Kupon Koruması** | `race-edge-protection.js`'ten ayrıldı: eküri tekilleştirme, tek yasağı, en az seçim tabanı. Puan hesaplamaz; ayırma ölçümde bayt-eşit. Dışa açık adlar `RaceEdgeProtection` üzerinde kalır |
+
+**Mesh envanteri (29 robot):** 3 robot zincirde değildir (`noise-cleaner`, `price-classifier`, `timing`). 5 robot çağrılır ama
+okuduğu alan gelmediği için etkisi 0'dır (`waiting-for-data`): `class-delta`, `gallop-quality`, `pedigree-track` (karşılaştırma
+ve idman tablosunun alanları `scoring.js` alan listesinde yoktur), `pace-style` (hiçbir bülten stil yazmaz) ve
+`bulletin-drift` (iki ayrı okuma anı karşılaştırılmaz). 1f bölümündeki R22, R25, R26 ile 1e'deki R19 satırları bu yüzden bugün puana etki etmez.
+Bu alanlar ancak `npm run blind:gate` geçerse bağlanır.

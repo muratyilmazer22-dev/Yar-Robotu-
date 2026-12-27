@@ -1,6 +1,17 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v352.3)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v353.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v353.0 · ROBOT DENETİMİ, ÜÇ DENETÇİ, GÖREV AYRIMI, 2026-12-27
+- Kullanıcı onaylı. `scoring.js`, `parser.js`, tek ve kupon kuralları, `CORE_LOCK.json` (25) ve dondurulmuş 20 dosya **değişmedi**.
+- **Envanter.** 1.990 yerli + 2.382 yabancı koşuda bütün mesh robotları sayıldı; hata veren robot yok. 29 robotun 3'ü zincirde değil, 5'i çağrılıyor ama sinyali her zaman 0: `scoring.js` alan listesi karşılaştırma/idman tablosundan gelen `previousRaces`, `previousFieldHp`, `previousRaceType`, `omniWorkout` alanlarını düşürüyor (`class-delta`, `gallop-quality`, `pedigree-track`); hiçbir bülten koşu stili yazmıyor (`pace-style`); iki okuma anı karşılaştırılmıyor (`bulletin-drift`).
+- **ÖLÇÜLDÜ, BAĞLANMADI.** Aynı alanlar arşivden (yalnız önceki tarih) kurulup robotlara verildi, 467 yerli altılı: 6/6 100/300/600/1200 TL 11/26/34/55 → 10/25/33/52; 5/6+ 66/99/129/169 → 66/103/132/170. 6/6 düştüğü için kör kapı kuralı gereği alınmadı. Galop eşikleri arşivde idman olmadığından ölçülemedi.
+- **Veri sağlığı bekçisi.** Önceden yarım koşu, 1-3. koşusu Antalya 4-8. koşusu İstanbul olan kart ve iki numarayla okunan aynı koşu sessizce kupon veriyordu. Eşikler 870 gerçek kartta ölçüldü (AGF toplamı en az 52,5; koşular arası ortak at en çok 3; geriye giden saat 0): yanlış durdurma 0.
+- **Geçiş ve form ivmesi robotu.** 20.258 yerli at, kazanan / AGF beklentisi: pist değişimi 350/330,5, pistte ilk kez 72/67,6, en uzun 58/51,2, en kısa 29/31,8, derece ↑ 53/62,5, derece ↓ 37/35,8 (|z| ≤ 1,2). AGF'nin üstüne bilgi eklemiyor; renksiz bilgi rozeti olarak kaldı.
+- **Öğrenme denetçisi.** Son 10 sonuç gününün kazananları puanlamanın okuduğu dizinde aranır; Sonuç sekmesinde yazar. Bulduğu kayıp: `lib/state-schema.js` bağlam ağırlıklarını sayı sanıp eliyor, aday her yenilemede siliniyordu. Kilitli dosyaya dokunmadan `normalizeState` içinde düzeltildi; aday yine kör kapıdan geçmeden puana girmez.
+- **Kör kapı onarımı.** `fixtures/blind/domestic-rows.json.gz` satırlarında `sourceUrls` yok; güvenilir kaynak denetimi bütün geçmişi eliyor, kapı at geçmişi olmadan ölçüyordu. v350–v352.3'ün yerli kör kapı sayıları geçmişsizdir. Geçmişli, aynı kod (300 TL): 6/6 30 → 26 (p=0,29), 5/6+ 101 → 99 (p=0,81), 4/6+ 217 → 228 (p=0,08), tek 190/333 (%57,1), ilk-1 %30,4 → 31,0, ilk-3 %62,4 → 62,2. v349 tabanı da geçmişsiz ölçülmüştü.
+- **Görev ayrımı.** `lib/edge-leg-guard.js`: ayak/kupon koruması 941 satırlık `race-edge-protection.js`'ten taşındı. Eski ve yeni kodun sıralama + ayak çıktısı 1.990 yerli koşu / 467 altılı ve 1.239 yabancı koşu / 299 altılıda bayt-eşit.
+- **YENİ TEST:** `tests/v353-robot-audit.test.js`.
 
 ## v352.3 · ÜÇ KUPON DÜZELTMESİ, 2026-12-27
 - Kullanıcı onaylı ("Üç düzeltmeyi uygula"). `CORE_LOCK.json` ve dondurulmuş 20 dosyadan yalnız `lib/coupon-ladder.js` değişti.
