@@ -1,6 +1,6 @@
-# Kilitli Modüller — v351.1
+# Kilitli Modüller — v352.0
 
-Bu dosya, Yarış Robotu'nun **v351.1** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v352.0** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -320,3 +320,9 @@ etiketi), `lib/v290-locks.js` (5+ at: kaos bayrağı yoksa `wide` / "Geniş tara
   birlikte kaydı da verir; `script.js:savedBulletinRaces` sonuç kaydını ham metninden okur.
 - `import-tjk-history.js` ve `api/model-refresh.js`: ulaşılamayan veya eksik okunan TJK eşitlemesi
   başarı olarak bildirilmez.
+
+## 14. v352.0 — Tam otomatik FIFO hafıza
+
+`lib/memory-fifo.js` sistem kilidine eklendi (`lib/system-lock.json`). Dondurulmuş 20 dosya ve `CORE_LOCK.json`
+değişmedi. Puanlama modülleri bu dosyayı okumaz; geriye dönük kayıtlar (`retrospective: true`) ağırlık
+eğitimine ve isabet kıyasına girmez.

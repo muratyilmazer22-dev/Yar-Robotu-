@@ -6,9 +6,10 @@ const MAX_MEMORY_BYTES = 3_500_000;
 const MEMORY_FIELDS = new Set([
   'version', 'profiles', 'predictions', 'outcomes', 'coupons', 'shadowComparisons', 'bulletins', 'memoryNotes',
   'modelWeights', 'learningSource', 'trainingReport', 'lastGoodModelWeights', 'modelWeightVersions', 'contextWeights',
-  'archiveRaceCount', 'archiveLatestDate', 'archiveSyncedAt', 'localUpdatedAt', 'contextReports'
+  'archiveRaceCount', 'archiveLatestDate', 'archiveSyncedAt', 'localUpdatedAt', 'contextReports',
+  'raceArchive', 'couponArchiveDomestic', 'couponArchiveForeign'
 ]);
-const ARRAY_FIELDS = ['predictions', 'outcomes', 'coupons', 'shadowComparisons', 'bulletins', 'memoryNotes', 'modelWeightVersions'];
+const ARRAY_FIELDS = ['predictions', 'outcomes', 'coupons', 'shadowComparisons', 'bulletins', 'memoryNotes', 'modelWeightVersions', 'raceArchive', 'couponArchiveDomestic', 'couponArchiveForeign'];
 
 function cleanMemory(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null;

@@ -102,6 +102,6 @@ test("v326.2 adaptör index, service worker ve script.js içinde kablolanmışt�
   assert.match(script, /function recoverResultRaces/);
   assert.match(script, /function retryPendingResults/);
   assert.match(script, /pendingResultRecords/);
-  assert.match(script, /RaceResultFormatAdapter[^\n]*\.recover/);
+  assert.match(script, /const adapter = window\.RaceResultFormatAdapter;[\s\S]{0,400}adapter\.recover/);
   assert.match(sw, /\.\/lib\/result-format-adapter\.js/);
 });
