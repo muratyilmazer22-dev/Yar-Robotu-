@@ -20,6 +20,7 @@
     "validate:signals": "node scripts/validate-signals.js",
     "model:gate": "node scripts/model-gate.js",
     "blind:gate": "node scripts/blind-gate.js",
+    "blind:summary": "node scripts/coupon-blind-summary.js",
     "coupon:gate": "node scripts/coupon-gate.js",
     "signal:gate": "node scripts/signal-gate.js",
     "workout:status": "node --env-file-if-exists=.env.development.local scripts/workout-status.js",

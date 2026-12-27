@@ -26,7 +26,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "c25dd8fedcf53770c00bbea7825b30eb8b5046ce7767964f9dfb72aad22d1770",
-    "index.html": "1e9c10edb4283c8c349045b1f4e33fc3a6a39966dbffe2cc698f7552f2fc9faa",
+    "index.html": "f13340b7aba979b0ff6143e007414485e61314290d0e8ac129cbbb0ab69817d0",
     "lib/active-track.js": "4ef9d4c8b57d087cc40c7bf7c24c1379edc5451df725467640aeecf7143cccc4",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "600f0407de583695bf2a07dd7e088b38199916f166d5ae48c8404bbd62eaebc5",
@@ -116,7 +116,7 @@
     "lib/engine/normalize.js": "85e3f3e866660f7d44767f71f292d62d60d4a80e5ddbc830e1a490ec8d821364",
     "lib/engine/scoring-robot.js": "b8f07c5a6cdc34ca16c3cfe1a997ec5ea803d42cfdafcabb3bc73c0ff5f374ff",
     "lib/error-boundary.js": "1cb5e3dc584d010494340031301b73dfa3de4cd6ec1253e5af8c8b4782ff6fa5",
-    "lib/feature-flags.js": "39ee006ca6cf2de8e01389ea9300892808d37d346108af2b1799688fe7d409ec",
+    "lib/feature-flags.js": "864b08025190f4d343658794b8fc0eac2d123087a76337061f4ebaaaeee4c88c",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
     "lib/foreign-engine.js": "19b0a3e45d3202f81616af076affa3729b7f06f4d79cb82af73c46f51c3ff0dd",
     "lib/foreign-scoring-helper.js": "e8b1c69e24792986f18734460dc12aa611206d04f0c826c5472779cd339b94b4",
@@ -142,6 +142,7 @@
     "lib/learning-storage.js": "d71421bbf879ff52e36fba246f4f57a06c43c6ae0fe169f246798c20f5bc7373",
     "lib/live-chain.js": "ec5d4af36dbc7f3ac3ff1a79fb32e4b72b8de6d3046c6fc5cef2234c51d51364",
     "lib/local-astra-core.js": "c032e332285b1680870d9e67633afa5622bdf5cd070fe5e81fe9f126dfcaedea",
+    "lib/loss-scorecard.js": "27f915c3024e0f7b605a2a1fec857c2eecddc840a4654ba549005f419941c166",
     "lib/maiden-protection.js": "ee87a39985e792209afe5715c5eb2e93d6a1fdee9eb819d4b1237b12dafc8580",
     "lib/master-audit-gate.js": "b2c2c7add8409826c7de7c6127d273d9021085bb6ccd425ddccce891539cb0bc",
     "lib/memory-compact.js": "e0188e7735d21d73e4280fc008ad5e7b6cd4399adfdfce176ab85d006ac3648c",
@@ -220,12 +221,12 @@
     "lib/workout-bulletin.js": "91bf43c9aacc4a370d7b138f57c21af7cf60670187efc411e2cb28a3db9a30ae",
     "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
     "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
-    "manifest.webmanifest": "d18b86a147fe561b0103d902fa92731978ca9df8eda21037f97472286c5fef7c",
+    "manifest.webmanifest": "cf7657e7b8f995b69f716589561bb03f5d0bd47c9202275f438cc23f423fb8bb",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
-    "package.json": "fc76f5877864b56ca22338ec7c400bf44689ee3c779fe4e81c576deb4b70ffdb",
+    "package.json": "e58982d7fedd59ed24c9d1692104b7ec8d4f441f3eeefefc43639a8c8b7d8455",
     "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "342934269bff8a15365adda728550210527bf5d3af4a5fdc80710362663282cf",
+    "script.js": "f3374c389f96309416c97631044392e50c58cc63b56f665bd74caa129c86ebda",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
     "scripts/blind-gate.js": "47b89777b5a880187ce95522339a490a0fe85fc218746b89ee8dde4f47f83741",
@@ -233,6 +234,7 @@
     "scripts/build-v309-browser.js": "6900f96ee725a54e6799cd9df50bcc1f63c4a9616304da93f47baee9bbbc78fb",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/core-lock.js": "952e46974367c4090235da044246257512e12c1c108dabdb566c48ffce4156da",
+    "scripts/coupon-blind-summary.js": "a46980c08cd55652a4a70e8f3e160f7111a96830751950afb5355e57e6545d69",
     "scripts/coupon-gate.js": "5b26b3343f1ce0995aae9d5dd44613e53b76b3c63a44fcffd2d9444c23d42d6c",
     "scripts/dev-server.js": "f706768959d625567bb13234a872125915716e1c6b1fd257714f9c3fbb43c1b6",
     "scripts/domestic-weight-audit.js": "7bc371425c0a43916331bb7764cb7afac0fb7d9837fd6cde5d187c1fa0f13d77",
@@ -251,7 +253,7 @@
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
     "scripts/workout-status.js": "c04260c1352585a9ac4380d77c2021c683f26baf6d98bf3fe5cb18e1cc142d7a",
-    "service-worker.js": "f565de67206d0cda66a6916b62f7863ba43d0efa9cc2b3f4d91f0ed28da2bd97",
+    "service-worker.js": "3aa745b96c5fdf79776990ba5a3490cc300db480fa4959dd2b08af5d08358736",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -10917,6 +10919,76 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-27",
       "reason": "v355.0 değer merdiveni: kullanıcı 'Yeni dağıtımı canlıya al' dedi; yerli ve yabancı kör kapı geçti"
+    },
+    {
+      "file": "index.html",
+      "sha256": "9aa489099d66cd57e40f0376c886ccb6cf0ff2a4af9be2a763ac2fc610562f38",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.0 kayıp karnesi ve kupon kör testi ekranı: kullanıcı iki rapor aracı için ONAYLIYORUM dedi; puan ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "lib/feature-flags.js",
+      "sha256": "864b08025190f4d343658794b8fc0eac2d123087a76337061f4ebaaaeee4c88c",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.0 kayıp karnesi ve kupon kör testi ekranı: kullanıcı iki rapor aracı için ONAYLIYORUM dedi; puan ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "lib/loss-scorecard.js",
+      "sha256": "27f915c3024e0f7b605a2a1fec857c2eecddc840a4654ba549005f419941c166",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.0 kayıp karnesi ve kupon kör testi ekranı: kullanıcı iki rapor aracı için ONAYLIYORUM dedi; puan ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "cf7657e7b8f995b69f716589561bb03f5d0bd47c9202275f438cc23f423fb8bb",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.0 kayıp karnesi ve kupon kör testi ekranı: kullanıcı iki rapor aracı için ONAYLIYORUM dedi; puan ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "package.json",
+      "sha256": "e58982d7fedd59ed24c9d1692104b7ec8d4f441f3eeefefc43639a8c8b7d8455",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.0 kayıp karnesi ve kupon kör testi ekranı: kullanıcı iki rapor aracı için ONAYLIYORUM dedi; puan ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "63e2478741ba15b67cab9f2454f2def740cff2a128482402c24e4cb86f0c6cd9",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.0 kayıp karnesi ve kupon kör testi ekranı: kullanıcı iki rapor aracı için ONAYLIYORUM dedi; puan ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "scripts/coupon-blind-summary.js",
+      "sha256": "a46980c08cd55652a4a70e8f3e160f7111a96830751950afb5355e57e6545d69",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.0 kayıp karnesi ve kupon kör testi ekranı: kullanıcı iki rapor aracı için ONAYLIYORUM dedi; puan ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "3aa745b96c5fdf79776990ba5a3490cc300db480fa4959dd2b08af5d08358736",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.0 kayıp karnesi ve kupon kör testi ekranı: kullanıcı iki rapor aracı için ONAYLIYORUM dedi; puan ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "f13340b7aba979b0ff6143e007414485e61314290d0e8ac129cbbb0ab69817d0",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.0 kayıp karnesi ve kupon kör testi ekranı: kullanıcı iki rapor aracı için ONAYLIYORUM dedi; tablolar telefona sığacak biçimde daraltıldı"
+    },
+    {
+      "file": "script.js",
+      "sha256": "f3374c389f96309416c97631044392e50c58cc63b56f665bd74caa129c86ebda",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.0 kayıp karnesi ve kupon kör testi ekranı: kullanıcı iki rapor aracı için ONAYLIYORUM dedi; tablolar telefona sığacak biçimde daraltıldı"
     }
   ]
 }

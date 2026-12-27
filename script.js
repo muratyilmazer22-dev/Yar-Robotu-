@@ -369,7 +369,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v355.0";
+const APP_VERSION = "v356.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -2278,7 +2278,10 @@ function setTab(name, { focus = false, scroll = true } = {}) {
   releaseStandalonePanelMemory();
   rehydratePanel(name);
   if (name === "kurgu" && startupPendingCouponRender) flushStartupCouponRender();
-  if (name === "ogrenme") scheduleResultQueue();
+  if (name === "ogrenme") {
+    scheduleResultQueue();
+    void loadCouponBlindSummary();
+  }
   if (scroll) window.scrollTo({ top: 0, behavior: "auto" });
 }
 function normalize(text) { return text.toLocaleUpperCase("en-US").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "I"); }
@@ -7961,8 +7964,67 @@ function learningAuditMarkup() {
   return `<div class="${report.status === "warn" ? "alert warning" : "hint"}" data-learning-audit="${report.status}"><strong>Öğrenme denetimi</strong><ul>${window.RaceLearningAudit.linesOf(report).map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul></div>`;
 }
 
+// v356 — KAYIP KARNESİ: robotun kurduğu altılılar gerçek sonuçla karşılaştırılır. Yalnız okur.
+let lossScorecardSignature = "";
+function lossScorecardMarkup(report) {
+  const card = window.RaceLossScorecard;
+  const decimal = (value) => Number(value).toLocaleString("tr-TR", { maximumFractionDigits: 1 });
+  const table = (title, groups) => {
+    const reasons = (group) => card.REASONS.filter((reason) => group[reason]).map((reason) => `${card.REASON_LABELS[reason]}: ${group[reason]}`).join("<br>") || "—";
+    const rows = groups.slice(0, 12).map((group) => `<tr><td>${escapeHtml(group.name)}<br><small>${group.races} koşu${group.enough ? "" : " · örnek yetersiz"}</small></td><td>${group.hits}/${group.legs}</td><td>${group.measured ? `${decimal(group.expected)}${group.measured < group.legs ? `<br><small>${group.measured} ayakta</small>` : ""}` : "—"}</td><td>${reasons(group)}</td></tr>`).join("");
+    return `<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>${title}</th><th>Tutan ayak</th><th>AGF'ye göre beklenen</th><th>Neden yattı</th></tr></thead><tbody>${rows}</tbody></table></div>${groups.length > 12 ? `<p class="hint">En çok koşusu olan 12 satır gösteriliyor (toplam ${groups.length}).</p>` : ""}`;
+  };
+  const scope = (label, data) => {
+    if (!data.total.legs) return `<p class="hint" data-loss-scope="${label}"><strong>${label}:</strong> Sonucu girilmiş kayıtlı altılı yok.${data.waiting ? ` ${data.waiting} altılı sonuç bekliyor.` : ""}</p>`;
+    const lost = card.REASONS.filter((reason) => data.lastLeg[reason]).map((reason) => `${card.REASON_LABELS[reason].toLocaleLowerCase("tr-TR")} ${data.lastLeg[reason]}`).join(" · ");
+    return `<section data-loss-scope="${label}"><h3>${label}</h3><p class="sub">${data.coupons} altılı sonuçlandı: 6/6 <strong>${data.hit6}</strong> · 5/6 ve üstü <strong>${data.hit5}</strong> · 4/6 ve üstü <strong>${data.hit4}</strong>.${data.waiting ? ` ${data.waiting} altılının sonucu eksik.` : ""}${lost ? ` 5'te kalanları yakan ayak: ${lost}.` : ""}</p>${table("Hipodrom", data.venues)}${table("Koşu türü", data.types)}</section>`;
+  };
+  return `${scope("Yerli", report.domestic)}${scope("Yabancı", report.foreign)}<p class="hint"><strong>Kupona sığmadı:</strong> kazanan AGF'de ilk ${card.MARKET_DEPTH} attaydı ama yazılmadı. <strong>Piyasa da görmedi:</strong> kazanan AGF'de ${card.MARKET_DEPTH + 1}. veya daha gerideydi. Aynı altılı birkaç bütçeyle kurulduysa son kurgu sayılır; iki altılının ortak ayağı ikisinde de sayılır. ${report.minRaces} koşudan az satırdan sonuç çıkarmayın.</p>`;
+}
+function renderLossScorecard() {
+  const target = $("lossScorecard");
+  if (!target || window.RaceFeatureFlags?.isEnabled?.("lossScorecard") === false) return;
+  const coupons = [...(state.couponArchiveDomestic || []), ...(state.couponArchiveForeign || [])];
+  const latest = (key) => coupons.reduce((last, item) => (String(item[key] || "") > last ? String(item[key]) : last), "");
+  const archive = state.raceArchive || [];
+  const signature = [coupons.length, latest("olusturuldu"), latest("degerlendirildi"), archive.length, archive.at(-1)?.d, archive.at(-1)?.n].join("|");
+  if (signature === lossScorecardSignature && target.innerHTML) return;
+  const report = window.RaceErrorBoundary?.guard("lossScorecard", () => window.RaceLossScorecard.build({
+    domestic: state.couponArchiveDomestic, foreign: state.couponArchiveForeign, raceArchive: archive
+  }), null) || null;
+  target.innerHTML = report ? lossScorecardMarkup(report) : `<p class="hint">Kayıp karnesi hesaplanamadı.</p>`;
+  lossScorecardSignature = report ? signature : "";
+}
+
+// v356 — KUPON KÖR TESTİ: scripts/coupon-blind-summary.js'in yazdığı son ölçüm. Ekranda hesap yapılmaz.
+function couponBlindSummaryMarkup(summary) {
+  const amount = (value) => Number(value).toLocaleString("tr-TR");
+  const day = (value) => String(value || "").split("-").reverse().join(".");
+  const share = (hits, pools) => `${hits}<br><small>%${(100 * hits / pools).toLocaleString("tr-TR", { maximumFractionDigits: 1 })}</small>`;
+  const single = (data) => data.budgets.find((row) => row.budget === 300) || data.budgets[0];
+  const scope = (label, data) => `<section data-blind-scope="${label}"><h4>${label} · ${amount(data.budgets[0].pools)} altılı · ${day(data.from)} – ${day(data.to)}</h4><div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Bütçe</th><th>6/6</th><th>5/6+</th><th>4/6+</th><th>100 TL'nin dönüşü</th></tr></thead><tbody>${data.budgets.map((row) => `<tr><td>${amount(row.budget)} TL</td><td>${share(row.hit6, row.pools)}</td><td>${share(row.hit5, row.pools)}</td><td>${share(row.hit4, row.pools)}</td><td>${row.returnRate === null ? "—" : `${amount(Math.round(row.returnRate))} TL`}</td></tr>`).join("")}</tbody></table></div><p class="hint">Tek yazılan at ${amount(single(data).singles)} ayağın ${amount(single(data).singleHits)} tanesinde kazandı (${amount(single(data).budget)} TL).</p></section>`;
+  const profitable = [summary.domestic, summary.foreign].some((data) => data.budgets.some((row) => row.returnRate > 100));
+  return `${scope("Yerli", summary.domestic)}${scope("Yabancı", summary.foreign)}<p class="hint">Ölçüm tarihi ${day(summary.measuredAt)}. Dönüş, ödenen gerçek altılı ikramiyesiyle hesaplandı; birkaç büyük ikramiyeye bağlı olduğu için çok oynar.${profitable ? "" : " Hiçbir bütçe kâr etmiyor."}</p>`;
+}
+let couponBlindSummaryRequested = false;
+async function loadCouponBlindSummary() {
+  const target = $("couponBlindSummary");
+  if (!target || couponBlindSummaryRequested) return;
+  couponBlindSummaryRequested = true;
+  try {
+    const response = await fetch("/data/coupon-blind-summary.json");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    target.innerHTML = couponBlindSummaryMarkup(await response.json());
+  } catch {
+    // Bağlantı yoksa sekme yeniden açılınca tekrar denenir.
+    couponBlindSummaryRequested = false;
+    target.innerHTML = `<p class="hint">Kupon kör testi yüklenemedi. Bağlantı gelince bu sekmeyi yeniden açın.</p>`;
+  }
+}
+
 let learningCenterSignature = "";
 function renderLearningCenter() {
+  renderLossScorecard();
   const status = $("learningCenterStatus");
   const stats = $("learningCenterStats");
   const table = $("learningRobotTable");

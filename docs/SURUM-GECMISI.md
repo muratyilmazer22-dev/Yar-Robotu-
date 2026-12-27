@@ -1,6 +1,18 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v354.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v355.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v356.0 · KAYIP KARNESİ + KUPON KÖR TESTİ EKRANI, 2026-12-27
+- Kullanıcı altı öneri getirdi; ölçümden sonra yalnız iki rapor aracı onaylandı. **Puanlama, sıralama, tek kararı, kupon kuralı, dondurulmuş 20 dosya ve `CORE_LOCK.json` değişmedi.**
+- **Kayıp karnesi (`lib/loss-scorecard.js`).** Kaynak: `couponArchiveDomestic/Foreign` + `raceArchive`; yeni kayıt alanı ve tablo yok. Nedenler: tek yattı; kupona sığmadı (kazanan AGF'de ilk 4); piyasa da görmedi (5+); AGF okunamadı. Tutan ayak, seçilen atların AGF payı toplamıyla kıyaslanır.
+- **Kupon kör testi ekranı.** `scripts/coupon-blind-summary.js` ölçer, `data/coupon-blind-summary.json` yayınlanır. Ağırlık denemesi ekrana konmadı: aynı 467 altılıda en iyi sonucu aramak geçmişe uydurma üretir; tek yol `blind:gate -- --weights`.
+- **Ölçülüp elenen öneriler** (yerli arşiv, 1.960 koşu / 467 altılı; yabancı ölçülmedi).
+  - Tek kaçak (vekil rol; gerçek stil 0/21.061): 79 kazanan, AGF beklentisi 99,9. İzmir 9 / 12,1.
+  - Şişkin favori: AGF ≥ %50 olan 267 favorinin yalnız 1'inde form/pist/mesafe zayıf. En gözde 8 jokeyin favorileri 254 / 262,3. Mevcut "İzle" işareti 172 / 188,5: bütün favorilerle aynı oran (0,91).
+  - Sınıf düştü + kilo ≥ 2 kg indi: 83 / 74,4 (z 1,1); son koşusu ilk 4 olanlarda 69 / 70,3.
+  - Hipodrom ağırlığı (ileriye dönük, 1.185 koşu): genel ağırlığa göre log-loss kazancı −0,0289 (z −3,6) zayıf çekmede, −0,0044 (z −1,2) güçlü çekmede; İzmir +0,0019 (z 0,2).
+  - Kaosta (Maiden, Handikap 14/15, 14+ at) tek yasağı: 6/6 16·31·43·61 → 15·32·45·61, 4/6+ dört bütçede de düşük. Tek isabeti Maiden 40/77, 14+ at 14/21, Handikap 14/15 7/14.
+  - %70 ana + %30 sürpriz, en az bir kuponda 6/6: 16·31·43·61 → en iyi sürümde 12·26·39·50.
 
 ## v355.0 · DEĞER MERDİVENİ, 2026-12-27
 - Kullanıcı isteği: aşağıdaki "zayıf halka" ölçümünden sonra "Yeni dağıtımı canlıya al". **Kupon kuralı değişti; puanlama, sıralama, tek (banko) kararı, dondurulmuş 20 dosya ve `CORE_LOCK.json` değişmedi.**

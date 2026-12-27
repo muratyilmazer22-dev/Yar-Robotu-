@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "measuredAt": "2026-12-27",
+  "fingerprint": "bd91e2c8e3dbdfd1",
+  "domestic": {
+    "races": 1990,
+    "from": "2026-09-01",
+    "to": "2026-12-25",
+    "budgets": [
+      {
+        "budget": 100,
+        "pools": 467,
+        "hit6": 16,
+        "hit5": 75,
+        "hit4": 180,
+        "singles": 333,
+        "singleHits": 190,
+        "paidPools": 432,
+        "spent": 37058,
+        "returned": 26238,
+        "returnRate": 70.8
+      },
+      {
+        "budget": 300,
+        "pools": 467,
+        "hit6": 31,
+        "hit5": 116,
+        "hit4": 249,
+        "singles": 333,
+        "singleHits": 190,
+        "paidPools": 432,
+        "spent": 117411,
+        "returned": 51513,
+        "returnRate": 43.9
+      },
+      {
+        "budget": 600,
+        "pools": 467,
+        "hit6": 43,
+        "hit5": 143,
+        "hit4": 303,
+        "singles": 333,
+        "singleHits": 190,
+        "paidPools": 432,
+        "spent": 234005,
+        "returned": 68619,
+        "returnRate": 29.3
+      },
+      {
+        "budget": 1200,
+        "pools": 467,
+        "hit6": 61,
+        "hit5": 186,
+        "hit4": 343,
+        "singles": 333,
+        "singleHits": 190,
+        "paidPools": 432,
+        "spent": 461930,
+        "returned": 148296,
+        "returnRate": 32.1
+      }
+    ]
+  },
+  "foreign": {
+    "races": 4538,
+    "from": "2026-09-01",
+    "to": "2026-12-24",
+    "budgets": [
+      {
+        "budget": 100,
+        "pools": 1045,
+        "hit6": 39,
+        "hit5": 216,
+        "hit4": 528,
+        "singles": 573,
+        "singleHits": 316,
+        "paidPools": 880,
+        "spent": 81372,
+        "returned": 45573,
+        "returnRate": 56
+      },
+      {
+        "budget": 300,
+        "pools": 1045,
+        "hit6": 78,
+        "hit5": 341,
+        "hit4": 687,
+        "singles": 573,
+        "singleHits": 316,
+        "paidPools": 880,
+        "spent": 235087,
+        "returned": 105894,
+        "returnRate": 45
+      },
+      {
+        "budget": 600,
+        "pools": 1045,
+        "hit6": 114,
+        "hit5": 435,
+        "hit4": 772,
+        "singles": 573,
+        "singleHits": 316,
+        "paidPools": 880,
+        "spent": 478365,
+        "returned": 207398,
+        "returnRate": 43.4
+      },
+      {
+        "budget": 1200,
+        "pools": 1045,
+        "hit6": 172,
+        "hit5": 548,
+        "hit4": 859,
+        "singles": 573,
+        "singleHits": 316,
+        "paidPools": 880,
+        "spent": 949841,
+        "returned": 467805,
+        "returnRate": 49.3
+      }
+    ]
+  }
+}

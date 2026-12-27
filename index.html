@@ -177,6 +177,9 @@
     .analysis-details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
     .analysis-details summary{cursor:pointer;color:var(--accent);font-weight:700}
     .analysis-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+    #lossScorecard .analysis-table,#couponBlindSummary .analysis-table{min-width:0}
+    #lossScorecard .analysis-table :is(th,td),#couponBlindSummary .analysis-table :is(th,td){padding:8px 6px;white-space:normal}
+    #lossScorecard .analysis-table-wrap,#couponBlindSummary .analysis-table-wrap{margin:8px 0 12px}
     .analysis-table{width:100%;min-width:760px;border-collapse:collapse;font-variant-numeric:tabular-nums}
     .analysis-table th,.analysis-table td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
     .analysis-table th{background:var(--surface2);color:var(--muted);font-size:12px}
@@ -539,6 +542,12 @@
           </details>
         </div>
 
+        <div class="card" id="lossScorecardCard">
+          <h2>Kayıp karnesi</h2>
+          <p class="sub">Robotun kurduğu altılıların hangi ayakta ve neden yattığını hipodrom ve koşu türüne göre sayar. Yalnız bilgi verir; puanı ve kuponu değiştirmez.</p>
+          <div id="lossScorecard" aria-live="polite"></div>
+        </div>
+
         <div class="card">
           <h2>Puanlama doğrulaması · arşiv karşılaştırması</h2>
           <p class="sub">TJK arşivini gerçek sonuçlarla karşılaştırır. 30’dan az aday güvenilir doğrulama sayılmaz.</p>
@@ -550,6 +559,9 @@
           </div>
           <p class="hint">Yerli, modelin eğitim aldığı arşivdir; yabancı ve tümü karşılaştırma içindir.</p>
           <div id="backtestSummary" aria-live="polite"></div>
+          <h3>Kupon kör testi</h3>
+          <p class="sub">Canlıdaki kural, kazanan gizlenerek geçmiş altılılarda denenmiştir. Bu ekran son ölçümü gösterir; yeni ölçüm yapmaz.</p>
+          <div id="couponBlindSummary" aria-live="polite"></div>
         </div>
 
         <div class="card">
@@ -745,6 +757,7 @@
   <script src="/lib/transition-form-bot.js"></script>
   <script src="/lib/data-sanity-bot.js"></script>
   <script src="/lib/learning-audit-bot.js"></script>
+  <script src="/lib/loss-scorecard.js"></script>
   <script src="/lib/omni-paste-parser.js"></script>
   <script src="/lib/smart-paste.js"></script>
   <script src="/lib/race-type-lock.js"></script>
@@ -767,6 +780,6 @@
   <script src="/lib/live-chain.js"></script>
   <script src="/lib/race-day.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v355.0 (FROZEN)</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v356.0 (FROZEN)</div>
 </body>
 </html>
