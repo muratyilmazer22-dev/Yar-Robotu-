@@ -84,6 +84,10 @@ test('girdi değişmez, aynı girdi aynı kuponu verir ve modül saftır', () =>
 test('ekran, çevrimdışı paket ve kör kapı aynı merdiveni kullanır', () => {
   assert.match(read('index.html'), /coupon-ladder\.js"><\/script>\s*<script src="\/lib\/value-ladder\.js"/);
   assert.match(read('service-worker.js'), /"\.\/lib\/value-ladder\.js"/);
-  assert.equal((read('script.js').match(/RaceValueLadder\.plan\(/g) || []).length, 2);
+  // Canlı kupon iki yerde kurulur; üçüncü çağrı yalnız Dedektif Robot'un gölge kıyasıdır.
+  const app = read('script.js');
+  const [shadow] = app.match(/function detectiveCoupons\(\) \{[\s\S]*?\n\}\n/);
+  const calls = (text) => (text.match(/RaceValueLadder\.plan\(/g) || []).length;
+  assert.deepEqual([calls(app) - calls(shadow), calls(shadow)], [2, 1]);
   for (const gate of ['scripts/blind-gate.js', 'scripts/coupon-gate.js']) assert.match(read(gate), /require\('\.\.\/lib\/value-ladder'\)/);
 });

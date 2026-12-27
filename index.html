@@ -177,9 +177,10 @@
     .analysis-details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
     .analysis-details summary{cursor:pointer;color:var(--accent);font-weight:700}
     .analysis-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
-    #lossScorecard .analysis-table,#couponBlindSummary .analysis-table{min-width:0}
-    #lossScorecard .analysis-table :is(th,td),#couponBlindSummary .analysis-table :is(th,td){padding:8px 6px;white-space:normal}
-    #lossScorecard .analysis-table-wrap,#couponBlindSummary .analysis-table-wrap{margin:8px 0 12px}
+    #lossScorecard .analysis-table,#couponBlindSummary .analysis-table,#detectiveBot .analysis-table{min-width:0}
+    #lossScorecard .analysis-table :is(th,td),#couponBlindSummary .analysis-table :is(th,td),#detectiveBot .analysis-table :is(th,td){padding:8px 6px;white-space:normal}
+    #lossScorecard .analysis-table-wrap,#couponBlindSummary .analysis-table-wrap,#detectiveBot .analysis-table-wrap{margin:8px 0 12px}
+    #detectiveBot progress{width:100%;margin:10px 0 4px}
     .analysis-table{width:100%;min-width:760px;border-collapse:collapse;font-variant-numeric:tabular-nums}
     .analysis-table th,.analysis-table td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
     .analysis-table th{background:var(--surface2);color:var(--muted);font-size:12px}
@@ -548,6 +549,12 @@
           <div id="lossScorecard" aria-live="polite"></div>
         </div>
 
+        <div class="card" id="detectiveCard">
+          <h2 id="detectiveTitle">Dedektif Robot (Gölge İzleme · 0/7 Gün)</h2>
+          <p class="sub">Okunan her kartta AGF hareketi, kadro, soyadı, takı ve orijin sinyallerini işaretler; sonuç gelince isabetini sayar. Puanı, sırayı ve kuponu değiştirmez.</p>
+          <div id="detectiveBot" aria-live="polite"></div>
+        </div>
+
         <div class="card">
           <h2>Puanlama doğrulaması · arşiv karşılaştırması</h2>
           <p class="sub">TJK arşivini gerçek sonuçlarla karşılaştırır. 30’dan az aday güvenilir doğrulama sayılmaz.</p>
@@ -758,6 +765,7 @@
   <script src="/lib/data-sanity-bot.js"></script>
   <script src="/lib/learning-audit-bot.js"></script>
   <script src="/lib/loss-scorecard.js"></script>
+  <script src="/lib/intelligence/detective-bot.js"></script>
   <script src="/lib/omni-paste-parser.js"></script>
   <script src="/lib/smart-paste.js"></script>
   <script src="/lib/race-type-lock.js"></script>
@@ -780,6 +788,6 @@
   <script src="/lib/live-chain.js"></script>
   <script src="/lib/race-day.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v356.1 (FROZEN)</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v357.0 (FROZEN)</div>
 </body>
 </html>

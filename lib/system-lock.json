@@ -16,7 +16,7 @@
     "api/result-image-ocr.js": "f114459614e49549000479a0661dcaa2d6d61c90159b3b1f7b229121c201f7ce",
     "api/result-image.js": "80c0e988a99cb4987ee2a5c6e900df974da4848acaf29a5e0647814fbd97943f",
     "api/user-ancestors.js": "814bf68ec59ddfae233df98d73c06c9d95530f7f1d829ace14b4755cee6f9a49",
-    "api/user-memory.js": "671891933b2a2b17e3b199f0243e3baafffbb64dbb1cfb190ce2716d6255ab9e",
+    "api/user-memory.js": "571edb2629722c3323cafa83992a554029b2ac6db5cd5fb8bdfcbdf2b4e96341",
     "aygir_veritabani.json": "0ec9de5663a83ef9ea40bec5988601fae7d6f1953e40add9563747c6cbdfb28a",
     "class-history.js": "f1113ee994c469b439af8c1e48443986bc3e6cbea98c1d456f6b1680ad334d66",
     "config/rules.json": "394dbc7ced8bb31e1daad1ce9f82119795ed96e26a8578571b2b66c6d9efff65",
@@ -26,7 +26,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "c25dd8fedcf53770c00bbea7825b30eb8b5046ce7767964f9dfb72aad22d1770",
-    "index.html": "3f86ff59be67d1dbfa985e2459e2f5560ee623514c60cf70bfbc6d73e75994fa",
+    "index.html": "0055d7d8f2beaae613f5b1593adc7956fe6b480b97679e6b4fc9f016ed921a94",
     "lib/active-track.js": "4ef9d4c8b57d087cc40c7bf7c24c1379edc5451df725467640aeecf7143cccc4",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "600f0407de583695bf2a07dd7e088b38199916f166d5ae48c8404bbd62eaebc5",
@@ -116,7 +116,7 @@
     "lib/engine/normalize.js": "85e3f3e866660f7d44767f71f292d62d60d4a80e5ddbc830e1a490ec8d821364",
     "lib/engine/scoring-robot.js": "b8f07c5a6cdc34ca16c3cfe1a997ec5ea803d42cfdafcabb3bc73c0ff5f374ff",
     "lib/error-boundary.js": "1cb5e3dc584d010494340031301b73dfa3de4cd6ec1253e5af8c8b4782ff6fa5",
-    "lib/feature-flags.js": "864b08025190f4d343658794b8fc0eac2d123087a76337061f4ebaaaeee4c88c",
+    "lib/feature-flags.js": "cdcdf1e43811c7998d31e1e5dcad8c3095099a1b6f44566f5aceec08bde0ce5e",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
     "lib/foreign-engine.js": "19b0a3e45d3202f81616af076affa3729b7f06f4d79cb82af73c46f51c3ff0dd",
     "lib/foreign-scoring-helper.js": "e8b1c69e24792986f18734460dc12aa611206d04f0c826c5472779cd339b94b4",
@@ -125,6 +125,7 @@
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
     "lib/intelligence/bloodline.js": "9387798f0d6979a3465113687f653539de2aac5b4cbd14fc4b5b5342d1082bb8",
     "lib/intelligence/coupling.js": "87793942fbb30d9060c1b5cb97252a7ba5216dc2920067c152f4e4ef1b15f723",
+    "lib/intelligence/detective-bot.js": "391977ae23e5f6fbb6c24c08b51716b99185c4bfe7752ad9b291443f61561d75",
     "lib/intelligence/domesticRaceAnalyzer.js": "0d20eb63c1ba1bfd97dc881e08f243fca80976412066228ccedf6cc8a7f25dbb",
     "lib/intelligence/draw.js": "81daeab9701d64fbd4f6aa6e000280b1df56cae2a0aa6e54cfa1ab85dd90e66f",
     "lib/intelligence/drawWeightAnalyzer.js": "a60614830c1f2154d89bf7983f4f2584a869d38c4845ce13c1763ee62b53c9b8",
@@ -145,7 +146,7 @@
     "lib/loss-scorecard.js": "27f915c3024e0f7b605a2a1fec857c2eecddc840a4654ba549005f419941c166",
     "lib/maiden-protection.js": "ee87a39985e792209afe5715c5eb2e93d6a1fdee9eb819d4b1237b12dafc8580",
     "lib/master-audit-gate.js": "b2c2c7add8409826c7de7c6127d273d9021085bb6ccd425ddccce891539cb0bc",
-    "lib/memory-compact.js": "e0188e7735d21d73e4280fc008ad5e7b6cd4399adfdfce176ab85d006ac3648c",
+    "lib/memory-compact.js": "16955d6ef6483660c691ffd0318092a8f6e4bc0573495ee6754cf30c0a14e7ee",
     "lib/memory-fifo.js": "8c2d35f1400c89e470dbfc4199e5cfc78473471e0c050aabb19f8b53cb6116f8",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "100d2c503186ecb0080b62528efe9ef0a05492b0f3ba3e9508920a72f54ede45",
@@ -221,12 +222,12 @@
     "lib/workout-bulletin.js": "91bf43c9aacc4a370d7b138f57c21af7cf60670187efc411e2cb28a3db9a30ae",
     "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
     "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
-    "manifest.webmanifest": "c657638e9a51e4adc5a2ace0449b28ad85996faf47746eea8993307f6a769c77",
+    "manifest.webmanifest": "e587ec080d453b8bd73814d578ad64e72f8238221e1f5ac0a10403e7575046c4",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
-    "package.json": "e58982d7fedd59ed24c9d1692104b7ec8d4f441f3eeefefc43639a8c8b7d8455",
+    "package.json": "ee49ef5813aa07f4e0a45a575616236b368d5127cfddd28cab5b192662691a66",
     "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "e6859cc0623201924d9ffc61a839355b9aaf41cfca3e48133fa44c519ad8305c",
+    "script.js": "1f441fc4d8872d2e62f2092940165fb86558bc4fe42172774e52236e4f3c5fb8",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
     "scripts/blind-gate.js": "b4971bf30dd96d764eb6b0fe9bf22da771ecce502c744bc416d70339314eeda4",
@@ -236,6 +237,7 @@
     "scripts/core-lock.js": "952e46974367c4090235da044246257512e12c1c108dabdb566c48ffce4156da",
     "scripts/coupon-blind-summary.js": "305ad345b26048560ce7721155a1a710e8c094ac75eb2f73af6a1fae015aa3dd",
     "scripts/coupon-gate.js": "5b26b3343f1ce0995aae9d5dd44613e53b76b3c63a44fcffd2d9444c23d42d6c",
+    "scripts/detective-archive.js": "fbe94403b312c63326b986f137761b8f710e3d280d5c1a46b5b19495accba90b",
     "scripts/dev-server.js": "f706768959d625567bb13234a872125915716e1c6b1fd257714f9c3fbb43c1b6",
     "scripts/domestic-meetings.js": "6a7bdb73f271413f511abccdf6864c5a0d8a3db1e144e8ff5d723a2ca823bf98",
     "scripts/domestic-weight-audit.js": "7bc371425c0a43916331bb7764cb7afac0fb7d9837fd6cde5d187c1fa0f13d77",
@@ -255,7 +257,7 @@
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
     "scripts/workout-status.js": "c04260c1352585a9ac4380d77c2021c683f26baf6d98bf3fe5cb18e1cc142d7a",
-    "service-worker.js": "95286c4aa449a2d9f741308c0e901d426b11a611866cd8cef9e8ccdb80985b01",
+    "service-worker.js": "33e2f82b5b7647f3b939124213f05fca43bce1ef7b1c1e9f69dfae0213522877",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -11117,6 +11119,76 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-27",
       "reason": "En iyi dereceli veteran (Sinyal 14) yalnız ölçüm aracına aday olarak eklendi: kullanıcı kanıtsız sinyallerin yalnız izlenen aday olmasını istedi. Canlı puan, tek ve kupon değişmedi."
+    },
+    {
+      "file": "api/user-memory.js",
+      "sha256": "571edb2629722c3323cafa83992a554029b2ac6db5cd5fb8bdfcbdf2b4e96341",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v357.0 Dedektif Robot: canlı puana ve kupona dokunmayan gölge gözlem modülü, arşiv raporu, ekran kartı ve bulut kaydı (kullanıcı isteği)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "0055d7d8f2beaae613f5b1593adc7956fe6b480b97679e6b4fc9f016ed921a94",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v357.0 Dedektif Robot: canlı puana ve kupona dokunmayan gölge gözlem modülü, arşiv raporu, ekran kartı ve bulut kaydı (kullanıcı isteği)"
+    },
+    {
+      "file": "lib/feature-flags.js",
+      "sha256": "cdcdf1e43811c7998d31e1e5dcad8c3095099a1b6f44566f5aceec08bde0ce5e",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v357.0 Dedektif Robot: canlı puana ve kupona dokunmayan gölge gözlem modülü, arşiv raporu, ekran kartı ve bulut kaydı (kullanıcı isteği)"
+    },
+    {
+      "file": "lib/intelligence/detective-bot.js",
+      "sha256": "391977ae23e5f6fbb6c24c08b51716b99185c4bfe7752ad9b291443f61561d75",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v357.0 Dedektif Robot: canlı puana ve kupona dokunmayan gölge gözlem modülü, arşiv raporu, ekran kartı ve bulut kaydı (kullanıcı isteği)"
+    },
+    {
+      "file": "lib/memory-compact.js",
+      "sha256": "16955d6ef6483660c691ffd0318092a8f6e4bc0573495ee6754cf30c0a14e7ee",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v357.0 Dedektif Robot: canlı puana ve kupona dokunmayan gölge gözlem modülü, arşiv raporu, ekran kartı ve bulut kaydı (kullanıcı isteği)"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "e587ec080d453b8bd73814d578ad64e72f8238221e1f5ac0a10403e7575046c4",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v357.0 Dedektif Robot: canlı puana ve kupona dokunmayan gölge gözlem modülü, arşiv raporu, ekran kartı ve bulut kaydı (kullanıcı isteği)"
+    },
+    {
+      "file": "package.json",
+      "sha256": "ee49ef5813aa07f4e0a45a575616236b368d5127cfddd28cab5b192662691a66",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v357.0 Dedektif Robot: canlı puana ve kupona dokunmayan gölge gözlem modülü, arşiv raporu, ekran kartı ve bulut kaydı (kullanıcı isteği)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "1f441fc4d8872d2e62f2092940165fb86558bc4fe42172774e52236e4f3c5fb8",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v357.0 Dedektif Robot: canlı puana ve kupona dokunmayan gölge gözlem modülü, arşiv raporu, ekran kartı ve bulut kaydı (kullanıcı isteği)"
+    },
+    {
+      "file": "scripts/detective-archive.js",
+      "sha256": "fbe94403b312c63326b986f137761b8f710e3d280d5c1a46b5b19495accba90b",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v357.0 Dedektif Robot: canlı puana ve kupona dokunmayan gölge gözlem modülü, arşiv raporu, ekran kartı ve bulut kaydı (kullanıcı isteği)"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "33e2f82b5b7647f3b939124213f05fca43bce1ef7b1c1e9f69dfae0213522877",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v357.0 Dedektif Robot: canlı puana ve kupona dokunmayan gölge gözlem modülü, arşiv raporu, ekran kartı ve bulut kaydı (kullanıcı isteği)"
     }
   ]
 }

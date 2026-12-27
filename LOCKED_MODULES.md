@@ -1,6 +1,6 @@
-# Kilitli Modüller — v356.1
+# Kilitli Modüller — v357.0
 
-Bu dosya, Yarış Robotu'nun **v356.1** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v357.0** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -379,3 +379,13 @@ Dondurulmuş 20 dosya, `CORE_LOCK.json` ve ağırlıklar değişmedi.
 | `scripts/blind-gate.js` → `FOREIGN_FORM`, `scripts/foreign-cards.js` | **Ölçüm adayı** (yabancı form düzeltmesi) | Canlı kod adayı tanımaz. Katsayı (0,017) ve başlangıç günü (2026-12-28) sonuca bakıp değiştirilmez; canlıya alma kullanıcı onayı ister |
 | `scripts/blind-gate.js` → `MAIDEN_NO_SINGLE`, `scripts/domestic-meetings.js` | **Ölçüm adayı** (yerli Maiden tek yasağı) | Canlı kod adayı tanımaz. Eşikler (AGF 35, 1,5 sn) ve başlangıç günü (2026-12-28) sonuca bakıp değiştirilmez; canlıya alma kullanıcı onayı ister |
 | `scripts/blind-gate.js` → `VETERAN_BEST_TIME` | **Ölçüm adayı** (yerli, en iyi dereceli veteran) | Eşikler (8 yaş, HP 85) ve başlangıç günü (2026-12-28) sabittir; tek ayaklara dokunmaz; canlıya alma kullanıcı onayı ister |
+
+## 19. v357.0 — Dedektif Robot (gölge)
+
+Dondurulmuş 20 dosya, `CORE_LOCK.json` ve ağırlıklar değişmedi. Puan, sıra, tek kararı ve kupon bu parçaları okumaz.
+
+| Dosya | Rol | Sözleşme |
+|---|---|---|
+| `lib/intelligence/detective-bot.js` | **Dedektif Robot** (`detectiveBot`) | Saf: DOM, ağ, depo, saat yok; girdiye yazmaz. Geçmiş yalnız koşu gününden önceki satırlardır; başlamış koşu izlenmez. Ölçülemeyen sinyal `null` kalır. `decide()` hiçbir şeyi açmaz. Eşikler (`RULES`, `GATE`) sonuca bakıp değiştirilmez |
+| `script.js` → `observeDetective`, `detectiveCoupons` | Bağlantı | Kupon çizildikten sonra, boşta ve hata sınırı içinde çalışır; yalnız `state.detective`'e yazar. 300/1200 TL kıyası canlı kuponun girdisiyle ayrıca kurulur |
+| `scripts/detective-archive.js` → `data/detective-archive.json` | Geçmiş arşiv raporu | Aynı modülle ölçülür; modülün parmak izi tutmazsa test kırmızı olur |

@@ -369,7 +369,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v356.1";
+const APP_VERSION = "v357.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -406,6 +406,7 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
   let analysisSnapshot = null;
   let syncedRaceHistoryRows = [];
   let personalArchiveRaceCount = 0;
+  let detectiveRows = [];
   async function queueUnknownPedigreeNames(races) {
     if (!firebaseAccount || !databaseSyncReady || !firebaseSdk?.queueUnknownAncestors || !window.RaceSireProfiles) return 0;
     await sireProfileIndexReady;
@@ -424,6 +425,7 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
       .map((row) => window.RaceArchiveValidation?.validateArchiveRow?.(row)?.sanitized || row);
     const officialKeys = new Set(trustedOfficialRows.map((row) => `${String(row.race_date || row.raceDate || "").slice(0, 10)}|${normalize(row.city || "")}|${Number(row.race_no ?? row.raceNo)}`));
     const archive = [...trustedOfficialRows, ...personalRows.filter((row) => !officialKeys.has(`${String(row.race_date || "").slice(0, 10)}|${normalize(row.city || "")}|${Number(row.race_no)}`))];
+    detectiveRows = archive;
     classHistoryArchive = window.RaceClassHistory.createIndex(archive);
     raceRelationArchive = window.RaceRelations.createIndex(archive);
     jockeyPairArchive = window.RaceJockeyPair?.createIndex(archive) || new Map();
@@ -468,7 +470,7 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
   }
 const MEMORY_NOTE_CATEGORIES = Object.freeze({ analysis: "At analizi / NotebookLM", gallop: "Galop / sprint", pedigree: "Soy kütüğü / orijin", race: "Koşu / hipodrom notu", general: "Genel not" });
 const MAX_MEMORY_NOTE_CHARACTERS = 50000;
-const DEFAULT_STATE = { version: 4, predictions: [], outcomes: [], coupons: [], bulletins: [], raceArchive: [], workoutArchive: [], memoryNotes: [], couponArchiveDomestic: [], couponArchiveForeign: [], modelWeights: { ...BASE_WEIGHTS }, lastGoodModelWeights: { ...BASE_WEIGHTS }, modelWeightVersions: [], contextWeights: {}, learningState: null, robotLedger: null, contextualMemory: null, lastDynamicsAudit: null };
+const DEFAULT_STATE = { version: 4, predictions: [], outcomes: [], coupons: [], bulletins: [], raceArchive: [], workoutArchive: [], memoryNotes: [], couponArchiveDomestic: [], couponArchiveForeign: [], modelWeights: { ...BASE_WEIGHTS }, lastGoodModelWeights: { ...BASE_WEIGHTS }, modelWeightVersions: [], contextWeights: {}, learningState: null, robotLedger: null, contextualMemory: null, lastDynamicsAudit: null, detective: null };
 const STATE_SCHEMA_VERSION = window.RaceStateSchema?.STATE_SCHEMA_VERSION || DEFAULT_STATE.version;
 let stateRepairNotice = "";
 
@@ -668,6 +670,7 @@ async function applyLateStartupRestore(restoredState, revisionAtFallback) {
   state = localChangesExist
     ? mergeAccountMemory(state, restoredState)
     : normalizeState(restoredState);
+  startDetective();
   if (localChangesExist) state.localUpdatedAt = new Date().toISOString();
   else restoreBulletinDraftInputs();
   scheduleResultQueue();
@@ -1206,7 +1209,7 @@ function writeLocalState({ refreshViews = true } = {}) {
       } catch (error) {
         // IndexedDB'siz tarayıcının küçük deposu dolduysa at veritabanının yalnız yeni koşuları yazılır.
         if (!(stored.raceArchive?.length > 300 || stored.workoutArchive?.length > 30)) throw error;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...stored, raceArchive: (stored.raceArchive || []).slice(-300), workoutArchive: (stored.workoutArchive || []).slice(-30) }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...stored, raceArchive: (stored.raceArchive || []).slice(-300), workoutArchive: (stored.workoutArchive || []).slice(-30), ...(stored.detective ? { detective: { ...stored.detective, races: (stored.detective.races || []).slice(-150) } } : {}) }));
       }
       lastPersistedRevision = localStateRevision;
       memoryBroadcastChannel?.postMessage({ type: "memory-updated", source: memoryTabId });
@@ -1261,6 +1264,7 @@ function mergeAccountMemory(localState, remoteState) {
     ...latest,
     raceArchive: fifo.combine([remoteState.raceArchive || [], localState.raceArchive || []]),
     workoutArchive: window.RaceWorkoutArchive.combine([remoteState.workoutArchive || [], localState.workoutArchive || []]),
+    detective: mergeDetective(remoteState.detective, localState.detective),
     couponArchiveDomestic: fifo.mergeCoupons(remoteState.couponArchiveDomestic, localState.couponArchiveDomestic),
     couponArchiveForeign: fifo.mergeCoupons(remoteState.couponArchiveForeign, localState.couponArchiveForeign),
     predictions: mergePredictionHistory(...[remoteState, localState].map((memory) => window.RaceBulletinHeaderRepair.align(memory.predictions, mergedBulletins))),
@@ -1366,6 +1370,7 @@ async function runStartupHeavyWork() {
     startupHeavyDone = true;
     resolveStartupHeavy?.();
     resolveStartupHeavy = null;
+    startDetective();
     scheduleResultQueue();
   }
 }
@@ -2281,6 +2286,7 @@ function setTab(name, { focus = false, scroll = true } = {}) {
   if (name === "ogrenme") {
     scheduleResultQueue();
     void loadCouponBlindSummary();
+    void loadDetectiveArchive();
   }
   if (scroll) window.scrollTo({ top: 0, behavior: "auto" });
 }
@@ -4135,6 +4141,8 @@ function contextSelectionSummary(hints, wildcards) {
 function excludedHorsesOf(pick) {
   return pick.ranked.slice(pick.count).flatMap((unit) => unit.members || [unit]);
 }
+// Dedektif Robot'un 300/1200 TL kıyası için kuponun bütçesiz girdisi; kupon nesnesine alan eklenmez.
+const detectiveCouponInputs = new WeakMap();
 function buildCoupon(races, budget, unit, poolOrdinal = 0) {
   const audit = window.BulletinQuality.auditCouponPool(races);
   if (!audit.ok) {
@@ -4170,6 +4178,7 @@ function buildCoupon(races, budget, unit, poolOrdinal = 0) {
   };
   const planned = window.RaceValueLadder.plan(picks, budget, unit, ladderOptions);
   if (!planned.ok) return { error: planned.error };
+  detectiveCouponInputs.set(planned.picks, { picks, unit, options: ladderOptions });
   picks = planned.picks;
   const plan = planned.plan;
   let safeCoupon = null;
@@ -5949,6 +5958,7 @@ async function runAnalysis(onProgress) {
     }
   }
   recordCouponTelemetry({ runId, date: couponDate, city: couponCity, unit: parseNumber($("birimInput")?.value), budget: parseNumber($("butceInput")?.value) });
+  observeDetective({ races: parsed.races, date: couponDate, city: couponCity, foreign: foreignCard, at: predictionCreatedAt });
   renderLearningCenter();
   const couponReady = Object.values(lastCoupons).some((coupon) => !coupon.error && !coupon.completedOnly && !coupon.incompleteStarted);
   if (locallySaved && couponReady) {
@@ -8022,9 +8032,160 @@ async function loadCouponBlindSummary() {
   }
 }
 
+// v357 — DEDEKTİF ROBOT (gölge): kart okunduktan ve kupon çizildikten SONRA, boşta çalışır. Sinyalleri
+// state.detective'e yazar; puanlama, sıralama ve kupon bu kaydı okumaz.
+const DETECTIVE_START_KEY = "yaris-robotu:detective-start";
+const detectiveOn = () => Boolean(window.RaceDetectiveBot) && window.RaceFeatureFlags?.isEnabled?.("detectiveBot") !== false;
+function mergeDetective(...memories) {
+  return window.RaceErrorBoundary?.guard("detectiveBot", () => window.RaceDetectiveBot.merge(...memories), memories.find(Boolean) || null) || null;
+}
+// Gözlem başlangıcı bir kez yazılır: tarayıcı deposu + hafıza kaydı (girişliyse Supabase). İki kopyadan
+// erken olan geçerlidir. `localUpdatedAt` değişmez: boş bir cihaz buluttaki daha dolu kaydın önüne geçmesin.
+function startDetective() {
+  if (!detectiveOn()) return;
+  const known = state.detective?.observationStartDate || "";
+  let stored = "";
+  try { stored = localStorage.getItem(DETECTIVE_START_KEY) || ""; } catch { /* depo kapalı: hafıza kaydı yeter */ }
+  state.detective = mergeDetective(state.detective, { observationStartDate: stored }) || mergeDetective({ observationStartDate: new Date().toISOString() });
+  const start = state.detective?.observationStartDate || "";
+  if (!start) return;
+  try { if (stored !== start) localStorage.setItem(DETECTIVE_START_KEY, start); } catch { /* depo kapalı */ }
+  if (known !== start) void persistStateLocally({ refreshViews: false });
+}
+let detectiveHistory = { rows: null, date: "", value: null };
+async function detectiveHistoryFor(date) {
+  if (detectiveHistory.rows === detectiveRows && detectiveHistory.date === date) return detectiveHistory.value;
+  const source = detectiveRows;
+  const value = window.RaceDetectiveBot.createHistory();
+  const rows = window.RaceDetectiveBot.historyRows(source, date);
+  for (let index = 0; index < rows.length; index += 1) {
+    window.RaceDetectiveBot.addRow(value, rows[index]);
+    if (index % 150 === 149) await nextPaintSlice();
+  }
+  detectiveHistory = { rows: source, date, value };
+  return value;
+}
+// Aynı kart 300 ve 1200 TL ile kurulsaydı hangi atlar yazılırdı? Canlı kupon değişmez.
+function detectiveCoupons() {
+  const byRace = {};
+  for (const coupon of Object.values(lastCoupons || {})) {
+    const input = coupon?.picks ? detectiveCouponInputs.get(coupon.picks) : null;
+    if (!input) continue;
+    for (const budget of window.RaceDetectiveBot.BUDGETS) {
+      const planned = window.RaceValueLadder.plan(input.picks, budget, input.unit, input.options);
+      if (!planned.ok) continue;
+      for (const pick of planned.picks) {
+        const numbers = pick.ranked.slice(0, pick.count).flatMap((unit) => (unit.members || [unit]).map((horse) => Number(horse.number)));
+        const race = (byRace[Number(pick.no)] ||= {});
+        race[budget] = [...(race[budget] || []), ...numbers];
+      }
+    }
+  }
+  return byRace;
+}
+let detectiveQueue = Promise.resolve();
+function observeDetective({ races, date, city, foreign, at }) {
+  if (!detectiveOn()) return;
+  const input = window.RaceErrorBoundary?.guard("detectiveBot", () => ({
+    order: Object.fromEntries(lastAnalysis.map((race) => [Number(race.no), race.horses.map((horse) => Number(horse.number))])),
+    coupons: detectiveCoupons(),
+    card: { date, city, foreign: foreign === true, at, races: races.map((race) => ({
+      no: Number(race.no), time: race.time, surface: race.surface, distance: race.distance, finished: race.finished === true, inProgress: race.inProgress === true,
+      horses: race.horses.map(({ number, name, owner, trainer, jockey, workoutJockey, sire, damSire, tack, agf, agfValues, scratched, isScratched }) => ({ number, name, owner, trainer, jockey, workoutJockey, sire, damSire, tack, agf, agfValues, scratched, isScratched }))
+    })) }
+  }), null);
+  if (!input) return;
+  detectiveQueue = detectiveQueue.then(() => new Promise((resolve) => scheduleIdleTask(resolve, 3000))).then(async () => {
+    const history = await detectiveHistoryFor(date);
+    const records = window.RaceDetectiveBot.observe({ ...input, history, previous: state.detective?.races });
+    if (!records.length) return;
+    state.detective = mergeDetective(state.detective, { races: records });
+    localStateRevision += 1;
+    await persistStateLocally({ refreshViews: false });
+    if (firebaseAccount && databaseSyncReady) void queueDatabaseMemorySync(true);
+    renderDetective();
+  }).catch((error) => console.warn("Dedektif Robot bu kartı izleyemedi:", error?.message || error));
+}
+let detectiveArchive = null;
+let detectiveSignature = "";
+function detectiveMarkup(report, decision) {
+  const bot = window.RaceDetectiveBot;
+  const decimal = (value) => Number(value).toLocaleString("tr-TR", { maximumFractionDigits: 1 });
+  const amount = (value) => Number(value).toLocaleString("tr-TR");
+  const dayText = (value) => String(value || "").slice(0, 10).split("-").reverse().join(".");
+  const table = (head, rows) => `<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr>${head.map((cell) => `<th>${cell}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+  const past = new Map((detectiveArchive?.signals || []).map((row) => [row.id, row]));
+  const cell = (row, empty) => (row?.horses ? `%${decimal(row.rate)}<br><small>${row.wins}/${row.horses} at · beklenen ${decimal(row.expected)}</small>` : `<small>${empty(row)}</small>`);
+  const strength = (row) => row.z ?? past.get(row.id)?.z ?? -99;
+  const signals = [...report.signals].sort((a, b) => Number(b.priced >= bot.GATE.horses) - Number(a.priced >= bot.GATE.horses) || strength(b) - strength(a));
+  const signalRows = signals.map((row) => `<tr data-detective-signal="${escapeHtml(row.id)}"><td>${escapeHtml(row.label)}<br><small>${escapeHtml(row.group)}</small></td><td>${cell(row, (item) => (!report.settled ? "sonuç bekleniyor" : item.races ? "işaret yok" : "ölçülemedi"))}</td><td>${cell(past.get(row.id), () => (detectiveArchive ? "arşivde veri yok" : "—"))}</td></tr>`);
+  const started = state.detective?.observationStartDate;
+  const signalHead = ["Sinyal", "Gözlemde", "Geçmiş arşivde"];
+  const live = report.venues.length > 0;
+  const venues = (live ? report.venues : detectiveArchive?.venues || []).filter((row) => row.z > 0).slice(0, 5);
+  const venueRows = venues.map((row) => `<tr><td>${escapeHtml(row.city)}</td><td>${escapeHtml(row.label)}</td><td>%${decimal(row.rate)}<br><small>${row.wins}/${row.horses} at · beklenen ${decimal(row.expected)}</small></td><td>${row.proven ? "Kanıtlı" : "Kanıtsız"}</td></tr>`);
+  const missed = (source) => [["top", "Sistemin ilk 3'ü"], [300, "300 TL kupon"], [1200, "1200 TL kupon"]].map(([key, label]) => {
+    const row = source.missed[key];
+    if (!row.missed) return `<li>${label}: kaçan kazanan yok.</li>`;
+    return `<li>${label}: ${amount(row.missed)} kazananı kaçırdı, dedektif ${amount(row.caught)} tanesini işaretledi (%${decimal((100 * row.caught) / row.missed)}). Rastgele beklenen: %${decimal((100 * row.flagged) / row.outside)}.</li>`;
+  }).join("");
+  const waiting = decision.status !== "watching" ? "" : decision.days < decision.total
+    ? " 7 gün dolmadan karar kapalıdır."
+    : ` 7 gün doldu; karar için ${decision.needed} sonuçlu koşu daha gerekiyor.`;
+  return `<div class="${decision.status === "ready" ? "alert success" : "hint"}" data-detective-status="${decision.status}"><strong>Canlı sisteme dahil edilsin mi?</strong><br>${escapeHtml(decision.label)}.${waiting}${decision.status === "ready" ? " Onay verseniz de önce kör testten geçmesi gerekir." : ""}</div>
+    <progress max="${decision.total}" value="${decision.days}" aria-label="Gözlem süresi: ${decision.days}/${decision.total} gün"></progress>
+    <p class="sub">Başlangıç: ${started ? new Date(started).toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "2-digit", month: "2-digit", year: "numeric" }) : "—"} · izlenen <strong>${amount(report.races)}</strong> koşu · sonucu gelen <strong>${amount(report.settled)}</strong>${detectiveArchive ? ` · geçmiş arşivde taranan <strong>${amount(detectiveArchive.settled)}</strong> yerli koşu` : ""}.</p>
+    <h3>En güçlü sinyaller</h3>${table(signalHead, signalRows.slice(0, 5))}
+    <details><summary>Öteki ${signalRows.length - 5} sinyal</summary>${table(signalHead, signalRows.slice(5))}</details>
+    <p class="hint">Sıra, AGF'den beklenenin ne kadar üstünde kazandığına göredir. Geç AGF sinyali için aynı bülteni AGF değişince yeniden analiz edin; idman sinyali için İdman tablosunu yapıştırın.</p>
+    ${venueRows.length ? `<h3>En güçlü hipodrom + sinyal eşleşmeleri</h3><p class="sub">${live ? "Gözlem dönemi" : `Geçmiş arşiv, ${dayText(detectiveArchive.from)} – ${dayText(detectiveArchive.to)}`}</p>${table(["Hipodrom", "Sinyal", "İsabet", "Durum"], venueRows)}` : ""}
+    ${report.settled ? `<h3>Gözlemde kaçan kazananlar</h3><ul>${missed(report)}</ul>` : detectiveArchive ? `<h3>Geçmiş arşivde kaçan kazananlar</h3><ul>${missed(detectiveArchive)}</ul>` : ""}`;
+}
+function renderDetective() {
+  const target = $("detectiveBot");
+  if (!target || !detectiveOn()) return;
+  if (window.RaceErrorBoundary?.guard("detectiveBot", () => drawDetective(target), false)) return;
+  detectiveSignature = "";
+  target.innerHTML = `<p class="hint">Dedektif Robot raporu hesaplanamadı; analiz ve kupon etkilenmez.</p>`;
+}
+function drawDetective(target) {
+  // Oturum açma/kapama hafızayı değiştirebilir; başlangıç tarihi her çizimde yerinde olmalı.
+  if (startupHeavyDone) startDetective();
+  const bot = window.RaceDetectiveBot;
+  const window7 = bot.progress(state.detective?.observationStartDate, new Date().toISOString());
+  const records = state.detective?.races || [];
+  const signature = [state.detective?.observationStartDate, window7.days, records.length, records.reduce((last, row) => (row.at > last ? row.at : last), ""), (state.raceArchive || []).length, detectiveRows.length, detectiveArchive?.measuredAt].join("|");
+  if (signature === detectiveSignature && target.innerHTML) return true;
+  const days = new Set(records.map((row) => row.d));
+  const winners = bot.winnersIndex(
+    (state.raceArchive || []).filter((row) => days.has(row.d)).map(window.RaceMemoryFifo.unpackRow),
+    detectiveRows.filter((row) => days.has(String(row.race_date || "").slice(0, 10)))
+  );
+  const report = bot.evaluate(records, winners);
+  target.innerHTML = detectiveMarkup(report, bot.decide(report, window7));
+  $("detectiveTitle").textContent = `Dedektif Robot (Gölge İzleme · ${window7.days}/${window7.total} Gün)`;
+  detectiveSignature = signature;
+  return true;
+}
+let detectiveArchiveRequested = false;
+async function loadDetectiveArchive() {
+  if (detectiveArchiveRequested || !detectiveOn()) return;
+  detectiveArchiveRequested = true;
+  try {
+    const response = await fetch("/data/detective-archive.json");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    detectiveArchive = await response.json();
+    renderDetective();
+  } catch {
+    // Bağlantı yoksa sekme yeniden açılınca tekrar denenir; kart arşiv sütunu olmadan durur.
+    detectiveArchiveRequested = false;
+  }
+}
+
 let learningCenterSignature = "";
 function renderLearningCenter() {
   renderLossScorecard();
+  renderDetective();
   const status = $("learningCenterStatus");
   const stats = $("learningCenterStats");
   const table = $("learningRobotTable");

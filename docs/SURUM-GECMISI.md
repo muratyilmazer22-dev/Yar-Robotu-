@@ -1,6 +1,20 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v356.1)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v357.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v357.0 — DEDEKTİF ROBOT (GÖLGE İZLEME), 2026-12-27
+- Kullanıcı isteği: canlı puana, kupona ve dondurmaya dokunmadan sinyal toplayan, 7 günlük gözlemden sonra karar özeti veren robot. **Puan, sıralama, tek, kupon, dondurulmuş dosyalar ve `CORE_LOCK.json` değişmedi;** robot açık, kapalı ve bozukken çıktı bayt-eşit (`tests/v357-detective-bot.test.js`).
+- **Akış.** Kart okunup kupon çizildikten sonra boşta: geçmiş (yalnız önceki günler) → 18 sinyal → `state.detective`. Aynı kart yeniden analiz edilince AGF'nin ilk ve son değeri kıyaslanır. Sonuç `raceArchive` ya da resmî arşivden, at adı tutarsa bağlanır.
+- **`agfPrevious` kullanılmadı:** o alan önceki okuma değil, 1. altılının AGF'sidir. Havuz sayısı değişirse ilk değer yeniden alınır.
+- **Başlangıç tarihi** tarayıcı deposunda ve hafıza kaydında (girişliyse Supabase) durur; erken olan geçerlidir. Açılıştaki geç geri yükleme tarihi siliyordu, `startDetective` her çizimde yerine koyar.
+- **Bulut:** `detective` alanı `cloudPayload` ve `/api/user-memory` listelerine eklendi; yer dolarsa önce eski gözlem kısalır.
+- **Karar eşiği:** 7 gün, 100 sonuçlu koşu, sinyalde 30 at, z ≥ 2,8 (18 sinyal birlikte sınanıyor), kuponun kaçırdığı en az bir kazanan. Hipodrom eşleşmesi z ≥ 3,3.
+- **Geçmiş arşiv (1.990 yerli koşu, 1 Eylül – 25 Aralık; kazanan / AGF'den beklenen; z iki yarıda):** çıkarılan takı 93/77 (3,13 · −0,09), AGF ilk 2 ama sistem geride 70/58 (2,41 · −0,01), AGF'nin unuttuğu 48/41,4 (1,16 · 0,43), ahırın hedef atı 189/178 (0,58 · 0,51), jokey yükseltme 99/97,5, ilk kez takı 101/99,8, antrenör seyahati 208/203,1, jokey seyahati 95/93,8, ilk kez pist 34/35,8, mesafe değişimi 72/76,3, kazanan ekip 92/97,2; soyadı: antrenör–jokey 9/10,2, sahip–jokey 3/2,8, antrenör–sahip 37/50,3. **İki yarıda birden kanıtlanan yok**, eşiği geçen hipodrom eşleşmesi yok (en yakını Ankara, çıkarılan takı, z 3,19).
+- **Kaçan kazananlar.** Sistemin ilk 3'ünün kaçırdığı 764 kazananın 342'si (%44,8) en az bir sinyal taşıyordu; rastgele at için bu oran %40,1. 300 TL: 306/761 (%40,2; rastgele %38,6). 1200 TL: 223/587 (%38; rastgele %38,5).
+- **Arşivde ölçülemeyen:** AGF sıçraması ve düşükten yükselen AGF (arşivde tek AGF var), idman jokeyi ve onunla akrabalık (arşivde idman yok). Bunlar yalnız ileriye dönük toplanır.
+- `AGENTS.md`'den yer açmak için buraya taşınan iki satır:
+  - **v351.1 — ÜÇ SESSİZ HATA.** (1) TJK biçiminde (S / At İsmi / Derece) yapıştırılan sonuç kişisel geçmişe ve kalıcı özete hiç girmiyordu; sonuç kaydı artık `savedBulletinRaces` ile ham metninden okunur, eski kayıtlar ilk açılışta kendiliğinden işlenir. (2) `/api/workouts` TJK'dan 429 alınca idman sessizce boş kalıyordu; ekran artık bunu ve çözümünü (İdman tablosunu yapıştırmak) yazar. (3) TJK'ya ulaşılamayan günlük eşitleme “başarılı” dönüyordu; artık `cron-prepare` 502 verir (`TJK_UNREACHABLE` / `TJK_SYNC_INCOMPLETE`).
+  - `coupon:gate` temiz arşivde eski “kırılma” planının 4/6+ oranını daha yüksek ölçüyor; 5/6+ (p=0,75) ve 6/6'da üstünlüğü yok ve KURAL A'yı bozduğu için alınmadı.
 
 ## ÖLÇÜM ADAYI · EN İYİ DERECELİ VETERAN + SİNYAL 13–17 ÖLÇÜMÜ, 2026-12-27 (sürüm değişmedi, v356.1)
 - Kullanıcı isteği: iki dönemde birden kanıtlanan sinyal canlıya, hiçbiri kanıtlanmazsa yalnız en güçlü aday ölçüm aracına. **Hiçbiri kanıtlanmadı; canlı puan, sıralama, tek ve kupon değişmedi.**

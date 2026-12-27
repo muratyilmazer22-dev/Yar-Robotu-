@@ -46,9 +46,9 @@ test('a budget/unit change renders the coupon on the next frame, not inside the 
 });
 
 test('the UI ships with an aligned cache name and badge (version bumped each release)', () => {
-  assert.match(script, /const APP_VERSION = "v356\.1";/);
-  assert.match(html, /Sürüm v356\.1/);
-  assert.match(sw, /const CACHE_NAME = "race-analysis-shell-v356\.1";/);
+  assert.match(script, /const APP_VERSION = "v357\.0";/);
+  assert.match(html, /Sürüm v357\.0/);
+  assert.match(sw, /const CACHE_NAME = "race-analysis-shell-v357\.0";/);
 });
 
 test('the UI change does not touch the scoring or coupon core', () => {

@@ -7,7 +7,7 @@ const MEMORY_FIELDS = new Set([
   'version', 'profiles', 'predictions', 'outcomes', 'coupons', 'shadowComparisons', 'bulletins', 'memoryNotes',
   'modelWeights', 'learningSource', 'trainingReport', 'lastGoodModelWeights', 'modelWeightVersions', 'contextWeights',
   'archiveRaceCount', 'archiveLatestDate', 'archiveSyncedAt', 'localUpdatedAt', 'contextReports',
-  'raceArchive', 'workoutArchive', 'couponArchiveDomestic', 'couponArchiveForeign'
+  'raceArchive', 'workoutArchive', 'couponArchiveDomestic', 'couponArchiveForeign', 'detective'
 ]);
 const ARRAY_FIELDS = ['predictions', 'outcomes', 'coupons', 'shadowComparisons', 'bulletins', 'memoryNotes', 'modelWeightVersions', 'raceArchive', 'workoutArchive', 'couponArchiveDomestic', 'couponArchiveForeign'];
 
