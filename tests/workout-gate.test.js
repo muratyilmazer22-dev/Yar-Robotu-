@@ -71,7 +71,7 @@ test('şansla olabilecek artış geçmez; düşüş varsa kanıtlı artış da y
   const report = (cells) => ({ budgets: Object.fromEntries(gate.BUDGETS.map((budget) => [budget, cell(cells[budget])])) });
   const lucky = { 600: { now: side(33, 99), p6: { wins: 8, losses: 1, p: 0.0391 } } };
   const proven = { 600: { now: side(26, 120), p5: { wins: 23, losses: 2, p: 0.0001 } } };
-  assert.equal(gate.decideWorkouts(report(lucky)).passed, false);
-  assert.equal(gate.decideWorkouts(report(proven)).passed, true);
-  assert.equal(gate.decideWorkouts(report({ ...proven, 100: { now: side(25, 99) } })).passed, false);
+  assert.equal(gate.decideProven(report(lucky)).passed, false);
+  assert.equal(gate.decideProven(report(proven)).passed, true);
+  assert.equal(gate.decideProven(report({ ...proven, 100: { now: side(25, 99) } })).passed, false);
 });

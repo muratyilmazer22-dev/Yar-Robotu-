@@ -2,6 +2,40 @@
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
 
+## ÖLÇÜM ADAYI · EN İYİ DERECELİ VETERAN + SİNYAL 13–17 ÖLÇÜMÜ, 2026-12-27 (sürüm değişmedi, v356.1)
+- Kullanıcı isteği: iki dönemde birden kanıtlanan sinyal canlıya, hiçbiri kanıtlanmazsa yalnız en güçlü aday ölçüm aracına. **Hiçbiri kanıtlanmadı; canlı puan, sıralama, tek ve kupon değişmedi.**
+- **Ölçüm.** 1.961 yerli koşu, 467 altılı; Dönem 1 = 1 Eylül – 28 Ekim, Dönem 2 = 29 Ekim – 25 Aralık. "Beklenen" AGF payına göredir; payın kalibrasyonu öteki dönemden alındı. İşaretli at, tek yazılmayan ayakta liderin arkasına alındı.
+  - S13 (AGF 5+ sıra, %3–10, favoriden ≥ 2 sn hızlı): 310 at, 21 kazanan, beklenen 18,3. 300 TL 6/6: 14 → 15 ve 17 → 16.
+  - S14 (8+ yaş, HP 85+, en iyi derece): 40 at, 7 kazanan, beklenen 4,8 (D1 2/2,4 · D2 5/2,4). 6/6 hiçbir bütçede değişmedi.
+  - S15 (favori ≥ 60 kg, rakip ≤ 55 kg ve ≥ 5 kg hafif, en iyi derece ya da s20 = 20): 75 at, 7 kazanan, beklenen 5,7. Dört bütçede 6/6 kayıplı ya da aynı.
+  - S16 (Şanlıurfa, Diyarbakır, Elazığ; saha medyanı 60 kg, at 55–58 kg, derece ilk 3): 27 at, 3 kazanan, beklenen 2,1. Kupon etkisi yok.
+  - S17 (KV/Grup, AGF ≤ %5 ikinci eküri, ekürisinden iyi derece): 18 at, 1 kazanan, beklenen 0,5. 6/6 düştü.
+  - Örnek verilen 7 atın hiçbiri o koşuyu kazanmadı.
+- **Aday `veteran-best-time` (S14).** Seçilme nedeni: 6/6'yı hiçbir dönemde düşürmüyor ve 300–600 TL'de 5/6+ artıyor (S16 da düşürmüyor ama kupona etkisi yok). Kanıt değil, örnek 40 at. Eski dönem, canlı → aday (6/6 · 5/6+): 100 TL 16·77 aynı; 300 TL 31·117 → 31·118; 600 TL 44·143 → 44·145; 1200 TL 60·186 → 60·185.
+- **Kod.** Yerli adaylar `DOMESTIC_CANDIDATES` tablosunda; aynı gün okuyucusu ve karar kuralı. Komut: `npm run blind:gate -- --candidate=veteran-best-time`.
+- **Bağlam katmanı zaten var.** `lib/contextual-reasoning.js` yalnız gerekçe yazar; `lib/maiden-protection.js` tek yasağı `live-chain.decideSingles` ile sonradan yeniden verilen tek kararında kaybolur (v350, ölçülerek); `lib/chaos-legs.js` işareti tek kararına girer. Yeni bağlam kuralı aynı kör kapıdan geçer.
+
+## ÖLÇÜM ADAYI · YERLİ MAIDEN TEK YASAĞI + 12 SİNYAL ÖLÇÜMÜ, 2026-12-27 (sürüm değişmedi, v356.1)
+- Kullanıcı onayı: "Maiden adayını ekle". **Değişen: `scripts/blind-gate.js`, yeni `scripts/domestic-meetings.js`, test, belge ve özetin parmak izi. Canlı puan, sıralama, tek, kupon, dondurulmuş dosyalar ve `CORE_LOCK.json` değişmedi.**
+- **Kural (sabit).** Yalnız yerli Maiden: AGF favorisi (≥ %35) derecesizse veya sahanın en iyi derecesinden ≥ 1,5 sn yavaşsa o ayak tek yazılmaz. At sırası değişmez.
+- **Komut:** `npm run blind:gate -- --candidate=maiden-no-single`. Önce eski dönemi, sonra 28 Aralık 2026'dan bugüne resmî TJK dosyalarını ölçer. Bir koşusu eksik toplantı alınmaz. Karar koşulu yabancı adayla aynı: en az 200 altılı; hiçbir bütçede 6/6, 5/6+ ve tek isabeti düşmez; en az bir artış p < 0,0063.
+- **Eski dönem, canlı → aday (467 altılı, 6/6 · 5/6+; fikir buradan çıktı, kanıt değildir).** 100 TL 16·77 → 17·75; 300 TL 31·117 → 32·116; 600 TL 44·143 → 44·143; 1200 TL 60·186 → 61·186. Tek 189/332 (%57) → 171/290 (%59). 5/6+ düştüğü için bu dönemde de kapıdan geçmez. Tuzak favori 114 koşuda 38, dereceli Maiden favorisi 78 koşuda 38 kazandı; zayıflık yalnız 29 Ekim sonrasında (55'te 14), öncesinde yok (59'da 24).
+- **Kural az kupona dokunur** (467 altılıda 42 tek). Yeni dönemde kanıt birikmesi 200 altılıdan uzun sürebilir.
+- **Yeni gün okuyucusu.** 23–25 Aralık resmî dosyaları fikstürle birebir aynı okundu: 46/46 koşu, 46/46 çırak kaydı, 11/11 ikramiye.
+- **Aynı turda yerlide ölçülen öteki sinyaller, hiçbiri iki dönemde birden kanıtlı 6/6 artışı vermedi:** koşmaz sonrası derece + HP lideri; ganyanı favoriden düşük at (gerçek ama kapanış oranı, altılı yatarken bilinmez); ıslakta hafif apranti; ekürinin ikinci atı (piyasa çifti birlikte doğru fiyatlıyor); favoriden 1+ sn iyi derece; KGS 150–300 + HP lideri; KGS > 365 + s20 = 20; sentetikte HP + derece lideri; aynı antrenörden 2+ at; satış koşusunda derece + hafif kilo; ıslakta derece + hafif kilo. Bunların 220 ikili/üçlü birleşimi de 300 TL'de geçmedi.
+- **Veri sınırı.** Pist durumu 1.990 koşunun 866'sında var, ıslak/sulu kum 57 koşu; `(Satılık)` etiketi arşivde yok.
+- **Yeni test:** `tests/domestic-candidates.test.js`.
+
+## ÖLÇÜM ADAYI · YABANCI FORM DÜZELTMESİ, 2026-12-27 (sürüm değişmedi, v356.1)
+- Kullanıcı onayı: "Adayı ölçüme ekle". **Değişen: `scripts/blind-gate.js`, yeni `scripts/foreign-cards.js`, test, belge ve özetin parmak izi. Canlı puan, sıralama, tek, kupon, dondurulmuş dosyalar ve `CORE_LOCK.json` değişmedi.**
+- **Formül (sabit).** Yalnız yabancı kart, tek yazılmayan ayaklar: `AGF × e^(−0,017 × (form puanı − sahanın form ortalaması))`, dağıtımdan hemen önce. Neden: AGF sabitken yabancıda form katkısı z −6,5; piyasa son forma fazla değer veriyor.
+- **Komut:** `npm run blind:gate -- --candidate=foreign-form`. Önce eski dönemi, sonra 28 Aralık 2026'dan bugüne resmî TJK dosyalarını ölçer (yalnız fikstürdeki 49 hipodrom aranır). 200 altılıdan azında veya okunamayan dosya varsa karar vermez. Geçmesi için hiçbir bütçede 6/6, 5/6+ ve tek isabeti düşmemeli, en az bir artış p < 0,0063 olmalı.
+- **Eski dönem, canlı → aday (1.045 altılı, 6/6 · 5/6+; katsayı buradan öğrenildi, kanıt değildir).** 100 TL 39·216 → 47·209; 300 TL 78·341 → 89·343 (6/6 p=0,035); 600 TL 114·435 → 116·456; 1200 TL 172·548 → 180·555. Tek 316/573 aynı. Geri dönüş %56 → 72,4; 45 → 55,5; 43,4 → 42; 49,3 → 51,2. 100 TL'de 5/6+ düştüğü için aday bu dönemde de kapıdan geçmez. Form sinyali 4.537 koşuda z 6,12.
+- **Düzeltme.** İlk denemede düzeltilmiş AGF tek ayakların kaos eşiğini de kaydırıyor, tek 573 → 517'ye düşüyordu. Araç tek ayakları canlı AGF ile belirler ve onlara dokunmaz.
+- **Yabancı resmî dosya.** Adreste hipodrom boşluksuz yazılır (`TampaBayDownsABD`). 628 fikstür kartının 607'sinde sonuç dosyası dolu ve program metni birebir aynı. Kazanan `GANYAN(n)` satırından okunur.
+- **Bilinen fikstür eksiği (düzeltilmedi).** 48 yabancı kartta altılı ikramiyesi boş: TJK tek altılılı kartta "1." yazmadan `6'LI GANYAN` basar, fikstür onu almamış. İsabet sayılarını etkilemez, yabancı geri dönüş yüzdesi bu altılılar olmadan hesaplanır.
+- **Yeni test:** `tests/foreign-form-candidate.test.js`.
+
 ## v356.1 · ÇIRAK JOKEY GEÇMİŞİ, 2026-12-27
 - Kullanıcı isteği: "Çırak hatasını düzelt". Ağırlık, tek ve kupon kuralı değişmedi; çırak binen atların jokey ölçütü artık dolu olduğu için puan biraz oynar.
 - **Hata.** Program ve TJK sayfası "E.AKPINAR AP", resmî sonuç arşivi "E.AKPINAR" yazar. Ad birebir arandığı için çırağın geçmişi boş kalıyordu. At-jokey uyumu (`lib/jockey-pair.js`) eki zaten atıyordu.
