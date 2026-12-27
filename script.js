@@ -369,7 +369,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v351.0";
+const APP_VERSION = "v351.1";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -413,7 +413,7 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
     return unknown.length ? firebaseSdk.queueUnknownAncestors(firebaseAccount, unknown) : 0;
   }
   function rebuildHistoricalIndexes() {
-    const personalRows = window.PersonalRaceArchive.buildArchive(state.bulletins, (text) => window.RaceParser.parseRaces(programBulletinText(text)));
+    const personalRows = window.PersonalRaceArchive.buildArchive(state.bulletins, savedBulletinRaces);
     const trustedOfficialRows = syncedRaceHistoryRows
       .filter((row) => window.RaceContextPerformance.trustedHistoricalSource(row))
       // v322.0 — şema/aykırı değer kontrolü: aralık dışı AGF/oran/kilo null'a çekilir (0'a değil).
@@ -951,6 +951,7 @@ let lastCommentaryVenue = "";
 let lastPreRaceCheck = "";
 // v301: yapıştırılan idman eşleşmesi ve eksik derece tahmini özeti (arayüz + Kurgu kısmi mod).
 let lastWorkoutSummary = null;
+let lastWorkoutFetch = null;
 let lastOmniSummary = null;
 let lastEstimateSummary = null;
 let lastBulletinInspection = null;
@@ -2508,6 +2509,18 @@ function programBulletinText(text) {
     return String(text || "");
   }
 }
+// Kişisel arşivin kayıt okuyucusu. `programBulletinText` sonuç tablosunu bültenden ayırdığı için
+// sonuç kaydında kullanılamaz: v347'den beri TJK biçimindeki her sonuç boş metne dönüyor, at/jokey/
+// pist geçmişine hiç girmiyordu. Sonuç, karşılaştırma yolundaki okuyucuyla ham metninden okunur.
+function savedBulletinRaces(text, bulletin) {
+  if (bulletin?.kind !== "result") return window.RaceParser.parseRaces(programBulletinText(text));
+  const races = window.RaceParser.parseRaces(text, { resultContext: true }).map((race) => ({
+    ...race,
+    horses: (race.horses || []).map((horse) => ({ ...horse, place: Number(horse.rank) > 0 ? Number(horse.rank) : null }))
+  }));
+  // Koşu numarası tahminle bulunan tablo geçmişe yazılmaz; yanlış koşuya işlenebilir.
+  return recoverResultRaces(races, text).races.filter((race) => race.raceNoInferred !== true);
+}
 function normalizeAdapterRace(race) {
   const horses = (Array.isArray(race?.horses) ? race.horses : []).map((horse) => ({
     ...horse,
@@ -2920,16 +2933,26 @@ async function enrichWithWorkouts(races, date, city, foreign = false) {
   // HTTP 400 and leave a red console error, and an unknown city cannot have a workout list.
   if (foreign) return 0;
   if (window.RaceWorkout.cityIdFor && !window.RaceWorkout.cityIdFor(city)) return 0;
+  // Sonuç ekrana yazılır (workoutFetchNotice): idman gelmediyse analiz sessizce eksik kalmaz.
+  lastWorkoutFetch = { status: "failed", horses: 0 };
   try {
     const response = await fetch(`/api/workouts?date=${encodeURIComponent(date)}&city=${encodeURIComponent(city)}`, {
       headers: { Accept: "application/json" }
     });
     if (!response.ok) return 0;
     const payload = await response.json();
-    return window.RaceWorkout.enrichRaces(races, payload.rows || []);
+    const horses = window.RaceWorkout.enrichRaces(races, payload.rows || []);
+    lastWorkoutFetch = { status: horses ? "ok" : "empty", horses };
+    return horses;
   } catch {
     return 0;
   }
+}
+function workoutFetchNotice() {
+  const paste = "TJK'daki İdman tablosunu bülten kutusuna yapıştırıp yeniden analiz ederseniz hesaba katılır.";
+  if (lastWorkoutFetch?.status === "failed") return `İdman verisi TJK'dan alınamadı; idman ve hız ölçütleri boş bırakıldı. ${paste}`;
+  if (lastWorkoutFetch?.status === "empty") return `TJK bu karttaki atlar için idman kaydı döndürmedi; idman ve hız ölçütleri boş bırakıldı. ${paste}`;
+  return "";
 }
 
 async function analyzeRaces(races, onProgress, snapshot = analysisSnapshot) {
@@ -5601,6 +5624,7 @@ async function runAnalysis(onProgress) {
   globalThis.RACE_OMNI_PASTE_ACTIVE = Boolean(lastOmniSummary && (lastOmniSummary.history || lastOmniSummary.workouts || lastOmniSummary.stats));
   // v303 hız: yapıştırılan İdman bloğu varsa TJK idman API'sini bekleme; aynı veri zaten
   // attachToRaces ile bağlanıyor. API yalnız idman bloğu yokken opsiyonel zenginleştirme yapar.
+  lastWorkoutFetch = null;
   if (!workoutText) {
     await enrichWithWorkouts(parsed.races, couponDate, couponCity, venueIsForeign({ countryCode: venue.countryCode }, []));
   }
@@ -5742,6 +5766,8 @@ async function runAnalysis(onProgress) {
   const warningMarkup = parsed.warnings.length
     ? `<div class="alert"><strong>Okuma kontrolü</strong><ul>${parsed.warnings.map((message) => `<li>${escapeHtml(message)}</li>`).join("")}</ul></div>`
     : "";
+  const workoutNotice = workoutFetchNotice();
+  const workoutNoticeMarkup = workoutNotice ? `<div class="alert" data-workout-missing="1">${escapeHtml(workoutNotice)}</div>` : "";
   // v301: idman eşleşmesi, eksik derece tahmini ve kısmi mod özeti okuma kartına yazılır.
   const v301Lines = [];
   if (lastWorkoutSummary && workoutText) {
@@ -5763,8 +5789,8 @@ async function runAnalysis(onProgress) {
     if (!market?.pending) return "";
     return `<p class="hint pending-market" data-market-pending="1"><span class="intel-badge warn">${escapeHtml(market.label)}</span> Piyasa verisi (AGF/Ganyan) henüz yayınlanmamış; analiz mevcut bültenle sıfırdan yapıldı. Sonuçlar geldiğinde aynı bülteni yeniden analiz edin.</p>`;
   })();
-  if (verificationTarget) verificationTarget.innerHTML = `<section class="card" aria-live="polite" data-bulletin-id="${escapeHtml(activeBulletinId)}"><h2>Bülten okuma özeti</h2><p class="sub">${escapeHtml(couponCity || "Hipodrom bültende tanınmadı")} · ${escapeHtml(detectedDate)} · ${parsed.races.length} koşu · ${horseCount} at okundu.</p>${pendingMarkup}${v301Markup}${warningMarkup}</section>`;
-  const dataHandlingMessage = "Eksik yarış ve at bilgileri uydurulmadı; seyrek veya çelişen sinyallerin etkisi otomatik azaltıldı.";
+  if (verificationTarget) verificationTarget.innerHTML = `<section class="card" aria-live="polite" data-bulletin-id="${escapeHtml(activeBulletinId)}"><h2>Bülten okuma özeti</h2><p class="sub">${escapeHtml(couponCity || "Hipodrom bültende tanınmadı")} · ${escapeHtml(detectedDate)} · ${parsed.races.length} koşu · ${horseCount} at okundu.</p>${pendingMarkup}${workoutNoticeMarkup}${v301Markup}${warningMarkup}</section>`;
+  const dataHandlingMessage = `Eksik yarış ve at bilgileri uydurulmadı; seyrek veya çelişen sinyallerin etkisi otomatik azaltıldı.${workoutNotice ? ` ${workoutNotice}` : ""}`;
   const venueNote = venueAmbiguous ? " Bültende birden fazla hipodrom var; yarış kartından otomatik belirlenemedi, analiz hipodrom etiketi olmadan yapıldı." : "";
   showMessage(warning, `${statusMessage}${memorySummary} ${dataHandlingMessage}${venueNote}`, persistenceFailed ? "error" : "success");
   lastCoupons = {};
@@ -8633,7 +8659,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   function renderIsolatedLearning(scope) {
     const status = $("isolatedLearningStatus");
     if (!status) return;
-    const rows = window.PersonalRaceArchive?.buildArchive?.(state.bulletins, (text) => window.RaceParser.parseRaces(programBulletinText(text))) || [];
+    const rows = window.PersonalRaceArchive?.buildArchive?.(state.bulletins, savedBulletinRaces) || [];
     const report = window.RaceArchiveLearningReport?.report?.({ rows, scope }) || null;
     if (!report) {
       status.textContent = "Öğrenme raporu modülü yüklenemedi; sayfayı yenileyin.";

@@ -48,6 +48,11 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syn
       const stepStart = elapsed();
       try {
         syncResult = await sync();
+        // Okunan koşular yazıldı, ama okunamayan toplantı varsa iş tamamlanmış sayılmaz.
+        if (syncResult?.failedMeetings > 0) {
+          syncError = 'TJK_SYNC_INCOMPLETE';
+          console.error('[model-refresh] TJK result sync incomplete, unread meetings:', syncResult.failedMeetings);
+        }
       } catch (error) {
         syncError = errorCode(error, 'TJK_SYNC_FAILED');
         console.error('[model-refresh] TJK result sync failed:', syncError);
@@ -60,6 +65,7 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syn
         to: syncResult?.to ?? null,
         fetchedCompleteRaces: syncResult?.fetchedCompleteRaces ?? null,
         writtenRaces: syncResult?.writtenRaces ?? null,
+        failedMeetings: syncResult?.failedMeetings ?? null,
         warningCount: syncResult?.warningCount ?? null
       };
     }
@@ -128,7 +134,8 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syn
       }
     }
 
-    return res.status(200).json({
+    // Yalnız eşitleme istendi: hata 200 altında saklanmaz, zamanlanmış iş kaydında kırmızı görünür.
+    return res.status(syncError ? 502 : 200).json({
       ok: !syncError,
       step: requested,
       sync: syncResult,

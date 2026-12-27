@@ -1,6 +1,6 @@
-# Kilitli Modüller — v351.0
+# Kilitli Modüller — v351.1
 
-Bu dosya, Yarış Robotu'nun **v351.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v351.1** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -313,3 +313,10 @@ etiketi), `lib/v290-locks.js` (5+ at: kaos bayrağı yoksa `wide` / "Geniş tara
 - `import-tjk-history.js`: at numarası programla doğrulanamayan koşu arşive yazılmaz.
 - Günlük model görevi yalnız rapor üretir (`activation: blind-gate-required`); ağırlık değişikliği
   `npm run blind:gate` geçmeden yayımlanmaz.
+
+## 13. v351.1 — Sessiz hata onarımı
+
+- Puanlama, kupon ve öğrenme çekirdeği **değişmedi**. `lib/personal-race-archive.js` okuyucuya metinle
+  birlikte kaydı da verir; `script.js:savedBulletinRaces` sonuç kaydını ham metninden okur.
+- `import-tjk-history.js` ve `api/model-refresh.js`: ulaşılamayan veya eksik okunan TJK eşitlemesi
+  başarı olarak bildirilmez.
