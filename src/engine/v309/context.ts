@@ -260,9 +260,11 @@ export function buildIndex(rows: unknown[]): V309Index {
       return cutoff ? list.filter((start) => start.date < cutoff) : [...list];
     },
     rateOf(kind, key, cutoff, config, excludeName): RateStat | null {
-      const series = stats[kind]?.get(normalize(key));
+      // Çırak eki ("AP") adın parçası değildir; arşivde yazmaz.
+      const lookup = kind === 'jockey' ? raceContext.jockeyKey(key) : normalize(key);
+      const series = stats[kind]?.get(lookup);
       if (!series || !series.dates.length) return null;
-      const cacheKey = `${kind}|${normalize(key)}#${cutoff}#${excludeName ? normalize(excludeName) : ''}`;
+      const cacheKey = `${kind}|${lookup}#${cutoff}#${excludeName ? normalize(excludeName) : ''}`;
       if (rateCache.has(cacheKey)) return rateCache.get(cacheKey) ?? null;
       const limit = prefixLength(series.dates, cutoff);
       let value: RateStat | null = null;

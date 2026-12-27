@@ -1,6 +1,13 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v355.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v356.1)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v356.1 · ÇIRAK JOKEY GEÇMİŞİ, 2026-12-27
+- Kullanıcı isteği: "Çırak hatasını düzelt". Ağırlık, tek ve kupon kuralı değişmedi; çırak binen atların jokey ölçütü artık dolu olduğu için puan biraz oynar.
+- **Hata.** Program ve TJK sayfası "E.AKPINAR AP", resmî sonuç arşivi "E.AKPINAR" yazar. Ad birebir arandığı için çırağın geçmişi boş kalıyordu. At-jokey uyumu (`lib/jockey-pair.js`) eki zaten atıyordu.
+- **Onarım.** `jockeyKey` yalnız sondaki AP / APR / Apranti ekini atar. `lib/race-context.js`, `lib/race-relations.js`, `lib/v309-engine.js` (kaynağı `src/engine/v309/context.ts`) ve `lib/intelligence` bunu kullanır. "K.ÇIRAK" gibi soyadlar korunur.
+- **Ölçüm.** Resmî program dosyalarından 242 yerli toplantının 5.551 çırak binişi `fixtures/blind/apprentices.json.gz` olarak eklendi (jokey adı çelişkisi 0). Kapı çırağı canlıdaki gibi "AP" ile puanlar. Hatalı → onarılmış, yerli 467 altılı, 6/6 · 5/6+ · 4/6+: 100 TL 16·77·179 = aynı; 300 TL 31·117·249 = aynı; 600 TL 44·143·305 → 44·143·304; 1200 TL 61·186·344 → 60·186·344. Tek 189/332 aynı, geri dönüş aynı. İlk-1 607 → 608 (p=1), ilk-3 1.220 → 1.226 (+8 −2, p=0,11) / 1.990. Yabancı bütün sayılar aynı.
+- **Kapı kararı.** Kaybolan 6/6: 11 Aralık Bursa 1. altılı, 1200 TL. 1. ayakta AGF okunamadığı için eski dağıtım (`coupon-ladder`) çalıştı; 0,3 puanlık oynama son atı 2. ayaktan 5. ayağa kaydırdı. Fark tek altılıdır (p=1) ama "6/6 düşüyorsa alınmaz" kuralını geçmez; `main`e alınması kullanıcı kararına bırakıldı.
 
 ## ÖLÇÜM KAYDI · KÖR TESTTE DERECE + MONTE CARLO DENETİMİ, 2026-12-27 (sürüm değişmedi, v356.0)
 - Kullanıcı onayı: "Kör testi düzelt". **Değişen: `scripts/blind-gate.js`, `data/coupon-blind-summary.json`, yeni test ve belgeler. Puanlama, sıralama, tek, kupon kuralı, dondurulmuş dosyalar ve `CORE_LOCK.json` değişmedi.**

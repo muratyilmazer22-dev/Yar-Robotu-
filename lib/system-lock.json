@@ -26,7 +26,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "c25dd8fedcf53770c00bbea7825b30eb8b5046ce7767964f9dfb72aad22d1770",
-    "index.html": "f13340b7aba979b0ff6143e007414485e61314290d0e8ac129cbbb0ab69817d0",
+    "index.html": "3f86ff59be67d1dbfa985e2459e2f5560ee623514c60cf70bfbc6d73e75994fa",
     "lib/active-track.js": "4ef9d4c8b57d087cc40c7bf7c24c1379edc5451df725467640aeecf7143cccc4",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "600f0407de583695bf2a07dd7e088b38199916f166d5ae48c8404bbd62eaebc5",
@@ -129,9 +129,9 @@
     "lib/intelligence/draw.js": "81daeab9701d64fbd4f6aa6e000280b1df56cae2a0aa6e54cfa1ab85dd90e66f",
     "lib/intelligence/drawWeightAnalyzer.js": "a60614830c1f2154d89bf7983f4f2584a869d38c4845ce13c1763ee62b53c9b8",
     "lib/intelligence/foreignRaceAnalyzer.js": "c352fc2223a4dce48c955a3037b3b590f63b762238b70b72d4f94def8c9ad88b",
-    "lib/intelligence/index.js": "3b3afc892ce9bb47a48ac80e948352e4a3c0b41c5409ebcbc83c0673bd27a284",
+    "lib/intelligence/index.js": "db5bac91a63b5dd9368fa32f2e49c27bc49ed22b021a87fdcf3db533eeaf699c",
     "lib/intelligence/start-class.js": "b90ba26ba24b27569c5ae8d35b21dc0b423df040d145e1fb7b7e460d3f737cc5",
-    "lib/intelligence/support.js": "741cc481c7b2f3be1cc8904c7485e17d45690decd87b2ac547d07eadaa526c49",
+    "lib/intelligence/support.js": "0f6ec55c8666f753b6545b4b8e607ba4b68cc5d393f61f8ae715b98486c5bc35",
     "lib/intelligence/surprise.js": "8620b609717531ac490b73615d080157c042fb0eb0eb9e5dac1f738b34fc37d8",
     "lib/jockey-pair.js": "987e4c4c40bbe8f2f135087b8d37ff5c0d97add76415af53724dfc8fe846b119",
     "lib/learning-audit-bot.js": "1118d11c85e0ef501f9345b3a5bf4b2a868d36e31fa29549f68e0f841044c71c",
@@ -168,12 +168,12 @@
     "lib/race-class-dynamics.js": "66936f8224c8d0113545ff5b2807f370f3bd92f5716aa1be4a89a56ce49ed19c",
     "lib/race-class-hierarchy.js": "39d7fbbbf83b1a198ebaf3bf381daf45435320ef35dd7212197c7c1aad95d904",
     "lib/race-commentary.js": "cc04975b7efe95654362affdfa465bd917fc503f6472f3ff8c9f82e555db3cd4",
-    "lib/race-context.js": "e82d9196da0af341b8d278bda1073891822721aa496727f04fcfa00d66f27d21",
+    "lib/race-context.js": "3cc1ed16f77332d93d5aa27ee569e8f531d03fe5fe3f3d66cfc6f389288760e6",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
     "lib/race-day.js": "568652cd8aa7844a393fe323a412cb02e2d2dd03f1167cf88cf2eee7affa0a51",
     "lib/race-dynamics-engine.js": "faa8124a3de8efdbaddc53984d83dd2b6b8d87c297133b05f81693db6e188d0c",
     "lib/race-edge-protection.js": "a4f7489fd5f534795ca13ef1e229710b79e3afaf3be26cd009816e82e468d501",
-    "lib/race-relations.js": "9fa685f89f4170403027e01991075300bddb862898901d4dcb3d629a5aa5bc40",
+    "lib/race-relations.js": "25b8ed9dd7485b73cfd3077344aefc17f3f2bd9b7d6b00ec03fb8ab461870cda",
     "lib/race-type-lock.js": "6025ee7060a79e00d9759c380e9cbf007183ca3adc8ce3aadc981bc5fb31c10c",
     "lib/ranking-change-watch.js": "cd460930891bf3eb734942c552608da60db8bb3484f2763bb51e02b110ef8baf",
     "lib/reality-guard.js": "fc09544bf91023b4c5eee7b19813219775dc77dcf9e9aa2505d5def8e3fc6581",
@@ -210,7 +210,7 @@
     "lib/unit-price.js": "2109d1aadd303e17a58e749248b50deff3fcd4393d3476eebf279a51b8e6f1b4",
     "lib/v290-locks.js": "3b88ed70499d4fffa45080e46715dcc16ac402e7a593f053daa3a23aac1cd697",
     "lib/v290-orchestrator.js": "7435255eacedb4d54fffde10e1f6003b8317e9305c81c253639a4da64932fb8e",
-    "lib/v309-engine.js": "0428b47741e6cd3fb791f37d47742e874307bd0c06a4b03359c39a2eefb3c454",
+    "lib/v309-engine.js": "df9e87f1390e6657dbd88d1652ec79d5537a96f66acd0f082effeb8ad17e94a8",
     "lib/v344-form-chaos.js": "a951d92b69ad1ba53c4690be39bd5587c76e613f8df43681426156a48a07791b",
     "lib/v345-kasa-guard.js": "baf13c994b8261348a334b1618e7ada243456cc14d06289e0db171a4f6cd3c51",
     "lib/value-ladder.js": "3c7fc5b836a5b150bcec4a06daf8153954edddd197c12ad64b3f6a6f9afca431",
@@ -221,20 +221,20 @@
     "lib/workout-bulletin.js": "91bf43c9aacc4a370d7b138f57c21af7cf60670187efc411e2cb28a3db9a30ae",
     "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
     "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
-    "manifest.webmanifest": "cf7657e7b8f995b69f716589561bb03f5d0bd47c9202275f438cc23f423fb8bb",
+    "manifest.webmanifest": "c657638e9a51e4adc5a2ace0449b28ad85996faf47746eea8993307f6a769c77",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
     "package.json": "e58982d7fedd59ed24c9d1692104b7ec8d4f441f3eeefefc43639a8c8b7d8455",
     "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "f3374c389f96309416c97631044392e50c58cc63b56f665bd74caa129c86ebda",
+    "script.js": "e6859cc0623201924d9ffc61a839355b9aaf41cfca3e48133fa44c519ad8305c",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
-    "scripts/blind-gate.js": "6b4918d7c02ecf825b88f60f97a86f62098c7ec3decf0fa1c26e098b3a9286aa",
+    "scripts/blind-gate.js": "8c31e1f836c75358b13da51786901f09a928dbfc7ca684829b543f07dd769076",
     "scripts/build-check.js": "5ba82f88858108bbb6bb0f0fd128bc1b8b42d485b4fb29a03d6f209511b6cb54",
     "scripts/build-v309-browser.js": "6900f96ee725a54e6799cd9df50bcc1f63c4a9616304da93f47baee9bbbc78fb",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/core-lock.js": "952e46974367c4090235da044246257512e12c1c108dabdb566c48ffce4156da",
-    "scripts/coupon-blind-summary.js": "a46980c08cd55652a4a70e8f3e160f7111a96830751950afb5355e57e6545d69",
+    "scripts/coupon-blind-summary.js": "305ad345b26048560ce7721155a1a710e8c094ac75eb2f73af6a1fae015aa3dd",
     "scripts/coupon-gate.js": "5b26b3343f1ce0995aae9d5dd44613e53b76b3c63a44fcffd2d9444c23d42d6c",
     "scripts/dev-server.js": "f706768959d625567bb13234a872125915716e1c6b1fd257714f9c3fbb43c1b6",
     "scripts/domestic-weight-audit.js": "7bc371425c0a43916331bb7764cb7afac0fb7d9837fd6cde5d187c1fa0f13d77",
@@ -253,12 +253,12 @@
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
     "scripts/workout-status.js": "c04260c1352585a9ac4380d77c2021c683f26baf6d98bf3fe5cb18e1cc142d7a",
-    "service-worker.js": "3aa745b96c5fdf79776990ba5a3490cc300db480fa4959dd2b08af5d08358736",
+    "service-worker.js": "95286c4aa449a2d9f741308c0e901d426b11a611866cd8cef9e8ccdb80985b01",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
     "src/engine/v309/config.ts": "5405c40c9fcfb3f3fe5fa1b71d83721a8f015695d0f5c2af46af0843c0af1b42",
-    "src/engine/v309/context.ts": "9089e30d8654c317b171e6141f8d4d669102853f161582112fbcefcbb68cd1b7",
+    "src/engine/v309/context.ts": "8adf9019a0a36ada1c00f121960b2879f46fe460a0cd217979b69c32fb1203ff",
     "src/engine/v309/crossCouponInsurance.ts": "30bbda23d1f6bd23b2ed70624e2976364561250b18386ab1f5c50a22bf4a6e94",
     "src/engine/v309/index.ts": "41a9adc6afcc8735f56bc1a2cdbb121dea32003a0ab9ec7ac6af854bb7d4b5fe",
     "src/engine/v309/jockeyTrainerRobot.ts": "253064b4005b0e5bc58febc4667f078a83b53521593aac06fc3f448accfa7ebe",
@@ -10996,6 +10996,90 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-27",
       "reason": "Kör test, bültendeki En İyi Derece'yi ve boş derecelerin arşiv tahminini canlıdaki gibi okur (kullanıcı onayı: Kör testi düzelt). Puanlama ve kupon kuralı değişmedi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "3f86ff59be67d1dbfa985e2459e2f5560ee623514c60cf70bfbc6d73e75994fa",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.1 çırak jokey geçmişi: kullanıcı 'Çırak hatasını düzelt' dedi; ağırlık ve kupon kuralı değişmedi. Kör kapıda yerli 1200 TL 6/6 61→60, main dalına alma ayrıca kullanıcı kararı."
+    },
+    {
+      "file": "lib/intelligence/index.js",
+      "sha256": "db5bac91a63b5dd9368fa32f2e49c27bc49ed22b021a87fdcf3db533eeaf699c",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.1 çırak jokey geçmişi: kullanıcı 'Çırak hatasını düzelt' dedi; ağırlık ve kupon kuralı değişmedi. Kör kapıda yerli 1200 TL 6/6 61→60, main dalına alma ayrıca kullanıcı kararı."
+    },
+    {
+      "file": "lib/intelligence/support.js",
+      "sha256": "0f6ec55c8666f753b6545b4b8e607ba4b68cc5d393f61f8ae715b98486c5bc35",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.1 çırak jokey geçmişi: kullanıcı 'Çırak hatasını düzelt' dedi; ağırlık ve kupon kuralı değişmedi. Kör kapıda yerli 1200 TL 6/6 61→60, main dalına alma ayrıca kullanıcı kararı."
+    },
+    {
+      "file": "lib/race-context.js",
+      "sha256": "3cc1ed16f77332d93d5aa27ee569e8f531d03fe5fe3f3d66cfc6f389288760e6",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.1 çırak jokey geçmişi: kullanıcı 'Çırak hatasını düzelt' dedi; ağırlık ve kupon kuralı değişmedi. Kör kapıda yerli 1200 TL 6/6 61→60, main dalına alma ayrıca kullanıcı kararı."
+    },
+    {
+      "file": "lib/race-relations.js",
+      "sha256": "25b8ed9dd7485b73cfd3077344aefc17f3f2bd9b7d6b00ec03fb8ab461870cda",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.1 çırak jokey geçmişi: kullanıcı 'Çırak hatasını düzelt' dedi; ağırlık ve kupon kuralı değişmedi. Kör kapıda yerli 1200 TL 6/6 61→60, main dalına alma ayrıca kullanıcı kararı."
+    },
+    {
+      "file": "lib/v309-engine.js",
+      "sha256": "df9e87f1390e6657dbd88d1652ec79d5537a96f66acd0f082effeb8ad17e94a8",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.1 çırak jokey geçmişi: kullanıcı 'Çırak hatasını düzelt' dedi; ağırlık ve kupon kuralı değişmedi. Kör kapıda yerli 1200 TL 6/6 61→60, main dalına alma ayrıca kullanıcı kararı."
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "c657638e9a51e4adc5a2ace0449b28ad85996faf47746eea8993307f6a769c77",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.1 çırak jokey geçmişi: kullanıcı 'Çırak hatasını düzelt' dedi; ağırlık ve kupon kuralı değişmedi. Kör kapıda yerli 1200 TL 6/6 61→60, main dalına alma ayrıca kullanıcı kararı."
+    },
+    {
+      "file": "script.js",
+      "sha256": "e6859cc0623201924d9ffc61a839355b9aaf41cfca3e48133fa44c519ad8305c",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.1 çırak jokey geçmişi: kullanıcı 'Çırak hatasını düzelt' dedi; ağırlık ve kupon kuralı değişmedi. Kör kapıda yerli 1200 TL 6/6 61→60, main dalına alma ayrıca kullanıcı kararı."
+    },
+    {
+      "file": "scripts/blind-gate.js",
+      "sha256": "8c31e1f836c75358b13da51786901f09a928dbfc7ca684829b543f07dd769076",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.1 çırak jokey geçmişi: kullanıcı 'Çırak hatasını düzelt' dedi; ağırlık ve kupon kuralı değişmedi. Kör kapıda yerli 1200 TL 6/6 61→60, main dalına alma ayrıca kullanıcı kararı."
+    },
+    {
+      "file": "scripts/coupon-blind-summary.js",
+      "sha256": "305ad345b26048560ce7721155a1a710e8c094ac75eb2f73af6a1fae015aa3dd",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.1 çırak jokey geçmişi: kullanıcı 'Çırak hatasını düzelt' dedi; ağırlık ve kupon kuralı değişmedi. Kör kapıda yerli 1200 TL 6/6 61→60, main dalına alma ayrıca kullanıcı kararı."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "95286c4aa449a2d9f741308c0e901d426b11a611866cd8cef9e8ccdb80985b01",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.1 çırak jokey geçmişi: kullanıcı 'Çırak hatasını düzelt' dedi; ağırlık ve kupon kuralı değişmedi. Kör kapıda yerli 1200 TL 6/6 61→60, main dalına alma ayrıca kullanıcı kararı."
+    },
+    {
+      "file": "src/engine/v309/context.ts",
+      "sha256": "8adf9019a0a36ada1c00f121960b2879f46fe460a0cd217979b69c32fb1203ff",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v356.1 çırak jokey geçmişi: kullanıcı 'Çırak hatasını düzelt' dedi; ağırlık ve kupon kuralı değişmedi. Kör kapıda yerli 1200 TL 6/6 61→60, main dalına alma ayrıca kullanıcı kararı."
     }
   ]
 }

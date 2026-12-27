@@ -1,6 +1,6 @@
-# Kilitli Modüller — v356.0
+# Kilitli Modüller — v356.1
 
-Bu dosya, Yarış Robotu'nun **v356.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v356.1** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -367,3 +367,12 @@ Dondurulmuş 20 dosya ve `CORE_LOCK.json` değişmedi. İki parça da yalnız ok
 | `lib/loss-scorecard.js` | **Kayıp karnesi** (`lossScorecard`) | Saf. Kurgu arşivi + `raceArchive` okur, kayda yazmaz. Aynı altılının son kurgusu, yarış gününden sonra kurulmamışsa sayılır; sonucu bilinmeyen ayak kayıp sayılmaz |
 | `scripts/blind-gate.js` | **Kör kapı** | Yerli kartta En İyi Derece ve boş derecenin arşiv tahmini canlıdaki biçim ve sırayla bağlanır; kıyas testi `tests/v356-blind-best-time.test.js` |
 | `scripts/coupon-blind-summary.js` → `data/coupon-blind-summary.json` | **Ekrandaki kör test** | Sayılar yalnız `blind-gate.js` ölçümünden yazılır; ölçülen kodun parmak izi tutmazsa test kırmızı olur |
+
+## 18. v356.1 — Çırak jokeyin geçmişi
+
+Dondurulmuş 20 dosya, `CORE_LOCK.json` ve ağırlıklar değişmedi.
+
+| Dosya | Rol | Sözleşme |
+|---|---|---|
+| `lib/race-context.js`, `lib/intelligence/support.js` → `jockeyKey` | **Jokey arama anahtarı** | Yalnız adın sonundaki çırak ekini (AP / Apranti) atar; görünen ad, kilo ve çırak kuralları değişmez |
+| `fixtures/blind/apprentices.json.gz` | Kör testte çırak binişleri | Resmî programdan; yalnız puanlanan koşuya eklenir, geçmişe eklenmez |

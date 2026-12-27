@@ -4,6 +4,7 @@
 //   fixtures/blind/foreign-cards.json.gz  1 Eylül - 25 Aralık 2026 yabancı kartların program metni
 //   fixtures/blind/domestic-rows.json.gz  aynı dönemin yerli koşuları; v351'de resmî CSV'lerden temiz kuruldu
 //                                         (adı olan koşular önceki koşuya karışmıyor, 1.990 koşu)
+//   fixtures/blind/apprentices.json.gz    aynı koşularda çırak (AP) binişleri: "gün|hipodrom" → koşu → at numaraları
 //   fixtures/blind/baseline-v349.json.gz  v349.0'ın aynı kartlardaki sonucu (kendi koduyla ölçüldü)
 //
 // Yabancı kart uygulamanın kendi okuyucusundan geçer; sıralama ve kupon kurulana kadar kazanan
@@ -144,6 +145,15 @@ function attachWorkouts(race, rows, raceDate) {
 // Resmî CSV "1:17.88", uygulamaya yapıştırılan TJK sayfası "1.17.88" yazar; puanlama yalnız ikincisini okur.
 const pageTime = (value) => String(value ?? '').trim().replace(':', '.');
 
+// Resmî sonuç dosyası çırak ekini yazmaz, program ve TJK sayfası "E.AKPINAR AP" yazar. Ek yalnız puanlanan
+// koşuya konur; geçmiş dizini arşivdeki gibi eksiz kalır (canlıdaki durum).
+let apprentices = null;
+function pageJockey(row, horse) {
+  apprentices ||= read('apprentices.json.gz');
+  const marked = apprentices[`${row.race_date}|${row.city}`]?.[row.race_no]?.includes(Number(horse.horseNumber));
+  return marked ? `${horse.jockey} AP` : horse.jockey;
+}
+
 function domesticPools(data, from, keep = () => true, weights = liveWeights(), workoutsOf = null) {
   // Satırlar TJK'nın resmî CSV'lerinden kurulu ama kaynak adresi taşımıyor. Adres olmayınca at geçmişi
   // dizini boş kalıyor, kapı canlıdan farklı bir zinciri ölçüyordu.
@@ -160,6 +170,7 @@ function domesticPools(data, from, keep = () => true, weights = liveWeights(), w
       const masked = { ...horse };
       POST_RACE.forEach((field) => delete masked[field]);
       masked.bestTime = pageTime(horse.bestTime);
+      masked.jockey = pageJockey(row, horse);
       return masked;
     });
     const { scoringRace, raceDate } = buildScoringRace({ ...row, results: undefined, program: { ...row.program, runners } }, indexes);
