@@ -23,6 +23,7 @@
     "coupon:gate": "node scripts/coupon-gate.js",
     "signal:gate": "node scripts/signal-gate.js",
     "workout:status": "node --env-file-if-exists=.env.development.local scripts/workout-status.js",
+    "workout:gate": "node --env-file-if-exists=.env.development.local scripts/blind-gate.js --workouts",
     "gate:summary": "node scripts/gate-summary.js",
     "verify:engine": "node --test verify-engine.test.js",
     "verify:multi": "node scripts/verify-multi-fixture.js",

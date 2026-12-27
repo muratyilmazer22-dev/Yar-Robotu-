@@ -2,6 +2,15 @@
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
 
+## İDMAN KAPISI (`npm run workout:gate`), 2026-12-27 (sürüm değişmedi, v353.2)
+- Kullanıcı onayı: "İdman testini bağla". Yalnız ölçüm betikleri değişti (`scripts/blind-gate.js`, `scripts/workout-status.js`, `package.json` komutu); canlı kod, puanlama, kupon kuralı ve dondurma aynen duruyor. Aşağıdaki kayıtta geçen "`blind:gate` idman arşivini okumuyor" sınırı bununla kalktı.
+- **Ne ölçer?** Galop kaydı olan yerli toplantıları iki kez puanlar: idmansız ve idmanlı. Arşiv satırı yeniden İdman tablosuna çevrilip uygulamanın kendi yapıştırma yolundan (`attachToRaces` → `workoutFit` → `protectRanking`) geçer; aynı tabloyu doğrudan yapıştırmakla bayt-eşit alan ürettiği testlidir.
+- **Kaynaklar.** Galop: `--workouts=<yedek.json>`, hesap kaydı (`u:…:race-memory`), günlük görev (`workout:`). Sonuç: fikstür (25.12.2026'ya kadar) ve sonrası için resmî arşiv. Yeni günlerde ikramiye kaydı olmadığından geri dönüş yalnız fikstür günlerinde hesaplanır.
+- **Sızıntı.** Yarış gününden sonraki idman elenir; sonuç kupon kurulana kadar okunmaz.
+- **Karar.** 200 altılıdan azında "VERİ YETERSİZ". Yeterliyse hiçbir bütçede 6/6, 5/6+ ve tek isabeti düşmemeli, en az bir artış p < 0,0063 (0,05 / 8 karşılaştırma) olmalı.
+- **Aracın denemesi (yapay idman, 1.990 koşu / 467 altılı; gerçek bulgu DEĞİLDİR).** İdmansız kol bilinen referansla aynı (300 TL 26·99). Kazananı bilen idman 34·124, geçti. Rastgele idman 29·104, kaldı; ama 600 TL 6/6'yı 34 → 41 (p=0,04) artırdı. Anlamlılık şartı bu yüzden eklendi.
+- **Bugünkü durum.** Canlı bulutta galop kaydı 0; gerçek ölçüm henüz yapılamaz. Fikstürde toplantı başına yaklaşık 1,9 altılı var, 200 altılı yaklaşık 105 toplantı eder.
+
 ## ÖLÇÜM KAYDI · DÖRT MİKRO-ROBOT TASLAĞI VE "FORM + SÜRPRİZ" KURGUSU, 2026-12-27 (sürüm değişmedi, v353.2)
 - Kullanıcı isteği: dört belirlenimci mikro-robotu yalnız "Form + Sürpriz Adayı" modunda ve kaos ayaklarında kör testte dene; kanıtlı artış yoksa yalnız kaydet. **Kanıtlı artış yok; kod, puanlama, kupon kuralı ve canlı sistem değişmedi.** Beş sinyalin (dişi at dahil) sonucu aşağıdaki üç kayıttadır, yeniden ölçülmedi.
 - **Kurulum.** 467 yerli altılı, bütçeyi tam doldur, 6/6 · 5/6+, 100/300/1200 TL. Kaos ayağı: `chaosFlagsFor` bayrağı veya favori AGF payı < %30 (1.450 ayak). Motor sırası ve puan değişmez; tek atılan ayağa aday girmez.
