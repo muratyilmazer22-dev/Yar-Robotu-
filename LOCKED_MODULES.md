@@ -1,6 +1,6 @@
-# Kilitli Modüller — v354.0
+# Kilitli Modüller — v355.0
 
-Bu dosya, Yarış Robotu'nun **v354.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v355.0** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -23,6 +23,7 @@ manifest **aynı commit'te** bilinçli olarak güncellenir; aksi hâlde `npm run
 | `lib/ekuri.js` | Eküri birimleri | `selectionUnits`, `normalizeGroup` |
 | `lib/coupon-optimizer.js` | Kıyas planlayıcı | yalnız `coupon:gate` ve geri test kıyası |
 | `lib/coupon-ladder.js` | **Canlı kupon merdiveni (v348)** | `build`, `plan`, `droppedHorses`; adım listesi bütçeden bağımsız, hiçbir modda at düşmez (KURAL A) |
+| `lib/value-ladder.js` | **Değer merdiveni (v355)** | `applies`, `build`, `plan`; varsayılan dağıtımın at sırası ve adım listesi. Tek kararı, tek at yasağı ve doğrulama `coupon-ladder.js`/`coupon-protection.js`'tedir; KURAL A sürer |
 | `lib/probability-calibration.js` | γ = 1,3 gösterim | sıralamayı değiştirmez |
 | `lib/harville.js` | İkincilik / ilk-3 | gösterim |
 | `lib/jockey-pair.js` | Jokey-at geçmişi | `jockeyPairFit` |

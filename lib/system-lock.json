@@ -26,7 +26,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "c25dd8fedcf53770c00bbea7825b30eb8b5046ce7767964f9dfb72aad22d1770",
-    "index.html": "388723d8dc535e9077e2723e6239801e967c97a189a4955e8d69444b928a7580",
+    "index.html": "1e9c10edb4283c8c349045b1f4e33fc3a6a39966dbffe2cc698f7552f2fc9faa",
     "lib/active-track.js": "4ef9d4c8b57d087cc40c7bf7c24c1379edc5451df725467640aeecf7143cccc4",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "600f0407de583695bf2a07dd7e088b38199916f166d5ae48c8404bbd62eaebc5",
@@ -212,6 +212,7 @@
     "lib/v309-engine.js": "0428b47741e6cd3fb791f37d47742e874307bd0c06a4b03359c39a2eefb3c454",
     "lib/v344-form-chaos.js": "a951d92b69ad1ba53c4690be39bd5587c76e613f8df43681426156a48a07791b",
     "lib/v345-kasa-guard.js": "baf13c994b8261348a334b1618e7ada243456cc14d06289e0db171a4f6cd3c51",
+    "lib/value-ladder.js": "3c7fc5b836a5b150bcec4a06daf8153954edddd197c12ad64b3f6a6f9afca431",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
     "lib/walk-forward-store.js": "ba8075ccc9fc7ec092646b9cb7301727e93e458f4aee78add0d106c7a4ab590f",
@@ -219,20 +220,20 @@
     "lib/workout-bulletin.js": "91bf43c9aacc4a370d7b138f57c21af7cf60670187efc411e2cb28a3db9a30ae",
     "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
     "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
-    "manifest.webmanifest": "ebe78e9cb1bd7534fc70859afea8aa5e902ec5446caaa3331d4954592098440e",
+    "manifest.webmanifest": "d18b86a147fe561b0103d902fa92731978ca9df8eda21037f97472286c5fef7c",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
     "package.json": "fc76f5877864b56ca22338ec7c400bf44689ee3c779fe4e81c576deb4b70ffdb",
     "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "c67a7430d865de813bd571f3267fe5cb9c58a40cf8a58be4ce20c8d5df37667b",
+    "script.js": "342934269bff8a15365adda728550210527bf5d3af4a5fdc80710362663282cf",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
-    "scripts/blind-gate.js": "ddd61233f0c3bbf691f07f198f52fd187d10f5d9e700147b02401c558b43c69b",
+    "scripts/blind-gate.js": "47b89777b5a880187ce95522339a490a0fe85fc218746b89ee8dde4f47f83741",
     "scripts/build-check.js": "5ba82f88858108bbb6bb0f0fd128bc1b8b42d485b4fb29a03d6f209511b6cb54",
     "scripts/build-v309-browser.js": "6900f96ee725a54e6799cd9df50bcc1f63c4a9616304da93f47baee9bbbc78fb",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/core-lock.js": "952e46974367c4090235da044246257512e12c1c108dabdb566c48ffce4156da",
-    "scripts/coupon-gate.js": "537fb951641c424b588b25517d6d5bc2a2a998f95a6c73b3e4d8db5575ba4ff1",
+    "scripts/coupon-gate.js": "5b26b3343f1ce0995aae9d5dd44613e53b76b3c63a44fcffd2d9444c23d42d6c",
     "scripts/dev-server.js": "f706768959d625567bb13234a872125915716e1c6b1fd257714f9c3fbb43c1b6",
     "scripts/domestic-weight-audit.js": "7bc371425c0a43916331bb7764cb7afac0fb7d9837fd6cde5d187c1fa0f13d77",
     "scripts/e2e-smoke.js": "cb0b2e2787228a1370681dedfd027f9d442ad338446f2a19094ea91aab2a3718",
@@ -250,7 +251,7 @@
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
     "scripts/workout-status.js": "c04260c1352585a9ac4380d77c2021c683f26baf6d98bf3fe5cb18e1cc142d7a",
-    "service-worker.js": "73b00853c725c3fc68ae40e6afbbe106b178592a5d94edfdac6a440150df96a6",
+    "service-worker.js": "f565de67206d0cda66a6916b62f7863ba43d0efa9cc2b3f4d91f0ed28da2bd97",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -10867,6 +10868,55 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-27",
       "reason": "v354.0: İzmir denetimi (kullanıcı: 'tespit ettiğin gerçek hataları düzelt'): eski kopya birleşince hipodromsuz tahmin geri gelmez, yanlış okunan kupon tarihi düzelir"
+    },
+    {
+      "file": "index.html",
+      "sha256": "1e9c10edb4283c8c349045b1f4e33fc3a6a39966dbffe2cc698f7552f2fc9faa",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v355.0 değer merdiveni: kullanıcı 'Yeni dağıtımı canlıya al' dedi; yerli ve yabancı kör kapı geçti"
+    },
+    {
+      "file": "lib/value-ladder.js",
+      "sha256": "3c7fc5b836a5b150bcec4a06daf8153954edddd197c12ad64b3f6a6f9afca431",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v355.0 değer merdiveni: kullanıcı 'Yeni dağıtımı canlıya al' dedi; yerli ve yabancı kör kapı geçti"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "d18b86a147fe561b0103d902fa92731978ca9df8eda21037f97472286c5fef7c",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v355.0 değer merdiveni: kullanıcı 'Yeni dağıtımı canlıya al' dedi; yerli ve yabancı kör kapı geçti"
+    },
+    {
+      "file": "script.js",
+      "sha256": "342934269bff8a15365adda728550210527bf5d3af4a5fdc80710362663282cf",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v355.0 değer merdiveni: kullanıcı 'Yeni dağıtımı canlıya al' dedi; yerli ve yabancı kör kapı geçti"
+    },
+    {
+      "file": "scripts/blind-gate.js",
+      "sha256": "47b89777b5a880187ce95522339a490a0fe85fc218746b89ee8dde4f47f83741",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v355.0 değer merdiveni: kullanıcı 'Yeni dağıtımı canlıya al' dedi; yerli ve yabancı kör kapı geçti"
+    },
+    {
+      "file": "scripts/coupon-gate.js",
+      "sha256": "5b26b3343f1ce0995aae9d5dd44613e53b76b3c63a44fcffd2d9444c23d42d6c",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v355.0 değer merdiveni: kullanıcı 'Yeni dağıtımı canlıya al' dedi; yerli ve yabancı kör kapı geçti"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "f565de67206d0cda66a6916b62f7863ba43d0efa9cc2b3f4d91f0ed28da2bd97",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v355.0 değer merdiveni: kullanıcı 'Yeni dağıtımı canlıya al' dedi; yerli ve yabancı kör kapı geçti"
     }
   ]
 }

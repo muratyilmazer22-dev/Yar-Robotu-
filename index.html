@@ -417,15 +417,15 @@
         <h2 id="kurguCouponsTitle">Altılı kuponları</h2>
         <p class="sub tracker-robot" id="trackerRobotKurgu" role="status" aria-live="polite"></p>
         <p class="sub">Bülten sekmesindeki bütçe ve birim fiyatla hesaplanır; birinci ve ikinci altılı kuponu doğrudan burada gösterilir.</p>
-        <p class="sub coupon-mode-note" id="couponModeNote">Kupon, her koşunun model sıralaması korunarak bütçeye göre kurulur.</p>
+        <p class="sub coupon-mode-note" id="couponModeNote">Tek (banko) kararını robot verir; öteki ayaklara atlar AGF sırasıyla ve kolon başına en çok kazanma payı ekleyecek biçimde yazılır. Bu yüzden kupondaki atlar analizdeki puan sırasından farklı olabilir.</p>
         <p class="alert" id="rankingChangeWarning" role="status" hidden></p>
         <div id="kurguCoupons" class="kurgu-coupons" aria-live="polite"><p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p></div>
       </section>
       <details class="card kurgu-advanced-card">
         <summary>Gelişmiş kurgu ayarı</summary>
-        <label class="control"><small>Kurgu modu</small><select id="smallSixMode"><option value="form" selected>Form wildcard (önerilen)</option><option value="form+surprise">Form + Sürpriz adayı (2)</option><option value="form+surprise4">Form + Sürpriz adayı (4)</option><option value="standard">Standart (yalnız model sırası)</option></select></label>
+        <label class="control"><small>Kurgu modu</small><select id="smallSixMode"><option value="form" selected>En verimli (önerilen)</option><option value="form+surprise">Form + Sürpriz adayı (2)</option><option value="form+surprise4">Form + Sürpriz adayı (4)</option><option value="standard">Standart (yalnız model sırası)</option></select></label>
         <label class="control" for="fullFillToggle"><small>En verimli kolon dağıtımı (önerilen)</small><span class="checkbox-row"><input id="fullFillToggle" type="checkbox" checked autocomplete="off"> <span>Her adımda kolon başına en çok kapsam kazandıran atı ekler; bütçe artınca seçili at düşmez.</span></span></label>
-        <p class="hint">Açık (varsayılan): kolonlar en çok kazanma payı getiren atlara gider; kör testte 6/6 sayısı eski dağıtımdan yüksek çıktı. Kapalı: eski kademeli dağıtım. İki durumda da bütçe artınca önceki kupondaki hiçbir at çıkmaz.</p>
+        <p class="hint">Açık (varsayılan): kolonlar en çok kazanma payı getiren atlara gider; kör testte 4, 5 ve 6 tutma sayısı önceki dağıtımdan yüksek çıktı, para geri dönüşünün arttığı kanıtlanmadı. Kapalı ya da Sürpriz/Standart modunda önceki dağıtım kullanılır. İki durumda da bütçe artınca önceki kupondaki hiçbir at çıkmaz.</p>
       </details>
       <div id="astraPanelKurgu" class="astra-panel" role="status" aria-live="polite"></div>
       <div id="sixOfSixAdvice" class="kurgu-coupons" aria-live="polite"></div>
@@ -449,7 +449,7 @@
           <ul class="sub">
             <li>23 ölçüt (14'ü aktif ağırlıklı, 9'u devre dışı); eksik veri <code>null</code> kalır ve ağırlığı mevcut ölçütlere dağılır. Saha ortalamasının üstündeki az verili at, kapsamı oranında ortalamaya çekilir; ortalamanın altındaki at yukarı çekilmez.</li>
             <li>Piyasa = AGF %35 + oran %65 (yabancı kartta %90 + %10). Tablo, kart ve kupon tek sırayı kullanır: model puanı. Piyasa sırası bilgi olarak yanında yazar.</li>
-            <li>Kupon: kupon koruması (her ayağın model sıralaması sabit, kolonlar AGF kapsamına göre en geniş/kaos ayağa yığılır), korunan piyasa favorisi ve <code>kolon × birim = tutar ≤ bütçe</code> kontrolü.</li>
+            <li>Kupon: kupon koruması (tek kararı robotun; öteki ayaklarda AGF sırası, kolonlar kapsamı en ucuza artıran ayağa), korunan piyasa favorisi ve <code>kolon × birim = tutar ≤ bütçe</code> kontrolü.</li>
             <li>6/6 tahmini piyasa kapsamı × 0,75; ikramiye beklentisi TJK kesintisi %52,5 ile hesaplanır.</li>
             <li>Tüm geçmiş sorguları <code>record.date &lt; race.date</code> koşuluyla sızdırmazdır.</li>
           </ul>
@@ -674,6 +674,7 @@
   <script src="/lib/pipeline.js"></script>
   <script src="/lib/coupon-protection.js"></script>
   <script src="/lib/coupon-ladder.js"></script>
+  <script src="/lib/value-ladder.js"></script>
   <script src="/lib/banko-cap.js"></script>
   <script src="/lib/state-schema.js"></script>
   <script src="/lib/engine/normalize.js"></script>
@@ -766,6 +767,6 @@
   <script src="/lib/live-chain.js"></script>
   <script src="/lib/race-day.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v354.0 (FROZEN)</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v355.0 (FROZEN)</div>
 </body>
 </html>

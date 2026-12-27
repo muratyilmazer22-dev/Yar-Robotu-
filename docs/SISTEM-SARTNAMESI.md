@@ -136,7 +136,7 @@ marketMovementFit.
 - Uniform büzüştürme: `shrinkFactor = min(0,75; 0,75 × max(0, n − 2) / 6)`,
   `p_shrunk = (1 − shrinkFactor) × p + shrinkFactor × (1 / n)`.
 - Gösterim kalibrasyonu: `displayShare = normalize(p_shrunk ^ 1,3)` (monoton, sırayı bozmaz).
-- Sıralama (v346.0): tablo, kart ve kupon her zaman model sırasını kullanır
+- Sıralama (v346.0): tablo, kart ve analiz her zaman model sırasını kullanır; kupon için 4.6
   (`modelShare ↓ → AGF ↓ → isim → atNo`); piyasa sırası yalnız bilgi olarak yazılır.
 
 ### 3.6 Güven, sinyal ve lider rozeti
@@ -196,7 +196,10 @@ Tümü sağlanmalı:
   tek başına yeterli değildir.)
 - **hard:** diğerleri.
 
-### 4.6 Canlı kupon (`lib/coupon-ladder.js`)
+### 4.6 Canlı kupon (`lib/value-ladder.js` + `lib/coupon-ladder.js`)
+- **Varsayılan (v355, değer merdiveni):** tek kararı robotun; öteki ayaklar AGF sırasıyla ve en az 2 at; sıradaki at
+  `Δln(AGF kapsamı) / Δln(kolon)` en yüksek ayağa; tek ayak en son açılır. AGF eksikse, anahtar kapalıysa ve
+  Standart/Sürpriz modlarında aşağıdaki eski merdiven çalışır.
 - Adım listesi bütçe görülmeden kurulur: tek at yasakları → koruyucu tabanlar → kapsam kazancı → kalan
   atlar. Bütçe yalnız listenin nerede kesileceğini belirler; bu yüzden hiçbir at düşmez (KURAL A).
 - Modlar: standart · form wildcard · form + 2 sürpriz · form + 4 sürpriz; her biri "tam doldur" ile de çalışır.

@@ -79,7 +79,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.doesNotMatch(html, /id="couponModeInput"/);
   assert.doesNotMatch(html, /Dengeli · 4\/6 istikrar/);
   assert.match(html, /id="couponModeNote"/);
-  assert.match(html, /Kupon, her koşunun model sıralaması korunarak bütçeye göre kurulur/);
+  assert.match(html, /Tek \(banko\) kararını robot verir; öteki ayaklara atlar AGF sırasıyla/);
   assert.match(html, /id="tab-kurgu"/);
   assert.match(html, /id="panel-kurgu"/);
   assert.match(html, /id="backtestScope"/);
@@ -88,7 +88,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.doesNotMatch(kurguPanel, /id="butceInput"/);
   assert.doesNotMatch(kurguPanel, /id="budgetLadderInput"/);
   assert.doesNotMatch(html, /id="kuponAlani"|id="couponBuilderCard"|id="couponCreateStatus"/);
-  assert.match(script, /window\.RaceCouponLadder\.plan/);
+  assert.match(script, /window\.RaceValueLadder\.plan/);
   // P0-2: tek dağıtıcı — pipeline artık canlı koruma planlayıcısına delege eder; eski
   // coupon-optimizer planlayıcıları canlı akışta çağrılmaz (yalnız six-leg-plan-backtest kıyası).
   assert.match(pipelineSource, /protection\.planCoupon\(picks, budget, unit, mode, options\)/);
@@ -509,7 +509,7 @@ test('coupon protection, ranking-change warning and post-race self-audit are wir
   assert.doesNotMatch(html, /V-A|V-B|couponProtectionMode/);
   assert.doesNotMatch(script, /V-A|V-B|couponProtectionMode|protectionMode/);
   assert.match(html, /id="rankingChangeWarning"/);
-  assert.match(script, /window\.RaceCouponLadder/);
+  assert.match(script, /window\.RaceValueLadder/);
   assert.match(script, /window\.RaceRankingWatch/);
   assert.match(script, /updateRankingChangeWarning\(lastAnalysis/);
   assert.match(script, /window\.RaceCouponSelfAudit/);

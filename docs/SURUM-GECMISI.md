@@ -2,8 +2,21 @@
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
 
+## v355.0 · DEĞER MERDİVENİ, 2026-12-27
+- Kullanıcı isteği: aşağıdaki "zayıf halka" ölçümünden sonra "Yeni dağıtımı canlıya al". **Kupon kuralı değişti; puanlama, sıralama, tek (banko) kararı, dondurulmuş 20 dosya ve `CORE_LOCK.json` değişmedi.**
+- **Ne değişti.** Yeni `lib/value-ladder.js`, "En verimli dağıtım" açıkken (varsayılan) at sırasını ve adım listesini kurar; bütçe matematiği, tek at yasakları ve doğrulama `lib/coupon-ladder.js` içindedir (`options.ladder`). Tek kararı aynen kalır; öteki ayaklar AGF sırasıyla dizilir ve en az 2 at alır; sıradaki at `log(kapsam artışı) / log(kolon artışı)` en yüksek ayağa yazılır; tek ayak en son açılır. Yabancı kartta N-1 → HEPSİ sürer.
+- **Eski merdiven kalır:** AGF'si okunamayan ayak, anahtar kapalı, Standart ve Sürpriz modları. Varsayılan modda özel adaylar (`form`, `underpriced`, `hidden`) ve `mustInclude` öne alması artık sırayı değiştirmez.
+- **Kör kapı, asıl kod, aynı altılılar (6/6 · 5/6+ · 4/6+).**
+  - Yerli 467: 100 TL 11·66·155 → 16·75·180; 300 TL 26·99·228 → 31·116·249; 600 TL 34·129·276 → 43·143·303; 1200 TL 55·169·317 → 61·186·343. Tek 191/336 → 190/333 (100 TL), öteki bütçelerde 190/333 = 190/333.
+  - Yabancı 1.045: 100 TL 37·210·517 → 39·216·528; 300 TL 72·324·671 → 78·341·687; 600 TL 106·422·753 → 114·435·772; 1200 TL 147·519·830 → 172·548·859. Tek 318/580 → 316/573.
+  - Anlamlı olanlar: 5/6+ yerli 300 TL p=0,009, 1200 TL 0,043; yabancı 1200 TL 0,031; 6/6 yabancı 1200 TL 0,020; 4/6+ yerli dört bütçede p ≤ 0,024. Yerli 6/6 artışı tek tek kanıtlı değil (p ≥ 0,078).
+- **Geri dönüş (kanıt değil, çok oynak).** Yerli %60/56/36/38 → 71/44/29/32, yabancı %47/41/37/44 → 56/45/43/49. Hiçbiri kârlı değil.
+- **Denetim.** 1.512 altılı, 16 bütçe (20–5.000 TL): düşen at 0, bütçe aşımı 0, kuponsuz altılı 0. 34 altılıda AGF eksik olduğu için eski merdiven çalıştı.
+- **Elenen ara sürüm.** Tek ayak da değere göre açılınca yerli 1200 TL'de tek isabeti %57,1 → 56,9 düştü; kapıdan geçmedi.
+- `blind:gate` ve `coupon:gate` artık bu merdiveni ölçer. `baseline-v349.json.gz` içinde 100 TL'de kuponu olmayan 2 yabancı altılı vardır; kapı orada 1.043 gösterir.
+
 ## ÖLÇÜM KAYDI · ZAYIF HALKA: PARANIN AYAKLARA DAĞITIMI, 2026-12-27 (sürüm değişmedi, v354.0)
-- Kullanıcı isteği: neden kazanamıyoruz, zayıf taraf ne? **Kod, puanlama, kupon kuralı ve canlı sistem değişmedi; aday onay bekliyor.**
+- Kullanıcı isteği: neden kazanamıyoruz, zayıf taraf ne? **Bu ölçümde kod değişmedi; aday v355.0'da canlıya alındı.**
 - **1) Kesinti.** 432 yerli altılıda gerçek ikramiyeyle AGF oranında oynamanın geri dönüşü %49,1 (±1,0; iki yarıda 49,2 ve 49,0). Kapanış ganyanıyla da %49,1. Tek ganyanda sıra lideri %71.
 - **2) Robot AGF'ye bilgi eklemiyor.** 1.953 koşu: log-loss AGF 1,884, model 2,070; ilk-1 %31,5 / 30,9. İleriye dönük üç kesimde (1.185 koşu) AGF + robot puanı, yalnız ölçeklenmiş AGF'den iyi değil (1,8994 / 1,8984); 17 özellik eklenince 1,8963 (z 1,1).
 - **3) Dağıtım.** Bugünkü "Bütçeyi tam doldur" adımı önce bütün ayakları 2 ata çıkarır, tabanlar, dar ayak süzmesi, `mustInclude` ve özel adaylar sırayı değiştirir. **Aday G:** tek kararları aynen kalır; öteki ayaklar AGF sırasıyla, en az 2 at; sıradaki at her zaman `log(kapsam artışı) / log(kolon artışı)` en yüksek olan ayağa yazılır; sığmayan ilk adımda durulur (sabit sıra, KURAL A korunur). Ortalama tutar aynı.

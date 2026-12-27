@@ -2,10 +2,10 @@
 
 Bu dosya `npm run gate:summary` tarafından üretilir. Arşiv büyüdükçe (yeni `data/archive-domestic.json.gz`) zamanlanmış iş yeniden çalışır ve yalnızca ölçümler değişince yeni bir geçmiş satırı ekler. Elle düzenlemeyin.
 
-- Üretildi: 2026-12-26T23:49:33.489Z
+- Üretildi: 2026-12-27T17:13:40.676Z
 - Arşiv: 2008 satır · 2008 puanlanan koşu · 471 havuz · 2026-09-01 → 2026-12-26
-- Parmak izi: `fc76ac18c7a21353`
-- Özet: model piyasayı geçmiyor · canlı 5/6+ tüm arşiv %21.87 · test %21.43 · kupon adayı HAZIR · sinyal kapsamı hazır 3/3
+- Parmak izi: `19742ecf3197386a`
+- Özet: model piyasayı geçmiyor · canlı 5/6+ tüm arşiv %25.48 · test %23.95 · kupon değişikliği gerekçesiz · sinyal kapsamı hazır 3/3
 
 ## Model vs piyasa
 
@@ -20,14 +20,14 @@ Eşleşmiş McNemar: top-1 p=0.1056 · top-3 p=0.0001 · hüküm: **model piyasa
 
 | Politika | Tüm arşiv 4/6+ · 5/6+ · 6/6 | Test 4/6+ · 5/6+ · 6/6 |
 | --- | --- | --- |
-| live | 48.83% · 21.87% · 5.94% | 47.48% · 21.43% · 7.14% |
+| live | 53.72% · 25.48% · 6.79% | 52.1% · 23.95% · 7.56% |
 | union | 52% · 22.12% · 5.65% | 47.39% · 19.91% · 6.16% |
 | market | 50.48% · 21.88% · 6.25% | 47.06% · 19.61% · 6.37% |
 | break | 54.78% · 23.57% · 5.52% | 54.62% · 22.69% · 6.3% |
 
-Eşleşmiş test: union-vs-live 5/6+ p=0.2962 · market-vs-live p=0.2005 · break-vs-live p=0.7493
+Eşleşmiş test: union-vs-live 5/6+ p=0.0169 · market-vs-live p=0.0266 · break-vs-live p=0.7011
 
-Kupon adayı: **HAZIR (test yarısında anlamlı)** · gizleme doğrulandı
+Kupon adayı: **hazır değil (in-sample fark dış örnekleme taşınmıyor)** · gizleme doğrulandı
 
 ## Sinyal kapsamı (KGS / form / En İyi D.)
 
@@ -41,6 +41,7 @@ Kupon adayı: **HAZIR (test yarısında anlamlı)** · gizleme doğrulandı
 
 | Tarih | Satır | Havuz | Model top-3 | Piyasa top-3 | Canlı 5/6+ | Test canlı 5/6+ | Aday |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 | 2008 | 471 | 61.34% | 64.33% | 25.48% | 23.95% | hayır |
 | 2026-12-26 | 2008 | 471 | 61.34% | 64.33% | 21.87% | 21.43% | HAZIR |
 | 2026-12-26 | 2008 | 471 | 61.65% | 64.33% | 22.08% | 21.43% | HAZIR |
 | 2026-12-26 | 1349 | 290 | 61.09% | 63% | 19.31% | 15.03% | hayır |

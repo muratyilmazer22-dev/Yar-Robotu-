@@ -369,7 +369,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v354.0";
+const APP_VERSION = "v355.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -4157,22 +4157,21 @@ function buildCoupon(races, budget, unit, poolOrdinal = 0) {
     ? window.RaceErrorBoundary.guard("contextSelection", () => window.RaceContextSelection.hints(
       picks, picks.map((pick) => contextualReportFor({ no: pick.no, horses: pick.ranked }, pick.ranked))), [])
     : [];
-  // TEK SAYAÇ KARARI (lib/coupon-ladder.js): sabit merdivenin bütçeye sığan öneki. Bütçe artınca
-  // hiçbir at düşmez; mod ve dağıtım seçimi yalnız merdivenin sırasını değiştirir. Varsayılan dağıtım
-  // "en verimli" olandır; kör testte 6/6 sayısı eski kademeli dağıtımdan yüksek çıktı.
+  // TEK SAYAÇ KARARI: sabit merdivenin bütçeye sığan öneki; bütçe artınca hiçbir at düşmez. Varsayılan
+  // "en verimli dağıtım" lib/value-ladder.js, öteki modlar lib/coupon-ladder.js sırasını kullanır.
   const ladderOptions = {
     mode: smallSixMode,
     fullFill: document.getElementById("fullFillToggle")?.checked === true,
     foreign: foreignCoupon,
     hints
   };
-  const planned = window.RaceCouponLadder.plan(picks, budget, unit, ladderOptions);
+  const planned = window.RaceValueLadder.plan(picks, budget, unit, ladderOptions);
   if (!planned.ok) return { error: planned.error };
   picks = planned.picks;
   const plan = planned.plan;
   let safeCoupon = null;
   if (planned.economy) {
-    const safe = window.RaceCouponLadder.plan(prepared.picks, planned.safeMinimumCost, unit, { ...ladderOptions, ladder: planned.ladder });
+    const safe = window.RaceValueLadder.plan(prepared.picks, planned.safeMinimumCost, unit, { ...ladderOptions, ladder: planned.ladder });
     if (safe.ok && !safe.economy) {
       safeCoupon = {
         picks: safe.picks.map((pick) => ({ ...pick, excludedHorses: excludedHorsesOf(pick) })),
@@ -4249,6 +4248,7 @@ function buildCoupon(races, budget, unit, poolOrdinal = 0) {
     unusedBudget: plan.unusedBudget,
     nextStep: plan.nextStep,
     fullFill: plan.fullFill,
+    valueOrder: planned.ladder?.valueOrder === true,
     maxColumns: plan.maxColumns,
     budgetNarrowed: plan.budgetNarrowed,
     budgetCoverageLimited: plan.budgetCoverageLimited,
@@ -4387,7 +4387,7 @@ function formatCoupon(coupon, poolTitle, races = []) {
     : "";
   const protectionNote = coupon.economy
     ? ""
-    : `<p class="coupon-auto-mode"><strong>${coupon.fullFill ? "En verimli dağıtım." : "Kademeli dağıtım."}</strong> Her ayağın at sırası bütçeden bağımsızdır; bütçe artınca yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz.${coupon.fullFill ? " Her adımda kolon başına en çok kazanma payı ekleyen at seçildi." : ""}</p>`;
+    : `<p class="coupon-auto-mode"><strong>${coupon.fullFill ? "En verimli dağıtım." : "Kademeli dağıtım."}</strong> Her ayağın at sırası bütçeden bağımsızdır; bütçe artınca yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz.${coupon.valueOrder ? " Tek yazılan ayakta robotun lideri durur; öteki ayaklara atlar AGF sırasıyla, kolon başına en çok kazanma payı ekleyen yerden yazıldı." : coupon.fullFill ? " Her adımda kolon başına en çok kazanma payı ekleyen at seçildi." : ""}</p>`;
   const poolConfidence = couponPoolConfidenceLabel(coupon);
   const marketCoverageNote = Array.isArray(coupon.marketCoverageByLeg) && coupon.marketCoverageByLeg.some((value) => Number.isFinite(value) && value < 60)
     ? `<p class="coupon-intro">Piyasa (AGF) kapsamı: ${coupon.marketCoverageByLeg.map((value, index) => `${index + 1}. ayak %${Number.isFinite(value) ? value : "—"}`).join(" · ")}. %60 altındaki ayaklarda 2 at piyasanın yarısından azını kapsıyor; bütçe izin veriyorsa 3-4 at seçin.</p>`

@@ -7,7 +7,7 @@
 // It never changes a weight or a plan; it only answers "does the difference generalize?".
 //
 // The `live` line is the chain the app really runs: lib/live-chain.js (all robot layers, v309
-// included) + lib/coupon-ladder.js. `core` keeps the same coupon ladder on the bare scoring core.
+// included) + lib/value-ladder.js. `core` keeps the same coupon ladder on the bare scoring core.
 //
 // Usage: npm run coupon:gate [-- --json] [--budget=300] [--unit=1.25] [--limit=N]
 const path = require('node:path');
@@ -21,7 +21,7 @@ const coupon = require('../lib/coupon-optimizer');
 const pipeline = require('../lib/pipeline');
 const protection = require('../lib/coupon-protection');
 const liveChain = require('../lib/live-chain');
-const ladder = require('../lib/coupon-ladder');
+const ladder = require('../lib/value-ladder');
 const v309 = require('../lib/v309-engine');
 const jockeyPair = require('../lib/jockey-pair');
 const { loadBacktestRows } = require('../lib/archive-file');
