@@ -2,6 +2,15 @@
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
 
+## ÖLÇÜM KAYDI · KAÇAN KAZANANLAR, 2026-12-27 (sürüm değişmedi, v353.2)
+- Kullanıcı isteği: motorun ilk 3'e koyamadığı kazananların ortak sinyalleri ve bunları kuşkulu koşularda kupona ekleme testi. Kod, puanlama, kupon kuralı ve canlı sistem **değişmedi**; hiçbir kural alınmadı.
+- **Veri.** Yerli kör test arşivi; AGF'si ve kazananı olan 1.961 koşu, 467 altılı. Aprantilik işareti arşivde yok; TJK program CSV'lerinden (242 toplantı) yalnız ölçüm için okundu. Jokey, sıklet, pist ve mesafe değişimi atın arşivdeki önceki koşusuna göre. Galop yok, yabancı kart ölçülmedi.
+- **Kaçan kazanan 746 (%38,0).** 604'ü AGF'nin de ilk 3'ünde değil. İlk 3'te kazanan: motor 1.215, AGF 1.259.
+- **Aynı koşuda ilk 3 dışındaki atlara göre (kazananda / beklenen, z).** AGF ilk 3 %19,0 / 7,9 (11,9); en iyi derecesi ilk 3 %31,3 / 23,8 (3,7); son koşusunda ilk 3 %21,2 / 17,5 (3,0); daha başarılı jokeye geçiş %21,4 / 17,7 (2,6); s20 ilk 3 %34,0 / 30,2 (2,6). AGF'ye göre beklenti alınınca hiçbiri artı bilgi vermiyor (z ≤ 0,3).
+- **Kullanıcının saydığı sinyaller öne çıkmıyor.** 20–45 gün ara 1,07 kat (Eyl–Eki 1,16, Kas–Ara 0,97); orijin puanı ilk 3 1,07; sıklet ≥ 3 kg düşüş 0,99; mesafe ≥ 200 m uzama 0,95, kısalma 0,99; aprantiden usta jokeye 0,96; pist değişimi 0,93.
+- **Kupon testi.** Ayak: Maiden, Handikap veya favori AGF payı < %30; tek atılan ayak hariç. Kupon en çok bir sinyalli at sığacak kadar daraltıldı, bütçe aşılmadı. 6/6 · 5/6+, 100/300/1200 TL: bugün 11·66 / 26·99 / 55·169. AGF ilk 3 11·64 / 32·106 / 51·173 (300 TL 5/6+ p=0,19). Ortak sinyallerden ≥ 2 (bir yarıda seçildi, öteki yarıda denendi) 11·68 / 31·104 / 54·169. Kullanıcının sinyallerinden ≥ 2 8·60 / 23·95 / 54·163; aynı atlar kuponun son atının yerine geçince 2·35 / 11·64 / 35·131. Sinyalli ata +5 puan vermek de her bütçede kazanç sağlamadı.
+- **YENİDEN ÖLÇÜLECEK ADAY: "AGF ilk 3'teki atı ekle".** 300 TL kuponun üstüne aynı ayağa bir at daha alınırsa (ortalama 268 → 382 TL) AGF ilk 3'teki at 6/6 35, 5/6+ 120; motorun sıradaki atı aynı fiyata 29 ve 108 (5/6+ +14/−2, p=0,004). Fark 100 TL'de 78'e 72, 1200 TL'de 189'a 186. Çok sayıda deneme yapıldığı için kanıt sayılmaz; dondurma bitince yalnız 27.12.2026'dan sonraki yarışlarda denenir ve kör kapıdan geçmeden bağlanmaz.
+
 ## v353.2 · İDMAN TABLOSU TANIMA, 2026-12-27
 - Kullanıcı isteği: bülten kutusunda İdman tablosu ayrıştırılsın, "Yoksa ekle". `scoring.js`, `parser.js`, tek ve kupon kuralları, `CORE_LOCK.json` ve dondurulmuş 20 dosya **değişmedi**.
 - **Hata.** Kutu zaten bülten + idmanı ayırıyordu, ama TJK "İdman İstatistikleri" sayfasının tam başlığında (At Adı, Irk, Cins., Yaş, mesafeler, Durum, İ. Tarihi, İ. Hip., P.Dur, Pist, İ. Türü, İ. Jokeyi) iki okuyucu da tabloyu tanımıyordu: `workout-bulletin` Yaş sütununu bülten işareti sayıyor, `omni-paste-parser` "idman/galop" sözcüğünü arıyordu. Tablo uyarısız atlanıyordu.
