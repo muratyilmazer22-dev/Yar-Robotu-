@@ -2,6 +2,19 @@
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
 
+## ÖLÇÜM KAYDI · ZAYIF HALKA: PARANIN AYAKLARA DAĞITIMI, 2026-12-27 (sürüm değişmedi, v354.0)
+- Kullanıcı isteği: neden kazanamıyoruz, zayıf taraf ne? **Kod, puanlama, kupon kuralı ve canlı sistem değişmedi; aday onay bekliyor.**
+- **1) Kesinti.** 432 yerli altılıda gerçek ikramiyeyle AGF oranında oynamanın geri dönüşü %49,1 (±1,0; iki yarıda 49,2 ve 49,0). Kapanış ganyanıyla da %49,1. Tek ganyanda sıra lideri %71.
+- **2) Robot AGF'ye bilgi eklemiyor.** 1.953 koşu: log-loss AGF 1,884, model 2,070; ilk-1 %31,5 / 30,9. İleriye dönük üç kesimde (1.185 koşu) AGF + robot puanı, yalnız ölçeklenmiş AGF'den iyi değil (1,8994 / 1,8984); 17 özellik eklenince 1,8963 (z 1,1).
+- **3) Dağıtım.** Bugünkü "Bütçeyi tam doldur" adımı önce bütün ayakları 2 ata çıkarır, tabanlar, dar ayak süzmesi, `mustInclude` ve özel adaylar sırayı değiştirir. **Aday G:** tek kararları aynen kalır; öteki ayaklar AGF sırasıyla, en az 2 at; sıradaki at her zaman `log(kapsam artışı) / log(kolon artışı)` en yüksek olan ayağa yazılır; sığmayan ilk adımda durulur (sabit sıra, KURAL A korunur). Ortalama tutar aynı.
+  - Yerli 467 altılı, bugün → G (6/6 · 5/6+ · 4/6+): 100 TL 11·66·155 → 16·76·179; 300 TL 26·99·228 → 33·117·249; 600 TL 34·129·276 → 43·146·305; 1200 TL 55·169·317 → 60·183·341.
+  - Yabancı 1.045 altılı: 100 TL 37·210·517 → 38·217·528; 300 TL 72·324·671 → 77·349·688; 600 TL 106·422·753 → 117·445·769; 1200 TL 147·519·830 → 182·550·859.
+  - 24 karşılaştırmanın 24'ü yukarıda. Anlamlı olanlar: 5/6+ yerli 300 TL p=0,013, 600 TL 0,043; yabancı 300 TL 0,013, 1200 TL 0,022; 6/6 yabancı 1200 TL 0,001. Yerli 6/6 artışları tek tek anlamlı değil (p ≥ 0,09). Tek isabet oranı aynı (yerli %57, yabancı %55).
+  - **Geri dönüş artmadı:** yerli %60/56/36/38 → 71/44/29/32, yabancı %47/41/37/44 → 36/39/42/50. Daha sık tutar, ama daha favori atlarla ve daha küçük ikramiyeyle.
+  - Öteki sürümler: robot sırası korunup yalnız dağıtım değişince yabancıda daha iyi (81·123·183), yerlide kazanç küçük (29·37·55). Her ayakta tek serbest bırakılınca isabet biraz daha artıyor, ama tek oranı %43–46'ya düşüyor.
+  - **Sınır.** Sekiz sürüm aynı arşivde denendi. AGF, arşivdeki son değerdir; erken alınan bültende farklı olabilir. Canlıya almadan önce gerçek `blind:gate` yolunda (iki kapsam) yeniden ölçülmelidir; ölçüm prototipte yapıldı.
+- **Kart seçimi (300 TL, yerli).** Ortalama ilk-2 AGF payı en yüksek üçte birde (≥ %55) 6/6 13, 5/6+ 53 / 155; en düşük üçte birde (< %51) 2 ve 18 / 156.
+
 ## ÖLÇÜM KAYDI · ADANA 27.12 4. KOŞU VE KUPONDA ÖNE ALMA KURALI, 2026-12-27 (sürüm değişmedi, v354.0)
 - Kullanıcı isteği: Adana 4. koşuda (Maiden/Dişi, 14 at) ANGEL SHINE neden bulunamadı? **Kod, puanlama, kupon kuralı ve canlı sistem değişmedi.**
 - **Okuma doğru.** AGF %4 (8. sıra), tek koşu (4.), KGS 36. Robotta 6., kupon sırasında 7. İki at yazan 180 TL kuponun bu ata ulaşması için ayak 7 at, kupon 630 TL olurdu. 21.11 Adana'da aynı gün, aynı mesafe, pist ve kiloda CHARM 1.16.43, ANGEL SHINE 1.18.03.
