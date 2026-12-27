@@ -369,7 +369,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v352.3";
+const APP_VERSION = "v353.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -516,7 +516,8 @@ function normalizeState(saved) {
     trainingReport: hasPersonalLearningState ? savedState.trainingReport || null : null,
     lastGoodModelWeights: hasPersonalLearningState ? { ...BASE_WEIGHTS, ...(savedState.lastGoodModelWeights || savedState.modelWeights || {}) } : { ...BASE_WEIGHTS },
     modelWeightVersions,
-    contextWeights: hasPersonalLearningState && savedState.contextWeights && typeof savedState.contextWeights === "object" ? savedState.contextWeights : {}
+    // Şema onarımı bağlam adaylarını (nesne oldukları için) sayı sanıp eliyordu; aday her yenilemede kayboluyordu.
+    contextWeights: hasPersonalLearningState ? window.RaceModelSelection.keepCompleteContexts(saved.contextWeights, Object.keys(BASE_WEIGHTS)) : {}
   };
 }
 function loadLegacyState() {
@@ -2814,6 +2815,14 @@ function scoreRace(race, options = {}) {
         starts: priorStarts
       }), null) || null
       : null;
+    // Mesafe/pist geçişi ve derece yönü: yalnız bilgi rozeti, puana girmez.
+    const transitionForm = featureFlags.transitionForm === false
+      ? null
+      : window.RaceErrorBoundary?.guard("transitionForm", () => window.RaceTransitionForm.evaluate({
+        current: { surface: race.surface, distance: race.distance, date: cutoff },
+        starts: priorStarts,
+        pastedStarts: horse.previousRaces
+      }), null) || null;
     // Bültende "Son 6" yoksa: son altı doğrulanmış start (lib/archive-scoring.js ile aynı formül).
     const formStarts = priorStarts.slice(0, 6);
     const archiveFormScore = formStarts.length
@@ -2877,6 +2886,7 @@ function scoreRace(race, options = {}) {
       recentTime: context.recentTime || null,
       recentStarts,
       distanceWeight,
+      transitionForm,
       headToHead,
       historicalStarts: Number(context.historicalStarts) || 0,
       pedigreeArchiveFit: pedigreeFit,
@@ -3293,6 +3303,10 @@ function distanceWeightBadge(horse) {
   const tone = info.effect?.tone === "warn" ? "warn" : info.effect?.tone === "good" ? "good" : "";
   return `<span class="intel-badge ${tone}" data-distance-weight="${escapeHtml(info.status || "")}" title="${escapeHtml(info.detail || info.badge)}">${escapeHtml(info.badge)}</span>`;
 }
+function transitionFormBadges(horse) {
+  const badges = Array.isArray(horse?.transitionForm?.badges) ? horse.transitionForm.badges : [];
+  return badges.map((badge) => `<span class="intel-badge" data-transition-form="${escapeHtml(badge.key)}" title="${escapeHtml(`${badge.detail} Bilgi amaçlıdır; puana girmez.`)}">${escapeHtml(badge.label)}</span>`).join("");
+}
 // v324.0 — R19/R20/R21 uzman mikro-robot etiketleri. Yalnız v324 sinyalleri gösterilir
 // (diğer robotların iç etiketleri kalabalık yapmasın); en fazla 3 rozet.
 const MESH_V324_LABELS = new Set([
@@ -3553,6 +3567,7 @@ function criteriaStatusMarkup(race, ranked) {
   const list = (rows, text) => (rows.length ? rows.map((row) => `<li>${escapeHtml(row.label)} ${text(row)}</li>`).join("") : "<li>Yok</li>");
   const { pedigree, robots } = report;
   const anchorShare = Math.round((report.foreign ? window.RaceLiveChain.MARKET_ANCHOR.foreignWeight : window.RaceLiveChain.MARKET_ANCHOR.weight) * 100);
+  const waitingRobots = window.RaceAutonomousMesh?.health?.().waiting?.length || 0;
   const robotLine = robots.wired === null
     ? "Robot katmanı bu oturumda yüklenmedi; yalnız çekirdek puan kullanıldı."
     : `${robots.wired}/${robots.total} mikro robot bağlı; ${robots.touched} at robot sinyali aldı. ${robots.maxSide === null ? "Yabancı kartta ayrı yabancı motor çalışır." : `Bu koşuda en büyük toplam robot etkisi ${robots.maxSide.toFixed(1)} puan (tavan ±4).`}`;
@@ -3561,7 +3576,7 @@ function criteriaStatusMarkup(race, ranked) {
     <p class="hint"><strong>Veri yok, ağırlığı çalışan ölçütlere devredildi${report.missing.length ? ` (toplam %${report.missingShare})` : ""}</strong></p><ul class="commentary-notes">${list(report.missing, (row) => `· ağırlık ${row.weight.toFixed(1)}`)}</ul>
     <p class="hint"><strong>Ağırlıksız: hesaplanır ve gösterilir, ana puana girmez</strong></p><ul class="commentary-notes">${list(report.diagnostic, (row) => `· ${row.present}/${row.total} atta veri var`)}</ul>
     <p class="hint"><strong>Orijin / DNA:</strong> ${pedigree.archive} atta arşiv soy hattı, ${pedigree.dosage} atta dozaj kaydı, ${pedigree.signals} atta soy sinyali var${pedigree.youngSire ? `; ${pedigree.youngSire} atın aygırı genç (arşivde 15'ten az yavru), aygır hattı ceza vermeden atlandı` : ""}. Orijin ana puana ağırlık olarak girmez; az koşmuş atlarda ve robot katmanında sınırlı ek puan verir.</p>
-    <p class="hint"><strong>Robotlar:</strong> ${robotLine}</p>
+    <p class="hint"><strong>Robotlar:</strong> ${robotLine}${waitingRobots ? ` ${waitingRobots} robotun okuduğu veri bültenlerde gelmiyor; bunların etkisi yok.` : ""}</p>
     <p class="hint"><strong>Piyasa çapası:</strong> ${report.anchored ? `${report.anchored} atın son puanı %${anchorShare} AGF payı + %${100 - anchorShare} model puanından oluştu; bu koşuda en büyük etki ${report.maxAnchor.toFixed(1)} puan.` : "bu koşuda çalışmadı (AGF yayınlanmamış); son puan yalnız modelden gelir."}</p></details>`;
 }
 function analysisTableMarkup(ranked) {
@@ -3915,7 +3930,7 @@ function buildRaceMarkup(race, repeatedJockeyCount) {
     }
     const commentaryNote = raceCommentaryMarkup(race, ranked);
     const dynamicsNote = raceDynamicsMarkup(race, ranked);
-    return `<article class="race">${heading}${dynamicsNote}<p class="hint">${singleNote}</p>${commentaryNote}${v309StrategyMarkup(ranked)}${startRiskNote}${maidenProtectionNote}${edgeProtectionNote}${raceTypeLockNote}${tempoNote}${criteriaStatusMarkup(race, ranked)}${potentialNote}${intelligenceNote}${contextualNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small class="horse-jockey">Jokey: <strong>${escapeHtml(horse.jockey || "—")}</strong> ${jockeyPairBadge(horse)}</small><small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${Number.isFinite(horse.features?.classHistory) ? horse.features.classHistory.toFixed(1) : "—"} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${Number.isFinite(horse.features?.pedigree) ? `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}` : "verisi yok"}${horse.pedigreeSireSkipped ? " · genç aygır (arşivde <15 yavru), anne hattı kullanıldı" : ""}${horse.damLineProven ? ` · kanıtlanmış anne hattı${horse.damLineSibling?.name ? ` (${escapeHtml(horse.damLineSibling.name)})` : ""}` : ""}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>MODEL PUANI</small>${Number.isFinite(horse.score) ? horse.score.toFixed(1) : "—"}</span><small class="horse-meta">${horse.agf === null && !horseAgfValues(horse).length ? "AGF yok" : `AGF ${formatAgfPair(horse)}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small>${startExperienceBadge(horse)}${maidenProtectionBadge(horse)}${edgeProtectionBadge(horse)}${v290Badge(horse)}${v301Badge(horse)}${distanceWeightBadge(horse)}${meshSignalBadges(horse)}${v309Badges(horse)}${v309DetailMarkup(horse)}</div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
+    return `<article class="race">${heading}${dynamicsNote}<p class="hint">${singleNote}</p>${commentaryNote}${v309StrategyMarkup(ranked)}${startRiskNote}${maidenProtectionNote}${edgeProtectionNote}${raceTypeLockNote}${tempoNote}${criteriaStatusMarkup(race, ranked)}${potentialNote}${intelligenceNote}${contextualNote}${relationshipNote}${ranked.length ? ranked.map((horse, index) => `<div class="horse"><strong class="horse-number"><small>AT NO</small>${Number.isSafeInteger(horse.number) && horse.number > 0 ? horse.number : "—"}</strong><span class="horse-info"><strong>${escapeHtml(horse.name || "İsimsiz at")}</strong>${index === 0 ? ` <small class="leader-label">${lowEvidenceLeader ? "Sıra lideri · düşük güven" : "Lider"}</small>` : ""}${horse.isCoupled ? `<small>Eküri · ${horse.members.map((member) => `#${member.number} ${escapeHtml(member.name)}`).join(" + ")}</small>` : ""}<small class="horse-jockey">Jokey: <strong>${escapeHtml(horse.jockey || "—")}</strong> ${jockeyPairBadge(horse)}</small><small>${escapeHtml(horse.signal || "Sinyal yok")}</small><small>Bağımsız model puanı ${Number.isFinite(horse.performanceScore) ? horse.performanceScore.toFixed(1) : "—"} · piyasa desteği ${Number.isFinite(horse.marketScore) ? `${horse.marketScore.toFixed(1)}/100` : "veri yok"} · piyasa hariç model sırası #${horse.reasoning?.withoutMarketRank || "—"} · piyasa sırası #${horse.marketRank || "—"}</small><small>Veri güveni: ${escapeHtml(horse.confidence || "Düşük")} · kapsam %${Number(horse.coverage) || 0} · bağımsız veri %${Number(horse.independentCoverage) || 0}</small><small>${horse.missingSignals?.length ? `Eksik sinyal: ${horse.missingSignals.map(escapeHtml).join(", ")}` : "Kullanılabilir sinyal grupları mevcut"}${horse.marketConflict ? " · AGF ve oran ayrışıyor; piyasa etkisi otomatik azaltıldı" : ""}</small><small>Sınıf kalitesi ${Number.isFinite(horse.features?.classHistory) ? horse.features.classHistory.toFixed(1) : "—"} · ${escapeHtml(formatClassMovement(horse.classMovement))}</small><small>${escapeHtml(formatLatestRaceTime(horse.recentTime))} · ${escapeHtml(formatHistoricalPace(horse.timePace))}${horse.timedStarts ? ` · ${horse.timedStarts} eşleşen start` : ""}</small><small>Soy hattı ${Number.isFinite(horse.features?.pedigree) ? `${horse.features.pedigree.toFixed(1)} · ${escapeHtml(horse.pedigreeSource || "kaynak belirtilmedi")}` : "verisi yok"}${horse.pedigreeSireSkipped ? " · genç aygır (arşivde <15 yavru), anne hattı kullanıldı" : ""}${horse.damLineProven ? ` · kanıtlanmış anne hattı${horse.damLineSibling?.name ? ` (${escapeHtml(horse.damLineSibling.name)})` : ""}` : ""}</small></span>${reasoningMarkup(horse)}${horseStrategyMarkup(horse)}<span class="score"><small>MODEL PUANI</small>${Number.isFinite(horse.score) ? horse.score.toFixed(1) : "—"}</span><small class="horse-meta">${horse.agf === null && !horseAgfValues(horse).length ? "AGF yok" : `AGF ${formatAgfPair(horse)}`}${horse.odds === null ? " · Oran yok" : ` · Oran ${horse.odds}`}${horse.hp === null ? " · HP yok" : ` · HP ${horse.hp}`}${Number.isFinite(horse.daysSinceLastRace) ? ` · KGS ${horse.daysSinceLastRace} gün` : " · KGS yok"}</small>${startExperienceBadge(horse)}${maidenProtectionBadge(horse)}${edgeProtectionBadge(horse)}${v290Badge(horse)}${v301Badge(horse)}${distanceWeightBadge(horse)}${transitionFormBadges(horse)}${meshSignalBadges(horse)}${v309Badges(horse)}${v309DetailMarkup(horse)}</div>`).join("") : "<p class=muted>Koşabilir at bulunamadı.</p>"}${metricTable}</article>`;
 }
 function yieldToBrowser() {
   return new Promise((resolve) => window.setTimeout(resolve, 0));
@@ -5640,6 +5655,13 @@ async function runAnalysis(onProgress) {
     parsed.blockingWarnings = [...new Set([...(parsed.blockingWarnings || []),
       `${originGuard.label}: ${originGuard.reasons.join(" ")} Kupon üretilmedi.`])];
   }
+  // Veri sağlığı bekçisi: yarım koşu, karışmış iki kart ve çift yapıştırılmış koşu kupona ulaşmaz.
+  const dataSanity = window.RaceFeatureFlags?.isEnabled?.("dataSanity") === false ? null
+    : window.RaceErrorBoundary?.guard("dataSanity", () => window.RaceDataSanity.inspect({ races: parsed.races, text: bulletinText, foreign: bulletinIsForeign }), null) || null;
+  if (dataSanity) {
+    parsed.blockingWarnings = [...new Set([...(parsed.blockingWarnings || []), ...dataSanity.blocking])];
+    parsed.warnings = [...new Set([...(parsed.warnings || []), ...dataSanity.warnings])];
+  }
   if (!parsed.races.length) {
     state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? { ...item, analysisStatus: "parse-failed", analyzedAt: new Date().toISOString(), updatedAt: new Date().toISOString() } : item);
     const saved = await saveState();
@@ -5832,6 +5854,7 @@ async function runAnalysis(onProgress) {
   if (parsed.races.length > 0 && parsed.races.length <= 5) {
     v301Lines.push(`Kısmi Program Modu (${parsed.races.length} Koşu Analiz Edildi): Altılı Ganyan kuponu için en az 6 koşu gerekir.`);
   }
+  const sanityMarkup = dataSanity?.line ? `<p class="hint" data-data-sanity="${dataSanity.warnings.length ? "warn" : "ok"}">${escapeHtml(dataSanity.line)}</p>` : "";
   const v301Markup = v301Lines.length
     ? `<div class="hint v302-summary"><strong>v302 analiz notları:</strong> ${v301Lines.map(escapeHtml).join(" ")}</div>`
     : "";
@@ -5840,7 +5863,7 @@ async function runAnalysis(onProgress) {
     if (!market?.pending) return "";
     return `<p class="hint pending-market" data-market-pending="1"><span class="intel-badge warn">${escapeHtml(market.label)}</span> Piyasa verisi (AGF/Ganyan) henüz yayınlanmamış; analiz mevcut bültenle sıfırdan yapıldı. Sonuçlar geldiğinde aynı bülteni yeniden analiz edin.</p>`;
   })();
-  if (verificationTarget) verificationTarget.innerHTML = `<section class="card" aria-live="polite" data-bulletin-id="${escapeHtml(activeBulletinId)}"><h2>Bülten okuma özeti</h2><p class="sub">${escapeHtml(couponCity || "Hipodrom bültende tanınmadı")} · ${escapeHtml(detectedDate)} · ${parsed.races.length} koşu · ${horseCount} at okundu.</p>${pendingMarkup}${workoutNoticeMarkup}${v301Markup}${warningMarkup}</section>`;
+  if (verificationTarget) verificationTarget.innerHTML = `<section class="card" aria-live="polite" data-bulletin-id="${escapeHtml(activeBulletinId)}"><h2>Bülten okuma özeti</h2><p class="sub">${escapeHtml(couponCity || "Hipodrom bültende tanınmadı")} · ${escapeHtml(detectedDate)} · ${parsed.races.length} koşu · ${horseCount} at okundu.</p>${pendingMarkup}${workoutNoticeMarkup}${sanityMarkup}${v301Markup}${warningMarkup}</section>`;
   const dataHandlingMessage = `Eksik yarış ve at bilgileri uydurulmadı; seyrek veya çelişen sinyallerin etkisi otomatik azaltıldı.${workoutNotice ? ` ${workoutNotice}` : ""}`;
   const venueNote = venueAmbiguous ? " Bültende birden fazla hipodrom var; yarış kartından otomatik belirlenemedi, analiz hipodrom etiketi olmadan yapıldı." : "";
   showMessage(warning, `${statusMessage}${memorySummary} ${dataHandlingMessage}${venueNote}`, persistenceFailed ? "error" : "success");
@@ -7839,6 +7862,24 @@ function learningRotationMarkup(rotation) {
   }).join("");
 }
 
+// Öğrenme denetçisi: girilen sonuçlar puanlamanın okuduğu at geçmişine gerçekten ulaşmış mı?
+function learningAuditMarkup() {
+  if (window.RaceFeatureFlags?.isEnabled?.("learningAudit") === false) return "";
+  const report = window.RaceErrorBoundary?.guard("learningAudit", () => {
+    // Arşiv açılırken dizin boştur; o anda "geçmişe girmedi" demek yanlış olurdu.
+    if (!raceContextArchive.size) return null;
+    return window.RaceLearningAudit.audit({
+      outcomes: state.outcomes.filter((outcome) => !isArchiveOutcome(outcome)),
+      findStarts: (name, before) => window.RaceContextPerformance.findHorseStarts(raceContextArchive, name, before),
+      currentRaces: lastAnalysis || [],
+      pending: pendingResultRecords().length,
+      model: { source: liveModel().source, candidate: window.RaceModelSelection.hasCandidate({ modelWeights: state.modelWeights, contextWeights: state.contextWeights, baseWeights: BASE_WEIGHTS }) }
+    });
+  }, null) || null;
+  if (!report) return "";
+  return `<div class="${report.status === "warn" ? "alert warning" : "hint"}" data-learning-audit="${report.status}"><strong>Öğrenme denetimi</strong><ul>${window.RaceLearningAudit.linesOf(report).map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul></div>`;
+}
+
 let learningCenterSignature = "";
 function renderLearningCenter() {
   const status = $("learningCenterStatus");
@@ -7854,6 +7895,8 @@ function renderLearningCenter() {
     firebaseAccount ? "account" : "",
     state.outcomes.length,
     state.predictions.length,
+    raceContextArchive.size,
+    lastAnalysis?.[0]?.runId || "",
     state.bulletins.map((item) => item.updatedAt || "").sort().at(-1) || "",
     Object.keys(state.robotLedger?.races || {}).length,
     Object.keys(state.robotLedger?.coupons || {}).length
@@ -7912,7 +7955,7 @@ function renderLearningCenter() {
     }
     const compensation = engine.compensationFor(latestForeign || {}, latestForeign?.horses || []);
     const compensationLine = `<p class="hint" data-foreign-compensation="1"><strong>Yabancı eksik veri kompanzasyonu:</strong> ${escapeHtml(compensation.note)}</p>`;
-    table.innerHTML = `${learningRotationMarkup(rotation)}${learningRobotRowsMarkup(domesticRows, 14, "Yerli Karnesi")}${learningRobotRowsMarkup(foreignRows, 14, "Yabancı Karnesi")}${archiveScorecardMarkup()}${compensationLine}${dynamicsLine}`;
+    table.innerHTML = `${learningAuditMarkup()}${learningRotationMarkup(rotation)}${learningRobotRowsMarkup(domesticRows, 14, "Yerli Karnesi")}${learningRobotRowsMarkup(foreignRows, 14, "Yabancı Karnesi")}${archiveScorecardMarkup()}${compensationLine}${dynamicsLine}`;
   }
   const pending = pendingResultRecords();
   const retryButton = $("retryPendingResultsBtn");

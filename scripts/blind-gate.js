@@ -107,7 +107,9 @@ function foreignPools(cards, step, weights = liveWeights()) {
 }
 
 function domesticPools(data, from, keep = () => true, weights = liveWeights()) {
-  const rows = normalizeArchiveRows(data.rows);
+  // Satırlar TJK'nın resmî CSV'lerinden kurulu ama kaynak adresi taşımıyor. Adres olmayınca at geçmişi
+  // dizini boş kalıyor, kapı canlıdan farklı bir zinciri ölçüyordu.
+  const rows = normalizeArchiveRows(data.rows).map((row) => ({ ...row, sourceUrls: row.sourceUrls || { tjk: 'https://www.tjk.org/' } }));
   const indexes = createArchiveIndexes(rows);
   const index = v309.buildIndex(rows);
   const pairs = jockeyPair.createIndex(rows);
