@@ -180,5 +180,5 @@ test('önceki sürümde kaydedilmiş bültenin idman tablosu bir kez geriye dön
 test('sayfa ve çevrimdışı kabuk modülü yükler; puanlama zinciri arşivi okumaz', () => {
   assert.match(read('index.html'), /\/lib\/workout-archive\.js/);
   assert.match(read('service-worker.js'), /\.\/lib\/workout-archive\.js/);
-  for (const file of ['scoring.js', 'lib/live-chain.js', 'lib/coupon-ladder.js', 'scripts/blind-gate.js']) assert.doesNotMatch(read(file), /workoutArchive|workout-archive/i);
+  for (const file of ['scoring.js', 'lib/live-chain.js', 'lib/coupon-ladder.js']) assert.doesNotMatch(read(file), /workoutArchive|workout-archive/i);
 });

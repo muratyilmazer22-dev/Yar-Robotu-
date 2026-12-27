@@ -16,6 +16,10 @@
 // Aday, canlıdaki ağırlıkla aynı koşularda karşılaştırılır. Adayın eğitildiği günler ölçümden çıkar;
 // yoksa kazananı görmüş ağırlık kör test edilmiş gibi görünürdü. `--approve` yalnız geçen adayı
 // lib/approved-weights.js dosyasına yazar; canlı puana başka yoldan ağırlık girmez.
+//
+// İdman: npm run workout:gate [-- --workouts=<yedek.json>]
+// Galop arşivi olan toplantılar iki kez ölçülür: idmansız ve canlıdaki yapıştırma yoluyla idmanlı.
+// Fikstürden sonraki günlerin sonucu resmî arşivden gelir. Yalnız ölçer; puana ve onay dosyasına yazmaz.
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -38,6 +42,8 @@ const v309 = require('../lib/v309-engine');
 const jockeyPair = require('../lib/jockey-pair');
 const modelSelection = require('../lib/model-selection');
 const approvedWeights = require('../lib/approved-weights');
+const workoutArchive = require('../lib/workout-archive');
+const workoutBulletin = require('../lib/workout-bulletin');
 const { poolWindows, mcnemarExact } = require('./coupon-gate');
 
 // Canlı uygulamanın kullandığı ağırlık (onaylı aday yoksa temel ağırlık).
@@ -106,7 +112,35 @@ function foreignPools(cards, step, weights = liveWeights()) {
   return { pools, races };
 }
 
-function domesticPools(data, from, keep = () => true, weights = liveWeights()) {
+// Program yabancı doğumlu atı "AD (IRE)" yazar, sonuç dosyası ülke ekini basmaz.
+const horseKey = (name) => workoutBulletin.normalizeName(String(name || '').replace(/\s*\([A-Z]{2,3}\)\s*$/, ''));
+
+// Yarış günü + hipodrom → idman satırları. Hipodromu yazılmamış kayıt o günün bütün kartlarında aranır.
+function workoutIndex(records) {
+  const byMeeting = new Map();
+  for (const record of workoutArchive.combine([records], Infinity)) {
+    const key = `${record.d}|${horseKey(record.c)}`;
+    byMeeting.set(key, workoutArchive.unpack(record).filter((row) => row.date && row.date <= record.d));
+  }
+  return (day, city) => [...(byMeeting.get(`${day}|${horseKey(city)}`) || []), ...(byMeeting.get(`${day}|`) || [])];
+}
+
+// Arşiv satırı yeniden İdman tablosuna çevrilir ve uygulamanın kendi yapıştırma yolundan geçer:
+// kapı ayrı bir idman formülü değil, canlıdaki kuralı ölçer.
+function attachWorkouts(race, rows, raceDate) {
+  const names = new Map(race.horses.map((horse) => [horseKey(horse.name), horse.name]));
+  const field = rows.filter((row) => names.has(horseKey(row.name)));
+  if (!field.length) return 0;
+  const distances = [...new Set(field.flatMap((row) => Object.keys(row.times).map(Number)))].sort((a, b) => b - a);
+  const table = [
+    ['At Adı', ...distances.map((distance) => `${distance}m`), 'İ. Tarihi', 'Pist', 'İ. Türü', 'İ. Jokeyi'],
+    ...field.map((row) => [names.get(horseKey(row.name)), ...distances.map((distance) => (row.times[distance] ? workoutBulletin.formatSeconds(row.times[distance]) : '')),
+      row.date.split('-').reverse().join('.'), row.track, row.type, row.jockey])
+  ].map((cells) => cells.join('\t')).join('\n');
+  return workoutBulletin.attachToRaces([race], table, { raceDate }).horses;
+}
+
+function domesticPools(data, from, keep = () => true, weights = liveWeights(), workoutsOf = null) {
   // Satırlar TJK'nın resmî CSV'lerinden kurulu ama kaynak adresi taşımıyor. Adres olmayınca at geçmişi
   // dizini boş kalıyor, kapı canlıdan farklı bir zinciri ölçüyordu.
   const rows = normalizeArchiveRows(data.rows).map((row) => ({ ...row, sourceUrls: row.sourceUrls || { tjk: 'https://www.tjk.org/' } }));
@@ -116,7 +150,7 @@ function domesticPools(data, from, keep = () => true, weights = liveWeights()) {
   const ranked = new Map();
   const keyOf = (row) => `${row.race_date}|${row.city}|${row.race_no}`;
   for (const row of rows) {
-    if (row.race_date < from || !keep(row.race_date)) continue;
+    if (row.race_date < from || !keep(row.race_date, row.city)) continue;
     const winners = row.results.runners.filter((horse) => Number(horse.finishPosition) === 1).map((horse) => Number(horse.horseNumber));
     const runners = row.program.runners.map((horse) => {
       const masked = { ...horse };
@@ -125,6 +159,7 @@ function domesticPools(data, from, keep = () => true, weights = liveWeights()) {
     });
     const { scoringRace, raceDate } = buildScoringRace({ ...row, results: undefined, program: { ...row.program, runners } }, indexes);
     scoringRace.horses = scoringRace.horses.map((horse) => ({ ...horse, jockeyPairFit: jockeyPair.record(pairs, horse, raceDate)?.fitScore ?? null }));
+    if (workoutsOf) attachWorkouts(scoringRace, workoutsOf(row.race_date, row.city), row.race_date);
     const race = {
       ...scoringRace, no: Number(row.race_no), date: row.race_date, city: row.city, countryCode: 'TR',
       raceType: row.program.raceType, type: row.program.raceCategory || row.program.raceType, trackCondition: row.program.trackCondition, formKnown: true
@@ -198,7 +233,21 @@ function compare(current, baseline, from = '') {
   return report;
 }
 
+// Fikstür + fikstürün son gününden sonraki resmî arşiv koşuları (ikramiyesi olmayan altılı geri dönüşe girmez).
+function domesticData(extraRows = []) {
+  const data = read('domestic-rows.json.gz');
+  const last = data.rows.reduce((day, row) => (row.race_date > day ? row.race_date : day), '');
+  return { ...data, rows: [...data.rows, ...extraRows.filter((row) => row.race_date > last)] };
+}
+
+function runWorkouts({ records, extraRows = [], attach, shard: [part, parts] = [0, 1] }) {
+  const workoutsOf = workoutIndex(records);
+  const covered = (date, city) => Number(date.slice(-2)) % parts === part && workoutsOf(date, city).length > 0;
+  return measure(domesticPools(domesticData(extraRows), '', covered, undefined, attach ? workoutsOf : null));
+}
+
 function run(options = {}) {
+  if (options.workouts) return runWorkouts({ ...options.workouts, shard: options.shard });
   const scope = options.scope || 'foreign';
   const [part, parts] = options.shard || [0, 1];
   const excluded = new Set(options.exclude || []);
@@ -252,10 +301,10 @@ function candidateFrom(backup) {
 
 // Geçme koşulu: yerli ve yabancıda, hiçbir bütçede 6/6, 5/6+ ve tek isabeti düşmez; en az biri artar.
 const MIN_POOLS = 200;
-function decide(reports) {
+function decide(reports, scopes = ['domestic', 'foreign']) {
   const reasons = [];
   let gained = false;
-  for (const scope of ['domestic', 'foreign']) {
+  for (const scope of scopes) {
     const report = reports[scope];
     if (!report) { reasons.push(`${scope}: ölçülmedi`); continue; }
     for (const budget of BUDGETS) {
@@ -299,9 +348,47 @@ async function candidateGate(file, { approve = false, step = 1 } = {}) {
   if (approve) { writeApproval(weights, reports); console.log('lib/approved-weights.js yazıldı. Yayın için kilit onayı ve sürüm artışı gerekir.'); }
 }
 
+// İdmansız → idmanlı. Yabancı kartta idman kullanılmaz, bu yüzden yalnız yerli ölçülür.
+async function workoutGate({ records, extraRows }) {
+  const without = await runParallel({ workouts: { records, extraRows, attach: false } });
+  const report = compare(await runParallel({ workouts: { records, extraRows, attach: true } }), without);
+  return { report, enough: report.budgets[300].pools >= MIN_POOLS, ...decideWorkouts(report) };
+}
+
+// Rastgele üretilen idman bile 467 altılıda tek bir hücreyi p=0,04 ile artırdı. Bu yüzden "biri artsın"
+// yetmez: artışlardan en az biri, bütçe × (6/6, 5/6+) karşılaştırma sayısına göre düzeltilmiş anlamlı olmalı.
+function decideWorkouts(report) {
+  const { reasons } = decide({ domestic: report }, ['domestic']);
+  const limit = 0.05 / (BUDGETS.length * 2);
+  const proven = BUDGETS.some((budget) => ['p6', 'p5'].some((key) => {
+    const { wins, losses, p } = report.budgets[budget][key];
+    return wins > losses && p < limit;
+  }));
+  if (!proven) reasons.push(`artış şanstan ayrılamıyor (p < ${limit.toFixed(4)} olan artış yok)`);
+  return { passed: reasons.length === 0, reasons };
+}
+
+async function workoutMain(backup) {
+  // Tembel yükleme: normal kör test buluta bağlanmaz.
+  const { loadWorkoutRecords } = require('./workout-status');
+  const { records, source } = await loadWorkoutRecords({ backup });
+  const archive = await require('../lib/archive-store').loadArchive();
+  console.log(source);
+  console.log(`Resmî sonuç: ${archive.source}${archive.cloud.error ? ` (bulut: ${archive.cloud.error})` : ''} · son gün ${archive.rows[0]?.race_date || '-'}`);
+  const total = workoutArchive.summary(records);
+  console.log(`Galop arşivi: ${total.meetings} toplantı · ${total.horses} at · ${total.workouts} idman`);
+  if (!records.length) { console.log('VERİ YOK: ölçülecek galop kaydı bulunamadı.'); return; }
+  const result = await workoutGate({ records, extraRows: archive.rows });
+  console.log(`İdmansız → idmanlı · ${format('domestic', result.report)}`);
+  if (!result.enough) { console.log(`VERİ YETERSİZ: ${result.report.budgets[300].pools}/${MIN_POOLS} altılı; bu sayılarla karar verilmez.`); return; }
+  console.log(result.passed ? 'GEÇTİ: canlıdaki idman kuralı kazandırıyor.' : `KALDI: ${result.reasons.join(' · ')}`);
+  if (!result.passed) process.exitCode = 1;
+}
+
 async function main() {
   const arg = (name, fallback = '') => process.argv.find((value) => value.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
   if (arg('weights')) return candidateGate(arg('weights'), { approve: process.argv.includes('--approve'), step: Number(arg('step', 1)) || 1 });
+  if (arg('workouts') || process.argv.includes('--workouts')) return workoutMain(arg('workouts'));
   const scopes = arg('scope') ? [arg('scope')] : ['domestic', 'foreign'];
   for (const scope of scopes) {
     const current = await runParallel({ scope, step: Number(arg('step', 1)) || 1, from: arg('from') });
@@ -314,4 +401,4 @@ async function main() {
 if (!isMainThread && workerData?.shard) parentPort.postMessage(run(workerData));
 else if (require.main === module) main().catch((error) => { console.error(error.message); process.exitCode = 1; });
 
-module.exports = { BUDGETS, foreignPools, domesticPools, measure, compare, run, runParallel, baselineOf, format, candidateFrom, decide, writeApproval };
+module.exports = { BUDGETS, foreignPools, domesticPools, measure, compare, run, runParallel, baselineOf, format, candidateFrom, decide, writeApproval, workoutIndex, attachWorkouts, workoutGate, decideWorkouts };
