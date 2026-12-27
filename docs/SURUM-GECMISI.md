@@ -1,6 +1,14 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v352.2)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v352.3)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v352.3 · ÜÇ KUPON DÜZELTMESİ, 2026-12-27
+- Kullanıcı onaylı ("Üç düzeltmeyi uygula"). `CORE_LOCK.json` ve dondurulmuş 20 dosyadan yalnız `lib/coupon-ladder.js` değişti.
+- **Yabancı küçük bütçe kuponu.** `buildSteps` "N-1 → HEPSİ" adımını tek at yasağı aşamasının içinde atıyordu; 3 atlı ayak 3'e çıkınca bütçe bitiyor, bir ayak tek atta kalıyordu. Kolon sayısı tabanı geçtiyse doğrulama kuponu reddediyor, geçmediyse yeterli bütçe "ekonomik" sayılıyordu. Adım artık bütün yasaklı ayaklar 2 ata çıktıktan sonra atılır.
+- **Ölçüm (1.171 yabancı, 467 yerli altılı, eski → yeni).** 64 TL: "ekonomik" 16 → 0. 80 TL: kuponsuz 2 → 0, 5/6+ 180 → 182. 100 TL: kuponsuz 2 → 0, 6/6 36 → 37, 5/6+ 208 → 210, 4/6+ 515 → 517. 50 TL (zaten ekonomik): 4/6+ 402 → 401. Yabancı 150 TL ve üstü ile yerli kuponlar aynı; KURAL A'da düşen at 0.
+- **PAS GEÇ.** Tek at yasağı riskli ayak sayıldığı için uyarı bankosuz her kuponda çıkıyordu (yerli 185/185, yabancı 529/529) ve iki altılının ayakları toplanıyordu. Yeni ölçütle 300 TL'de uyarılı / uyarısız kuponların 4/6+ oranı yerli %24,1 / %53,5, yabancı %53,5 / %66,3; uyarı oranı yerli %24, yabancı %16,3. Eşik (4 ayak) aynı veride seçildi, bağımsız kanıt değildir. Yalnız tavsiyedir. Şef'in kendi ölçütü (tuzak, çelişki, geniş saha dahil) aynı kaldı, eşiği 4 oldu.
+- **Yabancı pist bonusu.** Büyük/küçük harf hatası yüzünden hiç çalışmıyordu; düzeltilince 1.227 koşuda hiçbir sırayı değiştirmedi (bütün atlara aynı +1). Silindi.
+- **YENİ TEST:** `tests/v352-coupon-fixes.test.js`.
 
 ## v352.2 · AĞIRLIK KAPISI, 2026-12-27
 - Kullanıcı onaylı ("Ağırlıkları kapıya bağla"). `scoring.js`, `parser.js`, tek ve kupon kuralları, `CORE_LOCK.json` (25) ve dondurulmuş 20 dosya **değişmedi**.
