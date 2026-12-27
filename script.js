@@ -369,7 +369,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v352.0";
+const APP_VERSION = "v352.1";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -997,6 +997,8 @@ const commentaryTexts = new Map();
 const commentarySources = new Map();
 let analysisTableSequence = 0;
 let analysisRenderToken = 0;
+// Ekrandaki analiz kayıttan mı geldi? Geri gelen analizin kurgusu arşivde zaten vardır.
+let analysisRestored = false;
 let analysisInProgress = false;
 // v331 — bülten giriş kuyruğu: analyze() başlarken iptal edilir, aksi hâlde analiz bittikten
 // sonra çalışıp taze analizi geçersizleştirebiliyordu (kupon kartları boş kalıyordu).
@@ -1996,10 +1998,21 @@ async function restoreStoredAnalysis(options = {}) {
   if (!source) return;
   // Kutuya geri gelen kayıt, üstüne yapıştırılınca yine aynı kayıt olarak büyür.
   if (source.id !== "draft-program" && liveInput === String(source.text).trim()) setBoxRecord(source.id);
+  // Ekrandaki analiz zaten buysa bülten her hafıza kaydında yeniden okunmaz.
+  const currentRun = lastAnalysis[0];
+  const sameRun = latestPrediction.runId
+    ? currentRun?.runId === latestPrediction.runId
+    : currentRun?.date === latestPrediction.date && normalize(currentRun?.city || "") === normalize(latestPrediction.city || "");
+  if (sameRun && $("kosuSonucAlani")?.childElementCount) return;
+  // v352.1 — Geri yükleme kare beklerken kullanıcı yeni analiz başlatabilir. Kayıttaki kart o an
+  // çizilirse yeni analizi iptal ediyor, bülten tahminsiz kalıyordu; her beklemeden sonra bakılır.
+  const restoreToken = analysisRenderToken;
+  const superseded = () => analysisInProgress || restoreToken !== analysisRenderToken;
 
   const omniSplit = omniSplitFor(source.text);
   // v341 — OMNI AYRIMI ile TAM AYRIŞTIRMA arasında kare (4×CPU'da ~120 ms blok).
   if (startup) await nextPaintSlice();
+  if (superseded()) return;
   const omni = omniSplit.omni;
   const workoutSplit = { bulletin: omniSplit.bulletin, workoutText: omniSplit.workoutText };
   const parsed = parseRaces(programBulletinText(source.text));
@@ -2007,6 +2020,7 @@ async function restoreStoredAnalysis(options = {}) {
   // v341 — AYRIŞTIRMA İLE ÇİZİM ARASINDA KARE: tam bülten ayrıştırması + omni/idman eki
   // 4×CPU'da ~240 ms tek bloktu. Açılış yolunda araya kare girer; çıktı birebir aynıdır.
   if (startup) await nextPaintSlice();
+  if (superseded()) return;
   // v337 — AŞIRI BÜYÜK KAYITLI BÜLTEN: onlarca koşuluk bir kartı açılışta puanlamak (koşu başına
   // v309 katmanı) dakikalarca sürüyordu. Bu durumda OTOMATİK geri yükleme yapılmaz; kullanıcı
   // bülteni yeniden yapıştırınca aynı analiz dilimli/progress'li yoldan kurulur.
@@ -2032,6 +2046,7 @@ async function restoreStoredAnalysis(options = {}) {
     lastWorkoutSummary = window.RaceErrorBoundary?.guard("workoutPasteRestore", () => window.RaceWorkoutBulletin?.attachToRaces(parsed.races, restoredWorkout, { raceDate: latestPrediction.date, foreign: cardIsForeign }) || null, null) || null;
   }
   if (startup) await nextPaintSlice();
+  if (superseded()) return;
   lastEstimateSummary = window.RaceErrorBoundary?.guard("missingTimeEstimateRestore", () => window.RaceDistanceEstimate?.attachToRaces(parsed.races, {
     raceDate: latestPrediction.date,
     foreign: cardIsForeign,
@@ -2040,11 +2055,6 @@ async function restoreStoredAnalysis(options = {}) {
   const predictionsForRun = state.predictions.filter((item) => latestPrediction.runId
     ? item.runId === latestPrediction.runId
     : item.date === latestPrediction.date && normalize(item.city || "") === normalize(latestPrediction.city || ""));
-  const currentRun = lastAnalysis[0];
-  const sameRun = latestPrediction.runId
-    ? currentRun?.runId === latestPrediction.runId
-    : currentRun?.date === latestPrediction.date && normalize(currentRun?.city || "") === normalize(latestPrediction.city || "");
-  if (sameRun && $("kosuSonucAlani")?.childElementCount) return;
   scoreCache = new WeakMap();
   analysisSnapshot = null;
   // Keep the restored analysis eligible for coupon recalculation instead of disabling it.
@@ -2066,6 +2076,8 @@ async function restoreStoredAnalysis(options = {}) {
   // kuyruğu bu sözü beklerse indeks/hafıza adımları çizimle İÇ İÇE girmez (iki ağır zincir
   // aynı karede buluşmaz). Diğer çağıranlar için davranış aynıdır (dönüş değeri yok sayılır).
   if (startup) await nextPaintSlice();
+  if (superseded()) return;
+  analysisRestored = true;
   const renderPromise = renderAnalysis(parsed.races);
   if (startup) {
     // v337 — KAPALI SEKME ÇİZİLMEZ: Kurgu kuponu, 40 koşuluk bir kartta tüm açık ayaklar için
@@ -5372,7 +5384,7 @@ function archiveCouponRecords(recommendation, budget, unit) {
   const scope = bulletinIsForeign ? "yabanci" : "yerli";
   const date = String(lastParsedRaces?.[0]?.date || $("resultsDateInput")?.value || "");
   const time = String(lastParsedRaces?.[0]?.time || "");
-  const venue = String(lastCommentaryVenue || "");
+  const venue = String(lastCommentaryVenue || lastAnalysis[0]?.city || "");
   const createdAt = new Date().toISOString();
   let changed = false;
   for (const pool of recommendation.pools) {
@@ -5392,6 +5404,8 @@ function archiveCouponRecords(recommendation, budget, unit) {
       createdAt
     });
     const key = scope === "yabanci" ? "couponArchiveForeign" : "couponArchiveDomestic";
+    // Yenilenen sayfa aynı kurguyu bütçesiz ikinci kayıt yapmaz, yarıştan önceki kaydın üstüne de yazmaz.
+    if (analysisRestored && (budget === null || (state[key] || []).some((row) => row.kurgu_id === entry.kurgu_id))) continue;
     state[key] = window.RaceCouponArchive.upsert(Array.isArray(state[key]) ? state[key] : [], entry);
     changed = true;
   }
@@ -5503,6 +5517,7 @@ async function runAnalysis(onProgress) {
   // kendi analizini iptal ederdi.
   resetBulletinSession();
   const runToken = analysisRenderToken;
+  analysisRestored = false;
   const bulletinRawInput = $("hamBultenInput").value;
   const input = bulletinRawInput.trim();
   // v301: tek kutuda bülten + (varsa) idman bloğu. İdman bloğu ayrıştırmadan ÖNCE ayrılır;

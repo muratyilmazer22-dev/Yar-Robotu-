@@ -1,6 +1,14 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v352.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v352.1)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v352.1 · ÇOK GÜNLÜ ENTEGRASYON ONARIMI, 2026-12-27
+- Kullanıcı onaylı. Puanlama, tek ve kupon kuralları, `CORE_LOCK.json` (25) ve dondurulmuş 20 dosya **değişmedi**.
+- **Gerçek kapasiteyle ölçüm.** 126 gerçek yabancı analiz → 120 kalır, sahipsiz tahmin 0. 126 gerçek yerli sonuç günü karışık sırayla → 120 ham kayıt kalır, 1.015/1.015 koşu öğrenmede ve at veritabanında, ikilenen 0, yanlış kazanan 0. 14 günlük karışık akış → 114/114 koşu; yenileme sonrası sayılar aynı.
+- **Açılış yarışı.** `restoreStoredAnalysis` kare beklerken başlatılan yeni analiz iptal olabiliyor, bülten tahminsiz kalıyordu (test düzeneğinde görüldü; tarayıcıda üretilemedi). Her beklemeden sonra denetlenir.
+- **Gereksiz iş.** Aynı analiz ekrandayken her hafıza kaydı bülteni yeniden okuyordu; denetim en başa alındı.
+- **Kurgu arşivi.** Yenilenen sayfa aynı kurguyu hipodromsuz ve bütçesiz ikinci kayıt olarak yazıyordu.
+- **YENİ TEST:** `tests/v352-many-days.test.js`, `fixtures/days/` (TJK resmî program dosyaları).
 
 ## v352.0 · TAM OTOMATİK FIFO HAFIZA, 2026-12-27
 - Kullanıcı onaylı. `scoring.js`, `parser.js`, tek ve kupon kuralları, `CORE_LOCK.json` (25) ve dondurulmuş 20 dosya **değişmedi**. Arayüze düğme eklenmedi.

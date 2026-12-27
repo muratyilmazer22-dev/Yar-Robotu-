@@ -27,7 +27,7 @@ function bootApp({ storage = new Map() } = {}) {
       replaceChildren() { node.innerHTML = ''; }, insertAdjacentHTML(_where, html) { node.innerHTML += html; },
       querySelector: () => null, querySelectorAll: () => [], closest: () => null, matches: () => false,
       focus: noop, blur: noop, click: noop, scrollIntoView: noop, scrollTo: noop,
-      content: null
+      content: null, get childElementCount() { return node.innerHTML ? 1 : 0; }
     };
     return node;
   }
