@@ -1,6 +1,22 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v353.2)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v354.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v354.0 · İZMİR DENETİMİ, 2026-12-27
+- Kullanıcı isteği: İzmir bülteninde hatalı seçimlerin kök nedeni, kapalı devre öğrenme, birim fiyat ve arayüz denetimi. **Puanlama ağırlığı, kupon kuralı, `parser.js`, `scoring.js` ve dondurulmuş dosyalar değişmedi.** Kanıt: kullanıcının buluttaki 10 kaydı (yalnız okundu) ve TJK'nın 27.12.2026 İzmir resmî program/sonuç CSV'leri.
+- **Sütun kayması yok.** Resmî CSV 772 hücre, yapıştırılan sayfa 704 hücre alan alan karşılaştırıldı (tür, mesafe, pist, kilo, HP, St, KGS, s20, Son 6, derece, antrenör). Tek fark, yapıştırmadan sonra değişen jokeyler. CSV'de iki AGF olan koşuda ikinci havuzunki okunur.
+- **Bulunan hatalar.**
+  1. TJK sayfası her tablonun üstüne "İdman Bilgileri" bağlantısını basar. Gezinme satırındaki "1. Koşu" yüzünden 1. koşunun gerçek başlığı idman sekmesinin tekrarı sanılıp siliniyordu: tür, mesafe, pist boş (`lib/omni-paste-parser.js`). İdman sekmesi bültenden önce yapıştırılınca da boş koşu oluşup analiz duruyordu.
+  2. Aynı bağlantı yüzünden `lib/smart-paste.js` koşu numarasını kaybediyordu; güncel sayfa eskisinin yerine geçmek yerine ekleniyor, koşular iki kez sayılıyordu.
+  3. Menüde birden çok yerli pist varken hipodrom boş kalıyordu; yedek yol TJK idman sayfasıydı ve o 429 dönüyor. Artık koşu başlığındaki pist rekoru (mesafe + pist + salise) okunur. Önceki günlerden öğrenip sonrakini sınama: 1 Ekim kesiti 146 doğru / 0 yanlış / 37 kararsız, 1 Kasım 99/0/15, 1 Aralık 52/0/0. En az iki rekor aynı pisti göstermezse boş kalır.
+  4. Önce yapıştırılan karşılaştırma tablosu kartın tarihini 08.12.2024 yapıyordu; "2.06.75" derecesi de kuponu 02.06.2075'e yazmıştı. Tarih ve hipodrom artık tablo satırlarından okunmaz.
+  5. Bitmiş koşunun program sayfasında (`ESENGÜR (1) KG`) numara sonuç bağlamında boş kalıyordu. Kullanıcının 2 sonuç kaydı da beklemede, öğrenilen koşu 0'dı. Biten koşu artık puanlanıp kupona da girmez.
+  6. Hipodromsuz iki yabancı kart aynı günse sonuç yanlış karta bağlanabiliyordu; atların en az yarısı tutmalı.
+  7. İkramiye satırları kopyalanmamış yerli kart, aygırların "(USA)" kodu yüzünden 1,00 TL alabiliyordu.
+- **Eski kayıtlar.** `lib/bulletin-header-repair.js` açılışta bir kez okur. Kullanıcı hafızasının yerel kopyasında: 40 tahminden 24'ü ve 8 kupon doğru karta bağlandı, bekleyen iki sonuçtan 14 koşu öğrenildi, ikinci açılışta tekrar sayılmadı.
+- **Öğrenme önyargısı yok.** Buluttaki öğrenilmiş ağırlıklar temel ağırlıkla aynıydı; ağırlık kapısı da kapalı.
+- **İSABET ARTMADI.** 27.12 İzmir'de sabah kaydı ilk-1 2/8, ilk-3 4/8; onarımdan sonra da aynı. O gün AGF birincisi 8 koşunun yalnız 1'ini kazandı. AGF payını azaltmak daha önce ölçülüp reddedildi; tek güne göre ağırlık değiştirilmedi.
+- Test: `tests/v354-izmir-audit.test.js` (resmî CSV, sayfa düzenine dizilerek).
 
 ## İDMAN KAPISI (`npm run workout:gate`), 2026-12-27 (sürüm değişmedi, v353.2)
 - Kullanıcı onayı: "İdman testini bağla". Yalnız ölçüm betikleri değişti (`scripts/blind-gate.js`, `scripts/workout-status.js`, `package.json` komutu); canlı kod, puanlama, kupon kuralı ve dondurma aynen duruyor. Aşağıdaki kayıtta geçen "`blind:gate` idman arşivini okumuyor" sınırı bununla kalktı.

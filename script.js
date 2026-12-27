@@ -369,7 +369,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v353.2";
+const APP_VERSION = "v354.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -1263,7 +1263,7 @@ function mergeAccountMemory(localState, remoteState) {
     workoutArchive: window.RaceWorkoutArchive.combine([remoteState.workoutArchive || [], localState.workoutArchive || []]),
     couponArchiveDomestic: fifo.mergeCoupons(remoteState.couponArchiveDomestic, localState.couponArchiveDomestic),
     couponArchiveForeign: fifo.mergeCoupons(remoteState.couponArchiveForeign, localState.couponArchiveForeign),
-    predictions: mergePredictionHistory(remoteState.predictions, localState.predictions),
+    predictions: mergePredictionHistory(...[remoteState, localState].map((memory) => window.RaceBulletinHeaderRepair.align(memory.predictions, mergedBulletins))),
     outcomes: fifo.dropSupersededRetro([
       ...mergeMemoryRecords(ownOutcomes(remoteState), ownOutcomes(localState), (item) => item.sourceKey || `${String(item.at || "").slice(0, 10)}:${item.city || ""}:${item.raceNo}:${item.winner}`),
       ...fifo.mergeRetro(remoteState.outcomes, localState.outcomes)
@@ -2392,7 +2392,7 @@ function setBoxRecord(id) {
   boxRecordId = id;
 }
 function cardIdentity(text) {
-  return window.RaceErrorBoundary?.guard("cardIdentity", () => window.RaceParser.parseBulletinMetadata(text), null) || null;
+  return window.RaceErrorBoundary?.guard("cardIdentity", () => bulletinMetadata(text), null) || null;
 }
 // Çok satırlı yapıştırma kutudaki verinin üstüne eklenir; tek satırlık düzeltme parçası
 // tarayıcının kendi yapıştırmasıyla imlece girer. Kutu değişmezse sonraki dinleyici çalışmaz.
@@ -2558,7 +2558,7 @@ function programBulletinText(text) {
 // pist geçmişine hiç girmiyordu. Sonuç, karşılaştırma yolundaki okuyucuyla ham metninden okunur.
 function savedBulletinRaces(text, bulletin) {
   if (bulletin?.kind !== "result") return window.RaceParser.parseRaces(programBulletinText(text));
-  const races = window.RaceParser.parseRaces(text, { resultContext: true }).map((race) => ({
+  const races = window.RaceParser.parseRaces(text, { resultContext: true }).map((race) => window.RaceResultFormatAdapter.applyFinishedProgram({
     ...race,
     horses: (race.horses || []).map((horse) => ({ ...horse, place: Number(horse.rank) > 0 ? Number(horse.rank) : null }))
   }));
@@ -2669,6 +2669,8 @@ function parseRaces(text, options = {}) {
       inProgress: race.status === "in-progress"
     };
   });
+  // Bitiş sırası at adının yanında yazan TJK program sayfası: N at numarası, parantez sıradır.
+  races = window.RaceErrorBoundary?.guard("finishedProgram", () => races.map(window.RaceResultFormatAdapter.applyFinishedProgram), races) || races;
   window.RaceForeignRace?.settleEmptyPoolAgf?.(races);
   let structuralWarnings = detailed.warnings || [];
   // Kopya: memoize edilen ayrıntı nesnesinin `notes` dizisi paylaşılır; adaptör notu eklemek
@@ -3042,6 +3044,27 @@ async function backfillWorkoutArchive() {
   state.bulletins = state.bulletins.map((item) => done.has(item.id) ? { ...item, workoutArchived: version } : item);
   await saveState({ updateViews: false });
   return waiting.length - done.size;
+}
+// Eski sürümün hipodromsuz ya da yanlış tarihle kaydettiği bültenler, sonuç kuyruğundan önce bir kez
+// yeniden okunur; tahmin ve kuponları aynı karta bağlanır.
+async function repairBulletinHeaders() {
+  const repair = window.RaceBulletinHeaderRepair;
+  let changed = false;
+  for (const { id, text } of repair.pending(state.bulletins)) {
+    if (analysisInProgress) break;
+    const reading = window.RaceErrorBoundary?.guard("bulletinHeader", () => {
+      const header = bulletinMetadata(text);
+      return {
+        header,
+        previousDate: window.RaceParser.parseBulletinMetadata(text).date || "",
+        horseNames: header.city ? window.RaceParser.parseRaces(programBulletinText(text)).flatMap((race) => race.horses.map((horse) => horse.name)) : []
+      };
+    }, {}) || {};
+    state = repair.apply(state, id, reading);
+    changed = true;
+    await nextPaintSlice();
+  }
+  if (changed) await saveState({ updateViews: false });
 }
 function workoutFetchNotice() {
   const paste = "TJK'daki İdman tablosunu bülten kutusuna yapıştırıp yeniden analiz ederseniz hesaba katılır.";
@@ -4667,6 +4690,11 @@ function venueDetectionFor(text, metadata) {
   return record;
 }
 
+// Kart başlığı (tarih, hipodrom) karşılaştırma/idman tablosunun satırlarından okunmaz.
+function bulletinMetadata(text) {
+  const source = String(text || "");
+  return window.RaceParser.parseBulletinMetadata(window.RaceActiveTrack?.headerText?.(source) ?? source);
+}
 let venueMetadataCache = { key: "", metadata: null, venues: [] };
 function metadataWithActiveTrack(text, metadata, venues) {
   const active = window.RaceActiveTrack?.resolve?.(text, { venues }) || null;
@@ -4683,12 +4711,12 @@ function venueMetadataFor(text) {
   const key = bulletinTextKey(text);
   if (venueMetadataCache.key === key) return venueMetadataCache;
   const programText = programBulletinText(text);
-  let metadata = window.RaceParser.parseBulletinMetadata(programText);
+  let metadata = bulletinMetadata(programText);
   // v330 — hipodrom başlığı ("İZMİR 12.09.2026") idman bloğu ayrılırken düşebiliyor. Program
   // metninde pist okunamadıysa HAM metinden de okunur; böylece doğru kart yabancı sayılıp
   // 1.00 TL'ye düşmez. Menü satırları parser tarafından zaten elenir.
   if (!metadata?.city && !metadata?.countryCode) {
-    const rawMetadata = window.RaceParser.parseBulletinMetadata(text);
+    const rawMetadata = bulletinMetadata(text);
     if (rawMetadata?.city || rawMetadata?.countryCode) {
       metadata = {
         ...metadata,
@@ -4730,7 +4758,8 @@ function syncVenueFromBulletin(text, options = {}) {
   }
   const venueText = [metadata.city, metadata.country].filter(Boolean).join(" · ");
   // v300: hipodrom başlığı yoksa kart satırlardaki ülke kodlarından (ARG/USA/…) tanınır.
-  const foreign = venueIsForeign(metadata, venues) || Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(priceText));
+  // Hipodromu bilinen yerli kart, aygırların ülke kodları ("(USA)") yüzünden yabancı fiyatına düşmez.
+  const foreign = isForeignCardText(priceText, metadata, venues, metadata);
   if (metadata.city) {
     setVenueNotice(`${venueText} otomatik algılandı.`);
     updateUnitPriceHint({ apply: true, venueText, foreign, rawText: priceText });
@@ -4788,7 +4817,7 @@ function couponContext() {
     return { error: `Bülten tam okunmadığı için altılı oluşturulmadı. ${parsed.blockingWarnings.join(" ")}` };
   }
   const venueCandidates = window.RaceParser.parseBulletinVenues?.(programText) || [];
-  const metadata = metadataWithActiveTrack(programText, window.RaceParser.parseBulletinMetadata(programText), venueCandidates);
+  const metadata = metadataWithActiveTrack(programText, bulletinMetadata(programText), venueCandidates);
   const venue = resolveVenue(metadata, programText);
   const venueAmbiguous = !venue.city && !parsed.races[0]?.city && venueCandidates.length > 1;
   const city = String(venue.city || parsed.races[0]?.city || "").slice(0, 80);
@@ -5619,7 +5648,7 @@ async function runAnalysis(onProgress) {
   // Hipodrom/tarih, idman bloğu ayrılmadan ÖNCE tam metinden okunur: splitWorkout menü/toplantı
   // satırlarını atabildiği için yalnız bülten gövdesinden okumak pisti kaybettiriyordu.
   const venueCandidates = window.RaceParser.parseBulletinVenues?.(input) || [];
-  const metadata = metadataWithActiveTrack(input, window.RaceParser.parseBulletinMetadata(input), venueCandidates);
+  const metadata = metadataWithActiveTrack(input, bulletinMetadata(input), venueCandidates);
   const venue = resolveVenue(metadata, input);
   bulletinIsForeign = isForeignCardText(input, metadata, venueCandidates, venue);
   const venueAmbiguous = !venue.city && venueCandidates.length > 1;
@@ -6438,7 +6467,7 @@ function resultVenueFromText(text) {
   const metadata = venueMetadataFor(String(text || "")).metadata || {};
   // Yalnız sonuç tablosu yapıştırıldığında program metni boştur; tarih satırı ham metinden okunur.
   // Okunmazsa kayıt, formdaki bugünün tarihiyle yanlış güne yazılıyordu.
-  const rawDate = metadata.date ? "" : window.RaceParser.parseBulletinMetadata(String(text || "")).date;
+  const rawDate = metadata.date ? "" : bulletinMetadata(text).date;
   return {
     date: String(metadata.date || rawDate || ""),
     city: String(metadata.city || "").trim(),
@@ -6861,7 +6890,15 @@ async function compareResults(queued = null) {
   }
   state.bulletins = state.bulletins.map((item) => item.id === archivedSubmission.id ? archivedSubmission : item);
   await saveState();
-  const matchingPredictions = state.predictions.filter((item) => item.date === resultDate && normalize(item.city || "") === resultCity);
+  // Aynı gün iki yabancı kartın hipodromu da boş kalabilir; tarih yetmez, atların en az yarısı aynı olmalıdır.
+  const sameField = (no, horses) => {
+    const result = comparisonRaces.find((race) => Number(race.no) === Number(no));
+    if (!result) return true;
+    const found = horses.filter((horse) => result.horses.some((runner) => window.PersonalRaceArchive.namesCompatible(horse.name, runner.name))).length;
+    return found * 2 >= Math.min(horses.length, result.horses.length);
+  };
+  const couponOnCard = (legs) => legs.every((leg) => sameField(leg.raceNo, leg.horses || []));
+  const matchingPredictions = state.predictions.filter((item) => item.date === resultDate && normalize(item.city || "") === resultCity && sameField(item.no, item.horses));
   // v352 — GERİYE DÖNÜK ANALİZ: yarış öncesinde analiz edilmemiş koşular, sonucu gizlenmiş
   // programdan puanlanır ve öğrenmeye "geriye dönük" etiketiyle girer.
   const measuredRaces = new Set([
@@ -6920,7 +6957,7 @@ async function compareResults(queued = null) {
   let archivedCouponsEvaluated = 0;
   const syncArchivedCoupon = (entry) => {
     if (!Array.isArray(entry?.legs) || !entry.legs.length) return entry;
-    if (String(entry.tarih || "") !== resultDate || normalize(entry.hipodrom || "") !== resultCity) return entry;
+    if (String(entry.tarih || "") !== resultDate || normalize(entry.hipodrom || "") !== resultCity || !couponOnCard(entry.legs)) return entry;
     const identity = window.CouponResults.detectCouponNumberingMismatch(entry, comparisonRaces, {
       namesMatch: (left, right) => window.PersonalRaceArchive.namesCompatible(left, right, { minLength: 2, numberVerified: true })
     });
@@ -7863,6 +7900,7 @@ function scheduleResultQueue(delay = 400) {
   resultQueueTimer = window.setTimeout(() => scheduleIdleTask(async () => {
     // Açılış ve analiz bitince yeniden tetiklenir; burada beklenmez.
     if (!startupHeavyDone || analysisInProgress) return;
+    await repairBulletinHeaders().catch((error) => console.error("Bulletin header repair failed:", error));
     const report = await processResultQueue().catch((error) => { console.error("Result queue failed:", error); return null; });
     const workoutsLeft = await backfillWorkoutArchive().catch((error) => { console.error("Workout backfill failed:", error); return 0; });
     if (report?.remaining || workoutsLeft) scheduleResultQueue();

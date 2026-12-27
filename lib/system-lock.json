@@ -26,8 +26,8 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "c25dd8fedcf53770c00bbea7825b30eb8b5046ce7767964f9dfb72aad22d1770",
-    "index.html": "3aec38d04f044888f1479ed23851ecb4a9a4293592e6c0dd146fe7e3a62e6859",
-    "lib/active-track.js": "2aaea7f3df12f5e7bf570991043a3923c44c2c3036a7b6588d10503edb480ba6",
+    "index.html": "388723d8dc535e9077e2723e6239801e967c97a189a4955e8d69444b928a7580",
+    "lib/active-track.js": "4ef9d4c8b57d087cc40c7bf7c24c1379edc5451df725467640aeecf7143cccc4",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "600f0407de583695bf2a07dd7e088b38199916f166d5ae48c8404bbd62eaebc5",
     "lib/approved-weights.js": "24ab2f0d27a5971bfd80b9cd23d8983349b6b320f13ee7106ea5584fb608fb59",
@@ -84,6 +84,7 @@
     "lib/bridge-archive.js": "2e878c2d04e70784ba03e3df53563a928c5089986edce126f3264434c07a42a0",
     "lib/bridge-client.js": "ca36b59bbfda104e52aea8b5108f8bdf9b5fcbbf068a57796989be50ef20118c",
     "lib/bulletin-auto-feeder.js": "32dc6938147f0a014806b380310435f5526ffd3d00540786cf90f2dadcea3081",
+    "lib/bulletin-header-repair.js": "2254defb7131579f11678945d72ade47c16399ec22ef9a8ab2d5abd370cf7ef7",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
     "lib/bulletin-session.js": "1ffc3276b81f5e85ddef2e40dca5667e0d355198fb176f874b23254af8914a01",
     "lib/bulletin-status.js": "79aa3d718d1ce035cddc34bf071c9c2367ebf5ed9f54a916bb6f806dcc614203",
@@ -144,11 +145,11 @@
     "lib/maiden-protection.js": "ee87a39985e792209afe5715c5eb2e93d6a1fdee9eb819d4b1237b12dafc8580",
     "lib/master-audit-gate.js": "b2c2c7add8409826c7de7c6127d273d9021085bb6ccd425ddccce891539cb0bc",
     "lib/memory-compact.js": "e0188e7735d21d73e4280fc008ad5e7b6cd4399adfdfce176ab85d006ac3648c",
-    "lib/memory-fifo.js": "d9f60d6d8e063f7ff18a51e7207ef3d0a8402c1d23aa540b5846ef97e7099883",
+    "lib/memory-fifo.js": "8c2d35f1400c89e470dbfc4199e5cfc78473471e0c050aabb19f8b53cb6116f8",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "100d2c503186ecb0080b62528efe9ef0a05492b0f3ba3e9508920a72f54ede45",
     "lib/model-version.js": "ac792e235970cb39f0e18bb7c06b0f7a0c5f2164ef809dba7d23e7d0ba39355f",
-    "lib/omni-paste-parser.js": "ac3f0ccb71ddbd4a2bb574a768819046b58c62e0adce995bcd15aa5a42c4350a",
+    "lib/omni-paste-parser.js": "e6c9d23471c7b1215a0c6d36b6d466b0450314d177864e90def8acb807e1af38",
     "lib/parser-guard.js": "2a797d1ba408b90cd911c49dfd7927fd94313078dd9a03fca90bcce1347ddc28",
     "lib/pedigree-dosage.js": "4a27b3c7491d4bb2dd4d15d5f76e7a6ee2afcc59582838eafebf86be3cd3de2c",
     "lib/pedigree-guard.js": "69af29149888b046457437b7967c48bc9aaefa1624a6f732f1e693137041c22b",
@@ -178,7 +179,7 @@
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
     "lib/rest-policy.js": "7cb1372d70960ff9366f4ac2716a33da8f7e43393981503e987238e473a3c455",
     "lib/result-context.js": "b8c752eaa2fccc5219cde7685183825982a3ea6c4a9d9841c2892c6d658eaf2d",
-    "lib/result-format-adapter.js": "dc53d4c0bcbe33e1511d2efce0af0d1e40d2dc6730878b4fd9f8087154b781ce",
+    "lib/result-format-adapter.js": "6d3e05aa9cf0c421d3bbd0bd8e0a0e243fc94f7d08be327cf08857cba9bcaecb",
     "lib/result-identity-guard.js": "12a77254e2c9cdffd7878aa9c1c691feec36dcfcba33cb50e337fade5028cf9c",
     "lib/result-verification.js": "19f4586a7949c87cf4f0bce70f525fefe08892898b0f0db5b078449912684f78",
     "lib/robot-telemetry.js": "bc6fc77f8fc4ef1fb1074d412734a6d05a5f19e69f4062b5c0f967e987e7d91f",
@@ -194,7 +195,7 @@
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
     "lib/six-leg-plan-backtest.js": "b734ffd518d92d54bada5d58a78b694bbaebf0084917087fbea59303722f1320",
     "lib/six-of-six-optimizer.js": "6cc957c706bdcb5d32c195ac008d5298a1774a76f05df37fc053718f76d75d79",
-    "lib/smart-paste.js": "dff315cdcbce2f943888bf740695c3048c571a8973643e1986932356d78f84e5",
+    "lib/smart-paste.js": "63329fb5b07f94c3c2415bd32cd218651a2a752841d83df613f1559838dd1acd",
     "lib/start-experience.js": "c23c8d4e200e81d427a8c7b7e99da09bb372d2cea574d91a1d79d9f8eea378b8",
     "lib/state-schema.js": "f222515253a79272a697ed4ba542275e0c99e33bbb48af0c54181572455098d2",
     "lib/statistics.js": "25285eb8ee91a662aa651a271e67e9d227e7cc0175eaae1f13be1360d7ab9b64",
@@ -203,6 +204,7 @@
     "lib/tjk-csv.js": "3890531fdc39ee09ea8edb3999f846045274e282d8a3cf8370eb9b34e5a56e5d",
     "lib/tjk-sync.js": "c66398322b3d72fd4db3e34747fd8f30eb58287aa507ceaf9692f8d023a61209",
     "lib/tr-lower.js": "16c3555d22f333e70c987600fa4a64913b10e3aeedde0e27e684cb0cdc1dda0d",
+    "lib/track-records.js": "e6086b049d3d7fd8c165c6312e721e136fd9b0b0ad883a47b508ef2f82dd4524",
     "lib/transition-form-bot.js": "f3df5c10a1d18b27d15b65a51ef099de3e7464caf66ae99a61d11f94a1633ca4",
     "lib/unit-price.js": "2109d1aadd303e17a58e749248b50deff3fcd4393d3476eebf279a51b8e6f1b4",
     "lib/v290-locks.js": "3b88ed70499d4fffa45080e46715dcc16ac402e7a593f053daa3a23aac1cd697",
@@ -217,12 +219,12 @@
     "lib/workout-bulletin.js": "91bf43c9aacc4a370d7b138f57c21af7cf60670187efc411e2cb28a3db9a30ae",
     "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
     "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
-    "manifest.webmanifest": "c2b8fde47203d48ab710018fba7e91b2e8741f478aef12260eb6f9c7bf00ab54",
+    "manifest.webmanifest": "ebe78e9cb1bd7534fc70859afea8aa5e902ec5446caaa3331d4954592098440e",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
-    "package.json": "f5b75a8403082c9f16c86c4ab933e42eecf69ac698a1a138b68f4c8c48082e20",
+    "package.json": "fc76f5877864b56ca22338ec7c400bf44689ee3c779fe4e81c576deb4b70ffdb",
     "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "1971904d99a573af5bed97e9bae30b1ba15daff5143eaa2c8809e3f1f4c17ba7",
+    "script.js": "c67a7430d865de813bd571f3267fe5cb9c58a40cf8a58be4ce20c8d5df37667b",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
     "scripts/blind-gate.js": "ddd61233f0c3bbf691f07f198f52fd187d10f5d9e700147b02401c558b43c69b",
@@ -241,13 +243,14 @@
     "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
+    "scripts/track-records.js": "97b63bd22ef964931155a487da4b52d84ec16af7407e4eef1a210a1d48108139",
     "scripts/ui-browser-health.js": "e42477c45a8466913245dbcd6c174973b2511c337896906c7b6eb1a76049f8bf",
     "scripts/ui-health-check.js": "7378c1d3ccd3dabf88c3c81da8db830418c250aa75981b8a9f6a4f483ace5e62",
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
     "scripts/workout-status.js": "c04260c1352585a9ac4380d77c2021c683f26baf6d98bf3fe5cb18e1cc142d7a",
-    "service-worker.js": "084aacc1460977ceaeaa4e50e9e65fb7f4ade680f7ae079e8cbd4ddff1bef086",
+    "service-worker.js": "73b00853c725c3fc68ae40e6afbbe106b178592a5d94edfdac6a440150df96a6",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -10759,6 +10762,111 @@
       "approvedBy": "kullanici",
       "date": "2026-12-27",
       "reason": "İdman kapısı: artış şartı çoklu karşılaştırmaya göre düzeltildi (kullanıcı: 'İdman testini bağla'); yalnız ölçüm betiği"
+    },
+    {
+      "file": "index.html",
+      "sha256": "388723d8dc535e9077e2723e6239801e967c97a189a4955e8d69444b928a7580",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v354.0: İzmir denetimi (kullanıcı: 'tespit ettiğin gerçek hataları düzelt'): TJK sayfa kopyasında koşu başlığı, hipodrom, tarih, sonuç numarası ve birim fiyat okuması; puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "lib/active-track.js",
+      "sha256": "4ef9d4c8b57d087cc40c7bf7c24c1379edc5451df725467640aeecf7143cccc4",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v354.0: İzmir denetimi (kullanıcı: 'tespit ettiğin gerçek hataları düzelt'): TJK sayfa kopyasında koşu başlığı, hipodrom, tarih, sonuç numarası ve birim fiyat okuması; puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "lib/bulletin-header-repair.js",
+      "sha256": "796acf34a9e3edbfb9bf5e99eb1953b3b962d18d9e763783a1e55ff039f455e7",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v354.0: İzmir denetimi (kullanıcı: 'tespit ettiğin gerçek hataları düzelt'): TJK sayfa kopyasında koşu başlığı, hipodrom, tarih, sonuç numarası ve birim fiyat okuması; puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "lib/memory-fifo.js",
+      "sha256": "8c2d35f1400c89e470dbfc4199e5cfc78473471e0c050aabb19f8b53cb6116f8",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v354.0: İzmir denetimi (kullanıcı: 'tespit ettiğin gerçek hataları düzelt'): TJK sayfa kopyasında koşu başlığı, hipodrom, tarih, sonuç numarası ve birim fiyat okuması; puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "lib/omni-paste-parser.js",
+      "sha256": "e6c9d23471c7b1215a0c6d36b6d466b0450314d177864e90def8acb807e1af38",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v354.0: İzmir denetimi (kullanıcı: 'tespit ettiğin gerçek hataları düzelt'): TJK sayfa kopyasında koşu başlığı, hipodrom, tarih, sonuç numarası ve birim fiyat okuması; puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "lib/result-format-adapter.js",
+      "sha256": "6d3e05aa9cf0c421d3bbd0bd8e0a0e243fc94f7d08be327cf08857cba9bcaecb",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v354.0: İzmir denetimi (kullanıcı: 'tespit ettiğin gerçek hataları düzelt'): TJK sayfa kopyasında koşu başlığı, hipodrom, tarih, sonuç numarası ve birim fiyat okuması; puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "lib/smart-paste.js",
+      "sha256": "63329fb5b07f94c3c2415bd32cd218651a2a752841d83df613f1559838dd1acd",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v354.0: İzmir denetimi (kullanıcı: 'tespit ettiğin gerçek hataları düzelt'): TJK sayfa kopyasında koşu başlığı, hipodrom, tarih, sonuç numarası ve birim fiyat okuması; puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "lib/track-records.js",
+      "sha256": "e6086b049d3d7fd8c165c6312e721e136fd9b0b0ad883a47b508ef2f82dd4524",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v354.0: İzmir denetimi (kullanıcı: 'tespit ettiğin gerçek hataları düzelt'): TJK sayfa kopyasında koşu başlığı, hipodrom, tarih, sonuç numarası ve birim fiyat okuması; puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "ebe78e9cb1bd7534fc70859afea8aa5e902ec5446caaa3331d4954592098440e",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v354.0: İzmir denetimi (kullanıcı: 'tespit ettiğin gerçek hataları düzelt'): TJK sayfa kopyasında koşu başlığı, hipodrom, tarih, sonuç numarası ve birim fiyat okuması; puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "package.json",
+      "sha256": "fc76f5877864b56ca22338ec7c400bf44689ee3c779fe4e81c576deb4b70ffdb",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v354.0: İzmir denetimi (kullanıcı: 'tespit ettiğin gerçek hataları düzelt'): TJK sayfa kopyasında koşu başlığı, hipodrom, tarih, sonuç numarası ve birim fiyat okuması; puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "7f02a93848e1299248c94e1143746d30660f80358bf65397259d7c0f0c98e59a",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v354.0: İzmir denetimi (kullanıcı: 'tespit ettiğin gerçek hataları düzelt'): TJK sayfa kopyasında koşu başlığı, hipodrom, tarih, sonuç numarası ve birim fiyat okuması; puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "scripts/track-records.js",
+      "sha256": "97b63bd22ef964931155a487da4b52d84ec16af7407e4eef1a210a1d48108139",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v354.0: İzmir denetimi (kullanıcı: 'tespit ettiğin gerçek hataları düzelt'): TJK sayfa kopyasında koşu başlığı, hipodrom, tarih, sonuç numarası ve birim fiyat okuması; puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "73b00853c725c3fc68ae40e6afbbe106b178592a5d94edfdac6a440150df96a6",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v354.0: İzmir denetimi (kullanıcı: 'tespit ettiğin gerçek hataları düzelt'): TJK sayfa kopyasında koşu başlığı, hipodrom, tarih, sonuç numarası ve birim fiyat okuması; puanlama ve kupon kuralı değişmedi"
+    },
+    {
+      "file": "lib/bulletin-header-repair.js",
+      "sha256": "2254defb7131579f11678945d72ade47c16399ec22ef9a8ab2d5abd370cf7ef7",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v354.0: İzmir denetimi (kullanıcı: 'tespit ettiğin gerçek hataları düzelt'): eski kopya birleşince hipodromsuz tahmin geri gelmez, yanlış okunan kupon tarihi düzelir"
+    },
+    {
+      "file": "script.js",
+      "sha256": "c67a7430d865de813bd571f3267fe5cb9c58a40cf8a58be4ce20c8d5df37667b",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "v354.0: İzmir denetimi (kullanıcı: 'tespit ettiğin gerçek hataları düzelt'): eski kopya birleşince hipodromsuz tahmin geri gelmez, yanlış okunan kupon tarihi düzelir"
     }
   ]
 }

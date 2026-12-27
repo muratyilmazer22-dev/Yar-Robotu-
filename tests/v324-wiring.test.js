@@ -37,14 +37,14 @@ test('v324.0 sayfa ve service worker yeni modülleri yükler', () => {
   const html = read('index.html');
   const script = read('script.js');
   const sw = read('service-worker.js');
-  assert.match(html, /Sürüm v353\.2/);
+  assert.match(html, /Sürüm v354\.0/);
   assert.ok(html.includes('<script src="/lib/race-type-lock.js"></script>'));
   assert.ok(html.indexOf('/lib/race-type-lock.js') < html.indexOf('/script.js'));
-  assert.match(script, /const APP_VERSION = "v353\.2"/);
+  assert.match(script, /const APP_VERSION = "v354\.0"/);
   assert.match(read('lib/live-chain.js'), /typeLock\?\.annotateLegs\(legs\)/);
   assert.ok(script.includes('raceTypeLockMarkup(race, ranked)'));
   assert.ok(script.includes('meshSignalBadges(horse)'));
-  assert.match(sw, /race-analysis-shell-v353\.2/);
+  assert.match(sw, /race-analysis-shell-v354\.0/);
   for (const file of [
     './lib/race-type-lock.js',
     './lib/autonomous-mesh/class-delta-bot.js',
