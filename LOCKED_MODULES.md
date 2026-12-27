@@ -1,6 +1,6 @@
-# Kilitli Modüller — v352.1
+# Kilitli Modüller — v352.2
 
-Bu dosya, Yarış Robotu'nun **v352.1** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v352.2** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 

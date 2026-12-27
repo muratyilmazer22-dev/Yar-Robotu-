@@ -369,7 +369,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v352.1";
+const APP_VERSION = "v352.2";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -463,13 +463,7 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
       pedigreeDosageIndex,
       pedigreeSignalIndex,
       sireProfileIndex,
-      activeModel: window.RaceModelSelection.resolveActiveModel({
-        sharedModel: sharedAutomaticModel,
-        expectedVersion: sharedModelVersion,
-        personalWeights: state.modelWeights,
-        personalContextWeights: state.contextWeights,
-        featureKeys: Object.keys(BASE_WEIGHTS)
-      })
+      activeModel: liveModel()
     };
   }
 const MEMORY_NOTE_CATEGORIES = Object.freeze({ analysis: "At analizi / NotebookLM", gallop: "Galop / sprint", pedigree: "Soy kütüğü / orijin", race: "Koşu / hipodrom notu", general: "Genel not" });
@@ -724,7 +718,6 @@ let lastPersistedRevision = 0;
 let memoryBroadcastChannel = null;
 const memoryTabId = window.crypto?.randomUUID?.() || `tab-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   let sharedAutomaticModel = null;
-  let sharedModelVersion = null;
   let latestModelTrainingRun = null;
 function modelRefreshRunText(run = latestModelTrainingRun) {
   if (!run) return "zamanlanmış yenileme kaydı yok";
@@ -747,8 +740,8 @@ function sharedModelReportText() {
   const report = model.report || {};
   const validation = model.lastAcceptedValidation;
   const status = validation
-    ? `geçmiş yarış arşivinde ileri-tarih doğrulaması bulunan ortak model (${validation.from}–${validation.to || "—"}; sürüm eşleşiyorsa yeni analizlerde kullanılır)`
-    : "henüz kabul edilmiş ileri-tarih doğrulaması yok; kişisel model/temel ağırlıklar kullanılır";
+    ? `geçmiş yarış arşivinde ileri-tarih doğrulaması bulunan ortak model (${validation.from}–${validation.to || "—"}; kör testten geçmeden canlı puana girmez)`
+    : "henüz kabul edilmiş ileri-tarih doğrulaması yok; canlı puana girmez";
   const scores = typeof report.baselineBrier === "number" && Number.isFinite(report.baselineBrier)
     && typeof report.validationBrier === "number" && Number.isFinite(report.validationBrier)
     ? `Brier temel ${report.baselineBrier.toFixed(4)} / rapor ${report.validationBrier.toFixed(4)}`
@@ -2004,7 +1997,7 @@ async function restoreStoredAnalysis(options = {}) {
     ? currentRun?.runId === latestPrediction.runId
     : currentRun?.date === latestPrediction.date && normalize(currentRun?.city || "") === normalize(latestPrediction.city || "");
   if (sameRun && $("kosuSonucAlani")?.childElementCount) return;
-  // v352.1 — Geri yükleme kare beklerken kullanıcı yeni analiz başlatabilir. Kayıttaki kart o an
+  // v352.2 — Geri yükleme kare beklerken kullanıcı yeni analiz başlatabilir. Kayıttaki kart o an
   // çizilirse yeni analizi iptal ediyor, bülten tahminsiz kalıyordu; her beklemeden sonra bakılır.
   const restoreToken = analysisRenderToken;
   const superseded = () => analysisInProgress || restoreToken !== analysisRenderToken;
@@ -2765,6 +2758,16 @@ function raceRelationshipSignals(race) {
   }
   return { family, coupling, sibling, damLine };
 }
+// v353 — CANLI AĞIRLIK: yalnız kör testten geçip yayımlanan ağırlık ya da sabit temel ağırlık.
+// `state.modelWeights` / `state.contextWeights` adaydır; puanlama onları okumaz.
+function liveModel() {
+  return window.RaceModelSelection.resolveActiveModel({ approved: window.RaceApprovedWeights?.approved, baseWeights: BASE_WEIGHTS });
+}
+function liveModelNote() {
+  const live = liveModel();
+  const candidate = window.RaceModelSelection.hasCandidate({ modelWeights: state.modelWeights, contextWeights: state.contextWeights, baseWeights: BASE_WEIGHTS });
+  return `Canlı puan ${live.source === "base" ? "sabit temel ağırlıkları" : `kör testten geçmiş ağırlıkları (${live.approvedAt})`} kullanıyor.${candidate ? " Bu cihazda öğrenilen ağırlık adaydır; kör testten geçmeden canlı puana girmez." : ""}`;
+}
 function scoreRace(race, options = {}) {
   const cached = scoreCache.get(race);
   if (cached) return cached;
@@ -2902,13 +2905,7 @@ function scoreRace(race, options = {}) {
       siblingFit: relationship.sibling.get(relationshipKey) ?? null
     };
   });
-  const activeModel = snapshot?.activeModel || window.RaceModelSelection.resolveActiveModel({
-    sharedModel: sharedAutomaticModel,
-    expectedVersion: sharedModelVersion,
-    personalWeights: state.modelWeights,
-    personalContextWeights: state.contextWeights,
-    featureKeys: Object.keys(BASE_WEIGHTS)
-  });
+  const activeModel = snapshot?.activeModel || liveModel();
   const rankFn = window.RaceEngine?.scoring?.rankRace || window.RaceScoring.analyzeBulletinRace;
   const ranked = rankFn(race, historicalSignals, {
     modelWeights: activeModel.modelWeights,
@@ -5922,7 +5919,7 @@ function renderTrainingReport() {
     return;
   }
   const currentValidation = report.validationMethod === "fixed-forward-v1";
-  const modelStatus = currentValidation ? report.updated ? "Yeni ağırlıklar sabit temel modele karşı ileri tarih doğrulamasını geçti ve etkinleştirildi." : report.verified ? "Yeni ağırlıklar doğrulama eşiğini geçmedi; son iyi ağırlıklar korundu." : `Doğrulama için yeterli veri yok (en az ${MODEL_MIN_RACES} yarış).` : "Kayıtlı model eski doğrulama yöntemiyle eğitilmiş; sonraki yeni sonuçlarda sabit temel ve son iyi modelle yeniden doğrulanacak.";
+  const modelStatus = currentValidation ? report.updated ? "Aday ağırlık sabit temel modele karşı ileri tarih doğrulamasını geçti." : report.verified ? "Yeni aday doğrulama eşiğini geçmedi; önceki aday korundu." : `Doğrulama için yeterli veri yok (en az ${MODEL_MIN_RACES} yarış).` : "Kayıtlı model eski doğrulama yöntemiyle eğitilmiş; sonraki yeni sonuçlarda sabit temel ve son iyi modelle yeniden doğrulanacak.";
   const metrics = comparison.validated ? ["learned", "favorite", "fixed"].map((key) => {
     const item = comparison.byModel[key];
     return `${key === "learned" ? "tahmin anındaki model" : key === "favorite" ? "piyasa favorisi" : "sabit temel model"}: ${item.races ? `${item.wins}/${item.races} (%${(item.hitRate * 100).toFixed(1)})` : "ölçülemedi"}`;
@@ -6092,25 +6089,13 @@ async function refreshRemoteMemory() {
     const memory = await response.json();
     if (!response.ok) throw new Error(memory.error || "Supabase hafızası alınamadı.");
   sharedAutomaticModel = memory.automaticModel && typeof memory.automaticModel === "object" ? memory.automaticModel : null;
-  sharedModelVersion = typeof memory.model === "string" ? memory.model : null;
   latestModelTrainingRun = Array.isArray(memory.recentTrainingRuns) ? memory.recentTrainingRuns[0] || null : null;
   scoreCache = new WeakMap();
   renderTrainingReport();
     const automated = sharedAutomaticModel;
-    const activeModel = window.RaceModelSelection.resolveActiveModel({
-      sharedModel: automated,
-      expectedVersion: sharedModelVersion,
-      personalWeights: state.modelWeights,
-      personalContextWeights: state.contextWeights,
-      featureKeys: Object.keys(BASE_WEIGHTS)
-    });
-    const automatedStatus = activeModel.source === "shared-validated"
-      ? ` · ileri-tarih doğrulamasını geçmiş ortak model yeni analizlerde etkin (${activeModel.validatedFrom}–${activeModel.validatedTo || "—"})`
-      : automated?.report?.verified
-        ? " · ortak aday model doğrulamayı geçemedi; kişisel model korunuyor"
-        : " · henüz doğrulanmış ortak model yok; analiz kişisel model/temel ağırlıklarla sürüyor";
+    const automatedStatus = ` · ${automated?.report?.candidateReady ? "ortak aday model var; kör testten geçmeden canlı puana girmez" : "ortak aday model yok"} · ${liveModelNote()}`;
     const learnedContexts = Object.keys(automated?.contextWeights || {}).length;
-  target.textContent = `Kalıcı arşiv: ${Number(memory.analysisEligibleRaces ?? memory.completedRaceCount ?? 0).toLocaleString("tr-TR")} analiz-edilebilir arşiv koşusu (${Number(memory.completedRaceCount || 0).toLocaleString("tr-TR")} kayıtlı, ${Number(memory.qualityExcludedRaces || 0).toLocaleString("tr-TR")} kalite dışı) · ${memory.firstDate || "—"} – ${memory.lastDate || "—"}${automatedStatus}. Otomatik model yalnızca geçmiş resmî yarış sonuçlarıyla güncellenir; değişiklikler ileri tarih doğrulamasından geçmedikçe etkinleşmez. ${learnedContexts} doğrulanmış bağlam modeli ortak hafızada. Mevcut arşiv ve kayıtlar korunur; kişisel analiz geçmişi giriş yaptıysanız eşitlenir, aksi halde bu cihazda kalır.`;
+  target.textContent = `Kalıcı arşiv: ${Number(memory.analysisEligibleRaces ?? memory.completedRaceCount ?? 0).toLocaleString("tr-TR")} analiz-edilebilir arşiv koşusu (${Number(memory.completedRaceCount || 0).toLocaleString("tr-TR")} kayıtlı, ${Number(memory.qualityExcludedRaces || 0).toLocaleString("tr-TR")} kalite dışı) · ${memory.firstDate || "—"} – ${memory.lastDate || "—"}${automatedStatus}. Otomatik model yalnızca geçmiş resmî yarış sonuçlarıyla güncellenir; değişiklikler kör testten geçmedikçe canlı puana girmez. ${learnedContexts} bağlam modeli ortak hafızada. Mevcut arşiv ve kayıtlar korunur; kişisel analiz geçmişi giriş yaptıysanız eşitlenir, aksi halde bu cihazda kalır.`;
     return memory;
   } catch {
     target.textContent = "Kalıcı arşive şu an ulaşılamıyor; bu cihazdaki kayıtlar korunuyor.";
@@ -7113,9 +7098,9 @@ async function compareResults(queued = null) {
     : !newLearningData
     ? "Bu sonuçlar daha önce öğrenme hafızasına alınmış; yeni eğitim yapılmadı ve model ağırlıkları değiştirilmedi."
     : report.updated
-      ? "İleri tarih doğrulaması geçti; yeni model ağırlıkları etkinleştirildi."
+      ? "İleri tarih doğrulaması geçti; aday ağırlık kaydedildi. Kör testten geçmeden canlı puana girmez."
       : report.verified
-        ? "Yeni sonuçlar öğrenme arşivine eklendi; doğrulama eşiği geçilmediği için mevcut ağırlıklar korundu."
+        ? "Yeni sonuçlar öğrenme arşivine eklendi; doğrulama eşiği geçilmediği için aday ağırlık değişmedi."
         : `Yeni sonuçlar öğrenme arşivine eklendi; model henüz güncellenmedi. Gerekli eşik: en az ${MODEL_MIN_RACES} eğitim yarışı, 5 ileri-tarih doğrulama yarışı ve 5 ayrı yarış günü. Şu an ${report.sampleSize || 0} uygun yarış / ${learningDateCount} ayrı gün var.`;
   const auditRaces = trustedRaces.flatMap((race) => {
     const runs = matchingPredictions.filter((item) => Number(item.no) === Number(race.no)).sort((a, b) => String(a.predictionCreatedAt || "").localeCompare(String(b.predictionCreatedAt || "")));
@@ -8252,7 +8237,7 @@ function updateMemory() {
   const meanProbabilityBrier = probabilityFeedback.length ? probabilityFeedback.reduce((sum, value) => sum + value, 0) / probabilityFeedback.length : null;
   const statsArea = $("statsArea");
   if (statsArea) statsArea.innerHTML = n
-    ? `<div class="stats"><div class="stat"><b>${n}</b><span>ölçülen koşu</span></div><div class="stat"><b>%${Math.round(top3 / n * 100)}</b><span>ilk 3 içi isabet oranı</span></div><div class="stat"><b>%${Math.round(top1 / n * 100)}</b><span>model lideri isabeti</span></div></div><div class="meter" aria-label="İlk üç isabet oranı"><span style="width:${Math.round(top3 / n * 100)}%"></span></div><p class="hint">Kişisel karşılaştırmalar bu cihazdaki kayıtlarla ve resmî yarış arşiviyle birlikte değerlendirilir. ${trainable < MODEL_MIN_RACES ? `Ağırlık kalibrasyonu için ${MODEL_MIN_RACES} uygun yarış gerekir; şu an ${trainable} var.` : !report?.validatedAt ? "En az 5 ayrı tarihli eğitim/doğrulama ayrımı henüz oluşmadı; başlangıç ağırlıkları kullanılıyor." : report.updated ? `Ağırlıklar zamana göre ayrılmış doğrulama diliminde iyileşti (Brier ${report.baselineBrier.toFixed(3)} → ${report.validationBrier.toFixed(3)}; doğrulama ${report.validationRaces} koşu).` : "Ayrılmış tarih doğrulamasında en az %2 iyileşme görülmedi; başlangıç ağırlıkları korundu."} Tek seçim eşiği geçmişi: ${singleHits}/${singleResults}${singleResults < 30 ? " (örnek yetersiz: 30’dan az aday)" : ""}; doğrulanmış pist/koşu türü ağırlığı: ${contextCount}. ${meanProbabilityBrier === null ? "Henüz eşleşmiş analitik model sonucu yok." : `Eşleşmiş ${probabilityFeedback.length} yarışta çok sınıflı Brier ${meanProbabilityBrier.toFixed(3)} (düşük daha iyi); ${surpriseFeedbackCount} sürpriz kazananın tahmin anındaki özellik gerekçesi kaydedildi.`} Tahmin olasılığı garanti değildir.</p>`
+    ? `<div class="stats"><div class="stat"><b>${n}</b><span>ölçülen koşu</span></div><div class="stat"><b>%${Math.round(top3 / n * 100)}</b><span>ilk 3 içi isabet oranı</span></div><div class="stat"><b>%${Math.round(top1 / n * 100)}</b><span>model lideri isabeti</span></div></div><div class="meter" aria-label="İlk üç isabet oranı"><span style="width:${Math.round(top3 / n * 100)}%"></span></div><p class="hint">Kişisel karşılaştırmalar bu cihazdaki kayıtlarla ve resmî yarış arşiviyle birlikte değerlendirilir. ${trainable < MODEL_MIN_RACES ? `Ağırlık kalibrasyonu için ${MODEL_MIN_RACES} uygun yarış gerekir; şu an ${trainable} var.` : !report?.validatedAt ? "En az 5 ayrı tarihli eğitim/doğrulama ayrımı henüz oluşmadı; aday ağırlık yok." : report.updated ? `Aday ağırlık zamana göre ayrılmış doğrulama diliminde iyileşti (Brier ${report.baselineBrier.toFixed(3)} → ${report.validationBrier.toFixed(3)}; doğrulama ${report.validationRaces} koşu).` : "Ayrılmış tarih doğrulamasında en az %2 iyileşme görülmedi; aday değişmedi."} ${escapeHtml(liveModelNote())} Tek seçim eşiği geçmişi: ${singleHits}/${singleResults}${singleResults < 30 ? " (örnek yetersiz: 30’dan az aday)" : ""}; aday pist/koşu türü ağırlığı: ${contextCount}. ${meanProbabilityBrier === null ? "Henüz eşleşmiş analitik model sonucu yok." : `Eşleşmiş ${probabilityFeedback.length} yarışta çok sınıflı Brier ${meanProbabilityBrier.toFixed(3)} (düşük daha iyi); ${surpriseFeedbackCount} sürpriz kazananın tahmin anındaki özellik gerekçesi kaydedildi.`} Tahmin olasılığı garanti değildir.</p>`
     : `<p class="muted">Henüz ölçülmüş sonuç yok. Yüzde hesaplamak için tahminleri gerçek sonuçlarla karşılaştırın.</p>`;
   const historyArea = $("historyArea");
   if (historyArea) historyArea.innerHTML = n ? `<table class="table"><thead><tr><th>Hipodrom / koşu</th><th>Kazanan</th><th>İlk üç</th><th>Lider</th><th>Tarih</th></tr></thead><tbody>${state.outcomes.slice(-30).reverse().map((item) => `<tr><td>${escapeHtml(item.city || "Manuel")} · ${item.raceNo}${item.retrospective ? " · geriye dönük" : ""}</td><td>#${item.winner} ${escapeHtml(item.winnerName)}</td><td>${item.top3Hit ? "Evet" : "Hayır"}</td><td>${item.top1Hit ? "Evet" : "Hayır"}</td><td>${new Date(item.at).toLocaleDateString("tr-TR")}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Karşılaştırma geçmişi henüz yok.</p>`;

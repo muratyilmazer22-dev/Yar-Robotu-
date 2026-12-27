@@ -11,6 +11,11 @@
 // Geri dönüş, TJK'nın o gün gerçekten ödediği altılı ikramiyesiyle hesaplanır.
 //
 // Kullanım: npm run blind:gate [-- --scope=foreign|domestic] [--step=N] [--from=YYYY-MM-DD] [--json]
+//
+// Aday ağırlık: npm run blind:gate -- --weights=<uygulamadan indirilen yedek.json> [--approve]
+// Aday, canlıdaki ağırlıkla aynı koşularda karşılaştırılır. Adayın eğitildiği günler ölçümden çıkar;
+// yoksa kazananı görmüş ağırlık kör test edilmiş gibi görünürdü. `--approve` yalnız geçen adayı
+// lib/approved-weights.js dosyasına yazar; canlı puana başka yoldan ağırlık girmez.
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -31,7 +36,12 @@ const foreignRace = require('../lib/intelligence/foreignRaceAnalyzer');
 const optimizer = require('../lib/coupon-optimizer');
 const v309 = require('../lib/v309-engine');
 const jockeyPair = require('../lib/jockey-pair');
+const modelSelection = require('../lib/model-selection');
+const approvedWeights = require('../lib/approved-weights');
 const { poolWindows, mcnemarExact } = require('./coupon-gate');
+
+// Canlı uygulamanın kullandığı ağırlık (onaylı aday yoksa temel ağırlık).
+const liveWeights = () => modelSelection.resolveActiveModel({ approved: approvedWeights.approved, baseWeights: globalThis.RaceScoring.BASE_WEIGHTS });
 
 const BUDGETS = [100, 300, 600, 1200];
 const MIN_MASS = 50;
@@ -48,15 +58,15 @@ function withBots(run) {
   try { return run(); } finally { globalThis.RACE_BOTS_ENABLED = previous; }
 }
 
-function rankLive(race, core, index, foreign) {
+function rankLive(race, core, index, foreign, weights) {
   return withBots(() => liveChain.rank(race, core, {
-    foreign,
+    foreign, weights,
     v309Stage: (target, list) => v309.orchestrateRace({ horses: list, race: target, index, config: v309.configFor('v309.1') }).horses
   }).ranked).filter((horse) => horse.scratched !== true);
 }
 
 // { key, date, unit, foreign, legs: [{ race, ranked }], winners() } — kazanan yalnız işlevle açılır.
-function foreignPools(cards, step) {
+function foreignPools(cards, step, weights = liveWeights()) {
   const index = v309.buildIndex(normalizeArchiveRows(loadBacktestRows({ scope: 'domestic' })));
   const pools = [];
   const races = [];
@@ -76,8 +86,8 @@ function foreignPools(cards, step) {
         const field = race.horses.filter((horse) => !horse.scratched);
         if (field.length < 2 || massOf(field) <= MIN_MASS) continue;
         const full = { ...race, date: card.date, city: card.venue, countryCode: 'XX', foreignCard: true, formKnown: race.horses.some((horse) => String(horse.form || '').trim()) };
-        const core = globalThis.RaceScoring.analyzeBulletinRace(full, full.horses.map(() => ({})));
-        ranked.set(race.no, { race: full, ranked: rankLive(full, core, index, true) });
+        const core = globalThis.RaceScoring.analyzeBulletinRace(full, full.horses.map(() => ({})), weights);
+        ranked.set(race.no, { race: full, ranked: rankLive(full, core, index, true, weights.modelWeights) });
       }
       for (const [no, entry] of ranked) {
         const key = `${card.date}|${card.venue}|${no}`;
@@ -96,7 +106,7 @@ function foreignPools(cards, step) {
   return { pools, races };
 }
 
-function domesticPools(data, from, keep = () => true) {
+function domesticPools(data, from, keep = () => true, weights = liveWeights()) {
   const rows = normalizeArchiveRows(data.rows);
   const indexes = createArchiveIndexes(rows);
   const index = v309.buildIndex(rows);
@@ -117,8 +127,8 @@ function domesticPools(data, from, keep = () => true) {
       ...scoringRace, no: Number(row.race_no), date: row.race_date, city: row.city, countryCode: 'TR',
       raceType: row.program.raceType, type: row.program.raceCategory || row.program.raceType, trackCondition: row.program.trackCondition, formKnown: true
     };
-    const core = globalThis.RaceScoring.analyzeRace(scoringRace);
-    if (core.length) ranked.set(keyOf(row), { row, race, ranked: rankLive(race, core, index, false), winners });
+    const core = globalThis.RaceScoring.analyzeRace(scoringRace, weights);
+    if (core.length) ranked.set(keyOf(row), { row, race, ranked: rankLive(race, core, index, false, weights.modelWeights), winners });
   }
   const races = [...ranked].map(([key, entry]) => ({ key, date: entry.row.race_date, ranked: entry.ranked, winners: () => entry.winners }));
   const pools = poolWindows([...ranked.values()].map((entry) => entry.row)).map((window) => {
@@ -189,9 +199,10 @@ function compare(current, baseline, from = '') {
 function run(options = {}) {
   const scope = options.scope || 'foreign';
   const [part, parts] = options.shard || [0, 1];
+  const excluded = new Set(options.exclude || []);
   const data = scope === 'foreign'
-    ? foreignPools(read('foreign-cards.json.gz').filter((card, index) => card.date >= (options.from || '') && index % parts === part), options.step || 1)
-    : domesticPools(read('domestic-rows.json.gz'), options.from || '', (date) => Number(date.slice(-2)) % parts === part);
+    ? foreignPools(read('foreign-cards.json.gz').filter((card, index) => card.date >= (options.from || '') && index % parts === part && !excluded.has(card.date)), options.step || 1, options.weights)
+    : domesticPools(read('domestic-rows.json.gz'), options.from || '', (date) => Number(date.slice(-2)) % parts === part && !excluded.has(date), options.weights);
   return measure(data);
 }
 
@@ -223,8 +234,72 @@ function format(scope, report) {
   return lines.join('\n');
 }
 
+// Uygulama yedeğinden aday: ağırlıklar + eğitimde kullanılan yarış günleri.
+function candidateFrom(backup) {
+  const keys = Object.keys(globalThis.RaceScoring.BASE_WEIGHTS);
+  if (!modelSelection.hasCompleteWeights(backup?.modelWeights, keys)) throw new Error('Dosyada eksiksiz model ağırlığı yok.');
+  if (!Array.isArray(backup.outcomes)) throw new Error('Dosyada sonuç kayıtları yok; adayın hangi günlerde eğitildiği bilinmeden kör test yapılamaz.');
+  const pick = (weights) => Object.fromEntries(keys.map((key) => [key, weights[key]]));
+  const contexts = modelSelection.keepCompleteContexts(backup.contextWeights, keys);
+  const weights = { modelWeights: pick(backup.modelWeights), contextWeights: Object.fromEntries(Object.entries(contexts).map(([key, value]) => [key, pick(value)])) };
+  if (!modelSelection.hasCandidate({ ...weights, baseWeights: globalThis.RaceScoring.BASE_WEIGHTS })) throw new Error('Dosyadaki ağırlık temel ağırlıkla aynı; ölçülecek aday yok.');
+  const trainedDays = [...new Set(backup.outcomes.filter((item) => !item?.retrospective).flatMap((item) => [item.date, item.at]).map((value) => String(value || '').slice(0, 10)).filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day)))].sort();
+  if (!trainedDays.length) throw new Error('Adayın eğitim günleri okunamadı; kör test yapılamaz.');
+  return { weights, trainedDays };
+}
+
+// Geçme koşulu: yerli ve yabancıda, hiçbir bütçede 6/6, 5/6+ ve tek isabeti düşmez; en az biri artar.
+const MIN_POOLS = 200;
+function decide(reports) {
+  const reasons = [];
+  let gained = false;
+  for (const scope of ['domestic', 'foreign']) {
+    const report = reports[scope];
+    if (!report) { reasons.push(`${scope}: ölçülmedi`); continue; }
+    for (const budget of BUDGETS) {
+      const { pools, old, now } = report.budgets[budget];
+      if (pools < MIN_POOLS) reasons.push(`${scope} ${budget} TL: yalnız ${pools} altılı (en az ${MIN_POOLS})`);
+      for (const [key, label] of [['hit6', '6/6'], ['hit5', '5/6+'], ['singleRate', 'tek isabeti']]) {
+        if ((now[key] ?? 0) < (old[key] ?? 0)) reasons.push(`${scope} ${budget} TL ${label} düştü: ${old[key]} → ${now[key]}`);
+        if (key !== 'singleRate' && now[key] > old[key]) gained = true;
+      }
+    }
+  }
+  if (!gained) reasons.push('hiçbir ölçüde artış yok');
+  return { passed: reasons.length === 0, reasons };
+}
+
+function writeApproval(weights, reports, file = path.join(root, 'lib', 'approved-weights.js')) {
+  const { reasons, passed } = decide(reports);
+  if (!passed) throw new Error(`Kör testten geçmedi: ${reasons.join(' · ')}`);
+  const measured = Object.fromEntries(Object.entries(reports).map(([scope, report]) => [scope, { races: report.races, altili: report.budgets[300].pools, hit6: [report.budgets[300].old.hit6, report.budgets[300].now.hit6], hit5: [report.budgets[300].old.hit5, report.budgets[300].now.hit5] }]));
+  const approval = { approvedAt: new Date().toISOString().slice(0, 10), measured, ...weights };
+  const source = fs.readFileSync(file, 'utf8');
+  const next = source.replace(/const approved = [\s\S]*?;\n/, () => `const approved = ${JSON.stringify(approval)};\n`);
+  if (next === source) throw new Error('Onay dosyası yazılamadı.');
+  fs.writeFileSync(file, next);
+}
+
+async function candidateGate(file, { approve = false, step = 1 } = {}) {
+  const { weights, trainedDays } = candidateFrom(JSON.parse(fs.readFileSync(file, 'utf8')));
+  console.log(`Aday ağırlık · eğitimde görülen ${trainedDays.length} gün ölçümden çıkarıldı.`);
+  const reports = {};
+  for (const scope of ['domestic', 'foreign']) {
+    const options = { scope, step, exclude: trainedDays };
+    const live = await runParallel(options);
+    reports[scope] = compare(await runParallel({ ...options, weights }), live);
+    console.log(format(scope, reports[scope]));
+  }
+  const verdict = decide(reports);
+  console.log(verdict.passed ? 'GEÇTİ: aday canlı puana alınabilir.' : `KALDI: ${verdict.reasons.join(' · ')}`);
+  if (!verdict.passed) { process.exitCode = 1; return; }
+  if (approve && step !== 1) throw new Error('Onay yalnız tam ölçümle verilir (--step olmadan).');
+  if (approve) { writeApproval(weights, reports); console.log('lib/approved-weights.js yazıldı. Yayın için kilit onayı ve sürüm artışı gerekir.'); }
+}
+
 async function main() {
   const arg = (name, fallback = '') => process.argv.find((value) => value.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
+  if (arg('weights')) return candidateGate(arg('weights'), { approve: process.argv.includes('--approve'), step: Number(arg('step', 1)) || 1 });
   const scopes = arg('scope') ? [arg('scope')] : ['domestic', 'foreign'];
   for (const scope of scopes) {
     const current = await runParallel({ scope, step: Number(arg('step', 1)) || 1, from: arg('from') });
@@ -235,6 +310,6 @@ async function main() {
 }
 
 if (!isMainThread && workerData?.shard) parentPort.postMessage(run(workerData));
-else if (require.main === module) main();
+else if (require.main === module) main().catch((error) => { console.error(error.message); process.exitCode = 1; });
 
-module.exports = { BUDGETS, foreignPools, domesticPools, measure, compare, run, runParallel, baselineOf, format };
+module.exports = { BUDGETS, foreignPools, domesticPools, measure, compare, run, runParallel, baselineOf, format, candidateFrom, decide, writeApproval };

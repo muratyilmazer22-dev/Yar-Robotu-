@@ -1,6 +1,13 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v352.1)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v352.2)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v352.2 · AĞIRLIK KAPISI, 2026-12-27
+- Kullanıcı onaylı ("Ağırlıkları kapıya bağla"). `scoring.js`, `parser.js`, tek ve kupon kuralları, `CORE_LOCK.json` (25) ve dondurulmuş 20 dosya **değişmedi**.
+- **Açık.** 30 eğitim + 5 doğrulama koşusu birikip Brier %2 düşünce cihazda öğrenilen genel/bağlam ağırlığı doğrudan canlı puana giriyordu; ortak model de yalnız Brier doğrulamasıyla girebiliyordu. İkisi de kör kapıyı atlıyordu.
+- **Kapı.** `resolveActiveModel` kişisel ve ortak ağırlığı artık hiç almaz; yalnız `lib/approved-weights.js` (şu an `null`) ya da `BASE_WEIGHTS`. Öğrenme sürer, sonucu adaydır; önceden öğrenilmiş ağırlık da silinmeden puandan çıkar.
+- **Ölçüm.** `npm run blind:gate -- --weights=<yedek.json> [--approve]`: canlı ağırlık ile aday aynı koşularda. Adayın eğitim günleri çıkarılır (sızıntı); dört bütçede, yerli ve yabancıda 6/6, 5/6+ ve tek isabeti düşmez, en az 200 altılı ve en az bir artış gerekir. `--approve` yalnız geçen adayı yazar; yayın için kilit onayı ve sürüm artışı gerekir.
+- **YENİ TEST:** `tests/v352-weight-gate.test.js`.
 
 ## v352.1 · ÇOK GÜNLÜ ENTEGRASYON ONARIMI, 2026-12-27
 - Kullanıcı onaylı. Puanlama, tek ve kupon kuralları, `CORE_LOCK.json` (25) ve dondurulmuş 20 dosya **değişmedi**.
