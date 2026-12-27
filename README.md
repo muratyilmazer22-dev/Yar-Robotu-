@@ -14,7 +14,7 @@ içermez, bahis veya ödeme yapmaz.
 - Tek bir yarış gününün sonucuna bakarak ağırlık, eşik veya kupon kuralı değiştirilmez.
 - Her aday değişiklik `npm run verify:multi` ile çoklu fikstür + arşiv gün/hipodrom kapısından geçirilir. Bir günü iyileştirip başka bir günü kötüleştiren değişiklik **OVERFIT** sayılır ve yayına alınmaz (`exit 1`).
 - Zorunlu hata onarımı yalnız ölçülmüş kanıt ve `CORE_LOCK.json` onayı ile yapılır.
-- Kasa koruma: 6 ayakta 3+ kaos/riskli ayak ve net banko adayı yoksa kupon ekranında ve Astra raporunda **"⛔ BUGÜN PAS GEÇ (YÜKSEK KAOS — KASA KORUMA MODU)"** uyarısı gösterilir; kupon üretimi engellenmez, yalnız oynamama tavsiyesi verilir.
+- Kasa koruma: 6 ayakta 4+ dağınık ayak (ilk-2 AGF payı %55'in altında) ve net banko adayı yoksa kupon ekranında ve Astra raporunda **"⛔ BUGÜN PAS GEÇ (YÜKSEK KAOS — KASA KORUMA MODU)"** uyarısı gösterilir; kupon üretimi engellenmez, yalnız oynamama tavsiyesi verilir.
 - Arayüz sürüm rozeti `(FROZEN)` sonekini taşır.
 
 ## Hızlı kurulum

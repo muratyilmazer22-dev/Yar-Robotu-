@@ -64,13 +64,6 @@
       "date": "2026-12-26"
     },
     {
-      "file": "lib/coupon-ladder.js",
-      "sha256": "b64f11cf05958ef0b9947c90ad6adbebdce70a2ee080a57cd74ee4eeccf7c6c9",
-      "reason": "v350.0 kullanıcı onaylı (kör testle ölçüldü): ilk iki ayağa özel 1,5 kat puan tek yasağı kaldırıldı",
-      "by": "kullanici",
-      "date": "2026-12-26"
-    },
-    {
       "file": "lib/master-audit-gate.js",
       "sha256": "b2c2c7add8409826c7de7c6127d273d9021085bb6ccd425ddccce891539cb0bc",
       "reason": "v350.0 kullanıcı onaylı (kör testle ölçüldü): ayak konumuna bağlı tek yasağı (EARLY_SINGLE_WEAK) kaldırıldı",
@@ -97,6 +90,13 @@
       "reason": "v351.0 kullanıcı onaylı: Supabase erişimi tek kapıya (lib/cloud-store.js) taşındı, PostgreSQL yolu kaldırıldı; kimlik kuralları aynı",
       "by": "kullanici",
       "date": "2026-12-26"
+    },
+    {
+      "file": "lib/coupon-ladder.js",
+      "sha256": "c770b1007bec811aee0c30af3330f266b11238cb812a2881b943f65a84ee5cdc",
+      "reason": "v352.3 kullanıcı onaylı (kör testle ölçüldü): yabancı kartta N-1 → HEPSİ adımı tek at yasağı aşamasından sonra; yeterli bütçede kuponsuz kalma onarıldı, KURAL A korunur",
+      "by": "kullanici",
+      "date": "2026-12-27"
     }
   ],
   "files": {
@@ -124,6 +124,6 @@
     "lib/learning-engine.js": "46ba76620613512a990102110e6563cee6afd17e217a8c5fea42ed741c51f210",
     "api/learning-sync.js": "ad1ace13a9b9b9ffed15dc86b182b29e225a83b6a4af7115fb4602025489ace4",
     "config/rules.json": "394dbc7ced8bb31e1daad1ce9f82119795ed96e26a8578571b2b66c6d9efff65",
-    "lib/coupon-ladder.js": "b64f11cf05958ef0b9947c90ad6adbebdce70a2ee080a57cd74ee4eeccf7c6c9"
+    "lib/coupon-ladder.js": "c770b1007bec811aee0c30af3330f266b11238cb812a2881b943f65a84ee5cdc"
   }
 }

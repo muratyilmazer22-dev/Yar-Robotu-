@@ -26,7 +26,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "c25dd8fedcf53770c00bbea7825b30eb8b5046ce7767964f9dfb72aad22d1770",
-    "index.html": "cd1ea1485bde617c5daa518a96257e52e27b05b65aaa24c424da7ece15e43557",
+    "index.html": "d70c166ce9c43ed070fb899f0720a1b8edcbae266bc5e857f2e535bcdbd11d98",
     "lib/active-track.js": "2aaea7f3df12f5e7bf570991043a3923c44c2c3036a7b6588d10503edb480ba6",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "600f0407de583695bf2a07dd7e088b38199916f166d5ae48c8404bbd62eaebc5",
@@ -41,7 +41,7 @@
     "lib/archive-scoring.js": "468716507bf1303e402c8aecab5aae22d57f7f3dc87cabd6e2611270c3a068a9",
     "lib/archive-store.js": "aaa1cce1542b8e1c61850d523c49fb210a7c6d483cadf30c2a941f4c27bf5176",
     "lib/archive-validation.js": "8d90a92ab40878fd9b16b144fddd6f875f52869e0a02bf0e55feedd351aea98f",
-    "lib/astra-orchestrator.js": "67067032e84ef743872051ead14f3ffbb7ccf5aad68b050bc64de32f033ca7c8",
+    "lib/astra-orchestrator.js": "f11bd98fbc94664a09e7b0d52ca7ab4c60f65399a6b6f80ca39b7b9df5e09085",
     "lib/audit-report.js": "7ca5f45a1a91da3b6d95632ba1c771d83d0ff127b44aacfad8e5940ae038275a",
     "lib/automatic-learning.js": "b2e7743294dfeef662c6b7e7b87718c38b7e10e2afe41226c3ea7d0a528c5db4",
     "lib/autonomous-mesh/apprentice-weight-bot.js": "c4c9add192a59621ddeeea3902c1c5d14308e461af59d212bc76ab97132a3b05",
@@ -96,7 +96,7 @@
     "lib/coupon-archive.js": "bfbb4eb8b75a08ac347e153f4cb11094325724ecfac6142d18c8c33fb4427cd5",
     "lib/coupon-context-selection.js": "91279a6ee6e99d6aca189dfb2d7e80b67b9c2e9efcd53c809a3f2679b733ba85",
     "lib/coupon-engine.js": "394a29d7b6a49b16833dc7c26db3e16b7a56b13ea96e6b905ff66e3c29146327",
-    "lib/coupon-ladder.js": "b64f11cf05958ef0b9947c90ad6adbebdce70a2ee080a57cd74ee4eeccf7c6c9",
+    "lib/coupon-ladder.js": "c770b1007bec811aee0c30af3330f266b11238cb812a2881b943f65a84ee5cdc",
     "lib/coupon-learning.js": "b9b72e9b50a33b2871d7bb103c0cde61c0d140ffcdfc9178c8c0752dbc0ff272",
     "lib/coupon-optimizer.js": "d7d057824279e741fbe8ee5f41940a14a2af73898fcb4fcfab5b6a7a68ce3b6f",
     "lib/coupon-protection.js": "81d8fbace7f20ad40c61fa7ee033b740dd7d08eacd703b6a62a8eb269872b0cd",
@@ -115,7 +115,7 @@
     "lib/error-boundary.js": "1cb5e3dc584d010494340031301b73dfa3de4cd6ec1253e5af8c8b4782ff6fa5",
     "lib/feature-flags.js": "52a16a83fd4e49d82e7a0dffa43c97fd75f5e23c91e05108aa4e2477b5a59ab0",
     "lib/foreign-bulletins.js": "3267d2ccb442d53a928a96c92d8b1ff26d61e496f945b20b6949d7df6577e9a0",
-    "lib/foreign-engine.js": "db4894338695e0e7fb32374e30bc9b63e26f8a3c6b5b561327cd160c85e0262e",
+    "lib/foreign-engine.js": "19b0a3e45d3202f81616af076affa3729b7f06f4d79cb82af73c46f51c3ff0dd",
     "lib/foreign-scoring-helper.js": "e8b1c69e24792986f18734460dc12aa611206d04f0c826c5472779cd339b94b4",
     "lib/form-parser.js": "a981c79448b488956306ef59ed45f967df158ef87a53fc69f706c67a70fdd531",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
@@ -137,7 +137,7 @@
     "lib/learning-rotation.js": "6237d7d67d87b26875417ade07f2c59a5ed7e7f8a088a643b0e862f5bff46143",
     "lib/learning-storage.js": "d71421bbf879ff52e36fba246f4f57a06c43c6ae0fe169f246798c20f5bc7373",
     "lib/live-chain.js": "ec5d4af36dbc7f3ac3ff1a79fb32e4b72b8de6d3046c6fc5cef2234c51d51364",
-    "lib/local-astra-core.js": "552b884d0fd91a0232316d3f5e2c72d6112b65dd55f98fd750fd2b1bf410c1ed",
+    "lib/local-astra-core.js": "c032e332285b1680870d9e67633afa5622bdf5cd070fe5e81fe9f126dfcaedea",
     "lib/maiden-protection.js": "ee87a39985e792209afe5715c5eb2e93d6a1fdee9eb819d4b1237b12dafc8580",
     "lib/master-audit-gate.js": "b2c2c7add8409826c7de7c6127d273d9021085bb6ccd425ddccce891539cb0bc",
     "lib/memory-compact.js": "1d414c7d63bfa178e2eae340d7aa85396d8d824f123210cb77529a4f560d3411",
@@ -205,18 +205,18 @@
     "lib/v290-orchestrator.js": "7435255eacedb4d54fffde10e1f6003b8317e9305c81c253639a4da64932fb8e",
     "lib/v309-engine.js": "0428b47741e6cd3fb791f37d47742e874307bd0c06a4b03359c39a2eefb3c454",
     "lib/v344-form-chaos.js": "a951d92b69ad1ba53c4690be39bd5587c76e613f8df43681426156a48a07791b",
-    "lib/v345-kasa-guard.js": "63e72ab71ea835fa01b95256b857ad36b5a230f3ce71bb02864b98ba87770c72",
+    "lib/v345-kasa-guard.js": "baf13c994b8261348a334b1618e7ada243456cc14d06289e0db171a4f6cd3c51",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
     "lib/walk-forward-store.js": "ba8075ccc9fc7ec092646b9cb7301727e93e458f4aee78add0d106c7a4ab590f",
     "lib/workout-bulletin.js": "5dc547985ad290d40dfaa46a32080b6bcf71b945c4900757f0d7efcea6e52e3c",
     "lib/workout.js": "4fa6421d3c46aeaf7ef9060e206e67d44c088f7672d52fc3f8e6a7de701ed778",
-    "manifest.webmanifest": "6901439566303f4b835321fca418b225e9e8be7870114785dd059be64d99ee5e",
+    "manifest.webmanifest": "3d662e49e02dccc8f193db0077b9af6b4bba27398b792feabe785e28fa093906",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
     "package.json": "9cf3bea2cc7fcb6134442007ef49746d08967d94d98b30d125c689cbbedd05fd",
     "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "ac4167b8ac3bdb84c2d85fc00c38250afd678c88ffc1b580299f3f467bd73611",
+    "script.js": "c447540fd762ca8371d71b492f48af5c53c6aa2970f11116068ed7c3cb300101",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
     "scripts/blind-gate.js": "c2b56d9dc5ed20728b8bfbf45dfcfc64b6bce36c11914616bfb7ae6f514fd4be",
@@ -240,7 +240,7 @@
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
-    "service-worker.js": "e4e33153eb8ab6466d5f759b49167635bede6af56aa5f736426a1d5634692389",
+    "service-worker.js": "370e89a72cb8569067cfcdc6125a5c227e60f2a463cc9cf2bd2dc0237a6b50fa",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -10444,6 +10444,69 @@
       "approvedBy": "kullanici",
       "date": "2026-12-27",
       "reason": "Ağırlıkları kapıya bağla: öğrenilen ağırlık kör testten geçmeden canlı puana girmez (v352.2)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "d70c166ce9c43ed070fb899f0720a1b8edcbae266bc5e857f2e535bcdbd11d98",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v352.3 kullanıcı onaylı: üç düzeltme (yabancı küçük bütçe kuponu, PAS GEÇ ölçütü 4+ dağınık ayak ve altılı başına, etkisiz yabancı pist bonusu silindi) + sürüm hizası"
+    },
+    {
+      "file": "lib/astra-orchestrator.js",
+      "sha256": "f11bd98fbc94664a09e7b0d52ca7ab4c60f65399a6b6f80ca39b7b9df5e09085",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v352.3 kullanıcı onaylı: üç düzeltme (yabancı küçük bütçe kuponu, PAS GEÇ ölçütü 4+ dağınık ayak ve altılı başına, etkisiz yabancı pist bonusu silindi) + sürüm hizası"
+    },
+    {
+      "file": "lib/coupon-ladder.js",
+      "sha256": "c770b1007bec811aee0c30af3330f266b11238cb812a2881b943f65a84ee5cdc",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v352.3 kullanıcı onaylı: üç düzeltme (yabancı küçük bütçe kuponu, PAS GEÇ ölçütü 4+ dağınık ayak ve altılı başına, etkisiz yabancı pist bonusu silindi) + sürüm hizası"
+    },
+    {
+      "file": "lib/foreign-engine.js",
+      "sha256": "19b0a3e45d3202f81616af076affa3729b7f06f4d79cb82af73c46f51c3ff0dd",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v352.3 kullanıcı onaylı: üç düzeltme (yabancı küçük bütçe kuponu, PAS GEÇ ölçütü 4+ dağınık ayak ve altılı başına, etkisiz yabancı pist bonusu silindi) + sürüm hizası"
+    },
+    {
+      "file": "lib/local-astra-core.js",
+      "sha256": "c032e332285b1680870d9e67633afa5622bdf5cd070fe5e81fe9f126dfcaedea",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v352.3 kullanıcı onaylı: üç düzeltme (yabancı küçük bütçe kuponu, PAS GEÇ ölçütü 4+ dağınık ayak ve altılı başına, etkisiz yabancı pist bonusu silindi) + sürüm hizası"
+    },
+    {
+      "file": "lib/v345-kasa-guard.js",
+      "sha256": "baf13c994b8261348a334b1618e7ada243456cc14d06289e0db171a4f6cd3c51",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v352.3 kullanıcı onaylı: üç düzeltme (yabancı küçük bütçe kuponu, PAS GEÇ ölçütü 4+ dağınık ayak ve altılı başına, etkisiz yabancı pist bonusu silindi) + sürüm hizası"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "3d662e49e02dccc8f193db0077b9af6b4bba27398b792feabe785e28fa093906",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v352.3 kullanıcı onaylı: üç düzeltme (yabancı küçük bütçe kuponu, PAS GEÇ ölçütü 4+ dağınık ayak ve altılı başına, etkisiz yabancı pist bonusu silindi) + sürüm hizası"
+    },
+    {
+      "file": "script.js",
+      "sha256": "c447540fd762ca8371d71b492f48af5c53c6aa2970f11116068ed7c3cb300101",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v352.3 kullanıcı onaylı: üç düzeltme (yabancı küçük bütçe kuponu, PAS GEÇ ölçütü 4+ dağınık ayak ve altılı başına, etkisiz yabancı pist bonusu silindi) + sürüm hizası"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "370e89a72cb8569067cfcdc6125a5c227e60f2a463cc9cf2bd2dc0237a6b50fa",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "v352.3 kullanıcı onaylı: üç düzeltme (yabancı küçük bütçe kuponu, PAS GEÇ ölçütü 4+ dağınık ayak ve altılı başına, etkisiz yabancı pist bonusu silindi) + sürüm hizası"
     }
   ]
 }
