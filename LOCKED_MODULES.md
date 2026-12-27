@@ -57,7 +57,7 @@ katman yüzünden **değişmez** (git diff sıfır).
 |---|---|---|
 | `lib/foreign-engine.js` | **İzole yabancı yarış motoru** | `isForeignRace`, `adjustedWeights` (HP %60 düşük), `scoreHorse`, `applyToRanked`, `applyToPicks`, `applyPlanPolicy`, `describe`; DOM/ağ/depolama/`Math.random` yok |
 | `tests/foreign-engine-v321.test.js` | Yabancı regresyon | Oaklawn 3–8, Penn National 1–6, Turfway Park 1–6; DIAMONDINTHEROUGH / SPLIT SUCCESS / ITWILLBEFUN / SHESASCHTICKLER kuponda; 999.99 hatasız; 4 kural pinli; yerli kart referans-eşit |
-| `tests/foreign-bots-v3211.test.js` | Mikro-robot sözleşmesi | `GnyOtoriteBot` · `SatisKalkanBot` · `IlkTayBot` · `YabanciKgsBot`: yabancı bültende **PASS**, yerli bültende **INACTIVE**; her robotun sinyali gerçek biçimli kartlarda doğrulanır |
+| `tests/foreign-bots-v3211.test.js` | Mikro-robot sözleşmesi | `GnyOtoriteBot` · `SatisKalkanBot` · `IlkTayBot` · `YabanciKgsBot` · `KulvarPistBot`: yabancı bültende **PASS**, yerli bültende **INACTIVE**; her robotun sinyali gerçek biçimli kartlarda doğrulanır |
 | `fixtures/oaklawn-park-2026-12-18-v321-sim.txt` | Fikstür | 6 koşu; Gny 3.00 / KGS 132+Gny 4.80 / 999.99 / SATIŞ; **SİMÜLASYON** (TJK HTTP 429) |
 | `fixtures/penn-national-2026-12-18-v321-sim.txt` | Fikstür | 6 koşu; AGF %49 / Gny 2.85 / HP 0; 999.99; SATIŞ; **SİMÜLASYON** |
 | `fixtures/turfway-park-2026-12-18-v321-sim.txt` | Fikstür | 6 koşu; HP 0 + Gny 4.15 / HP 0 + Gny 2.30; KGS 155; 999.99; SATIŞ; **SİMÜLASYON** |
@@ -76,15 +76,16 @@ katman yüzünden **değişmez** (git diff sıfır).
    AGF toplamı en az 50 olmalı ve `overbetRisk.preventSingle` işareti bulunmamalı. Gny şartı yoktur.
    Kaos ayağı (KURAL B), şişkin AGF favorisi ve 6+ startta hiç kazanmamış Maiden lideri, bütçe güvenli tabana yettiği sürece tek ata inmez.
 
-**Yabancı mikro-robotlar (v321.1 — `FOREIGN_ENGINE_LOCK` içinde):**
+**Yabancı mikro-robotlar (v321.1, v322.0 — `FOREIGN_ENGINE_LOCK` içinde):**
 | Robot | Görev | Orkestratör etiketi |
 |---|---|---|
 | `GnyOtoriteBot` | `Gny <= 3.50` / `<= 5.50` favori koruması; `Gny >= 900` (999.99) → AGF + Son 6 yedeği | `Gny Otorite Robotu · AKTİF` |
 | `SatisKalkanBot` | SATIŞ / MAIDEN SATIŞ / veri eksik modu → tek at yasağı, 3-5 at taraması | `Satış & Kaos Kalkanı Robotu · AKTİF` |
 | `IlkTayBot` | `HP = 0` + `Gny <= 4.50` → ceza yok, hazır tay bonusu | `İlk Tay (HP=0) Keşif Robotu · AKTİF` |
 | `YabanciKgsBot` | 60-180 gün ara + `Gny <= 6.00` → yerli KGS cezası kesilmez | `Yabancı KGS Tolerans Robotu · AKTİF` |
+| `KulvarPistBot` | 1400 m altı `St >= 11` → −2; değilse `St 2-7` → +1. Pist türü puan vermez (v352.3) | `Kulvar & Pist Uyum Robotu · AKTİF` |
 
-Dördü de yalnız `isForeign === true` kartta çalışır; yerli bültende **INACTIVE** döner ve
+Beşi de yalnız `isForeign === true` kartta çalışır; yerli bültende **INACTIVE** döner ve
 puan/kupon matematiğine dokunmaz. Durum, Kurgu ve Analiz sekmelerinin üstündeki takip
 robotu satırında (`#trackerRobotKurgu` / `#trackerRobotAnaliz`) gösterilir.
 
@@ -173,7 +174,7 @@ kalibrasyon, KURAL A/B bütçe matematiği ve birim fiyat değişmez.
 | `lib/autonomous-mesh/class-delta-bot.js` | **R19 Sınıf ve Grup Geçiş Robotu** | `SERT_GRUPTAN_GELİYOR` (+4.0), `1. DERECE BANKO ADAYI`, `SINIF_ATLAMA_TUZAĞI` (−3.5 + tek yasak). Önceki sınıf/HP alanı yoksa **sinyal yok**. |
 | `lib/autonomous-mesh/last6-context-bot.js` | **R20 Son 6 Bağlam ve Affetme Robotu** | `WEIGHTS = [1.0, 0.85, 0.70, 0.50, 0.50, 0.50]`; `YANILTICI_FORM` (farklı pist/mesafe/yaş/şehir affı), `KİLO_AVANTAJI` (+2.5). Bağlam verisi yoksa affetme yok. |
 | `lib/autonomous-mesh/trackside-micro-signal-bot.js` | **R21 Saha ve Mikro Sinyal Robotu** | 8 sinyal: `AGF_YÜKSELİŞİ` +1.5, `TAKI_DEĞİŞİKLİĞİ` +1.5, `HEDEF_YARIŞ` +2.0, `EKÜRİ_HEDEF_AT` (bilgi), KGS bantları (0-7 / 60-150 / 180+), kısa mesafe kulvarı (±1.5), DS / fazla kilo / satılık tek yasağı, `(Koşmaz)` izolasyonu. |
-| `lib/race-type-lock.js` | **RACE_TYPE_LOCK + AGF_SHIELD** | Tek (banko) yalnız Grup 1-3 / Açık / KV 6-9 / Şartlı 2-5 ve Maiden istisnası (AGF ≥ %55 + açık ara fark). Handikap 13-17 / Satış 1-4 / Şartlı 19 / Maiden → `annotateLegs` birimlere `preventSingle` yazar; `coupon-protection` bunu `noSingle` okur (taban 2). AGF ≥ %35 favorisi model lideri sabit kalacak şekilde 2. sıraya çekilir + `mustInclude` (sayaç/kolon değişmez). |
+| `lib/race-type-lock.js` | **RACE_TYPE_LOCK + AGF_SHIELD** | Koşu türünü sınıflandırır: Grup 1-3 / Açık / KV 6-9 / Şartlı 2-5 ve Maiden istisnası (AGF ≥ %55 + açık ara fark) serbest; Handikap 13-17 / Satış 1-4 / Şartlı 19 / Maiden → `annotateLegs` birimlere `preventSingle` yazar. **v350'den beri bu işaret canlı tek kararını belirlemez;** son sözü 11. bölümdeki `decideSingles` / `dominantLeader` söyler. AGF kalkanı geçerlidir: AGF ≥ %35 favorisi model lideri sabit kalacak şekilde 2. sıraya çekilir + `mustInclude` (sayaç/kolon değişmez). |
 | `tests/class-delta-r19-v324.test.js` | R19 regresyon | İzmir 20.12.2026 7. Koşu (CALL ME FREE H16→H15) ve 6. Koşu (KLEIN vs KARA BERELİ) **SİMÜLASYON** senaryoları + veri yokluğu + determinizm |
 | `tests/last6-context-r20-v324.test.js` | R20 regresyon | Ağırlıklar, bağlam affı, kilo avantajı, veri yokluğu, determinizm |
 | `tests/trackside-micro-r21-v324.test.js` | R21 regresyon | 8 sinyalin tamamı, KGS bantları, kulvar, tek yasakları, determinizm |
@@ -285,6 +286,8 @@ Bu sürümde **üç çekirdek dosya** bilinçli olarak değişti; manifest ve ki
 - `lib/coupon-protection.js` — **dominant favori**: AGF lideri ≥ %70 **ve** çekirdek puan farkı
   ≥ 12 olan **sınıflı** ayak (Maiden/Şartlı/Handikap/KV/Grup/Satış) `maxPicks: 1` ile tek ata
   iner; tasarruf zorlu/kaos ayaklara gider. Açık koşularda uygulanmaz. KURAL A/B korunur.
+  **v350'den beri tek kararını bu kural vermez** (bkz. 11. bölüm); yalnız tek kararı verilmiş ayakta
+  koruma tabanını 1 ata indirir.
 
 Kilit dışı ama onaylı yüzey: `lib/coupon-engine.js` (KAOS_AGF 25→15, KAOS_SPREAD 8→6, tek at
 etiketi), `lib/v290-locks.js` (5+ at: kaos bayrağı yoksa `wide` / "Geniş tarama"), `lib/analysis-guard.js` (`missingData` arşiv ölçütlerini de raporlar), `script.js`
