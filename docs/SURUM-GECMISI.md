@@ -2,6 +2,13 @@
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
 
+## ÖLÇÜM KAYDI · ADANA 27.12 4. KOŞU VE KUPONDA ÖNE ALMA KURALI, 2026-12-27 (sürüm değişmedi, v354.0)
+- Kullanıcı isteği: Adana 4. koşuda (Maiden/Dişi, 14 at) ANGEL SHINE neden bulunamadı? **Kod, puanlama, kupon kuralı ve canlı sistem değişmedi.**
+- **Okuma doğru.** AGF %4 (8. sıra), tek koşu (4.), KGS 36. Robotta 6., kupon sırasında 7. İki at yazan 180 TL kuponun bu ata ulaşması için ayak 7 at, kupon 630 TL olurdu. 21.11 Adana'da aynı gün, aynı mesafe, pist ve kiloda CHARM 1.16.43, ANGEL SHINE 1.18.03.
+- **Ayırt eden işaret yok (yerli 1.979 koşu, kazanan / AGF beklentisi).** Maiden'de tek koşulu at 82 / 78,7; tek koşu + 20–45 gün 32 / 29,8; favorinin ahır arkadaşı 23 / 26,5; Maiden'de 1 numaralı kulvar 48 / 46,0; ilk kez DB 56 / 46,6 (z 1,55; AGF 5. ve gerisinde 17 / 11,6, z 1,64), kanıt sayılmaz.
+- **Maiden ayağı (438).** Kazanan kupon sırasında ilk 2'de %44,7, ilk 3'te %57,1, ilk 6'da %87,0; 12+ atlı Maiden'de 30/153 kez 7. veya geride.
+- **YENİDEN ÖLÇÜLECEK ADAY: `mustInclude` öne almasını kaldırmak** (`promoteRequired`; kupon ekrandaki puan sırasını izler). 467 altılı, bugün → aday: 100 TL 11·66·155 → 13·71·170 (4/6+ p=0,004), 300 TL 26·99·228 → 23·102·238, 600 TL 34·129·276 → 34·133·287, 1200 TL 55·169·317 → 55·176·328 (6/6 · 5/6+ · 4/6+). 5/6+ farklarının hiçbiri anlamlı değil (p ≥ 0,28) ve 300 TL'de 6/6 düştüğü için **kör kapıdan geçmedi**. Kazanç Maiden dışı ayaklardan geliyor (ilk 2 %46,6 → 50,1). Yabancı kartta ölçülmedi. Dondurma bitince 27.12.2026'dan sonraki yarışlarda denenir.
+
 ## v354.0 · İZMİR DENETİMİ, 2026-12-27
 - Kullanıcı isteği: İzmir bülteninde hatalı seçimlerin kök nedeni, kapalı devre öğrenme, birim fiyat ve arayüz denetimi. **Puanlama ağırlığı, kupon kuralı, `parser.js`, `scoring.js` ve dondurulmuş dosyalar değişmedi.** Kanıt: kullanıcının buluttaki 10 kaydı (yalnız okundu) ve TJK'nın 27.12.2026 İzmir resmî program/sonuç CSV'leri.
 - **Sütun kayması yok.** Resmî CSV 772 hücre, yapıştırılan sayfa 704 hücre alan alan karşılaştırıldı (tür, mesafe, pist, kilo, HP, St, KGS, s20, Son 6, derece, antrenör). Tek fark, yapıştırmadan sonra değişen jokeyler. CSV'de iki AGF olan koşuda ikinci havuzunki okunur.
