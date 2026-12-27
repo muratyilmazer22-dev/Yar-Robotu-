@@ -3,6 +3,7 @@ const { refreshAutomaticModel } = require('../lib/automatic-learning');
 const { syncRecentTjkResults } = require('../lib/tjk-sync');
 const { MODEL_VERSION } = require('../lib/model-version');
 const { computeAndStoreWalkForward } = require('../lib/walk-forward-store');
+const { collectWorkouts } = require('../lib/workout-collector');
 
 const STEPS = new Set(['all', 'prepare', 'refresh', 'walkforward']);
 
@@ -17,7 +18,7 @@ function errorCode(error, fallback) {
   return error?.code || error?.name || fallback;
 }
 
-function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syncRecentTjkResults, walkForward = computeAndStoreWalkForward, getSecret = () => process.env.CRON_SECRET } = {}) {
+function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syncRecentTjkResults, walkForward = computeAndStoreWalkForward, collect = null, getSecret = () => process.env.CRON_SECRET } = {}) {
   return async function modelRefreshHandler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -68,6 +69,18 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syn
         failedMeetings: syncResult?.failedMeetings ?? null,
         warningCount: syncResult?.warningCount ?? null
       };
+      // Galop toplama yan iştir: TJK idman sayfasını reddederse sonuç eşitlemesi başarısız sayılmaz,
+      // ama ret burada ve günlükte açıkça görünür.
+      if (collect) {
+        const workoutStart = elapsed();
+        try {
+          const workouts = await collect();
+          steps.workouts = { ms: elapsed() - workoutStart, ok: !workouts.error, ...workouts };
+        } catch (error) {
+          steps.workouts = { ms: elapsed() - workoutStart, ok: false, error: errorCode(error, 'WORKOUT_COLLECT_FAILED') };
+        }
+        if (steps.workouts.error) console.error('[model-refresh] Workout collection stopped:', steps.workouts.error);
+      }
     }
 
     if (requested === 'walkforward') {
@@ -146,7 +159,7 @@ function createModelRefreshHandler({ refresh = refreshAutomaticModel, sync = syn
   };
 }
 
-module.exports = createModelRefreshHandler();
+module.exports = createModelRefreshHandler({ collect: collectWorkouts });
 module.exports.createModelRefreshHandler = createModelRefreshHandler;
 module.exports.isAuthorized = isAuthorized;
 module.exports.STEPS = STEPS;

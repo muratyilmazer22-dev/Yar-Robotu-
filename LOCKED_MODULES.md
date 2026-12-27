@@ -1,6 +1,6 @@
-# Kilitli Modüller — v353.0
+# Kilitli Modüller — v353.1
 
-Bu dosya, Yarış Robotu'nun **v353.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v353.1** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -349,3 +349,10 @@ okuduğu alan gelmediği için etkisi 0'dır (`waiting-for-data`): `class-delta`
 ve idman tablosunun alanları `scoring.js` alan listesinde yoktur), `pace-style` (hiçbir bülten stil yazmaz) ve
 `bulletin-drift` (iki ayrı okuma anı karşılaştırılmaz). 1f bölümündeki R22, R25, R26 ile 1e'deki R19 satırları bu yüzden bugün puana etki etmez.
 Bu alanlar ancak `npm run blind:gate` geçerse bağlanır.
+
+## 16. v353.1 — Galop arşivi
+
+| Dosya | Rol | Sözleşme |
+|---|---|---|
+| `lib/workout-archive.js` | Galop kayıtlarını paketler, birleştirir, kapsamını sayar | Saf; puanlama zinciri ve kör kapı okumaz; yarıştan sonraki veya tarihsiz idman yazılmaz |
+| `lib/workout-collector.js` | Günlük görevde eksik toplantıların idmanını Supabase'e yazar | Günde en çok 6 toplantı; ilk 429'da durur ve bildirir; sonuç eşitlemesini etkilemez |
