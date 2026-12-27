@@ -2,6 +2,19 @@
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
 
+## ÖLÇÜM ADAYI · EN İYİ DERECELİ VETERAN + SİNYAL 13–17 ÖLÇÜMÜ, 2026-12-27 (sürüm değişmedi, v356.1)
+- Kullanıcı isteği: iki dönemde birden kanıtlanan sinyal canlıya, hiçbiri kanıtlanmazsa yalnız en güçlü aday ölçüm aracına. **Hiçbiri kanıtlanmadı; canlı puan, sıralama, tek ve kupon değişmedi.**
+- **Ölçüm.** 1.961 yerli koşu, 467 altılı; Dönem 1 = 1 Eylül – 28 Ekim, Dönem 2 = 29 Ekim – 25 Aralık. "Beklenen" AGF payına göredir; payın kalibrasyonu öteki dönemden alındı. İşaretli at, tek yazılmayan ayakta liderin arkasına alındı.
+  - S13 (AGF 5+ sıra, %3–10, favoriden ≥ 2 sn hızlı): 310 at, 21 kazanan, beklenen 18,3. 300 TL 6/6: 14 → 15 ve 17 → 16.
+  - S14 (8+ yaş, HP 85+, en iyi derece): 40 at, 7 kazanan, beklenen 4,8 (D1 2/2,4 · D2 5/2,4). 6/6 hiçbir bütçede değişmedi.
+  - S15 (favori ≥ 60 kg, rakip ≤ 55 kg ve ≥ 5 kg hafif, en iyi derece ya da s20 = 20): 75 at, 7 kazanan, beklenen 5,7. Dört bütçede 6/6 kayıplı ya da aynı.
+  - S16 (Şanlıurfa, Diyarbakır, Elazığ; saha medyanı 60 kg, at 55–58 kg, derece ilk 3): 27 at, 3 kazanan, beklenen 2,1. Kupon etkisi yok.
+  - S17 (KV/Grup, AGF ≤ %5 ikinci eküri, ekürisinden iyi derece): 18 at, 1 kazanan, beklenen 0,5. 6/6 düştü.
+  - Örnek verilen 7 atın hiçbiri o koşuyu kazanmadı.
+- **Aday `veteran-best-time` (S14).** Seçilme nedeni: 6/6'yı hiçbir dönemde düşürmüyor ve 300–600 TL'de 5/6+ artıyor (S16 da düşürmüyor ama kupona etkisi yok). Kanıt değil, örnek 40 at. Eski dönem, canlı → aday (6/6 · 5/6+): 100 TL 16·77 aynı; 300 TL 31·117 → 31·118; 600 TL 44·143 → 44·145; 1200 TL 60·186 → 60·185.
+- **Kod.** Yerli adaylar `DOMESTIC_CANDIDATES` tablosunda; aynı gün okuyucusu ve karar kuralı. Komut: `npm run blind:gate -- --candidate=veteran-best-time`.
+- **Bağlam katmanı zaten var.** `lib/contextual-reasoning.js` yalnız gerekçe yazar; `lib/maiden-protection.js` tek yasağı `live-chain.decideSingles` ile sonradan yeniden verilen tek kararında kaybolur (v350, ölçülerek); `lib/chaos-legs.js` işareti tek kararına girer. Yeni bağlam kuralı aynı kör kapıdan geçer.
+
 ## ÖLÇÜM ADAYI · YERLİ MAIDEN TEK YASAĞI + 12 SİNYAL ÖLÇÜMÜ, 2026-12-27 (sürüm değişmedi, v356.1)
 - Kullanıcı onayı: "Maiden adayını ekle". **Değişen: `scripts/blind-gate.js`, yeni `scripts/domestic-meetings.js`, test, belge ve özetin parmak izi. Canlı puan, sıralama, tek, kupon, dondurulmuş dosyalar ve `CORE_LOCK.json` değişmedi.**
 - **Kural (sabit).** Yalnız yerli Maiden: AGF favorisi (≥ %35) derecesizse veya sahanın en iyi derecesinden ≥ 1,5 sn yavaşsa o ayak tek yazılmaz. At sırası değişmez.
@@ -11,7 +24,7 @@ Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sür�
 - **Yeni gün okuyucusu.** 23–25 Aralık resmî dosyaları fikstürle birebir aynı okundu: 46/46 koşu, 46/46 çırak kaydı, 11/11 ikramiye.
 - **Aynı turda yerlide ölçülen öteki sinyaller, hiçbiri iki dönemde birden kanıtlı 6/6 artışı vermedi:** koşmaz sonrası derece + HP lideri; ganyanı favoriden düşük at (gerçek ama kapanış oranı, altılı yatarken bilinmez); ıslakta hafif apranti; ekürinin ikinci atı (piyasa çifti birlikte doğru fiyatlıyor); favoriden 1+ sn iyi derece; KGS 150–300 + HP lideri; KGS > 365 + s20 = 20; sentetikte HP + derece lideri; aynı antrenörden 2+ at; satış koşusunda derece + hafif kilo; ıslakta derece + hafif kilo. Bunların 220 ikili/üçlü birleşimi de 300 TL'de geçmedi.
 - **Veri sınırı.** Pist durumu 1.990 koşunun 866'sında var, ıslak/sulu kum 57 koşu; `(Satılık)` etiketi arşivde yok.
-- **Yeni test:** `tests/maiden-no-single-candidate.test.js`.
+- **Yeni test:** `tests/domestic-candidates.test.js`.
 
 ## ÖLÇÜM ADAYI · YABANCI FORM DÜZELTMESİ, 2026-12-27 (sürüm değişmedi, v356.1)
 - Kullanıcı onayı: "Adayı ölçüme ekle". **Değişen: `scripts/blind-gate.js`, yeni `scripts/foreign-cards.js`, test, belge ve özetin parmak izi. Canlı puan, sıralama, tek, kupon, dondurulmuş dosyalar ve `CORE_LOCK.json` değişmedi.**

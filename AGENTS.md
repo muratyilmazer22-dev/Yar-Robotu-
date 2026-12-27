@@ -53,7 +53,7 @@ Vanilla JS (UMD) + Vercel. Akış: `parser.js` → `scoring.js` → `lib/live-ch
 ## Komutlar
 - `npm run dev` yerel sunucu · `npm test` · `npm run build` · `npm run smoke` · `npm run test:golden`
 - `npm run core:verify` / `lock:verify` kilitler. Onay: `node scripts/core-lock.js --approve --file … --reason … --by …` ve `node scripts/lock-system.js --approve "<gerekçe>" --by "<onaylayan>"`.
-- `npm run blind:gate -- --candidate=foreign-form` (yabancı form) ve `--candidate=maiden-no-single` (yerli, derecesiz Maiden favorisine tek yok): adaylar canlıda yok, 28 Aralık'tan sonrası sınanır, eşikleri değiştirilmez.
+- `npm run blind:gate -- --candidate=foreign-form` (yabancı form) ve `maiden-no-single` (yerli, derecesiz Maiden favorisine tek yok), `veteran-best-time` (yerli, zayıf): adaylar canlıda yok, 28 Aralık'tan sonrası sınanır, eşikleri değiştirilmez.
 - `npm run blind:gate` · `blind:summary` · `workout:gate` · `coupon:gate` · `model:gate` · `gate:summary` (arşiv değişince özet yenilenir).
 - `npm run ui:health` · `ui:health:browser` · `verify:engine` · `v290:health`
 - `npm run import:tjk -- --from=… --to=…` · `npm run archive:export` (Supabase → yerleşik dosya)

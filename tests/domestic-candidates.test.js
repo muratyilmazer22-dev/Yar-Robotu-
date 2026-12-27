@@ -1,4 +1,4 @@
-// Yerli Maiden tek yasağı adayı yalnız ölçülür: canlıya bağlı değildir, başka ayağa dokunmaz, sonuca bakmaz.
+// Yerli adaylar yalnız ölçülür: canlıya bağlı değildir, başka ayağa dokunmaz, sonuca bakmaz.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -13,8 +13,9 @@ const fixture = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, 'fixt
 
 test('eşikler ve başlangıç günü sabit; canlı kod adayı tanımıyor', () => {
   assert.deepEqual({ ...gate.MAIDEN_NO_SINGLE }, { name: 'maiden-no-single', minAgf: 35, slowBy: 1.5, from: '2026-12-28' });
+  assert.deepEqual({ ...gate.VETERAN_BEST_TIME }, { name: 'veteran-best-time', minAge: 8, minHp: 85, from: '2026-12-28' });
   const live = ['script.js', 'index.html', 'service-worker.js', 'scoring.js', ...fs.readdirSync(path.join(root, 'lib'), { recursive: true }).filter((file) => file.endsWith('.js')).map((file) => `lib/${file}`)];
-  for (const file of live) assert.doesNotMatch(fs.readFileSync(path.join(root, file), 'utf8'), /maiden-no-single|MAIDEN_NO_SINGLE/, file);
+  for (const file of live) assert.doesNotMatch(fs.readFileSync(path.join(root, file), 'utf8'), /maiden-no-single|MAIDEN_NO_SINGLE|veteran-best-time|VETERAN_BEST_TIME/, file);
 });
 
 test('tuzak: yalnız Maiden, AGF ≥ %35, derecesiz ya da en az 1,5 sn yavaş favori', () => {
@@ -54,6 +55,42 @@ test('yalnız tuzak ayak tek olmaktan çıkar; sonuçlar silinince kupon aynı k
     if (pool.date === DAY) assert.deepEqual(numbers(gate.couponOf(blank.get(pool.key), 300, NAME)), after, pool.key);
   }
   assert.ok(banned > 0 && kept > 0, `${pools.length} altılı, ${banned} yasak, ${kept} tek`);
+});
+
+test('veteran: 8+ yaş, HP 85+, sahanın en iyi derecesi ve AGF favorisi değil', () => {
+  const race = (veteran, extra = []) => ({ horses: [{ number: 1, agf: 40, age: 4, handicapPoints: 90, bestTime: '1.17.00' }, { number: 2, agf: 10, age: 8, handicapPoints: 85, bestTime: '1.16.00', ...veteran }, ...extra] });
+  const numbers = (...args) => gate.veteransOf(race(...args))?.numbers ?? null;
+  assert.deepEqual(gate.veteransOf(race({})), { numbers: [2], share: 0.2 });
+  assert.equal(numbers({ age: 7 }), null);
+  assert.equal(numbers({ handicapPoints: 84 }), null);
+  assert.equal(numbers({ bestTime: '1.17.01' }), null);
+  assert.equal(numbers({ bestTime: '' }), null, 'derecesi olmayan at en hızlı sayılmaz');
+  assert.equal(numbers({ agf: 50 }), null, 'favori zaten önde');
+  assert.equal(numbers({ scratched: true }), null);
+  assert.deepEqual(numbers({}, [{ number: 3, agf: 5, age: 10, handicapPoints: 88, bestTime: '1.16.00' }]), [2, 3]);
+});
+
+test('veteran yalnız kendi ayağında liderin arkasına geçer; tekler ve canlı kupon değişmez', () => {
+  const VETERAN = gate.VETERAN_BEST_TIME.name;
+  const DAYS = ['2026-12-17', '2026-12-24'];
+  const pools = gate.domesticPools(fixture, '', (date) => DAYS.includes(date)).pools;
+  const order = (coupon) => coupon.picks.map((pick) => pick.ranked.map((unit) => Number(unit.number)));
+  let lifted = 0;
+  for (const pool of pools) {
+    const live = gate.couponOf(pool, 300);
+    const next = gate.couponOf(pool, 300, VETERAN);
+    order(live).forEach((before, index) => {
+      const after = order(next)[index];
+      const veterans = gate.veteransOf(pool.legs[index].race)?.numbers || [];
+      assert.equal(live.picks[index].count === 1, next.picks[index].count === 1, pool.key);
+      if (JSON.stringify(before) === JSON.stringify(after)) return;
+      lifted += 1;
+      assert.ok(veterans.includes(after[1]) && after[0] === before[0], pool.key);
+      assert.deepEqual(after.filter((number) => !veterans.includes(number)), before.filter((number) => !veterans.includes(number)));
+    });
+    assert.deepEqual(order(gate.couponOf(pool, 300)), order(live), 'aday canlı seçimleri yerinde değiştirmez');
+  }
+  assert.ok(lifted > 0, `${pools.length} altılı`);
 });
 
 test('yerli toplantı okuma: sonuç yok ya da eksik ve okunamadı ayrı bildirilir', async () => {
