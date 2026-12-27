@@ -376,3 +376,4 @@ Dondurulmuş 20 dosya, `CORE_LOCK.json` ve ağırlıklar değişmedi.
 |---|---|---|
 | `lib/race-context.js`, `lib/intelligence/support.js` → `jockeyKey` | **Jokey arama anahtarı** | Yalnız adın sonundaki çırak ekini (AP / Apranti) atar; görünen ad, kilo ve çırak kuralları değişmez |
 | `fixtures/blind/apprentices.json.gz` | Kör testte çırak binişleri | Resmî programdan; yalnız puanlanan koşuya eklenir, geçmişe eklenmez |
+| `scripts/blind-gate.js` → `FOREIGN_FORM`, `scripts/foreign-cards.js` | **Ölçüm adayı** (yabancı form düzeltmesi) | Canlı kod adayı tanımaz. Katsayı (0,017) ve başlangıç günü (2026-12-28) sonuca bakıp değiştirilmez; canlıya alma kullanıcı onayı ister |

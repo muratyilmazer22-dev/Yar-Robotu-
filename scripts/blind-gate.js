@@ -21,6 +21,9 @@
 // İdman: npm run workout:gate [-- --workouts=<yedek.json>]
 // Galop arşivi olan toplantılar iki kez ölçülür: idmansız ve canlıdaki yapıştırma yoluyla idmanlı.
 // Fikstürden sonraki günlerin sonucu resmî arşivden gelir. Yalnız ölçer; puana ve onay dosyasına yazmaz.
+//
+// Yabancı form adayı: npm run blind:gate -- --candidate=foreign-form
+// Yalnız bu araçta yaşar; canlı kupona bağlı değildir (aşağıda FOREIGN_FORM).
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -54,6 +57,12 @@ const liveWeights = () => modelSelection.resolveActiveModel({ approved: approved
 const BUDGETS = [100, 300, 600, 1200];
 const MIN_MASS = 50;
 const POST_RACE = ['time', 'margin', 'marginLengths', 'finishPosition', 'speed', 'basicSpeed', 'speedRating'];
+
+// ADAY, canlıda YOK. Yabancı kartta piyasa son forma fazla değer veriyor: düzeltilmiş AGF =
+// AGF × e^(−rate × (atın form puanı − sahanın form ortalaması)). Yalnız dağıtım sırasına girer; tek yazılan
+// ayak ve tek kararı aynen kalır. Katsayı 1 Eylül - 24 Aralık fikstüründen öğrenildi ve sabittir: o dönemdeki
+// artış kanıt sayılmaz, karar yalnız `from` gününden sonraki kartlarla verilir. İkisi de sonuca bakıp değiştirilmez.
+const FOREIGN_FORM = Object.freeze({ name: 'foreign-form', rate: 0.017, from: '2026-12-28' });
 
 const read = (name) => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, 'fixtures', 'blind', name))));
 const numberOf = (horse) => Number(horse?.number ?? horse?.horseNumber ?? horse?.no);
@@ -197,25 +206,57 @@ function domesticPools(data, from, keep = () => true, weights = liveWeights(), w
   return { pools, races };
 }
 
-function couponOf(pool, budget) {
+function formFactor(ranked) {
+  const formOf = (horse) => (Number.isFinite(horse?.features?.form) ? horse.features.form : null);
+  const known = ranked.map(formOf).filter((value) => value !== null);
+  const mean = known.reduce((sum, value) => sum + value, 0) / (known.length || 1);
+  return (horse) => (formOf(horse) === null ? 1 : Math.exp(-FOREIGN_FORM.rate * (formOf(horse) - mean)));
+}
+
+// Tek ayak canlı AGF ile belirlenir ve düzeltilmez; yoksa kaos eşiği kayıp tek kararını değiştirirdi.
+function correctForm(picks, legs, options) {
+  const { soft } = ladder.build(picks, options);
+  return picks.map((pick, index) => {
+    if (soft[index] === 1) return pick;
+    const factor = formFactor(legs[index].ranked);
+    return { ...pick, ranked: pick.ranked.map((unit) => (Number.isFinite(unit.agf) ? { ...unit, agf: unit.agf * factor(unit) } : unit)) };
+  });
+}
+
+// Kupondan bağımsız ve daha duyarlı ölçü: düzeltme, kazanan ata AGF'den yüksek pay veriyor mu? log(yeni pay / AGF payı)
+function formSignal(ranked, winners) {
+  const factor = formFactor(ranked);
+  const share = (weightOf) => {
+    const total = ranked.reduce((sum, horse) => sum + weightOf(horse), 0);
+    return ranked.filter((horse) => winners.includes(numberOf(horse))).reduce((sum, horse) => sum + weightOf(horse), 0) / total;
+  };
+  const market = (horse) => Math.max(0.3, Number(horse.agf) || 0);
+  const gain = Math.log(share((horse) => market(horse) * factor(horse)) / share(market));
+  return Number.isFinite(gain) ? gain : null;
+}
+
+function couponOf(pool, budget, candidate = null) {
   const byRace = new Map(pool.legs.map((leg) => [leg.race, leg.ranked]));
   const built = withBots(() => liveChain.picks(pool.legs.map((leg) => leg.race), { rankOf: (race) => byRace.get(race), foreignOf: () => pool.foreign }));
   if (built.error) return null;
-  const picks = pool.foreign ? foreignEngine.applyToPicks(built.openLegs, built.picks, {}) : built.picks;
-  const planned = ladder.plan(picks, budget, pool.unit, { mode: 'form', fullFill: true, foreign: pool.foreign });
+  const options = { mode: 'form', fullFill: true, foreign: pool.foreign };
+  const live = pool.foreign ? foreignEngine.applyToPicks(built.openLegs, built.picks, {}) : built.picks;
+  const picks = candidate === FOREIGN_FORM.name && pool.foreign ? correctForm(live, pool.legs, options) : live;
+  const planned = ladder.plan(picks, budget, pool.unit, options);
   return planned.ok ? planned : null;
 }
 
-function measure({ pools, races }) {
-  const result = { races: {}, budgets: {} };
+function measure({ pools, races }, candidate = null) {
+  const result = { races: {}, budgets: {}, signal: {} };
   for (const race of races) {
     const winners = race.winners();
     if (winners?.length) result.races[race.key] = race.ranked.findIndex((horse) => covers(horse, winners)) + 1;
+    if (winners?.length && candidate === FOREIGN_FORM.name) result.signal[race.key] = formSignal(race.ranked, winners);
   }
   for (const budget of BUDGETS) {
     result.budgets[budget] = {};
     for (const pool of pools) {
-      const coupon = couponOf(pool, budget);
+      const coupon = couponOf(pool, budget, candidate);
       const winners = pool.winners();
       if (!coupon || winners.some((list) => !list?.length)) continue;
       const hit = coupon.picks.map((pick, index) => pick.ranked.slice(0, pick.count).some((unit) => covers(unit, winners[index])));
@@ -270,9 +311,10 @@ function run(options = {}) {
   const [part, parts] = options.shard || [0, 1];
   const excluded = new Set(options.exclude || []);
   const data = scope === 'foreign'
-    ? foreignPools(read('foreign-cards.json.gz').filter((card, index) => card.date >= (options.from || '') && index % parts === part && !excluded.has(card.date)), options.step || 1, options.weights)
+    ? foreignPools((options.cards || read('foreign-cards.json.gz')).filter((card, index) => card.date >= (options.from || '') && index % parts === part && !excluded.has(card.date)), options.step || 1, options.weights)
     : domesticPools(read('domestic-rows.json.gz'), options.from || '', (date) => Number(date.slice(-2)) % parts === part && !excluded.has(date), options.weights);
-  return measure(data);
+  // Aday, canlı kuponla aynı sıralamadan ölçülür: `live` aynı kartların bugünkü kuponudur.
+  return options.candidate ? { ...measure(data, options.candidate), live: measure(data) } : measure(data);
 }
 
 // Aynı ölçüm, kartlar süreçlere bölünerek. Kartlar birbirinden bağımsızdır; sonuç birebir aynıdır.
@@ -283,11 +325,13 @@ async function runParallel(options = {}) {
     worker.once('message', resolve);
     worker.once('error', reject);
   })));
-  return results.reduce((all, item) => {
+  const merge = (items) => items.reduce((all, item) => {
     Object.assign(all.races, item.races);
+    Object.assign(all.signal, item.signal);
     for (const budget of BUDGETS) all.budgets[budget] = { ...all.budgets[budget], ...item.budgets[budget] };
     return all;
-  }, { races: {}, budgets: {} });
+  }, { races: {}, budgets: {}, signal: {} });
+  return options.candidate ? { ...merge(results), live: merge(results.map((item) => item.live)) } : merge(results);
 }
 
 function baselineOf(scope) {
@@ -370,13 +414,13 @@ async function candidateGate(file, { approve = false, step = 1 } = {}) {
 async function workoutGate({ records, extraRows }) {
   const without = await runParallel({ workouts: { records, extraRows, attach: false } });
   const report = compare(await runParallel({ workouts: { records, extraRows, attach: true } }), without);
-  return { report, enough: report.budgets[300].pools >= MIN_POOLS, ...decideWorkouts(report) };
+  return { report, enough: report.budgets[300].pools >= MIN_POOLS, ...decideProven(report) };
 }
 
 // Rastgele üretilen idman bile 467 altılıda tek bir hücreyi p=0,04 ile artırdı. Bu yüzden "biri artsın"
 // yetmez: artışlardan en az biri, bütçe × (6/6, 5/6+) karşılaştırma sayısına göre düzeltilmiş anlamlı olmalı.
-function decideWorkouts(report) {
-  const { reasons } = decide({ domestic: report }, ['domestic']);
+function decideProven(report, scope = 'domestic') {
+  const { reasons } = decide({ [scope]: report }, [scope]);
   const limit = 0.05 / (BUDGETS.length * 2);
   const proven = BUDGETS.some((budget) => ['p6', 'p5'].some((key) => {
     const { wins, losses, p } = report.budgets[budget][key];
@@ -403,8 +447,43 @@ async function workoutMain(backup) {
   if (!result.passed) process.exitCode = 1;
 }
 
+// Aynı kartlar: canlı kupon → form düzeltmeli kupon. `cards` verilmezse fikstür ölçülür.
+async function formGate(cards) {
+  const measured = await runParallel({ scope: 'foreign', candidate: FOREIGN_FORM.name, ...(cards ? { cards } : {}) });
+  const report = compare(measured, measured.live);
+  const gains = Object.values(measured.signal).filter((value) => value !== null);
+  const mean = gains.reduce((sum, value) => sum + value, 0) / (gains.length || 1);
+  const deviation = Math.sqrt(gains.reduce((sum, value) => sum + (value - mean) ** 2, 0) / Math.max(1, gains.length - 1));
+  const signal = { races: gains.length, mean, z: deviation ? mean / (deviation / Math.sqrt(gains.length)) : 0 };
+  return { report, signal, enough: report.budgets[300].pools >= MIN_POOLS, ...decideProven(report, 'foreign') };
+}
+
+async function formMain() {
+  // Tembel yükleme: normal kör test ağa çıkmaz.
+  const { loadForeignCards } = require('./foreign-cards');
+  const print = (title, { report, signal }) => {
+    console.log(`${title}\nCanlı → form düzeltmesi · ${format('foreign', report)}`);
+    console.log(`  form sinyali · ${signal.races} koşu · kazananın payı koşu başına ${signal.mean >= 0 ? '+' : ''}${(signal.mean * 100).toFixed(2)} (log ×100) · z ${signal.z.toFixed(2)}`);
+  };
+  print('ESKİ DÖNEM: katsayı buradan öğrenildi, kanıt değildir', await formGate());
+  const to = require('../lib/race-dates').todayInTurkey(new Date());
+  if (to < FOREIGN_FORM.from) { console.log(`YENİ VERİ YOK: sınama ${FOREIGN_FORM.from} yarışlarıyla başlar.`); return; }
+  const venues = [...new Set(read('foreign-cards.json.gz').map((card) => card.venue))];
+  const { cards, failed, waiting } = await loadForeignCards({ from: FOREIGN_FORM.from, to, venues });
+  console.log(`Yeni yabancı kart: ${cards.length} · sonucu henüz yok ${waiting.length} · okunamayan ${failed.length} (${FOREIGN_FORM.from} – ${to}; eski dönemdeki ${venues.length} hipodrom aranır)`);
+  if (failed.length) { console.log(`ÖLÇÜM EKSİK, karar verilmez. İlk hata: ${failed[0]}`); process.exitCode = 1; return; }
+  if (!cards.length) { console.log('YENİ VERİ YOK.'); return; }
+  const result = await formGate(cards);
+  print('YENİ DÖNEM: formülün hiç görmediği yarışlar', result);
+  if (!result.enough) { console.log(`VERİ YETERSİZ: ${result.report.budgets[300].pools}/${MIN_POOLS} altılı; bu sayılarla karar verilmez.`); return; }
+  console.log(result.passed ? 'GEÇTİ: canlıya almak için kullanıcı onayı gerekir.' : `KALDI: ${result.reasons.join(' · ')}`);
+  if (!result.passed) process.exitCode = 1;
+}
+
 async function main() {
   const arg = (name, fallback = '') => process.argv.find((value) => value.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
+  if (arg('candidate') === FOREIGN_FORM.name) return formMain();
+  if (arg('candidate')) throw new Error(`Bilinmeyen aday: ${arg('candidate')}. Tanımlı aday: ${FOREIGN_FORM.name}`);
   if (arg('weights')) return candidateGate(arg('weights'), { approve: process.argv.includes('--approve'), step: Number(arg('step', 1)) || 1 });
   if (arg('workouts') || process.argv.includes('--workouts')) return workoutMain(arg('workouts'));
   const scopes = arg('scope') ? [arg('scope')] : ['domestic', 'foreign'];
@@ -419,4 +498,4 @@ async function main() {
 if (!isMainThread && workerData?.shard) parentPort.postMessage(run(workerData));
 else if (require.main === module) main().catch((error) => { console.error(error.message); process.exitCode = 1; });
 
-module.exports = { BUDGETS, foreignPools, domesticPools, measure, compare, run, runParallel, baselineOf, format, candidateFrom, decide, writeApproval, workoutIndex, attachWorkouts, workoutGate, decideWorkouts };
+module.exports = { BUDGETS, foreignPools, domesticPools, measure, compare, run, runParallel, baselineOf, format, candidateFrom, decide, writeApproval, workoutIndex, attachWorkouts, workoutGate, decideProven, FOREIGN_FORM, couponOf, formSignal, formGate };

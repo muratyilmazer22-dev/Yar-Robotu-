@@ -2,6 +2,16 @@
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
 
+## ÖLÇÜM ADAYI · YABANCI FORM DÜZELTMESİ, 2026-12-27 (sürüm değişmedi, v356.1)
+- Kullanıcı onayı: "Adayı ölçüme ekle". **Değişen: `scripts/blind-gate.js`, yeni `scripts/foreign-cards.js`, test, belge ve özetin parmak izi. Canlı puan, sıralama, tek, kupon, dondurulmuş dosyalar ve `CORE_LOCK.json` değişmedi.**
+- **Formül (sabit).** Yalnız yabancı kart, tek yazılmayan ayaklar: `AGF × e^(−0,017 × (form puanı − sahanın form ortalaması))`, dağıtımdan hemen önce. Neden: AGF sabitken yabancıda form katkısı z −6,5; piyasa son forma fazla değer veriyor.
+- **Komut:** `npm run blind:gate -- --candidate=foreign-form`. Önce eski dönemi, sonra 28 Aralık 2026'dan bugüne resmî TJK dosyalarını ölçer (yalnız fikstürdeki 49 hipodrom aranır). 200 altılıdan azında veya okunamayan dosya varsa karar vermez. Geçmesi için hiçbir bütçede 6/6, 5/6+ ve tek isabeti düşmemeli, en az bir artış p < 0,0063 olmalı.
+- **Eski dönem, canlı → aday (1.045 altılı, 6/6 · 5/6+; katsayı buradan öğrenildi, kanıt değildir).** 100 TL 39·216 → 47·209; 300 TL 78·341 → 89·343 (6/6 p=0,035); 600 TL 114·435 → 116·456; 1200 TL 172·548 → 180·555. Tek 316/573 aynı. Geri dönüş %56 → 72,4; 45 → 55,5; 43,4 → 42; 49,3 → 51,2. 100 TL'de 5/6+ düştüğü için aday bu dönemde de kapıdan geçmez. Form sinyali 4.537 koşuda z 6,12.
+- **Düzeltme.** İlk denemede düzeltilmiş AGF tek ayakların kaos eşiğini de kaydırıyor, tek 573 → 517'ye düşüyordu. Araç tek ayakları canlı AGF ile belirler ve onlara dokunmaz.
+- **Yabancı resmî dosya.** Adreste hipodrom boşluksuz yazılır (`TampaBayDownsABD`). 628 fikstür kartının 607'sinde sonuç dosyası dolu ve program metni birebir aynı. Kazanan `GANYAN(n)` satırından okunur.
+- **Bilinen fikstür eksiği (düzeltilmedi).** 48 yabancı kartta altılı ikramiyesi boş: TJK tek altılılı kartta "1." yazmadan `6'LI GANYAN` basar, fikstür onu almamış. İsabet sayılarını etkilemez, yabancı geri dönüş yüzdesi bu altılılar olmadan hesaplanır.
+- **Yeni test:** `tests/foreign-form-candidate.test.js`.
+
 ## v356.1 · ÇIRAK JOKEY GEÇMİŞİ, 2026-12-27
 - Kullanıcı isteği: "Çırak hatasını düzelt". Ağırlık, tek ve kupon kuralı değişmedi; çırak binen atların jokey ölçütü artık dolu olduğu için puan biraz oynar.
 - **Hata.** Program ve TJK sayfası "E.AKPINAR AP", resmî sonuç arşivi "E.AKPINAR" yazar. Ad birebir arandığı için çırağın geçmişi boş kalıyordu. At-jokey uyumu (`lib/jockey-pair.js`) eki zaten atıyordu.
