@@ -15,7 +15,7 @@ manifest **aynı commit'te** bilinçli olarak güncellenir; aksi hâlde `npm run
 | `parser.js` | Metin → JSON | `parseRacesDetailed`, `parseBulletinMetadata`, `canonicalRaceType`; 999.99/0/`-` oran null; `oddsRaw` taşınır. **v350:** start hücresi `12 - DS` okunur, `SCRATCHED` satırı kartı bloke etmez |
 | `lib/parser-guard.js` | **Strict Parser & Normalizer (tek giriş katmanı)** | `guard(input, options)`, `guardWithRetry`; geçersiz HP/s20/İdman/AGF/oran null; ganyan `-` koşmaz; tek üyeli eküri eküri değil. **v320.1:** `isAgfContinuationLine`, `mergeAgfContinuationLines`, `hasPublishedMarket` (yayınlanmış AGF `%0` veridir; 999.99 yer tutucu değildir) — çift AGF devam satırı yarım kopyalama sayılmaz |
 | `lib/master-audit-gate.js` | Baş orkestratör son onay kilidi | `evaluate`, `run`; **1 at/ayak güvenli yedek mod YOK**; onarım yetmezse başlangıç planı korunur, `degraded` UYARI. **v350:** ayak konumuna bağlı tek yasağı kaldırıldı |
-| `scoring.js` | Puanlama çekirdeği | 22 özellik, `CORE_WEIGHT_CONFIG`, piyasa 0,35/0,65 (yerli) · 0,90/0,10 (yabancı), `PROBABILITY_SHRINK`; **v330:** `En İyi D.` timeFit vekili `globalThis.RACE_TIMEFIT_BESTTIME_PROXY` arkasında, **varsayılan KAPALI**, ±12 tavan (38-62) |
+| `scoring.js` | Puanlama çekirdeği | 23 ölçüt (14'ü ağırlıklı, 9'unun ağırlığı 0), `CORE_WEIGHT_CONFIG`, piyasa 0,35/0,65 (yerli) · 0,90/0,10 (yabancı), `PROBABILITY_SHRINK`; **v330:** `En İyi D.` timeFit vekili `globalThis.RACE_TIMEFIT_BESTTIME_PROXY` arkasında, **varsayılan KAPALI**, ±12 tavan (38-62) |
 | `lib/coupon-protection.js` | Canlı kupon çekirdeği | `rankUnits → buildLeg → legsToPicks → planProtected`; KURAL A/B, banko kilidi. **v330:** taban/doğrulama `chaos.numericFlags` (dağınıklık + tek at yasağı), **etiket** yalnız `chaos.flags` (gerçek dağınıklık) — sayaçlar birebir |
 | `lib/pipeline.js` | Tek orkestratör | `buildCouponLeg → legsToPicks → planCoupon`; aşama izolasyonu |
 | `lib/column-allocation.js` | KURAL A dağıtıcı | `stepList`, `allocate`, `fillAllocate` |
@@ -71,8 +71,10 @@ katman yüzünden **değişmez** (git diff sıfır).
 3. **KGS yumuşatma:** 60+ gün ara cezası %75 azaltılır; 60–180 gün ve `Gny <= 6.00` ise ceza
    kesilmez.
 4. **Veri eksik / satış kalkanı:** bu ayaklar "Daha net ayak"/"Tek" sınıfına girmez; bütçe
-   elverdikçe en az 3–4 at taranır. Tek/Banko yalnız aynı anda `Gny <= 2.20` ve `AGF >= %35`
-   olan baskın lider için değerlendirilir (KURAL B/kaos ayağı yine tek ata inmez).
+   elverdikçe en az 3–4 at taranır. Tek/Banko istisnası `dominantLeader`: sıra lideri aynı zamanda
+   AGF lideri olmalı, koşudaki AGF toplamının en az **%55**'ini taşımalı (`DOMINANT_AGF_MIN = 55`),
+   AGF toplamı en az 50 olmalı ve `overbetRisk.preventSingle` işareti bulunmamalı. Gny şartı yoktur.
+   Kaos ayağı (KURAL B), şişkin AGF favorisi ve 6+ startta hiç kazanmamış Maiden lideri, bütçe güvenli tabana yettiği sürece tek ata inmez.
 
 **Yabancı mikro-robotlar (v321.1 — `FOREIGN_ENGINE_LOCK` içinde):**
 | Robot | Görev | Orkestratör etiketi |
@@ -294,8 +296,8 @@ etiketi), `lib/v290-locks.js` (5+ at: kaos bayrağı yoksa `wide` / "Geniş tara
 ## 11. v350.0 — Tek kuralı, piyasa çapası ve yabancı kart
 
 - **Tek (banko) kararının tek kaynağı** yerlide `lib/live-chain.js` `decideSingles` (AGF payı ≥ %50),
-  yabancıda `lib/foreign-engine.js` `dominantLeader` (≥ %55). Eski bölümlerde yazan koşu türü, Maiden
-  ve Gny ≤ 2,20 tek yasakları kupona artık uygulanmaz; `lib/race-type-lock.js` yalnız AGF kalkanı ve
+  yabancıda `lib/foreign-engine.js` `dominantLeader` (≥ %55). Eski bölümlerde yazan koşu türü ve
+  Maiden tek yasakları ile v350 öncesinin Gny şartı kupona artık uygulanmaz; `lib/race-type-lock.js` yalnız AGF kalkanı ve
   sınıf etiketi verir.
 - `MARKET_ANCHOR` (yerli 0,2 · yabancı 0,9) robot tavanından sonra çalışır; `scoring.js` değişmedi.
 - `FOREIGN_ENGINE_LOCK`: `foreign-engine-1.2.0`. `DOMINANT_ODDS_MAX` kaldırıldı.
