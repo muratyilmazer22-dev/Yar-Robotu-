@@ -64,7 +64,7 @@ test('v341 kayıttan geri yükleme dilimlidir ve await edilebilir', () => {
   const render = block.indexOf('const renderPromise = renderAnalysis(parsed.races);');
   assert.ok(omni > 0 && parse > omni, 'omni ayrımı ile ayrıştırma arasında kare');
   assert.ok(render > parse, 'çizim ayrıştırmadan sonra');
-  assert.match(block, /if \(startup\) await nextPaintSlice\(\);\n  const renderPromise = renderAnalysis\(parsed\.races\);/, 'çizimden önce kare');
+  assert.match(block, /if \(startup\) await nextPaintSlice\(\);\n  if \(superseded\(\)\) return;\n  analysisRestored = true;\n  const renderPromise = renderAnalysis\(parsed\.races\);/, 'çizimden önce kare');
   assert.match(block, /return renderPromise;/, 'çizim sözü döner (kuyruk bekler)');
   const refresh = sliceBetween(script, 'async function refreshMemoryViews()', '// v337 — AÇILIŞ KİLİDİ');
   assert.match(refresh, /await \(restoreStoredAnalysis\(\) \|\| undefined\);/, 'hafıza panelleri çizimden sonra');

@@ -26,7 +26,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "c25dd8fedcf53770c00bbea7825b30eb8b5046ce7767964f9dfb72aad22d1770",
-    "index.html": "d2d92e6f895dde69f0c89dbaee39c0fa285205ed6e978e8e5d7eaaddb4a51f45",
+    "index.html": "ad24206531e82083d18d9ee7c051f240a409c73a30ae1e53fcccb03a1ec1e70d",
     "lib/active-track.js": "2aaea7f3df12f5e7bf570991043a3923c44c2c3036a7b6588d10503edb480ba6",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "600f0407de583695bf2a07dd7e088b38199916f166d5ae48c8404bbd62eaebc5",
@@ -210,12 +210,12 @@
     "lib/walk-forward-store.js": "ba8075ccc9fc7ec092646b9cb7301727e93e458f4aee78add0d106c7a4ab590f",
     "lib/workout-bulletin.js": "5dc547985ad290d40dfaa46a32080b6bcf71b945c4900757f0d7efcea6e52e3c",
     "lib/workout.js": "4fa6421d3c46aeaf7ef9060e206e67d44c088f7672d52fc3f8e6a7de701ed778",
-    "manifest.webmanifest": "715b84c02d6b980e1f13b25158570e489efbc9682ec5dbf0efae2010e2dee4b5",
+    "manifest.webmanifest": "418a7201da2642d1601d25bf7cf7ddb5f1104fb9dfa95d916bc36441197e7f3b",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
     "package.json": "9cf3bea2cc7fcb6134442007ef49746d08967d94d98b30d125c689cbbedd05fd",
     "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "c110a201996c2cae386b733e74c5dc5f8fbb0a687b6f5a398b345cf1cce6e978",
+    "script.js": "c727ba1a471b5b2da0e72cc9dc1dc4f10809077a141ed57a5539eaec887538ca",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
     "scripts/blind-gate.js": "d10877da9e58fe3acd1d3e422aaf8e2aab3a6bf8a8672d37ea2c72ad71503d6b",
@@ -239,7 +239,7 @@
     "scripts/v290-health-check.js": "9be960f515088dd6f3e043f1fff336afdf557e6ffec94bccafbaeb65de26dbb3",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
-    "service-worker.js": "9fdfaa18d8cb8bf2a81b373ffaee4df3622065e3aef8b91757dc3b0901524128",
+    "service-worker.js": "a84acef69b3beab1d54c3c15925bfc3ca04c623592a5320b1897da054b817790",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -10366,6 +10366,34 @@
       "approvedBy": "kullanici",
       "date": "2026-12-27",
       "reason": "Tam otomatik FIFO hafıza, öğrenme ve kişisel at/jokey/pist veritabanı (v352.0)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "ad24206531e82083d18d9ee7c051f240a409c73a30ae1e53fcccb03a1ec1e70d",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "Çok günlü entegrasyon onarımı: açılış yarışı, gereksiz okuma, kurgu kopyası (v352.1)"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "418a7201da2642d1601d25bf7cf7ddb5f1104fb9dfa95d916bc36441197e7f3b",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "Çok günlü entegrasyon onarımı: açılış yarışı, gereksiz okuma, kurgu kopyası (v352.1)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "c727ba1a471b5b2da0e72cc9dc1dc4f10809077a141ed57a5539eaec887538ca",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "Çok günlü entegrasyon onarımı: açılış yarışı, gereksiz okuma, kurgu kopyası (v352.1)"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "a84acef69b3beab1d54c3c15925bfc3ca04c623592a5320b1897da054b817790",
+      "approvedBy": "kullanici",
+      "date": "2026-12-27",
+      "reason": "Çok günlü entegrasyon onarımı: açılış yarışı, gereksiz okuma, kurgu kopyası (v352.1)"
     }
   ]
 }
