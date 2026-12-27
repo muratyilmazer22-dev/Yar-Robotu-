@@ -7,8 +7,9 @@ module.exports = function fullArchive(scope, floors) {
   test(`tam arşiv kör test (${scope}): sıralama, tek ve 300 TL kupon v349'un üstünde`, async () => {
     const report = gate.compare(await gate.runParallel({ scope }), gate.baselineOf(scope));
     assert.ok(report.races >= floors.races);
-    assert.ok(report.top1[1] >= report.top1[0], `ilk-1 %${report.top1}`);
-    assert.ok(report.top3[1] >= report.top3[0] + 1, `ilk-3 %${report.top3}`);
+    // İki taban birden: v349'dan iyi olmalı ve bugünkü isabetin altına inmemeli.
+    assert.ok(report.top1[1] >= Math.max(report.top1[0], floors.top1), `ilk-1 %${report.top1}`);
+    assert.ok(report.top3[1] >= Math.max(report.top3[0] + floors.top3Gain, floors.top3), `ilk-3 %${report.top3}`);
     const { old, now, pools } = report.budgets[300];
     assert.ok(pools >= floors.pools);
     assert.ok(old.singles <= 6, 'v349 neredeyse hiç tek atmıyordu');

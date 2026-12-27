@@ -365,4 +365,5 @@ Dondurulmuş 20 dosya ve `CORE_LOCK.json` değişmedi. İki parça da yalnız ok
 | Dosya | Rol | Sözleşme |
 |---|---|---|
 | `lib/loss-scorecard.js` | **Kayıp karnesi** (`lossScorecard`) | Saf. Kurgu arşivi + `raceArchive` okur, kayda yazmaz. Aynı altılının son kurgusu, yarış gününden sonra kurulmamışsa sayılır; sonucu bilinmeyen ayak kayıp sayılmaz |
+| `scripts/blind-gate.js` | **Kör kapı** | Yerli kartta En İyi Derece ve boş derecenin arşiv tahmini canlıdaki biçim ve sırayla bağlanır; kıyas testi `tests/v356-blind-best-time.test.js` |
 | `scripts/coupon-blind-summary.js` → `data/coupon-blind-summary.json` | **Ekrandaki kör test** | Sayılar yalnız `blind-gate.js` ölçümünden yazılır; ölçülen kodun parmak izi tutmazsa test kırmızı olur |

@@ -44,6 +44,7 @@ const modelSelection = require('../lib/model-selection');
 const approvedWeights = require('../lib/approved-weights');
 const workoutArchive = require('../lib/workout-archive');
 const workoutBulletin = require('../lib/workout-bulletin');
+const timeEstimate = require('../lib/distance-time-estimate');
 const { poolWindows, mcnemarExact } = require('./coupon-gate');
 
 // Canlı uygulamanın kullandığı ağırlık (onaylı aday yoksa temel ağırlık).
@@ -140,6 +141,9 @@ function attachWorkouts(race, rows, raceDate) {
   return workoutBulletin.attachToRaces([race], table, { raceDate }).horses;
 }
 
+// Resmî CSV "1:17.88", uygulamaya yapıştırılan TJK sayfası "1.17.88" yazar; puanlama yalnız ikincisini okur.
+const pageTime = (value) => String(value ?? '').trim().replace(':', '.');
+
 function domesticPools(data, from, keep = () => true, weights = liveWeights(), workoutsOf = null) {
   // Satırlar TJK'nın resmî CSV'lerinden kurulu ama kaynak adresi taşımıyor. Adres olmayınca at geçmişi
   // dizini boş kalıyor, kapı canlıdan farklı bir zinciri ölçüyordu.
@@ -155,11 +159,14 @@ function domesticPools(data, from, keep = () => true, weights = liveWeights(), w
     const runners = row.program.runners.map((horse) => {
       const masked = { ...horse };
       POST_RACE.forEach((field) => delete masked[field]);
+      masked.bestTime = pageTime(horse.bestTime);
       return masked;
     });
     const { scoringRace, raceDate } = buildScoringRace({ ...row, results: undefined, program: { ...row.program, runners } }, indexes);
     scoringRace.horses = scoringRace.horses.map((horse) => ({ ...horse, jockeyPairFit: jockeyPair.record(pairs, horse, raceDate)?.fitScore ?? null }));
     if (workoutsOf) attachWorkouts(scoringRace, workoutsOf(row.race_date, row.city), row.race_date);
+    // Canlıdaki sıra: idmandan sonra, derecesi boş ata yalnız eski koşularından hız tahmini.
+    timeEstimate.attachToRaces([scoringRace], { raceDate, startsFor: (name) => globalThis.RaceContextPerformance.findHorseStarts(indexes.contextIndex, name, raceDate) });
     const race = {
       ...scoringRace, no: Number(row.race_no), date: row.race_date, city: row.city, countryCode: 'TR',
       raceType: row.program.raceType, type: row.program.raceCategory || row.program.raceType, trackCondition: row.program.trackCondition, formKnown: true

@@ -229,7 +229,7 @@
     "script.js": "f3374c389f96309416c97631044392e50c58cc63b56f665bd74caa129c86ebda",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
-    "scripts/blind-gate.js": "47b89777b5a880187ce95522339a490a0fe85fc218746b89ee8dde4f47f83741",
+    "scripts/blind-gate.js": "6b4918d7c02ecf825b88f60f97a86f62098c7ec3decf0fa1c26e098b3a9286aa",
     "scripts/build-check.js": "5ba82f88858108bbb6bb0f0fd128bc1b8b42d485b4fb29a03d6f209511b6cb54",
     "scripts/build-v309-browser.js": "6900f96ee725a54e6799cd9df50bcc1f63c4a9616304da93f47baee9bbbc78fb",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
@@ -10989,6 +10989,13 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-27",
       "reason": "v356.0 kayıp karnesi ve kupon kör testi ekranı: kullanıcı iki rapor aracı için ONAYLIYORUM dedi; tablolar telefona sığacak biçimde daraltıldı"
+    },
+    {
+      "file": "scripts/blind-gate.js",
+      "sha256": "6b4918d7c02ecf825b88f60f97a86f62098c7ec3decf0fa1c26e098b3a9286aa",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "Kör test, bültendeki En İyi Derece'yi ve boş derecelerin arşiv tahminini canlıdaki gibi okur (kullanıcı onayı: Kör testi düzelt). Puanlama ve kupon kuralı değişmedi."
     }
   ]
 }
