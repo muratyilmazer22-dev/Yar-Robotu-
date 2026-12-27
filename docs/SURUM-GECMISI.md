@@ -2,6 +2,21 @@
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
 
+## ÖLÇÜM KAYDI · DÖRT MİKRO-ROBOT TASLAĞI VE "FORM + SÜRPRİZ" KURGUSU, 2026-12-27 (sürüm değişmedi, v353.2)
+- Kullanıcı isteği: dört belirlenimci mikro-robotu yalnız "Form + Sürpriz Adayı" modunda ve kaos ayaklarında kör testte dene; kanıtlı artış yoksa yalnız kaydet. **Kanıtlı artış yok; kod, puanlama, kupon kuralı ve canlı sistem değişmedi.** Beş sinyalin (dişi at dahil) sonucu aşağıdaki üç kayıttadır, yeniden ölçülmedi.
+- **Kurulum.** 467 yerli altılı, bütçeyi tam doldur, 6/6 · 5/6+, 100/300/1200 TL. Kaos ayağı: `chaosFlagsFor` bayrağı veya favori AGF payı < %30 (1.450 ayak). Motor sırası ve puan değişmez; tek atılan ayağa aday girmez.
+- **Kazanma (ilk 3 dışındaki atlar, 1.961 koşu; kazanan / AGF beklentisi).** A 8/148, 9,5 · B 45/439, 28,6 (z 3,2; iki dönemde de) · C 16/458, 16,4 · D 5/117, 3,7. B kapanış ganyanını kullanır; altılı yatırılırken bilinmez.
+- **Kupon, bütçe içinde.** Bugün (Form modu) 11·66 / 26·99 / 55·169. **"Form + Sürpriz" modu robotsuz 11·65 / 22·95 / 51·169**, yani varsayılan moddan iyi değil (p ≥ 0,13). Bu moda eklenince: A 10·63 / 22·94 / 50·164. B 12·62 / 22·98 / 49·168. C 11·62 / 21·92 / 47·162. D 11·63 / 22·95 / 51·167. A+B+C+D 11·60 / 22·94 / 45·163 (1200 TL 6/6 bugüne göre −10, p=0,01). A+C+D (ganyansız) 10·61 / 21·92 / 47·160.
+- **Ekstra kolon parasıyla.** Aynı ayağa aynı fiyata motorun sıradaki atıyla karşılaştırıldı. A, C, D ve A+C+D'de anlamlı üstünlük yok (C 100 TL'de 65'e 72 geride, p=0,02). Yalnız B 5/6+'da önde (71'e 65, 103'e 96, 175'e 169; p 0,03–0,04), ama 100 ve 300 TL'de 6/6'da geride (13'e 15, 23'e 24), 72 karşılaştırma için düzeltilince anlamsız ve kapanış ganyanına dayanıyor.
+- **Taslaklar (canlıya bağlı değil; veri yoksa aday yok).** Alanlar: `sıra` motor sırası, `agfSıra`, `ganyanSıra`, rol `race-dynamics-engine` vekilinden.
+  - `A` = koşudaki tek `front` rolü VEYA (rol `closer` VE koşudaki tek `closer` VE `front` sayısı ≥ 4).
+  - `B` = 5 ≤ agfSıra ≤ 7 VE ganyanSıra ≤ agfSıra − 2.
+  - `C` = şunlardan en az 2'si: önceki koşuda AP, bugün usta · KG/DB/SK ilk kez takıldı · aynı antrenör veya sahibin motorda daha üstteki atında apranti ya da en az 3 puan daha az başarılı jokey varken usta · karışık koşuda dişi VE (son koşusunda ilk 3 VEYA erkek ortalamasından en az 3 kg hafif).
+  - `D` = (Maiden VEYA en çok 3 koşu) VE en az 1 koşu VE form puanı < 50 VE (orijin ilk 3 VEYA ≥ 60) VE son koşudan 20–45 gün. İdman şartı arşivde veri olmadığı için **sınanamadı**; puan cezası hafifletme biçimi daha önce denendi, 5/6+ artmadı.
+  - Aday, 1. sıradaki tek dışında kalan kaos ayaklarında robot sayısı, sonra model payına göre seçilir; kupona yalnız bir at eklenir.
+- **İDMAN YOLU.** Hazırlanmış 65 atlık tablo okuyucu → `workoutArchive` → `/api/user-memory` (bellek içi depo) → kapsam yolundan kayıpsız geçti. Canlı Supabase'de ise `u:*` kaydı **0**, `workout:*` kaydı **0**: yapıştırılan idman yalnız cihazda duruyor, buluta ancak hesapla girişte gider. Neon v351'de kaldırıldı. `blind:gate` idman arşivini **okumuyor**; dondurma sonrası idman ağırlığı testi kendiliğinden çalışmaz, ayrıca bağlanmalıdır.
+- **SINIR.** Yabancı kart ölçülmedi (yerli geçmediği için gerek kalmadı). Aynı arşivde çok sayıda kural denendi; yeni sınama yalnız 27.12.2026'dan sonraki yarışlarda yapılmalıdır.
+
 ## ÖLÇÜM KAYDI · BEŞ SİNYAL VE BİRLEŞİMİ, 2026-12-27 (sürüm değişmedi, v353.2)
 - Kullanıcı isteği: genel DNA, tempo, akıllı para, hedef yarış niyeti ve dişi at sinyallerini tek tek ve birlikte kör testte ölç; kanıtlı artış yoksa yalnız kaydet. **Kanıtlı artış yok; kod, puanlama, kupon kuralı ve canlı sistem değişmedi.** 1. ve 5. madde aşağıdaki iki kayıttan alındı.
 - **Tempo ve stil.** Arşivde koşu içi yer bilgisi yok; "bayrak-ayna" ve gerçek stil görülemez. Rol, `race-dynamics-engine` vekilinden (geçmiş derece + kulvar) okundu; 505 koşuda veri yetersiz. Ölçülebilen 593 kaçan kazananın 8'i tek kaçak (%1,3; beklenen %1,3), 1'i en az 3 kaçaklı koşudaki tek sprinter. Bütün tek kaçaklar 55/374 kazandı, AGF beklentisi 71.
