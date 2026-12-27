@@ -1,6 +1,16 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v351.1)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v352.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v352.0 · TAM OTOMATİK FIFO HAFIZA, 2026-12-27
+- Kullanıcı onaylı. `scoring.js`, `parser.js`, tek ve kupon kuralları, `CORE_LOCK.json` (25) ve dondurulmuş 20 dosya **değişmedi**. Arayüze düğme eklenmedi.
+- **YENİ MODÜL `lib/memory-fifo.js`** (saf, ekransız): iki kapasite (120 analiz / 120 sonuç), kuyruk sırası, kişisel at veritabanı satırı (2.000 koşu ≈ 4,3 MB) ve sonuçtan arındırılmış program.
+- **Öğrenmeden silme yok.** Sonuç kaydı ancak koşuları veritabanına yazıldıysa ya da okunamadığı denendiyse çıkar. Çıkan kayıt başka cihaz ya da sekmeyle birleşince geri dönmez.
+- **Geriye dönük analiz.** Program kayıtlı bültenden, yoksa sonuç tablosunun yarış öncesi sütunlarından gelir. Bitiriş sırası ters çevrilince puanlar aynı kalır (test). Yalnız ad ve derece içeren tabloda bütün puanlar eşit çıkar; bu tahmin sayılmaz, koşu yalnız at veritabanına yazılır.
+- **Neden ağırlık eğitimine girmez.** Kişisel ağırlık doğrudan canlı puana girer; geriye dönük kayıt kör kapıdan geçmiş yarış öncesi tahmin değildir (CODE FREEZE).
+- **Bulut kopyası** at veritabanını ve kurgu arşivini de taşır (`raceArchive`, `couponArchiveDomestic/Foreign`); 3,2 MB sınırında en eski koşudan kısalır.
+- **Onarım.** Yalnız sonuç tablosu yapıştırılınca başlıktaki tarih okunmuyor, kayıt formdaki güne yazılıyordu. Arşiv koşuları ekrandaki kartın v309 önbelleğini paylaşabiliyordu; artık ayrı puanlanır.
+- **YENİ TEST:** `tests/v352-memory-fifo.test.js`.
 
 ## v351.1 · SESSİZ HATA ONARIMI, 2026-12-27
 - Kullanıcı onaylı. Puanlama, tek ve kupon kuralları, `CORE_LOCK.json` (25) ve dondurulmuş 20 dosya **değişmedi**.
