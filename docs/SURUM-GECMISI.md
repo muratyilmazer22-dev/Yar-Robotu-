@@ -1,6 +1,13 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v353.1)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v353.2)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v353.2 · İDMAN TABLOSU TANIMA, 2026-12-27
+- Kullanıcı isteği: bülten kutusunda İdman tablosu ayrıştırılsın, "Yoksa ekle". `scoring.js`, `parser.js`, tek ve kupon kuralları, `CORE_LOCK.json` ve dondurulmuş 20 dosya **değişmedi**.
+- **Hata.** Kutu zaten bülten + idmanı ayırıyordu, ama TJK "İdman İstatistikleri" sayfasının tam başlığında (At Adı, Irk, Cins., Yaş, mesafeler, Durum, İ. Tarihi, İ. Hip., P.Dur, Pist, İ. Türü, İ. Jokeyi) iki okuyucu da tabloyu tanımıyordu: `workout-bulletin` Yaş sütununu bülten işareti sayıyor, `omni-paste-parser` "idman/galop" sözcüğünü arıyordu. Tablo uyarısız atlanıyordu.
+- **Düzeltme.** "İ. Tarihi" + en az iki mesafe sütunu idman sayfasıdır; Sıklet/Jokey/Orijin taşıyan başlık yine bültendir. İ. Türü, İ. Jokeyi ve Pist de okunur. Kutunun etiketi ve yer tutucusu idmanı söyler; ayrı kutu eklenmedi.
+- **Puana etkisi.** Yapıştırılan galop, öteki idman biçimlerinde olduğu gibi o kartın puanına mevcut ölçütle girer; ağırlık değişmedi. Arşiv birikimi puana girmez.
+- **ÖLÇÜLDÜ, ALINMADI: piyasa ağırlığını kısma.** Çekirdek `market` 11,7, v309 Maiden `market` 0,2 ve çapa 0,2 birlikte kısıldı; 467 yerli altılı, 100/300/600/1200 TL. Bugün 6/6 11/26/34/55, 5/6+ 66/99/129/169. Maiden −%20: 11/26/34/56, 68/101/133/173 (p ≥ 0,125; Eyl–Eki 100 TL 35 → 38, Kas–Ara 31 → 30). Maiden −%30: 11/26/34/56, 68/100/134/172. Genel −%20: 14/27/35/56, 63/102/128/168. Genel −%30: 12/27/35/55, 62/102/129/168. Genel −%50: 10/21/31/44, 57/94/122/158. İlk-1 %31,0 → Maiden −%20 30,9, Genel −%20 30,2, Genel −%30 29,6; logloss her varyantta kötüleşti. Yabancı kart ölçülmedi. 27.12 İzmir 5. koşuda −%20 ve −%30 ile KINIK 1., ADENYA 7. kaldı.
 
 ## v353.1 · GALOP ARŞİVİ, 2026-12-27
 - Kullanıcı onaylı ("Galop toplamayı hazırla"). `scoring.js`, `parser.js`, tek ve kupon kuralları, `CORE_LOCK.json` ve dondurulmuş 20 dosya **değişmedi**; arşiv dolu ya da boşken puanlar aynıdır (testli).

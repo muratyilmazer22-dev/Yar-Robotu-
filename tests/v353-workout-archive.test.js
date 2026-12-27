@@ -142,6 +142,28 @@ test('yapıştırılan İdman tablosu kalıcı arşive girer; arşiv dolu ya da 
   assert.match(next.evaluate('memoryTotals().map((entry) => entry.join(": ")).join("\\n")'), /Galop arşivi.*1 toplantı · 3 at · 3 idman/);
 });
 
+test('TJK İdman İstatistikleri sayfasının tam başlığı (Irk, Cins., Yaş) aynı kutuda tanınır', async (t) => {
+  const app = session(new Map());
+  t.after(app.close);
+  await app.analyze(csv());
+  const horses = names(app);
+  const page = ['At Adı\tIrk\tCins.\tYaş\t1400m\t1200m\t1000m\t800m\t600m\t400m\t200m\tDurum\tİ. Tarihi\tİ. Hip.\tP.Dur\tPist\tİ. Türü\tİ. Jokeyi',
+    ...horses.map((name, index) => `${name}\tİngiliz\tErkek\t3\t\t\t\t0.5${2 + index}.20\t0.39.00\t0.25.50\t\tR\t09.09.2026\tİzmir\t\tKum\tSprint\tA.KURT`)].join('\n');
+  for (const text of [`${csv()}\n\n${page}`, `${csv()}\n\nİdman Bilgileri\n${page}`]) {
+    app.evaluate('state.workoutArchive = []');
+    await app.analyze(text);
+    assert.equal(app.json('lastParsedRaces.reduce((total, race) => total + race.horses.length, 0)'), 61, 'idman satırı at sayılmaz');
+    assert.equal(app.json('lastWorkoutSummary.horses'), 3);
+    assert.deepEqual(app.json('state.workoutArchive[0].w[0]'), [horses[0], '2026-09-09', 'Sprint', 'A.KURT', 'Kum', [800, 52.2, 600, 39, 400, 25.5]]);
+  }
+});
+
+test('Yaş sütunlu program başlığı idman tablosu sanılmaz', () => {
+  const bulletin = require('../lib/workout-bulletin');
+  assert.equal(bulletin.isWorkoutHeader('At Adı\tYaş\tSıklet\tJokey\t1400m\t1200m\tİ. Tarihi'), false);
+  assert.equal(bulletin.isWorkoutHeader('At İsmi\tYaş\tOrijin\tSıklet\tJokey\tAGF'), false);
+});
+
 test('önceki sürümde kaydedilmiş bültenin idman tablosu bir kez geriye dönük okunur', async (t) => {
   const app = session(new Map());
   t.after(app.close);
