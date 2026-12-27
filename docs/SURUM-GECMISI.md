@@ -2,6 +2,15 @@
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
 
+## ÖLÇÜM KAYDI · BEŞ SİNYAL VE BİRLEŞİMİ, 2026-12-27 (sürüm değişmedi, v353.2)
+- Kullanıcı isteği: genel DNA, tempo, akıllı para, hedef yarış niyeti ve dişi at sinyallerini tek tek ve birlikte kör testte ölç; kanıtlı artış yoksa yalnız kaydet. **Kanıtlı artış yok; kod, puanlama, kupon kuralı ve canlı sistem değişmedi.** 1. ve 5. madde aşağıdaki iki kayıttan alındı.
+- **Tempo ve stil.** Arşivde koşu içi yer bilgisi yok; "bayrak-ayna" ve gerçek stil görülemez. Rol, `race-dynamics-engine` vekilinden (geçmiş derece + kulvar) okundu; 505 koşuda veri yetersiz. Ölçülebilen 593 kaçan kazananın 8'i tek kaçak (%1,3; beklenen %1,3), 1'i en az 3 kaçaklı koşudaki tek sprinter. Bütün tek kaçaklar 55/374 kazandı, AGF beklentisi 71.
+- **Akıllı para.** AGF'de 5–6. olup ganyan sırası en az 2 basamak önde olan at 40/323 kazandı (%12,4; AGF beklentisi 24,9, z 3,2); AGF'de 5–6. öteki atlar 234/3.511 (%6,7). İki dönemde de var. Ama arşivdeki ganyan **kapanış** oranıdır: altılı yatırılırken sonraki ayakların kapanış ganyanı bilinmez, kupon sonucu iyimser bir üst sınırdır. Tek oyun geri dönüşü %65.
+- **Hedef yarış niyeti (kazanan / AGF beklentisi).** AP→usta 150/1.901 (%7,9), 147,5; KG/DB/SK ilk kez eklendi (arşivdeki önceki koşularında yok) 96/1.280 (%7,5), 93,7; çıkarıldı 87/1.199 (%7,3), 73,1 (z 1,8; Eyl–Eki 49/35,6, Kas–Ara 38/37,6); aynı antrenör veya sahibin düşük puanlı atında daha iyi jokey 31/555 (%5,6), 27,4. Kaçan kazananlarda dördü de beklenenden sık değil (0,80–0,96 kat).
+- **Kupon testi.** Ayak: Maiden, Handikap veya favori AGF payı < %30 (dişi: karışık koşu); tek atılan ayak hariç; bütçe içinde en çok bir sinyalli at. 467 yerli altılı, 6/6 · 5/6+, 100/300/1200 TL. **Bugün 11·66 / 26·99 / 55·169.** Genel DNA 8·60 / 23·95 / 54·163. Tempo 10·64 / 26·98 / 53·164. Akıllı para 9·65 / 24·103 / 54·166. Hedef (hepsi) 9·60 / 23·98 / 48·171; yalnız AP→usta 8·58 / 22·98 / 48·163; yalnız takı 12·60 / 27·97 / 50·165; yalnız ahır 10·61 / 22·96 / 49·165. Dişi 11·69 / 25·102 / 50·159. Birlikte (en az 2 sinyal) 8·57 / 22·99 / 50·167. Hiçbir artış anlamlı değil (en küçük p=0,34); her satır en az bir bütçede 6/6 veya 5/6+ düşürüyor.
+- **Üstüne para ekleyerek.** Aynı ayağa aynı fiyata motorun sıradaki atıyla karşılaştırıldı: yalnız akıllı para öne geçiyor (1200 TL 5/6+ 177'ye 170, p=0,04; 300 TL 107'ye 101, p=0,11). Çok sayıda deneme ve kapanış ganyanı sorunu nedeniyle kanıt sayılmaz.
+- **SINIR.** Yabancı kart ölçülmedi. Aynı arşivde denenen kural sayısı arttı; yeni hipotez yalnız 27.12.2026'dan sonraki yarışlarda sınanmalıdır.
+
 ## ÖLÇÜM KAYDI · DİŞİ AT SÜRPRİZİ, 2026-12-27 (sürüm değişmedi, v353.2)
 - Kullanıcı isteği: karışık koşularda dişi atların kaçan kazananlar içindeki payı ve kupona ekleme testi. Kod, puanlama, kupon kuralı ve canlı sistem **değişmedi**; hiçbir kural alınmadı.
 - **Veri.** Aşağıdaki kayıtla aynı 1.961 yerli koşu / 467 altılı. Cinsiyet arşivde yok; TJK program CSV'sinin Yaş sütunundaki son harften okundu (d, k dişi; e, a, g erkek), eşleşmeyen at yok. Karışık 1.268 koşu, dişi koşusu 432.
