@@ -2,6 +2,14 @@
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
 
+## ÖLÇÜM KAYDI · DİŞİ AT SÜRPRİZİ, 2026-12-27 (sürüm değişmedi, v353.2)
+- Kullanıcı isteği: karışık koşularda dişi atların kaçan kazananlar içindeki payı ve kupona ekleme testi. Kod, puanlama, kupon kuralı ve canlı sistem **değişmedi**; hiçbir kural alınmadı.
+- **Veri.** Aşağıdaki kayıtla aynı 1.961 yerli koşu / 467 altılı. Cinsiyet arşivde yok; TJK program CSV'sinin Yaş sütunundaki son harften okundu (d, k dişi; e, a, g erkek), eşleşmeyen at yok. Karışık 1.268 koşu, dişi koşusu 432.
+- **Hipotez doğrulanmadı, yön ters.** Kaçan 474 karışık koşunun 98'ini dişi kazandı: %20,7; at sayısına göre beklenen %30,8 (z −5,3), AGF'ye göre %25,0 (z −2,5). Eyl–Eki %21,3, Kas–Ara %20,0. İlk 3 dışında kazanma: dişi 98/3.065 (%3,2), erkek 376/6.495 (%5,8). Bütün karışık koşularda dişi 245 kazandı; AGF beklentisi 278, motorun beklentisi 351.
+- **Kazanan / kaybeden dişi (ilk 3 dışı).** Erkek ortalamasından kilo farkı −1,4 / −1,7 kg (ayırt etmiyor); son koşusunda ilk 3 %16,3 / 14,2; son koşusunda 7. veya gerisi %35,9 / 57,3; ortalama AGF sırası 6,1 / 8,6. Ortanca ganyan 10,25 (kazanan erkek 8,65).
+- **Kupon testi (son koşusunda ilk 3 olan dişi; 100/300/1200 TL, 6/6 · 5/6+).** Bugün 11·66 / 26·99 / 55·169. Bütçe içinde ekleme 11·69 / 25·102 / 50·159 (300 TL 5/6+ p=0,45; 1200 TL p=0,02 zarar). Son atın yerine 12·64 / 23·94 / 47·158. Bu profilde ilk 3 dışındaki 410 dişinin 15'i kazandı, AGF beklentisi 26.
+- **Ters yön de geçmiyor.** Karışık koşuda dişiye −2 puan: 10·66 / 25·101 / 55·176 (1200 TL 5/6+ p=0,09); −4 puan: 9·66 / 23·102 / 55·172. 6/6 düştüğü için kör kapıdan geçmez.
+
 ## ÖLÇÜM KAYDI · KAÇAN KAZANANLAR, 2026-12-27 (sürüm değişmedi, v353.2)
 - Kullanıcı isteği: motorun ilk 3'e koyamadığı kazananların ortak sinyalleri ve bunları kuşkulu koşularda kupona ekleme testi. Kod, puanlama, kupon kuralı ve canlı sistem **değişmedi**; hiçbir kural alınmadı.
 - **Veri.** Yerli kör test arşivi; AGF'si ve kazananı olan 1.961 koşu, 467 altılı. Aprantilik işareti arşivde yok; TJK program CSV'lerinden (242 toplantı) yalnız ölçüm için okundu. Jokey, sıklet, pist ve mesafe değişimi atın arşivdeki önceki koşusuna göre. Galop yok, yabancı kart ölçülmedi.
