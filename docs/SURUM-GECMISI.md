@@ -2,6 +2,17 @@
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
 
+## ÖLÇÜM ADAYI · YERLİ MAIDEN TEK YASAĞI + 12 SİNYAL ÖLÇÜMÜ, 2026-12-27 (sürüm değişmedi, v356.1)
+- Kullanıcı onayı: "Maiden adayını ekle". **Değişen: `scripts/blind-gate.js`, yeni `scripts/domestic-meetings.js`, test, belge ve özetin parmak izi. Canlı puan, sıralama, tek, kupon, dondurulmuş dosyalar ve `CORE_LOCK.json` değişmedi.**
+- **Kural (sabit).** Yalnız yerli Maiden: AGF favorisi (≥ %35) derecesizse veya sahanın en iyi derecesinden ≥ 1,5 sn yavaşsa o ayak tek yazılmaz. At sırası değişmez.
+- **Komut:** `npm run blind:gate -- --candidate=maiden-no-single`. Önce eski dönemi, sonra 28 Aralık 2026'dan bugüne resmî TJK dosyalarını ölçer. Bir koşusu eksik toplantı alınmaz. Karar koşulu yabancı adayla aynı: en az 200 altılı; hiçbir bütçede 6/6, 5/6+ ve tek isabeti düşmez; en az bir artış p < 0,0063.
+- **Eski dönem, canlı → aday (467 altılı, 6/6 · 5/6+; fikir buradan çıktı, kanıt değildir).** 100 TL 16·77 → 17·75; 300 TL 31·117 → 32·116; 600 TL 44·143 → 44·143; 1200 TL 60·186 → 61·186. Tek 189/332 (%57) → 171/290 (%59). 5/6+ düştüğü için bu dönemde de kapıdan geçmez. Tuzak favori 114 koşuda 38, dereceli Maiden favorisi 78 koşuda 38 kazandı; zayıflık yalnız 29 Ekim sonrasında (55'te 14), öncesinde yok (59'da 24).
+- **Kural az kupona dokunur** (467 altılıda 42 tek). Yeni dönemde kanıt birikmesi 200 altılıdan uzun sürebilir.
+- **Yeni gün okuyucusu.** 23–25 Aralık resmî dosyaları fikstürle birebir aynı okundu: 46/46 koşu, 46/46 çırak kaydı, 11/11 ikramiye.
+- **Aynı turda yerlide ölçülen öteki sinyaller, hiçbiri iki dönemde birden kanıtlı 6/6 artışı vermedi:** koşmaz sonrası derece + HP lideri; ganyanı favoriden düşük at (gerçek ama kapanış oranı, altılı yatarken bilinmez); ıslakta hafif apranti; ekürinin ikinci atı (piyasa çifti birlikte doğru fiyatlıyor); favoriden 1+ sn iyi derece; KGS 150–300 + HP lideri; KGS > 365 + s20 = 20; sentetikte HP + derece lideri; aynı antrenörden 2+ at; satış koşusunda derece + hafif kilo; ıslakta derece + hafif kilo. Bunların 220 ikili/üçlü birleşimi de 300 TL'de geçmedi.
+- **Veri sınırı.** Pist durumu 1.990 koşunun 866'sında var, ıslak/sulu kum 57 koşu; `(Satılık)` etiketi arşivde yok.
+- **Yeni test:** `tests/maiden-no-single-candidate.test.js`.
+
 ## ÖLÇÜM ADAYI · YABANCI FORM DÜZELTMESİ, 2026-12-27 (sürüm değişmedi, v356.1)
 - Kullanıcı onayı: "Adayı ölçüme ekle". **Değişen: `scripts/blind-gate.js`, yeni `scripts/foreign-cards.js`, test, belge ve özetin parmak izi. Canlı puan, sıralama, tek, kupon, dondurulmuş dosyalar ve `CORE_LOCK.json` değişmedi.**
 - **Formül (sabit).** Yalnız yabancı kart, tek yazılmayan ayaklar: `AGF × e^(−0,017 × (form puanı − sahanın form ortalaması))`, dağıtımdan hemen önce. Neden: AGF sabitken yabancıda form katkısı z −6,5; piyasa son forma fazla değer veriyor.

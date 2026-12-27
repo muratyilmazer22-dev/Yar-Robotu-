@@ -24,6 +24,9 @@
 //
 // Yabancı form adayı: npm run blind:gate -- --candidate=foreign-form
 // Yalnız bu araçta yaşar; canlı kupona bağlı değildir (aşağıda FOREIGN_FORM).
+//
+// Yerli Maiden tek yasağı adayı: npm run blind:gate -- --candidate=maiden-no-single
+// O da yalnız bu araçta yaşar (aşağıda MAIDEN_NO_SINGLE).
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -63,6 +66,11 @@ const POST_RACE = ['time', 'margin', 'marginLengths', 'finishPosition', 'speed',
 // ayak ve tek kararı aynen kalır. Katsayı 1 Eylül - 24 Aralık fikstüründen öğrenildi ve sabittir: o dönemdeki
 // artış kanıt sayılmaz, karar yalnız `from` gününden sonraki kartlarla verilir. İkisi de sonuca bakıp değiştirilmez.
 const FOREIGN_FORM = Object.freeze({ name: 'foreign-form', rate: 0.017, from: '2026-12-28' });
+
+// ADAY, canlıda YOK. Yerli Maiden koşuda AGF favorisi (en az `minAgf`) derecesizse veya sahanın en iyi
+// derecesinden en az `slowBy` saniye yavaşsa o ayak tek yazılmaz; at sırası değişmez. Fikir 1 Eylül - 27 Aralık
+// yarışlarından çıktı, o dönem kanıt sayılmaz; karar yalnız `from` gününden sonrasıyla verilir. Eşikler sabittir.
+const MAIDEN_NO_SINGLE = Object.freeze({ name: 'maiden-no-single', minAgf: 35, slowBy: 1.5, from: '2026-12-28' });
 
 const read = (name) => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, 'fixtures', 'blind', name))));
 const numberOf = (horse) => Number(horse?.number ?? horse?.horseNumber ?? horse?.no);
@@ -157,9 +165,10 @@ const pageTime = (value) => String(value ?? '').trim().replace(':', '.');
 // Resmî sonuç dosyası çırak ekini yazmaz, program ve TJK sayfası "E.AKPINAR AP" yazar. Ek yalnız puanlanan
 // koşuya konur; geçmiş dizini arşivdeki gibi eksiz kalır (canlıdaki durum).
 let apprentices = null;
-function pageJockey(row, horse) {
+function pageJockey(row, horse, extra = {}) {
   apprentices ||= read('apprentices.json.gz');
-  const marked = apprentices[`${row.race_date}|${row.city}`]?.[row.race_no]?.includes(Number(horse.horseNumber));
+  const meeting = `${row.race_date}|${row.city}`;
+  const marked = (extra[meeting] || apprentices[meeting])?.[row.race_no]?.includes(Number(horse.horseNumber));
   return marked ? `${horse.jockey} AP` : horse.jockey;
 }
 
@@ -179,7 +188,7 @@ function domesticPools(data, from, keep = () => true, weights = liveWeights(), w
       const masked = { ...horse };
       POST_RACE.forEach((field) => delete masked[field]);
       masked.bestTime = pageTime(horse.bestTime);
-      masked.jockey = pageJockey(row, horse);
+      masked.jockey = pageJockey(row, horse, data.apprentices);
       return masked;
     });
     const { scoringRace, raceDate } = buildScoringRace({ ...row, results: undefined, program: { ...row.program, runners } }, indexes);
@@ -194,7 +203,7 @@ function domesticPools(data, from, keep = () => true, weights = liveWeights(), w
     const core = globalThis.RaceScoring.analyzeRace(scoringRace, weights);
     if (core.length) ranked.set(keyOf(row), { row, race, ranked: rankLive(race, core, index, false, weights.modelWeights), winners });
   }
-  const races = [...ranked].map(([key, entry]) => ({ key, date: entry.row.race_date, ranked: entry.ranked, winners: () => entry.winners }));
+  const races = [...ranked].map(([key, entry]) => ({ key, date: entry.row.race_date, race: entry.race, ranked: entry.ranked, winners: () => entry.winners }));
   const pools = poolWindows([...ranked.values()].map((entry) => entry.row)).map((window) => {
     const legs = window.races.map((row) => ranked.get(keyOf(row)));
     const last = window.races.at(-1);
@@ -235,14 +244,37 @@ function formSignal(ranked, winners) {
   return Number.isFinite(gain) ? gain : null;
 }
 
+// Maiden koşunun AGF favorisi: { number, share, trap }. `share` koşan atlar içindeki AGF payı. Ölçüye girmeyen koşuda null.
+function maidenFavorite(race) {
+  if (!/maiden/i.test(String(race.raceType || ''))) return null;
+  const field = race.horses.filter((horse) => !horse.scratched);
+  const agfOf = (horse) => Number(horse.agf) || 0;
+  const favorite = field.reduce((best, horse) => (best && agfOf(best) >= agfOf(horse) ? best : horse), null);
+  if (!favorite || agfOf(favorite) < MAIDEN_NO_SINGLE.minAgf) return null;
+  const time = timeEstimate.parseTimeToSeconds(favorite.bestTime);
+  const fastest = Math.min(...field.map((horse) => timeEstimate.parseTimeToSeconds(horse.bestTime) || Infinity));
+  // Yüzde bire yuvarlanır: 77,88 − 76,38 kayan noktada 1,5'in altında kalabiliyor.
+  const trap = !time || Math.round((time - fastest) * 100) / 100 >= MAIDEN_NO_SINGLE.slowBy;
+  return { number: numberOf(favorite), share: agfOf(favorite) / massOf(field), trap };
+}
+
+// live-chain.decideSingles'ın "tek değil" kararıyla aynı alanlar.
+const NOT_SINGLE = { noSingle: true, singleEligible: false, bankoLocked: false, bankoCandidate: false, riskDonor: false, dominantFavorite: false };
+const banMaidenSingles = (picks, legs) => picks.map((pick, index) => (maidenFavorite(legs[index].race)?.trap ? { ...pick, ...NOT_SINGLE } : pick));
+
+function candidatePicks(candidate, live, pool, options) {
+  if (candidate === FOREIGN_FORM.name && pool.foreign) return correctForm(live, pool.legs, options);
+  if (candidate === MAIDEN_NO_SINGLE.name && !pool.foreign) return banMaidenSingles(live, pool.legs);
+  return live;
+}
+
 function couponOf(pool, budget, candidate = null) {
   const byRace = new Map(pool.legs.map((leg) => [leg.race, leg.ranked]));
   const built = withBots(() => liveChain.picks(pool.legs.map((leg) => leg.race), { rankOf: (race) => byRace.get(race), foreignOf: () => pool.foreign }));
   if (built.error) return null;
   const options = { mode: 'form', fullFill: true, foreign: pool.foreign };
   const live = pool.foreign ? foreignEngine.applyToPicks(built.openLegs, built.picks, {}) : built.picks;
-  const picks = candidate === FOREIGN_FORM.name && pool.foreign ? correctForm(live, pool.legs, options) : live;
-  const planned = ladder.plan(picks, budget, pool.unit, options);
+  const planned = ladder.plan(candidatePicks(candidate, live, pool, options), budget, pool.unit, options);
   return planned.ok ? planned : null;
 }
 
@@ -252,6 +284,8 @@ function measure({ pools, races }, candidate = null) {
     const winners = race.winners();
     if (winners?.length) result.races[race.key] = race.ranked.findIndex((horse) => covers(horse, winners)) + 1;
     if (winners?.length && candidate === FOREIGN_FORM.name) result.signal[race.key] = formSignal(race.ranked, winners);
+    const favorite = winners?.length && candidate === MAIDEN_NO_SINGLE.name ? maidenFavorite(race.race) : null;
+    if (favorite) result.signal[race.key] = { trap: favorite.trap, share: favorite.share, won: winners.includes(favorite.number) };
   }
   for (const budget of BUDGETS) {
     result.budgets[budget] = {};
@@ -312,7 +346,7 @@ function run(options = {}) {
   const excluded = new Set(options.exclude || []);
   const data = scope === 'foreign'
     ? foreignPools((options.cards || read('foreign-cards.json.gz')).filter((card, index) => card.date >= (options.from || '') && index % parts === part && !excluded.has(card.date)), options.step || 1, options.weights)
-    : domesticPools(read('domestic-rows.json.gz'), options.from || '', (date) => Number(date.slice(-2)) % parts === part && !excluded.has(date), options.weights);
+    : domesticPools(options.domestic || read('domestic-rows.json.gz'), options.from || '', (date) => Number(date.slice(-2)) % parts === part && !excluded.has(date), options.weights);
   // Aday, canlı kuponla aynı sıralamadan ölçülür: `live` aynı kartların bugünkü kuponudur.
   return options.candidate ? { ...measure(data, options.candidate), live: measure(data) } : measure(data);
 }
@@ -480,10 +514,52 @@ async function formMain() {
   if (!result.passed) process.exitCode = 1;
 }
 
+// Aynı koşular: canlı kupon → Maiden tek yasağı. `domestic` verilmezse fikstür ölçülür.
+async function maidenGate({ domestic, from = '' } = {}) {
+  const measured = await runParallel({ scope: 'domestic', candidate: MAIDEN_NO_SINGLE.name, from, ...(domestic ? { domestic } : {}) });
+  const report = compare(measured, measured.live);
+  const group = (trap) => {
+    const list = Object.values(measured.signal).filter((item) => item.trap === trap);
+    return { races: list.length, won: list.filter((item) => item.won).length, expected: list.reduce((sum, item) => sum + item.share, 0) };
+  };
+  return { report, signal: { trap: group(true), timed: group(false) }, enough: report.budgets[300].pools >= MIN_POOLS, ...decideProven(report) };
+}
+
+async function maidenMain() {
+  // Tembel yükleme: normal kör test ağa çıkmaz.
+  const { loadDomesticMeetings } = require('./domestic-meetings');
+  const { fillDamSires } = require('../import-tjk-history');
+  const { shiftDate, todayInTurkey } = require('../lib/race-dates');
+  const line = ({ races, won, expected }) => `${races} koşuda ${won} kazandı (AGF payına göre ${expected.toFixed(1)})`;
+  const print = (title, { report, signal }) => {
+    console.log(`${title}\nCanlı → Maiden tek yasağı · ${format('domestic', report)}`);
+    console.log(`  Maiden favorisi (AGF ≥ %${MAIDEN_NO_SINGLE.minAgf}) · derecesiz/yavaş: ${line(signal.trap)} · dereceli: ${line(signal.timed)}`);
+  };
+  print('ESKİ DÖNEM: fikir buradan çıktı, kanıt değildir', await maidenGate());
+  const to = todayInTurkey(new Date());
+  if (to < MAIDEN_NO_SINGLE.from) { console.log(`YENİ VERİ YOK: sınama ${MAIDEN_NO_SINGLE.from} yarışlarıyla başlar.`); return; }
+  // Fikstürün bittiği günle `from` arası yalnız at geçmişi için alınır, ölçülmez.
+  const past = domesticData();
+  const start = shiftDate(past.rows.reduce((day, row) => (row.race_date > day ? row.race_date : day), ''), 1);
+  const { data, failed, waiting } = await loadDomesticMeetings({ from: start, to });
+  const fresh = new Set(data.rows.filter((row) => row.race_date >= MAIDEN_NO_SINGLE.from).map((row) => `${row.race_date}|${row.city}`));
+  console.log(`Yeni yerli toplantı: ${fresh.size} · sonucu yok ya da eksik ${waiting.length} · okunamayan ${failed.length} (${MAIDEN_NO_SINGLE.from} – ${to})`);
+  if (failed.length) { console.log(`ÖLÇÜM EKSİK, karar verilmez. İlk hata: ${failed[0]}`); process.exitCode = 1; return; }
+  if (!fresh.size) { console.log('YENİ VERİ YOK.'); return; }
+  fillDamSires(data.rows, past.rows);
+  const domestic = { rows: [...past.rows, ...data.rows], payouts: { ...past.payouts, ...data.payouts }, apprentices: data.apprentices };
+  const result = await maidenGate({ domestic, from: MAIDEN_NO_SINGLE.from });
+  print('YENİ DÖNEM: kuralın hiç görmediği yarışlar', result);
+  if (!result.enough) { console.log(`VERİ YETERSİZ: ${result.report.budgets[300].pools}/${MIN_POOLS} altılı; bu sayılarla karar verilmez.`); return; }
+  console.log(result.passed ? 'GEÇTİ: canlıya almak için kullanıcı onayı gerekir.' : `KALDI: ${result.reasons.join(' · ')}`);
+  if (!result.passed) process.exitCode = 1;
+}
+
 async function main() {
   const arg = (name, fallback = '') => process.argv.find((value) => value.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
   if (arg('candidate') === FOREIGN_FORM.name) return formMain();
-  if (arg('candidate')) throw new Error(`Bilinmeyen aday: ${arg('candidate')}. Tanımlı aday: ${FOREIGN_FORM.name}`);
+  if (arg('candidate') === MAIDEN_NO_SINGLE.name) return maidenMain();
+  if (arg('candidate')) throw new Error(`Bilinmeyen aday: ${arg('candidate')}. Tanımlı adaylar: ${FOREIGN_FORM.name}, ${MAIDEN_NO_SINGLE.name}`);
   if (arg('weights')) return candidateGate(arg('weights'), { approve: process.argv.includes('--approve'), step: Number(arg('step', 1)) || 1 });
   if (arg('workouts') || process.argv.includes('--workouts')) return workoutMain(arg('workouts'));
   const scopes = arg('scope') ? [arg('scope')] : ['domestic', 'foreign'];
@@ -498,4 +574,4 @@ async function main() {
 if (!isMainThread && workerData?.shard) parentPort.postMessage(run(workerData));
 else if (require.main === module) main().catch((error) => { console.error(error.message); process.exitCode = 1; });
 
-module.exports = { BUDGETS, foreignPools, domesticPools, measure, compare, run, runParallel, baselineOf, format, candidateFrom, decide, writeApproval, workoutIndex, attachWorkouts, workoutGate, decideProven, FOREIGN_FORM, couponOf, formSignal, formGate };
+module.exports = { BUDGETS, foreignPools, domesticPools, measure, compare, run, runParallel, baselineOf, format, candidateFrom, decide, writeApproval, workoutIndex, attachWorkouts, workoutGate, decideProven, FOREIGN_FORM, couponOf, formSignal, formGate, MAIDEN_NO_SINGLE, maidenFavorite, maidenGate };

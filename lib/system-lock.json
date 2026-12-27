@@ -229,7 +229,7 @@
     "script.js": "e6859cc0623201924d9ffc61a839355b9aaf41cfca3e48133fa44c519ad8305c",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
     "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
-    "scripts/blind-gate.js": "93413e0f3ace13b7da636cc60d0d7be1a35d13c317da450587603b715c9f12f9",
+    "scripts/blind-gate.js": "92db06c452a9b744dca59f0ffeebd59c3c939bb904613d91350531f147376d61",
     "scripts/build-check.js": "5ba82f88858108bbb6bb0f0fd128bc1b8b42d485b4fb29a03d6f209511b6cb54",
     "scripts/build-v309-browser.js": "6900f96ee725a54e6799cd9df50bcc1f63c4a9616304da93f47baee9bbbc78fb",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
@@ -237,6 +237,7 @@
     "scripts/coupon-blind-summary.js": "305ad345b26048560ce7721155a1a710e8c094ac75eb2f73af6a1fae015aa3dd",
     "scripts/coupon-gate.js": "5b26b3343f1ce0995aae9d5dd44613e53b76b3c63a44fcffd2d9444c23d42d6c",
     "scripts/dev-server.js": "f706768959d625567bb13234a872125915716e1c6b1fd257714f9c3fbb43c1b6",
+    "scripts/domestic-meetings.js": "6a7bdb73f271413f511abccdf6864c5a0d8a3db1e144e8ff5d723a2ca823bf98",
     "scripts/domestic-weight-audit.js": "7bc371425c0a43916331bb7764cb7afac0fb7d9837fd6cde5d187c1fa0f13d77",
     "scripts/e2e-smoke.js": "cb0b2e2787228a1370681dedfd027f9d442ad338446f2a19094ea91aab2a3718",
     "scripts/export-archive-file.js": "7c2aed426510ce6e7c9407a56027dcedb09b4e0ace2101068008b7df3a1a7f15",
@@ -11095,6 +11096,20 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-27",
       "reason": "Yabancı form düzeltmesi yalnız ölçüm aracına aday olarak eklendi: kullanıcı 'Adayı ölçüme ekle' dedi. Canlı puan, tek ve kupon değişmedi."
+    },
+    {
+      "file": "scripts/blind-gate.js",
+      "sha256": "92db06c452a9b744dca59f0ffeebd59c3c939bb904613d91350531f147376d61",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "Yerli Maiden tek yasağı yalnız ölçüm aracına aday olarak eklendi: kullanıcı 'Maiden adayını ekle' dedi. Canlı puan, tek ve kupon değişmedi."
+    },
+    {
+      "file": "scripts/domestic-meetings.js",
+      "sha256": "6a7bdb73f271413f511abccdf6864c5a0d8a3db1e144e8ff5d723a2ca823bf98",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-27",
+      "reason": "Yerli Maiden tek yasağı yalnız ölçüm aracına aday olarak eklendi: kullanıcı 'Maiden adayını ekle' dedi. Canlı puan, tek ve kupon değişmedi."
     }
   ]
 }
