@@ -13,7 +13,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const parser = require('../parser');
 const pipeline = require('../lib/pipeline');
 const coupon = require('../lib/coupon-optimizer');
 const v290 = require('../lib/v290-locks');

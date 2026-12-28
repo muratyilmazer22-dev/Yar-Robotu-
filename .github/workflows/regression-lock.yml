@@ -1,7 +1,7 @@
 name: v300 regression lock
 
-# Her push ve PR'da çalışır. `npm test` (v300 regresyon kilidi dahil) geçmezse iş kırmızı olur
-# ve birleştirme/deploy durur.
+# Her push ve PR'da kural kitabını ve sabitlenmiş regresyon testlerini hızlıca sınar. Tam paket
+# test.yml'de, kilitler ci-lock.yml'dedir; yayın (auto-deploy.yml) hepsini yeniden koşar.
 on:
   push:
   pull_request:
@@ -33,11 +33,3 @@ jobs:
         run: node scripts/sync-rules.js --check
       - name: Run the v300 regression lock tests
         run: node --test tests/regression-lock.test.js
-      - name: Run full test suite
-        run: npm test
-      - name: Run end-to-end smoke test
-        run: npm run smoke
-      - name: Verify system lock
-        run: npm run lock:verify
-      - name: Run build gate (frozen core + version)
-        run: npm run build

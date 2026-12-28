@@ -4,6 +4,8 @@
 // (2) arşivden TÜRETİLMİŞ form puanı (formScore), (3) geçmiş startların bitiriş sıraları.
 // Hiçbiri yoksa uydurma yapılmaz: hasData=false.
 
+import formParser from '../../../lib/form-parser.js';
+
 type AmbushResult = import('./types.ts').AmbushResult;
 type SpeedFigure = import('./types.ts').SpeedFigure;
 type V309Config = import('./types.ts').V309Config;
@@ -15,15 +17,9 @@ export interface AmbushInput {
   priorPlaces?: number[];
 }
 
-/** Bülten form dizesi → bitiriş sıraları. 0 "koşmadı" demektir, 10. sıra sayılmaz. */
+/** Bülten form dizesi → puana giren bitiriş sıraları (tek kaynak: lib/form-parser.js). */
 export function parseFormPlaces(value: unknown): number[] {
-  if (value === null || value === undefined || value === '') return [];
-  return String(value)
-    .replace(/[^0-9]/g, '')
-    .slice(0, 6)
-    .split('')
-    .map(Number)
-    .filter((place) => place >= 1 && place <= 9);
+  return formParser.placesOf(value);
 }
 
 export function placesToQuality(places: number[]): number | null {

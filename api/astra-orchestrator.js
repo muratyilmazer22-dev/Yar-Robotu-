@@ -64,21 +64,25 @@ function clip(value, length = 240) {
   return text.length > length ? `${text.slice(0, length - 1)}…` : text;
 }
 
+const { createHash } = require('node:crypto');
+
 // ---------------------------------------------------------------- prompt
 // Yalnız sayı/etiket taşır. Uzunluk sınırı aşılırsa at sayısı ve ayak sayısı kırpılır:
 // kota koruması, "ham bülten gönderme" kuralının ikinci ayağıdır.
 // v340.0 — YEREL UZMAN KOPYASI (`localAstraCore`). Uç, canlı modelden ÖNCE deterministik
 // uzman raporunu üretir: (a) modele denetlenecek somut kanıt olarak verilir, (b) model/anahtar/
 // kota/zaman aşımı yoksa AYNI rapor istemciye döner (kesintisiz devir teslim).
-let LOCAL_CORE = null;
-try { LOCAL_CORE = require('../lib/local-astra-core.js'); } catch { LOCAL_CORE = null; }
+const LOCAL_CORE = require('../lib/local-astra-core.js');
 // v344.0 — ÜÇ KURAL metni tek kaynaktan (lib/astra-orchestrator.js) sisteme eklenir.
-let ASTRA_LIB = null;
-try { ASTRA_LIB = require('../lib/astra-orchestrator.js'); } catch { ASTRA_LIB = null; }
+const ASTRA_LIB = require('../lib/astra-orchestrator.js');
 
 function localCoreReport(input, reason = 'server-local') {
-  if (!LOCAL_CORE || typeof LOCAL_CORE.buildReport !== 'function') return null;
-  try { return LOCAL_CORE.buildReport(input, reason); } catch { return null; }
+  try {
+    return LOCAL_CORE.buildReport(input, reason);
+  } catch (error) {
+    console.error('[astra] Yerel uzman raporu üretilemedi:', error?.message || error);
+    return null;
+  }
 }
 
 // v340.0 — Canlı modda da panelin kapsam bloğunu basabilmesi için özet (tam rapor değil).
@@ -146,6 +150,13 @@ function localCoreDigest(report) {
   };
 }
 
+// Ölçülemeyen değer modele "0" diye gitmez: 0 puan/AGF/ölçüt bir ölçüm sonucudur, yokluk değildir.
+function numberOrNull(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
 function promptPayload(input, localDigest = null) {
   const legs = Array.isArray(input?.legs) ? input.legs.slice(0, MAX_LEGS) : [];
   const compact = legs.map((leg) => ({
@@ -154,24 +165,24 @@ function promptPayload(input, localDigest = null) {
     type: clip(leg?.type, 40),
     distance: Number(leg?.distance) || null,
     surface: clip(leg?.surface, 16),
-    fieldSize: Number(leg?.fieldSize) || 0,
-    agfMass: Number(leg?.agfMass) || 0,
-    top2AgfShare: Number(leg?.top2AgfShare) || 0,
+    fieldSize: numberOrNull(leg?.fieldSize),
+    agfMass: numberOrNull(leg?.agfMass),
+    top2AgfShare: numberOrNull(leg?.top2AgfShare),
     horses: (Array.isArray(leg?.horses) ? leg.horses : []).slice(0, MAX_HORSES_PER_LEG).map((horse) => ({
       n: Number(horse?.n) || 0,
       name: clip(horse?.name, 28),
-      score: Number(horse?.score) || 0,
-      share: Number(horse?.share) || 0,
-      agf: Number(horse?.agf) || 0,
-      odds: horse?.odds === null || horse?.odds === undefined ? null : Number(horse.odds),
-      kg: Number(horse?.kg) || null,
-      kgs: Number(horse?.kgs) || null,
-      hp: Number(horse?.hp) || null,
+      score: numberOrNull(horse?.score),
+      share: numberOrNull(horse?.share),
+      agf: numberOrNull(horse?.agf),
+      odds: numberOrNull(horse?.odds),
+      kg: numberOrNull(horse?.kg),
+      kgs: numberOrNull(horse?.kgs),
+      hp: numberOrNull(horse?.hp),
       form: clip(horse?.form, 12),
       jockey: clip(horse?.jockey, 24),
       flags: Array.isArray(horse?.flags) ? horse.flags.slice(0, 4).map((flag) => clip(flag, 28)) : [],
       features: horse?.features && typeof horse.features === 'object'
-        ? Object.fromEntries(Object.entries(horse.features).slice(0, 12).map(([key, value]) => [clip(key, 20), Number(value) || 0]))
+        ? Object.fromEntries(Object.entries(horse.features).slice(0, 12).map(([key, value]) => [clip(key, 20), numberOrNull(value)]))
         : {}
     }))
   }));
@@ -253,9 +264,9 @@ const SYSTEM_PROMPT = [
   '   daraltma/banko, riskli ayakta sürpriz adayı veya güvenli alternatif). Onu DENETLE ve hangi ayakta kapsamın',
   '   daraltılması/genişletilmesi gerektiğini söyle. Kolon sayısını, bütçeyi ve kupon matematiğini SEN değiştirme.',
   // v344.0 — 12-16: kaos ayak, son yarış tuzağı, sürpriz, yabancı ve Maiden (tek kaynak).
-  ASTRA_LIB && ASTRA_LIB.V344_CHAOS_RULES ? ASTRA_LIB.V344_CHAOS_RULES : '',
+  ASTRA_LIB.V344_CHAOS_RULES,
   // v345.0 — 17: kasa koruma / PAS GEÇ (danışmanlık).
-  ASTRA_LIB && ASTRA_LIB.V345_KASA_RULES ? ASTRA_LIB.V345_KASA_RULES : ''
+  ASTRA_LIB.V345_KASA_RULES
 ].filter(Boolean).join('\n');
 
 // ---------------------------------------------------------------- provider
@@ -425,7 +436,9 @@ function createAstraOrchestratorHandler(options = {}) {
     // Yerel uzman kopyası her istekte çalışır (deterministik, ~ms): modelin denetleyeceği kanıt.
     const localReport = localCoreReport(input, 'server-local');
     const payload = promptPayload(input, localCoreDigest(localReport));
-    const cacheKey = clip(body.cacheKey, 64) || null;
+    // Anahtar istemciden ALINMAZ, modele giden özetten hesaplanır: istemcinin seçtiği anahtarla bir
+    // bültenin raporu başka bültene (veya başka kullanıcıya) dönebilirdi.
+    const cacheKey = body.cacheKey ? createHash('sha256').update(JSON.stringify(payload)).digest('hex') : null;
     if (cacheKey) {
       const entry = cache.get(cacheKey);
       if (entry && clock() - entry.at < CACHE_TTL_MS) {

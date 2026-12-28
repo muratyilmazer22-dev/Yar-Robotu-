@@ -72,7 +72,7 @@ test('v341 kayıttan geri yükleme dilimlidir ve await edilebilir', () => {
 
 test('v341 ağır yan işler boşta çalışır: eğitim raporu ve öğrenme hidrasyonu', () => {
   assert.match(script, /function scheduleIdleTask\(fn, timeout = 800\) \{/);
-  assert.match(script, /window\.requestIdleCallback\(\(\) => \{ try \{ fn\(\); \} catch/, 'idle + timeout');
+  assert.match(script, /window\.requestIdleCallback\(\(\) => window\.RaceErrorBoundary\.guard\("idleTask", fn\), \{ timeout \}\)/, 'idle + timeout; hata kayda geçer');
   const run = sliceBetween(script, 'async function runStartupHeavyWork()', 'function flushStartupCouponRender()');
   assert.match(run, /scheduleIdleTask\(\(\) => \{\n      renderTrainingReport\(\);/, 'eğitim raporu boşta');
   assert.match(script, /scheduleIdleTask\(\(\) => \{ void hydrateLearningState\(\); \}, 2500\)/, 'hidrasyon boşta');

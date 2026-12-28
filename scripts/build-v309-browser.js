@@ -33,7 +33,8 @@ const MODULES = [
 
 const BROWSER_DEPS = {
   '../../../scoring.js': 'root.RaceScoring',
-  '../../../lib/race-context.js': 'root.RaceContextPerformance'
+  '../../../lib/race-context.js': 'root.RaceContextPerformance',
+  '../../../lib/form-parser.js': "(root.RaceFormParser || (typeof require === 'function' ? require('./form-parser') : null))"
 };
 
 function exportedNames(code) {

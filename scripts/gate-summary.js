@@ -153,7 +153,6 @@ function historyEntry(summary) {
 function formatMarkdown(payload) {
   const { latest, history } = payload;
   const pct = (value) => (Number.isFinite(value) ? `${value}%` : '—');
-  const row = (label, values) => `| ${label} | ${values.join(' | ')} |`;
   const lines = [];
   lines.push('# Kapı özeti (otomatik)');
   lines.push('');

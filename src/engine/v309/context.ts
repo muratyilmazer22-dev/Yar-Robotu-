@@ -310,7 +310,7 @@ export function buildIndex(rows: unknown[]): V309Index {
       return starts > 0 ? { starts, wins, places } : null;
     },
     medianPace(key: string, cutoff: string): number | null {
-      const [bandPart, surfacePart, conditionPart] = String(key).split('|');
+      const [bandPart, surfacePart] = String(key).split('|');
       const direct = medianFor(combo.get(key), cutoff, `c|${key}`);
       if (direct !== null) return direct;
       if (surfacePart === undefined) {
