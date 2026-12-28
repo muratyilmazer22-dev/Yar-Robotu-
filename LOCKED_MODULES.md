@@ -1,6 +1,6 @@
-# Kilitli Modüller — v358.0
+# Kilitli Modüller — v358.1
 
-Bu dosya, Yarış Robotu'nun **v358.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v358.1** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -412,3 +412,14 @@ Dondurulmuş 20 dosya, `CORE_LOCK.json` ve ağırlıklar değişmedi.
 | `lib/live-chain.js` | Canlı zincir | Koruma (`guard`) verilmezse robot hatası yükselir; ölçüm kapıları çöken robotla sessizce ölçüm yapamaz |
 | `tests/v358-no-lookahead.test.js` | Sızıntı kilidi | Gelecek silinir, günün sonucu ters çevrilir; özellikler tek hane değişmez |
 | `.github/workflows/auto-deploy.yml` | Yayın | main ilerlemişse birleşik ağaç yeniden sınanmadan gönderilmez |
+
+## 22. v358.1 — Kilit açık onarım
+
+Kullanıcı "Kilidi aç" onayıyla `scoring.js`, `lib/master-audit-gate.js` ve `lib/learning-storage.js` değişti; kör kapıda kupon ve tek isabeti aynı.
+
+| Dosya | Rol | Sözleşme |
+|---|---|---|
+| `scoring.js` → `measured` | Sayı okuma | Yazılmamış değer `null` kalır; 0 yalnız gerçekten 0 yazılmışsa 0'dır |
+| `lib/master-audit-gate.js` → `startsOf` | Start sayısı | "Son 6" hane sayısı alt sınırdır; `startStarts` tek başına yeterli kanıt değildir |
+| `lib/learning-storage.js` → `createIndexedDbAdapter` | Kalıcı kayıt | Başarı yalnız işlem tamamlanınca bildirilir |
+| `lib/coupon-ladder.js` → `singleBan` | Tek yasağı | 0 hanesini start saymaz; sayan aday kör kapıdan kaldı |

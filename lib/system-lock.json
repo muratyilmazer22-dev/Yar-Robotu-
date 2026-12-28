@@ -26,7 +26,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "ca1921a630f5095d82a9a73b0039d84bdad4d1fa0032e6533540d45ec351ccdb",
-    "index.html": "5e49f9a4504e6e9165106a2040efffd3618ab6001fe46f380c4795f1c2533cd7",
+    "index.html": "54a031532a8abc7c03e0a9fff8c653c7e7a2834da3208d094fafd3fa06bc22d2",
     "lib/active-track.js": "4ef9d4c8b57d087cc40c7bf7c24c1379edc5451df725467640aeecf7143cccc4",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "89a7bb56302a9957eb110c160665451881baf24ad504048b6a77d20c8a71f224",
@@ -141,12 +141,12 @@
     "lib/learning-engine.js": "46ba76620613512a990102110e6563cee6afd17e217a8c5fea42ed741c51f210",
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
     "lib/learning-rotation.js": "6237d7d67d87b26875417ade07f2c59a5ed7e7f8a088a643b0e862f5bff46143",
-    "lib/learning-storage.js": "d71421bbf879ff52e36fba246f4f57a06c43c6ae0fe169f246798c20f5bc7373",
+    "lib/learning-storage.js": "09cfffe242d88502c27896029c2a75918f5b854cb262da1789e75fb7e1026c6d",
     "lib/live-chain.js": "dbc1216304907a8a9286ae350228a620a9963035936ff79825a52563d1855a78",
     "lib/local-astra-core.js": "4608f53b6c6ace7c7fa1620bf05e8c5d705c09b1a94ee0f78e1a8e8af9f25fb7",
     "lib/loss-scorecard.js": "27f915c3024e0f7b605a2a1fec857c2eecddc840a4654ba549005f419941c166",
     "lib/maiden-protection.js": "3d8a3d3bb5891cf80a43bfdd2c6635353524fd8a2075e715a1c760c4012f58d0",
-    "lib/master-audit-gate.js": "b2c2c7add8409826c7de7c6127d273d9021085bb6ccd425ddccce891539cb0bc",
+    "lib/master-audit-gate.js": "efab785770646dce7a9f983a0c9f0cc2b15d4e5b0d099c8b204595ef24c1f431",
     "lib/memory-compact.js": "16955d6ef6483660c691ffd0318092a8f6e4bc0573495ee6754cf30c0a14e7ee",
     "lib/memory-fifo.js": "e3e043a14b48efdd62b5284eb4f0680b0de1981fe1e2355c3f2a4fe8dc780c5a",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
@@ -223,12 +223,12 @@
     "lib/workout-bulletin.js": "91bf43c9aacc4a370d7b138f57c21af7cf60670187efc411e2cb28a3db9a30ae",
     "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
     "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
-    "manifest.webmanifest": "a82ce6cd98ff344e753758da948f3625adf216a86043244095b6addb4f6c7b94",
+    "manifest.webmanifest": "f0ac2d12ae11c9a49d0f4cee717b5d66a3dfd333df2b348e464291587e38ab59",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
     "package.json": "ee49ef5813aa07f4e0a45a575616236b368d5127cfddd28cab5b192662691a66",
     "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
-    "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "6a1a6014c3d02039d28a4e09b8753dd1180e43ee732a161cd35ecba0ae242e07",
+    "scoring.js": "03d469df27775bd9d7aea8d3cc7d65156b51f249fa8fce84c3884b7e350fe7dc",
+    "script.js": "612941f6b05096ed1ef04c98b8bfc4eaa9902d05d24767db3eb4d4ac8e2bf6a1",
     "scripts/astra-blind-backtest.js": "92ef5d5f59c5a724b3d99ec557b786159d956276f8c1be7ed2294d19e8a4d865",
     "scripts/blind-backtest.js": "a419f1c8e16ca2ab93040d1260b1afb9f7cdb5fee084fb67f1697190c01bcd1e",
     "scripts/blind-gate.js": "277fadd3c72462278bc7fcd43f9cce29a71c6ad525126523e0cc876ba05694bd",
@@ -258,7 +258,7 @@
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
     "scripts/workout-status.js": "c04260c1352585a9ac4380d77c2021c683f26baf6d98bf3fe5cb18e1cc142d7a",
-    "service-worker.js": "a75e1f37d3b348634b53a0dcaaec5eafd14b94f6f4d8432f32a01dfcec619590",
+    "service-worker.js": "2289d3feac67451715c24f7a29308cf08e4b2c8c5f8cf71563e7b59bf0efbc2f",
     "src/engine/v309/ambushValueRobot.ts": "42c7a7ae2c95ddd2a13884139bc4674c07fe49c4e911f6e295f1a63afb7b0b5f",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -11631,6 +11631,55 @@
       "approvedBy": "Kullanici talebi (sert denetim), Claude Code uyguladi",
       "date": "2026-12-28",
       "reason": "v358.0 sert denetim: Son 6 tek kaynak, null/0 ayrımı, sessiz hataların kaydı, içe aktarma ve depolama onarımları, CI birleşik ağaç sınaması; çekirdek ve ağırlıklar değişmedi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "54a031532a8abc7c03e0a9fff8c653c7e7a2834da3208d094fafd3fa06bc22d2",
+      "approvedBy": "Kullanici talebi (KİLİDİ AÇ), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v358.1 kilit açık onarım: eksik değer 0 okunmaz, kayıt işlem bitince başarılı; kör kapıda kupon ve tek aynı"
+    },
+    {
+      "file": "lib/learning-storage.js",
+      "sha256": "09cfffe242d88502c27896029c2a75918f5b854cb262da1789e75fb7e1026c6d",
+      "approvedBy": "Kullanici talebi (KİLİDİ AÇ), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v358.1 kilit açık onarım: eksik değer 0 okunmaz, kayıt işlem bitince başarılı; kör kapıda kupon ve tek aynı"
+    },
+    {
+      "file": "lib/master-audit-gate.js",
+      "sha256": "efab785770646dce7a9f983a0c9f0cc2b15d4e5b0d099c8b204595ef24c1f431",
+      "approvedBy": "Kullanici talebi (KİLİDİ AÇ), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v358.1 kilit açık onarım: eksik değer 0 okunmaz, kayıt işlem bitince başarılı; kör kapıda kupon ve tek aynı"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "f0ac2d12ae11c9a49d0f4cee717b5d66a3dfd333df2b348e464291587e38ab59",
+      "approvedBy": "Kullanici talebi (KİLİDİ AÇ), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v358.1 kilit açık onarım: eksik değer 0 okunmaz, kayıt işlem bitince başarılı; kör kapıda kupon ve tek aynı"
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "03d469df27775bd9d7aea8d3cc7d65156b51f249fa8fce84c3884b7e350fe7dc",
+      "approvedBy": "Kullanici talebi (KİLİDİ AÇ), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v358.1 kilit açık onarım: eksik değer 0 okunmaz, kayıt işlem bitince başarılı; kör kapıda kupon ve tek aynı"
+    },
+    {
+      "file": "script.js",
+      "sha256": "612941f6b05096ed1ef04c98b8bfc4eaa9902d05d24767db3eb4d4ac8e2bf6a1",
+      "approvedBy": "Kullanici talebi (KİLİDİ AÇ), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v358.1 kilit açık onarım: eksik değer 0 okunmaz, kayıt işlem bitince başarılı; kör kapıda kupon ve tek aynı"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "2289d3feac67451715c24f7a29308cf08e4b2c8c5f8cf71563e7b59bf0efbc2f",
+      "approvedBy": "Kullanici talebi (KİLİDİ AÇ), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v358.1 kilit açık onarım: eksik değer 0 okunmaz, kayıt işlem bitince başarılı; kör kapıda kupon ve tek aynı"
     }
   ]
 }

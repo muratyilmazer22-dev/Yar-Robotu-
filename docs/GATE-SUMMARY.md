@@ -2,19 +2,19 @@
 
 Bu dosya `npm run gate:summary` tarafından üretilir. Arşiv büyüdükçe (yeni `data/archive-domestic.json.gz`) zamanlanmış iş yeniden çalışır ve yalnızca ölçümler değişince yeni bir geçmiş satırı ekler. Elle düzenlemeyin.
 
-- Üretildi: 2026-12-27T17:13:40.676Z
+- Üretildi: 2026-12-28T09:25:49.498Z
 - Arşiv: 2008 satır · 2008 puanlanan koşu · 471 havuz · 2026-09-01 → 2026-12-26
-- Parmak izi: `19742ecf3197386a`
+- Parmak izi: `513ff33930eff8d7`
 - Özet: model piyasayı geçmiyor · canlı 5/6+ tüm arşiv %25.48 · test %23.95 · kupon değişikliği gerekçesiz · sinyal kapsamı hazır 3/3
 
 ## Model vs piyasa
 
 | | top-1 | top-3 |
 | --- | --- | --- |
-| Model | 30.67% | 61.34% |
+| Model | 30.72% | 61.34% |
 | Piyasa | 31.73% | 64.33% |
 
-Eşleşmiş McNemar: top-1 p=0.1056 · top-3 p=0.0001 · hüküm: **model piyasayı geçmiyor**
+Eşleşmiş McNemar: top-1 p=0.123 · top-3 p=0.0001 · hüküm: **model piyasayı geçmiyor**
 
 ## Kupon (canlı vs adaylar)
 
@@ -41,6 +41,7 @@ Kupon adayı: **hazır değil (in-sample fark dış örnekleme taşınmıyor)** 
 
 | Tarih | Satır | Havuz | Model top-3 | Piyasa top-3 | Canlı 5/6+ | Test canlı 5/6+ | Aday |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-28 | 2008 | 471 | 61.34% | 64.33% | 25.48% | 23.95% | hayır |
 | 2026-12-27 | 2008 | 471 | 61.34% | 64.33% | 25.48% | 23.95% | hayır |
 | 2026-12-26 | 2008 | 471 | 61.34% | 64.33% | 21.87% | 21.43% | HAZIR |
 | 2026-12-26 | 2008 | 471 | 61.65% | 64.33% | 22.08% | 21.43% | HAZIR |

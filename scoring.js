@@ -170,6 +170,13 @@
     return Math.max(0, Math.min(100, 50 + (s20 - min) / (max - min) * 50));
   }
 
+  // Eksik değer 0 değildir (`Number(null) === 0`): ölçülemeyen ölçüt `null` döner ve hesaba girmez.
+  function measured(value) {
+    if (value === null || value === undefined || value === '') return null;
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  }
+
   function drawFitScore(horse, distance, fieldSize) {
     const raw = horse?.programStartNumber ?? horse?.startStall ?? horse?.start;
     const match = String(raw ?? '').match(/\d{1,2}/);
@@ -182,7 +189,7 @@
     // atlarda uygulanır: arşiv bağlamı (distanceFit/trackFit ölçülmüş) varsa veri kulvarı zaten
     // fiyatlar ve altın kart/arşiv yolu birebir korunur (ölçüm: altın kart skorları aynı).
     const longRace = Number(distance) >= 1900;
-    const hasContext = Number.isFinite(Number(horse?.distanceFit)) || Number.isFinite(Number(horse?.trackFit));
+    const hasContext = measured(horse?.distanceFit) !== null || measured(horse?.trackFit) !== null;
     const penaltyScale = longRace && !hasContext ? 0.6 : 1;
     const tack = Array.isArray(horse?.tack) ? horse.tack.map((code) => String(code).toUpperCase()) : [];
     const ds = tack.includes('DS') || /DS/i.test(String(raw ?? ''));
@@ -219,8 +226,8 @@
     return Number.isSafeInteger(value) && value > 0 ? value : null;
   }
 
-  // TJK form dizisinde "0" koşmadı/start almadı demektir; 10. sıra değildir. Yalnız 1-9
-  // bitirişleri forma girer, böylece 0 hem form puanını aşağı çekmez hem start sayılmaz.
+  // TJK form dizisinde "0" 10. ve gerisidir. Puan hattı onu saymaz: sayan aday
+  // (`npm run blind:gate -- --candidate=form-tenth`) kör kapıdan kaldı; bkz. lib/form-parser.js.
   function formPlaces(value) {
     if (FORM_PARSER?.placesOf) return FORM_PARSER.placesOf(value);
     if (value === null || value === undefined || value === '') return [];
@@ -237,10 +244,6 @@
     const mean = places.reduce((sum, place) => sum + ((10 - place) / 9) * 100, 0) / places.length;
     const confidence = places.length / (places.length + 2);
     return Math.round((50 + (mean - 50) * confidence) * 10) / 10;
-  }
-
-  function formStartCount(value) {
-    return formPlaces(value).length;
   }
 
   function clampScore(value) {
@@ -291,8 +294,8 @@
     let weighted = 0;
     let total = 0;
     for (const [key, weight] of components) {
-      const value = Number(features?.[key]);
-      if (!Number.isFinite(value)) continue;
+      const value = measured(features?.[key]);
+      if (value === null) continue;
       weighted += value * weight;
       total += weight;
     }
@@ -300,11 +303,9 @@
   }
 
   function debutBaseBonus(horse, features) {
-    const starts = Number(horse?.startStarts);
+    const starts = measured(horse?.startStarts);
     if (!Number.isSafeInteger(starts) || starts < 0 || starts > 2) return 0;
-    const fallback = Number.isFinite(Number(horse?.startFallbackScore))
-      ? Number(horse.startFallbackScore)
-      : startFallbackFromFeatures(features);
+    const fallback = measured(horse?.startFallbackScore) ?? startFallbackFromFeatures(features);
     if (!Number.isFinite(fallback)) return 0;
     const gap = Math.max(0, fallback - 50);
     return Math.min(4, gap * (starts === 0 ? 0.35 : 0.25));
@@ -594,7 +595,7 @@
     const minS20 = s20Values.length ? Math.min(...s20Values) : null;
     const maxS20 = s20Values.length ? Math.max(...s20Values) : null;
     const maxAgf = Math.max(1, ...active.map((horse) => horse.agf || 0));
-    const speeds = active.map((horse) => Number(horse.basicSpeed ?? horse.speedRating ?? horse.speed)).filter(Number.isFinite);
+    const speeds = active.map((horse) => measured(horse.basicSpeed ?? horse.speedRating ?? horse.speed)).filter((value) => value !== null);
     const minimumSpeed = speeds.length ? Math.min(...speeds) : null;
     const maximumSpeed = speeds.length ? Math.max(...speeds) : null;
     const weightsInKg = active.map((horse) => {
@@ -634,7 +635,7 @@
         rating: horse.hp ? horse.hp / maxHp * 100 : null,
         // v346 ÖLÇEK EŞİTLEME: hız alt puanı da diğer ölçütler gibi 0-100 ölçeğindedir
         // (eskiden 50-100'e sıkıştırılıyordu; yayınlanan ağırlık yüzdesiyle uyuşmuyordu).
-        speed: Number.isFinite(Number(horse.basicSpeed ?? horse.speedRating ?? horse.speed)) && minimumSpeed !== null
+        speed: measured(horse.basicSpeed ?? horse.speedRating ?? horse.speed) !== null && minimumSpeed !== null
           ? maximumSpeed === minimumSpeed ? 50 : Math.round((Number(horse.basicSpeed ?? horse.speedRating ?? horse.speed) - minimumSpeed) / (maximumSpeed - minimumSpeed) * 1000) / 10
           : null,
         form: (() => {
