@@ -16,6 +16,7 @@ const path = require('node:path');
 const scoring = require('../scoring.js');
 const archive = require('../lib/archive-scoring.js');
 const context = require('../lib/race-context.js');
+const { loadBacktestRows } = require('../lib/archive-file.js');
 
 const GATE = { minTop3Gain: 2, maxPValue: 0.05, minCell: 30 };
 
@@ -24,7 +25,7 @@ function arg(name, fallback = null) {
   return hit ? hit.slice(name.length + 3) : fallback;
 }
 
-const archiveFile = arg('archive', path.join(__dirname, '..', 'tmp', 'archive-before-import.json'));
+const archiveFile = arg('archive');
 const stylesFile = arg('styles');
 const proxy = arg('proxy');
 if (!stylesFile && !proxy) {
@@ -32,7 +33,7 @@ if (!stylesFile && !proxy) {
   process.exit(2);
 }
 
-const rows = JSON.parse(fs.readFileSync(archiveFile, 'utf8'));
+const rows = loadBacktestRows({ scope: 'domestic', filePath: archiveFile || undefined });
 const indexes = archive.createArchiveIndexes(rows);
 
 // --- stil kaynagi

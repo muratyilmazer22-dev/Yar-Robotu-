@@ -3,15 +3,15 @@
 //
 //   node scripts/blind-backtest.js [--json] [--budget=300] [--unit=1.25]
 //
-// The archive is read from tmp/archive-before-import.json when present, otherwise from the
-// committed data/archive-domestic.json.gz snapshot.
+// Arşiv canlıdaki okuyucudan gelir (lib/archive-file.js). tmp/archive-before-import.json v351 öncesi,
+// at numaraları kaymış kopyadır; yalnız sabit test girdisidir, ölçümde kullanılmaz.
 const fs = require('node:fs');
 const path = require('node:path');
-const zlib = require('node:zlib');
 const scoring = require('../scoring');
 const { analyzeRace } = scoring;
 const { createArchiveIndexes, buildScoringRace } = require('../lib/archive-scoring');
 const { normalizeArchiveRows } = require('../lib/archive-normalization');
+const { loadBacktestRows } = require('../lib/archive-file');
 const { partitionBacktestRows } = require('../lib/archive-quality');
 const { selectionUnits } = require('../lib/ekuri');
 const { buildCouponLeg, legsToPicks, planCoupon } = require('../lib/pipeline');
@@ -64,10 +64,7 @@ ${entries || '      // kazanan tüm robotlar: yumuşatma gerekmedi'}
 }
 
 function loadRows() {
-  const tmp = path.join(__dirname, '..', 'tmp', 'archive-before-import.json');
-  if (fs.existsSync(tmp)) return { rows: JSON.parse(fs.readFileSync(tmp, 'utf8')), source: 'tmp/archive-before-import.json' };
-  const gz = path.join(__dirname, '..', 'data', 'archive-domestic.json.gz');
-  return { rows: JSON.parse(zlib.gunzipSync(fs.readFileSync(gz))).rows, source: 'data/archive-domestic.json.gz' };
+  return { rows: loadBacktestRows({ scope: 'domestic' }), source: 'data/archive-domestic.json.gz' };
 }
 
 // Strip everything that is only known after the race has been run. The horse keeps its pre-race

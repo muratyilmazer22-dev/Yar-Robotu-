@@ -3,10 +3,7 @@
 //
 //   node scripts/domestic-weight-audit.js [--json]
 //
-// Girdi: tmp/archive-before-import.json (yoksa data/archive-domestic.json.gz).
-const fs = require('node:fs');
-const path = require('node:path');
-const zlib = require('node:zlib');
+// Girdi: canlıdaki okuyucu (lib/archive-file.js → data/archive-domestic.json.gz).
 const { analyzeRace, BASE_WEIGHTS, BASE_WEIGHT_POINTS } = require('../scoring');
 
 // v271 (2026-12-14) 70/30 ana omurga — v292 gürültü temizliğinin karşılaştırma tabanı.
@@ -18,6 +15,7 @@ const BASELINE_POINTS = {
 };
 const { createArchiveIndexes, buildScoringRace } = require('../lib/archive-scoring');
 const { normalizeArchiveRows } = require('../lib/archive-normalization');
+const { loadBacktestRows } = require('../lib/archive-file');
 const { partitionBacktestRows } = require('../lib/archive-quality');
 
 const POST_RACE_HORSE_FIELDS = ['time', 'margin', 'marginLengths', 'finishPosition', 'speed', 'basicSpeed', 'speedRating'];
@@ -28,16 +26,8 @@ const CONCRETE = ['rating', 'form', 'timeFit', 'workoutFit', 'speed', 'jockeyFit
 const SECONDARY = ['groupFit', 's20Fit', 'distanceFit', 'trackFit', 'weightFit', 'drawFit', 'pedigree', 'dosageDistanceFit', 'rivalFit', 'venueFit', 'weatherFit', 'restFit', 'tackFit', 'marketMovementFit'];
 const MARKET = ['market'];
 
-// Yayınlanan dosya numaralandırması onarılmış ve tam (v253); tmp anlık görüntüsü numaralandırma
-// şüpheli satırları taşıdığı için kalite kapısı onları eler. Büyük örnek için dosya tercih edilir.
 function loadRows() {
-  const gz = path.join(__dirname, '..', 'data', 'archive-domestic.json.gz');
-  if (fs.existsSync(gz)) {
-    const parsed = JSON.parse(zlib.gunzipSync(fs.readFileSync(gz)));
-    if (Array.isArray(parsed?.rows) && parsed.rows.length >= 1000) return parsed.rows;
-  }
-  const tmp = path.join(__dirname, '..', 'tmp', 'archive-before-import.json');
-  return JSON.parse(fs.readFileSync(tmp, 'utf8'));
+  return loadBacktestRows({ scope: 'domestic' });
 }
 
 function maskRow(row) {
