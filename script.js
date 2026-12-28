@@ -334,7 +334,7 @@ const FEATURE_LABELS = { rating: 'HP', form: 'Son form', market: 'AGF/oran', ped
             const balanced = row.balanced || {};
             const hunter = row.sixHunter || {};
             const item = document.createElement('li');
-            item.textContent = `${row.budget} TL · Kupon koruması (canlı kurucu): 6/6 ${guarded.sixOfSix ?? 0}/${guarded.pools ?? 0}, 5/6 ${guarded.fiveOfSix ?? 0}, 4/6 ${guarded.fourOfSix ?? 0}, ort. ${guarded.averageHits ?? '—'} ayak · Dengeli: 6/6 ${balanced.sixOfSix ?? 0}/${balanced.pools ?? 0}, 5/6 ${balanced.fiveOfSix ?? 0}, 4/6 ${balanced.fourOfSix ?? 0}, ort. ${balanced.averageHits ?? '—'} ayak · 6/6 avcısı: 6/6 ${hunter.sixOfSix ?? 0}/${hunter.pools ?? 0}, 5/6 ${hunter.fiveOfSix ?? 0}, 4/6 ${hunter.fourOfSix ?? 0}, ort. ${hunter.averageHits ?? '—'} ayak`;
+            item.textContent = `${row.budget} TL · Eski kupon kurucusu (yedek): 6/6 ${guarded.sixOfSix ?? 0}/${guarded.pools ?? 0}, 5/6 ${guarded.fiveOfSix ?? 0}, 4/6 ${guarded.fourOfSix ?? 0}, ort. ${guarded.averageHits ?? '—'} ayak · Dengeli: 6/6 ${balanced.sixOfSix ?? 0}/${balanced.pools ?? 0}, 5/6 ${balanced.fiveOfSix ?? 0}, 4/6 ${balanced.fourOfSix ?? 0}, ort. ${balanced.averageHits ?? '—'} ayak · 6/6 avcısı: 6/6 ${hunter.sixOfSix ?? 0}/${hunter.pools ?? 0}, 5/6 ${hunter.fiveOfSix ?? 0}, 4/6 ${hunter.fourOfSix ?? 0}, ort. ${hunter.averageHits ?? '—'} ayak`;
             planList.append(item);
           }
         }
@@ -369,7 +369,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v357.0";
+const APP_VERSION = "v357.1";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -596,6 +596,38 @@ function writeArchiveCache({ rows }) {
       } catch { resolve(false); }
     });
   }).catch(() => false);
+}
+// v357.1 — puanlanmış arşiv koşuları ay ay saklanır: yeni gün yalnız kendi ayını yeniden yazdırır.
+async function readArchiveOutcomeMonth(month) {
+  const database = await openArchiveCacheDatabase();
+  if (!database) return new Map();
+  return new Promise((resolve) => {
+    try {
+      const request = database.transaction(ARCHIVE_CACHE_STORE, "readonly").objectStore(ARCHIVE_CACHE_STORE).get(`outcomes:${month}`);
+      request.onsuccess = () => resolve(new Map(Array.isArray(request.result?.entries) ? request.result.entries : []));
+      request.onerror = () => resolve(new Map());
+    } catch { resolve(new Map()); }
+  });
+}
+async function writeArchiveOutcomeMonth(month, entries) {
+  const database = await openArchiveCacheDatabase();
+  if (!database) return false;
+  return new Promise((resolve) => {
+    try {
+      const transaction = database.transaction(ARCHIVE_CACHE_STORE, "readwrite");
+      transaction.objectStore(ARCHIVE_CACHE_STORE).put({ id: `outcomes:${month}`, entries });
+      transaction.oncomplete = () => resolve(true);
+      transaction.onabort = transaction.onerror = () => resolve(false);
+    } catch { resolve(false); }
+  });
+}
+// Puanlamanın koşu satırı dışında okuduğu her şey; biri değişirse önbellek geçersizdir.
+function archiveOutcomeSalt() {
+  return JSON.stringify([
+    APP_VERSION, MODEL_VERSION, activeEngineMode(), featureFlags, window.RACE_FORM_TREND_BONUS === true, liveModel(),
+    Object.keys(sireProfileDatabase.profiles || {}).length, state.memoryNotes || [],
+    window.RaceAutonomousMesh?.health?.().wiredCount ?? 0
+  ]);
 }
 async function restoreState() {
   stateDb = await openStateDatabase();
@@ -2993,6 +3025,16 @@ function isForeignCardText(text, metadata, venues, venue) {
   return venueIsForeign(metadata, venues)
     || (!venue.city && Boolean(window.RaceUnitPrice?.looksForeignBulletin?.(text)));
 }
+// Hipodromu okunamayan kartta ülke kodu boştur; kapsam o zaman tahminin kendi işaretinden ya da bağlı
+// olduğu bültenin metninden okunur. Boş ülke "yerli" demek değildir.
+function predictionIsForeign(prediction) {
+  if (prediction?.foreign === true) return true;
+  if (prediction?.countryCode || prediction?.city) return venueIsForeign(prediction, []);
+  const text = state.bulletins.find((item) => item.id === prediction?.bulletinRecordId)?.text;
+  if (!text) return false;
+  const { metadata, venues } = venueMetadataFor(text);
+  return isForeignCardText(text, metadata, venues, { city: metadata?.city || "" });
+}
 function isForeignCardRace(race) {
   return window.RaceForeignEngine?.isForeignRace?.(race, { foreign: bulletinIsForeign }) === true;
 }
@@ -3072,6 +3114,12 @@ async function repairBulletinHeaders() {
     state = repair.apply(state, id, reading);
     changed = true;
     await nextPaintSlice();
+  }
+  // v357.1'den önce kaydedilen hipodromsuz tahmin yabancı işareti taşımaz; öğrenmeden önce konur.
+  const unmarked = new Set(state.predictions.filter((item) => item.foreign === undefined && !item.city && !item.countryCode && predictionIsForeign(item)));
+  if (unmarked.size) {
+    state.predictions = state.predictions.map((item) => (unmarked.has(item) ? { ...item, foreign: true } : item));
+    changed = true;
   }
   if (changed) await saveState({ updateViews: false });
 }
@@ -5818,6 +5866,7 @@ async function runAnalysis(onProgress) {
     predictionCreatedAt,
     country: race.country,
     countryCode: race.countryCode,
+    foreign: foreignCard === true,
     surface: race.surface,
     type: race.type,
     distance: race.distance,
@@ -6314,13 +6363,40 @@ async function projectArchiveOutcomes({ usableArchive, archiveSource, archiveClo
   // parça satır sayısıyla değil süreyle bölünür (40 satır ~1 sn kilit üretiyordu).
   const converted = [];
   let sliceStarted = performance.now();
-  for (const row of usableArchive) {
-    const outcome = archiveRowToOutcome(row);
-    if (outcome) converted.push(outcome);
-    if (performance.now() - sliceStarted < 40) continue;
+  const pause = async () => {
+    if (performance.now() - sliceStarted < 40) return;
     await new Promise((resolve) => window.setTimeout(resolve, analysisInProgress ? 200 : 0));
     sliceStarted = performance.now();
+  };
+  // v357.1 — önceki açılışta puanlanmış ve geçmişi değişmemiş koşu yeniden puanlanmaz.
+  const cache = window.RaceArchiveOutcomeCache;
+  await sireProfileIndexReady;
+  const history = raceContextArchive;
+  const sires = sireProfileIndex;
+  const personalRows = (state.raceArchive || []).map(window.RaceMemoryFifo.unpackRow);
+  const keys = await cache.keysFor({ rows: usableArchive, extraRows: personalRows, salt: archiveOutcomeSalt(), pause });
+  const months = new Map();
+  usableArchive.forEach((row, index) => {
+    const month = cache.monthOf(row);
+    if (!months.has(month)) months.set(month, []);
+    months.get(month).push(index);
+  });
+  const outcomes = new Array(usableArchive.length).fill(null);
+  for (const [month, indexes] of months) {
+    const stored = await readArchiveOutcomeMonth(month);
+    let scored = 0;
+    for (const index of indexes) {
+      if (stored.has(keys[index])) { outcomes[index] = stored.get(keys[index]); continue; }
+      outcomes[index] = archiveRowToOutcome(usableArchive[index]);
+      scored += 1;
+      await pause();
+    }
+    // Puanlama sürerken geçmiş değiştiyse anahtar artık bu sonuçları anlatmaz; yazılmaz.
+    if (scored && history === raceContextArchive && sires === sireProfileIndex) {
+      await writeArchiveOutcomeMonth(month, indexes.map((index) => [keys[index], outcomes[index]]));
+    }
   }
+  for (const outcome of outcomes) if (outcome) converted.push(outcome);
   // Official archive outcomes are a projection of the archive, not user history: they are
   // replaced wholesale on every sync so a changed archive can never leave a stale row.
   const previousTjkKeys = new Set(state.outcomes.filter(isArchiveOutcome).map(outcomeKey));
@@ -6688,7 +6764,7 @@ async function buildRetroPredictions({ races, parsedRaces, programRaces, date, c
     if (!ranked || ranked.length < 2 || ranked.every((horse) => Number(horse.score) === Number(ranked[0].score))) continue;
     predictions.push({
       no, date, city, bulletinRecordId: recordId, runId: window.RaceMemoryFifo.RETRO_RUN_ID, retrospective: true, predictionCreatedAt: createdAt,
-      country: race.country, countryCode: race.countryCode, surface: race.surface, type: race.type, distance: race.distance,
+      country: race.country, countryCode: race.countryCode, foreign: foreign === true, surface: race.surface, type: race.type, distance: race.distance,
       modelVersion: MODEL_VERSION, horses: ranked
     });
     await nextPaintSlice();
@@ -7069,7 +7145,7 @@ async function compareResults(queued = null) {
         ...(prediction.retrospective ? { retrospective: true, analyzedAt: prediction.predictionCreatedAt } : {}),
         // Robot karnesi sonucu karar defteriyle tarih + hipodrom + koşu no üzerinden eşler.
         date: String(prediction.date || resultDate).slice(0, 10),
-        foreign: Boolean(prediction.countryCode && String(prediction.countryCode).toLocaleUpperCase("tr-TR") !== "TR"),
+        foreign: predictionIsForeign(prediction),
         city: prediction.city || "",
         raceNo: race.no,
         predictionRunId: prediction.runId || null,
@@ -7152,7 +7228,7 @@ async function compareResults(queued = null) {
       city: outcome.city,
       raceNo: outcome.raceNo,
       countryCode: outcome.countryCode,
-      foreign: outcome.countryCode && String(outcome.countryCode).toUpperCase() !== "TR",
+      foreign: outcome.foreign === true || Boolean(outcome.countryCode && String(outcome.countryCode).toUpperCase() !== "TR"),
       dynamics: outcome.raceDynamics,
       horses: outcome.horses
     })),

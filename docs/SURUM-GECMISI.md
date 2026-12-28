@@ -1,6 +1,16 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v357.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v357.1)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v357.1 — TAM DENETİM, 2026-12-28
+- Kullanıcı isteği: sistemi baştan sona denetle, yanlışı doğrudan ayır, toparla. **Puan, sıralama, tek, kupon, ağırlıklar, dondurulmuş dosyalar ve `CORE_LOCK.json` değişmedi.**
+- **1) Açılış yükü.** `projectArchiveOutcomes` arşivdeki her koşuyu her açılışta baştan puanlıyordu. Gerçek Chromium: 2.024 koşu 39 sn işlemci, 355 uzun görev, en uzunu 1,77 sn. Yeni `lib/archive-outcome-cache.js`: bir koşunun geçmişi yalnız kendi gününden önceki yarışlardan okunduğu için sonucu o güne kadarki satırların özetiyle saklanır (IndexedDB, ay ay). İlk açılış 39,2 sn, 16 yeni koşulu ikinci açılış 2,5 sn, sonraki 1,4 sn; önbellekli çıktı sıfırdan hesaplananla bayt-eşit. Sürüm değişince önbellek bir kez yeniden kurulur.
+- **2) Hipodromsuz yabancı kart.** Hipodromu okunamayan kartta ülke kodu boştur ve boş ülke yerli sayılıyordu; bu sonuçlar yerli öğrenme havuzuna giriyordu. Tahmin artık kartın `foreign` kararını taşır; eski kayıtlar açılışta bağlı bülten metninden işaretlenir (`predictionIsForeign`).
+- **3) Kaybolan geriye dönük sonuç.** `dropSupersededRetro` resmî arşivin oturumluk kopyasını (`tjk:` / `arc:`) kullanıcının gerçek sonucu sanıyordu; arşiv eşlenince geriye dönük kayıtlar siliniyordu.
+- **4) Yanlış arşivle ölçüm.** `backtest:blind` ve `pace:gate` hâlâ v351 öncesi, numaraları kaymış `tmp/archive-before-import.json` dosyasını okuyordu. Aynı betik eski → temiz arşiv: ilk-1 %28,84 → 30,83, ilk-3 %60,64 → 61,65 (1.349 → 2.008 koşu). Dosya silinmedi: beş testin sabit girdisidir.
+- **5) Yanlış etiket.** Geçmiş test ekranındaki "canlı kurucu" satırı v355'ten beri canlı kupon değildir; "Eski kupon kurucusu (yedek)" oldu. Canlı kuponun ölçümü "kupon kör testi" ekranındadır.
+- **Ölçülüp elenen: robot yumuşatma tablosu.** `lib/autonomous-mesh/calibration.js` kaymış arşivden üretilmişti. Temiz arşivle yeniden üretilen tablo (form-momentum, track-weather, maiden, value-hunter, domestic-weight, last6-context, trackside-micro, apprentice-weight = 0) kör kapıda, canlı → aday (6/6 · 5/6+ · 4/6+): 100 TL 16·77·179 → 16·76·180; 300 TL 31·117·249 → 31·118·250; 600 TL 44·143·304 → 43·144·305; 1200 TL 60·186·344 → 60·186·343; tek 189/332 aynı; yabancı 300 TL 78·341·687 aynı. Kazanç yok, 600 TL'de 6/6 bir düşük; alınmadı.
+- **Sağlam çıkanlar:** arşivde çift koşu, numara/isim uyuşmazlığı veya yanlış kazanan yok; canlı site depoyla aynı; kullanılmayan modül bulunmadı.
 
 ## v357.0 — DEDEKTİF ROBOT (GÖLGE İZLEME), 2026-12-27
 - Kullanıcı isteği: canlı puana, kupona ve dondurmaya dokunmadan sinyal toplayan, 7 günlük gözlemden sonra karar özeti veren robot. **Puan, sıralama, tek, kupon, dondurulmuş dosyalar ve `CORE_LOCK.json` değişmedi;** robot açık, kapalı ve bozukken çıktı bayt-eşit (`tests/v357-detective-bot.test.js`).

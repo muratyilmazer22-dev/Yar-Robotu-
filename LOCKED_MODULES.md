@@ -1,6 +1,6 @@
-# Kilitli Modüller — v357.0
+# Kilitli Modüller — v357.1
 
-Bu dosya, Yarış Robotu'nun **v357.0** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v357.1** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -389,3 +389,14 @@ Dondurulmuş 20 dosya, `CORE_LOCK.json` ve ağırlıklar değişmedi. Puan, sır
 | `lib/intelligence/detective-bot.js` | **Dedektif Robot** (`detectiveBot`) | Saf: DOM, ağ, depo, saat yok; girdiye yazmaz. Geçmiş yalnız koşu gününden önceki satırlardır; başlamış koşu izlenmez. Ölçülemeyen sinyal `null` kalır. `decide()` hiçbir şeyi açmaz. Eşikler (`RULES`, `GATE`) sonuca bakıp değiştirilmez |
 | `script.js` → `observeDetective`, `detectiveCoupons` | Bağlantı | Kupon çizildikten sonra, boşta ve hata sınırı içinde çalışır; yalnız `state.detective`'e yazar. 300/1200 TL kıyası canlı kuponun girdisiyle ayrıca kurulur |
 | `scripts/detective-archive.js` → `data/detective-archive.json` | Geçmiş arşiv raporu | Aynı modülle ölçülür; modülün parmak izi tutmazsa test kırmızı olur |
+
+## 20. v357.1 — Tam denetim
+
+Dondurulmuş 20 dosya, `CORE_LOCK.json` ve ağırlıklar değişmedi. Puan, sıra, tek kararı ve kupon değişmedi.
+
+| Dosya | Rol | Sözleşme |
+|---|---|---|
+| `lib/archive-outcome-cache.js` | **Arşiv puanlama önbelleği** (`RaceArchiveOutcomeCache`) | Saf. Anahtar = ayarlar + koşu gününe kadarki (o gün dahil) bütün satırlar + koşunun kendisi. Geçmiş `date < koşu günü` kuralıyla okunduğu sürece geçerlidir; bu kural değişirse anahtar da değişmelidir |
+| `script.js` → `archiveOutcomeSalt` | Önbellek ayarları | Puanlamanın satır dışında okuduğu her şey burada durur; yeni girdi eklenirse listeye yazılır |
+| `script.js` → `predictionIsForeign` | Tahminin kapsamı | Boş ülke kodu "yerli" demek değildir; kanıt yoksa yabancı da denmez |
+| `scripts/blind-backtest.js`, `pace-ablation.js`, `domestic-weight-audit.js` | Ölçüm betikleri | Arşivi yalnız `lib/archive-file.js` ile okur; `tmp/archive-before-import.json` yalnız sabit test girdisidir |

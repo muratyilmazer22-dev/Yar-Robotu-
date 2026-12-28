@@ -101,9 +101,10 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.doesNotMatch(script, /\$\{horse\.last6 \|\| "—"\}/);
   assert.match(script, /createRecoveryFetch\(\{ timeoutMs: 125000, maxRetries: 0 \}\)\(`\/api\/backtest/);
   assert.match(script, /Kupon planları · bütçeli geçmiş test/);
-  // The backtest must report the LIVE coupon (coupon-protection planProtected), not only the older
-  // balanced/hunter plans, so its hit rate matches the coupon the app actually prints.
-  assert.match(script, /Kupon koruması \(canlı kurucu\)/);
+  // v355'ten beri canlı kupon lib/value-ladder.js ile kurulur; bu satır yedek kurucuyu ölçer ve
+  // ekranda "canlı" diye gösterilmez. Canlı kuponun ölçümü kör test ekranındadır.
+  assert.match(script, /Eski kupon kurucusu \(yedek\)/);
+  assert.doesNotMatch(script, /canlı kurucu/);
   assert.match(script, /const guarded = row\.guarded \|\| \{\}/);
   assert.doesNotMatch(html, /id="venueSelect"/);
   assert.doesNotMatch(html, /Otomatik algıla/);
@@ -450,7 +451,8 @@ test('the simplified layout keeps advanced tools and the spec out of the primary
   assert.match(script, /createRecoveryFetch\(\{ maxRetries: 0 \}\)\("\/api\/model-memory"/);
   assert.doesNotMatch(script, /scope=foreign&summary=1/);
   // Arşiv taraması süreyle bölünür: her ~40 ms'de ana iş parçacığı bırakılır.
-  assert.match(script, /for \(const row of usableArchive\)[\s\S]{0,200}performance\.now\(\) - sliceStarted < 40/);
+  assert.match(script, /const pause = async \(\) => \{\s*if \(performance\.now\(\) - sliceStarted < 40\) return;/);
+  assert.match(script, /outcomes\[index\] = archiveRowToOutcome\(usableArchive\[index\]\);\s*scored \+= 1;\s*await pause\(\);/);
   assert.match(script, /setTimeout\(resolve, analysisInProgress \? 200 : 0\)/);
   assert.match(script, /requestHistoricalArchiveSync\(\{ force: archiveSyncAttempted, deferOutcomes: true \}\)/);
   assert.match(script, /async function projectArchiveOutcomes/);

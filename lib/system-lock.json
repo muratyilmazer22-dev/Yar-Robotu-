@@ -1,5 +1,5 @@
 {
-  "lockedAt": "2026-12-27",
+  "lockedAt": "2026-12-28",
   "files": {
     ".github/workflows/auto-deploy.yml": "9586aa63c38a8f33f7a2407745f41bc7298b349ea58264cefef79efe8200d51f",
     ".github/workflows/ci-lock.yml": "8330606194e5918ef0e0caf346146bd45fca5869b7e54a9981a392362b1dc07b",
@@ -26,7 +26,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "c25dd8fedcf53770c00bbea7825b30eb8b5046ce7767964f9dfb72aad22d1770",
-    "index.html": "0055d7d8f2beaae613f5b1593adc7956fe6b480b97679e6b4fc9f016ed921a94",
+    "index.html": "5952b76e4529f7482da7fa3ca9b4f0219798f02465e77caffe3635d2123e6605",
     "lib/active-track.js": "4ef9d4c8b57d087cc40c7bf7c24c1379edc5451df725467640aeecf7143cccc4",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "600f0407de583695bf2a07dd7e088b38199916f166d5ae48c8404bbd62eaebc5",
@@ -36,6 +36,7 @@
     "lib/archive-learning-report.js": "63cfa97b2b6825710447ccb897e49092b250690fb24685eb5848965293dfa3f9",
     "lib/archive-normalization.js": "48339b0e3faa86018282d14b81d5b405b4673b48220455049a423d08820596b0",
     "lib/archive-numbering.js": "779d7b1af052029003ff6664fd6f6b907a7e9931e9295b8458c38acae9a42293",
+    "lib/archive-outcome-cache.js": "1756f044b3bb59409a9d50bed0266efd93c1d37fb1b6472cd45c8cdd83d508f1",
     "lib/archive-quality-summary.js": "1b66308746a905d7ab7beaa9d5d0fd9980756c37b454d128aa58b6ffb92eead5",
     "lib/archive-quality.js": "76a1405161bc42e363955c0ae457365d062f25154540b82a0b9bd8c938730840",
     "lib/archive-scoring.js": "468716507bf1303e402c8aecab5aae22d57f7f3dc87cabd6e2611270c3a068a9",
@@ -92,7 +93,7 @@
     "lib/chaos-legs.js": "e2208ea8db11a7b19213ebe155e449654eb017ea56bdec89ad038b4684bca9bf",
     "lib/cloud-store.js": "27898627035a6de0ca71393127f2dc1ef4742662871185a912d236fa12086136",
     "lib/column-allocation.js": "1dfdcd40768219efcd2c0815770a87d9da41d4f000366b6bc6ba24d4c1802386",
-    "lib/contextual-learning.js": "e6e63a264af4e4a1e430038d4094012aeda09425dc43fb9ae7726e2af585f247",
+    "lib/contextual-learning.js": "e5fac185d5304a8e2171dfe3bf7c34669098829218d4f3dec20412ef952226eb",
     "lib/contextual-reasoning.js": "c5776db49b24c452c5d7a2d4736a202f898b98088dc2c442804cc754de9cffef",
     "lib/coupon-archive.js": "bfbb4eb8b75a08ac347e153f4cb11094325724ecfac6142d18c8c33fb4427cd5",
     "lib/coupon-context-selection.js": "91279a6ee6e99d6aca189dfb2d7e80b67b9c2e9efcd53c809a3f2679b733ba85",
@@ -147,7 +148,7 @@
     "lib/maiden-protection.js": "ee87a39985e792209afe5715c5eb2e93d6a1fdee9eb819d4b1237b12dafc8580",
     "lib/master-audit-gate.js": "b2c2c7add8409826c7de7c6127d273d9021085bb6ccd425ddccce891539cb0bc",
     "lib/memory-compact.js": "16955d6ef6483660c691ffd0318092a8f6e4bc0573495ee6754cf30c0a14e7ee",
-    "lib/memory-fifo.js": "8c2d35f1400c89e470dbfc4199e5cfc78473471e0c050aabb19f8b53cb6116f8",
+    "lib/memory-fifo.js": "e3e043a14b48efdd62b5284eb4f0680b0de1981fe1e2355c3f2a4fe8dc780c5a",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "100d2c503186ecb0080b62528efe9ef0a05492b0f3ba3e9508920a72f54ede45",
     "lib/model-version.js": "ac792e235970cb39f0e18bb7c06b0f7a0c5f2164ef809dba7d23e7d0ba39355f",
@@ -195,7 +196,7 @@
     "lib/serverless/workouts.js": "033968e43122d6252cf590128669a68de4f2e8080e760f1efa72fdbeb01b9326",
     "lib/sire-profiles.js": "1ce4fd9c6dacb44908364043d3ba8fb4b602e210f3416d3530f065f57049e5b8",
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
-    "lib/six-leg-plan-backtest.js": "b734ffd518d92d54bada5d58a78b694bbaebf0084917087fbea59303722f1320",
+    "lib/six-leg-plan-backtest.js": "298a2256a92bda4536a542d9e412861057b5b6f3af7c047038a2a50f090e321e",
     "lib/six-of-six-optimizer.js": "6cc957c706bdcb5d32c195ac008d5298a1774a76f05df37fc053718f76d75d79",
     "lib/smart-paste.js": "63329fb5b07f94c3c2415bd32cd218651a2a752841d83df613f1559838dd1acd",
     "lib/start-experience.js": "c23c8d4e200e81d427a8c7b7e99da09bb372d2cea574d91a1d79d9f8eea378b8",
@@ -222,14 +223,14 @@
     "lib/workout-bulletin.js": "91bf43c9aacc4a370d7b138f57c21af7cf60670187efc411e2cb28a3db9a30ae",
     "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
     "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
-    "manifest.webmanifest": "e587ec080d453b8bd73814d578ad64e72f8238221e1f5ac0a10403e7575046c4",
+    "manifest.webmanifest": "e4e65c1717387a683bfb46d1f8b61f3745827d012ee984293add8a4df05c53e6",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
     "package.json": "ee49ef5813aa07f4e0a45a575616236b368d5127cfddd28cab5b192662691a66",
     "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
     "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-    "script.js": "1f441fc4d8872d2e62f2092940165fb86558bc4fe42172774e52236e4f3c5fb8",
+    "script.js": "9def59fc2c48a9e87a6e267773bc14018c001060e42cda3554ad5e40d7753f72",
     "scripts/astra-blind-backtest.js": "d0c9e312f00aa90acd03b32677379b6c1e1ef04aaf7dde3a74ce5bfce5ee51a8",
-    "scripts/blind-backtest.js": "aac579782b07d1caf7ab5197a41c9c2e09ea87327d41106c0f8d994013c2d2b4",
+    "scripts/blind-backtest.js": "a419f1c8e16ca2ab93040d1260b1afb9f7cdb5fee084fb67f1697190c01bcd1e",
     "scripts/blind-gate.js": "b4971bf30dd96d764eb6b0fe9bf22da771ecce502c744bc416d70339314eeda4",
     "scripts/build-check.js": "5ba82f88858108bbb6bb0f0fd128bc1b8b42d485b4fb29a03d6f209511b6cb54",
     "scripts/build-v309-browser.js": "6900f96ee725a54e6799cd9df50bcc1f63c4a9616304da93f47baee9bbbc78fb",
@@ -240,14 +241,14 @@
     "scripts/detective-archive.js": "fbe94403b312c63326b986f137761b8f710e3d280d5c1a46b5b19495accba90b",
     "scripts/dev-server.js": "f706768959d625567bb13234a872125915716e1c6b1fd257714f9c3fbb43c1b6",
     "scripts/domestic-meetings.js": "6a7bdb73f271413f511abccdf6864c5a0d8a3db1e144e8ff5d723a2ca823bf98",
-    "scripts/domestic-weight-audit.js": "7bc371425c0a43916331bb7764cb7afac0fb7d9837fd6cde5d187c1fa0f13d77",
+    "scripts/domestic-weight-audit.js": "feb06b4e8d53d878e7f7da2aeb56e229070fc42741c2c31d616c344a9d499f8a",
     "scripts/e2e-smoke.js": "cb0b2e2787228a1370681dedfd027f9d442ad338446f2a19094ea91aab2a3718",
     "scripts/export-archive-file.js": "7c2aed426510ce6e7c9407a56027dcedb09b4e0ace2101068008b7df3a1a7f15",
     "scripts/foreign-cards.js": "3201198c0430de93c646a7d5f7dcefb621b532e04ef44682fbcd023c1aa7a4e1",
     "scripts/gate-summary.js": "81447ddaa4dc90dbd07b480a29804878d40bdcc94883d6c1f9883b972f20d919",
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
     "scripts/model-gate.js": "421a3e5283487c27c0532c875e10ec5bd736f5710a1780141ce0e5da9f9ea007",
-    "scripts/pace-ablation.js": "87e2e79a883c30addfc947c9c4801074f167a5713cad541bbfcd1893720b7950",
+    "scripts/pace-ablation.js": "53f491c426abfc56668bf901377664c52b7156d75f68c31528800c8f76bc5832",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
     "scripts/track-records.js": "97b63bd22ef964931155a487da4b52d84ec16af7407e4eef1a210a1d48108139",
@@ -257,7 +258,7 @@
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
     "scripts/workout-status.js": "c04260c1352585a9ac4380d77c2021c683f26baf6d98bf3fe5cb18e1cc142d7a",
-    "service-worker.js": "33e2f82b5b7647f3b939124213f05fca43bce1ef7b1c1e9f69dfae0213522877",
+    "service-worker.js": "d4784679dfd66036757d7bff255a9e06ef8729f6289288e3e1209db30dcc0147",
     "src/engine/v309/ambushValueRobot.ts": "701da9fdf108e41f7a2d34d31fe0f8f4f03cda079b8ec914a7ce4d16b2b345e2",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -11189,6 +11190,83 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-27",
       "reason": "v357.0 Dedektif Robot: canlı puana ve kupona dokunmayan gölge gözlem modülü, arşiv raporu, ekran kartı ve bulut kaydı (kullanıcı isteği)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "5952b76e4529f7482da7fa3ca9b4f0219798f02465e77caffe3635d2123e6605",
+      "approvedBy": "Kullanici talebi (tam denetim), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v357.1 tam denetim: arsiv puanlama onbellegi (lib/archive-outcome-cache.js), hipodromsuz yabanci kartin yerli havuza girmesi, resmi arsivin geriye donuk sonucu silmesi, olcum betiklerinin kaymis eski arsivi okumasi ve yedek kurucu etiketi duzeltildi; puan, sira, tek ve kupon degismedi"
+    },
+    {
+      "file": "lib/archive-outcome-cache.js",
+      "sha256": "1756f044b3bb59409a9d50bed0266efd93c1d37fb1b6472cd45c8cdd83d508f1",
+      "approvedBy": "Kullanici talebi (tam denetim), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v357.1 tam denetim: arsiv puanlama onbellegi (lib/archive-outcome-cache.js), hipodromsuz yabanci kartin yerli havuza girmesi, resmi arsivin geriye donuk sonucu silmesi, olcum betiklerinin kaymis eski arsivi okumasi ve yedek kurucu etiketi duzeltildi; puan, sira, tek ve kupon degismedi"
+    },
+    {
+      "file": "lib/contextual-learning.js",
+      "sha256": "e5fac185d5304a8e2171dfe3bf7c34669098829218d4f3dec20412ef952226eb",
+      "approvedBy": "Kullanici talebi (tam denetim), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v357.1 tam denetim: arsiv puanlama onbellegi (lib/archive-outcome-cache.js), hipodromsuz yabanci kartin yerli havuza girmesi, resmi arsivin geriye donuk sonucu silmesi, olcum betiklerinin kaymis eski arsivi okumasi ve yedek kurucu etiketi duzeltildi; puan, sira, tek ve kupon degismedi"
+    },
+    {
+      "file": "lib/memory-fifo.js",
+      "sha256": "e3e043a14b48efdd62b5284eb4f0680b0de1981fe1e2355c3f2a4fe8dc780c5a",
+      "approvedBy": "Kullanici talebi (tam denetim), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v357.1 tam denetim: arsiv puanlama onbellegi (lib/archive-outcome-cache.js), hipodromsuz yabanci kartin yerli havuza girmesi, resmi arsivin geriye donuk sonucu silmesi, olcum betiklerinin kaymis eski arsivi okumasi ve yedek kurucu etiketi duzeltildi; puan, sira, tek ve kupon degismedi"
+    },
+    {
+      "file": "lib/six-leg-plan-backtest.js",
+      "sha256": "298a2256a92bda4536a542d9e412861057b5b6f3af7c047038a2a50f090e321e",
+      "approvedBy": "Kullanici talebi (tam denetim), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v357.1 tam denetim: arsiv puanlama onbellegi (lib/archive-outcome-cache.js), hipodromsuz yabanci kartin yerli havuza girmesi, resmi arsivin geriye donuk sonucu silmesi, olcum betiklerinin kaymis eski arsivi okumasi ve yedek kurucu etiketi duzeltildi; puan, sira, tek ve kupon degismedi"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "e4e65c1717387a683bfb46d1f8b61f3745827d012ee984293add8a4df05c53e6",
+      "approvedBy": "Kullanici talebi (tam denetim), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v357.1 tam denetim: arsiv puanlama onbellegi (lib/archive-outcome-cache.js), hipodromsuz yabanci kartin yerli havuza girmesi, resmi arsivin geriye donuk sonucu silmesi, olcum betiklerinin kaymis eski arsivi okumasi ve yedek kurucu etiketi duzeltildi; puan, sira, tek ve kupon degismedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "9def59fc2c48a9e87a6e267773bc14018c001060e42cda3554ad5e40d7753f72",
+      "approvedBy": "Kullanici talebi (tam denetim), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v357.1 tam denetim: arsiv puanlama onbellegi (lib/archive-outcome-cache.js), hipodromsuz yabanci kartin yerli havuza girmesi, resmi arsivin geriye donuk sonucu silmesi, olcum betiklerinin kaymis eski arsivi okumasi ve yedek kurucu etiketi duzeltildi; puan, sira, tek ve kupon degismedi"
+    },
+    {
+      "file": "scripts/blind-backtest.js",
+      "sha256": "a419f1c8e16ca2ab93040d1260b1afb9f7cdb5fee084fb67f1697190c01bcd1e",
+      "approvedBy": "Kullanici talebi (tam denetim), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v357.1 tam denetim: arsiv puanlama onbellegi (lib/archive-outcome-cache.js), hipodromsuz yabanci kartin yerli havuza girmesi, resmi arsivin geriye donuk sonucu silmesi, olcum betiklerinin kaymis eski arsivi okumasi ve yedek kurucu etiketi duzeltildi; puan, sira, tek ve kupon degismedi"
+    },
+    {
+      "file": "scripts/domestic-weight-audit.js",
+      "sha256": "feb06b4e8d53d878e7f7da2aeb56e229070fc42741c2c31d616c344a9d499f8a",
+      "approvedBy": "Kullanici talebi (tam denetim), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v357.1 tam denetim: arsiv puanlama onbellegi (lib/archive-outcome-cache.js), hipodromsuz yabanci kartin yerli havuza girmesi, resmi arsivin geriye donuk sonucu silmesi, olcum betiklerinin kaymis eski arsivi okumasi ve yedek kurucu etiketi duzeltildi; puan, sira, tek ve kupon degismedi"
+    },
+    {
+      "file": "scripts/pace-ablation.js",
+      "sha256": "53f491c426abfc56668bf901377664c52b7156d75f68c31528800c8f76bc5832",
+      "approvedBy": "Kullanici talebi (tam denetim), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v357.1 tam denetim: arsiv puanlama onbellegi (lib/archive-outcome-cache.js), hipodromsuz yabanci kartin yerli havuza girmesi, resmi arsivin geriye donuk sonucu silmesi, olcum betiklerinin kaymis eski arsivi okumasi ve yedek kurucu etiketi duzeltildi; puan, sira, tek ve kupon degismedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "d4784679dfd66036757d7bff255a9e06ef8729f6289288e3e1209db30dcc0147",
+      "approvedBy": "Kullanici talebi (tam denetim), Claude Code uyguladi",
+      "date": "2026-12-28",
+      "reason": "v357.1 tam denetim: arsiv puanlama onbellegi (lib/archive-outcome-cache.js), hipodromsuz yabanci kartin yerli havuza girmesi, resmi arsivin geriye donuk sonucu silmesi, olcum betiklerinin kaymis eski arsivi okumasi ve yedek kurucu etiketi duzeltildi; puan, sira, tek ve kupon degismedi"
     }
   ]
 }
