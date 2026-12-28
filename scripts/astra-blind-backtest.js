@@ -16,9 +16,6 @@
 //
 // SIZINTI KANITI: her koşu maskelenmiş ve tam satırla iki kez puanlanır; sıralama birebir aynı
 // değilse test DURUR (uydurma/kaçak veri yok).
-const fs = require('node:fs');
-const path = require('node:path');
-
 const scoring = require('../scoring');
 const astra = require('../lib/astra-orchestrator.js');
 const core = require('../lib/local-astra-core.js');
@@ -136,7 +133,6 @@ async function main() {
       rankedByRace.push(ranked);
     }
     if (!poolUsable) continue;
-    const races = legs.map((leg) => leg.row.program ? { no: Number(leg.row.race_no), type: leg.row.program.raceType || leg.row.program.raceCategory || '', distance: leg.row.program.distance, surface: leg.row.program.surface } : {});
     const digestRaces = legs.map((leg, index) => ({
       no: Number(leg.row.race_no) || index + 1,
       type: leg.row.program?.raceType || leg.row.program?.raceCategory || leg.row.program?.title || '',

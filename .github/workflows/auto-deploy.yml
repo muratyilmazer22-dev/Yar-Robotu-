@@ -19,16 +19,16 @@ jobs:
   test-and-merge:
     name: Test and merge to main
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Check out pushed commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
           ref: ${{ github.sha }}
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -38,6 +38,7 @@ jobs:
 
       - name: Run full test suite
         run: npm test
+
       - name: Run golden regression suites (İstanbul + Cranbourne + Penn National)
         run: npm run test:golden
 
@@ -47,8 +48,14 @@ jobs:
       - name: Run v290 health gates (price/plan/end-to-end, 6 engines)
         run: npm run v290:health
 
-      - name: Verify system lock
-        run: npm run lock:verify
+      - name: Verify engine determinism scenarios
+        run: npm run verify:engine
+
+      - name: Verify system and core locks
+        run: |
+          npm run lock:verify
+          npm run core:verify
+          npm run rules:check
 
       - name: Build gate (syntax + version + frozen core)
         run: npm run build
@@ -70,6 +77,17 @@ jobs:
             git merge --abort || true
             echo "::error::Merge conflict while merging $SOURCE_BRANCH into main. Main was not changed."
             exit 1
+          fi
+          # main bu daldan sonra ilerlemişse birleşik ağaç hiç sınanmamış bir ağaçtır; canlıya
+          # sınanmadan çıkamaz. Ağaç aynıysa (olağan durum) testler yukarıda zaten koştu.
+          if [ "$(git rev-parse 'HEAD^{tree}')" != "$(git rev-parse "$SOURCE_SHA^{tree}")" ]; then
+            echo "main ilerlemiş: birleşik ağaç yeniden sınanıyor."
+            npm ci
+            npm test
+            npm run verify:engine
+            npm run lock:verify
+            npm run core:verify
+            npm run build
           fi
           git push origin main
 
@@ -117,7 +135,7 @@ jobs:
         run: |
           set -euo pipefail
           expected=$(sha256sum service-worker.js | cut -d' ' -f1)
-          version=$(grep -o 'race-analysis-shell-v[0-9]*' service-worker.js | head -1)
+          version=$(grep -oE 'race-analysis-shell-v[0-9.]+' service-worker.js | head -1)
           url="https://yaris-robotu.vercel.app/service-worker.js"
 
           repost() {
@@ -140,7 +158,7 @@ jobs:
               exit 0
             fi
             if [ $((attempt % 4)) -eq 0 ]; then
-              liveVersion=$(curl -fsS --max-time 20 "$url?cb=$(date +%s%N)" | grep -o 'race-analysis-shell-v[0-9]*' | head -1 || true)
+              liveVersion=$(curl -fsS --max-time 20 "$url?cb=$(date +%s%N)" | grep -oE 'race-analysis-shell-v[0-9.]+' | head -1 || true)
               echo "Attempt $attempt (~$((attempt * 15))s): production still serves ${liveVersion:-an unknown version}, expected $version."
             fi
             case "$attempt" in

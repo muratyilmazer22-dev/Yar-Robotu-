@@ -369,7 +369,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v357.1";
+const APP_VERSION = "v358.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -523,8 +523,17 @@ function normalizeState(saved) {
   };
 }
 function loadLegacyState() {
-  try { return normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null")); }
-  catch { return normalizeState(null); }
+  let raw = null;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+    return normalizeState(JSON.parse(raw || "null"));
+  } catch (error) {
+    // Okunamayan kaydın üzerine bir sonraki yazma boş hafıza yazıyordu; ham hâli bir kez kenara alınır.
+    window.RaceErrorBoundary?.report?.("legacyStateRead", error);
+    try { if (raw && !localStorage.getItem(`${STORAGE_KEY}:okunamadi`)) localStorage.setItem(`${STORAGE_KEY}:okunamadi`, raw); }
+    catch (copyError) { window.RaceErrorBoundary?.report?.("legacyStateRescue", copyError); }
+    return normalizeState(null);
+  }
 }
 function openStateDatabase() {
   return new Promise((resolve) => {
@@ -595,7 +604,7 @@ function writeArchiveCache({ rows }) {
         transaction.onerror = () => resolve(false);
       } catch { resolve(false); }
     });
-  }).catch(() => false);
+  }).catch(window.RaceErrorBoundary.reported("archiveCacheWrite", false));
 }
 // v357.1 — puanlanmış arşiv koşuları ay ay saklanır: yeni gün yalnız kendi ayını yeniden yazdırır.
 async function readArchiveOutcomeMonth(month) {
@@ -624,7 +633,7 @@ async function writeArchiveOutcomeMonth(month, entries) {
 // Puanlamanın koşu satırı dışında okuduğu her şey; biri değişirse önbellek geçersizdir.
 function archiveOutcomeSalt() {
   return JSON.stringify([
-    APP_VERSION, MODEL_VERSION, activeEngineMode(), featureFlags, window.RACE_FORM_TREND_BONUS === true, liveModel(),
+    APP_VERSION, MODEL_VERSION, activeEngineMode(), featureFlags, window.RACE_FORM_TREND_BONUS === true, window.RACE_FORM_TENTH === true, liveModel(),
     Object.keys(sireProfileDatabase.profiles || {}).length, state.memoryNotes || [],
     window.RaceAutonomousMesh?.health?.().wiredCount ?? 0
   ]);
@@ -841,8 +850,6 @@ function resetBulletinSession() {
   singleEvidenceCache = cleared.singleEvidenceCache;
   // v322.0 — bülten değişince zamanlama/gerçeklik/köken kimlik raporları da sıfırlanır.
   lastRealityReport = null;
-  lastOriginGuardReport = null;
-  lastResultIdentityReport = null;
   lastResultIdentityLink = null;
   analysisRenderToken += 1;
   analysisReasoningCache.clear();
@@ -851,9 +858,6 @@ function resetBulletinSession() {
   venueDetection = { key: "", candidates: [], city: "", hits: 0, total: 0, runnerUp: null, pending: null };
   // v311 — çift katmanlı kalkan raporları da bültenle birlikte sıfırlanır.
   lastParserGuardReport = null;
-  lastCouponAuditReport = null;
-  lastMasterAuditReport = null;
-  lastAuditReport = null;
   analysisGuardReports = new Map();
   resetV309Memo();
   // Önceki bültene ait hiçbir kart ekranda kalmaz.
@@ -1005,15 +1009,10 @@ let lastBulletinInspection = null;
 let lastRankingChangeWarning = "";
 // v311 — ÇİFT KATMANLI HATA KORUMA KALKANI raporları (parser / analiz / kupon / master).
 let lastParserGuardReport = null;
-let lastCouponAuditReport = null;
 // v322.0 — yeni kalkan raporları (kart kökeni, gerçeklik, sonuç kimliği).
-let lastOriginGuardReport = null;
 let lastRealityReport = null;
-let lastResultIdentityReport = null;
 let lastResultIdentityLink = null;
 let lastResultAdapterReport = null;
-let lastMasterAuditReport = null;
-let lastAuditReport = null;
 let analysisGuardReports = new Map();
 const RANKING_SNAPSHOT_KEY = "yaris-robotu:ranking-snapshot:v1";
 let analysisReasoningCache = new Map();
@@ -1133,7 +1132,7 @@ function runLocalWrite() {
   const waiters = localWriteWaiters;
   localWriteWaiters = [];
   const refreshViews = waiters.some((waiter) => waiter.refreshViews);
-  localWriteInFlight = writeLocalState({ refreshViews }).catch(() => false);
+  localWriteInFlight = writeLocalState({ refreshViews }).catch(window.RaceErrorBoundary.reported("localStateWrite", false));
   localWriteInFlight.then((saved) => {
     localWriteInFlight = null;
     waiters.forEach((waiter) => waiter.resolve(saved));
@@ -1252,7 +1251,7 @@ function writeLocalState({ refreshViews = true } = {}) {
     }
   };
   if (navigator.locks?.request) {
-    return navigator.locks.request("race-robot-memory-write", writeLegacyState).catch(() => false);
+    return navigator.locks.request("race-robot-memory-write", writeLegacyState).catch(window.RaceErrorBoundary.reported("legacyStateWrite", false));
   }
   return Promise.resolve(writeLegacyState());
 }
@@ -1394,8 +1393,9 @@ async function runStartupHeavyWork() {
       else window.setTimeout(flushStartupCouponRender, 2000);
     }
     window.__yrStartup = { stage: "done", at: Math.round(performance.now()) };
-  } catch {
+  } catch (error) {
     // Açılış asla kilitlenmez: ağır iş yarıda kalsa da arayüz etkileşimde kalır.
+    window.RaceErrorBoundary.report("startupHeavyWork", error);
   } finally {
     // v341 — tamamlanma sözü: geç hafıza birleşmesi bunu bekler (mükerrer çizim yok).
     startupHeavyRunning = false;
@@ -1417,10 +1417,10 @@ function flushStartupCouponRender() {
 // ana iş parçacığını kilitlememek için ağır çizimler bu yolla planlanır.
 function scheduleIdleTask(fn, timeout = 800) {
   if (typeof window.requestIdleCallback === "function") {
-    window.requestIdleCallback(() => { try { fn(); } catch { /* açılış asla kilitlenmez */ } }, { timeout });
+    window.requestIdleCallback(() => window.RaceErrorBoundary.guard("idleTask", fn), { timeout });
     return;
   }
-  window.setTimeout(() => { try { fn(); } catch { /* açılış asla kilitlenmez */ } }, 0);
+  window.setTimeout(() => window.RaceErrorBoundary.guard("idleTask", fn), 0);
 }
 function scheduleStartupHeavyWork() {
   if (startupHeavyScheduled) return;
@@ -1464,7 +1464,7 @@ function initializeMemoryBroadcastChannel() {
       const incoming = normalizeState(JSON.parse(event.newValue));
       state = mergeAccountMemory(state, incoming);
       refreshMemoryViews();
-    } catch { /* Ignore malformed data from another tab and keep this tab's state. */ }
+    } catch (error) { window.RaceErrorBoundary.report("otherTabState", error); }
   });
 }
 function queueDatabaseMemorySync(immediate = false) {
@@ -2688,13 +2688,13 @@ function parseRaces(text, options = {}) {
   const detailed = parseBulletinDetailed(parseText, options);
   const activeVenue = options.venue || null;
   let races = detailed.races.map((race) => {
-    const raceType = normalize(race.raceType || "");
     const type = window.RaceClassHistory.classTypeLabel(race.raceType || race.raceCategory || race.title || "");
     const horses = race.horses.map((horse) => ({
       ...horse,
       number: horse.horseNumber ?? horse.no,
       hp: horse.handicapPoints,
       last6: horse.form || "",
+      bestTime: window.RaceDistanceEstimate.pageTime(horse.bestTime),
       place: Number(horse.rank) > 0 ? Number(horse.rank) : null
     }));
     const placed = horses.filter((horse) => Number.isInteger(horse.place) && horse.place > 0);
@@ -3729,7 +3729,7 @@ function analysisTableMarkup(ranked) {
     { key: "workoutTime", label: "İdman D.", available: (horse) => Boolean(String(horse?.workoutTime || "").trim()), value: (horse) => escapeHtml(String(horse.workoutTime || "—")) },
     { key: "bestTime", label: "En iyi D.", available: (horse) => Boolean(String(horse?.bestTime || "").trim()), value: (horse) => escapeHtml(String(horse.bestTime || "—")) },
     { key: "marketMovementFit", label: "Piyasa hareketi", value: (horse) => featureNumber(horse, "marketMovementFit") },
-    { key: "starts", label: "Start (form)", available: (horse) => Boolean(window.RaceStartExperience?.careerStarts(horse?.form)?.known), value: (horse) => escapeHtml(window.RaceStartExperience?.horseExperience?.(horse)?.label || "—") },
+    { key: "starts", label: "Start (form)", available: (horse) => Boolean(window.RaceStartExperience?.actualStarts(horse?.form)?.known), value: (horse) => escapeHtml(window.RaceStartExperience?.horseExperience?.(horse)?.label || "—") },
     { key: "veri", label: "Veri", available: () => true, value: (horse) => `${Number(horse?.historicalStarts) || 0} start` }
   ];
   const visibleFeatures = featureColumns.filter((column) => ranked.some((horse) => column.available
@@ -4273,7 +4273,6 @@ function buildCoupon(races, budget, unit, poolOrdinal = 0) {
   // Kupon kalkanı ve Baş Orkestratör son onayı yalnız DENETLER; seçimi değiştirmez. Seçim değiştiren
   // onarımlar bütçeye bağlıydı ve bütçe artınca at düşürüyordu.
   const couponAudit = window.RaceErrorBoundary.guard("couponAudit", () => window.RaceCouponEngine.inspect(picks, plan, budget, unit, { economy: planned.economy }), null);
-  lastCouponAuditReport = couponAudit;
   const masterResult = window.RaceErrorBoundary.guard("masterAuditGate", () => window.RaceMasterAuditGate.run({
     picks,
     plan,
@@ -4284,7 +4283,6 @@ function buildCoupon(races, budget, unit, poolOrdinal = 0) {
     economy: planned.economy,
     maxAttempts: 0
   }), null);
-  lastMasterAuditReport = masterResult;
   const auditReport = window.RaceAuditReport?.build
     ? window.RaceAuditReport.build({
       parser: lastParserGuardReport,
@@ -4293,7 +4291,6 @@ function buildCoupon(races, budget, unit, poolOrdinal = 0) {
       master: masterResult
     })
     : null;
-  lastAuditReport = auditReport;
   picks.forEach((pick) => {
     pick.budgetNarrowed = plan.budgetNarrowed;
     pick.excludedHorses = excludedHorsesOf(pick);
@@ -4394,7 +4391,7 @@ function auditReportMarkup(coupon) {
   const report = coupon?.auditReport;
   if (!report) return "";
   const badge = report.badge || { key: "pass", label: "Çift Katmanlı Kalkan" };
-  const badgeClass = badge.key === "pass" ? "good" : badge.key === "safe" ? "warn" : "warn";
+  const badgeClass = badge.key === "pass" ? "good" : "warn";
   const rows = (report.layers || []).map((layer) => {
     const status = layer.present ? (layer.ok ? "GEÇTİ" : "RED") : (layer.required ? "EKSİK" : "—");
     const cls = layer.ok ? "good" : "warn";
@@ -5317,7 +5314,8 @@ async function runAstraRefresh() {
       }
     });
   } catch (error) {
-    // Sessiz yedek: Şef çöktüyse deterministik rapor gösterilir, analiz/kupon etkilenmez.
+    // Şef çöktüyse deterministik rapor gösterilir, analiz/kupon etkilenmez.
+    window.RaceErrorBoundary.report("astraPanel", error);
     result = { ok: false, source: "fallback", reason: "exception", report: module.fallbackReport(input, "exception") };
   }
   if (token !== astraRequestToken) return;
@@ -5777,7 +5775,6 @@ async function runAnalysis(onProgress) {
     races: parsed.races,
     unitPrice: Number(parserGuardUnit?.price)
   }) || null;
-  lastOriginGuardReport = originGuard;
   if (originGuard && !originGuard.ok) {
     parsed.blockingWarnings = [...new Set([...(parsed.blockingWarnings || []),
       `${originGuard.label}: ${originGuard.reasons.join(" ")} Kupon üretilmedi.`])];
@@ -5849,6 +5846,7 @@ async function runAnalysis(onProgress) {
   lastPreRaceCheck = preRaceCheckMarkup(parsed.races, bulletinText, previousProgram);
   if (lastPreRaceCheck) warning.innerHTML = lastPreRaceCheck;
   scoreCache = new WeakMap();
+  window.RaceErrorBoundary.clearFailures();
   const runSnapshot = captureAnalysisSnapshot();
   analysisSnapshot = runSnapshot;
   const openRaces = parsed.races.filter((race) => !race.finished);
@@ -5984,6 +5982,11 @@ async function runAnalysis(onProgress) {
   if (parsed.races.length > 0 && parsed.races.length <= 5) {
     v301Lines.push(`Kısmi Program Modu (${parsed.races.length} Koşu Analiz Edildi): Altılı Ganyan kuponu için en az 6 koşu gerekir.`);
   }
+  // Çöken katman puanı eksik bırakır; kullanıcı bunu bilmeden kupona güvenmesin.
+  const failedLayers = window.RaceErrorBoundary.failures();
+  const failedMarkup = failedLayers.length
+    ? `<div class="alert error" data-failed-layers="${failedLayers.length}">Bu analizde ${failedLayers.length} katman çalışmadı, puan onlarsız hesaplandı: ${escapeHtml(failedLayers.map((layer) => `${layer.name} (${layer.message})`).join(" · "))}</div>`
+    : "";
   const sanityMarkup = dataSanity?.line ? `<p class="hint" data-data-sanity="${dataSanity.warnings.length ? "warn" : "ok"}">${escapeHtml(dataSanity.line)}</p>` : "";
   const v301Markup = v301Lines.length
     ? `<div class="hint v302-summary"><strong>v302 analiz notları:</strong> ${v301Lines.map(escapeHtml).join(" ")}</div>`
@@ -5993,7 +5996,7 @@ async function runAnalysis(onProgress) {
     if (!market?.pending) return "";
     return `<p class="hint pending-market" data-market-pending="1"><span class="intel-badge warn">${escapeHtml(market.label)}</span> Piyasa verisi (AGF/Ganyan) henüz yayınlanmamış; analiz mevcut bültenle sıfırdan yapıldı. Sonuçlar geldiğinde aynı bülteni yeniden analiz edin.</p>`;
   })();
-  if (verificationTarget) verificationTarget.innerHTML = `<section class="card" aria-live="polite" data-bulletin-id="${escapeHtml(activeBulletinId)}"><h2>Bülten okuma özeti</h2><p class="sub">${escapeHtml(couponCity || "Hipodrom bültende tanınmadı")} · ${escapeHtml(detectedDate)} · ${parsed.races.length} koşu · ${horseCount} at okundu.</p>${pendingMarkup}${workoutNoticeMarkup}${sanityMarkup}${v301Markup}${warningMarkup}</section>`;
+  if (verificationTarget) verificationTarget.innerHTML = `<section class="card" aria-live="polite" data-bulletin-id="${escapeHtml(activeBulletinId)}"><h2>Bülten okuma özeti</h2><p class="sub">${escapeHtml(couponCity || "Hipodrom bültende tanınmadı")} · ${escapeHtml(detectedDate)} · ${parsed.races.length} koşu · ${horseCount} at okundu.</p>${failedMarkup}${pendingMarkup}${workoutNoticeMarkup}${sanityMarkup}${v301Markup}${warningMarkup}</section>`;
   const dataHandlingMessage = `Eksik yarış ve at bilgileri uydurulmadı; seyrek veya çelişen sinyallerin etkisi otomatik azaltıldı.${workoutNotice ? ` ${workoutNotice}` : ""}`;
   const venueNote = venueAmbiguous ? " Bültende birden fazla hipodrom var; yarış kartından otomatik belirlenemedi, analiz hipodrom etiketi olmadan yapıldı." : "";
   showMessage(warning, `${statusMessage}${memorySummary} ${dataHandlingMessage}${venueNote}`, persistenceFailed ? "error" : "success");
@@ -6313,7 +6316,7 @@ let archiveSyncAttempted = false;
 let archiveCacheLoaded = false;
 const ARCHIVE_WAIT_MS = 8000;
 async function waitForArchive() {
-  const sync = Promise.resolve(requestHistoricalArchiveSync({ force: archiveSyncAttempted, deferOutcomes: true })).catch(() => false);
+  const sync = Promise.resolve(requestHistoricalArchiveSync({ force: archiveSyncAttempted, deferOutcomes: true })).catch(window.RaceErrorBoundary.reported("archiveSync", false));
   await Promise.race([sync, new Promise((resolve) => window.setTimeout(resolve, ARCHIVE_WAIT_MS))]);
   return archiveCacheLoaded;
 }
@@ -6343,7 +6346,7 @@ let archiveProjectionChain = Promise.resolve();
 function scheduleArchiveProjection(context, defer) {
   context.token = ++archiveProjectionToken;
   const run = () => context.token === archiveProjectionToken
-    ? projectArchiveOutcomes(context).catch(() => false)
+    ? projectArchiveOutcomes(context).catch(window.RaceErrorBoundary.reported("archiveProjection", false))
     : Promise.resolve(false);
   if (!defer) {
     archiveProjectionChain = archiveProjectionChain.then(run, run);
@@ -6442,7 +6445,7 @@ async function syncHistoricalArchive(deferOutcomes = false, { force = false } = 
   if (status) status.textContent = "Mevcut geçmiş arşiv kontrol ediliyor…";
   try {
     // Ortak model/hafıza bilgisi arşivle eşzamanlı okunur; yavaş uç, arşivi bekletmez.
-    const remoteMemory = Promise.resolve(refreshRemoteMemory()).catch(() => null);
+    const remoteMemory = Promise.resolve(refreshRemoteMemory()).catch(window.RaceErrorBoundary.reported("remoteMemory"));
     // Only domestic rows are loaded as outcomes: they are the sample the model learns from and
     // the venue/horse history the analysis reads. Foreign meetings are millions of runners
     // behind them but play no part in scoring, so they are reported as a summary and read
@@ -6936,7 +6939,6 @@ async function compareResults(queued = null) {
     : (lastResultIdentityLink?.matchedRacesDetail || []).map((race) => ({ no: race.no, horses: race.horses }));
   const verifyIdentity = (races) => window.RaceResultIdentityGuard?.verify?.({ parsedRaces: races, programRaces: programRacesForIdentity, minMatches: 3 }) || null;
   const identityGuard = verifyIdentity(comparisonRaces);
-  lastResultIdentityReport = identityGuard;
   // Denetim koşu başınadır: kimliği tutmayan koşu öğrenmeye girmez, doğrulanan koşular girer.
   const suspiciousRaceNos = new Set(identityGuard && !identityGuard.ok
     ? comparisonRaces.filter((race) => verifyIdentity([race])?.ok === false).map((race) => Number(race.no))
@@ -7355,14 +7357,16 @@ async function handleCompareResults() {
     // En eski tarihten yeniye: bekleyen daha eski sonuçlar, yeni sonuçtan önce işlenir.
     const text = $("sonucluBultenInput").value;
     const day = text.trim() ? resultVenueFromText(text).date || $("resultsDateInput").value : "";
-    if (day) await processResultQueue({ before: day }).catch(() => null);
+    if (day) await processResultQueue({ before: day }).catch(window.RaceErrorBoundary.reported("resultQueue"));
     await withResultLock(() => compareResults());
-  } catch {
+  } catch (error) {
+    window.RaceErrorBoundary.report("compareResults", error);
     let persistence = { localSaved: false };
     try {
       persistence = await persistCurrentMemory();
-    } catch {
+    } catch (saveError) {
       // The fallback save is best-effort; the user message below reports the real state.
+      window.RaceErrorBoundary.report("persistCurrentMemory", saveError);
     }
     const message = persistence.localSaved
       ? "Sonuç hafızaya işlendi. Otomatik karşılaştırma tamamlanamadı; girdiyi kontrol edip yeniden deneyin."
@@ -7509,7 +7513,7 @@ function renderCouponHistory() {
     const date = escapeHtml(record.date || "Tarih yok");
     const venue = record.city ? ` · ${escapeHtml(record.city)}` : "";
     const ticket = record.columns ? `${record.columns} kolon · ${money(record.cost)}` : `Maliyet ${money(record.cost)} · seçim dökümü yok`;
-    const legs = Array.isArray(record.legs) && record.legs.length ? `<p>Seçimler: ${record.legs.map((leg) => `${leg.raceNo}. ayak #${leg.horses.map((horse) => horse.number).join(", #")}`).join(" · ")}</p>` : "";
+    const legs = Array.isArray(record.legs) && record.legs.length ? `<p>Seçimler: ${record.legs.map((leg) => `${Number(leg.raceNo)}. ayak #${leg.horses.map((horse) => Number(horse.number)).join(", #")}`).join(" · ")}</p>` : "";
     const legEvaluation = window.CouponResults.evaluateCouponLegs(record.legs, record.legResults);
     const candidateSummary = legEvaluation.coverageCandidateEvaluated
       ? ` · ek aday ${legEvaluation.coverageCandidateHits}/${legEvaluation.coverageCandidateEvaluated} birincilik · kupon dışında yakalanan ${legEvaluation.coverageCandidateOutsideHits}`
@@ -7546,7 +7550,6 @@ let learningStore = null;
 let learningUpdateRunning = false;
 let learningUpdatePending = false;
 let pendingRetryRunning = false;
-let lastLearningDiagnostics = null;
 let lastLearningSource = "empty";
 let lastLearningCloudError = null;
 
@@ -7671,25 +7674,32 @@ function resilientLearningLocalAdapter() {
     name: idb.available ? "indexeddb" : "localstorage",
     available: Boolean(idb.available || ls.available),
     async get(key) {
+      let primary = null;
+      let spare = null;
       if (idb.available) {
-        try {
-          const value = await idb.get(key);
-          if (value !== null && value !== undefined) return value;
-        } catch { /* IndexedDB açılamadı; localStorage yedeğine düş. */ }
+        try { primary = (await idb.get(key)) ?? null; } catch (error) { window.RaceErrorBoundary.report("learningIdbRead", error); }
       }
-      try { return await ls.get(key); } catch { return null; }
+      try { spare = (await ls.get(key)) ?? null; } catch (error) { window.RaceErrorBoundary.report("learningLocalRead", error); }
+      if (primary === null || spare === null) return primary ?? spare;
+      // IndexedDB yazamadığı için yedeğe düşen kayıt daha yeni olabilir; eskisi onu ezemez.
+      return String(spare.updatedAt || "") > String(primary.updatedAt || "") ? spare : primary;
     },
     async set(key, value) {
       if (idb.available) {
-        try { await idb.set(key, value); return true; } catch { /* localStorage yedeğine düş. */ }
+        try {
+          await idb.set(key, value);
+          try { await ls.del(key); } catch { /* localStorage kapalı: silinecek yedek de yok. */ }
+          return true;
+        } catch (error) { window.RaceErrorBoundary.report("learningIdbWrite", error); }
       }
-      try { return (await ls.set(key, value)) !== false; } catch { return false; }
+      try { return (await ls.set(key, value)) !== false; } catch (error) { window.RaceErrorBoundary.report("learningLocalWrite", error); return false; }
     },
     async del(key) {
+      let removed = true;
       if (idb.available) {
-        try { await idb.del(key); } catch { /* ignore */ }
+        try { await idb.del(key); } catch (error) { removed = false; window.RaceErrorBoundary.report("learningIdbDelete", error); }
       }
-      try { return (await ls.del(key)) !== false; } catch { return false; }
+      try { return (await ls.del(key)) !== false && removed; } catch { return removed && idb.available; }
     }
   };
 }
@@ -8395,7 +8405,6 @@ async function runLearningDiagnostics() {
       baseWeights: BASE_WEIGHTS,
       previousState: state.learningState
     });
-    lastLearningDiagnostics = report;
     if (target) target.innerHTML = learningDiagnosticsMarkup(report);
     renderLearningCenter();
   } catch (error) {
@@ -9100,7 +9109,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         try {
           storedResultImage = { ...storedResultImage, ...await uploadResultImage(storedResultImage, firebaseAccount), dataUrl };
           blobSaved = true;
-        } catch { /* The local and Firebase copies remain available for a later Blob retry. */ }
+        } catch (error) { window.RaceErrorBoundary.report("resultImageUpload", error); }
       }
       saveBulletinDraft("result", { text: $("sonucluBultenInput").value, date: $("resultsDateInput").value, city: $("resultsCityInput").value.trim(), image: storedResultImage });
       $("readResultsImageButton").disabled = false;
@@ -9251,7 +9260,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const checkForUpdate = () => {
           void registration.update()
             .then(activateWaiting)
-            .catch(() => {});
+            .catch((error) => console.warn("Sürüm denetimi yapılamadı:", error?.message || error));
         };
         checkForUpdate();
         activateWaiting();

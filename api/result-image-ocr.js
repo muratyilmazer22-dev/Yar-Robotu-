@@ -52,13 +52,18 @@ function isRateLimited(ip, now = Date.now()) {
 }
 
 const DIRECT_GEMINI_MODEL = "gemini-3-flash-preview";
+// Vercel bu işlevi 30. saniyede keser (vercel.json); süre ondan önce biter ki istemci boş yanıt
+// yerine anlamlı hata alsın.
+const MODEL_TIMEOUT_MS = 25_000;
 
 // Google AI Studio (direct Gemini API) is the preferred bridge when a key is configured. The
 // Vercel AI Gateway path stays as the fallback so the adapter works in either deployment.
 async function generateWithGeminiKey(apiKey, prompt, mimeType, buffer) {
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${DIRECT_GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${DIRECT_GEMINI_MODEL}:generateContent`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    // Anahtar adreste taşınmaz: adresler hata mesajına ve ara sunucu günlüklerine düşer.
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+    signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
     body: JSON.stringify({
       contents: [{ parts: [
         { text: prompt },
@@ -83,6 +88,7 @@ async function generateRecognition(prompt, mimeType, buffer) {
   const { text } = await generateText({
     model: "google/gemini-3-flash",
     maxOutputTokens: 2500,
+    abortSignal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
     messages: [{
       role: "user",
       content: [

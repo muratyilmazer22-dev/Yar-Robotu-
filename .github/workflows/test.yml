@@ -3,28 +3,33 @@ name: Test suite
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: test-suite-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
     name: Regression tests
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - name: Install dependencies
         run: npm ci
+      # Tam paket push başına bir kez burada koşar (altın kartlar ve sürüm testleri dahil);
+      # öteki iş akışları aynı paketi yinelemez.
       - name: Run full test suite
         run: npm test
-      - name: Run golden regression suites (İstanbul + Cranbourne + Penn National)
-        run: npm run test:golden
       - name: Run UI health check
         run: npm run ui:health

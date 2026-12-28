@@ -63,6 +63,9 @@ function buildMeeting({ resultCsv, programCsv, date, city, warnings = [] }) {
   const url = csvUrl('GunlukYarisSonuclari', date, city);
   const numbers = numbersByName(programRaces);
   const races = parseTjkCsv(resultCsv, { raceDate: date, city, sourceUrl: url, csvUrl: url, horseNumbers: numbers });
+  for (const { raceNo, unreadableRows } of races.rejectedRaces) {
+    warnings.push(`${date} ${city} ${raceNo}. koşu: ${unreadableRows} at satırı okunamadı; bitiş sırası kayacağı için koşu yazılmadı.`);
+  }
   mergeProgramData(races, programRaces);
   return normalizeArchiveRows(races).filter((race) => {
     const unknown = race.program.runners.filter((runner) => numbers[race.raceNo]?.byName[horseKey(runner.name)] !== runner.horseNumber);

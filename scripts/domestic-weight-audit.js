@@ -4,7 +4,7 @@
 //   node scripts/domestic-weight-audit.js [--json]
 //
 // Girdi: canlıdaki okuyucu (lib/archive-file.js → data/archive-domestic.json.gz).
-const { analyzeRace, BASE_WEIGHTS, BASE_WEIGHT_POINTS } = require('../scoring');
+const { analyzeRace, BASE_WEIGHT_POINTS } = require('../scoring');
 
 // v271 (2026-12-14) 70/30 ana omurga — v292 gürültü temizliğinin karşılaştırma tabanı.
 const BASELINE_POINTS = {

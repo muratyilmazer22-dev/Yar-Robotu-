@@ -1,6 +1,6 @@
-# Kilitli Modüller — v357.1
+# Kilitli Modüller — v358.0
 
-Bu dosya, Yarış Robotu'nun **v357.1** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v358.0** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -400,3 +400,15 @@ Dondurulmuş 20 dosya, `CORE_LOCK.json` ve ağırlıklar değişmedi. Puan, sır
 | `script.js` → `archiveOutcomeSalt` | Önbellek ayarları | Puanlamanın satır dışında okuduğu her şey burada durur; yeni girdi eklenirse listeye yazılır |
 | `script.js` → `predictionIsForeign` | Tahminin kapsamı | Boş ülke kodu "yerli" demek değildir; kanıt yoksa yabancı da denmez |
 | `scripts/blind-backtest.js`, `pace-ablation.js`, `domestic-weight-audit.js` | Ölçüm betikleri | Arşivi yalnız `lib/archive-file.js` ile okur; `tmp/archive-before-import.json` yalnız sabit test girdisidir |
+
+## 21. v358.0 — Sert denetim
+
+Dondurulmuş 20 dosya, `CORE_LOCK.json` ve ağırlıklar değişmedi.
+
+| Dosya | Rol | Sözleşme |
+|---|---|---|
+| `lib/form-parser.js` | **"Son 6" hanesinin tek kaynağı** | `finishesOf` / `actualStarts` gerçek okumadır (`0` = 10. ve gerisi) ve ekranda kullanılır; `placesOf` / `scoringStarts` puan hattıdır, `0`'ı saymaz. Puan hattı yalnız kör kapıyla değişir (`--candidate=form-tenth`). Başka dosyada hane ayrıştırılmaz |
+| `lib/error-boundary.js` | Hata sınırı | Çöken katman ekranı durdurmaz ama sayılır; `failures()` analiz özetinde kırmızı uyarı olur. Boş `catch` yerine `reported(ad, yedek)` kullanılır |
+| `lib/live-chain.js` | Canlı zincir | Koruma (`guard`) verilmezse robot hatası yükselir; ölçüm kapıları çöken robotla sessizce ölçüm yapamaz |
+| `tests/v358-no-lookahead.test.js` | Sızıntı kilidi | Gelecek silinir, günün sonucu ters çevrilir; özellikler tek hane değişmez |
+| `.github/workflows/auto-deploy.yml` | Yayın | main ilerlemişse birleşik ağaç yeniden sınanmadan gönderilmez |

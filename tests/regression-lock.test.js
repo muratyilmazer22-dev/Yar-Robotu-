@@ -231,7 +231,7 @@ test('TEST 4 · 5 at tavanı, tek start sayacı ve KURAL A (bütçe artınca fav
   assert.deepEqual(allocation.allocate(oneLeg, 6, [2]).counts, [6]);
   assert.deepEqual(allocation.allocate(oneLeg, 7, [2]).counts, [7]);
 
-  // (b) "000000" hiçbir yerde start sayılmaz: 0 start / Debut.
+  // (b) PUAN yolunda "000000" start sayılmaz (kör kapı onayına dek); bütün katmanlar aynı sayacı kullanır.
   assert.equal(startExperience.careerStarts('000000').starts, 0);
   assert.equal(startExperience.careerStarts('000000').known, true);
   assert.equal(startClass.careerStarts('000000', { hasFormColumn: true }).starts, 0);

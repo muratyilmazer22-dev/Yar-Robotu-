@@ -15,7 +15,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const scoring = require('../scoring.js');
 const archive = require('../lib/archive-scoring.js');
-const context = require('../lib/race-context.js');
 const { loadBacktestRows } = require('../lib/archive-file.js');
 
 const GATE = { minTop3Gain: 2, maxPValue: 0.05, minCell: 30 };

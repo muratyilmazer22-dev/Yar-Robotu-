@@ -65,8 +65,8 @@ puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartname
 
 ### 3.1 Temel formüller (eksik/geçersiz girdi `null`, asla 0 değil)
 - `hpScore`: `maxHP > 0` ve `hp > 0` ise `(hp / maxHP) × 100`, aksi halde `null`.
-- `formScore`: `Son 6` içindeki **1-9** bitirişleri (`0` koşmadı demektir, 10. sıra değildir ve
-  forma girmez; en sağdaki hane en son koşudur). Geçerli bitiriş yoksa `null`; varsa
+- `formScore`: `Son 6` içindeki **1-9** bitirişleri (`0` = 10. ve gerisi demektir; ekranda böyle okunur,
+  puana ise kör kapıdan geçmediği için girmez, bkz. `--candidate=form-tenth`; en sağdaki hane en son koşudur). Geçerli bitiriş yoksa `null`; varsa
   `(10 − sıra) / 9 × 100` değerlerinin yakınlık ağırlıklı (1 · 0,85 · 0,7 · 0,55 · 0,45 · 0,4)
   ortalaması, `n / (n + 2)` güveniyle 50'ye çekilir (`lib/form-parser.js`).
 - `agfScore`: `maxAGF > 0` ve `agf > 0` ise `(agf / maxAGF) × 100`, aksi halde `null`.

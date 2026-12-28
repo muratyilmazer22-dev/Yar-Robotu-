@@ -81,7 +81,7 @@ test('v346 FORM YÖNÜ: en sağdaki hane en son koşudur (tek merkezi ayrıştı
   assert.deepEqual(formParser.placesOf('987321'), [9, 8, 7, 3, 2, 1]);
   assert.equal(formParser.trendLabel('987321'), 'Yükselen form');
   assert.equal(formParser.trendLabel('123789'), 'Düşen form');
-  // "0" start yok demektir, 10. sıra değildir.
+  // "0" = 10. ve sonrası; PUAN yolu onu kör kapı onayına dek atlar (lib/form-parser.js).
   assert.deepEqual(formParser.placesOf('0'), []);
   assert.equal(formParser.weightedScore('0'), null);
 

@@ -27,6 +27,9 @@
 //
 // Yerli adaylar: npm run blind:gate -- --candidate=maiden-no-single | veteran-best-time
 // Onlar da yalnız bu araçta yaşar (aşağıda MAIDEN_NO_SINGLE ve VETERAN_BEST_TIME).
+//
+// "0" hanesi adayı: npm run blind:gate -- --candidate=form-tenth
+// Son 6'daki 0'ı (10. ve sonrası) puan yolunda da sayar; iki kapsamı canlıyla yan yana ölçer.
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -164,8 +167,8 @@ function attachWorkouts(race, rows, raceDate) {
   return workoutBulletin.attachToRaces([race], table, { raceDate }).horses;
 }
 
-// Resmî CSV "1:17.88", uygulamaya yapıştırılan TJK sayfası "1.17.88" yazar; puanlama yalnız ikincisini okur.
-const pageTime = (value) => String(value ?? '').trim().replace(':', '.');
+// Canlı yapıştırma yolundaki derece çevirisinin aynısı (CSV "1:17.88" → sayfa "1.17.88").
+const { pageTime } = timeEstimate;
 
 // Resmî sonuç dosyası çırak ekini yazmaz, program ve TJK sayfası "E.AKPINAR AP" yazar. Ek yalnız puanlanan
 // koşuya konur; geçmiş dizini arşivdeki gibi eksiz kalır (canlıdaki durum).
@@ -389,6 +392,8 @@ function runWorkouts({ records, extraRows = [], attach, shard: [part, parts] = [
 }
 
 function run(options = {}) {
+  // Her işçi kendi süreç belleğinde çalışır; anahtar canlı uygulamaya sızmaz.
+  if (options.formTenth) globalThis.RACE_FORM_TENTH = true;
   if (options.workouts) return runWorkouts({ ...options.workouts, shard: options.shard });
   const scope = options.scope || 'foreign';
   const [part, parts] = options.shard || [0, 1];
@@ -606,11 +611,30 @@ async function domesticMain({ rule, title }) {
   if (!result.passed) process.exitCode = 1;
 }
 
+// Doğru okuma ile bugünkü puan yolu, aynı kartlarda. Kural: 6/6, 5/6+ ve tek isabeti düşerse alınmaz.
+async function tenthMain() {
+  const drops = [];
+  for (const scope of ['domestic', 'foreign']) {
+    const live = await runParallel({ scope });
+    const report = compare(await runParallel({ scope, formTenth: true }), live);
+    console.log(`Canlı → 0 hanesi 10. sayılır · ${format(scope, report)}`);
+    for (const budget of BUDGETS) {
+      const { old, now } = report.budgets[budget];
+      for (const [key, label] of [['hit6', '6/6'], ['hit5', '5/6+'], ['singleHits', 'tek']]) {
+        if (now[key] < old[key]) drops.push(`${scope} ${budget} TL ${label} ${old[key]} → ${now[key]}`);
+      }
+    }
+  }
+  console.log(drops.length ? `KALDI: ${drops.join(' · ')}` : 'GEÇTİ: canlıya almak için kullanıcı onayı gerekir.');
+  if (drops.length) process.exitCode = 1;
+}
+
 async function main() {
   const arg = (name, fallback = '') => process.argv.find((value) => value.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
   if (arg('candidate') === FOREIGN_FORM.name) return formMain();
+  if (arg('candidate') === 'form-tenth') return tenthMain();
   if (domesticCandidate(arg('candidate'))) return domesticMain(domesticCandidate(arg('candidate')));
-  if (arg('candidate')) throw new Error(`Bilinmeyen aday: ${arg('candidate')}. Tanımlı adaylar: ${[FOREIGN_FORM.name, ...Object.keys(DOMESTIC_CANDIDATES)].join(', ')}`);
+  if (arg('candidate')) throw new Error(`Bilinmeyen aday: ${arg('candidate')}. Tanımlı adaylar: ${[FOREIGN_FORM.name, 'form-tenth', ...Object.keys(DOMESTIC_CANDIDATES)].join(', ')}`);
   if (arg('weights')) return candidateGate(arg('weights'), { approve: process.argv.includes('--approve'), step: Number(arg('step', 1)) || 1 });
   if (arg('workouts') || process.argv.includes('--workouts')) return workoutMain(arg('workouts'));
   const scopes = arg('scope') ? [arg('scope')] : ['domestic', 'foreign'];
