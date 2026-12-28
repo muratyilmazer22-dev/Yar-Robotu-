@@ -29,13 +29,6 @@
   },
   "approvals": [
     {
-      "file": "scoring.js",
-      "sha256": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
-      "reason": "v346.2 ÖLÇÜLMÜŞ KUSUR: v346.1 saha ortalaması adımı bonusu adjustedScore-score farkından okuyordu (her zaman 0); aile/eküri/kardeşlik (<=+3) ve ilk start (<=+4) katkıları skordan siliniyordu (fikstürde 618 attan 617'si). sideBonus öncülden sonra eklenir; form yönü ±3 formTrendBonus bayrağıyla varsayılan KAPALI. Ağırlıklar ve kalibrasyon değişmedi; model:gate ve coupon:gate v346.1 ile birebir. Regresyon: tests/v3462-side-bonus-and-cloud-auth.test.js.",
-      "by": "muratyilmazer22-dev",
-      "date": "2026-12-26"
-    },
-    {
       "file": "lib/coupon-optimizer.js",
       "sha256": "d7d057824279e741fbe8ee5f41940a14a2af73898fcb4fcfab5b6a7a68ce3b6f",
       "reason": "v348.0: kullanici onayli 17 maddelik denetim onarimi (KURAL A merdiveni, SGKR, iki altili, KGS ve sinif tek kaynak, ogrenme cift sayim)",
@@ -64,20 +57,6 @@
       "date": "2026-12-26"
     },
     {
-      "file": "lib/master-audit-gate.js",
-      "sha256": "b2c2c7add8409826c7de7c6127d273d9021085bb6ccd425ddccce891539cb0bc",
-      "reason": "v350.0 kullanıcı onaylı (kör testle ölçüldü): ayak konumuna bağlı tek yasağı (EARLY_SINGLE_WEAK) kaldırıldı",
-      "by": "kullanici",
-      "date": "2026-12-26"
-    },
-    {
-      "file": "lib/learning-storage.js",
-      "sha256": "d71421bbf879ff52e36fba246f4f57a06c43c6ae0fe169f246798c20f5bc7373",
-      "reason": "v351.0 kullanıcı onaylı: öğrenerek kaydırma penceresi ve kalıcı özet alanı; bulut yalnız Supabase (eski sağlayıcı adresleri kaldırıldı). Puanlama ve kupon değişmedi",
-      "by": "kullanici",
-      "date": "2026-12-26"
-    },
-    {
       "file": "lib/learning-engine.js",
       "sha256": "46ba76620613512a990102110e6563cee6afd17e217a8c5fea42ed741c51f210",
       "reason": "v351.0 kullanıcı onaylı: raceKeyOf dışa açıldı; aynı koşunun iki kez öğrenilmesi aynı anahtarla engellenir. Öğrenme matematiği değişmedi",
@@ -97,10 +76,31 @@
       "reason": "v352.3 kullanıcı onaylı (kör testle ölçüldü): yabancı kartta N-1 → HEPSİ adımı tek at yasağı aşamasından sonra; yeterli bütçede kuponsuz kalma onarıldı, KURAL A korunur",
       "by": "kullanici",
       "date": "2026-12-27"
+    },
+    {
+      "file": "scoring.js",
+      "sha256": "03d469df27775bd9d7aea8d3cc7d65156b51f249fa8fce84c3884b7e350fe7dc",
+      "reason": "v358.1 KİLİDİ AÇ: null degerler (mesafe/pist uyumu, hiz, start sayisi, ilk kosu yedegi) 0 okunmaz; kor kapida kupon ve tek ayni, 1900 m+ kosularda puan en cok 1,2 oynar",
+      "by": "Kullanici talebi (KİLİDİ AÇ), Claude Code uyguladi",
+      "date": "2026-12-28"
+    },
+    {
+      "file": "lib/master-audit-gate.js",
+      "sha256": "efab785770646dce7a9f983a0c9f0cc2b15d4e5b0d099c8b204595ef24c1f431",
+      "reason": "v358.1 KİLİDİ AÇ: yazilmamis start/KGS 0 okunmaz, Son 6 hane sayisi start alt siniri, ulasilamayan tam saha uyarisi onarildi; yalniz denetim, secim degismez",
+      "by": "Kullanici talebi (KİLİDİ AÇ), Claude Code uyguladi",
+      "date": "2026-12-28"
+    },
+    {
+      "file": "lib/learning-storage.js",
+      "sha256": "09cfffe242d88502c27896029c2a75918f5b854cb262da1789e75fb7e1026c6d",
+      "reason": "v358.1 KİLİDİ AÇ: IndexedDB yazimi islem tamamlaninca basarili sayilir, geri alinan islem hata verir",
+      "by": "Kullanici talebi (KİLİDİ AÇ), Claude Code uyguladi",
+      "date": "2026-12-28"
     }
   ],
   "files": {
-    "scoring.js": "a622e77a155f71aea669cce59180a5f8ef0f69b352e0f915cf5e917293c7eda1",
+    "scoring.js": "03d469df27775bd9d7aea8d3cc7d65156b51f249fa8fce84c3884b7e350fe7dc",
     "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
     "lib/coupon-optimizer.js": "d7d057824279e741fbe8ee5f41940a14a2af73898fcb4fcfab5b6a7a68ce3b6f",
     "lib/pipeline.js": "73202a8d67b5f53b35ca5028adc9839170178f9aa66abc94671a981b4bb50c48",
@@ -118,9 +118,9 @@
     "lib/chaos-legs.js": "e2208ea8db11a7b19213ebe155e449654eb017ea56bdec89ad038b4684bca9bf",
     "lib/column-allocation.js": "1dfdcd40768219efcd2c0815770a87d9da41d4f000366b6bc6ba24d4c1802386",
     "lib/parser-guard.js": "2a797d1ba408b90cd911c49dfd7927fd94313078dd9a03fca90bcce1347ddc28",
-    "lib/master-audit-gate.js": "b2c2c7add8409826c7de7c6127d273d9021085bb6ccd425ddccce891539cb0bc",
+    "lib/master-audit-gate.js": "efab785770646dce7a9f983a0c9f0cc2b15d4e5b0d099c8b204595ef24c1f431",
     "lib/unit-price.js": "2109d1aadd303e17a58e749248b50deff3fcd4393d3476eebf279a51b8e6f1b4",
-    "lib/learning-storage.js": "d71421bbf879ff52e36fba246f4f57a06c43c6ae0fe169f246798c20f5bc7373",
+    "lib/learning-storage.js": "09cfffe242d88502c27896029c2a75918f5b854cb262da1789e75fb7e1026c6d",
     "lib/learning-engine.js": "46ba76620613512a990102110e6563cee6afd17e217a8c5fea42ed741c51f210",
     "api/learning-sync.js": "ad1ace13a9b9b9ffed15dc86b182b29e225a83b6a4af7115fb4602025489ace4",
     "config/rules.json": "394dbc7ced8bb31e1daad1ce9f82119795ed96e26a8578571b2b66c6d9efff65",

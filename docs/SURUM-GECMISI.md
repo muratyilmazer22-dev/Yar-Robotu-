@@ -1,6 +1,15 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v358.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v358.1)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v358.1 — KİLİT AÇIK ONARIM, 2026-12-28
+- Kullanıcı onayı: "Kilidi aç". v358.0'da bildirilen dört dondurulmuş kusur tek tek ele alındı; üçü onarıldı, biri kör kapıdan kaldığı için alınmadı. Onaylar `CORE_LOCK.json` defterinde.
+- **`scoring.js`.** `Number(null) === 0` tuzağı kapandı (`measured`): null yazılmış mesafe/pist uyumu "geçmişi var" sayılıp uzun mesafede dış kulvar cezası tam uygulanıyordu; hızı null olan at sahanın en yavaşı yapılıyor, hiç hız yoksa herkese 50 yazılıyordu; ilk koşu bonusu ölçülmeyen ölçütü 0 diye ortalıyor, start sayısı bilinmeyen ata da "ilk start" diyordu. Kullanılmayan `formStartCount` silindi, "0 = koşmadı" yorumu düzeltildi.
+- **`lib/master-audit-gate.js` (yalnız denetler, seçimi değiştirmez).** Yazılmamış start sayısı ve KGS 0 okunuyordu; canlıdaki `startStarts` puan hattının sayısı olduğu için 0 hanelerini atlıyordu. Artık hane sayısı alt sınırdır, 6+ koşusu olup galibiyeti olmayan Maiden teki bildirilir. "Tüm ayaklar tam sahada" uyarısı hiç ulaşılamayan daldaydı.
+- **`lib/learning-storage.js`.** `set` istek başarılı olunca dönüyordu; kota dolup işlem geri alınırsa kayıt yokken "kaydedildi" deniyordu. Artık `transaction.oncomplete` beklenir, geri alınan işlem hata verir ve yedek depoya geçilir.
+- **ALINMADI — `lib/coupon-ladder.js` `singleBan`.** 0 hanesi start sayılınca tek yasağı 14 tek daha eler (yerli 4, yabancı 10; bunların 2'si ve 4'ü kazanmıştı). Yerli 5/6+ 300 TL 117 → 118, 600 TL 143 → 144, 6/6 aynı; yabancı 6/6 100 TL 39 → 38, 300 TL 78 → 77, 1200 TL 172 → 173, 5/6+ 100 TL 216 → 215, 600 TL 435 → 434. Kapı düşüşe izin vermez; dosya değişmedi.
+- **Kapı (alınan üç dosya, v358.0 → v358.1):** 1.900 m+ koşularda geçmişi ölçülmemiş dış kulvar atı fazla ceza yemez: 2.008 koşudan 184'ünde puan en çok 1,2 oynar, 28'inde sıra, 1'inde birinci değişir. Kapının 1.512 altılısında dört bütçenin 6/6, 5/6+, 4/6+ ve tek sayıları iki kapsamda da birebir aynı: yerli 300 TL 31·117·249, tek 189/332; yabancı 300 TL 78·342·687, tek 317/574. İlk-1 ve ilk-3 yüzdeleri de aynı.
+- Eski kodda kırmızı, yeni kodda yeşil testler: `tests/v358-1-unlocked-core.test.js`.
 
 ## v358.0 — SERT DENETİM, 2026-12-28
 - Kullanıcı isteği: bütün depoyu acımasızca denetle, null/0 karışmasını, sessiz hatayı ve yarım yamayı sök, kanıt getir. **Dondurulmuş dosyalar, `CORE_LOCK.json` ve ağırlıklar değişmedi.**
