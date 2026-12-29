@@ -27,13 +27,14 @@ function loadRows({ recent = fs.existsSync(RECENT) ? gunzip(RECENT) : null } = {
 }
 
 const SCORED = ['number', 'name', 'score', 'agf', 'weight', 'form', 'last6', 'startStall', 'daysSinceLastRace', 'handicapPoints', 's20', 'age', 'bestTime', 'tack', 'jockey', 'owner', 'trainer', 'sire', 'damSire', 'timePace', 'scratched'];
+const scoredOf = (races) => Object.fromEntries(races.map((race) => [race.key, race.ranked.map((horse) => ({
+  ...Object.fromEntries(SCORED.filter((field) => horse[field] !== undefined).map((field) => [field, horse[field]])), features: { form: horse.features?.form ?? null, workoutFit: horse.features?.workoutFit ?? null }
+}))]));
 function scoreShard([part, parts]) {
   const gate = require('../scripts/blind-gate');
   const data = loadRows();
   const { pools, races } = gate.domesticPools(data, '', (date) => (Number(date.slice(-2)) + Number(date.slice(5, 7))) % parts === part);
-  const scored = Object.fromEntries(races.map((race) => [race.key, race.ranked.map((horse) => ({
-    ...Object.fromEntries(SCORED.filter((field) => horse[field] !== undefined).map((field) => [field, horse[field]])), features: { form: horse.features?.form ?? null, workoutFit: horse.features?.workoutFit ?? null }
-  }))]));
+  const scored = scoredOf(races);
   const windows = pools.map((pool) => {
     const coupon = gate.couponOf(pool, 300);
     return {
@@ -92,6 +93,6 @@ async function build() {
   return { cards: observeAll(rows, scored), windows, truth: truthOf(rows), rows };
 }
 
-module.exports = { RECENT, POST_RACE, loadRows, scoreAll, observeAll, truthOf, build, mask, keyOf };
+module.exports = { RECENT, POST_RACE, loadRows, scoredOf, scoreAll, observeAll, truthOf, build, mask, keyOf };
 
 if (!isMainThread && workerData?.blindShard) parentPort.postMessage(scoreShard(workerData.blindShard));

@@ -25,6 +25,7 @@
       rows: typeof detectiveRows === 'undefined' ? [] : list(detectiveRows),
       records: typeof state === 'undefined' ? [] : list(state?.detective?.races),
       archive: typeof state === 'undefined' ? [] : list(state?.raceArchive),
+      coupons: typeof lastCoupons === 'undefined' ? [] : Object.values(lastCoupons || {}).filter((coupon) => coupon && !coupon.error && coupon.picks?.length === 6),
       account: typeof firebaseAccount === 'undefined' ? null : firebaseAccount
     };
   }
@@ -102,16 +103,36 @@
         let result;
         try { result = await (await fetch('/api/ai-strategist', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ packet: leg.packet }) })).json(); } catch { result = { cloud: 'offline' }; }
         const slot = document.querySelector(`[data-lab-cloud="${leg.record.n}"]`);
-        if (result.source === 'cloud' && slot) { slot.innerHTML = `<h3>Bulut modeli · ${escape(result.model)}</h3>${adviceMarkup(leg, result.answer, 'Bulut')}`; done += 1; continue; }
+        if (result.source === 'cloud' && slot) { leg.cloud = [...result.answer.triple, result.answer.hidden?.number].filter(Number.isInteger); slot.innerHTML = `<h3>Bulut modeli · ${escape(result.model)}</h3>${adviceMarkup(leg, result.answer, 'Bulut')}`; done += 1; continue; }
         const text = result.cloud === 'not_allowed' ? `Bu hesap bulut modeli için açılmamış. Hesap kimliğiniz: ${result.uid}` : CLOUD[result.cloud] || 'Bulut modeli yanıt veremedi.';
         if (!['timeout', 'refusal', 'invalid_answer', 'max_tokens'].includes(result.cloud)) { status.textContent = text; return; }
         if (slot) slot.innerHTML = `<p class="hint">${escape(text)}</p>`;
       }
       status.textContent = `Bulut modeli ${done}/${card.legs.length} koşuyu yorumladı.`;
-    } finally { button.disabled = false; }
+    } finally { button.disabled = false; await safely(['labVoltronCard'], drawCouncil); }
+  }
+
+  // ------------------------------------------------------------ Voltron Konseyi (gölge)
+  const ui = { table, escape, amount, day, chance };
+  let xray = null;
+  async function drawVoltron() {
+    if (xray) return;
+    const report = await load('/data/voltron-xray.json');
+    byId('labVoltron').innerHTML = root.VoltronPanel.xrayMarkup(report, ui);
+    xray = report;
+  }
+  // Kupon yalnız okunur; öneri hiçbir yere yazılmaz.
+  async function drawCouncil() {
+    const target = byId('labVoltronCard');
+    const { coupons } = live();
+    if (!xray || !card?.legs?.length || !coupons.length) { target.innerHTML = '<p class="hint">Konsey, analiz edilmiş bir kupon bekliyor.</p>'; return; }
+    if (card.foreign) { target.innerHTML = '<p class="hint">Yabancı kart: konsey çalışmaz, mevcut kurgu geçerlidir.</p>'; return; }
+    const memory = { map: xray.domestic.map, evidence: xray.evidence };
+    target.innerHTML = coupons.map((coupon) => root.VoltronPanel.couponMarkup({ title: `${coupon.ordinal || 1}. altılı`, legs: card.legs, verdicts: root.VoltronPanel.judgeCoupon(coupon, card.legs, memory, root.RaceDetectiveV2History.fold) }, ui)).join('');
   }
 
   // ------------------------------------------------------------ hazır raporlar
+  async function load(file) { const response = await fetch(file); if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); }
   const armRow = (arm) => [escape(arm.label), `${arm.pools.six}/${arm.pools.pools}`, arm.pools.five, arm.pools.four, `%${amount(arm.legRate)}<br><small>${arm.legHits}/${arm.legs}</small>`, arm.midLost ? `%${amount(arm.captureRate)}<br><small>${arm.midCaught}/${arm.midLost}</small>` : '—'];
   const ARM_HEAD = ['Kurgu (ayakta 3 at)', '6/6', '5/6+', '4/6+', 'Ayak isabeti', '4-6 yakalama'];
   const arms = (set) => table(ARM_HEAD, [set.system, set.ai, set.agf, set.swap].filter(Boolean).map(armRow));
@@ -155,7 +176,6 @@
   let reports = null;
   async function drawReports() {
     if (reports) return;
-    const load = async (file) => { const response = await fetch(file); if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); };
     const [blind, detective] = await Promise.all([load('/data/ai-blind-summary.json'), load('/data/detective-v2-report.json')]);
     byId('labBlind').innerHTML = blindMarkup(blind);
     byId('labAutopsy').innerHTML = autopsyMarkup(detective);
@@ -177,6 +197,8 @@
     try {
       if (!enabled()) { byId('labCard').innerHTML = '<p class="hint">Laboratuvar kapalı.</p>'; return; }
       await safely(['labCard'], drawCard);
+      await safely(['labVoltron'], drawVoltron);
+      await safely(['labVoltronCard'], drawCouncil);
       await safely(['labBlind', 'labAutopsy', 'labSignals'], drawReports);
     } finally { busy = false; }
   }
