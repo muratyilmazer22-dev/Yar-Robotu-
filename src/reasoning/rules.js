@@ -65,7 +65,8 @@
         const thin = horse.independentCoverage !== null && horse.independentCoverage < LIMITS.thinCoverage;
         const marketOnly = known(horse.rankWithoutMarket, horse.scoreRank) && horse.rankWithoutMarket - horse.scoreRank >= LIMITS.rankGap;
         if (thin || marketOnly) {
-          push('SINGLE_THIN_EVIDENCE', 'HIGH', race.no, horse.no, [
+          // LOW: kör testte bu bankolar ötekilerden sık yatmadı (yerli 11/25, taban 110/250; yabancı 51/119, taban 205/454).
+          push('SINGLE_THIN_EVIDENCE', 'LOW', race.no, horse.no, [
             ...(thin ? [path('independentCoverage')] : []), ...(marketOnly ? [path('rankWithoutMarket'), at(snapshot, `${base}/fieldSize`)] : [])
           ]);
         }

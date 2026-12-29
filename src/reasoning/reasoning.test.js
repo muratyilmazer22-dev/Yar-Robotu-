@@ -145,7 +145,7 @@ test('3b · eküri tek seçimdir: iki at kolonu ikiye katlamaz', () => {
 test('4 · çelişkili banko HIGH olur ve üç parçalı senaryo üretir', () => {
   const units = [horse(3, 55, { independentCoverage: 20, features: { workoutFit: 25, trackFit: 70, distanceFit: 70 } }), horse(1, 70), horse(2, 62)];
   const { output } = think(card({ ranked: { 1: units }, singles: { hits: 189, total: 332 } }));
-  assert.deepEqual(output.contradictions.filter((row) => row.raceNo === 1).map((row) => [row.code, row.severity, row.horseNo]), [['SINGLE_NOT_TOP', 'HIGH', 3], ['SINGLE_THIN_EVIDENCE', 'HIGH', 3]]);
+  assert.deepEqual(output.contradictions.filter((row) => row.raceNo === 1).map((row) => [row.code, row.severity, row.horseNo]), [['SINGLE_NOT_TOP', 'HIGH', 3], ['SINGLE_THIN_EVIDENCE', 'LOW', 3]]);
   assert.equal(output.scenarios.length, 1);
   const [scenario] = output.scenarios;
   assert.deepEqual([scenario.support.code, scenario.risk.code, scenario.question.code], ['SINGLE_CASE', 'SINGLE_NOT_TOP', 'KEEP_SINGLE']);
@@ -195,7 +195,7 @@ test('4c · gerçek kart: İstanbul 15.11.2026, 300 TL', async () => {
     assert.deepEqual(snapshot.coupons[0].legs.map((leg) => leg.units), [3, 3, 1, 4, 4, 1]);
     assert.equal(output.status, 'ok');
     const single = output.contradictions.find((row) => row.raceNo === 3 && row.code === 'SINGLE_THIN_EVIDENCE');
-    assert.deepEqual([single.severity, single.horseNo], ['HIGH', 2]);
+    assert.deepEqual([single.severity, single.horseNo], ['LOW', 2]);
     assert.match(output.textTr, /#\d+ eklenirse 144 yerine 288 kolon, 180 yerine 360 TL olur, bütçe 300 TL aşılır/);
     assert.deepEqual(output.scenarios.map((row) => row.raceNo), [3, 6]);
   } finally { app.close(); }
