@@ -1,6 +1,6 @@
 {
- "fingerprint": "d27a078cb85d7559",
- "measuredAt": "2026-12-29T20:40:44.762Z",
+ "fingerprint": "e5b234196f5c1744",
+ "measuredAt": "2026-12-29T21:42:35.305Z",
  "local": {
   "test": {
    "from": "2026-10-01",
@@ -204,28 +204,28 @@
     "pools": {
      "pools": 362,
      "six": 30,
-     "five": 110,
-     "four": 223,
+     "five": 112,
+     "four": 222,
      "hits": [
       2,
       6,
       43,
-      88,
-      113,
-      80,
+      89,
+      110,
+      82,
       30
      ]
     },
     "legs": 1535,
-    "legHits": 992,
+    "legHits": 993,
     "midLost": 397,
-    "midCaught": 119,
+    "midCaught": 121,
     "farLost": 191,
-    "gained": 128,
-    "given": 83,
-    "legRate": 64.6,
-    "captureRate": 30,
-    "p": 0.0024
+    "gained": 130,
+    "given": 84,
+    "legRate": 64.7,
+    "captureRate": 30.5,
+    "p": 0.002
    }
   },
   "lostDays": {
@@ -317,40 +317,40 @@
     "label": "Yerel Strateji Beyni (X-C-V)",
     "pools": {
      "pools": 209,
-     "six": 9,
-     "five": 43,
+     "six": 8,
+     "five": 45,
      "four": 133,
      "hits": [
       0,
       0,
       13,
       63,
-      90,
-      34,
-      9
+      88,
+      37,
+      8
      ]
     },
     "legs": 1005,
-    "legHits": 650,
+    "legHits": 652,
     "midLost": 266,
-    "midCaught": 87,
+    "midCaught": 89,
     "farLost": 131,
-    "gained": 95,
+    "gained": 97,
     "given": 53,
-    "legRate": 64.7,
-    "captureRate": 32.7,
-    "p": 0.0007
+    "legRate": 64.9,
+    "captureRate": 33.5,
+    "p": 0.0004
    }
   },
   "hidden": {
    "lost": 397,
-   "named": 200,
-   "rate": 50.4
+   "named": 197,
+   "rate": 49.6
   },
   "versusAgf": {
-   "gained": 25,
-   "given": 19,
-   "p": 0.4514
+   "gained": 28,
+   "given": 21,
+   "p": 0.3916
   },
   "gate": {
    "locked": true,

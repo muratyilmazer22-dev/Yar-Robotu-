@@ -12,7 +12,7 @@
   if (typeof module === 'object' && module.exports) module.exports = factory(require('../detective-v2/sensors'), require('./local-weights'));
   else root.AiLocalBrain = factory(root.RaceDetectiveV2, root.AiLocalWeights);
 })(typeof globalThis === 'undefined' ? this : globalThis, function (v2, trained) {
-  const VERSION = 'local-brain-1';
+  const VERSION = 'local-brain-2';
   const DRAWS = 600;
   // Ön grup atı öne çıkma ihtimali; ölçülemediği için sabittir (stil zaten tahmindir).
   const GO = Object.freeze({ front: 0.8, tactical: 0.15, closer: 0, unknown: 0 });
@@ -31,7 +31,11 @@
     stall: (horse) => (horse.stall === null ? null : horse.stall / 6)
   });
   const TEMPO = Object.freeze(['warFront', 'loneFront', 'warCloser']);
-  const KEYS = Object.freeze([...Object.keys(NUMERIC), ...SIGNALS, ...TEMPO]);
+  // 4-6 AVCISI: yalnız puanda 4-6. sıradaki atta çalışan ek etkiler. Yön ve büyüklük arşivden öğrenilir;
+  // eksi çıkarsa atı geri iter. midGear, otopside kanıt eşiğini geçen "son koşusuna göre takı eklendi"dir.
+  const HUNTER = Object.freeze(['midGear', 'midWarCloser', 'midLoneFront']);
+  const KEYS = Object.freeze([...Object.keys(NUMERIC), ...SIGNALS, ...TEMPO, ...HUNTER]);
+  const isMiddle = (horse) => horse.rank >= 4 && horse.rank <= 6;
   // Beyin yalnız AGF'li koşularda ölçüldü. Bilinen AGF toplamı bunun altındaysa ihtimal yazmaz, kurguyu değiştirmez.
   const MIN_MARKET = 50;
   const PRIOR = Object.freeze({ market: 1 });
@@ -52,7 +56,7 @@
       const mean = known.length ? known.reduce((a, b) => a + b, 0) / known.length : 0;
       values.forEach((value, index) => { rows[index][key] = value === null || known.length < 2 ? 0 : clamp(value - mean, 4); });
     }
-    packet.horses.forEach((horse, index) => { const own = new Set(horse.signals.map((signal) => signal.id)); for (const id of SIGNALS) rows[index][id] = own.has(id) ? 1 : 0; });
+    packet.horses.forEach((horse, index) => { const own = new Set(horse.signals.map((signal) => signal.id)); for (const id of SIGNALS) rows[index][id] = own.has(id) ? 1 : 0; rows[index].midGear = isMiddle(horse) && own.has('gear_on') ? 1 : 0; });
     return rows;
   }
 
@@ -61,7 +65,9 @@
     const go = packet.horses.map((horse) => GO[horse.role] || 0);
     const none = go.reduce((product, value) => product * (1 - value), 1);
     const exactlyOne = go.reduce((sum, value) => sum + (value * none) / (1 - value), 0);
-    return packet.horses.map((horse, index) => { const alone = none / (1 - go[index]); return { warFront: go[index] * (1 - alone), loneFront: go[index] * alone, warCloser: horse.role === 'closer' ? 1 - none - exactlyOne : 0 }; });
+    return packet.horses.map((horse, index) => { const alone = none / (1 - go[index]); const lone = go[index] * alone;
+      const chased = horse.role === 'closer' ? 1 - none - exactlyOne : 0;
+      return { warFront: go[index] * (1 - alone), loneFront: lone, warCloser: chased, midWarCloser: isMiddle(horse) ? chased : 0, midLoneFront: isMiddle(horse) ? lone : 0 }; });
   }
 
   // Paketten türeyen sabit tohum.
@@ -75,6 +81,8 @@
     const features = featuresOf(packet);
     const base = features.map((row) => Object.entries(row).reduce((sum, [key, value]) => sum + value * (weights[key] || 0), 0));
     const roles = packet.horses.map((horse) => horse.role);
+    const lone = packet.horses.map((horse) => (weights.loneFront || 0) + (isMiddle(horse) ? weights.midLoneFront || 0 : 0));
+    const chased = packet.horses.map((horse) => (horse.role !== 'closer' ? 0 : (weights.warCloser || 0) + (isMiddle(horse) ? weights.midWarCloser || 0 : 0)));
     const next = random(packet);
     const win = base.map(() => 0);
     const scenes = { war: 0, lone: 0, slow: 0 };
@@ -82,7 +90,7 @@
       const goes = roles.map((role) => (GO[role] || 0) > 0 && next() < GO[role]);
       const count = goes.filter(Boolean).length;
       scenes[count >= 2 ? 'war' : count === 1 ? 'lone' : 'slow'] += 1;
-      const power = base.map((value, index) => Math.exp(value + (goes[index] ? (count >= 2 ? weights.warFront || 0 : weights.loneFront || 0) : 0) + (count >= 2 && roles[index] === 'closer' ? weights.warCloser || 0 : 0)));
+      const power = base.map((value, index) => Math.exp(value + (goes[index] ? (count >= 2 ? weights.warFront || 0 : lone[index]) : 0) + (count >= 2 ? chased[index] : 0)));
       const total = power.reduce((a, b) => a + b, 0);
       power.forEach((value, index) => { win[index] += value / total / draws; });
     }
@@ -91,7 +99,7 @@
 
   // Atı koşu ortalamasından en çok ayıran, pakette yazılı gerekçeler.
   function reasonsOf(horse, features, weights, sign) {
-    const rows = Object.entries(features).map(([key, value]) => ({ key, effect: value * (weights[key] || 0) })).filter((row) => sign * row.effect > 0.03).sort((a, b) => sign * (b.effect - a.effect))
+    const rows = Object.entries(features).filter(([key]) => key !== 'midGear').map(([key, value]) => ({ key, effect: value * (weights[key] || 0) + (key === 'gear_on' ? features.midGear * (weights.midGear || 0) : 0) })).filter((row) => sign * row.effect > 0.03).sort((a, b) => sign * (b.effect - a.effect))
       .filter((row) => row.key !== 'layoff' || !horse.signals.some((signal) => signal.id === 'long_layoff')).slice(0, 3);
     return rows.map(({ key }) => {
       const signal = horse.signals.find((item) => item.id === key);
@@ -149,7 +157,11 @@
       return { number: row.horse.number, risk, reason: `Simülasyonda ${pct(row.win)} kazanıyor. ${against.length ? `Aleyhine: ${joined(against)}.` : 'Aleyhine belirgin işaret yok.'}`, evidence: evidence(row, against) };
     });
     const pick = middle[0];
-    const why = pick ? reasonsOf(pick.horse, pick.features, weights, 1) : [];
+    // Tempo gerekçesi ancak öğrenilen etki artıysa ve o sahne çekilişlerde ağır basıyorsa yazılır.
+    const pace = !pick ? null
+      : pick.horse.role === 'closer' && scenes.war >= 0.5 && (weights.warCloser || 0) + (weights.midWarCloser || 0) > 0.03 ? { evidence: 'role', text: 'çoklu kaçakta geriden geliyor' }
+        : pick.horse.role === 'front' && scenes.lone >= 0.5 && (weights.loneFront || 0) + (weights.midLoneFront || 0) > 0.03 ? { evidence: 'role', text: 'önde yalnız kalabilir' } : null;
+    const why = pick ? [...reasonsOf(pick.horse, pick.features, weights, 1), ...(pace ? [pace] : [])] : [];
     const hidden = pick ? { number: pick.horse.number, reason: `4-6. sıranın en güçlüsü: ${pct(pick.win)}. ${why.length ? `Lehine: ${joined(why)}.` : 'Öne çıkaran ayrı bir işaret yok, en az zayıf olan aday.'}`, evidence: evidence(pick, why) } : null;
     const out = system.filter((row) => !chosen.includes(row));
     const into = chosen.filter((row) => !system.includes(row));
@@ -161,5 +173,5 @@
     };
   }
 
-  return { VERSION, DRAWS, KEYS, PRIOR, featuresOf, expectedTempo, simulate, interpret };
+  return { VERSION, DRAWS, KEYS, HUNTER, PRIOR, featuresOf, expectedTempo, simulate, interpret };
 });

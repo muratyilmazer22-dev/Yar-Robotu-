@@ -4,7 +4,10 @@
 const brain = require('../ai-strategist/local-brain');
 
 const GRID = Object.freeze([10, 30, 100, 300, 1000]);
-const { KEYS, PRIOR } = brain;
+// 4-6 avcısının üç etkisi genel cezaya bağlı değildir: genel ceza (300-1000) az görülen bir işareti sıfıra
+// ezerdi. Bu değer ilk avcı ölçümünden önce seçildi, sonuca bakıp değiştirilmez.
+const HUNTER_RIDGE = 30;
+const { KEYS, PRIOR, HUNTER } = brain;
 const prior = Float64Array.from(KEYS, (key) => PRIOR[key] || 0);
 
 // samples: [{ date, x: Float64Array[], win: [index] }]
@@ -33,12 +36,13 @@ function solve(matrix, vector) {
   return y;
 }
 
-function newton(samples, ridge) {
+function newton(samples, general) {
   const n = KEYS.length;
+  const ridge = KEYS.map((key) => (HUNTER.includes(key) ? Math.min(HUNTER_RIDGE, general) : general));
   const w = Float64Array.from(prior);
   for (let step = 0; step < 12; step += 1) {
-    const gradient = Float64Array.from(w, (value, k) => -ridge * (value - prior[k]));
-    const hessian = Array.from({ length: n }, (_, k) => { const row = new Float64Array(n); row[k] = ridge; return row; });
+    const gradient = Float64Array.from(w, (value, k) => -ridge[k] * (value - prior[k]));
+    const hessian = Array.from({ length: n }, (_, k) => { const row = new Float64Array(n); row[k] = ridge[k]; return row; });
     for (const sample of samples) {
       const p = chances(sample, w);
       const mean = new Float64Array(n);

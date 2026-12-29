@@ -52,7 +52,25 @@ test('Tempo simülasyonu: çoklu kaçak savaşı kaçağı yıpratır, geriden g
   assert.ok(war.scenes.war > 0.8 && calm.scenes.war < war.scenes.war);
   assert.ok(war.win[3] > calm.win[3], 'savaşta sprinterin şansı artar');
   assert.ok(war.win[0] < calm.win[0], 'yalnız lider savaştan iyi durumdadır');
-  for (const front of [1, 2, 3]) { const packet = roles(front); const mean = brain.expectedTempo(packet); const sim = brain.simulate(packet, {}, 20000).scenes; assert.ok(Math.abs(mean[3].warCloser - sim.war) < 0.02, 'eğitimin beklediği tempo simülasyonla aynı'); }
+  for (const front of [1, 2, 3]) { const packet = roles(front); const mean = brain.expectedTempo(packet); const sim = brain.simulate(packet, {}, 20000).scenes; assert.ok(Math.abs(mean[3].warCloser - sim.war) < 0.02, 'eğitimin beklediği tempo simülasyonla aynı'); assert.equal(mean[3].midWarCloser, mean[3].warCloser); assert.equal(mean[0].midLoneFront, 0); }
+});
+
+test('4-6 AVCISI: takı ve tempo etkisi yalnız puanda 4-6. atta çalışır ve kurguyu değiştirebilir', () => {
+  const weights = { market: 1, midGear: 0.7, midWarCloser: 0.9, midLoneFront: 0.9 };
+  const geared = (target) => packetOf((rank) => (rank === target ? { signals: [{ id: 'gear_on', note: '+KG' }] } : {}));
+  const plain = brain.simulate(packetOf(), weights).win;
+  assert.ok(brain.simulate(geared(4), weights).win[3] > plain[3] * 1.5);
+  for (const target of [2, 8]) assert.deepEqual(brain.simulate(geared(target), weights).win.map((value) => value.toFixed(6)), plain.map((value) => value.toFixed(6)), `${target}. sırada etkisiz`);
+  const { answer } = brain.interpret(geared(4), { weights });
+  assert.ok(answer.triple.includes(14));
+  assert.ok(answer.hidden.evidence.includes('gear_on'));
+  assert.ok(validate(answer, geared(4)).ok);
+
+  const war = packetOf((rank) => ({ role: [1, 2, 3].includes(rank) ? 'front' : rank === 5 ? 'closer' : 'tactical' }));
+  assert.ok(brain.simulate(war, weights).win[4] > brain.simulate(war, { market: 1 }).win[4] * 1.4);
+  const lone = packetOf((rank) => ({ role: rank === 6 ? 'front' : 'closer' }));
+  assert.ok(brain.simulate(lone, weights).win[5] > brain.simulate(lone, { market: 1 }).win[5]);
+  assert.doesNotMatch(brain.interpret(war, { weights: { market: 1, midWarCloser: -0.5 } }).answer.hidden.reason, /geriden geliyor/, 'öğrenilen etki eksiyse avantaj diye yazılmaz');
 });
 
 test('SIFIR UYDURMA: AGF yoksa ihtimal yazılmaz, A-B-C korunur; bilinmeyen alan nötrdür', () => {
