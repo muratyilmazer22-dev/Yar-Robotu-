@@ -667,12 +667,13 @@
           <p class="sub">Gölge çalışır: puanı, sırayı ve kuponu değiştirmez. Yerel Strateji Beyni internetsiz ve anahtarsızdır; yalnız bülteni, puan sırasını, arşivi ve dedektif işaretlerini okur.</p>
           <h3>Güncel bülten: gölge yorum ve kurgu</h3>
           <div id="labCard" aria-live="polite"></div>
-          <div class="actions"><button class="btn secondary" id="labCloudButton" type="button" disabled>Bulut modele de sor (ücretli)</button></div>
+          <div class="actions"><button class="btn secondary" id="labCloudButton" type="button" disabled>Bulut üyelerine de sor (ücretli)</button></div>
           <p class="hint" id="labCloudStatus" role="status" aria-live="polite">İsteğe bağlıdır. API anahtarı ve izinli hesap gerekir.</p>
         </div>
         <div class="card">
           <h2>360° Sistem &amp; Voltron Röntgeni</h2>
-          <p class="sub">Güçlü ve zayıf yanlar, 5/6 → 6/6 analizi. Konsey: Dedektif Robot v2, Yerel Beyin ve varsa bulut modeli. Gölgede çalışır, kupona yazmaz.</p>
+          <p class="sub">Güçlü ve zayıf yanlar, 5/6 → 6/6 analizi. Konsey: Dedektif Robot v2, Yerel Beyin ve bulut üyeleri. Gölgede çalışır, kupona yazmaz.</p>
+          <p class="sub" id="labMembers" aria-live="polite"></p>
           <h3>Güncel kupon için konsey kararı</h3>
           <div id="labVoltronCard" aria-live="polite"></div>
           <div id="labVoltron" aria-live="polite"></div>
@@ -838,6 +839,6 @@
   <script src="/voltron-council/panel.js" defer></script>
   <script src="/ai-strategist/lab-panel.js" defer></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v361.0 (FROZEN)</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v361.1 (FROZEN)</div>
 </body>
 </html>

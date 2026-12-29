@@ -136,7 +136,7 @@ test('Bulut hataları: yeniden dener, düzelttirir, sonunda hatasız biçimde va
   assert.equal(await reasons([new Error('x'), new Error('x'), new Error('x')]), 'network_error');
   const slow = await engine.askLeg(packet, { settings, timeoutMs: 1200, fetchImpl: (url, { signal }) => new Promise((_, no) => signal.addEventListener('abort', () => no(Object.assign(new Error('a'), { name: 'AbortError' })))) });
   assert.equal(slow.reason, 'timeout');
-  const backed = await hybrid.interpret(packet, { settings, ask: async () => ({ ok: false, reason: 'timeout', spent: {} }) });
+  const backed = await hybrid.interpret(packet, { members: [settings], ask: async () => ({ ok: false, reason: 'timeout', spent: {} }) });
   assert.deepEqual([backed.ok, backed.source, backed.cloud], [true, 'local', 'timeout']);
 });
 
@@ -156,8 +156,8 @@ test('Uç: bulut yalnız anahtar + oturum + izin listesiyle açılır; aksi hâl
     assert.deepEqual([result.status, result.ok, result.source, result.cloud, result.asked], [200, true, 'local', cloud, 0]);
   }
   const open = await call({ ...key, AI_STRATEGIST_UIDS: 'uid1' }, login);
-  assert.deepEqual([open.source, open.asked, open.shadow], ['cloud', 1, true]);
-  assert.equal((await call({}, {}, {}, 'GET')).status, 405);
+  assert.deepEqual([open.cloud, open.members.length, open.members[0].ok, open.asked, open.shadow], ['ok', 1, true, 1, true]);
+  assert.equal((await call({}, {}, {}, 'PUT')).status, 405);
   assert.equal((await call({}, {}, { packet: {} })).status, 400);
   assert.equal((await call({}, {}, { packet, dolgu: 'x'.repeat(60000) })).status, 413);
 });
