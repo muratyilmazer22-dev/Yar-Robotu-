@@ -46,7 +46,7 @@ function localCoreStubReport() {
   return {
     engine: 'localAstraCore',
     engineLabel: 'Orijinal Uzman Kopyası (localAstraCore)',
-    version: 'local-astra-core-1.1.0',
+    version: 'local-astra-core-1.2.0',
     deterministic: true,
     reason: 'no_api_key',
     verdict: { status: 'riskli', confidence: 52, summary: 'Stub yerel uzman raporu.' },

@@ -369,7 +369,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v358.1";
+const APP_VERSION = "v359.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -867,6 +867,7 @@ function resetBulletinSession() {
   $("kurguCoupons")?.replaceChildren();
   // v338.0 — Baş Orkestratör Şef paneli de önceki bültene ait veri göstermez.
   astraResetPanels();
+  resetReasoningPanel();
   renderTrackerRobotBadge();
   renderRankingChangeWarning();
 }
@@ -5353,6 +5354,100 @@ function withLocalCoverage(result, input) {
   }
 }
 
+// v359 — YARIŞ MUHAKEME ORTAĞI (src/reasoning/): kupon çizildikten SONRA çalışır, yalnız kendi panelini
+// yazar. Motor ayrı bir Worker'da verinin kopyasını okur; 2 saniyede bitmezse kapatılır. Hata, boş çıktı
+// veya zaman aşımında panel bunu söyler; puan ve kupon çoktan hazırdır ve değişmez.
+const REASONING_FAILURES = {
+  timeout: "2 saniyede bitmedi",
+  engine_error: "motor çalışmadı",
+  empty_output: "motor boş döndü",
+  invalid_output: "çıktı doğrulanamadı",
+  no_snapshot: "okunacak koşu yok"
+};
+let reasoningToken = 0;
+let reasoningTimer = null;
+let blindSinglesRequest = null;
+const reasoningOn = () => Boolean(window.RaceReasoningHost) && window.RaceFeatureFlags?.isEnabled?.("reasoningPartner") !== false;
+function resetReasoningPanel() {
+  reasoningToken += 1;
+  window.clearTimeout(reasoningTimer);
+  const target = $("reasoningPanel");
+  if (target) target.innerHTML = "";
+}
+// Kör testteki banko isabeti (data/coupon-blind-summary.json). Gelmezse cümle yazılmaz, sayı uydurulmaz.
+function blindSingles(foreign) {
+  blindSinglesRequest ||= fetch("/data/coupon-blind-summary.json")
+    .then((response) => (response.ok ? response.json() : null))
+    .catch(() => null)
+    .then((summary) => { if (!summary) blindSinglesRequest = null; return summary; });
+  const late = new Promise((resolve) => window.setTimeout(() => resolve(null), 1000));
+  return Promise.race([blindSinglesRequest, late]).then((summary) => {
+    const row = summary?.[foreign ? "foreign" : "domestic"]?.budgets?.find((item) => item.budget === 300);
+    return row ? { hits: row.singleHits, total: row.singles } : null;
+  });
+}
+const reasoningCoupons = () => Object.values(lastCoupons || {}).filter((coupon) => coupon && !coupon.error && coupon.picks?.length);
+const reasoningTitle = (coupon) => (coupon ? `${POOL_ORDINALS[coupon.ordinal - 1] || coupon.ordinal} altılı` : "Kupon yok");
+function reasoningInputs() {
+  const races = astraAnalysisRaces();
+  if (!races.length || !lastAnalysis.length) return [];
+  let context = null;
+  try { context = couponContext(); } catch { context = null; }
+  const foreign = Boolean(bulletinIsForeign);
+  const metaOf = (coupon) => ({
+    city: context?.city || races[0].city || "", date: context?.date || races[0].date || "", foreign,
+    unitPrice: parseNumber($("birimInput")?.value), budgetTL: coupon ? coupon.budget : parseBudgetAmount($("butceInput")?.value)
+  });
+  const riskThresholds = state.learningState?.riskThresholds;
+  const coupons = reasoningCoupons();
+  if (coupons.length) {
+    return coupons.map((coupon) => ({
+      title: reasoningTitle(coupon),
+      input: { races: races.filter((race) => coupon.picks.some((pick) => Number(pick.no) === Number(race.no))), coupon, meta: metaOf(coupon), riskThresholds }
+    }));
+  }
+  const rankedByRace = Object.fromEntries(races.map((race) => [race.no, scoreRace(race, { snapshot: analysisSnapshot })]));
+  return [{ title: reasoningTitle(null), input: { races, rankedByRace, coupon: null, meta: metaOf(null), riskThresholds } }];
+}
+// Her altılı tek satırdır ve kapalı başlar: not sonradan gelince sayfa uzamaz, ekran kaymaz.
+function reasoningPartnerMarkup(rows) {
+  const line = (title, status, head, body, reason = "") => `<details data-reasoning="${escapeHtml(status)}"${reason ? ` data-reason="${escapeHtml(reason)}"` : ""}><summary>${escapeHtml(title)} · ${escapeHtml(head)}</summary><p class="reasoning-text">${escapeHtml(body)}</p></details>`;
+  const body = rows.map(({ title, output }) => {
+    if (!output) return line(title, "loading", "okunuyor…", "Muhakeme notu hazırlanıyor.");
+    if (output.status === "unavailable") {
+      return line(title, "unavailable", "not üretilemedi", `Neden: ${REASONING_FAILURES[output.reason] || output.reason}. Analiz ve kupon etkilenmedi.`, output.reason);
+    }
+    const [head, ...lines] = output.textTr.split("\n");
+    return line(title, output.status, head, lines.join("\n").trim());
+  }).join("");
+  return `<section class="astra-card"><h3>Yarış Muhakeme Ortağı</h3>${body}<p class="hint">Yalnız okur: puanı, at seçimini ve kuponu değiştirmez.</p></section>`;
+}
+function scheduleReasoning() {
+  resetReasoningPanel();
+  const target = $("reasoningPanel");
+  if (!reasoningOn() || !target || !lastAnalysis.length) return;
+  const coupons = reasoningCoupons();
+  const titles = (coupons.length ? coupons : [null]).map(reasoningTitle);
+  target.innerHTML = reasoningPartnerMarkup(titles.map((title) => ({ title })));
+  reasoningTimer = window.setTimeout(() => { void runReasoning(titles); }, 0);
+}
+async function runReasoning(titles) {
+  const token = reasoningToken;
+  try {
+    const entries = reasoningInputs();
+    if (!entries.length) throw new Error("okunacak koşu yok");
+    const singles = await blindSingles(entries[0].input.meta.foreign);
+    if (token !== reasoningToken) return;
+    const rows = await Promise.all(entries.map(async ({ title, input }) => ({ title, output: await window.RaceReasoningHost.explain({ ...input, singles }) })));
+    if (token !== reasoningToken) return;
+    for (const { output } of rows) if (output.status === "unavailable") window.RaceErrorBoundary?.report("reasoningPartner", output.reason);
+    $("reasoningPanel").innerHTML = reasoningPartnerMarkup(rows);
+  } catch (error) {
+    window.RaceErrorBoundary?.report("reasoningPartner", error);
+    if (token === reasoningToken) $("reasoningPanel").innerHTML = reasoningPartnerMarkup(titles.map((title) => ({ title, output: { status: "unavailable", reason: "engine_error" } })));
+  }
+}
+
 // v342 — MÜKERRER ÇİZİM YOK (SEKME GEÇİŞİ ANLIK): Kurgu sekmesine her basış aynı kuponu
 // yeniden planlıyor, tüm kupon DOM'unu yeniden kuruyor, kupon arşivini yeniden yazıyor ve
 // durumu diske kaydediyordu (ölçüm: ~70 ms). Çizim imzası değişmediyse ve hedef hâlâ dolu ise
@@ -5393,6 +5488,7 @@ function renderKurguCoupons() {
     console.error("Coupon render failed:", error);
     if (target) target.innerHTML = `<div class="alert error">Kupon görünümü oluşturulamadı; analiz sonuçları korunuyor. Sayfayı yenileyip yeniden deneyin.</div>`;
   }
+  scheduleReasoning();
 }
 function marketPendingNote() {
   const market = window.RaceBulletinSession?.marketStatus?.(lastParsedRaces) || null;

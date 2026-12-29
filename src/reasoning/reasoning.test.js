@@ -281,7 +281,11 @@ test('izolasyon · katman ağ, DOM, depolama ve saat kullanmaz; uygulama katman�
     assert.deepEqual(outside, file === 'snapshot.js' ? ['../../lib/form-parser'] : [], file);
     if (file !== 'prompt.js') assert.doesNotMatch(code, /\.\/prompt|prompt\.js/, file);
   }
-  for (const file of ['index.html', 'script.js', 'service-worker.js']) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, file), 'utf8'), /src\/reasoning/, file);
+  // Uygulama yalnız host kapısını kullanır; motor sayfaya değil Worker'a yüklenir, model talimatı hiç yüklenmez.
+  const app = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
+  assert.deepEqual([...new Set(app.match(/RaceReasoning\w+(?:\.\w+)?/g))].sort(), ['RaceReasoningHost', 'RaceReasoningHost.explain']);
+  const page = [...fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/src="\/src\/reasoning\/([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(page, ['validate.js', 'snapshot.js', 'text-tr.js', 'host.js']);
   assert.equal(prompt.ENABLED, false);
   for (const code of validate.CODES) { assert.ok(prompt.SYSTEM.includes(code), code); assert.ok(text.CODES.includes(code), code); }
 });

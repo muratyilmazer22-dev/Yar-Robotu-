@@ -236,6 +236,7 @@
     .astra-card summary{cursor:pointer;color:var(--accent);font-weight:650;font-size:12px}
     .astra-risk-yüksek{color:#ff9d9d}
     .astra-evidence{color:#bfe4ff}
+    .reasoning-text{margin:4px 0;font-size:12px;white-space:pre-line;overflow-wrap:anywhere}
     .astra-source{margin:0;font-size:11px;color:var(--muted)}
     .horse-reasoning{grid-column:2/-1;border:1px solid var(--line);border-radius:9px;background:var(--surface2);padding:9px 11px;color:var(--muted);font-size:12px}
     .horse-reasoning summary{cursor:pointer;color:var(--accent);font-weight:700}
@@ -431,6 +432,7 @@
         <label class="control" for="fullFillToggle"><small>En verimli kolon dağıtımı (önerilen)</small><span class="checkbox-row"><input id="fullFillToggle" type="checkbox" checked autocomplete="off"> <span>Her adımda kolon başına en çok kapsam kazandıran atı ekler; bütçe artınca seçili at düşmez.</span></span></label>
         <p class="hint">Açık (varsayılan): kolonlar en çok kazanma payı getiren atlara gider; kör testte 4, 5 ve 6 tutma sayısı önceki dağıtımdan yüksek çıktı, para geri dönüşünün arttığı kanıtlanmadı. Kapalı ya da Sürpriz/Standart modunda önceki dağıtım kullanılır. İki durumda da bütçe artınca önceki kupondaki hiçbir at çıkmaz.</p>
       </details>
+      <div id="reasoningPanel" class="astra-panel" role="status" aria-live="polite"></div>
       <div id="astraPanelKurgu" class="astra-panel" role="status" aria-live="polite"></div>
       <div id="sixOfSixAdvice" class="kurgu-coupons" aria-live="polite"></div>
     </section>
@@ -783,12 +785,16 @@
   <script src="/lib/bulletin-auto-feeder.js"></script>
   <script src="/lib/local-astra-core.js"></script>
   <script src="/lib/astra-orchestrator.js"></script>
+  <script src="/src/reasoning/validate.js"></script>
+  <script src="/src/reasoning/snapshot.js"></script>
+  <script src="/src/reasoning/text-tr.js"></script>
+  <script src="/src/reasoning/host.js"></script>
   <script src="/lib/v344-form-chaos.js"></script>
   <script src="/lib/criteria-report.js"></script>
   <script src="/lib/v345-kasa-guard.js"></script>
   <script src="/lib/live-chain.js"></script>
   <script src="/lib/race-day.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v358.1 (FROZEN)</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v359.0 (FROZEN)</div>
 </body>
 </html>

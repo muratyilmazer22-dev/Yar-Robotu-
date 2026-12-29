@@ -178,7 +178,7 @@ function promptPayload(input, localDigest = null) {
       kg: numberOrNull(horse?.kg),
       kgs: numberOrNull(horse?.kgs),
       hp: numberOrNull(horse?.hp),
-      form: clip(horse?.form, 12),
+      form: clip(horse?.form, 20),
       jockey: clip(horse?.jockey, 24),
       flags: Array.isArray(horse?.flags) ? horse.flags.slice(0, 4).map((flag) => clip(flag, 28)) : [],
       features: horse?.features && typeof horse.features === 'object'
@@ -204,7 +204,8 @@ function promptPayload(input, localDigest = null) {
         total: Number(coupon?.total) || 0,
         picks: (Array.isArray(coupon?.picks) ? coupon.picks : []).slice(0, MAX_LEGS).map((pick) => ({
           leg: Number(pick?.leg) || 0,
-          numbers: (Array.isArray(pick?.numbers) ? pick.numbers : []).slice(0, 8)
+          count: Number(pick?.count) || 0,
+          numbers: (Array.isArray(pick?.numbers) ? pick.numbers : []).slice(0, 20)
         }))
       })),
       deterministic: {
@@ -266,7 +267,11 @@ const SYSTEM_PROMPT = [
   // v344.0 — 12-16: kaos ayak, son yarış tuzağı, sürpriz, yabancı ve Maiden (tek kaynak).
   ASTRA_LIB.V344_CHAOS_RULES,
   // v345.0 — 17: kasa koruma / PAS GEÇ (danışmanlık).
-  ASTRA_LIB.V345_KASA_RULES
+  ASTRA_LIB.V345_KASA_RULES,
+  // v359.0 — 18: alanların okunuşu. Modelin kuponu, eksik veriyi ve Son 6 yönünü yanlış okuması önlenir.
+  '18. ALANLARIN OKUNUŞU: `couponDraft.picks.numbers` kuponda yazılı atlardır, `count` o ayaktaki seçim sayısıdır (1 =',
+  '   tek/banko; eküri tek seçimdir). `form` soldan sağa ESKİDEN YENİYE yazılır, son yarış en sağdaki hanedir;',
+  '   0 = 10. ve sonrası. null = veri gelmedi, 0 = ölçülmüş sıfır; null alanı "0" ya da "%0" diye yazma.'
 ].filter(Boolean).join('\n');
 
 // ---------------------------------------------------------------- provider
