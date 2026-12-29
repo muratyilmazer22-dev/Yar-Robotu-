@@ -8,7 +8,7 @@
   const SURFACE = { KUM: 'Kum', CIM: 'Çim', SENTETIK: 'Sentetik' };
   const REASON = {
     swap: 'Takas önerisi', protected: 'Zayıf bölge değil: mevcut kurgu korundu', single: 'Tek (banko) ayak: dokunulmaz', full: 'Bütün saha yazılı',
-    no_data: 'AGF yok: karar verilmedi', brain_keeps: 'Yerel Beyin mevcut atları koruyor', no_evidence: 'Dedektif kanıtı yok: mevcut kurgu korundu', cloud_disagrees: 'Bulut üyesi katılmadı: mevcut kurgu korundu'
+    no_data: 'AGF yok: karar verilmedi', brain_keeps: 'Yerel Beyin mevcut atları koruyor', no_evidence: 'Dedektif kanıtı yok: mevcut kurgu korundu', cloud_disagrees: 'Bulut üyeleri oybirliğiyle katılmadı: mevcut kurgu korundu'
   };
 
   function xrayMarkup({ domestic, foreign, rescue, contest }, ui) {

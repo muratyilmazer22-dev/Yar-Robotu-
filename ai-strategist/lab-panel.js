@@ -14,8 +14,13 @@
   const RISK = { dusuk: 'düşük', orta: 'orta', yuksek: 'yüksek' };
   const CLOUD = {
     no_api_key: 'Sunucuda API anahtarı yok. Yerel Beyin yorumları geçerli.', login_required: 'Bulut modeli için hesabınızla giriş yapın.', hourly_limit: 'Saatlik bulut sınırı doldu.',
-    timeout: 'Bulut modeli süresinde yanıt vermedi.', refusal: 'Bulut modeli bu koşuyu yorumlamadı.', auth_error: 'API anahtarı kabul edilmedi.', offline: 'Sunucuya ulaşılamadı.'
+    offline: 'Sunucuya ulaşılamadı.'
   };
+  const MEMBER = {
+    quota: 'hesabında kota ya da bakiye bitmiş', auth_error: 'API anahtarı kabul edilmedi', rate_limited: 'hız sınırına takıldı', model_not_found: 'bu model bu anahtara açık değil', timeout: 'süresinde yanıt vermedi',
+    refusal: 'bu koşuyu yorumlamadı', invalid_answer: 'cevabı doğrulamadan geçmedi', max_tokens: 'cevabı yarım kaldı', network_error: 'sunucusuna ulaşılamadı', provider_error: 'sunucusu hata verdi'
+  };
+  const memberText = (member) => `${member.label} ${MEMBER[member.reason] || 'yanıt veremedi'}`;
 
   // ------------------------------------------------------------ güncel bülten
   // script.js'in canlı değişkenleri yalnız çağrı anında OKUNUR.
@@ -98,18 +103,34 @@
     try {
       const token = await live().account?.getIdToken?.();
       let done = 0;
+      const answered = new Map();
       for (const leg of card.legs) {
-        status.textContent = `Bulut modeli soruluyor: ${done}/${card.legs.length} koşu.`;
+        status.textContent = `Bulut üyelerine soruluyor: ${done}/${card.legs.length} koşu.`;
         let result;
         try { result = await (await fetch('/api/ai-strategist', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ packet: leg.packet }) })).json(); } catch { result = { cloud: 'offline' }; }
+        const members = list(result.members);
+        if (!members.length) { status.textContent = result.cloud === 'not_allowed' ? `Bu hesap bulut modeli için açılmamış. Hesap kimliğiniz: ${result.uid}` : CLOUD[result.cloud] || 'Bulut üyeleri yanıt veremedi.'; return; }
+        const voters = members.filter((member) => member.ok);
+        // Konsey oybirliği ister: iki bulut üyesi de cevap verdiyse yalnız ikisinin de yazdığı at onaylanmış sayılır.
+        const votes = voters.map(({ answer }) => [...answer.triple, answer.hidden?.number].filter(Number.isInteger));
+        leg.cloud = votes.length ? votes[0].filter((number) => votes.every((vote) => vote.includes(number))) : undefined;
+        for (const member of members) answered.set(member.label, (answered.get(member.label) || 0) + Number(member.ok));
         const slot = document.querySelector(`[data-lab-cloud="${leg.record.n}"]`);
-        if (result.source === 'cloud' && slot) { leg.cloud = [...result.answer.triple, result.answer.hidden?.number].filter(Number.isInteger); slot.innerHTML = `<h3>Bulut modeli · ${escape(result.model)}</h3>${adviceMarkup(leg, result.answer, 'Bulut')}`; done += 1; continue; }
-        const text = result.cloud === 'not_allowed' ? `Bu hesap bulut modeli için açılmamış. Hesap kimliğiniz: ${result.uid}` : CLOUD[result.cloud] || 'Bulut modeli yanıt veremedi.';
-        if (!['timeout', 'refusal', 'invalid_answer', 'max_tokens'].includes(result.cloud)) { status.textContent = text; return; }
-        if (slot) slot.innerHTML = `<p class="hint">${escape(text)}</p>`;
+        if (slot) slot.innerHTML = members.map((member) => (member.ok ? `<h3>${escape(member.label)} · ${escape(member.model)}</h3>${adviceMarkup(leg, member.answer, escape(member.label))}` : `<p class="hint">${escape(memberText(member))}; bu koşuda oy kullanmadı.</p>`)).join('');
+        if (!voters.length && members.every((member) => ['quota', 'auth_error', 'model_not_found'].includes(member.reason))) { status.textContent = `${members.map(memberText).join('. ')}.`; return; }
+        if (voters.length) done += 1;
       }
-      status.textContent = `Bulut modeli ${done}/${card.legs.length} koşuyu yorumladı.`;
+      status.textContent = `Yorumlanan koşu: ${[...answered].map(([label, count]) => `${label} ${count}/${card.legs.length}`).join(', ')}.`;
     } finally { button.disabled = false; await safely(['labVoltronCard'], drawCouncil); }
+  }
+
+  // Sunucu her üyeyi kısa bir istekle yoklar; anahtarın yalnız var olması "aktif" sayılmaz.
+  let membersShown = false;
+  async function drawMembers() {
+    if (membersShown) return;
+    const { members, accountsConfigured } = await load('/api/ai-strategist');
+    byId('labMembers').innerHTML = `<strong>Konsey üyeleri.</strong> Dedektif Robot v2: aktif · Yerel Beyin: aktif${list(members).map((member) => ` · ${escape(member.label)} (${escape(member.model)}): ${member.active ? 'aktif' : member.active === null ? 'yoklanmadı' : `<strong>kapalı</strong>, ${escape(MEMBER[member.reason] || 'yanıt vermedi')}`}`).join('')}${list(members).length ? '' : ' · Bulut üyesi yok: sunucuda API anahtarı bulunamadı'}.${list(members).length && !accountsConfigured ? ' Bulut üyelerine soru sorabilecek hesap henüz tanımlanmadı.' : ''}`;
+    membersShown = true;
   }
 
   // ------------------------------------------------------------ Voltron Konseyi (gölge)
@@ -144,7 +165,7 @@
       <p class="hint">Mevcut sisteme karşı ${local.all.ai.gained} ayak kazandı, ${local.all.ai.given} ayak kaybetti (p=${chance(local.all.ai.p)}). Yalnız AGF'ye bakmaya karşı ${local.versusAgf.gained} kazandı, ${local.versusAgf.given} kaybetti (p=${chance(local.versusAgf.p)})${local.versusAgf.p < 0.05 ? '' : '; piyasadan iyi olduğu kanıtlı değil'}. Tek at olarak verdiği gizli aday, 4-6. sıradan çıkan kazananların %${amount(local.hidden.rate)} kadarını bildi.</p>
       <h3>Sistemin 3/6 ve 4/6 kaldığı günler</h3>${arms(local.lostDays)}
       <p class="hint">Bu günler sistemin yattığı günler olarak seçildi; her farklı kurgu burada olduğundan iyi görünür. Karar yukarıdaki bütün sınavdan verilir.</p>
-      <h3>Bulut modeli</h3>${cloud.status === 'measured' ? `<p class="sub">${escape(cloud.model)} · ${day(cloud.test.from)} – ${day(cloud.test.to)}</p>${arms(cloud.all)}${gate(cloud.gate)}` : '<p class="hint">Ölçülmedi: API anahtarı yok. Uydurma sonuç yazılmaz.</p>'}`;
+      <h3>Bulut modeli</h3>${cloud.status === 'measured' ? `<p class="sub">${escape(cloud.model)} · ${day(cloud.test.from)} – ${day(cloud.test.to)}</p>${arms(cloud.all)}${gate(cloud.gate)}` : '<p class="hint">Ölçülmedi: kör sınavın çalıştığı ortamda API anahtarı yok. Uydurma sonuç yazılmaz.</p>'}`;
   }
 
   function autopsyMarkup(report) {
@@ -197,6 +218,7 @@
     try {
       if (!enabled()) { byId('labCard').innerHTML = '<p class="hint">Laboratuvar kapalı.</p>'; return; }
       await safely(['labCard'], drawCard);
+      void safely(['labMembers'], drawMembers);
       await safely(['labVoltron'], drawVoltron);
       await safely(['labVoltronCard'], drawCouncil);
       await safely(['labBlind', 'labAutopsy', 'labSignals'], drawReports);

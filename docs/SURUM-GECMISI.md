@@ -1,6 +1,17 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v361.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v361.1)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v361.1 — BULUT KONSEY ÜYELERİ (Gemini + OpenAI), 2026-12-29
+- Kullanıcı isteği: Gemini üyesi `gemini-3.8-flash`, ikinci üye OpenAI; konsey canlıda çok modelli çalışsın; zayıf bölgeler için iyileştirme planı. Dondurulmuş 37 dosya değişmedi; konsey gölgede, kupona bağlı değil.
+- `ai-strategist/engine.js`: `members()` (canlı üyeler), OpenAI isteği (Chat Completions, katı JSON şeması, `reasoning_effort`), Gemini `thinkingLevel`, `probe()` (kısa gerçek istek), kota ile hız sınırı ayrımı. `hybrid.js` üyeleri aynı anda sorar; Yerel Beyin her durumda cevap verir. `config()` artık yalnız kör test komutunun tek modelini seçer.
+- `/api/ai-strategist`: GET üye durumunu söyler (oturum istemez, anahtar ve hesap kimliği yazmaz, başarılıysa saatte bir yenilenir, parametre kabul etmez). POST kuralı aynı: anahtar + oturum + `AI_STRATEGIST_UIDS`.
+- Yayından önce canlı Şef ucu OpenAI'dan sürekli `429 / quota` alıyordu; anahtar var ama kotası ya da bakiyesi yok. Kullanıcı isteğiyle OpenAI üyesi kapatıldı: `AI_STRATEGIST_OPENAI_MODEL` boşken sorulmaz ve ekranda görünmez.
+- **Zayıf bölge ölçümü (300 TL, 1 Eylül – 29 Aralık, 481 yerli altılı; karar kuralı değil, plan girdisi).** Kupon sırasında eşiğin hemen dışındaki at 2.511 ayakta 238 kez kazandı, AGF beklentisi 278; son yazılan at 439, beklenti 435. İkisinin AGF farkı 2 puandan azsa 422 ayakta 42'ye 42. Handikap zayıf değil (%61,8, AGF beklentisine eşit); Maiden zayıf (%53,8). 5. ayağa ayak başına en az at yazılıyor (2,49; 1. ayakta 3,21).
+- Testler: `tests/v361-cloud-council.test.js`.
+- `AGENTS.md`'den yer açmak için kısaltılan satırların önceki hâli:
+  - **KÖR TEST DERECE ONARIMI (yalnız ölçüm aracı; sürüm, puan ve kupon değişmedi).** Resmî CSV dereceyi `1:17.88` yazar, puanlama yalnız sayfadaki `1.17.88` biçimini okur; kapı En İyi Derece'yi hiç kullanmıyordu. Artık onu ve boş derecenin arşiv tahminini canlıdaki gibi bağlar (`tests/v356-blind-best-time.test.js` at at kıyaslar). **Güncel yerli değerler (6/6 · 5/6+ · 4/6+):** 100 TL 16·77·179, 300 TL 31·117·249, 600 TL 44·143·304, 1200 TL 61·186·344; tek 189/332; ilk-1 %30,6, ilk-3 %61,6. Yabancı aynı. Ölçülüp elenenler: Monte Carlo ile dağıtım, boş dereceyi tahminle doldurma, derece ağırlığını artırma.
+  - **v353.0 — ROBOT DENETİMİ.** Üç yeni modül yalnız denetler/bilgi verir, puana girmez: `lib/data-sanity-bot.js` (yarım koşu, karışan iki kart, çift yapıştırılan koşu kuponu durdurur), `lib/transition-form-bot.js` (pist/mesafe geçişi ve derece yönü rozeti), `lib/learning-audit-bot.js` (sonuç bir sonraki bültenin geçmişine ulaştı mı). `lib/edge-leg-guard.js` ayak/kupon korumasını `race-edge-protection.js`'ten ayırır (bayt-eşit). 29 mesh robotundan 5'i veri gelmediği için etkisizdir (`health().waiting`); karşılaştırma tablosu bağlanınca yerli 6/6 dört bütçede de düştü, bağlanmadı. Öğrenilen bağlam adayları artık yenilemede kaybolmaz.
 
 ## v361.0 — VOLTRON KONSEYİ + 360° RÖNTGEN, 2026-12-29
 - Kullanıcı isteği: 5/6 → 6/6 kaybının röntgeni, zayıf ayakta destek verecek konsey, sıfır gerileme kapısı, AI Lab tablosu. Dondurulmuş çekirdek, kupon motoru, `LOCKED_MODULES.md` ve `ci-lock.yml` değişmedi; `script.js`'te yalnız sürüm satırı değişti.

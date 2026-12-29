@@ -141,13 +141,14 @@ cp .env.example .env.development.local
 | Değişken | Ne işe yarar | Yoksa |
 |---|---|---|
 | `OPENAI_API_KEY` | Canlı Şef (GPT-6.3 Astra) | Rapor **localAstraCore**'dan üretilir |
+| `AI_STRATEGIST_UIDS` | Konseyin ücretli bulut üyelerine soru sorabilecek hesap kimlikleri (virgülle) | Bulut üyeleri kapalı, Yerel Beyin çalışır |
 | `ASTRA_MODEL` / `ASTRA_FALLBACK_MODEL` | Model adları | `gpt-6.3-astra` / `gpt-4o-mini` |
 | `ASTRA_BASE_URL` / `OPENAI_BASE_URL` | OpenAI uyumlu uç nokta | `https://api.openai.com/v1` |
 | `ASTRA_TIMEOUT_MS` | Sunucu üst sınırı | 50 000 ms (Vercel tavanı 60 s) |
 | `SUPABASE_URL` + `SUPABASE_SECRET_KEY` (veya `SUPABASE_SERVICE_ROLE_KEY`) | Yarış arşivi, kişisel hafıza, öğrenme kaydı | Yerleşik `data/archive-domestic.json.gz`, IndexedDB ve JSON yedeği |
 | `apiKey` | Firebase girişi; kişisel hafıza ve bulut öğrenme kaydı | Kayıtlar yalnız bu cihazda kalır |
 | `LEARNING_SYNC_TOKEN` | `/api/learning-sync` yönetici anahtarı (eski ortak kaydı okuma/silme) | Kayıtlar yine korunur: okuma/yazma/silme Firebase oturumu ister |
-| `GEMINI_API_KEY` / `GOOGLE_API_KEY` / `AI_GATEWAY_API_KEY` | Fotoğraftan sonuç okuma (OCR) | OCR kapalı |
+| `GEMINI_API_KEY` / `GOOGLE_API_KEY` / `AI_GATEWAY_API_KEY` | Fotoğraftan sonuç okuma (OCR); `GEMINI_API_KEY` ayrıca konseyin Gemini üyesi | OCR kapalı, üye yok |
 | `BLOB_READ_WRITE_TOKEN` | Sonuç fotoğraflarının özel depolaması | Fotoğraf yüklenmez |
 | `CRON_SECRET` | Cron uçları | Cron çağrıları 401 |
 | `OPENHANDS_BRIDGE_URL` / `..._TOKEN` | **Opsiyonel** dış bülten köprüsü (yabancı sonuçlar) | Köprü hiç çağrılmaz; yabancı koşular yalnız yapıştırılan bültenden gelir. `OPENHANDS_BRIDGE_DISABLED=1` ile tamamen kapatılabilir |
