@@ -63,7 +63,7 @@ test('v342 sekme geçişi kuponu MÜKERRER çizmez (aynı girdi ikinci kez kurul
   // Gerçek fonksiyon VM'de çalıştırılır: çizim sayısı ve imza kapısı davranışı ölçülür.
   const source = sliceBetween(script, 'let couponViewRenderedSignature = "";', 'function marketPendingNote()');
   const target = { childElementCount: 0, dataset: {}, innerHTML: "" };
-  const calls = { renders: 0 };
+  const calls = { renders: 0, reasoning: 0 };
   const inputs = {
     butceInput: { value: "300" },
     birimInput: { value: "1.25" },
@@ -80,6 +80,8 @@ test('v342 sekme geçişi kuponu MÜKERRER çizmez (aynı girdi ikinci kez kurul
     astraView: { status: "done" },
     activeEngineMode: () => "v309",
     $: (id) => (id === "kurguCoupons" ? target : inputs[id] || null),
+    // v359: muhakeme notu yalnız kupon gerçekten çizilince yeniden istenir.
+    scheduleReasoning: () => { calls.reasoning += 1; },
     renderKurguCouponsSafe: () => {
       calls.renders += 1;
       target.childElementCount = 2;
@@ -94,6 +96,7 @@ test('v342 sekme geçişi kuponu MÜKERRER çizmez (aynı girdi ikinci kez kurul
   assert.equal(calls.renders, 1, 'ilk çizim yapılır');
   assert.equal(sandbox.window.__yrCouponRenders, 1, 'teşhis sayacı artar');
   render();
+  assert.equal(calls.reasoning, 1, 'aynı kupon için muhakeme ikinci kez çalışmaz');
   render();
   assert.equal(calls.renders, 1, 'aynı imza ikinci kez çizilmez (sekme geçişi)');
   // Girdi değişince (bütçe) yeniden çizilir.
@@ -160,8 +163,8 @@ test('v342 sürüm hizası ve çekirdek dokunulmadı: CORE_LOCK 25 dosya hash bi
   }
   const cache = worker.match(/CACHE_NAME\s*=\s*"race-analysis-shell-(v[0-9.]+)"/);
   assert.ok(cache, 'CACHE_NAME okunmalı');
-  assert.equal(cache[1], 'v358.1', 'sürüm v345.0');
-  assert.match(html, /Sürüm v358\.1/, 'rozet sürümü');
-  assert.match(script, /const APP_VERSION = "v358\.1";/, 'APP_VERSION');
-  assert.match(agents, /- Cache: `race-analysis-shell-v358\.1`/, 'AGENTS cache satırı');
+  assert.equal(cache[1], 'v359.0', 'sürüm v345.0');
+  assert.match(html, /Sürüm v359\.0/, 'rozet sürümü');
+  assert.match(script, /const APP_VERSION = "v359\.0";/, 'APP_VERSION');
+  assert.match(agents, /- Cache: `race-analysis-shell-v359\.0`/, 'AGENTS cache satırı');
 });

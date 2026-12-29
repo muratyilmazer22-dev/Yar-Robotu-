@@ -12,7 +12,10 @@ test('sayfa yenilenince kutu boş, kayıtlı analiz ve arşiv yerinde', async (t
   t.after(first.close);
   await first.boot();
   await first.analyze(PROGRAM);
-  await first.evaluate('saveBulletinDraft("program")');
+  first.evaluate('saveBulletinDraft("program")');
+  // Taslak gecikmeli yazılır ve işlev söz döndürmez: yeni oturum ancak kayıt diske inince açılır.
+  for (let turn = 0; turn < 400 && !(storage.get('race-analysis-v1') || '').includes('draft-program'); turn += 1) await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.match(storage.get('race-analysis-v1') || '', /draft-program/, 'taslak diske yazılır');
   const before = first.snapshot();
   const bulletins = first.json('state.bulletins.length');
   assert.equal(before.predictions, 6);

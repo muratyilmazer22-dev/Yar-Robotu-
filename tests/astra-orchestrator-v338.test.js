@@ -128,11 +128,11 @@ test('v338: gizli kazanan radarı 4.-10. sırayı tarar ve en az iki kanıt iste
     simHorse({ rank: 2, n: 2 }),
     simHorse({ rank: 3, n: 3 }),
     // Yalnız tek kanıtı var → aday olamaz.
-    simHorse({ rank: 6, n: 6, kg: 57, form: '876543', marketRank: 6, features: { distanceFit: 72 } }),
+    simHorse({ rank: 6, n: 6, kg: 57, form: '345678', marketRank: 6, features: { distanceFit: 72 } }),
     // İki kanıt: sevdiği mesafe + kilo avantajı.
-    simHorse({ rank: 8, n: 8, kg: 54, form: '876543', marketRank: 8, features: { distanceFit: 78 } }),
+    simHorse({ rank: 8, n: 8, kg: 54, form: '345678', marketRank: 8, features: { distanceFit: 78 } }),
     // Sıra 11 radar bandı dışında.
-    simHorse({ rank: 11, n: 11, kg: 50, form: '876543', marketRank: 11, features: { distanceFit: 90, trackFit: 90 } })
+    simHorse({ rank: 11, n: 11, kg: 50, form: '345678', marketRank: 11, features: { distanceFit: 90, trackFit: 90 } })
   ]);
   const rows = astra.sleeperScan(leg);
   const numbers = rows.map((row) => row.number);
@@ -490,10 +490,10 @@ test('v338: panel, script sırası, ön önbellek ve sürüm hizası', () => {
   const scriptIndex = html.indexOf('/script.js" defer');
   assert.ok(moduleIndex > 0 && moduleIndex < scriptIndex, 'Şef modülü script.js\'ten önce yüklenir');
   assert.match(worker, /"\.\/lib\/astra-orchestrator\.js"/, 'modül ön önbellekte');
-  assert.match(script, /const APP_VERSION = "v358\.1";/);
-  assert.match(html, /Sürüm v358\.1/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v358\.1";/);
-  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v358\.1`/);
+  assert.match(script, /const APP_VERSION = "v359\.0";/);
+  assert.match(html, /Sürüm v359\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v359\.0";/);
+  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v359\.0`/);
 });
 
 test('v338: Şef çağrısı render yolunu KİLİTLEMEZ ve kuponu değiştirmez', () => {

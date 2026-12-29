@@ -1,6 +1,6 @@
-# Kilitli Modüller — v358.1
+# Kilitli Modüller — v359.0
 
-Bu dosya, Yarış Robotu'nun **v358.1** mimarisinde hangi modüllerin kilitli olduğunu ve
+Bu dosya, Yarış Robotu'nun **v359.0** mimarisinde hangi modüllerin kilitli olduğunu ve
 değişikliklerin hangi kapılardan geçmesi gerektiğini tanımlar. Bağlayıcı sıra:
 `lib/frozen-manifest.json` → `lib/system-lock.json` → `AGENTS.md` → bu dosya.
 
@@ -423,3 +423,13 @@ Kullanıcı "Kilidi aç" onayıyla `scoring.js`, `lib/master-audit-gate.js` ve `
 | `lib/master-audit-gate.js` → `startsOf` | Start sayısı | "Son 6" hane sayısı alt sınırdır; `startStarts` tek başına yeterli kanıt değildir |
 | `lib/learning-storage.js` → `createIndexedDbAdapter` | Kalıcı kayıt | Başarı yalnız işlem tamamlanınca bildirilir |
 | `lib/coupon-ladder.js` → `singleBan` | Tek yasağı | 0 hanesini start saymaz; sayan aday kör kapıdan kaldı |
+
+## 23. v359.0 — Şef onarımı ve Muhakeme Ortağı
+
+Dondurulmuş dosyalar, `CORE_LOCK.json` ve ağırlıklar değişmedi; 20 örnek kartta puan ve kupon bayt-eşit.
+
+| Dosya | Rol | Sözleşme |
+|---|---|---|
+| `lib/astra-orchestrator.js` → `draftPick` | Şef'in kupon özeti | Yalnız ilk `count` seçim okunur; ayak, koşu numarasından eşlenir |
+| `lib/local-astra-core.js` | Yerel uzman kopyası | `null` AGF payı 0 sayılmaz; son yarış en sağdaki hanedir |
+| `src/reasoning/` | Muhakeme Ortağı | Yalnız okur; yalnız `RaceReasoningHost.explain` ile çağrılır; 2 sn sınır, söz hiç reddedilmez. Sistem kilidinin dışındadır |
