@@ -8,6 +8,7 @@
     ".github/workflows/pages-sync.yml": "f05fe733e25852b2f6a6851bee002ec4d902b4a353b8c87290d9e5f6a342ad46",
     ".github/workflows/regression-lock.yml": "12f2ac76d2fff32c74d2ea75cc0bf81d29173d69641773754a559ba42aa43c58",
     ".github/workflows/test.yml": "d0676220e30a524c4e015fa5f64a272e0116c22a722e11513fe468477c62be8d",
+    "api/ai-strategist.js": "e622e00945acb8eebdfac6a585dd1c7cc0640f6159fcab2b27cab6f696742c26",
     "api/astra-orchestrator.js": "98cb057dbab168ebd968e6166fda326112453b6572dc2297263f49446fcde9e1",
     "api/backtest.js": "99fa4ee592fd57dfaab85812fa779b50178d96fbc614f2b50c3502b826defc03",
     "api/gateway.js": "c411ef364699e754c948969e3afdf372527d8b604fbaa8a1bfdf7475f0b62f49",
@@ -26,7 +27,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "ca1921a630f5095d82a9a73b0039d84bdad4d1fa0032e6533540d45ec351ccdb",
-    "index.html": "d43096526f1d0b9e6ca33e4a6d5894b57cd820bc30d866cc0f4be9884ad5a8e2",
+    "index.html": "69fea5ef40fe107351e7c829b65400bc489211d10b79ade9a4541d27852c197e",
     "lib/active-track.js": "4ef9d4c8b57d087cc40c7bf7c24c1379edc5451df725467640aeecf7143cccc4",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "89a7bb56302a9957eb110c160665451881baf24ad504048b6a77d20c8a71f224",
@@ -223,12 +224,12 @@
     "lib/workout-bulletin.js": "91bf43c9aacc4a370d7b138f57c21af7cf60670187efc411e2cb28a3db9a30ae",
     "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
     "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
-    "manifest.webmanifest": "d31c1171e514af6f18e220a42cd24197458a3af7b5f4517d5319126d147be398",
+    "manifest.webmanifest": "8be55e7053deb6380711f24517247654fa7295b4c4c552d9c844a01a30db2901",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
     "package.json": "ee49ef5813aa07f4e0a45a575616236b368d5127cfddd28cab5b192662691a66",
     "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
     "scoring.js": "03d469df27775bd9d7aea8d3cc7d65156b51f249fa8fce84c3884b7e350fe7dc",
-    "script.js": "f2b8b93d14f02cc098a2e44c2d3cea679ca58d0f4bc46d79dbe90191c9c00881",
+    "script.js": "c05ded0c956cea4a4ff414807c2cc1557eb3eeceba76327b4d06f8e0db29bca9",
     "scripts/astra-blind-backtest.js": "92ef5d5f59c5a724b3d99ec557b786159d956276f8c1be7ed2294d19e8a4d865",
     "scripts/blind-backtest.js": "a419f1c8e16ca2ab93040d1260b1afb9f7cdb5fee084fb67f1697190c01bcd1e",
     "scripts/blind-gate.js": "277fadd3c72462278bc7fcd43f9cce29a71c6ad525126523e0cc876ba05694bd",
@@ -258,7 +259,7 @@
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
     "scripts/workout-status.js": "c04260c1352585a9ac4380d77c2021c683f26baf6d98bf3fe5cb18e1cc142d7a",
-    "service-worker.js": "f49c74337f3ed761e6bbe2152982f5d7056ffe2d58d249da0184faf18eceb9e6",
+    "service-worker.js": "954e4e1d518d64c63738e276102a663cae1ac45c0aa732335aeb77c59c02da1b",
     "src/engine/v309/ambushValueRobot.ts": "42c7a7ae2c95ddd2a13884139bc4674c07fe49c4e911f6e295f1a63afb7b0b5f",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -11750,6 +11751,41 @@
       "approvedBy": "Kullanici talebi (Şef onarımı kilit izni), Claude Code uyguladi",
       "date": "2026-12-29",
       "reason": "v359.0 Şef onarımı (kupon, eksik AGF, basılı 0, Son 6 yönü) + Muhakeme Ortağı bağlantısı; 20 örnek kartta puan ve kupon bayt-eşit"
+    },
+    {
+      "file": "api/ai-strategist.js",
+      "sha256": "e622e00945acb8eebdfac6a585dd1c7cc0640f6159fcab2b27cab6f696742c26",
+      "approvedBy": "Kullanici talebi (gorev metni), Claude Code uyguladi",
+      "date": "2026-12-29",
+      "reason": "v360.0: Dedektif v2 + AI Laboratuvari paneli (golge). index.html sekmesi, service-worker onbellek listesi, surum satirlari, yeni api/ai-strategist.js. Puan, kupon ve parser degismedi."
+    },
+    {
+      "file": "index.html",
+      "sha256": "69fea5ef40fe107351e7c829b65400bc489211d10b79ade9a4541d27852c197e",
+      "approvedBy": "Kullanici talebi (gorev metni), Claude Code uyguladi",
+      "date": "2026-12-29",
+      "reason": "v360.0: Dedektif v2 + AI Laboratuvari paneli (golge). index.html sekmesi, service-worker onbellek listesi, surum satirlari, yeni api/ai-strategist.js. Puan, kupon ve parser degismedi."
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "8be55e7053deb6380711f24517247654fa7295b4c4c552d9c844a01a30db2901",
+      "approvedBy": "Kullanici talebi (gorev metni), Claude Code uyguladi",
+      "date": "2026-12-29",
+      "reason": "v360.0: Dedektif v2 + AI Laboratuvari paneli (golge). index.html sekmesi, service-worker onbellek listesi, surum satirlari, yeni api/ai-strategist.js. Puan, kupon ve parser degismedi."
+    },
+    {
+      "file": "script.js",
+      "sha256": "c05ded0c956cea4a4ff414807c2cc1557eb3eeceba76327b4d06f8e0db29bca9",
+      "approvedBy": "Kullanici talebi (gorev metni), Claude Code uyguladi",
+      "date": "2026-12-29",
+      "reason": "v360.0: Dedektif v2 + AI Laboratuvari paneli (golge). index.html sekmesi, service-worker onbellek listesi, surum satirlari, yeni api/ai-strategist.js. Puan, kupon ve parser degismedi."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "954e4e1d518d64c63738e276102a663cae1ac45c0aa732335aeb77c59c02da1b",
+      "approvedBy": "Kullanici talebi (gorev metni), Claude Code uyguladi",
+      "date": "2026-12-29",
+      "reason": "v360.0: Dedektif v2 + AI Laboratuvari paneli (golge). index.html sekmesi, service-worker onbellek listesi, surum satirlari, yeni api/ai-strategist.js. Puan, kupon ve parser degismedi."
     }
   ]
 }

@@ -244,16 +244,16 @@ test('the Kurgu tab waits for the analysis before rendering coupons', () => {
   assert.match(script, /clearButton[\s\S]*?invalidateAnalyzedCoupon\(\{ immediate: true \}\)/);
 });
 
-test('the tab order is Bülten, Kurgu, Analiz, Sonuç in the nav and the panel DOM', () => {
+test('the tab order is Bülten, Kurgu, Analiz, Sonuç, AI Lab in the nav and the panel DOM', () => {
   const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
   const nav = html.match(/<nav class="section-nav"[\s\S]*?<\/nav>/)?.[0] || "";
   const tabIds = [...nav.matchAll(/id="tab-([a-z]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(tabIds, ['bulten', 'kurgu', 'analiz', 'ogrenme']);
+  assert.deepEqual(tabIds, ['bulten', 'kurgu', 'analiz', 'ogrenme', 'laboratuvar']);
   const panelIds = [...html.matchAll(/id="panel-([a-z]+)" role="tabpanel"/g)].map((match) => match[1]);
-  assert.deepEqual(panelIds, ['bulten', 'kurgu', 'analiz', 'ogrenme']);
+  assert.deepEqual(panelIds, ['bulten', 'kurgu', 'analiz', 'ogrenme', 'laboratuvar']);
   // Each tab must control the panel at the same position.
   const controls = [...nav.matchAll(/aria-controls="panel-([a-z]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(controls, ['bulten', 'kurgu', 'analiz', 'ogrenme']);
+  assert.deepEqual(controls, ['bulten', 'kurgu', 'analiz', 'ogrenme', 'laboratuvar']);
 });
 
 test('the simplified UI keeps budget and unit on Bülten and two coupons per Altılı on Kurgu', () => {

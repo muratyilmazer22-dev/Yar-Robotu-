@@ -44,7 +44,7 @@
       display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:33px}
     .status.error{border-color:#69393e;background:#321d24;color:#ffc2c2}
     .intro{margin:0 0 16px;color:var(--muted);max-width:720px;font-size:14px}
-    .section-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:sticky;top:0;z-index:10;margin:0 0 16px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 2px 8px #03091433;transform:translateZ(0);backface-visibility:hidden;will-change:transform}
+    .section-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;position:sticky;top:0;z-index:10;margin:0 0 16px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 2px 8px #03091433;transform:translateZ(0);backface-visibility:hidden;will-change:transform}
     .section-tab{min-height:44px;padding:9px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font-weight:650;font-size:13px}
     .section-tab:hover:not([aria-selected="true"]){background:var(--surface2);color:var(--text)}
     .section-tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#07111f}
@@ -391,6 +391,7 @@
       <button class="section-tab" id="tab-kurgu" type="button" role="tab" aria-controls="panel-kurgu" aria-selected="false" tabindex="-1">Kurgu</button>
       <button class="section-tab" id="tab-analiz" type="button" role="tab" aria-controls="panel-analiz" aria-selected="false" tabindex="-1">Analiz</button>
       <button class="section-tab" id="tab-ogrenme" type="button" role="tab" aria-controls="panel-ogrenme" aria-selected="false" tabindex="-1">Sonuç</button>
+      <button class="section-tab" id="tab-laboratuvar" type="button" role="tab" aria-controls="panel-laboratuvar" aria-selected="false" tabindex="-1" title="Dedektif Gözlem &amp; AI Laboratuvarı">AI Lab</button>
     </nav>
 
     <section class="panel active" id="panel-bulten" role="tabpanel" aria-labelledby="tab-bulten" tabindex="0">
@@ -657,6 +658,32 @@
     </details>
 
     <footer class="footer">Analiz ve kupon önerileri bilgilendirme amaçlıdır; kazanma garantisi vermez, bahis/ödeme işlemi yapılamaz.</footer>
+
+    <details class="panel panel-details" id="panel-laboratuvar" role="tabpanel" aria-labelledby="tab-laboratuvar" tabindex="0">
+      <summary>Dedektif Gözlem &amp; AI Laboratuvarı</summary>
+      <div class="panel-detail-content">
+        <div class="card">
+          <h2>Dedektif Gözlem &amp; AI Laboratuvarı</h2>
+          <p class="sub">Gölge çalışır: puanı, sırayı ve kuponu değiştirmez. Yerel Strateji Beyni internetsiz ve anahtarsızdır; yalnız bülteni, puan sırasını, arşivi ve dedektif işaretlerini okur.</p>
+          <h3>Güncel bülten: gölge yorum ve kurgu</h3>
+          <div id="labCard" aria-live="polite"></div>
+          <div class="actions"><button class="btn secondary" id="labCloudButton" type="button" disabled>Bulut modele de sor (ücretli)</button></div>
+          <p class="hint" id="labCloudStatus" role="status" aria-live="polite">İsteğe bağlıdır. API anahtarı ve izinli hesap gerekir.</p>
+        </div>
+        <div class="card">
+          <h2>Kör arşiv sınavı: mevcut sistem ve AI Beyni</h2>
+          <div id="labBlind" aria-live="polite"></div>
+        </div>
+        <div class="card">
+          <h2>Sistem hata otopsisi: 4-6. sıradan kaçan kazananlar</h2>
+          <div id="labAutopsy" aria-live="polite"></div>
+        </div>
+        <div class="card">
+          <h2>Dedektif Robot v2: bütün sinyaller</h2>
+          <div id="labSignals" aria-live="polite"></div>
+        </div>
+      </div>
+    </details>
   </main>
   <script src="/lib/rules-config.js"></script>
   <script src="/parser.js"></script>
@@ -794,7 +821,14 @@
   <script src="/lib/v345-kasa-guard.js"></script>
   <script src="/lib/live-chain.js"></script>
   <script src="/lib/race-day.js"></script>
+  <script src="/detective-v2/history.js" defer></script>
+  <script src="/detective-v2/sensors.js" defer></script>
+  <script src="/detective-v2/autopsy.js" defer></script>
+  <script src="/ai-strategist/packet.js" defer></script>
+  <script src="/ai-strategist/local-weights.js" defer></script>
+  <script src="/ai-strategist/local-brain.js" defer></script>
+  <script src="/ai-strategist/lab-panel.js" defer></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v359.0 (FROZEN)</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v360.0 (FROZEN)</div>
 </body>
 </html>
