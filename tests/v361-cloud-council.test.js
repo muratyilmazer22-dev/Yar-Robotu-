@@ -83,6 +83,7 @@ test('KALICI HAFIZA: cevap gerekçesiyle saklanır, aynı ayak bir daha sorulmaz
   await hybrid.interpretCard([packet, other], { members, ask, store });
   assert.deepEqual(asked, [1, 1], 'üçüncü soru hiç istek harcamaz');
   assert.deepEqual(second.legs.map((leg) => Boolean(leg.members[0].saved)), [true, false]);
+  assert.ok([...store.rows.keys()].every((key) => /^shared:gemini(-ayni)?:[0-9a-f]{24}$/.test(key)));
   const [key, value] = [...store.rows][0];
   assert.match(key, /^shared:gemini:[0-9a-f]{24}$/);
   assert.deepEqual([value.answer, value.packet], [answer, packet]);
@@ -122,7 +123,9 @@ test('DURUM UCU: oturumsuz okunur, yoklama günde birkaç isteği geçmez, anaht
   await call(first, 'POST', { packets: [packet] });
   const after = await call(handlerOf());
   assert.deepEqual([after.members[0].active, after.members[0].reason, probes], [false, 'quota', 1], 'gerçek sorunun sonucu durumu günceller');
-  now += 7 * 3_600_000;
+  now += 8 * 3_600_000;
+  assert.equal((await call(handlerOf())).members[0].reason, 'quota', 'kota Pasifik gece yarısına kadar kapalıdır');
+  now += 2 * 3_600_000;
   assert.equal((await call(handlerOf())).members[0].active, true);
   assert.equal(probes, 2);
 });

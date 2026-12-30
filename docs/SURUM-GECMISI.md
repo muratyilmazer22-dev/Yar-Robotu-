@@ -1,6 +1,13 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v362.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v363.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v363.0 — OTOMATİK GEMİNİ, 2026-12-30
+- Kullanıcı isteği: Gemini yalnız düğmeye bağlı kalmasın; analiz bitince ya da sekme açılınca kendiliğinden sorulsun, aynı bülten kotayı ikinci kez harcamasın, kota bitince hata görünmesin. Kupon, puan ve dondurulmuş 37 dosya değişmedi.
+- **Tetik.** `ai-strategist/lab-panel.js`, analiz sonunda açılan Kurgu sekmesini ve kartın Dedektif kaydını bekler; `script.js`'e bağlantı eklenmedi. Oturumsuz hesap, izinsiz hesap ve yabancı kart istek attırmaz.
+- **Önbellek.** Kimlik atların numarası, puan sırası, puanı ve AGF'sidir. Tarayıcı denemesinde sayfa yenilenince bir dedektif işareti değişiyordu ve aynı bülten ikinci istek açıyordu; artık açmıyor. Cevabı geçersiz çıkan ya da süresi dolan ayak da otomatik yeniden sorulmaz.
+- **Kota.** 429'dan sonra Pasifik gece yarısına kadar otomatik istek yok. Elle soru her zaman dener. Saatlik sınır (6) yalnız gerçek istekleri sayar.
+- Test: `tests/v363-auto-gemini.test.js`. `AGENTS.md`'den çıkarılan notlar: v359.0'da elenenler gezen kırılma robotu ve ortak sinyal havuzu; v355.0'ın geri dönüş artışı kanıtlı değil; v356 derece onarımında yabancı aynı kaldı, Monte Carlo ile dağıtım, boş dereceyi tahminle doldurma ve derece ağırlığını artırma elendi.
 
 ## v362.0 — ASTRA–VOLTRON DÜELLOSU, BİRLEŞİK SÜPER BEYİN, GEMİNİ KOPYASI, 2026-12-30
 - Kullanıcı isteği: Gemini 3.8 Flash canlı doğrulama, Astra 6.3 ile Voltron'un kör düellosu, bölgeye göre birleştirme, Gemini mantığının kalıcı kopyası. Dondurulmuş 37 dosya değişmedi; birleşik beyin gölgede.
