@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // GEMINI SINAV KÂĞITLARI → fixtures/blind/gemini-answers.jsonl (kaldığı yerden sürer; anahtar yoksa çalışmaz)
-//   node voltron-council/ask-gemini.js --requests=18
+//   node voltron-council/ask-gemini.js --requests=16
 // Ücretsiz anahtar günde 20 istek verir, bu yüzden bir istekte ~48 koşu sorulur; en yeni günlerden geriye gidilir.
 // Paket canlıda gidenin aynısıdır: kör maskeden geçer, sonuç, tarih ve ad taşımaz. Bir atın iki ayrı günkü koşusu
 // aynı isteğe konmaz: sonraki koşunun geçmişi, önceki koşunun sonucunu ele verebilirdi.
+// Bir istek ~450 KB'tır: dakikalık sınıra takılmamak için istekler sırayla, en az 65 sn arayla gider; ilk hatada durulur.
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -15,6 +16,7 @@ const engine = require('../ai-strategist/engine');
 
 const FILE = path.join(__dirname, '..', 'fixtures', 'blind', 'gemini-answers.jsonl');
 const LEGS = 48;
+const GAP = Number(process.env.GEMINI_GAP_MS ?? 65_000);
 const load = (file = FILE) => new Map(fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)).map((row) => [row.id, row]) : []);
 const arg = (name, fallback) => process.argv.find((value) => value.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 
@@ -66,19 +68,15 @@ async function main() {
   const queue = batches(open);
   console.log(`Sınavdaki koşu ${wanted.length} · cevaplanmış ${wanted.length - open.length} · kalan istek ${queue.length}`);
   if (process.argv.includes('--plan')) return;
-  let sent = 0;
-  await Promise.all(Array.from({ length: 2 }, async () => {
-    while (queue.length && sent < requests) {
-      const batch = queue.shift();
-      sent += 1;
-      const started = Date.now();
-      const result = await engine.askCard(batch.map((item) => item.packet), { settings, timeoutMs: 900_000, fetchImpl: curl });
-      const rows = result.legs.flatMap((leg, index) => (leg.ok ? [{ id: engine.idOf(settings.model, batch[index].packet), key: batch[index].key, model: result.model, answer: leg.answer }] : []));
-      if (rows.length) fs.appendFileSync(FILE, `${rows.map((row) => JSON.stringify(row)).join('\n')}\n`);
-      console.log(`${batch.at(-1).date} – ${batch[0].date} · ${rows.length}/${batch.length} koşu · ${Math.round((Date.now() - started) / 1000)} sn${result.ok ? '' : ` · ${result.reason} ${(result.detail || []).join(' ')}`} · ${JSON.stringify(result.spent)}`);
-      if (['quota', 'auth_error'].includes(result.reason)) sent = Infinity;
-    }
-  }));
+  for (const batch of queue.slice(0, requests)) {
+    const started = Date.now();
+    const result = await engine.askCard(batch.map((item) => item.packet), { settings, timeoutMs: 900_000, fetchImpl: curl });
+    const rows = result.legs.flatMap((leg, index) => (leg.ok ? [{ id: engine.idOf(settings.model, batch[index].packet), key: batch[index].key, model: result.model, answer: leg.answer }] : []));
+    if (rows.length) fs.appendFileSync(FILE, `${rows.map((row) => JSON.stringify(row)).join('\n')}\n`);
+    console.log(`${batch.at(-1).date} – ${batch[0].date} · ${rows.length}/${batch.length} koşu · ${Math.round((Date.now() - started) / 1000)} sn${result.ok ? '' : ` · ${result.reason} ${(result.detail || []).join(' ')}`} · ${JSON.stringify(result.spent)}`);
+    if (!result.ok) { console.log('Durdu: kalan istekler harcanmadı.'); return; }
+    if (batch !== queue[Math.min(requests, queue.length) - 1]) await new Promise((resolve) => setTimeout(resolve, Math.max(0, GAP - (Date.now() - started))));
+  }
 }
 
 module.exports = { FILE, LEGS, load, batches };
