@@ -6,6 +6,21 @@ Bu belge sistemin bağlayıcı sözleşmesidir. Çekirdek modüllerde (`parser`,
 puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartnamesi** bölümünde
 özeti görünür.
 
+## 0. Canlı karar yolu (v364.0)
+
+1. **Olasılık.** AGF yayınlanmış koşuda atın kazanma olasılığı
+   `softmax(üs × ln(AGF payı) + LightGBM ağaçları + bilgi katmanı)` ile bulunur (`lib/win-probability.js`,
+   `lib/win-model.js`). Üs yerlide 1, yabancıda 0,815'tir (favori şişkinliği düzeltmesi). PUAN, Model % ve sıra bu
+   olasılıktan gelir. AGF yoksa olasılık yazılmaz; sıra aşağıdaki 3. bölümün puanıyla kurulur.
+2. **Bilgi tabanı.** Hipodrom, pist, mesafe, koşu türü, tempo ve at dinamikleri için `gerçekleşen / AGF'nin beklediği`
+   sayımı (`lib/race-knowledge.js`). `|z| ≥ 2` eğilim, `|z| ≥ 3,7` kanıtlı. Girilen her sonuç sayıma eklenir;
+   yalnız `kayıt günü < koşu günü` olan kayıt okunur.
+3. **Kupon.** `lib/value-ladder.js`. Bütçe ≤ 150 TL: en net iki ayak zorunlu tek, kalan kolon dört ayağa. Bütçe > 150 TL:
+   kolon sınırı içinde `Σ ln(kapsam)` en yüksek dağılım. Adım sırası bütçeyi görmez (KURAL A).
+4. **Usta Strateji Özeti.** `lib/strategy-summary.js`; her sayı yukarıdaki üç kaynaktan ya da kör test özetinden gelir.
+
+Aşağıdaki bölümler destek puanını, ayrıştırmayı ve AGF'siz yolu anlatır; geçmiş test sayıları kendi sürümlerine aittir.
+
 ## 1. Ölçüm bulguları ve strateji ilkesi (1.349 koşu / 241 havuz)
 
 - **Saf EV:** Yüksek kesintili havuzlarda (TJK takeout ≈ %52,5) `EV = P_model × Oran > 1`
@@ -127,7 +142,7 @@ marketMovementFit.
   /DHÖW, /Dişi, /Y1, /Y2 seviyeyi değiştirmez. Sınıf geçişi ayrı puan vermez: arşivde (8.920 geçiş)
   sınıf düşenler AGF beklentisinin 0,97, çıkanlar 1,13 katı kazandı.
 
-### 3.5 Olasılık ve kalibrasyon
+### 3.5 Olasılık ve kalibrasyon (yalnız AGF yoksa sırayı belirler)
 - `μ_i = son puan`, `σ = 7 + (100 − sahanın ortalama kapsamı) × 0,08`. Belirsizlik saha geneli için
   ortaktır; bu yüzden PUAN sırası ile Model % sırası aynıdır.
 - `P(X_i > max_{j≠i} X_j)` deterministik Simpson integraliyle hesaplanır ve toplam 1,0'a
@@ -197,9 +212,8 @@ Tümü sağlanmalı:
 - **hard:** diğerleri.
 
 ### 4.6 Canlı kupon (`lib/value-ladder.js` + `lib/coupon-ladder.js`)
-- **Varsayılan (v355, değer merdiveni):** tek kararı robotun; öteki ayaklar AGF sırasıyla ve en az 2 at; sıradaki at
-  `Δln(AGF kapsamı) / Δln(kolon)` en yüksek ayağa; tek ayak en son açılır. AGF eksikse, anahtar kapalıysa ve
-  Standart/Sürpriz modlarında aşağıdaki eski merdiven çalışır.
+- **Varsayılan (v364):** 0. bölümdeki kural. AGF eksikse, anahtar kapalıysa ve Standart/Sürpriz modlarında aşağıdaki
+  eski merdiven çalışır.
 - Adım listesi bütçe görülmeden kurulur: tek at yasakları → koruyucu tabanlar → kapsam kazancı → kalan
   atlar. Bütçe yalnız listenin nerede kesileceğini belirler; bu yüzden hiçbir at düşmez (KURAL A).
 - Modlar: standart · form wildcard · form + 2 sürpriz · form + 4 sürpriz; her biri "tam doldur" ile de çalışır.

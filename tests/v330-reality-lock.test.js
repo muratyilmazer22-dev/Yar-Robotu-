@@ -161,12 +161,6 @@ test('altılı dışı kurgu önerisi yoktur (yalnız 1. ve 2. Altılı)', () =>
   assert.doesNotMatch(read('index.html'), /value="(?:third|fourth|fifth|sixth)"/);
 });
 
-test('6/6 kapsama tablosu mevcut kupon kolonunu ve farkı yazar', () => {
-  const script = read('script.js');
-  assert.match(script, /Mevcut kupon \$\{currentColumns\.toLocaleString/);
-  assert.match(script, /Öneri uygulanmadı; kupon matematiği \(KURAL A\) değişmedi/);
-});
-
 // ---------------------------------------------------------------- 5) İDMAN / EN İYİ D.
 test('idman tablosu bültenin kendi "En İyi D." derecesini ezmez', () => {
   // Gerçek TJK idman tablosu biçimi (sütun başlıkları firmadan alındı); at satırı ve derece

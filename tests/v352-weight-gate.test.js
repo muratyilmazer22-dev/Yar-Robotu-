@@ -64,14 +64,15 @@ test('aday: eğitim günleri dosyadan okunur; ağırlıksız, adaysız ya da gü
   assert.throws(() => gate.candidateFrom({ modelWeights: learned, outcomes: [] }), /eğitim günleri okunamadı/);
 });
 
-test('ölçüm: eğitim günü çıkarılır, aday ağırlık sıralamayı etkiler', () => {
+test('ölçüm: eğitim günü çıkarılır; ölçüt ağırlığı olasılık motorunun kurduğu sırayı değiştirmez', () => {
   const { rows } = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'blind', 'domestic-rows.json.gz'))));
   const [from, day] = [...new Set(rows.map((item) => item.race_date))].sort().slice(-2);
   const base = gate.run({ scope: 'domestic', from });
   const without = gate.run({ scope: 'domestic', from, exclude: [day] });
   assert.ok(Object.keys(base.races).some((key) => key.startsWith(day)));
   assert.ok(Object.keys(without.races).length > 0 && !Object.keys(without.races).some((key) => key.startsWith(day)));
-  assert.notDeepEqual(gate.run({ scope: 'domestic', from, weights: { modelWeights: learned, contextWeights: {} } }).races, base.races);
+  // v364: AGF yayınlanmış koşuda sıra ve kupon kalibre olasılıktan gelir; ağırlıklı ölçüt puanı yalnız destek bilgisidir.
+  assert.deepEqual(gate.run({ scope: 'domestic', from, weights: { modelWeights: learned, contextWeights: {} } }).races, base.races);
 });
 
 test('onay dosyası yalnız geçen adayla yazılır', () => {

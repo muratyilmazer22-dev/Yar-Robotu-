@@ -9,8 +9,7 @@
 //   1) KURAL 2 — "Son yarış tuzağı" tespiti ve "Gizli Form / Derece Adayı" bonusu (tek kez).
 //   2) KURAL 1 — Kaos/Yüksek riskli ayak min 4 (bütçe elverdiğinde), doğrulanmış banko 1'e iner.
 //   3) KURAL 3 — Kaos/riskli ayakta sürpriz kontenjanı: seçim değişir, sayaç/kolon DEĞİŞMEZ.
-//   4) GPT-6.3 Astra Şef isteminde üç kuralın bulunması (tek kaynak: lib/astra-orchestrator.js).
-//   5) Sürüm hizası + CORE_LOCK 25 dosya hash birebir (çekirdek dokunulmadı).
+//   5) Sürüm hizası + CORE_LOCK 31 dosya hash birebir (çekirdek dokunulmadı).
 //
 // Bu test yalnız OKUR; puanlama ağırlığı, kalibrasyon ve kupon matematiği değişmez.
 const test = require('node:test');
@@ -146,29 +145,18 @@ test('v344 KURAL 1: yüksek bütçede kaos/riskli ayaklar en az 4 at taşır', (
   assert.ok(all.includes('SİYAH PENÇE') && all.includes('BOLD RUNNER'), 'geniş bütçede iki aday kapsanır');
 });
 
-test('v344: GPT-6.3 Astra Şef istemi üç kuralı taşır (tek kaynak)', () => {
-  const lib = require('../lib/astra-orchestrator');
-  assert.match(lib.V344_CHAOS_RULES, /KAOS AYAK TEK YASAĞI/);
-  assert.match(lib.V344_CHAOS_RULES, /SON YARIŞ TUZAĞI/);
-  assert.match(lib.V344_CHAOS_RULES, /SÜRPRİZ KONTENJANI/);
-  const api = require('../api/astra-orchestrator');
-  assert.match(api.SYSTEM_PROMPT, /KAOS AYAK TEK YASAĞI/);
-  assert.match(api.SYSTEM_PROMPT, /SON YARIŞ TUZAĞI/);
-  assert.match(api.SYSTEM_PROMPT, /SÜRPRİZ KONTENJANI/);
-});
-
-test('v344: sürüm hizası ve çekirdek (CORE_LOCK 25 dosya) DEĞİŞMEDİ', () => {
+test('v344: sürüm hizası ve çekirdek (CORE_LOCK 31 dosya) DEĞİŞMEDİ', () => {
   const worker = read('service-worker.js').match(/CACHE_NAME = "([^"]+)"/)[1];
-  assert.equal(worker, 'race-analysis-shell-v363.0');
-  assert.match(read('index.html'), /Sürüm v363\.0/);
+  assert.equal(worker, 'race-analysis-shell-v364.0');
+  assert.match(read('index.html'), /Sürüm v364\.0/);
   assert.match(read('index.html'), /lib\/v344-form-chaos\.js/);
-  assert.match(read('script.js'), /const APP_VERSION = "v363.0";/);
+  assert.match(read('script.js'), /const APP_VERSION = "v364.0";/);
   assert.match(read('lib/live-chain.js'), /hiddenForm\?\.applyHiddenFormBonus/);
   assert.match(read('service-worker.js'), /\.\/lib\/v344-form-chaos\.js/);
 
   const lock = JSON.parse(read('CORE_LOCK.json'));
   const files = lock.files || {};
-  assert.equal(Object.keys(files).length, 25, '25 çekirdek dosya');
+  assert.equal(Object.keys(files).length, 31, '31 çekirdek dosya');
   for (const [file, expected] of Object.entries(files)) {
     const actual = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, file))).digest('hex');
     assert.equal(actual, expected, `${file} çekirdek hash birebir olmalı (v344 çekirdeği değiştirmez)`);

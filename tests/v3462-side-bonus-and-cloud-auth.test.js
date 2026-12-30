@@ -13,7 +13,6 @@ const path = require('node:path');
 const scoring = require('../scoring.js');
 const flags = require('../lib/feature-flags.js');
 const storage = require('../lib/learning-storage.js');
-const astra = require('../lib/astra-orchestrator.js');
 const { createLearningSyncHandler, accountKey } = require('../api/learning-sync.js');
 const { fakeSupabase, response: mockRes } = require('./helpers/fake-supabase.js');
 
@@ -93,7 +92,7 @@ test('oturumsuz veya geçersiz oturumlu istek öğrenme kaydını yazamaz, okuya
   const { rows, call } = server();
   rows.set('learning-state', { eski: true });
   for (const token of [null, 'sahte']) {
-    for (const key of ['learning-state', 'astra-cache', 'learning-probe']) {
+    for (const key of ['learning-state', 'learning-probe']) {
       const put = await call('PUT', key, token, { zehir: true });
       assert.equal(put.statusCode, 401);
       assert.equal(put.body.code, 'login_required');
@@ -118,12 +117,12 @@ test('her hesap yalnız kendi kaydını görür; anahtar enjeksiyonu reddedilir'
   assert.deepEqual([...rows.keys()], [accountKey('ali', 'learning-state')]);
 });
 
-test('eski ortak kayıt yalnız başlangıç değeridir ve değiştirilmez; Şef önbelleği devralınmaz', async () => {
+test('eski ortak kayıt yalnız başlangıç değeridir ve değiştirilmez; başka anahtar devralınmaz', async () => {
   const { rows, call } = server();
   rows.set('learning-state', { eski: 1 });
-  rows.set('astra-cache', { entries: { x: 1 } });
+  rows.set('eski-onbellek', { entries: { x: 1 } });
   assert.deepEqual((await call('GET', 'learning-state', 'uid-ali')).body.value, { eski: 1 });
-  assert.equal((await call('GET', 'astra-cache', 'uid-ali')).body.value, null);
+  assert.equal((await call('GET', 'eski-onbellek', 'uid-ali')).body.value, null);
   await call('PUT', 'learning-state', 'uid-ali', { yeni: 1 });
   assert.deepEqual(rows.get('learning-state'), { eski: 1 });
   assert.deepEqual((await call('GET', 'learning-state', 'uid-ali')).body.value, { yeni: 1 });
@@ -142,16 +141,12 @@ test('istemci adaptörü: oturum yoksa ağ isteği yok, oturumluyken Bearer gide
   const out = storage.createCloudAdapter({ fetchImpl, getAuthToken: async () => null });
   assert.equal(await out.get('learning-state'), null);
   await assert.rejects(() => out.set('learning-state', {}), (error) => error.code === 'cloud_login_required');
-  const cacheOut = astra.createCloudCache({ fetchImpl, getAuthToken: async () => null });
-  assert.equal(await cacheOut.get('k'), null);
-  assert.equal(await cacheOut.set('k', { report: {} }), false);
   assert.equal(calls.length, 0);
 
   const signed = storage.createCloudAdapter({ fetchImpl, getAuthToken: async () => 'jwt' });
   assert.deepEqual(await signed.get('learning-state'), { a: 1 });
   await signed.set('learning-state', { b: 1 });
-  await astra.createCloudCache({ fetchImpl, getAuthToken: async () => 'jwt' }).set('k', { report: {} });
-  assert.ok(calls.length >= 4 && calls.every((init) => init.headers.Authorization === 'Bearer jwt'));
+  assert.ok(calls.length >= 2 && calls.every((init) => init.headers.Authorization === 'Bearer jwt'));
 });
 
 test('hesap kaydı OKUNAMAZSA "boş" sayılmaz (üzerine yazma koruması)', async () => {

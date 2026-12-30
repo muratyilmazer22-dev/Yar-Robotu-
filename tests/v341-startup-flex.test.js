@@ -1,7 +1,7 @@
 'use strict';
 // v341.0 — GÜVENLİ PERFORMANS: açılış dilimleme, boşta zamanlama, tek uçuş hafıza hidrasyonu,
-// mükerrer çizim kilidi ve esnek muhakeme/kapsam danışmanlığının yerinde olduğunu pinler.
-// ÇEKİRDEK DEĞİŞMEDİ: bu dosya ayrıca 25 çekirdek dosyanın SHA-256'sını CORE_LOCK.json ile
+// mükerrer çizim kilidinin yerinde olduğunu pinler.
+// ÇEKİRDEK DEĞİŞMEDİ: bu dosya ayrıca 31 çekirdek dosyanın SHA-256'sını CORE_LOCK.json ile
 // karşılaştırır (derin denetim kanıtı) — puanlama/kupon matematiği tek bayt değişmedi.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -11,8 +11,6 @@ const crypto = require('node:crypto');
 
 const ROOT = path.join(__dirname, '..');
 const script = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
-const core = fs.readFileSync(path.join(ROOT, 'lib/local-astra-core.js'), 'utf8');
-const api = fs.readFileSync(path.join(ROOT, 'api/astra-orchestrator.js'), 'utf8');
 const sw = fs.readFileSync(path.join(ROOT, 'service-worker.js'), 'utf8');
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const agents = fs.readFileSync(path.join(ROOT, 'AGENTS.md'), 'utf8');
@@ -96,32 +94,10 @@ test('v341 hafıza hidrasyonu tek uçuş ve öğrenme merkezi imza kapılı', ()
   assert.match(center, /learningCenterSignature = signature;/, 'imza çizim sonunda yazılır');
 });
 
-test('v341 esnek muhakeme ve ayak kapsamı danışmanlığı yerinde (gpt-6.3-astra + localAstraCore)', () => {
-  // Yerel uzman kopyası: aile birleşimi (kilo/tempo/sınıf/pist) + inisiyatif + kapsam planı.
-  assert.match(core, /function flexibleWeighing\(leg, context\)/);
-  assert.match(core, /INITIATIVE_MIN_FAMILIES/, 'inisiyatif için en az üç aile');
-  assert.match(core, /'güçlü birleşim'/, 'güçlü kanıt birleşimi etiketi');
-  assert.match(core, /row\.initiative = true;/, 'inisiyatif işareti');
-  assert.match(core, /function coveragePlan\(legInputs, analyses, input\)/);
-  assert.match(core, /daralt \(banko\)/, 'temiz ayakta banko daraltması');
-  assert.match(core, /daralt \(çatı\)/, 'temiz ayakta çatı daraltması');
-  assert.match(core, /genişlet \(büyük kurgu · sürpriz\)/, 'riskli ayakta büyük kurguda sürpriz adayı');
-  assert.match(core, /genişlet \(küçük kurgu · güvenli\)/, 'riskli ayakta küçük kurguda güvenli alternatif');
-  // Canlı Şef istemi: esnek muhakeme + kapsam denetimi kuralları.
-  assert.match(api, /10\. ESNEK MUHAKEME/, 'canlı istemde esnek muhakeme kuralı');
-  assert.match(api, /11\. AYAK KAPSAMI/, 'canlı istemde ayak kapsamı kuralı');
-  assert.match(api, /local_core\.coverage/, 'yerel kapsam önerisi isteme verilir');
-  const summary = api.slice(api.indexOf('function localCoreSummary('));
-  assert.match(summary, /flexible: report\.flexible/, 'inisiyatif sayısı özete girer');
-  assert.match(summary, /rows: \(coverage\.rows \|\| \[\]\)\.slice\(0, 8\)/, 'kapsam satırları özete girer');
-  // Arayüz: canlı raporda yerel kapsam ölçümü gösterilir.
-  assert.match(script, /function withLocalCoverage\(/, 'canlı rapor yerel kapsamla etiketlenir');
-});
-
-test('v341 çekirdek dokunulmadı: CORE_LOCK 25 dosya hash birebir (derin denetim kanıtı)', () => {
+test('v341 çekirdek dokunulmadı: CORE_LOCK 31 dosya hash birebir (derin denetim kanıtı)', () => {
   const lock = JSON.parse(fs.readFileSync(path.join(ROOT, 'CORE_LOCK.json'), 'utf8'));
   const files = lock.files || {};
-  assert.equal(Object.keys(files).length, 25, '25 çekirdek dosya');
+  assert.equal(Object.keys(files).length, 31, '31 çekirdek dosya');
   for (const [file, expected] of Object.entries(files)) {
     const buffer = fs.readFileSync(path.join(ROOT, file));
     const actual = crypto.createHash('sha256').update(buffer).digest('hex');

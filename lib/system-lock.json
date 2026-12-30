@@ -2,32 +2,30 @@
   "lockedAt": "2026-12-30",
   "files": {
     ".github/workflows/auto-deploy.yml": "0b8a66dfbe15cb2ff97cf0a82183c782ea799aaa67fd00772625e36765c98bf3",
-    ".github/workflows/ci-lock.yml": "56b2794de8ec9a1105b075f0e08a275a78ec4db4b10ca87f501a46aac4bfe7c4",
+    ".github/workflows/ci-lock.yml": "1104644eeb5aac3cbebba64349792b788eabb5b28522b36037c4389f90677df2",
     ".github/workflows/gate-summary.yml": "7d6cce886abb590bce25be7a09b05f434bde757bc30693c7b6293320c7db12c6",
     ".github/workflows/health-check.yml": "2afb7e4662676f34957e4b9f021c61e3faf244d141e25fc3fe8ca4ef464add17",
     ".github/workflows/pages-sync.yml": "f05fe733e25852b2f6a6851bee002ec4d902b4a353b8c87290d9e5f6a342ad46",
     ".github/workflows/regression-lock.yml": "12f2ac76d2fff32c74d2ea75cc0bf81d29173d69641773754a559ba42aa43c58",
     ".github/workflows/test.yml": "d0676220e30a524c4e015fa5f64a272e0116c22a722e11513fe468477c62be8d",
-    "api/ai-strategist.js": "26fd07db9043e3b076abb8e419426c14d16ae269cc34215aeec81fa22adbb869",
-    "api/astra-orchestrator.js": "98cb057dbab168ebd968e6166fda326112453b6572dc2297263f49446fcde9e1",
     "api/backtest.js": "99fa4ee592fd57dfaab85812fa779b50178d96fbc614f2b50c3502b826defc03",
     "api/gateway.js": "c411ef364699e754c948969e3afdf372527d8b604fbaa8a1bfdf7475f0b62f49",
     "api/learning-sync.js": "ad1ace13a9b9b9ffed15dc86b182b29e225a83b6a4af7115fb4602025489ace4",
     "api/model-refresh.js": "c74ffe95e435cdc0812a9a6a6c8e2a1bc23cf5b52f1ba932b46ed36821d24901",
-    "api/result-image-ocr.js": "6f257d329cd0ac2591701f42dfa3204311d49de2e9d6f66ecc8b8c8e230e3536",
+    "api/result-image-ocr.js": "b9f11cb7f34f5512070be1e7675b7b67a26fd746e79e20ea4090cfdef9a2c0db",
     "api/result-image.js": "80c0e988a99cb4987ee2a5c6e900df974da4848acaf29a5e0647814fbd97943f",
     "api/user-ancestors.js": "814bf68ec59ddfae233df98d73c06c9d95530f7f1d829ace14b4755cee6f9a49",
-    "api/user-memory.js": "571edb2629722c3323cafa83992a554029b2ac6db5cd5fb8bdfcbdf2b4e96341",
+    "api/user-memory.js": "671891933b2a2b17e3b199f0243e3baafffbb64dbb1cfb190ce2716d6255ab9e",
     "aygir_veritabani.json": "0ec9de5663a83ef9ea40bec5988601fae7d6f1953e40add9563747c6cbdfb28a",
     "class-history.js": "f1113ee994c469b439af8c1e48443986bc3e6cbea98c1d456f6b1680ad334d66",
     "config/rules.json": "394dbc7ced8bb31e1daad1ce9f82119795ed96e26a8578571b2b66c6d9efff65",
     "db/migrations/20261221_learning_state.sql": "b6c6ab38692e9a52ae95b3ac621b322855945dff528b417eda820450014a5405",
-    "firebase-memory-loader.js": "b7ed0d20a09daa45afa4355aa515e291ca9c46bf752547555ca6d16d94366369",
+    "firebase-memory-loader.js": "fcb9b89dcdab083d5837fe943ccafa2941bea0f5abcdb3c29c3f196dfa562a4e",
     "firestore.rules": "8ac251827789ba4a12b87306056917bdcb8281620c3b96662a6a89f0473b5db1",
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "ca1921a630f5095d82a9a73b0039d84bdad4d1fa0032e6533540d45ec351ccdb",
-    "index.html": "c13917bc2a4986d674fa493c20cf2a4ceee2b265eb7ac1983157a46b0ea5d280",
+    "index.html": "47f461c3a01893629e98efed2a0876d3d726d61c26a939aae42606250f85630b",
     "lib/active-track.js": "4ef9d4c8b57d087cc40c7bf7c24c1379edc5451df725467640aeecf7143cccc4",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "89a7bb56302a9957eb110c160665451881baf24ad504048b6a77d20c8a71f224",
@@ -43,7 +41,6 @@
     "lib/archive-scoring.js": "468716507bf1303e402c8aecab5aae22d57f7f3dc87cabd6e2611270c3a068a9",
     "lib/archive-store.js": "68bdb6da7974bd14704a1b110f35dd69e77e32979f3f27d4b87e9ad79d9fede6",
     "lib/archive-validation.js": "8d90a92ab40878fd9b16b144fddd6f875f52869e0a02bf0e55feedd351aea98f",
-    "lib/astra-orchestrator.js": "e4b0c300e45bfc7eff7717093c9aa89e21ba8382e456986a489ee40268f2ec4c",
     "lib/audit-report.js": "7ca5f45a1a91da3b6d95632ba1c771d83d0ff127b44aacfad8e5940ae038275a",
     "lib/automatic-learning.js": "b2e7743294dfeef662c6b7e7b87718c38b7e10e2afe41226c3ea7d0a528c5db4",
     "lib/autonomous-mesh/apprentice-weight-bot.js": "c4c9add192a59621ddeeea3902c1c5d14308e461af59d212bc76ab97132a3b05",
@@ -88,7 +85,7 @@
     "lib/bulletin-auto-feeder.js": "808ffdb79cce25097e1dc5a5ce90cd0cbbe396d5445ff87468dbb38a9ee5eb52",
     "lib/bulletin-header-repair.js": "2254defb7131579f11678945d72ade47c16399ec22ef9a8ab2d5abd370cf7ef7",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
-    "lib/bulletin-session.js": "1ffc3276b81f5e85ddef2e40dca5667e0d355198fb176f874b23254af8914a01",
+    "lib/bulletin-session.js": "cc9da057e6737f9c1be84ec9b14775975f2a3e839d90d80666d1e9f1c3f70c58",
     "lib/bulletin-status.js": "79aa3d718d1ce035cddc34bf071c9c2367ebf5ed9f54a916bb6f806dcc614203",
     "lib/card-origin-guard.js": "25ebf9cd3a605659e94fe7cff91e3a2bb0f32281a3d0da1a6197b8164fe1fc6e",
     "lib/chaos-legs.js": "e2208ea8db11a7b19213ebe155e449654eb017ea56bdec89ad038b4684bca9bf",
@@ -103,12 +100,11 @@
     "lib/coupon-learning.js": "b9b72e9b50a33b2871d7bb103c0cde61c0d140ffcdfc9178c8c0752dbc0ff272",
     "lib/coupon-optimizer.js": "d7d057824279e741fbe8ee5f41940a14a2af73898fcb4fcfab5b6a7a68ce3b6f",
     "lib/coupon-protection.js": "81d8fbace7f20ad40c61fa7ee033b740dd7d08eacd703b6a62a8eb269872b0cd",
-    "lib/coupon-results.js": "06747a1d91472484c580593ae084b978a94caba3b8e89c245e3876d20efd1c21",
+    "lib/coupon-results.js": "50881c0de950df6473c0dbad5a5c7fdab61016b018097faa236f2188c58ba171",
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/criteria-report.js": "399d3acd5eda93776ee368c52e1e979c258c8db548b29edd872d18f6f73afaf3",
     "lib/data-fallback.js": "e5bf0f26c2ecc23e8d2b589b24722e36e70e84ced9c07162696c55bb5d9a261f",
     "lib/data-sanity-bot.js": "402714b5865475180a320a2da7961a363f617538e59f1b8daa2ee5f6391a1998",
-    "lib/distance-time-estimate.js": "fc68e488ef6e1d42dd79c199aa8033fb4abd261828ba5e0b0ca4a3068131fa3a",
     "lib/distance-weight-tracker.js": "5d2064d18d2780dd8170e643bab4d9db698eda472e08c1b19d14baceb346013f",
     "lib/dosage-live.js": "098df2103380796c4146d0396a5fcbc343bb0102f2d3fdc01606926945d7dca1",
     "lib/edge-leg-guard.js": "93388669f7bef4f61cb86fa0e229589f70e7d7b654574e8f30930d86669a426c",
@@ -118,16 +114,15 @@
     "lib/engine/normalize.js": "85e3f3e866660f7d44767f71f292d62d60d4a80e5ddbc830e1a490ec8d821364",
     "lib/engine/scoring-robot.js": "b8f07c5a6cdc34ca16c3cfe1a997ec5ea803d42cfdafcabb3bc73c0ff5f374ff",
     "lib/error-boundary.js": "84f838180951f9f1752ffae8774aa1075b6e4b5edda1f3437cc762a2e3614f32",
-    "lib/feature-flags.js": "cdcdf1e43811c7998d31e1e5dcad8c3095099a1b6f44566f5aceec08bde0ce5e",
+    "lib/feature-flags.js": "b59504bdde9fa3d6a68561a4e53d6eff0ee2e2d9b42d8e3e2c48ad97c8973a96",
     "lib/foreign-bulletins.js": "5e80d51231f83d364d51f707a82a07061c4b1a0a107e47f246a197a0ea091861",
     "lib/foreign-engine.js": "550c4bbe335928663ca8e019197f56ea1793d0460e8dd3922d650d07fd160a95",
     "lib/foreign-scoring-helper.js": "193ec6dfbd0189bea302bb042f961f0d4b1f9ff448ad5ba07b82defb5004da8b",
-    "lib/form-parser.js": "404c8904b7b3a8b3cac27d053efe6fd167baef7c3081287d34e0019a99f7e888",
+    "lib/form-parser.js": "fe92989e860f99364e9da690303605b8b08ee1cdb5406365150a78e1f133802a",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
     "lib/intelligence/bloodline.js": "9387798f0d6979a3465113687f653539de2aac5b4cbd14fc4b5b5342d1082bb8",
     "lib/intelligence/coupling.js": "87793942fbb30d9060c1b5cb97252a7ba5216dc2920067c152f4e4ef1b15f723",
-    "lib/intelligence/detective-bot.js": "391977ae23e5f6fbb6c24c08b51716b99185c4bfe7752ad9b291443f61561d75",
     "lib/intelligence/domesticRaceAnalyzer.js": "0d20eb63c1ba1bfd97dc881e08f243fca80976412066228ccedf6cc8a7f25dbb",
     "lib/intelligence/draw.js": "81daeab9701d64fbd4f6aa6e000280b1df56cae2a0aa6e54cfa1ab85dd90e66f",
     "lib/intelligence/drawWeightAnalyzer.js": "a60614830c1f2154d89bf7983f4f2584a869d38c4845ce13c1763ee62b53c9b8",
@@ -143,13 +138,12 @@
     "lib/learning-evaluation.js": "b391aeaad8bd771b052831af92194f98c097366bb5eecebaf512b0b0a5d5a48b",
     "lib/learning-rotation.js": "6237d7d67d87b26875417ade07f2c59a5ed7e7f8a088a643b0e862f5bff46143",
     "lib/learning-storage.js": "09cfffe242d88502c27896029c2a75918f5b854cb262da1789e75fb7e1026c6d",
-    "lib/live-chain.js": "dbc1216304907a8a9286ae350228a620a9963035936ff79825a52563d1855a78",
-    "lib/local-astra-core.js": "633db07148910e621b5def3fe78aa11dfbc208d790b1200f9137b0b719c8f1e1",
+    "lib/live-chain.js": "33f6acc1e5ca0916bab1b5e0c0aa8da8e0790329de727b7088a1fc547352262c",
     "lib/loss-scorecard.js": "27f915c3024e0f7b605a2a1fec857c2eecddc840a4654ba549005f419941c166",
     "lib/maiden-protection.js": "3d8a3d3bb5891cf80a43bfdd2c6635353524fd8a2075e715a1c760c4012f58d0",
     "lib/master-audit-gate.js": "efab785770646dce7a9f983a0c9f0cc2b15d4e5b0d099c8b204595ef24c1f431",
-    "lib/memory-compact.js": "16955d6ef6483660c691ffd0318092a8f6e4bc0573495ee6754cf30c0a14e7ee",
-    "lib/memory-fifo.js": "e3e043a14b48efdd62b5284eb4f0680b0de1981fe1e2355c3f2a4fe8dc780c5a",
+    "lib/memory-compact.js": "e0188e7735d21d73e4280fc008ad5e7b6cd4399adfdfce176ab85d006ac3648c",
+    "lib/memory-fifo.js": "9baec381fc9937e68944093ca83a6f0859687611c497c6ece49aa63610667c9d",
     "lib/memory-merge.js": "520d8a19e15eb9147bb23165e7578178f3e6ab7f44d905d8ef00a72a104ffe94",
     "lib/model-selection.js": "100d2c503186ecb0080b62528efe9ef0a05492b0f3ba3e9508920a72f54ede45",
     "lib/model-version.js": "ac792e235970cb39f0e18bb7c06b0f7a0c5f2164ef809dba7d23e7d0ba39355f",
@@ -159,7 +153,7 @@
     "lib/pedigree-guard.js": "69af29149888b046457437b7967c48bc9aaefa1624a6f732f1e693137041c22b",
     "lib/pedigree-history.js": "58a63b9648c72edec579158b680870c633f2fe0d46205f09a82cf76b74267772",
     "lib/pedigree-signals.js": "cfaae42728611d55126a475a118f6f99470f568f617737a77fdd5f2b9dee6dcf",
-    "lib/personal-race-archive.js": "6d5d5dbf29ac1e9138cf1e7151333bcfd665d3f07fd58dbd6f6322a380783b66",
+    "lib/personal-race-archive.js": "9a4390ea39bad11202b6c6f37749d24bc3b430c6d9c09dd9b7dcd39d279ad2ee",
     "lib/pipeline.js": "73202a8d67b5f53b35ca5028adc9839170178f9aa66abc94671a981b4bb50c48",
     "lib/pool-confidence.js": "a1c67ce5712a92dbf6925f21ed2b2f636eab1e7f7ac6b8155d883cf6144df110",
     "lib/pool-value.js": "7565c5875b927512b37a421875d9ea9eeca4ae97aadc70c3cca3d247d5bd4a82",
@@ -170,20 +164,22 @@
     "lib/program-fields.js": "cc17bea8740752e3ce38909a13744b0ffe0e11e77d584886b86d834bacd03d7f",
     "lib/race-class-dynamics.js": "66936f8224c8d0113545ff5b2807f370f3bd92f5716aa1be4a89a56ce49ed19c",
     "lib/race-class-hierarchy.js": "39d7fbbbf83b1a198ebaf3bf381daf45435320ef35dd7212197c7c1aad95d904",
-    "lib/race-commentary.js": "b3b2ab19c2149bb1bacf9b12d6d870ca6be5fc4b4322895a9e197db04da105af",
+    "lib/race-commentary.js": "4a308b19d636a35f21db1f2e02ef0f5b917064e853cc45a9c656ef845a25f9cb",
     "lib/race-context.js": "3cc1ed16f77332d93d5aa27ee569e8f531d03fe5fe3f3d66cfc6f389288760e6",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
     "lib/race-day.js": "568652cd8aa7844a393fe323a412cb02e2d2dd03f1167cf88cf2eee7affa0a51",
-    "lib/race-dynamics-engine.js": "faa8124a3de8efdbaddc53984d83dd2b6b8d87c297133b05f81693db6e188d0c",
+    "lib/race-dynamics-engine.js": "95245876654b5545ff977efc5b7df23b107ed64aabd70b521be866c2638659bf",
     "lib/race-edge-protection.js": "ad4a5b52520ce7caabc3aed4f5203259ab49d2d9bbef5682cb3d271c4a797dc8",
+    "lib/race-knowledge-data.js": "144d50a685fabe7718af07a789e2a3b1b8a6223752a28f42dfb70a5c90463727",
+    "lib/race-knowledge.js": "6af2b885388e110b40431215e6d7dc8a23ff0e9cc217914bf725b1b09b3f9d7f",
     "lib/race-relations.js": "25b8ed9dd7485b73cfd3077344aefc17f3f2bd9b7d6b00ec03fb8ab461870cda",
     "lib/race-type-lock.js": "1a527e938ef31d2a8bff7282b3886fc3bef2d87ba8c48d10e63ac3ab57dddf5f",
     "lib/ranking-change-watch.js": "cd460930891bf3eb734942c552608da60db8bb3484f2763bb51e02b110ef8baf",
     "lib/reality-guard.js": "fc09544bf91023b4c5eee7b19813219775dc77dcf9e9aa2505d5def8e3fc6581",
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
     "lib/rest-policy.js": "7cb1372d70960ff9366f4ac2716a33da8f7e43393981503e987238e473a3c455",
-    "lib/result-context.js": "b8c752eaa2fccc5219cde7685183825982a3ea6c4a9d9841c2892c6d658eaf2d",
-    "lib/result-format-adapter.js": "6d3e05aa9cf0c421d3bbd0bd8e0a0e243fc94f7d08be327cf08857cba9bcaecb",
+    "lib/result-context.js": "c89e6b4e58066bab44ba4b803f53ccff58d1950f279139cf6633ed1296291f45",
+    "lib/result-format-adapter.js": "a2b4794f42881565a40c609d050325c6afcfe9d5911f666857f2453d9dd26d7d",
     "lib/result-identity-guard.js": "12a77254e2c9cdffd7878aa9c1c691feec36dcfcba33cb50e337fade5028cf9c",
     "lib/result-verification.js": "19f4586a7949c87cf4f0bce70f525fefe08892898b0f0db5b078449912684f78",
     "lib/robot-telemetry.js": "bc6fc77f8fc4ef1fb1074d412734a6d05a5f19e69f4062b5c0f967e987e7d91f",
@@ -193,19 +189,20 @@
     "lib/serverless/gateway.js": "973348a367cdd09f1bff299b1953c75440537d63373f5dd06d4d630a067ca1e5",
     "lib/serverless/history.js": "9e98fb0b70bf8813c5325e37dae9fb3296bef28daa942a7ef47b9a007a24f8e9",
     "lib/serverless/model-memory.js": "baa941b24a45251a642a239e0bb2bc1964a78a0effaa57ebf30a789f14f8323f",
-    "lib/serverless/race-history.js": "f40957a79c09d55c8ab1fbcfce41f1f13a9ad28877f59eb40360b19b0c18ff28",
+    "lib/serverless/race-history.js": "47dbfa9497dd0cae2685fafc9751f3e075bcd04942796bc13c2ac4958c120ea9",
     "lib/serverless/workouts.js": "033968e43122d6252cf590128669a68de4f2e8080e760f1efa72fdbeb01b9326",
     "lib/sire-profiles.js": "1ce4fd9c6dacb44908364043d3ba8fb4b602e210f3416d3530f065f57049e5b8",
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
     "lib/six-leg-plan-backtest.js": "298a2256a92bda4536a542d9e412861057b5b6f3af7c047038a2a50f090e321e",
-    "lib/six-of-six-optimizer.js": "6cc957c706bdcb5d32c195ac008d5298a1774a76f05df37fc053718f76d75d79",
-    "lib/smart-paste.js": "63329fb5b07f94c3c2415bd32cd218651a2a752841d83df613f1559838dd1acd",
+    "lib/smart-paste.js": "910be34b996ba1a7cc15f36f7d6ee73c210cf0d9174c4ed1db4118ad87e76fbf",
     "lib/start-experience.js": "8188bf76a3224750116bd54d2ce872b5750919479081b32a70ca093d93e9dac8",
     "lib/state-schema.js": "f222515253a79272a697ed4ba542275e0c99e33bbb48af0c54181572455098d2",
     "lib/statistics.js": "25285eb8ee91a662aa651a271e67e9d227e7cc0175eaae1f13be1360d7ab9b64",
+    "lib/strategy-audit.js": "5def98bd088edfdb247f82bc5c689cda18f49f4d617a61788c0d640b7cf6bf00",
+    "lib/strategy-summary.js": "03693e195de0f54344f81ef984d81c9f1ef9b725f81e91ae825b4f47f6190997",
     "lib/system-lock.js": "a2a90a35c52b85c3fabb93d869091c2f4b471d1e099058d3298053e1fd1e223f",
-    "lib/tempo-proxy.js": "5669252c5585472a094b32a11e8688ad83626b88c44e5a6a84a2e1fb39787a85",
-    "lib/tjk-csv.js": "fdffbb49ee616be942c2059bdbe5dc84513564e043b09338bb191dbc3367bcbd",
+    "lib/tempo-proxy.js": "d2bd24fb8e6cdf2f7b54faccbe7c74ecdf5d663710edfb0a1c57af922a181250",
+    "lib/tjk-csv.js": "1a93c520b76dca2fc6262292c2133d36cdacb50f65d94c900869cb06c7bea838",
     "lib/tjk-sync.js": "38cb96e54da759830d86a1e3a497ad35db750f5985da3b4f783a4a5f0f4acb2e",
     "lib/tr-lower.js": "16c3555d22f333e70c987600fa4a64913b10e3aeedde0e27e684cb0cdc1dda0d",
     "lib/track-records.js": "e6086b049d3d7fd8c165c6312e721e136fd9b0b0ad883a47b508ef2f82dd4524",
@@ -213,33 +210,34 @@
     "lib/unit-price.js": "2109d1aadd303e17a58e749248b50deff3fcd4393d3476eebf279a51b8e6f1b4",
     "lib/v290-locks.js": "3b88ed70499d4fffa45080e46715dcc16ac402e7a593f053daa3a23aac1cd697",
     "lib/v290-orchestrator.js": "7435255eacedb4d54fffde10e1f6003b8317e9305c81c253639a4da64932fb8e",
-    "lib/v309-engine.js": "90b4b7008ad00271711ec7d7733ec1add530128690fa869bf8de89b6e2cb3708",
+    "lib/v309-engine.js": "2329177cbf24f8ad1dbb7630070f3f0945c35aa4ea3e960228d41463b93a96f2",
     "lib/v344-form-chaos.js": "07dc91210d06a568f2e6c07e59ad745872e1ac07d0cbf3b6a79a54037b97b07a",
-    "lib/v345-kasa-guard.js": "baf13c994b8261348a334b1618e7ada243456cc14d06289e0db171a4f6cd3c51",
-    "lib/value-ladder.js": "3c7fc5b836a5b150bcec4a06daf8153954edddd197c12ad64b3f6a6f9afca431",
+    "lib/v345-kasa-guard.js": "92a201017200ceba0e37b67fcb87e1c29fe792b19226ea9e65b5d252b0162705",
+    "lib/value-ladder.js": "01e47017679e50a95e11279d330d80f1473fed6e0941dc419096ee591b5cc720",
     "lib/venue-detection.js": "4a98577384d9273b0cd24dfb84bfc161109a06e58e9e2205c67ce0ed02fcb490",
     "lib/walk-forward-report.js": "c7b58798fab22c632746c1b95cd6e64ae4ae36dad8ef918c3dda84f015362a18",
     "lib/walk-forward-store.js": "ba8075ccc9fc7ec092646b9cb7301727e93e458f4aee78add0d106c7a4ab590f",
+    "lib/win-model.js": "42ce01dc686a73c8b3ffda04d615bef23d31d41386e12c3c1d95ff51d1520f40",
+    "lib/win-probability.js": "0d88989348caaa4fe2d8d0046263333f34cc673a118e374ecf1151b31382babf",
     "lib/workout-archive.js": "1dd603cad69228e6a9b33c6085feed1ede12b2779e31a00990cd07dbce891d67",
-    "lib/workout-bulletin.js": "91bf43c9aacc4a370d7b138f57c21af7cf60670187efc411e2cb28a3db9a30ae",
+    "lib/workout-bulletin.js": "dd62ebe70123b0f98ad516808dda0f87e61b6f5db1db511c7ea9fe867c4189c2",
     "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
     "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
-    "manifest.webmanifest": "139b1fd292ccd307e72cc744916f66addfa79ccc7fb24900dfb3e54dfdc21912",
+    "manifest.webmanifest": "d7d377f16978ea1ae248807f74259f7b18aa75791be917813076dd3baccb1b32",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
-    "package.json": "ee49ef5813aa07f4e0a45a575616236b368d5127cfddd28cab5b192662691a66",
-    "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
+    "package.json": "c7753c784b26889cb632f3d9091d5a5b6869c55e5adae4556d9f6fbf47c422cb",
+    "parser.js": "6b1fe3fe3e72c9a72644814b65c3f8af9835ce2db23816306df1c816d8cc6c13",
     "scoring.js": "03d469df27775bd9d7aea8d3cc7d65156b51f249fa8fce84c3884b7e350fe7dc",
-    "script.js": "49b5634fe08a0cdb69a3ae5d987008ade040fcb0ad2e8f6d63bcdd221c5b6328",
-    "scripts/astra-blind-backtest.js": "92ef5d5f59c5a724b3d99ec557b786159d956276f8c1be7ed2294d19e8a4d865",
+    "script.js": "8d4fbc453719f515ac207f6fe95136e9457e80f3282f8f2bba5b1653c50fc021",
     "scripts/blind-backtest.js": "a419f1c8e16ca2ab93040d1260b1afb9f7cdb5fee084fb67f1697190c01bcd1e",
-    "scripts/blind-gate.js": "277fadd3c72462278bc7fcd43f9cce29a71c6ad525126523e0cc876ba05694bd",
-    "scripts/build-check.js": "5ba82f88858108bbb6bb0f0fd128bc1b8b42d485b4fb29a03d6f209511b6cb54",
+    "scripts/blind-bulletins.js": "0506e3bb3e14cdedf4e3ef683ddb2f24a46d4b30177103a536cb041142c8cae5",
+    "scripts/blind-gate.js": "58e765b4df48ae2ad21b89bd115d17984778567f7555cb2a9ce1ce723aad6eba",
+    "scripts/build-check.js": "704c4d4d8d146dd3b1a070cef4a8dac4780d1555a2cd541b7751cf180eace28b",
     "scripts/build-v309-browser.js": "b6be02fc8dcce8786784fe47b534a103a72fa7d3481de523f831313dfa889ad0",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
-    "scripts/core-lock.js": "952e46974367c4090235da044246257512e12c1c108dabdb566c48ffce4156da",
-    "scripts/coupon-blind-summary.js": "305ad345b26048560ce7721155a1a710e8c094ac75eb2f73af6a1fae015aa3dd",
+    "scripts/core-lock.js": "0384075caa44412c1d891e916b9cc9dd7372727d455567ff01d8b037a302c878",
+    "scripts/coupon-blind-summary.js": "0cd93b0c6a8e372babd5e576e11fc8f8d23ff7ab87bdab2f5ee26242f0291b32",
     "scripts/coupon-gate.js": "5b26b3343f1ce0995aae9d5dd44613e53b76b3c63a44fcffd2d9444c23d42d6c",
-    "scripts/detective-archive.js": "fbe94403b312c63326b986f137761b8f710e3d280d5c1a46b5b19495accba90b",
     "scripts/dev-server.js": "f706768959d625567bb13234a872125915716e1c6b1fd257714f9c3fbb43c1b6",
     "scripts/domestic-meetings.js": "6a7bdb73f271413f511abccdf6864c5a0d8a3db1e144e8ff5d723a2ca823bf98",
     "scripts/domestic-weight-audit.js": "7816b06e5a8b2e4707e5b08f3c0ffb00a4014f678edc9fc97eeb58e23c673acd",
@@ -253,13 +251,15 @@
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
     "scripts/sync-rules.js": "738fda3309f7766e72ae646723494cc45f878278821d84f96310e44d389456c8",
     "scripts/track-records.js": "97b63bd22ef964931155a487da4b52d84ec16af7407e4eef1a210a1d48108139",
-    "scripts/ui-browser-health.js": "abafadfdb14dda933436797be61256d32317d75dff68bbe738b1f14eba49eb17",
+    "scripts/ui-browser-health.js": "2ed0b20f77888091ba0340e7383ec3c89a5b0e2d7341af92a0e7ae85b6a151c5",
     "scripts/ui-health-check.js": "7378c1d3ccd3dabf88c3c81da8db830418c250aa75981b8a9f6a4f483ace5e62",
     "scripts/v290-health-check.js": "89d97c3ba10d9d3b025b150af0c31770c4234baf816251539c3353048b487ed6",
     "scripts/validate-signals.js": "858e40b91cd2046b99b301f22428b53ff226cd22593a47a34e95039c5914c4b4",
     "scripts/verify-multi-fixture.js": "ef9acf4989ed3b3c4ff650aedb2800dda3fb67fc8813cda12e8537ef31a59fb8",
+    "scripts/win-model/data.js": "c1cc73dd5fbe0ae51d4141a42676867ec3993c4f1c06bc0073fe915b2f853e4f",
+    "scripts/win-model/train.js": "1ddbe36023d3547af45c8362fb54bc4ead116b0c9022d1ddabbf2d1bf24ea545",
     "scripts/workout-status.js": "c04260c1352585a9ac4380d77c2021c683f26baf6d98bf3fe5cb18e1cc142d7a",
-    "service-worker.js": "cc8285a115eee931d9643c0a1d11279e0b85cd1be58ee397325a1ffa12fbf20a",
+    "service-worker.js": "854897f434890768d2964ff8f1edbed238017ab6feca9b2be092121f9f0ed2e3",
     "src/engine/v309/ambushValueRobot.ts": "42c7a7ae2c95ddd2a13884139bc4674c07fe49c4e911f6e295f1a63afb7b0b5f",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -269,14 +269,14 @@
     "src/engine/v309/index.ts": "41a9adc6afcc8735f56bc1a2cdbb121dea32003a0ab9ec7ac6af854bb7d4b5fe",
     "src/engine/v309/jockeyTrainerRobot.ts": "253064b4005b0e5bc58febc4667f078a83b53521593aac06fc3f448accfa7ebe",
     "src/engine/v309/masterOrchestrator.ts": "28eef08b459d80d1be6f90f475d27a10b7ef333472fb30be4442a542a9195840",
-    "src/engine/v309/paceTrackPostRobot.ts": "b1345d16d0d7a99b22fb44e2434dac7c8726a80440d14e2b1f401f480e382570",
+    "src/engine/v309/paceTrackPostRobot.ts": "2755f56fd642697c764652567b33d8c5fa21bc5a06a0d9e8a5fb8ad4665930f7",
     "src/engine/v309/package.json": "b4fea0fd4674886b0154983b9a892f0f07a5d6287d2f727a6a154632349711a5",
     "src/engine/v309/pedigreeClassRobot.ts": "c56f34720cf6ca35e0cbd9280f3098a83c235bca6450158f9d12847571e25363",
-    "src/engine/v309/postRaceAudit.ts": "f41a59c60e445b43749fbbdc31ca88b7bd20448c6190ca05da9a24288752dca4",
+    "src/engine/v309/postRaceAudit.ts": "0d3939adeb812d9f56751b26cd8ce53e2bd96d111f9446529031ed6245a69b9c",
     "src/engine/v309/prng.ts": "89ec828db0d579b20098fc2c6eefd0d78e8892ccc571c6154757b56f2105cdfe",
     "src/engine/v309/types.ts": "45125bc2de7fd672f35c8b93ad453417e5c78359cfd1d498608321f8aa3046fe",
     "src/engine/v309/workoutSpeedRobot.ts": "87f3f7826b1c1a32c908c9264c3a851f36ccc1f3377167ef830ad132f21b9310",
-    "vercel.json": "7cbc9ba7cdd9bc3f462a81f9deba532e94bb27c827f5d9b171d4fc9f7883cff2"
+    "vercel.json": "6fe641d4f92951460e6be1b7e8ac15d18e13460046899db0c8352eeaa76a363b"
   },
   "approvals": [
     {
@@ -11919,6 +11919,349 @@
       "approvedBy": "Kullanici talebi (gorev metni), Claude Code uyguladi",
       "date": "2026-12-30",
       "reason": "v363.0: Gemini gölge analizi otomatik tetiklenir, aynı bülten önbellekten okunur, kota bitince yerel sürer; kupon ve puan değişmedi"
+    },
+    {
+      "file": ".github/workflows/ci-lock.yml",
+      "sha256": "1104644eeb5aac3cbebba64349792b788eabb5b28522b36037c4389f90677df2",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "api/result-image-ocr.js",
+      "sha256": "b9f11cb7f34f5512070be1e7675b7b67a26fd746e79e20ea4090cfdef9a2c0db",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "api/user-memory.js",
+      "sha256": "671891933b2a2b17e3b199f0243e3baafffbb64dbb1cfb190ce2716d6255ab9e",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "firebase-memory-loader.js",
+      "sha256": "fcb9b89dcdab083d5837fe943ccafa2941bea0f5abcdb3c29c3f196dfa562a4e",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "index.html",
+      "sha256": "47f461c3a01893629e98efed2a0876d3d726d61c26a939aae42606250f85630b",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/bulletin-session.js",
+      "sha256": "cc9da057e6737f9c1be84ec9b14775975f2a3e839d90d80666d1e9f1c3f70c58",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/coupon-results.js",
+      "sha256": "50881c0de950df6473c0dbad5a5c7fdab61016b018097faa236f2188c58ba171",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/feature-flags.js",
+      "sha256": "b59504bdde9fa3d6a68561a4e53d6eff0ee2e2d9b42d8e3e2c48ad97c8973a96",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/form-parser.js",
+      "sha256": "fe92989e860f99364e9da690303605b8b08ee1cdb5406365150a78e1f133802a",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/live-chain.js",
+      "sha256": "33f6acc1e5ca0916bab1b5e0c0aa8da8e0790329de727b7088a1fc547352262c",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/memory-compact.js",
+      "sha256": "e0188e7735d21d73e4280fc008ad5e7b6cd4399adfdfce176ab85d006ac3648c",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/memory-fifo.js",
+      "sha256": "9baec381fc9937e68944093ca83a6f0859687611c497c6ece49aa63610667c9d",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/personal-race-archive.js",
+      "sha256": "9a4390ea39bad11202b6c6f37749d24bc3b430c6d9c09dd9b7dcd39d279ad2ee",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/race-commentary.js",
+      "sha256": "4a308b19d636a35f21db1f2e02ef0f5b917064e853cc45a9c656ef845a25f9cb",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/race-dynamics-engine.js",
+      "sha256": "95245876654b5545ff977efc5b7df23b107ed64aabd70b521be866c2638659bf",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/race-knowledge-data.js",
+      "sha256": "144d50a685fabe7718af07a789e2a3b1b8a6223752a28f42dfb70a5c90463727",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/race-knowledge.js",
+      "sha256": "6af2b885388e110b40431215e6d7dc8a23ff0e9cc217914bf725b1b09b3f9d7f",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/result-context.js",
+      "sha256": "c89e6b4e58066bab44ba4b803f53ccff58d1950f279139cf6633ed1296291f45",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/result-format-adapter.js",
+      "sha256": "eec4cc8b8542566f4c4c471734a1c1b9deb02413c2a0e2bec3095104d526aac3",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/serverless/race-history.js",
+      "sha256": "47dbfa9497dd0cae2685fafc9751f3e075bcd04942796bc13c2ac4958c120ea9",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/smart-paste.js",
+      "sha256": "910be34b996ba1a7cc15f36f7d6ee73c210cf0d9174c4ed1db4118ad87e76fbf",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/strategy-audit.js",
+      "sha256": "5def98bd088edfdb247f82bc5c689cda18f49f4d617a61788c0d640b7cf6bf00",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/strategy-summary.js",
+      "sha256": "03693e195de0f54344f81ef984d81c9f1ef9b725f81e91ae825b4f47f6190997",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/tempo-proxy.js",
+      "sha256": "d2bd24fb8e6cdf2f7b54faccbe7c74ecdf5d663710edfb0a1c57af922a181250",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/tjk-csv.js",
+      "sha256": "1a93c520b76dca2fc6262292c2133d36cdacb50f65d94c900869cb06c7bea838",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/v309-engine.js",
+      "sha256": "2329177cbf24f8ad1dbb7630070f3f0945c35aa4ea3e960228d41463b93a96f2",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/v345-kasa-guard.js",
+      "sha256": "92a201017200ceba0e37b67fcb87e1c29fe792b19226ea9e65b5d252b0162705",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/value-ladder.js",
+      "sha256": "01e47017679e50a95e11279d330d80f1473fed6e0941dc419096ee591b5cc720",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/win-model.js",
+      "sha256": "42ce01dc686a73c8b3ffda04d615bef23d31d41386e12c3c1d95ff51d1520f40",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/win-probability.js",
+      "sha256": "0d88989348caaa4fe2d8d0046263333f34cc673a118e374ecf1151b31382babf",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/workout-bulletin.js",
+      "sha256": "dd62ebe70123b0f98ad516808dda0f87e61b6f5db1db511c7ea9fe867c4189c2",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "d7d377f16978ea1ae248807f74259f7b18aa75791be917813076dd3baccb1b32",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "package.json",
+      "sha256": "c7753c784b26889cb632f3d9091d5a5b6869c55e5adae4556d9f6fbf47c422cb",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "parser.js",
+      "sha256": "6b1fe3fe3e72c9a72644814b65c3f8af9835ce2db23816306df1c816d8cc6c13",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "script.js",
+      "sha256": "9a8ecc0a67771a0ec507f9e8c6d2c726bc70fb6b2fb1a390cbe82be2e76ac7ea",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "scripts/blind-bulletins.js",
+      "sha256": "0506e3bb3e14cdedf4e3ef683ddb2f24a46d4b30177103a536cb041142c8cae5",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "scripts/blind-gate.js",
+      "sha256": "58e765b4df48ae2ad21b89bd115d17984778567f7555cb2a9ce1ce723aad6eba",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "scripts/build-check.js",
+      "sha256": "704c4d4d8d146dd3b1a070cef4a8dac4780d1555a2cd541b7751cf180eace28b",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "scripts/core-lock.js",
+      "sha256": "0384075caa44412c1d891e916b9cc9dd7372727d455567ff01d8b037a302c878",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "scripts/coupon-blind-summary.js",
+      "sha256": "0cd93b0c6a8e372babd5e576e11fc8f8d23ff7ab87bdab2f5ee26242f0291b32",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "scripts/ui-browser-health.js",
+      "sha256": "2ed0b20f77888091ba0340e7383ec3c89a5b0e2d7341af92a0e7ae85b6a151c5",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "scripts/win-model/data.js",
+      "sha256": "c1cc73dd5fbe0ae51d4141a42676867ec3993c4f1c06bc0073fe915b2f853e4f",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "scripts/win-model/train.js",
+      "sha256": "1ddbe36023d3547af45c8362fb54bc4ead116b0c9022d1ddabbf2d1bf24ea545",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "854897f434890768d2964ff8f1edbed238017ab6feca9b2be092121f9f0ed2e3",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "src/engine/v309/paceTrackPostRobot.ts",
+      "sha256": "2755f56fd642697c764652567b33d8c5fa21bc5a06a0d9e8a5fb8ad4665930f7",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "src/engine/v309/postRaceAudit.ts",
+      "sha256": "0d3939adeb812d9f56751b26cd8ce53e2bd96d111f9446529031ed6245a69b9c",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "vercel.json",
+      "sha256": "6fe641d4f92951460e6be1b7e8ac15d18e13460046899db0c8352eeaa76a363b",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "lib/result-format-adapter.js",
+      "sha256": "a2b4794f42881565a40c609d050325c6afcfe9d5911f666857f2453d9dd26d7d",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "script.js",
+      "sha256": "8d4fbc453719f515ac207f6fe95136e9457e80f3282f8f2bba5b1653c50fc021",
+      "approvedBy": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30",
+      "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
     }
   ]
 }

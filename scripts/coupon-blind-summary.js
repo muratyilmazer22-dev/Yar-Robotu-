@@ -9,7 +9,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const zlib = require('node:zlib');
 
 const root = path.join(__dirname, '..');
 const before = new Set(Object.keys(require.cache));
@@ -35,7 +34,7 @@ function measuredCode() {
   return [...found].sort();
 }
 const MEASURED_CODE = measuredCode();
-const FIXTURES = ['fixtures/blind/domestic-rows.json.gz', 'fixtures/blind/foreign-cards.json.gz', 'fixtures/blind/apprentices.json.gz'];
+const FIXTURES = ['domestic-rows', 'foreign-cards', 'apprentices', 'recent-domestic', 'win-walk'].map((name) => `fixtures/blind/${name}.json.gz`);
 const FILE = path.join(root, 'data', 'coupon-blind-summary.json');
 
 function fingerprint(files = [...MEASURED_CODE, ...FIXTURES]) {
@@ -56,16 +55,23 @@ function compact(measured, dates) {
       paidPools: paid.length, spent: sum(3), returned: sum(4), returnRate: sum(3) ? Math.round((sum(4) / sum(3)) * 1000) / 10 : null
     };
   });
-  return { races: Object.keys(measured.races).length, from: dates[0], to: dates.at(-1), budgets };
+  const round = (value) => (Array.isArray(value) ? value.map(round) : typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, round(item)])) : Math.round(value * 100) / 100);
+  const ranks = Object.values(measured.races);
+  const between = (from, to) => ranks.filter((rank) => rank >= from && rank <= to).length;
+  return {
+    races: ranks.length, from: dates[0], to: dates.at(-1), budgets,
+    // Kazananın modeldeki yeri: ilk 3 · 4-8 · 9 ve gerisi.
+    winnerRanks: [between(1, 3), between(4, 8), between(9, Infinity)],
+    proof: round(measured.proof)
+  };
 }
 
-const read = (file) => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, file))));
-
 async function build() {
-  const domesticDates = read(FIXTURES[0]).rows.map((row) => row.race_date).sort();
-  const foreignDates = read(FIXTURES[1]).map((card) => card.date).sort();
+  const exam = (dates) => dates.filter((date) => date >= gate.EXAM_FROM).sort();
+  const domesticDates = exam(gate.domesticData().rows.map((row) => row.race_date));
+  const foreignDates = exam(gate.foreignCards().map((card) => card.date));
   return {
-    schema: 1, measuredAt: new Date().toISOString().slice(0, 10), fingerprint: fingerprint(),
+    schema: 2, measuredAt: new Date().toISOString().slice(0, 10), fingerprint: fingerprint(),
     domestic: compact(await gate.runParallel({ scope: 'domestic' }), domesticDates),
     foreign: compact(await gate.runParallel({ scope: 'foreign' }), foreignDates)
   };

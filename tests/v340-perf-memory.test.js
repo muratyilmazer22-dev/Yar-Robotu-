@@ -18,10 +18,8 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const trLower = require('../lib/tr-lower.js');
 const workbookBulletin = require('../lib/workout-bulletin.js');
 const meshCommon = require('../lib/autonomous-mesh/common.js');
-const astra = require('../lib/astra-orchestrator.js');
 const storage = require('../lib/learning-storage.js');
 const engine = require('../lib/learning-engine.js');
-const core = require('../lib/local-astra-core.js');
 
 // ---------------------------------------------------------------- 1) Türkçe küçük harf
 test('v340: tr-lower çıktısı toLocaleLowerCase(tr-TR) ile birebir aynıdır (gerçek kart + Unicode)', () => {
@@ -68,24 +66,7 @@ test('v340: yapıştırma sonrası otomatik analiz 200 ms’de kurulur (600 ms d
   assert.match(script, /YAPIŞTIRMA TEK OLAYDIR/);
 });
 
-// ---------------------------------------------------------------- 3) bulut önbellek yazması
-test('v340: Astra bulut önbelleği başarısız yazmayı gizlemez (HTTP/gövde denetimi)', async () => {
-  const entry = { model: 'gpt-6.3-astra', report: { verdict: { status: 'onay', confidence: 60, summary: 'x' } } };
-  const failing = astra.createCloudCache({ fetchImpl: async (url, init = {}) => (init.method === 'PUT'
-    ? { ok: false, status: 400, json: async () => ({ ok: false, code: 'invalid_key' }) }
-    : { ok: true, status: 200, json: async () => ({ value: { entries: {} } }) }) });
-  assert.equal(await failing.set('k', entry), false, 'başarısız PUT false dönmeli');
-  const notConfigured = astra.createCloudCache({ fetchImpl: async (url, init = {}) => (init.method === 'PUT'
-    ? { ok: true, status: 200, json: async () => ({ ok: false, cloud: false }) }
-    : { ok: true, status: 200, json: async () => ({ value: { entries: {} } }) }) });
-  assert.equal(await notConfigured.set('k', entry), false, 'cloud:false yazma sayılmaz');
-  const okCache = astra.createCloudCache({ fetchImpl: async (url, init = {}) => (init.method === 'PUT'
-    ? { ok: true, status: 200, json: async () => ({ ok: true, cloud: true }) }
-    : { ok: true, status: 200, json: async () => ({ value: { entries: {} } }) }) });
-  assert.equal(await okCache.set('k', entry), true);
-});
-
-// ---------------------------------------------------------------- 4) öğrenme katsayısı
+// ---------------------------------------------------------------- 3) öğrenme katsayısı
 function telemetryRun(observations = 40) {
   let state = storage.normalizeLearningState({});
   for (let index = 1; index <= observations; index += 1) {
@@ -132,7 +113,4 @@ test('v340: saklanan katsayı nihai bantla sınırlanır (0,50–1,50), adım s�
   });
   assert.equal(broadened.robotScorecards['form-momentum'].overall.factor, 1.28);
   assert.equal(broadened.orchestrator.overall.factor, 0.7);
-  // Yerel uzman bu geniş bandı gerçekten kullanır (çarpan 1,28 > eski 1,15 tavanı).
-  const adaptive = core.adaptiveWeights(broadened);
-  assert.equal(adaptive.factors.sleeper, 1.28);
 });

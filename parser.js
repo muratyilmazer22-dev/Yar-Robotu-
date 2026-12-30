@@ -619,7 +619,9 @@
       .replace(/\b\d{4}-\d{1,2}-\d{1,2}\b/g, ' ')
       .replace(/\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b/g, ' ');
     const metricMatches = [...text.matchAll(/(?<!\d)(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?|\d{1,2}\s+\d{3}|\d{3,4})(?![.,\d])(?:\s*m(?:et(?:er|re)s?)?)?\b/gi)];
-    const metricDistances = metricMatches
+    // Birimi yazılı sayı önce gelir: "HANDİKAP 47-150 … 1400m" başlığında puan aralığı mesafe sanılıyordu.
+    const withUnit = metricMatches.filter((match) => /m(?:et(?:er|re)s?)?$/i.test(match[0]));
+    const metricDistances = (withUnit.length ? withUnit : metricMatches)
       .map((match) => {
         const raw = match[1];
         const value = /^\d{1,3}(?:[.,]\d{3})+$/.test(raw) ? Number(raw.replace(/[.,]/g, '')) : parseNumber(raw);

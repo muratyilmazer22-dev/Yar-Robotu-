@@ -53,11 +53,13 @@ test('matches saved coupon legs to parsed results and keeps earlier legs on part
     { no: 1, horses: [{ number: 1, place: 1 }] },
     { no: 2, horses: [{ number: 2, place: 1 }] },
     { no: 3, horses: [{ number: 0, place: 1 }] },
-    { no: 4, horses: [{ number: 4, place: 1 }, { number: 8, place: 1 }] }
+    // Başa baş: kupondaki at (4) iki kazanandan biriyse ayak tutmuştur.
+    { no: 4, horses: [{ number: 8, place: 1 }, { number: 4, place: 1 }] },
+    { no: 5, horses: [{ number: 5, place: 1 }, { number: 6, place: 1 }, { number: 7, place: 1 }] }
   ]);
 
   assert.equal(changed, true);
-  assert.deepEqual(coupon.legResults, [{ raceNo: 1, winnerNumber: 1 }, { raceNo: 2, winnerNumber: 2 }]);
+  assert.deepEqual(coupon.legResults, [{ raceNo: 1, winnerNumber: 1 }, { raceNo: 2, winnerNumber: 2 }, { raceNo: 4, winnerNumber: 4 }]);
   assert.equal(synchronizeCouponResults(coupon, [{ no: 2, horses: [{ number: 2, place: 1 }] }]), false);
 });
 

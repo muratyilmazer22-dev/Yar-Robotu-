@@ -66,6 +66,12 @@ test("result OCR rejects text without a verifiable finish order", () => {
   assert.equal(validateRecognizedText("KIR AT kazandı", "result"), "no-result-order");
 });
 
+test("result OCR accepts the compact page rows the result tab can read", () => {
+  const { validateRecognizedText } = require("./api/result-image-ocr");
+  assert.equal(validateRecognizedText("1. Koşu\nS At İsmi Derece Gny\n1 ALFA(4) 1.24.71 4,25\n2 BETA(1) 1.25.10 3,10", "result"), null);
+  assert.equal(validateRecognizedText("1. Koşu\nALFA\nBETA", "result"), "no-result-order");
+});
+
 test("notes OCR reports an explicit empty result instead of returning a placeholder", () => {
   assert.equal(validateRecognizedText("[NO_EXPERT_NOTES]", "notes"), "no-notes");
   assert.equal(validateRecognizedText("1. Koşu: banko 4", "notes"), null);

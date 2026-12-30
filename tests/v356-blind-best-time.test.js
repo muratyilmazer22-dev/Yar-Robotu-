@@ -1,4 +1,4 @@
-// Kör test, bültendeki En İyi Derece'yi ve boş dereceler için arşiv tahminini canlıdaki gibi kullanır.
+// Kör test, bültendeki En İyi Derece'yi canlıdaki gibi kullanır; boş derece boş kalır, başka mesafeden tahmin edilmez.
 // Kanıt: aynı resmî gün gerçek uygulamaya yapıştırılır, derece ölçütü at at karşılaştırılır.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -14,10 +14,10 @@ const CITY = 'İstanbul';
 const data = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname, '../fixtures/blind/domestic-rows.json.gz'))));
 const meeting = (rows) => gate.domesticPools({ ...data, rows }, '', (date, city) => date === DAY && city === CITY).races;
 const numberOf = (horse) => Number(horse.number ?? horse.horseNumber ?? horse.no);
-const signals = (races) => new Map(races.flatMap((race) => race.ranked.map((horse) => [`${race.key.split('|')[2]}|${numberOf(horse)}`, [horse.features?.timeFit ?? null, horse.v301?.estimatedTime?.delta ?? null]])));
+const signals = (races) => new Map(races.flatMap((race) => race.ranked.map((horse) => [`${race.key.split('|')[2]}|${numberOf(horse)}`, [horse.features?.timeFit ?? null, horse.v301?.estimatedTime ?? null]])));
 const measured = signals(meeting(data.rows));
 
-test('derece ölçütü ve tahmin, canlı uygulamadakiyle at at aynı', async (t) => {
+test('derece ölçütü canlı uygulamadakiyle at at aynı; eksik dereceye tahmin yazılmaz', async (t) => {
   const app = session(new Map());
   t.after(() => app.close());
   await app.boot();
@@ -25,16 +25,16 @@ test('derece ölçütü ve tahmin, canlı uygulamadakiyle at at aynı', async (t
   app.evaluate('syncedRaceHistoryRows = JSON.parse(ROWS); rebuildHistoricalIndexes()');
   // TJK sayfası dereceyi "1.17.88" yazar; resmî dosya "1:17.88".
   await app.analyze(read('fixtures/days/2026-12-02-istanbul.csv').replace(/;(\d):(\d\d\.\d\d)(?=\s*$)/gm, ';$1.$2'));
-  const live = app.json('lastParsedRaces.flatMap((race) => scoreRace(race).map((horse) => [`${race.no}|${Number(horse.number)}`, horse.features.timeFit ?? null, horse.v301?.estimatedTime?.delta ?? null]))');
+  const live = app.json('lastParsedRaces.flatMap((race) => scoreRace(race).map((horse) => [`${race.no}|${Number(horse.number)}`, horse.features.timeFit ?? null, horse.v301?.estimatedTime ?? null]))');
   let compared = 0;
-  for (const [key, timeFit, delta] of live) {
+  for (const [key, timeFit] of live) {
     if (!measured.has(key)) continue;
     compared += 1;
     assert.equal(measured.get(key)[0], timeFit, `${key} derece ölçütü`);
-    assert.equal(measured.get(key)[1], delta, `${key} tahmin`);
+    assert.equal(measured.get(key)[1], null, `${key} tahmin`);
   }
   assert.ok(compared > 80, `karşılaştırılan at: ${compared}`);
-  assert.ok(live.some(([, , delta]) => delta), 'en az bir at tahmin almalı');
+  assert.ok(live.every(([, , estimate]) => estimate === null), 'tahmini derece yazılmaz');
 });
 
 test('bültendeki derece ölçüme girer', () => {

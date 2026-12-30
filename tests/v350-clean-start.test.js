@@ -35,7 +35,7 @@ test('sayfa yenilenince kutu boş, kayıtlı analiz ve arşiv yerinde', async (t
   assert.equal(second.byId('hamBultenInput').value, '', 'geri yükleme kutuya metin yazmaz');
 });
 
-test('yenilenen sayfada yabancı kart yabancı kalır: 1,00 TL ve yabancı tek eşiği', async (t) => {
+test('yenilenen sayfada yabancı kart yabancı kalır: 1,00 TL ve yabancı olasılığı', async (t) => {
   const zlib = require('node:zlib');
   const path = require('node:path');
   const cards = JSON.parse(zlib.gunzipSync(require('node:fs').readFileSync(path.join(__dirname, '../fixtures/blind/foreign-cards.json.gz'))));
@@ -45,7 +45,7 @@ test('yenilenen sayfada yabancı kart yabancı kalır: 1,00 TL ve yabancı tek e
   t.after(first.close);
   await first.boot();
   await first.analyze(card.program);
-  const rule = /lider AGF payı %68\.5, eşik %55/;
+  const rule = /Net koşu: lider #2 GOLDEN BOSS MAN \(USA\) %\d+ \(AGF %68\)/;
   assert.match(first.byId('kosuSonucAlani').innerHTML, rule);
   const second = session(storage);
   t.after(second.close);

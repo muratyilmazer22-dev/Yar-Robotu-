@@ -43,13 +43,6 @@
       "date": "2026-12-26"
     },
     {
-      "file": "parser.js",
-      "sha256": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
-      "reason": "v350.0 kullanıcı onaylı (kör testle ölçüldü): resmî CSV'de '12 - DS' start hücresi ve yabancı SCRATCHED satırı kartı bloke etmez",
-      "by": "kullanici",
-      "date": "2026-12-26"
-    },
-    {
       "file": "lib/unit-price.js",
       "sha256": "2109d1aadd303e17a58e749248b50deff3fcd4393d3476eebf279a51b8e6f1b4",
       "reason": "v350.0 kullanıcı onaylı (kör testle ölçüldü): AED/SAR gibi yabancı para kodları yabancı kart sayılır (Dubai, Abu Dabi 1,00 TL)",
@@ -97,11 +90,60 @@
       "reason": "v358.1 KİLİDİ AÇ: IndexedDB yazimi islem tamamlaninca basarili sayilir, geri alinan islem hata verir",
       "by": "Kullanici talebi (KİLİDİ AÇ), Claude Code uyguladi",
       "date": "2026-12-28"
+    },
+    {
+      "file": "lib/win-probability.js",
+      "sha256": "0d88989348caaa4fe2d8d0046263333f34cc673a118e374ecf1151b31382babf",
+      "reason": "v364.0: kullanıcı kararı — LightGBM + kalibre olasılık motoru, arşivden damıtılmış bilgi tabanı, iki zorunlu tekli kupon ve strateji özeti çekirdeğe alındı (npm run blind:gate, tests/v364-*.test.js)",
+      "by": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30"
+    },
+    {
+      "file": "lib/win-model.js",
+      "sha256": "42ce01dc686a73c8b3ffda04d615bef23d31d41386e12c3c1d95ff51d1520f40",
+      "reason": "v364.0: kullanıcı kararı — LightGBM + kalibre olasılık motoru, arşivden damıtılmış bilgi tabanı, iki zorunlu tekli kupon ve strateji özeti çekirdeğe alındı (npm run blind:gate, tests/v364-*.test.js)",
+      "by": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30"
+    },
+    {
+      "file": "lib/race-knowledge.js",
+      "sha256": "6af2b885388e110b40431215e6d7dc8a23ff0e9cc217914bf725b1b09b3f9d7f",
+      "reason": "v364.0: kullanıcı kararı — LightGBM + kalibre olasılık motoru, arşivden damıtılmış bilgi tabanı, iki zorunlu tekli kupon ve strateji özeti çekirdeğe alındı (npm run blind:gate, tests/v364-*.test.js)",
+      "by": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30"
+    },
+    {
+      "file": "lib/race-knowledge-data.js",
+      "sha256": "144d50a685fabe7718af07a789e2a3b1b8a6223752a28f42dfb70a5c90463727",
+      "reason": "v364.0: kullanıcı kararı — LightGBM + kalibre olasılık motoru, arşivden damıtılmış bilgi tabanı, iki zorunlu tekli kupon ve strateji özeti çekirdeğe alındı (npm run blind:gate, tests/v364-*.test.js)",
+      "by": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30"
+    },
+    {
+      "file": "lib/value-ladder.js",
+      "sha256": "01e47017679e50a95e11279d330d80f1473fed6e0941dc419096ee591b5cc720",
+      "reason": "v364.0: kullanıcı kararı — LightGBM + kalibre olasılık motoru, arşivden damıtılmış bilgi tabanı, iki zorunlu tekli kupon ve strateji özeti çekirdeğe alındı (npm run blind:gate, tests/v364-*.test.js)",
+      "by": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30"
+    },
+    {
+      "file": "lib/strategy-summary.js",
+      "sha256": "03693e195de0f54344f81ef984d81c9f1ef9b725f81e91ae825b4f47f6190997",
+      "reason": "v364.0: kullanıcı kararı — LightGBM + kalibre olasılık motoru, arşivden damıtılmış bilgi tabanı, iki zorunlu tekli kupon ve strateji özeti çekirdeğe alındı (npm run blind:gate, tests/v364-*.test.js)",
+      "by": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30"
+    },
+    {
+      "file": "parser.js",
+      "sha256": "6b1fe3fe3e72c9a72644814b65c3f8af9835ce2db23816306df1c816d8cc6c13",
+      "reason": "v364.0: ölçülmüş kusur — HANDİKAP 47-150 … 1400m başlığında puan aralığı mesafe okunuyordu (15 koşu); birimi yazılı sayı önce okunur",
+      "by": "Kullanıcı (31.12.2026 komutları)",
+      "date": "2026-12-30"
     }
   ],
   "files": {
     "scoring.js": "03d469df27775bd9d7aea8d3cc7d65156b51f249fa8fce84c3884b7e350fe7dc",
-    "parser.js": "a3e39fb174d44d41316d500cddbcd3ec095b533af9ef2b34a22ad70edc9c4b58",
+    "parser.js": "6b1fe3fe3e72c9a72644814b65c3f8af9835ce2db23816306df1c816d8cc6c13",
     "lib/coupon-optimizer.js": "d7d057824279e741fbe8ee5f41940a14a2af73898fcb4fcfab5b6a7a68ce3b6f",
     "lib/pipeline.js": "73202a8d67b5f53b35ca5028adc9839170178f9aa66abc94671a981b4bb50c48",
     "lib/ekuri.js": "0dc2e76c718b976ebb8e2f271f34b7fb92b141330320a9a4bcbdb515a67bfe4d",
@@ -124,6 +166,12 @@
     "lib/learning-engine.js": "46ba76620613512a990102110e6563cee6afd17e217a8c5fea42ed741c51f210",
     "api/learning-sync.js": "ad1ace13a9b9b9ffed15dc86b182b29e225a83b6a4af7115fb4602025489ace4",
     "config/rules.json": "394dbc7ced8bb31e1daad1ce9f82119795ed96e26a8578571b2b66c6d9efff65",
-    "lib/coupon-ladder.js": "c770b1007bec811aee0c30af3330f266b11238cb812a2881b943f65a84ee5cdc"
+    "lib/coupon-ladder.js": "c770b1007bec811aee0c30af3330f266b11238cb812a2881b943f65a84ee5cdc",
+    "lib/win-probability.js": "0d88989348caaa4fe2d8d0046263333f34cc673a118e374ecf1151b31382babf",
+    "lib/win-model.js": "42ce01dc686a73c8b3ffda04d615bef23d31d41386e12c3c1d95ff51d1520f40",
+    "lib/race-knowledge.js": "6af2b885388e110b40431215e6d7dc8a23ff0e9cc217914bf725b1b09b3f9d7f",
+    "lib/race-knowledge-data.js": "144d50a685fabe7718af07a789e2a3b1b8a6223752a28f42dfb70a5c90463727",
+    "lib/value-ladder.js": "01e47017679e50a95e11279d330d80f1473fed6e0941dc419096ee591b5cc720",
+    "lib/strategy-summary.js": "03693e195de0f54344f81ef984d81c9f1ef9b725f81e91ae825b4f47f6190997"
   }
 }

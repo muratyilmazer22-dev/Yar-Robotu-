@@ -15,7 +15,7 @@ const ROBOT_LABELS: Record<string, string> = {
   core: 'Çekirdek puanlama (v308)',
   benter: 'Benter softmax + MC simülasyonu',
   speed: 'Pist varyantı hız robotu',
-  pace: 'Tempo fiziği / kaçak çarpışması',
+  pace: 'Tempo fiziği / hızlı at sayısı',
   pedigree: 'Kan hattı (5 katman)',
   jockey: 'Jokey / antrenör niyeti',
   ambush: 'Arşiv pusu robotu',
@@ -86,7 +86,7 @@ export function attributeFailure(context: {
     add('speed', 'Kazananda hız/galop verisi yoktu; pist varyantı figürü üretilemedi.');
   }
   if (context.raceFlags?.earlyPaceMeltdown && flags.includes('CLOSER')) {
-    add('pace', `Sahada ${context.raceFlags.frontRunnerCount ?? 3}+ kaçak vardı; kapanışçı sürprizi tempo erimesiyle geldi.`);
+    add('pace', `Sahada kısa mesafede hızlı ${context.raceFlags.frontRunnerCount ?? 3}+ at vardı; uzun mesafede hızlı bir at kazandı.`);
   }
   if (flags.includes('GOLDEN_DEBUT') || winner?.v309?.pedigree?.provenDamLine) {
     add('pedigree', 'Kanıtlanmış anne hattı / GOLDEN_DEBUT sinyali vardı; kan hattı robotu doğru okudu, sıralama ağırlığı yetmedi.');

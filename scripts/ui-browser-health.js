@@ -39,44 +39,6 @@ function contentType(file) {
   }[ext] || 'application/octet-stream';
 }
 
-// v340.0 — Astra uç noktası iki modda taklit edilir: canlı Şef ve YEREL UZMAN KOPYASI.
-// Test, modu `/api/__mode?astra=local` ile değiştirir ve paneli yeniden doldurur.
-let astraStubMode = 'live';
-function localCoreStubReport() {
-  return {
-    engine: 'localAstraCore',
-    engineLabel: 'Orijinal Uzman Kopyası (localAstraCore)',
-    version: 'local-astra-core-1.2.0',
-    deterministic: true,
-    reason: 'no_api_key',
-    verdict: { status: 'riskli', confidence: 52, summary: 'Stub yerel uzman raporu.' },
-    favoriteRisks: [{ leg: 1, number: 2, name: 'STUB', rank: 1, severity: 'yüksek', riskScore: 1.3, evidenceCount: 2, risks: ['ağır sıklet + uzun mesafe (62 kg · saha medyanı 56 kg · 1900 m)'] }],
-    sleepers: [{ leg: 1, number: 7, name: 'STUB SÜRPRİZ', rank: 6, sleeperScore: 74, evidenceCount: 2, evidence: ['sevdiği mesafe (mesafe uyumu 72 · 1900 m)', 'formda jokey (jokey uyumu 66)'] }],
-    coupon: { anchors: [], coreRaces: [1], sleeperMoves: [{ leg: 1, number: 7 }], advice: ['1. ayakta favori zayıf karnı: #2 — ağır sıklet + uzun mesafe.'] },
-    steps: {
-      contradictionAudit: { count: 1, rows: [{ leg: 1, kind: 'model-piyasa', level: 'orta', detail: 'Model lideri piyasa sırasında 4.' }] },
-      tempoModel: { legs: [{ leg: 1, scenario: 'yuksek-tempo', label: 'Yüksek tempo (kapanışçı avantajı)', front: 3, closer: 2 }] },
-      matching: { rows: [{ leg: 1, trap: 2, sleeper: 7 }] },
-      output: { anchors: 0, coreRaces: 1, sleeperMoves: 1 }
-    },
-    learning: { source: 'empty', factors: { sleeper: 1, trap: 1 }, notes: ['Öğrenme çarpanı uygulanmadı: 12+ örneklemli robot karnesi yok.'] },
-    // v340.0: esnek tartım + ayak kapsamı (danışmanlık) — panelin yeni bloğunu sınar.
-    flexible: { legs: [{ leg: 1, initiatives: [], conflicts: [], thin: 0, strongest: { number: 2, balance: 64, evidenceCount: 3 } }], initiatives: [] },
-    coverage: {
-      unitPrice: 1.25,
-      budget: 300,
-      columnsNow: 64,
-      columnsSuggested: 96,
-      costNow: 80,
-      costSuggested: 120,
-      deltaCost: 40,
-      withinBudget: true,
-      rows: [{ leg: 1, mode: 'genişlet (büyük kurgu · sürpriz)', risk: 'yüksek', picksNow: [2], picksSuggested: [2, 7], countNow: 1, countSuggested: 2, columnDelta: 32, costDelta: 40, reason: 'stub kapsam önerisi' }],
-      note: 'Danışmanlık: kupon matematiği DEĞİŞMEDİ.'
-    },
-    notes: ['Deterministik uzman kopyası (localAstraCore) çalıştı: 1 ayak.']
-  };
-}
 // v340.0 — HAFIZA TURU: `/api/learning-sync` gerçek bir süreç içi depoya yazar/okur, böylece
 // "yaz → sayfa yenile → hem yerel hem buluttan geri yükle" akışı uçtan uca sınanabilir.
 const learningStoreStub = new Map();
@@ -101,23 +63,6 @@ function apiResponse(pathname) {
   if (pathname === '/api/workouts') return { rows: [] };
   if (pathname === '/api/user-memory') return { memory: null };
   if (pathname === '/api/backtest') return { ok: true, evaluatedRaces: 0 };
-  if (pathname === '/api/astra-orchestrator') {
-    if (astraStubMode === 'local') {
-      return { ok: false, fallback: true, reason: 'no_api_key', engine: 'localAstraCore', report: localCoreStubReport() };
-    }
-    return {
-      ok: true,
-      model: 'gpt-6.3-astra',
-      report: {
-        verdict: { status: 'dikkat', confidence: 61, summary: 'Stub Şef raporu: favori ağır sıklette.' },
-        favoriteRisks: [], sleepers: [],
-        coupon: { anchors: [], coreRaces: [], sleeperMoves: [], advice: ['Stub danışmanlık'] },
-        notes: ['stub']
-      },
-      // v340.0: canlı modda da yerel uzmanın kapsam özeti döner (panel bu bloğu basar).
-      localCore: { engine: 'localAstraCore', verdict: { status: 'dikkat', confidence: 50, summary: 'stub' }, traps: 0, sleepers: 0, flexible: { initiatives: 0 }, coverage: localCoreStubReport().coverage }
-    };
-  }
   return {};
 }
 
@@ -125,13 +70,6 @@ function startServer() {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const url = new URL(req.url, 'http://127.0.0.1');
-      if (url.pathname === '/api/__mode') {
-        if (url.searchParams.get('astra') === 'local') astraStubMode = 'local';
-        else if (url.searchParams.get('astra') === 'live') astraStubMode = 'live';
-        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-        res.end(JSON.stringify({ ok: true, astra: astraStubMode }));
-        return;
-      }
       if (url.pathname === '/api/learning-sync') {
         const chunks = [];
         req.on('data', (chunk) => chunks.push(chunk));
@@ -267,6 +205,8 @@ async function main() {
     const consoleErrors = report.consoleErrors;
     const networkFailures = report.networkFailures;
     const exceptions = report.exceptions;
+    const requestUrls = new Map();
+    const blockedHosts = new Set();
     cdp.ws.addEventListener('message', (event) => {
       const message = JSON.parse(String(event.data));
       if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') {
@@ -275,8 +215,13 @@ async function main() {
       if (message.method === 'Runtime.exceptionThrown') {
         exceptions.push(message.params.exceptionDetails?.exception?.description || message.params.exceptionDetails?.text || 'exception');
       }
+      if (message.method === 'Network.requestWillBeSent') requestUrls.set(message.params.requestId, message.params.request.url);
       if (message.method === 'Network.loadingFailed') {
-        networkFailures.push(`${message.params.errorText || 'failed'} ${message.params.requestId}`);
+        const url = requestUrls.get(message.params.requestId) || '';
+        // Test ortamının vekil sunucusu dış adresi (Google yazı tipi / Firebase) kapatmışsa bu uygulama hatası
+        // değildir: ayrı sayılır ve yazılır. Uygulamanın kendi adresindeki her hata kapıyı kırmızı yapar.
+        if (/ERR_TUNNEL_CONNECTION_FAILED/.test(message.params.errorText || '') && /^https:/.test(url)) blockedHosts.add(new URL(url).hostname);
+        else networkFailures.push(`${message.params.errorText || 'failed'} ${url || message.params.requestId}`);
       }
       if (message.method === 'Network.responseReceived' && message.params.response.status >= 400) {
         networkFailures.push(`HTTP ${message.params.response.status} ${message.params.response.url}`);
@@ -578,10 +523,10 @@ async function main() {
     assert('domestic analysis after a foreign one carries no foreign horse',
       domesticAgainRun.ok && !/WICKED LEGACY|DUELA DENT|DEBT CEILING/.test(domesticAgainRun.text), `len=${domesticAgainRun.text.length}`);
 
-    // DÜŞÜK BÜTÇE ÇİFT KURGU: Cranbourne kartında tek at yasaklarının tabanına yetmeyen 20 TL.
+    // DÜŞÜK BÜTÇE ÇİFT KURGU: Cranbourne kartında güvenli tabana (iki tek + dört ayakta 2 at = 16 TL) yetmeyen 10 TL.
     // Ekran boş kalmaz: üstte bilgi notu, altta bütçe içi kurgu + güvenli taban kartı.
     const cranbourne = fs.readFileSync(path.join(root, 'fixtures/cranbourne-2026-12-18-sim.txt'), 'utf8');
-    await evalJs(`(() => { const input = document.getElementById('butceInput'); input.value = '20'; input.dispatchEvent(new Event('input', { bubbles: true })); return input.value; })()`);
+    await evalJs(`(() => { const input = document.getElementById('butceInput'); input.value = '10'; input.dispatchEvent(new Event('input', { bubbles: true })); return input.value; })()`);
     await setBulletin(cranbourne);
     const lowRun = await waitForRenderedAnalysis();
     const lowCoupon = await evalJs(`(async () => {
@@ -604,13 +549,13 @@ async function main() {
       .map((card) => /(\d+) kolon · (\d+\.\d{2}) TL/.exec(card))
       .filter(Boolean)
       .map((match) => ({ columns: Number(match[1]), total: Number(match[2]) }))
-      .find((entry) => entry.total <= 20 && Math.abs(entry.columns * 1 - entry.total) < 0.01);
-    assert('the budget-fit card fits the entered 20 TL',
-      Boolean(fitted) && fitted.total <= 20,
+      .find((entry) => entry.total <= 10 && Math.abs(entry.columns * 1 - entry.total) < 0.01);
+    assert('the budget-fit card fits the entered 10 TL',
+      Boolean(fitted) && fitted.total <= 10,
       fitted ? `${fitted.columns} kolon · ${fitted.total.toFixed(2)} TL` : 'no card within budget');
     const floorTotal = Number(/güvenli tabanın \((\d+\.\d{2}) TL\)/.exec(lowCoupon.text)?.[1]);
     assert('the safe-floor card is offered at exactly the named floor',
-      floorTotal > 20 && lowCoupon.cards.some((card) => card.includes(`· ${floorTotal.toFixed(2)} TL`)), `${floorTotal} TL`);
+      floorTotal > 10 && lowCoupon.cards.some((card) => card.includes(`· ${floorTotal.toFixed(2)} TL`)), `${floorTotal} TL`);
 
     // v310 — (KOŞMAZ): satır başındaki işaretli at analiz listesine ve kupona girmez.
     const scratchedCard = cranbourne.replace(
@@ -652,9 +597,18 @@ async function main() {
     assert('user-driven layout shift stays below the 0.02 CLS budget', perf.cls < 0.02, `CLS=${perf.cls.toFixed(4)}`);
     assert('no long task blocks the UI for more than 700 ms', longest < 700, `longest=${longest.toFixed(0)} ms`);
 
-    // v309: 8 robot dökümü, motor anahtarı ve çapraz kupon sigortası gerçek DOM'da görünmeli.
+    // Olasılık motoru sırayı kurduysa ekranda tek olasılık vardır: eski katmanların yüzdesi yazılmaz.
     const domesticAgain = fs.readFileSync(path.join(root, 'fixtures/istanbul-2026-11-15-r1-r6.txt'), 'utf8');
     await setBulletin(domesticAgain);
+    await waitForAnalysis();
+    const priced = await evalJs(`(() => {
+      const horses = [...document.querySelectorAll('#kosuSonucAlani .horse')];
+      return { horses: horses.length, chance: horses.filter((row) => /KAZANMA%/.test(row.querySelector('.score')?.textContent || '')).length, old: document.querySelectorAll('#kosuSonucAlani .v309-drawer, #kosuSonucAlani .v309-strategy').length };
+    })()`);
+    assert('fiyatlanan kartta her at tek kazanma olasılığı taşır, eski robot dökümü yoktur', priced.horses > 0 && priced.chance === priced.horses && priced.old === 0, JSON.stringify(priced));
+    // v309: 8 robot dökümü ve motor anahtarı AGF'siz kartta (ölçüt puanı sırası) görünür.
+    await setBulletin(tampaNoMarket);
+    await waitForRenderedAnalysis();
     await waitForAnalysis();
     const v309Dom = await evalJs(`(() => {
       const analysis = document.getElementById('kosuSonucAlani')?.textContent || '';
@@ -724,91 +678,28 @@ async function main() {
     })()`);
     assert('both altılı coupons keep the same core on shared legs', shared.legs > 0 && shared.same, `ortak ayak=${shared.legs}`);
 
-    // v338 — Baş Orkestratör Şef: deterministik çıktı çizildikten sonra kendi panelini doldurur,
-    // iki sekmede de aynı kart vardır ve kaynak etiketi Astra ucunu gösterir (ağ yolu gerçek).
-    const astra = await evalJs(`(async () => {
-      const deadline = Date.now() + 8000;
-      let state = '';
-      while (Date.now() < deadline) {
-        state = document.querySelector('#astraPanelKurgu .astra-card')?.getAttribute('data-astra-state') || '';
-        if (state === 'done') break;
-        await new Promise((resolve) => setTimeout(resolve, 150));
-      }
-      const kurgu = document.querySelector('#astraPanelKurgu');
-      const analiz = document.querySelector('#astraPanelAnaliz');
-      const card = kurgu?.querySelector('.astra-card');
+    // USTA STRATEJİ ÖZETİ: her altılı için bir özet; Kurgu ve Analiz aynı metni taşır, ayrı sekme yoktur.
+    const strategy = await evalJs(`(() => {
+      const kurgu = document.getElementById('strategySummaryKurgu');
+      const analiz = document.getElementById('strategySummaryAnaliz');
+      const first = Object.values(lastCoupons)[0];
+      const chance = first.picks.reduce((product, pick) => product * pick.coverChance[pick.count - 1], 1);
       return {
-        state,
-        source: card?.getAttribute('data-astra-source') || '',
-        engine: card?.getAttribute('data-astra-engine') || '',
-        badge: /Aktif motor:/.test(kurgu?.textContent || ''),
-        title: /Baş Orkestratör Şef/.test(kurgu?.textContent || ''),
-        analizHas: Boolean(analiz?.querySelector('.astra-card')),
-        radar: /Gizli Sürpriz Radarı/.test(kurgu?.textContent || ''),
-        notice: /matematiği değişmedi/i.test(kurgu?.textContent || '')
+        cards: kurgu.querySelectorAll('[data-strategy-summary]').length,
+        coupons: Object.values(lastCoupons).filter((coupon) => coupon.picks).length,
+        same: kurgu.innerHTML === analiz.innerHTML,
+        rows: kurgu.querySelectorAll('.strategy-table tbody tr').length,
+        lines: [...kurgu.querySelectorAll('[data-strategy-line]')].map((node) => node.dataset.strategyLine),
+        chance: Math.abs(chance - first.sixLegProbability) < 1e-12,
+        text: kurgu.textContent,
+        tabs: [...document.querySelectorAll('.section-tab')].map((node) => node.textContent.trim())
       };
     })()`);
-    assert('Baş Orkestratör Şef paneli arka planda dolar (kurgu + analiz)',
-      astra.state === 'done' && astra.source === 'astra' && astra.title && astra.analizHas && astra.radar && astra.notice,
-      `state=${astra.state} · source=${astra.source} · radar=${astra.radar} · analiz=${astra.analizHas}`);
-    assert('canlı Şef motoru rozeti gpt-6.3-astra olarak işaretlenir',
-      astra.engine === 'gpt-6.3-astra' && astra.badge,
-      `engine=${astra.engine} · badge=${astra.badge}`);
-    const liveCoverage = await evalJs(`(() => {
-      const text = document.querySelector('#astraPanelKurgu')?.textContent || '';
-      return {
-        block: /Esnek tartım & ayak kapsamı/.test(text),
-        local: text.indexOf('yerel uzman ölçümü (canlı Şef denetledi)') >= 0,
-        advise: /kapsamı genişlet|kapsamı daralt|genişletme|daraltma/i.test(text),
-        summary: (() => { const at = text.indexOf('Kolon '); return at >= 0 ? text.slice(at, at + 120) : ''; })(),
-        hasLocalCo: Boolean(document.querySelector('#astraPanelKurgu .astra-card'))
-      };
-    })()`);
-    assert('canlı modda da esnek tartım & kapsam özeti yerel uzman ölçümüyle görünür',
-      liveCoverage.block && liveCoverage.local,
-      `block=${liveCoverage.block} · local=${liveCoverage.local} · summary=${JSON.stringify(liveCoverage.summary)} · card=${liveCoverage.hasLocalCo}`);
-
-    // v340.0 — YEREL UZMAN KOPYASI devri: API anahtarı/kota yoksa panel BOŞ kalmaz; aynı rapor
-    // şeması + 4 adımlı muhakeme izi + "Aktif motor: localAstraCore" rozeti gösterilir.
-    // Önbellek devre dışı bırakılır: aksi hâlde ikinci çağrı 12 saatlik önbellekten (canlı kayıt)
-    // döner ve yerel uzman devrini sınamaz. Bu bir test dikişidir; üretim davranışı değişmez.
-    await evalJs(`(async () => {
-      try { astraLocalStore = { get: async () => null, set: async () => null }; } catch { /* yok */ }
-      // Bulut önbelleği de devre dışı: v340'ta bulut YAZMASI gerçekten çalıştığı için önceki
-      // canlı kayıt ikinci çağrıda önbellekten döner ve yerel uzman devrini maskeleyebilir.
-      try { astraCloudStore = { get: async () => null, set: async () => null }; } catch { /* yok */ }
-      await fetch('/api/__mode?astra=local');
-      await runAstraRefresh();
-      return true;
-    })()`);
-    const localCore = await evalJs(`(async () => {
-      const deadline = Date.now() + 8000;
-      let engine = '';
-      while (Date.now() < deadline) {
-        const card = document.querySelector('#astraPanelKurgu .astra-card');
-        engine = card?.getAttribute('data-astra-engine') || '';
-        if (engine === 'localAstraCore') break;
-        await new Promise((resolve) => setTimeout(resolve, 150));
-      }
-      const text = document.querySelector('#astraPanelKurgu')?.textContent || '';
-      return {
-        engine,
-        source: document.querySelector('#astraPanelKurgu .astra-card')?.getAttribute('data-astra-source') || '',
-        steps: /Uzman kopyasının 4 adımı/.test(text),
-        badge: /Aktif motor: Orijinal Uzman Kopyası/.test(text),
-        sleeper: /gizli kazanılan|gizli kazanan/i.test(text),
-        learning: /Öğrenme \(Supabase learning_state\)/.test(text),
-        kapsam: /Esnek tartım & ayak kapsamı/.test(text) && /Kolon [0-9]+ → [0-9]+/.test(text),
-        analizHas: Boolean(document.querySelector('#astraPanelAnaliz .astra-card'))
-      };
-    })()`);
-    assert('yerel uzman kopyası devralınca panel 4 adım + motor rozetiyle dolar',
-      localCore.engine === 'localAstraCore' && localCore.source === 'local-core' && localCore.steps && localCore.badge && localCore.analizHas,
-      `engine=${localCore.engine} · source=${localCore.source} · steps=${localCore.steps} · badge=${localCore.badge} · analiz=${localCore.analizHas}`);
-    assert('esnek tartım & ayak kapsamı bloğu danışmanlık notuyla basılır',
-      localCore.kapsam,
-      `kapsam=${localCore.kapsam}`);
-    await evalJs("fetch('/api/__mode?astra=live')");
+    assert('Usta Strateji Özeti Kurgu ve Analiz ekranında aynı metinle durur',
+      strategy.cards > 0 && strategy.cards === strategy.coupons && strategy.same && strategy.rows === strategy.cards * 6 && strategy.lines.includes('plan') && strategy.lines.includes('chance'),
+      `özet=${strategy.cards} · satır=${strategy.rows} · ${[...new Set(strategy.lines)].join(',')}`);
+    assert('özetteki 6/6 ihtimali kuponun kendi olasılığıdır; NaN/undefined yok', strategy.chance && !/NaN|undefined|null/.test(strategy.text), strategy.text.slice(0, 160));
+    assert('ana ekranda dört sekme var', JSON.stringify(strategy.tabs) === JSON.stringify(['Bülten', 'Kurgu', 'Analiz', 'Sonuç']), strategy.tabs.join(' · '));
 
     // v340.0 — HIZ BÜTÇELERİ: yapıştırma→kupon, sekme geçişleri ve tekrarlı analizde bellek/DOM.
     const pasteTiming = await evalJs(`(async () => {
@@ -976,9 +867,63 @@ async function main() {
       tabWarmth.rendersAfter === tabWarmth.rendersBefore,
       `renders=${tabWarmth.rendersBefore}→${tabWarmth.rendersAfter}`);
 
+    // v364 — UÇTAN UCA: gerçek İzmir kartı (27.12.2026) → kupon → strateji özeti → resmî sonuç → hafıza →
+    // sayfa yenileme → bir sonraki haftanın olasılığı. Kart, yayındaki bilgi tabanının son gününden sonraya
+    // taşınır; kazananlar resmî sonuç dosyasından gelir, uygulama onları yapıştırılana kadar görmez.
+    const card = (file, day) => fs.readFileSync(path.join(root, file), 'utf8').replace('27/12/2026', day);
+    const program = 'fixtures/izmir-2026-12-27-tjk-program.csv';
+    const official = card('fixtures/izmir-2026-12-27-tjk-sonuc.csv', '03/01/2027');
+    const winners = [...official.matchAll(/(?:^|[,.\]]\s*)GANYAN\((\d{1,2})\)/gm)].map((match) => Number(match[1]));
+    const idle = () => evalJs(`(async () => { for (let i = 0; i < 300; i += 1) { if (!document.getElementById('analyzeButton').disabled && !learningUpdateRunning && !learningUpdatePending && document.getElementById('strategySummaryKurgu').textContent) return true; await new Promise((r) => setTimeout(r, 100)); } return false; })()`);
+    const learnedState = () => evalJs(`(() => { const now = raceKnowledge.at('domestic', '2027-01-10'); const same = raceKnowledge.at('domestic', '2027-01-03'); return { races: now.races, sameDay: same.races, total: now.facts.races, outcomes: state.outcomes.filter((row) => row.date === '2027-01-03').sort((a, b) => a.raceNo - b.raceNo).map((row) => Number(row.winner)) }; })()`);
+    const probabilities = () => evalJs(`lastAnalysis.flatMap((race) => race.horses.map((horse) => race.no + '/' + horse.number + ':' + horse.modelShare.toFixed(9)))`);
+
+    await navigate(`${base}/index.html?e2e=1`);
+    await setBulletin(card(program, '10/01/2027'));
+    await idle();
+    const untaught = await probabilities();
+    await setBulletin(card(program, '03/01/2027'));
+    await idle();
+    const e2eView = await evalJs(`(() => ({
+      tabs: [...document.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent.trim()),
+      kurgu: document.getElementById('strategySummaryKurgu').innerText || document.getElementById('strategySummaryKurgu').textContent,
+      analiz: document.getElementById('strategySummaryAnaliz').textContent,
+      sums: lastAnalysis.map((race) => race.horses.reduce((sum, horse) => sum + horse.modelShare, 0)),
+      unit: Number(document.getElementById('birimFiyatInput')?.value || 0)
+    }))()`);
+    assert('E2E: dört sekme var, deney sekmesi yok', JSON.stringify(e2eView.tabs) === JSON.stringify(['Bülten', 'Kurgu', 'Analiz', 'Sonuç']), e2eView.tabs.join(' · '));
+    assert('E2E: Usta Strateji Özeti Kurgu ve Analiz ekranında aynı metindir', /Usta Strateji Özeti/i.test(e2eView.kurgu) && e2eView.analiz.replace(/\s+/g, '') === e2eView.kurgu.replace(/\s+/g, ''), `${e2eView.kurgu.length} karakter`);
+    assert('E2E: her koşuda kazanma olasılıkları toplamı 1', e2eView.sums.length >= 6 && e2eView.sums.every((sum) => Math.abs(sum - 1) < 1e-6), `${e2eView.sums.length} koşu`);
+    const beforeLearning = await learnedState();
+
+    await clickElement('#tab-ogrenme');
+    const entry = await evalJs(`(() => { const input = document.getElementById('sonucluBultenInput'); const box = input.getBoundingClientRect(); const first = document.querySelector('#panel-ogrenme .card'); return { height: Math.round(box.height), first: first?.id, visible: input.checkVisibility() }; })()`);
+    assert('E2E: sonuç yapıştırma kutusu Sonuç sekmesinin ilk kartında ve açıktadır', entry.visible && entry.height > 40 && entry.first === 'resultEntryCard', JSON.stringify(entry));
+    await evalJs(`(() => { const input = document.getElementById('sonucluBultenInput'); input.value = ${JSON.stringify(official)}; input.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+    await clickElement('#learnButton');
+    await evalJs(`(async () => { for (let i = 0; i < 300; i += 1) { if (state.outcomes.filter((row) => row.date === '2027-01-03').length >= ${winners.length} && !learningUpdateRunning && !learningUpdatePending) return true; await new Promise((r) => setTimeout(r, 100)); } return false; })()`);
+    const afterLearning = await learnedState();
+    assert('E2E: yapıştırılan resmî sonucun her kazananı doğru kaydedilir', JSON.stringify(afterLearning.outcomes) === JSON.stringify(winners), `${afterLearning.outcomes.join('-')} = ${winners.join('-')}`);
+    assert('E2E: bilgi tabanı tam sonuç sayısı kadar büyür, aynı güne sızmaz',
+      beforeLearning.races === 0 && afterLearning.races === winners.length && afterLearning.total === beforeLearning.total + winners.length && afterLearning.sameDay === 0,
+      `yeni ${afterLearning.races} · toplam ${beforeLearning.total}→${afterLearning.total} · aynı gün ${afterLearning.sameDay}`);
+
+    await evalJs('persistStateLocally()');
+    await navigate(`${base}/index.html?e2e=2`);
+    await evalJs(`(async () => { for (let i = 0; i < 200 && !(state.outcomes || []).length; i += 1) await new Promise((r) => setTimeout(r, 100)); return true; })()`);
+    await setBulletin(card(program, '10/01/2027'));
+    await idle();
+    await evalJs(`(async () => { for (let i = 0; i < 100 && lastAnalysis[0]?.date !== '2027-01-10' && !/10[./]01[./]2027|2027-01-10/.test(document.getElementById('kosuSonucAlani').textContent + document.getElementById('kurguCoupons').textContent); i += 1) await new Promise((r) => setTimeout(r, 50)); return true; })()`);
+    const reloaded = await learnedState();
+    assert('E2E: sayfa yenilenince öğrenilen sonuç tarayıcı hafızasından geri gelir', JSON.stringify(reloaded) === JSON.stringify(afterLearning), `${reloaded.outcomes.length} sonuç · yeni ${reloaded.races}`);
+    const taught = await probabilities();
+    const old = new Map(untaught.map((row) => row.split(':')));
+    const moved = taught.filter((row) => { const [key, value] = row.split(':'); return old.has(key) && Math.abs(Number(old.get(key)) - Number(value)) > 1e-6; }).length;
+    assert('E2E: bir sonraki haftanın olasılıkları öğrenilen sonuçla değişir', taught.length === untaught.length && moved > 0, `${moved}/${taught.length} at`);
+
     assert('zero browser console errors', consoleErrors.length === 0, consoleErrors.join(' | ') || '0');
     assert('zero unhandled browser exceptions', exceptions.length === 0, exceptions.join(' | ') || '0');
-    assert('zero failed network requests', networkFailures.length === 0, networkFailures.join(' | ') || '0');
+    assert('zero failed network requests', networkFailures.length === 0, networkFailures.join(' | ') || `0${blockedHosts.size ? ` · ortamın kapattığı dış adres: ${[...blockedHosts].join(', ')}` : ''}`);
 
     console.log(`\nUI BROWSER HEALTH: ${failures.length === 0 ? 'PASS' : 'FAIL'} · ${report.checks.length} checks · ${failures.length} failure(s)`);
     if (process.argv.includes('--json')) console.log(JSON.stringify({ ...report, failures }, null, 2));
