@@ -34,8 +34,21 @@ function batches(items, size = LEGS) {
   return list;
 }
 
+// Akışla gelen parçaları tek cevaba toplar: bekleyen bağlantı 300 saniyede kesildiği için cevap akışla istenir.
+function joinStream(text) {
+  const parts = text.split('\n').filter((line) => /^data: ?\{/.test(line)).map((line) => JSON.parse(line.replace(/^data: ?/, '')));
+  const last = (pick) => parts.map(pick).filter(Boolean).at(-1);
+  return {
+    ...(last((part) => part.error) ? { error: last((part) => part.error) } : {}),
+    model: last((part) => part.model), usage: last((part) => part.usage),
+    choices: [{ finish_reason: last((part) => part.choices?.[0]?.finish_reason) ?? null, message: { content: parts.map((part) => part.choices?.[0]?.delta?.content ?? '').join('') } }]
+  };
+}
+
 // Node'un fetch'i cevap 5 dakikada başlamazsa bağlantıyı keser; 48 koşuluk cevap daha uzun sürebilir.
 function curl(url, { headers, body }) {
+  const stream = url.endsWith('/chat/completions');
+  if (stream) body = JSON.stringify({ ...JSON.parse(body), stream: true, stream_options: { include_usage: true } });
   return new Promise((resolve, reject) => {
     const child = spawn('curl', ['-sS', '-m', '900', '-w', '\n%{http_code}', '-K', '-', url]);
     let out = '';
@@ -46,7 +59,7 @@ function curl(url, { headers, body }) {
       const cut = out.lastIndexOf('\n');
       const status = Number(out.slice(cut + 1));
       if (status >= 400) console.log(`  ${status}: ${out.slice(0, 400).replace(/\s+/g, ' ')}`);
-      resolve({ ok: status < 400, status, json: async () => JSON.parse(out.slice(0, cut)) });
+      resolve({ ok: status < 400, status, json: async () => (stream && status < 400 ? joinStream(out.slice(0, cut)) : JSON.parse(out.slice(0, cut))) });
     });
     // Anahtar komut satırında görünmesin diye başlıklar ve gövde standart girdiden verilir.
     const quote = (value) => `"${value.replace(/[\\"]/g, '\\$&').replace(/\n/g, '\\n')}"`;
@@ -80,5 +93,5 @@ async function main() {
   }
 }
 
-module.exports = { FILE, LEGS, load, batches };
+module.exports = { FILE, LEGS, load, batches, joinStream, curl };
 if (require.main === module) main().catch((error) => { console.error(error.message); process.exitCode = 1; });

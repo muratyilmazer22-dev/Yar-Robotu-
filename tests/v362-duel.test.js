@@ -80,3 +80,12 @@ test('RAPOR GÜNCEL: parmak izi tutar, kilit kapalıdır, ekran ölçülmeyeni �
 test('İZOLASYON: canlı puan ve kupon dosyaları düelloyu ve kopyayı tanımaz', () => {
   for (const file of ['script.js', 'scoring.js', 'parser.js', 'lib/live-chain.js', 'lib/value-ladder.js', 'lib/coupon-ladder.js', 'lib/coupon-engine.js']) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, file), 'utf8'), /VoltronDuel|voltron-council|AiGeminiCopy|gemini-copy/, file);
 });
+
+test('TOPLAYICI: akışla gelen cevap tek cevaba toplanır, yarım kalan cevap bitmiş sayılmaz', () => {
+  const { joinStream } = require('../voltron-council/ask-gemini');
+  const line = (value) => `data: ${JSON.stringify(value)}\n\n`;
+  const start = line({ model: 'm', choices: [{ delta: { content: '{"a"' } }] }) + line({ model: 'm', choices: [{ delta: { content: ':1}' } }] });
+  const whole = joinStream(`${start}${line({ model: 'm', choices: [{ delta: {}, finish_reason: 'stop' }], usage: { prompt_tokens: 3 } })}data: [DONE]\n`);
+  assert.deepEqual([whole.model, whole.choices[0].message.content, whole.choices[0].finish_reason, whole.usage.prompt_tokens], ['m', '{"a":1}', 'stop', 3]);
+  assert.equal(joinStream(start).choices[0].finish_reason, null);
+});
