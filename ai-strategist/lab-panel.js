@@ -17,7 +17,7 @@
     offline: 'Sunucuya ulaşılamadı.'
   };
   const MEMBER = {
-    quota: 'hesabında kota ya da bakiye bitmiş', auth_error: 'API anahtarı kabul edilmedi', rate_limited: 'hız sınırına takıldı', model_not_found: 'bu model bu anahtara açık değil', timeout: 'süresinde yanıt vermedi',
+    quota: 'günlük kotasını doldurdu', auth_error: 'API anahtarı kabul edilmedi', rate_limited: 'hız sınırına takıldı', model_not_found: 'bu model bu anahtara açık değil', timeout: 'süresinde yanıt vermedi',
     refusal: 'bu koşuyu yorumlamadı', invalid_answer: 'cevabı doğrulamadan geçmedi', max_tokens: 'cevabı yarım kaldı', network_error: 'sunucusuna ulaşılamadı', provider_error: 'sunucusu hata verdi'
   };
   const memberText = (member) => `${member.label} ${MEMBER[member.reason] || 'yanıt veremedi'}`;
@@ -59,10 +59,17 @@
     for (const record of observed) {
       const race = races.find((item) => Number(item.no) === record.n);
       const packet = root.AiStrategistPacket.build({ race, record, startsOf: (horse) => root.RaceDetectiveV2History.startsOf(history, horse.name) });
-      if (packet.horses.length > 1) legs.push({ record, packet, ...root.AiLocalBrain.interpret(packet) });
+      if (packet.horses.length > 1) legs.push({ record, packet, ...root.AiLocalBrain.interpret(packet), ...copyVote(packet) });
       await breathe();
     }
     return { date: latest.d, city: latest.c, foreign: Boolean(latest.f), legs };
+  }
+
+  // Gemini sorulmadıysa ya da kotası bittiyse oyunu, cevaplarından damıtılan yerel kopya kullanır (gemini-copy.js).
+  function copyVote(packet) {
+    if (!root.AiGeminiCopy) return {};
+    const { answer, detail } = root.AiLocalBrain.interpret(packet, { weights: root.AiGeminiCopy.weights });
+    return detail.win ? { votes: [{ triple: answer.triple, hidden: answer.hidden?.number ?? null }], voter: 'Gemini yerel kopyası' } : {};
   }
 
   const names = (record) => new Map(record.h.map((row) => [row[0], row[1]]));
@@ -102,25 +109,19 @@
     button.disabled = true;
     try {
       const token = await live().account?.getIdToken?.();
-      let done = 0;
-      const answered = new Map();
-      for (const leg of card.legs) {
-        status.textContent = `Bulut üyelerine soruluyor: ${done}/${card.legs.length} koşu.`;
-        let result;
-        try { result = await (await fetch('/api/ai-strategist', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ packet: leg.packet }) })).json(); } catch { result = { cloud: 'offline' }; }
-        const members = list(result.members);
-        if (!members.length) { status.textContent = result.cloud === 'not_allowed' ? `Bu hesap bulut modeli için açılmamış. Hesap kimliğiniz: ${result.uid}` : CLOUD[result.cloud] || 'Bulut üyeleri yanıt veremedi.'; return; }
-        const voters = members.filter((member) => member.ok);
-        // Konsey oybirliği ister: iki bulut üyesi de cevap verdiyse yalnız ikisinin de yazdığı at onaylanmış sayılır.
-        const votes = voters.map(({ answer }) => [...answer.triple, answer.hidden?.number].filter(Number.isInteger));
-        leg.cloud = votes.length ? votes[0].filter((number) => votes.every((vote) => vote.includes(number))) : undefined;
-        for (const member of members) answered.set(member.label, (answered.get(member.label) || 0) + Number(member.ok));
+      status.textContent = 'Kart bulut üyesine soruluyor; bir dakikadan uzun sürebilir.';
+      let result;
+      try { result = await (await fetch('/api/ai-strategist', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ packets: card.legs.map((leg) => leg.packet) }) })).json(); } catch { result = { cloud: 'offline' }; }
+      const members = list(result.members);
+      if (!members.length) { status.textContent = result.cloud === 'not_allowed' ? `Bu hesap bulut modeli için açılmamış. Hesap kimliğiniz: ${result.uid}` : CLOUD[result.cloud] || 'Bulut üyesi yanıt veremedi.'; return; }
+      card.legs.forEach((leg, index) => {
+        const own = list(result.legs?.[index]?.members);
+        const voters = own.filter((member) => member.ok);
+        if (voters.length) { leg.votes = voters.map(({ answer }) => ({ triple: answer.triple, hidden: answer.hidden?.number ?? null })); leg.voter = voters.map((member) => member.label).join(' + '); }
         const slot = document.querySelector(`[data-lab-cloud="${leg.record.n}"]`);
-        if (slot) slot.innerHTML = members.map((member) => (member.ok ? `<h3>${escape(member.label)} · ${escape(member.model)}</h3>${adviceMarkup(leg, member.answer, escape(member.label))}` : `<p class="hint">${escape(memberText(member))}; bu koşuda oy kullanmadı.</p>`)).join('');
-        if (!voters.length && members.every((member) => ['quota', 'auth_error', 'model_not_found'].includes(member.reason))) { status.textContent = `${members.map(memberText).join('. ')}.`; return; }
-        if (voters.length) done += 1;
-      }
-      status.textContent = `Yorumlanan koşu: ${[...answered].map(([label, count]) => `${label} ${count}/${card.legs.length}`).join(', ')}.`;
+        if (slot) slot.innerHTML = own.map((member) => (member.ok ? `<h3>${escape(member.label)} · ${escape(member.model)}</h3>${adviceMarkup(leg, member.answer, escape(member.label))}` : `<p class="hint">${escape(memberText(member))}; bu koşuda ${leg.voter ? 'yerel kopyası oy kullandı' : 'oy kullanmadı'}.</p>`)).join('');
+      });
+      status.textContent = members.map((member) => (member.ok ? `${member.label}: ${card.legs.filter((_, index) => list(result.legs?.[index]?.members).some((row) => row.id === member.id && row.ok)).length}/${card.legs.length} koşu yorumlandı` : memberText(member))).join('. ') + '.';
     } finally { button.disabled = false; await safely(['labVoltronCard'], drawCouncil); }
   }
 
@@ -129,16 +130,19 @@
   async function drawMembers() {
     if (membersShown) return;
     const { members, accountsConfigured } = await load('/api/ai-strategist');
-    byId('labMembers').innerHTML = `<strong>Konsey üyeleri.</strong> Dedektif Robot v2: aktif · Yerel Beyin: aktif${list(members).map((member) => ` · ${escape(member.label)} (${escape(member.model)}): ${member.active ? 'aktif' : member.active === null ? 'yoklanmadı' : `<strong>kapalı</strong>, ${escape(MEMBER[member.reason] || 'yanıt vermedi')}`}`).join('')}${list(members).length ? '' : ' · Bulut üyesi yok: sunucuda API anahtarı bulunamadı'}.${list(members).length && !accountsConfigured ? ' Bulut üyelerine soru sorabilecek hesap henüz tanımlanmadı.' : ''}`;
+    byId('labMembers').innerHTML = `<strong>Konsey üyeleri.</strong> Dedektif Robot v2: aktif · Yerel Beyin: aktif${list(members).map((member) => ` · ${escape(member.label)} (${escape(member.model)}): ${member.active ? 'aktif' : member.active === null ? 'yoklanmadı' : `<strong>kapalı</strong>, ${escape(MEMBER[member.reason] || 'yanıt vermedi')}`}`).join('')}${list(members).length ? '' : ' · Bulut üyesi yok: sunucuda API anahtarı bulunamadı'}.${root.AiGeminiCopy ? ` · Gemini yerel kopyası: hazır (${amount(root.AiGeminiCopy.races)} cevaptan)` : ''}${list(members).length && !accountsConfigured ? ' Bulut üyelerine soru sorabilecek hesap henüz tanımlanmadı.' : ''}`;
     membersShown = true;
   }
 
   // ------------------------------------------------------------ Voltron Konseyi (gölge)
   const ui = { table, escape, amount, day, chance };
   let xray = null;
+  let duel = null;
   async function drawVoltron() {
     if (xray) return;
-    const report = await load('/data/voltron-xray.json');
+    const [report, contest] = await Promise.all([load('/data/voltron-xray.json'), load('/data/voltron-duel.json')]);
+    byId('labDuel').innerHTML = root.VoltronPanel.duelMarkup(contest, root.AiGeminiCopy, ui);
+    duel = contest;
     byId('labVoltron').innerHTML = root.VoltronPanel.xrayMarkup(report, ui);
     xray = report;
   }
@@ -149,7 +153,8 @@
     if (!xray || !card?.legs?.length || !coupons.length) { target.innerHTML = '<p class="hint">Konsey, analiz edilmiş bir kupon bekliyor.</p>'; return; }
     if (card.foreign) { target.innerHTML = '<p class="hint">Yabancı kart: konsey çalışmaz, mevcut kurgu geçerlidir.</p>'; return; }
     const memory = { map: xray.domestic.map, evidence: xray.evidence };
-    target.innerHTML = coupons.map((coupon) => root.VoltronPanel.couponMarkup({ title: `${coupon.ordinal || 1}. altılı`, legs: card.legs, verdicts: root.VoltronPanel.judgeCoupon(coupon, card.legs, memory, root.RaceDetectiveV2History.fold) }, ui)).join('');
+    const unified = duel?.status === 'measured' ? { zones: duel.map, evidence: duel.evidence } : null;
+    target.innerHTML = coupons.map((coupon) => root.VoltronPanel.couponMarkup({ title: `${coupon.ordinal || 1}. altılı`, legs: card.legs, ...root.VoltronPanel.judgeCoupon(coupon, card.legs, memory, root.RaceDetectiveV2History.fold, unified) }, ui)).join('');
   }
 
   // ------------------------------------------------------------ hazır raporlar
@@ -219,7 +224,7 @@
       if (!enabled()) { byId('labCard').innerHTML = '<p class="hint">Laboratuvar kapalı.</p>'; return; }
       await safely(['labCard'], drawCard);
       void safely(['labMembers'], drawMembers);
-      await safely(['labVoltron'], drawVoltron);
+      await safely(['labVoltron', 'labDuel'], drawVoltron);
       await safely(['labVoltronCard'], drawCouncil);
       await safely(['labBlind', 'labAutopsy', 'labSignals'], drawReports);
     } finally { busy = false; }

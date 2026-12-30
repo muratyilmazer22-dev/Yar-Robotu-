@@ -2,6 +2,7 @@
 //
 // Ayak paketi → doğrulanmış yorum. ASLA hata fırlatmaz: anahtar yoksa, süre dolarsa, model reddederse ya da
 // cevap doğrulamadan geçmezse { ok: false, reason } döner. İnternet aracı tanımlanmaz, sahte cevap üretilmez.
+const crypto = require('node:crypto');
 const { PROMPT_VERSION, SYSTEM, SCHEMA } = require('./doctrine');
 const { validate } = require('./validate');
 
@@ -41,7 +42,9 @@ function members(env = process.env) {
   const openai = read('AI_STRATEGIST_OPENAI_MODEL');
   const council = [['gemini'], ...(openai ? [['openai', openai]] : [])].filter(([provider]) => keyOf(read, provider));
   if (!council.length && keyOf(read, 'anthropic')) council.push(['anthropic']);
-  return council.map(([provider, model]) => ({ id: provider, label: LABELS[provider], ...settingsOf(read, provider, model) }));
+  // GEMINI_COMPAT=1: anahtarı yalnız "Authorization: Bearer" ile taşıyabilen ortamlar için Google'ın uyumlu adresi (yalnız sınav toplama).
+  const compat = read('GEMINI_COMPAT') ? { provider: 'openai', baseUrl: `${GEMINI_URL.replace('/models/', '')}/openai` } : {};
+  return council.map(([provider, model]) => ({ id: provider, label: LABELS[provider], ...settingsOf(read, provider, model), ...(provider === 'gemini' ? compat : {}) }));
 }
 
 function costOf(model, usage) {
@@ -108,12 +111,13 @@ function readReply(provider, body, model) {
   return { stop: { end_turn: 'done', refusal: 'refusal', max_tokens: 'max_tokens' }[body?.stop_reason] || 'other', text: (body?.content || []).filter((block) => block.type === 'text').at(-1)?.text || '', usage: body?.usage || {}, model: body?.model || model };
 }
 
-// HTTP hatası → neden. Kota/bakiye bitmesi beklemekle geçmez, hız sınırı geçer; ikisi ayrılır.
-function failureOf(status, body) {
+// HTTP hatası → neden. Biten günlük kota ya da bakiye beklemekle geçmez, dakikalık hız sınırı geçer.
+function failureOf(status, reply) {
+  const body = Array.isArray(reply) ? reply[0] : reply;
   const type = String(body?.error?.code || body?.error?.type || body?.error?.status || '').slice(0, 60);
-  const text = `${type} ${body?.error?.type || ''} ${body?.error?.message || ''}`;
+  const text = `${type} ${body?.error?.type || ''} ${body?.error?.message || ''} ${JSON.stringify(body?.error?.details || '')}`;
   if (status === 401 || status === 403 || /API_KEY_INVALID|API key not valid/i.test(text)) return { reason: 'auth_error', type };
-  if (status === 402 || (status === 429 && /insufficient_quota|billing_hard_limit/i.test(text))) return { reason: 'quota', type };
+  if (status === 402 || (status === 429 && /insufficient_quota|billing_hard_limit|PerDay|requests per day/i.test(text))) return { reason: 'quota', type };
   if (status === 404) return { reason: 'model_not_found', type };
   return { reason: status === 429 ? 'rate_limited' : 'provider_error', type, retry: status === 429 || status >= 500 };
 }
@@ -178,6 +182,42 @@ async function askLeg(packet, { env = process.env, settings = config(env), fetch
   }
 }
 
+// Cevabın kimliği: aynı doktrin, model ve paket bir daha sorulmaz.
+const idOf = (model, packet) => crypto.createHash('sha256').update(`${PROMPT_VERSION}|${model}|${JSON.stringify(packet)}`).digest('hex').slice(0, 24);
+
+// BÜTÜN KART TEK İSTEKTE. Ücretsiz Gemini anahtarı günde 20 İSTEK verir; ayak ayak sormak iki kartta biter.
+// Her ayak aynı doktrin ve şemayla ayrı ayrı yorumlanır, ayrı ayrı doğrulanır. Geçersiz ayak yeniden sorulmaz, oy kullanmaz.
+const CARD_SYSTEM = `${SYSTEM}\n\nBİRDEN ÇOK AYAK\nSana numaralı ayak paketleri verilir. Her ayağı ötekilerden bağımsız, tek başına yorumla; bir ayaktaki bilgiyi başka ayakta kullanma. Hiçbir ayağı atlama ve her cevaba kendi id değerini yaz.`;
+const CARD_SCHEMA = { type: 'object', additionalProperties: false, required: ['legs'], properties: { legs: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['id', 'answer'], properties: { id: { type: 'integer' }, answer: SCHEMA } } } } };
+const CARD_TOKENS = 60_000;
+
+// → { ok, legs: [{ ok, answer | reason }], model, spent } · ok:false ise hiçbir ayak cevaplanmadı ve reason yazılıdır.
+async function askCard(packets, { settings, fetchImpl = globalThis.fetch, timeoutMs = 280_000 } = {}) {
+  const spent = { calls: 0, usd: null, inputTokens: 0, outputTokens: 0 };
+  const fail = (reason, detail) => ({ ok: false, reason, ...(detail ? { detail } : {}), legs: packets.map(() => ({ ok: false, reason })), model: settings.model, spent });
+  try {
+    const ask = { system: settings.provider === 'gemini' ? `${CARD_SYSTEM}\n\nCevabın yalnız şu JSON şemasına uyan tek bir nesnedir:\n${JSON.stringify(CARD_SCHEMA)}` : CARD_SYSTEM, content: `AYAK PAKETLERİ\n${JSON.stringify(packets.map((packet, index) => ({ id: index + 1, packet })))}`, maxTokens: CARD_TOKENS, schema: CARD_SCHEMA };
+    const request = settings.provider === 'gemini' ? geminiRequest(settings, ask) : settings.provider === 'openai' ? openaiRequest(settings, ask) : null;
+    if (!request) return fail('not_supported');
+    spent.calls = 1;
+    const response = await fetchImpl(request.url, { method: 'POST', signal: AbortSignal.timeout(timeoutMs), headers: request.headers, body: JSON.stringify(request.body) });
+    const body = await response.json();
+    if (!response.ok) { const failure = failureOf(response.status, body); return fail(failure.reason, [`${response.status} ${failure.type}`.trim()]); }
+    const reply = readReply(settings.provider, body, settings.model);
+    Object.assign(spent, { usd: costOf(reply.model, reply.usage) ?? costOf(settings.model, reply.usage), inputTokens: (reply.usage.input_tokens || 0) + (reply.usage.cache_read_input_tokens || 0), outputTokens: reply.usage.output_tokens || 0 });
+    if (reply.stop !== 'done') return fail(reply.stop === 'other' ? 'invalid_answer' : reply.stop);
+    let rows = null;
+    try { rows = JSON.parse(reply.text).legs; } catch { /* geçersiz cevap */ }
+    if (!Array.isArray(rows)) return fail('invalid_answer');
+    const legs = packets.map((packet, index) => {
+      const own = rows.filter((row) => row?.id === index + 1);
+      const checked = own.length === 1 ? validate(own[0].answer, packet) : { ok: false };
+      return checked.ok ? { ok: true, answer: checked.value } : { ok: false, reason: 'invalid_answer', ...(checked.errors ? { detail: checked.errors } : {}) };
+    });
+    return { ok: legs.some((leg) => leg.ok), ...(legs.some((leg) => leg.ok) ? {} : { reason: 'invalid_answer' }), legs, model: String(reply.model), spent };
+  } catch (error) { return fail(error?.name === 'TimeoutError' ? 'timeout' : 'network_error'); }
+}
+
 // YOKLAMA: üyenin gerçekten cevap üretip üretmediği. Yarış verisi gitmez; aynı istek biçimiyle çok kısa bir cevap istenir.
 // Yalnız anahtarın varlığına bakmak yetmez: kotası bitmiş anahtar da "var" görünür.
 const PROBE = { system: 'Yalnız {"ok":true} JSON nesnesini yaz.', content: 'yoklama', maxTokens: 1024, schema: { type: 'object', additionalProperties: false, required: ['ok'], properties: { ok: { type: 'boolean' } } } };
@@ -197,4 +237,4 @@ async function probe(member, { fetchImpl = globalThis.fetch, timeoutMs = 25_000 
   } catch (error) { return { ...own, active: false, reason: error?.name === 'TimeoutError' ? 'timeout' : 'network_error' }; }
 }
 
-module.exports = { API_URL, DEFAULT_MODEL, MAX_TOKENS, PRICES, config, members, costOf, requestOf, askLeg, probe };
+module.exports = { API_URL, DEFAULT_MODEL, MAX_TOKENS, PRICES, config, members, costOf, requestOf, askLeg, askCard, idOf, probe };

@@ -1,6 +1,18 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v361.1)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v362.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v362.0 — ASTRA–VOLTRON DÜELLOSU, BİRLEŞİK SÜPER BEYİN, GEMİNİ KOPYASI, 2026-12-30
+- Kullanıcı isteği: Gemini 3.8 Flash canlı doğrulama, Astra 6.3 ile Voltron'un kör düellosu, bölgeye göre birleştirme, Gemini mantığının kalıcı kopyası. Dondurulmuş 37 dosya değişmedi; birleşik beyin gölgede.
+- **Astra kolu.** GPT-6.3 Astra kuponu hiç kurmaz, rapor yazar; OpenAI hesabı `429 / quota` verdiği için modelin kendisi arşivde çalıştırılamadı. Düelloda "Astra 6.3 hattı" canlı sistemin kuponudur.
+- **Kota.** Ücretsiz anahtarın sınırı `GenerateRequestsPerDayPerProjectPerModel-FreeTier` = 20 istek/gün. v361.1'in koşu başına bir isteği ve saatlik yoklaması buna uymuyordu: kart artık tek istek, cevap Supabase'te saklanıp yeniden sorulmaz, yoklama başarılıysa 24, başarısızsa 6 saat geçerli.
+- **Sınav.** 1 Ekim – 29 Aralık, 1.535 koşu, 48'erli 32 istek (iki günlük kota); aynı atın iki ayrı günü aynı isteğe girmez.
+- **Önceden yazılan kurallar.** Voltron sırası = Yerel Beyin sırası ile Gemini sırasının ortalaması, Dedektif'in kanıtlı işareti ±0,5. Bölge sahibi: en az 10 farklı sonuç ve |z| ≥ 1. Birleşik, ayağı önceki haftaların haritasıyla verir; tek ayak hep canlı kuponda. Kabul: konseyin 7 şartı.
+- **Damıtma.** Kopya, Yerel Beyin'in özellikleriyle Gemini'nin üçlüsünü öğrenir; benzerliği yalnız görmediği haftalarda ölçülür. Kota bitince oyu kopya kullanır.
+- Testler: `tests/v362-duel.test.js`, `tests/v361-cloud-council.test.js`.
+- `AGENTS.md`'den kısaltılan satırların önceki hâli:
+  - **v361.1 — BULUT KONSEY ÜYELERİ (gölge; puan, sıra, tek ve kupon değişmedi).** Üye **Gemini** (`gemini-3.8-flash`); OpenAI kotası bittiği için kapalı, yalnız `AI_STRATEGIST_OPENAI_MODEL` yazılırsa katılır. Takas için cevap veren bütün üyeler aynı atı yazmalı. `GET /api/ai-strategist` her üyeyi kısa gerçek bir istekle yoklar (kotası bitmiş anahtar "aktif" görünmez). Bulut kör sınavda **ölçülmedi**. **Ölçüldü:** eşik dışındaki ilk at yerli 2.511 ayakta 238 kez kazandı, AGF beklentisi 278; onu bedelsiz yazacak boşluk yok.
+  - **v361.0 — VOLTRON KONSEYİ + 360° RÖNTGEN (gölge; puan, sıra, tek ve kupon değişmedi).** `voltron-council/council.js` zayıf bölgedeki ayakta, Yerel Beyin ile Dedektif (varsa bulut) oybirliğindeyse 1'e 1 takas **önerir**; tek ayağa ve güçlü bölgeye dokunmaz. Ölçüm: `node voltron-council/cli.js` → `data/voltron-xray.json` (parmak izi testli). **Kör yarış (362 altılı, 300 TL):** 6/6 24 → 24, 5/6+ 97 → 96; dört bütçede 11 kupon geriledi, kapı **kaldı**. 4-6'dan atı zorla yazmak zararlı (300 TL 6/6 24 → 20). Yatan ayağın ortak imzası yok (z < 2). Kural ve eşikler sonuca bakıp değiştirilmez.
 
 ## v361.1 — BULUT KONSEY ÜYELERİ (Gemini + OpenAI), 2026-12-29
 - Kullanıcı isteği: Gemini üyesi `gemini-3.8-flash`, ikinci üye OpenAI; konsey canlıda çok modelli çalışsın; zayıf bölgeler için iyileştirme planı. Dondurulmuş 37 dosya değişmedi; konsey gölgede, kupona bağlı değil.

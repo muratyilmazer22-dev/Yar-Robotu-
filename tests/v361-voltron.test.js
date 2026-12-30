@@ -114,7 +114,7 @@ test('PANEL: kupon yalnız okunur, ad kaçışlanır, rapor eksiksiz çizilir', 
   const record = { n: 3, c: 'BURSA', q: { surface: 'KUM', type: 'Şartlı' }, h: [[3, '<b>X</b>'], [4, 'Y']] };
   const legs = [{ record, detail: { win: leg().win }, packet: { horses: [{ number: 4, signals: [{ id: 'gear_on', label: 'Takı eklendi' }] }] } }];
   const coupon = Object.freeze({ picks: Object.freeze([Object.freeze({ no: 3, count: 3, ranked: Object.freeze(leg().units.map(([numbers, agf]) => Object.freeze({ number: numbers[0], agf }))) }), Object.freeze({ no: 4, count: 2, ranked: Object.freeze([]) })]) });
-  const verdicts = panel.judgeCoupon(coupon, legs, memory, (value) => String(value).toLocaleUpperCase('tr-TR'));
+  const { verdicts } = panel.judgeCoupon(coupon, legs, memory, (value) => String(value).toLocaleUpperCase('tr-TR'));
   assert.deepEqual(verdicts.map((item) => item.reason), ['swap', 'no_data']);
   const markup = panel.couponMarkup({ title: '1. altılı', verdicts, legs }, ui);
   assert.ok(markup.includes('&lt;b>X') && !markup.includes('<b>X') && markup.includes('Takı eklendi'));

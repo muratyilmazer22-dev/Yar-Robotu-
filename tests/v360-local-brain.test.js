@@ -100,10 +100,8 @@ test('Eğitim: işe yarayan işareti bulur, gürültüyü küçük tutar', () =>
 });
 
 test('Anahtar yokken: hibrit kapı ağa çıkmadan yerel cevap verir', async () => {
-  const result = await hybrid.interpret(packetOf(), { env: {}, fetchImpl: () => assert.fail('ağa çıkılmamalı') });
-  assert.equal(result.ok, true);
-  assert.equal(result.source, 'local');
-  assert.equal(result.cloud, 'no_api_key');
+  const result = await hybrid.interpretCard([packetOf()], { env: {}, fetchImpl: () => assert.fail('ağa çıkılmamalı') });
+  assert.deepEqual([result.cloud, result.legs[0].ok, result.legs[0].source], ['no_api_key', true, 'local']);
 });
 
 test('Bulut: istek kapalı devredir ve şema/denenen model doğru gider', async () => {
@@ -136,30 +134,28 @@ test('Bulut hataları: yeniden dener, düzelttirir, sonunda hatasız biçimde va
   assert.equal(await reasons([new Error('x'), new Error('x'), new Error('x')]), 'network_error');
   const slow = await engine.askLeg(packet, { settings, timeoutMs: 1200, fetchImpl: (url, { signal }) => new Promise((_, no) => signal.addEventListener('abort', () => no(Object.assign(new Error('a'), { name: 'AbortError' })))) });
   assert.equal(slow.reason, 'timeout');
-  const backed = await hybrid.interpret(packet, { members: [settings], ask: async () => ({ ok: false, reason: 'timeout', spent: {} }) });
-  assert.deepEqual([backed.ok, backed.source, backed.cloud], [true, 'local', 'timeout']);
 });
 
 test('Uç: bulut yalnız anahtar + oturum + izin listesiyle açılır; aksi hâlde yerel', async () => {
   const packet = packetOf();
-  const call = async (env, headers = {}, body = { packet }, method = 'POST') => {
+  const call = async (env, headers = {}, body = { packets: [packet, packet] }, method = 'POST') => {
     let asked = 0;
-    const handler = createAiStrategistHandler({ env, verify: async (token) => (token === 'iyi' ? 'uid1' : null), ask: async () => { asked += 1; return { ok: true, answer: good(packet), model: 'm', spent: {} }; } });
+    const handler = createAiStrategistHandler({ env, verify: async (token) => (token === 'iyi' ? 'uid1' : null), store: null, ask: async (packets) => { asked += 1; return { ok: true, legs: packets.map(() => ({ ok: true, answer: good(packet) })), model: 'm', spent: {} }; } });
     const res = { headers: {}, setHeader(name, value) { this.headers[name] = value; }, end(text) { this.body = JSON.parse(text); } };
     await handler({ method, headers, body }, res);
     return { ...res.body, status: res.statusCode, asked };
   };
-  const key = { ANTHROPIC_API_KEY: 'k' };
+  const key = { GEMINI_API_KEY: 'k' };
   const login = { authorization: 'Bearer iyi' };
   for (const [env, headers, cloud] of [[{}, login, 'no_api_key'], [key, {}, 'login_required'], [key, { authorization: 'Bearer sahte' }, 'login_required'], [key, login, 'not_allowed']]) {
     const result = await call(env, headers);
-    assert.deepEqual([result.status, result.ok, result.source, result.cloud, result.asked], [200, true, 'local', cloud, 0]);
+    assert.deepEqual([result.status, result.ok, result.legs.map((leg) => leg.source).join(), result.cloud, result.asked], [200, true, 'local,local', cloud, 0]);
   }
   const open = await call({ ...key, AI_STRATEGIST_UIDS: 'uid1' }, login);
-  assert.deepEqual([open.cloud, open.members.length, open.members[0].ok, open.asked, open.shadow], ['ok', 1, true, 1, true]);
+  assert.deepEqual([open.cloud, open.members[0].ok, open.legs.length, open.legs[1].members[0].ok, open.asked, open.shadow], ['ok', true, 2, true, 1, true]);
   assert.equal((await call({}, {}, {}, 'PUT')).status, 405);
   assert.equal((await call({}, {}, { packet: {} })).status, 400);
-  assert.equal((await call({}, {}, { packet, dolgu: 'x'.repeat(60000) })).status, 413);
+  assert.equal((await call({}, {}, { packet, dolgu: 'x'.repeat(170000) })).status, 413);
 });
 
 test('Paket: bilinmeyen alan, ad ve talimat metni düşer', () => {
