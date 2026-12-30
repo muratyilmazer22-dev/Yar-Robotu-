@@ -13,11 +13,11 @@
   const table = (head, rows) => `<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr>${head.map((cell) => `<th>${cell}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const RISK = { dusuk: 'düşük', orta: 'orta', yuksek: 'yüksek' };
   const CLOUD = {
-    no_api_key: 'Sunucuda API anahtarı yok. Yerel Beyin yorumları geçerli.', login_required: 'Bulut modeli için hesabınızla giriş yapın.', hourly_limit: 'Saatlik bulut sınırı doldu.',
+    no_api_key: 'Sunucuda API anahtarı yok. Yerel Beyin yorumları geçerli.', login_required: 'Bulut modeli için hesabınızla giriş yapın.',
     offline: 'Sunucuya ulaşılamadı.'
   };
   const MEMBER = {
-    quota: 'günlük kotasını doldurdu', auth_error: 'API anahtarı kabul edilmedi', rate_limited: 'hız sınırına takıldı', model_not_found: 'bu model bu anahtara açık değil', timeout: 'süresinde yanıt vermedi',
+    quota: 'günlük kotasını doldurdu', hourly_limit: 'saatlik sınırına ulaştı', auth_error: 'API anahtarı kabul edilmedi', rate_limited: 'hız sınırına takıldı', model_not_found: 'bu model bu anahtara açık değil', timeout: 'süresinde yanıt vermedi',
     refusal: 'bu koşuyu yorumlamadı', invalid_answer: 'cevabı doğrulamadan geçmedi', max_tokens: 'cevabı yarım kaldı', network_error: 'sunucusuna ulaşılamadı', provider_error: 'sunucusu hata verdi'
   };
   const memberText = (member) => `${member.label} ${MEMBER[member.reason] || 'yanıt veremedi'}`;
@@ -83,47 +83,96 @@
       <p><strong>4-6. sıradan gizli aday.</strong> ${answer.hidden ? `${horse(answer.hidden.number)}: ${escape(answer.hidden.reason)}` : 'Bu koşuda 4-6. sırada at yok.'}</p>
       <p><strong>Sistem ${system(leg.record).join(' - ')} → ${source} ${answer.triple.join(' - ')}${same ? ' (aynı atlar)' : ''}.</strong> ${escape(answer.tripleReason)}</p>`;
   }
+  const cloudMarkup = (leg) => list(leg.cloud).map((member) => (member.ok ? `<h3>${escape(member.label)} · ${escape(member.model)}</h3>${adviceMarkup(leg, member.answer, escape(member.label))}` : `<p class="hint">${escape(memberText(member))}; bu koşuda ${leg.voter ? 'yerel kopyası oy kullandı' : 'oy kullanmadı'}.</p>`)).join('');
   function legMarkup(leg, index) {
     const known = names(leg.record);
     const signals = leg.packet.horses.filter((horse) => horse.signals.length).map((horse) => `<li><strong>${horse.number}</strong> ${escape(known.get(horse.number))} <small>(puanda ${horse.rank}.)</small>: ${horse.signals.map((signal) => `${signal.tone === 'risk' ? '▼' : '▲'} ${escape(signal.label)}${signal.note ? ` <small>${escape(signal.note)}</small>` : ''}`).join(' · ')}</li>`);
     const changed = leg.answer.triple.some((number) => !system(leg.record).includes(number));
     return `<details class="analysis-details lab-leg" data-lab-leg="${leg.record.n}"${index === 0 ? ' open' : ''}><summary>${leg.record.n}. koşu · ${leg.answer.triple.join(' - ')}${changed ? ' · kurgu değişti' : ''}</summary>
-      ${adviceMarkup(leg, leg.answer, 'Yerel Beyin')}<div data-lab-cloud="${leg.record.n}"></div>
+      ${adviceMarkup(leg, leg.answer, 'Yerel Beyin')}<div data-lab-cloud="${leg.record.n}">${cloudMarkup(leg)}</div>
       <details><summary>Dedektif işaretleri (${signals.length} at)</summary>${signals.length ? `<ul>${signals.join('')}</ul>` : '<p class="hint">İşaret yok.</p>'}<p class="hint">${leg.record.p ? 'Koşu stili geçmiş dereceden tahmindir; TJK koşu içi yer bilgisi yayımlamaz.' : 'Tempo için yeterli derece yok (veri yok).'}</p></details></details>`;
   }
 
+  // Aynı analiz için kart bir kez kurulur; Gemini cevabı kartın ayaklarında durur, sekme yeniden açılınca kaybolmaz.
   let card = null;
+  let building = { key: null, value: null };
+  function readCard() {
+    const { analysis, rows, records } = live();
+    const key = [analysis, rows, records];
+    if (!building.key?.every((item, index) => item === key[index])) building = { key, value: currentCard() };
+    return building.value;
+  }
   async function drawCard() {
     const target = byId('labCard');
     target.innerHTML = '<p class="hint">Hesaplanıyor…</p>';
-    card = await currentCard();
+    card = await readCard();
     byId('labCloudButton').disabled = !card.legs?.length;
     if (!card.legs?.length) { target.innerHTML = `<p class="hint">${escape(card.reason || 'Yorumlanacak koşu yok.')}</p>`; return; }
     target.innerHTML = `<p class="sub">${escape(card.city)} · ${day(card.date)} · ${card.legs.length} koşu. Canlı kupona karışmaz.${card.foreign ? ' <strong>Yabancı kart: beyin yalnız yerli arşivde ölçüldü.</strong>' : ''}</p>${card.legs.map(legMarkup).join('')}`;
   }
 
-  async function askCloud() {
-    const button = byId('labCloudButton');
-    const status = byId('labCloudStatus');
-    if (!card?.legs?.length || button.disabled) return;
-    button.disabled = true;
-    try {
-      const token = await live().account?.getIdToken?.();
-      status.textContent = 'Kart bulut üyesine soruluyor; bir dakikadan uzun sürebilir.';
-      let result;
-      try { result = await (await fetch('/api/ai-strategist', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ packets: card.legs.map((leg) => leg.packet) }) })).json(); } catch { result = { cloud: 'offline' }; }
-      const members = list(result.members);
-      if (!members.length) { status.textContent = result.cloud === 'not_allowed' ? `Bu hesap bulut modeli için açılmamış. Hesap kimliğiniz: ${result.uid}` : CLOUD[result.cloud] || 'Bulut üyesi yanıt veremedi.'; return; }
-      card.legs.forEach((leg, index) => {
-        const own = list(result.legs?.[index]?.members);
-        const voters = own.filter((member) => member.ok);
-        if (voters.length) { leg.votes = voters.map(({ answer }) => ({ triple: answer.triple, hidden: answer.hidden?.number ?? null })); leg.voter = voters.map((member) => member.label).join(' + '); }
-        const slot = document.querySelector(`[data-lab-cloud="${leg.record.n}"]`);
-        if (slot) slot.innerHTML = own.map((member) => (member.ok ? `<h3>${escape(member.label)} · ${escape(member.model)}</h3>${adviceMarkup(leg, member.answer, escape(member.label))}` : `<p class="hint">${escape(memberText(member))}; bu koşuda ${leg.voter ? 'yerel kopyası oy kullandı' : 'oy kullanmadı'}.</p>`)).join('');
-      });
-      status.textContent = members.map((member) => (member.ok ? `${member.label}: ${card.legs.filter((_, index) => list(result.legs?.[index]?.members).some((row) => row.id === member.id && row.ok)).length}/${card.legs.length} koşu yorumlandı` : memberText(member))).join('. ') + '.';
-    } finally { button.disabled = false; await safely(['labVoltronCard'], drawCouncil); }
+  // GEMİNİ (gölge). Analiz bitince ve bu sekme açılınca kendiliğinden, düğmeyle elle sorulur. Kart tek istektir.
+  // Hiçbir hata analizi etkilemez: cevap gelmezse Yerel Beyin ve Dedektif sürer.
+  const LOCAL = 'Yerel Beyin ve Dedektif Robot sürüyor.';
+  const AUTO_WAIT = 60;
+  const answered = new Map(); // kartın paketleri → sunucu cevabı
+  const closed = new Map(); // hesap → bulut neden kapalı
+  let asking = null;
+  let watching = 0;
+  const cloudStatus = (text) => { byId('labCloudStatus').textContent = text; };
+
+  function applyCloud(target, result) {
+    const members = list(result.members);
+    if (!members.length) { cloudStatus(result.cloud === 'not_allowed' ? `Bu hesap Gemini için açılmamış. Hesap kimliğiniz: ${result.uid}` : `${CLOUD[result.cloud] || 'Gemini yanıt veremedi.'} ${LOCAL}`); return; }
+    target.legs.forEach((leg, index) => {
+      leg.cloud = list(result.legs?.[index]?.members);
+      const voters = leg.cloud.filter((member) => member.ok);
+      if (voters.length) { leg.votes = voters.map(({ answer }) => ({ triple: answer.triple, hidden: answer.hidden?.number ?? null })); leg.voter = voters.map((member) => member.label).join(' + '); }
+      const slot = target === card && document.querySelector(`[data-lab-cloud="${leg.record.n}"]`);
+      if (slot) slot.innerHTML = cloudMarkup(leg);
+    });
+    const own = (member) => target.legs.flatMap((leg) => leg.cloud.filter((row) => row.id === member.id && row.ok));
+    cloudStatus(`${members.map((member) => (member.ok ? `${member.label}: ${own(member).length}/${target.legs.length} koşu yorumlandı${own(member).every((row) => row.saved) ? ' (kayıtlı cevap, istek harcanmadı)' : ''}` : `${memberText(member)}. ${LOCAL.slice(0, -1)}`)).join('. ')}.`);
   }
+
+  async function askCloud({ auto = false } = {}) {
+    if (asking) { await asking; if (!auto) return; }
+    const target = await readCard();
+    if (!target.legs?.length) return;
+    const { account } = live();
+    if (auto && target.foreign) { cloudStatus('Yabancı kart Gemini\'ye kendiliğinden sorulmaz; konsey yalnız yerli kartta çalışır.'); return; }
+    if (auto && !account?.getIdToken) { cloudStatus(`Gemini'ye kendiliğinden sorulması için hesabınızla giriş yapın. ${LOCAL}`); return; }
+    if (auto && closed.has(account.uid)) { applyCloud(target, closed.get(account.uid)); return; }
+    const packets = target.legs.map((leg) => leg.packet);
+    const key = JSON.stringify(packets);
+    if (auto && answered.has(key)) { applyCloud(target, answered.get(key)); return; }
+    const button = byId('labCloudButton');
+    button.disabled = true;
+    asking = (async () => {
+      cloudStatus('Kart Gemini\'ye soruluyor; bir dakikadan uzun sürebilir.');
+      let result;
+      try {
+        const token = await account?.getIdToken?.();
+        result = await (await fetch('/api/ai-strategist', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ packets, auto }) })).json();
+      } catch { result = { cloud: 'offline' }; }
+      if (account && ['not_allowed', 'no_api_key'].includes(result.cloud)) closed.set(account.uid, result);
+      else answered.set(key, result);
+      applyCloud(target, result);
+    })();
+    try { await asking; } finally { asking = null; button.disabled = !card?.legs?.length; if (xray) await safely(['labVoltronCard'], drawCouncil); }
+  }
+
+  // Analiz biter bitmez Dedektif kaydı birkaç saniye sonra yazılır; kart o kayıttan kurulduğu için beklenir.
+  async function autoAsk() {
+    const turn = watching += 1;
+    for (let second = 0; second < AUTO_WAIT && turn === watching; second += 1) {
+      const { analysis, records, account } = live();
+      if (!enabled() || !analysis.length || !account?.getIdToken) return;
+      if (records.some((record) => record.at === analysis[0].predictionCreatedAt)) { await askCloud({ auto: true }); return; }
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+  }
+  const quietly = (work) => work().catch((error) => root.RaceErrorBoundary?.report?.('aiLab', error));
 
   // Sunucu her üyeyi kısa bir istekle yoklar; anahtarın yalnız var olması "aktif" sayılmaz.
   let membersShown = false;
@@ -228,11 +277,15 @@
       await safely(['labVoltronCard'], drawCouncil);
       await safely(['labBlind', 'labAutopsy', 'labSignals'], drawReports);
     } finally { busy = false; }
+    if (enabled()) void quietly(() => askCloud({ auto: true }));
   }
   const panel = byId(PANEL);
   if (!panel) return;
   // setTab paneli açınca <details> "toggle" olayı gelir; script.js'e bağlantı gerekmez.
   panel.addEventListener('toggle', (event) => { if (event.target === panel && panel.open) void open(); });
-  byId('labCloudButton')?.addEventListener('click', () => void askCloud());
+  // Analiz bitince script.js Kurgu sekmesini açar.
+  const coupons = byId('panel-kurgu');
+  if (coupons && root.MutationObserver) new root.MutationObserver(() => { if (coupons.classList.contains('active')) void quietly(autoAsk); }).observe(coupons, { attributes: true, attributeFilter: ['class'] });
+  byId('labCloudButton')?.addEventListener('click', () => void quietly(() => askCloud()));
   root.AiLabPanel = { open, blindMarkup, autopsyMarkup, signalMarkup };
 })(typeof window === 'undefined' ? globalThis : window);
