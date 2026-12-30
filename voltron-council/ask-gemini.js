@@ -45,6 +45,7 @@ function curl(url, { headers, body }) {
       if (code) { reject(new Error(`curl ${code}`)); return; }
       const cut = out.lastIndexOf('\n');
       const status = Number(out.slice(cut + 1));
+      if (status >= 400) console.log(`  ${status}: ${out.slice(0, 400).replace(/\s+/g, ' ')}`);
       resolve({ ok: status < 400, status, json: async () => JSON.parse(out.slice(0, cut)) });
     });
     // Anahtar komut satırında görünmesin diye başlıklar ve gövde standart girdiden verilir.
