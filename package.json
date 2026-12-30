@@ -21,7 +21,8 @@
     "model:gate": "node scripts/model-gate.js",
     "blind:gate": "node scripts/blind-gate.js",
     "blind:summary": "node scripts/coupon-blind-summary.js",
-    "detective:archive": "node scripts/detective-archive.js",
+    "blind:bulletins": "node scripts/blind-bulletins.js",
+    "model:train": "node scripts/win-model/train.js",
     "coupon:gate": "node scripts/coupon-gate.js",
     "signal:gate": "node scripts/signal-gate.js",
     "workout:status": "node --env-file-if-exists=.env.development.local scripts/workout-status.js",
@@ -34,7 +35,6 @@
     "ui:health": "node scripts/ui-health-check.js",
     "ui:health:browser": "node scripts/ui-browser-health.js",
     "weight:audit": "node scripts/domestic-weight-audit.js",
-    "astra:blind": "node scripts/astra-blind-backtest.js",
     "archive:export": "node scripts/export-archive-file.js"
   },
   "engines": {

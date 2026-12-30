@@ -259,10 +259,9 @@ test('bulut kopyası at veritabanını ve kurgu arşivini taşır, sınırı aş
   if (cleanMemory) assert.equal(cleanMemory(payload).couponArchiveDomestic.length, 1);
 });
 
-// 34 = 32 + v360.0 "AI Lab" sekmesi ve bulut sorusu düğmesi (kullanıcı istedi).
 test('yeni düğme yoktur ve puanlama FIFO modülünü okumaz', () => {
   const html = read('index.html');
-  assert.equal((html.match(/<button/g) || []).length, 34);
+  assert.equal((html.match(/<button/g) || []).length, 32);
   assert.match(read('service-worker.js'), /"\.\/lib\/memory-fifo\.js"/);
   for (const file of ['scoring.js', 'parser.js', 'lib/live-chain.js', 'lib/coupon-ladder.js']) assert.doesNotMatch(read(file), /MemoryFifo|memory-fifo/);
 });

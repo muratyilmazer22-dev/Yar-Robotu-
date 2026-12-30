@@ -31,13 +31,22 @@ jobs:
         run: npm ci
       - name: Run golden regression suites (İstanbul + Cranbourne + Penn National + Turfway/Penn TJK kopyası · v325.1.1)
         run: npm run test:golden
+      - name: Run v364 decision and learning contracts (olasılık, bilgi tabanı, kupon, özet, sonuç biçimleri, kapalı devre, bulut kesintisi)
+        run: >-
+          node --test
+          tests/v364-win-engine.test.js
+          tests/v355-value-ladder.test.js
+          tests/v364-result-formats.test.js
+          tests/v364-closed-loop.test.js
+          tests/v364-cloud-resilience.test.js
+          tests/v358-no-lookahead.test.js
       - name: Run end-to-end smoke test
         run: npm run smoke
       - name: Run v290 health gates (price/plan/end-to-end, 6 engines)
         run: npm run v290:health
       - name: Verify engine determinism scenarios
         run: npm run verify:engine
-      - name: Verify system lock, core lock and rules mirror
+      - name: Verify system lock, core lock (31 dosya) and rules mirror
         run: |
           npm run lock:verify
           npm run core:verify

@@ -1,5 +1,6 @@
 const parser = require('../parser');
 const resultIdentity = require('../lib/result-identity-guard');
+const resultFormats = require('../lib/result-format-adapter');
 
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000;
@@ -27,6 +28,8 @@ function validateRecognizedText(text, mode) {
     } catch {
       parsed = [];
     }
+    // Sayfanın karşılaştırma yolu da okuyucu bulamazsa bu adaptöre döner; sunucu daha dar davranıp okunabilen metni reddetmesin.
+    if (!parsed.some((race) => race.horses.some((horse) => Number(horse.rank) > 0))) parsed = resultFormats.recover(text).races;
     const hasResultOrder = parsed.some((race) => race.horses.some((horse) => Number(horse.rank) > 0));
     if (!hasResultOrder) return "no-result-order";
     // v322.0 — OCR kimlik denetimi: mükerrer at numarası / boş koşu sunucuda da reddedilir.

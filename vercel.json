@@ -17,9 +17,6 @@
     },
     "api/learning-sync.js": {
       "maxDuration": 15
-    },
-    "api/astra-orchestrator.js": {
-      "maxDuration": 60
     }
   },
   "outputDirectory": ".",

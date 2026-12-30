@@ -1,7 +1,7 @@
 // v345.0 — SADECE ARAYÜZ (UI) AKICILIĞI: anında etkileşim, hazır durumu gecikmesi, sekme geçişi
 // ve girdi/zamanlayıcı hijyeni. Bu dosya YALNIZ arayüz sözleşmelerini pinler; puanlama ağırlıkları,
 // KURAL A/B bütçe dağıtımı, kupon matematiği, parser ve birim fiyat kararı DEĞİŞMEDİ
-// (CORE_LOCK 25 dosya hash birebir testi bunu kanıtlar).
+// (CORE_LOCK 31 dosya hash birebir testi bunu kanıtlar).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -61,9 +61,9 @@ test('v342 hazır durumu GECİKMEZ ve geri düşmez (arka plan eşitlemesi metni
 
 test('v342 sekme geçişi kuponu MÜKERRER çizmez (aynı girdi ikinci kez kurulmaz)', () => {
   // Gerçek fonksiyon VM'de çalıştırılır: çizim sayısı ve imza kapısı davranışı ölçülür.
-  const source = sliceBetween(script, 'let couponViewRenderedSignature = "";', 'function marketPendingNote()');
+  const source = sliceBetween(script, 'let couponViewRenderedSignature = "";', '// USTA STRATEJİ ÖZETİ');
   const target = { childElementCount: 0, dataset: {}, innerHTML: "" };
-  const calls = { renders: 0, reasoning: 0 };
+  const calls = { renders: 0 };
   const inputs = {
     butceInput: { value: "300" },
     birimInput: { value: "1.25" },
@@ -71,17 +71,15 @@ test('v342 sekme geçişi kuponu MÜKERRER çizmez (aynı girdi ikinci kez kurul
     fullFillToggle: { checked: false }
   };
   const sandbox = {
-    window: { __yrCouponRenders: 0 },
+    window: { __yrCouponRenders: 0, RaceErrorBoundary: { guard: (_name, run) => run() } },
     console: { error() {} },
+    renderStrategySummary: () => {},
     activeBulletinId: "24-12-2026-IZMIR",
     lastAnalyzedBulletin: "bülten metni",
     lastAnalysis: [{ runId: "run-1" }],
     lastParsedRaces: [{}, {}, {}, {}, {}, {}],
-    astraView: { status: "done" },
     activeEngineMode: () => "v309",
     $: (id) => (id === "kurguCoupons" ? target : inputs[id] || null),
-    // v359: muhakeme notu yalnız kupon gerçekten çizilince yeniden istenir.
-    scheduleReasoning: () => { calls.reasoning += 1; },
     renderKurguCouponsSafe: () => {
       calls.renders += 1;
       target.childElementCount = 2;
@@ -95,8 +93,6 @@ test('v342 sekme geçişi kuponu MÜKERRER çizmez (aynı girdi ikinci kez kurul
   render();
   assert.equal(calls.renders, 1, 'ilk çizim yapılır');
   assert.equal(sandbox.window.__yrCouponRenders, 1, 'teşhis sayacı artar');
-  render();
-  assert.equal(calls.reasoning, 1, 'aynı kupon için muhakeme ikinci kez çalışmaz');
   render();
   assert.equal(calls.renders, 1, 'aynı imza ikinci kez çizilmez (sekme geçişi)');
   // Girdi değişince (bütçe) yeniden çizilir.
@@ -153,18 +149,18 @@ test('v342 girdi/mobil: bekleyen çizim zamanlayıcıları sekme kapanırken tem
   assert.match(paste.slice(0, 900), /setTimeout\(tryAutoAnalyze, 200\)/, 'yapıştırma→analiz gecikmesi 200 ms');
 });
 
-test('v342 sürüm hizası ve çekirdek dokunulmadı: CORE_LOCK 25 dosya hash birebir', () => {
+test('v342 sürüm hizası ve çekirdek dokunulmadı: CORE_LOCK 31 dosya hash birebir', () => {
   const lock = JSON.parse(fs.readFileSync(path.join(ROOT, 'CORE_LOCK.json'), 'utf8'));
   const files = lock.files || {};
-  assert.equal(Object.keys(files).length, 25, '25 çekirdek dosya');
+  assert.equal(Object.keys(files).length, 31, '31 çekirdek dosya');
   for (const [file, expected] of Object.entries(files)) {
     const actual = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, file))).digest('hex');
     assert.equal(actual, expected, `${file} çekirdek hash birebir olmalı (v342 yalnız arayüz)`);
   }
   const cache = worker.match(/CACHE_NAME\s*=\s*"race-analysis-shell-(v[0-9.]+)"/);
   assert.ok(cache, 'CACHE_NAME okunmalı');
-  assert.equal(cache[1], 'v363.0', 'sürüm v345.0');
-  assert.match(html, /Sürüm v363\.0/, 'rozet sürümü');
-  assert.match(script, /const APP_VERSION = "v363\.0";/, 'APP_VERSION');
-  assert.match(agents, /- Cache: `race-analysis-shell-v363\.0`/, 'AGENTS cache satırı');
+  assert.equal(cache[1], 'v364.0', 'sürüm v345.0');
+  assert.match(html, /Sürüm v364\.0/, 'rozet sürümü');
+  assert.match(script, /const APP_VERSION = "v364\.0";/, 'APP_VERSION');
+  assert.match(agents, /- Cache: `race-analysis-shell-v364\.0`/, 'AGENTS cache satırı');
 });

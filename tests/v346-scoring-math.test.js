@@ -24,7 +24,6 @@ const foreignEngine = require('../lib/foreign-engine.js');
 const foreignHelper = require('../lib/foreign-scoring-helper.js');
 const maidenProtection = require('../lib/maiden-protection.js');
 const workout = require('../lib/workout.js');
-const distanceEstimate = require('../lib/distance-time-estimate.js');
 
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -230,9 +229,9 @@ test('v346 EN İYİ DERECE: 0-100 timeFit, derece yoksa null, uydurma süre yok'
     ]
   }, []);
   assert.ok(noTimes.every((horse) => horse.features.timeFit === null), 'derece yoksa timeFit null');
-  // HP/s20'den sahte derece üreten yardımcı kaldırıldı.
-  assert.equal(typeof distanceEstimate.hpS20Estimate, 'undefined', 'hpS20Estimate kaldırıldı');
-  assert.doesNotMatch(read('lib/distance-time-estimate.js'), /hpS20Estimate/);
+  // Eksik dereceyi tahmin eden modül hiçbir yerde yoktur (v364).
+  assert.equal(fs.existsSync(path.join(root, 'lib/distance-time-estimate.js')), false);
+  for (const file of ['script.js', 'index.html', 'service-worker.js', 'lib/live-chain.js', 'scripts/blind-gate.js']) assert.doesNotMatch(read(file), /RaceDistanceEstimate|distance-time-estimate|estimatedTimePace/, file);
 });
 
 test('v346 YABANCI: bonus tavanı tek toplam sınırda, ağırlıklar koşullu', () => {

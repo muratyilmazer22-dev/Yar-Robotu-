@@ -2,7 +2,8 @@
   const sdkVersion = "13.4.0";
   const sdkBase = `https://www.gstatic.com/firebasejs/${sdkVersion}`;
 
-  window.RaceRobotFirebaseReady = (async () => {
+  // Sayfa internetsiz açıldıysa script.js bağlantı gelince yeniden çağırır.
+  const connect = async () => {
     try {
       const configResponse = await fetch("/api/firebase-config", { cache: "no-store" });
       const config = await configResponse.json();
@@ -151,5 +152,7 @@
     } catch (error) {
       return { ok: false, error: error?.message || "Hesap bağlantısı kurulamadı." };
     }
-  })();
+  };
+  window.RaceRobotFirebaseConnect = connect;
+  window.RaceRobotFirebaseReady = connect();
 })();

@@ -11,14 +11,10 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const boundary = require('../lib/error-boundary');
 const chain = require('../lib/live-chain');
 const foreignEngine = require('../lib/foreign-engine');
-const astraCore = require('../lib/local-astra-core');
-const timeEstimate = require('../lib/distance-time-estimate');
+const { pageTime } = require('../lib/form-parser');
 const { buildMeeting } = require('../import-tjk-history');
 const { loadArchive } = require('../lib/archive-store');
 
-function response() {
-  return { headers: {}, statusCode: 200, body: null, setHeader(name, value) { this.headers[name] = value; }, status(code) { this.statusCode = code; return this; }, json(value) { this.body = value; return this; } };
-}
 const sixHorses = (extra = () => ({})) => [1, 2, 3, 4, 5, 6].map((number) => ({ number, name: `AT ${number}`, score: 60 - number, modelShare: 16, agf: 30 - number * 3, features: { market: 60, form: 50 }, ...extra(number) }));
 
 test('okunamayan tek at satırı koşunun tamamını reddeder ve nedeni bildirilir', () => {
@@ -36,9 +32,9 @@ test('okunamayan tek at satırı koşunun tamamını reddeder ve nedeni bildiril
 });
 
 test('resmî CSV derecesi sayfa biçimine çevrilir; canlı kart da aynı dönüşümü kullanır', () => {
-  assert.equal(timeEstimate.pageTime('1:17.88'), '1.17.88');
-  assert.equal(timeEstimate.pageTime('1.17.88'), '1.17.88');
-  assert.match(read('script.js'), /bestTime: window\.RaceDistanceEstimate\.pageTime\(horse\.bestTime\)/);
+  assert.equal(pageTime('1:17.88'), '1.17.88');
+  assert.equal(pageTime('1.17.88'), '1.17.88');
+  assert.match(read('script.js'), /bestTime: window\.RaceFormParser\.pageTime\(horse\.bestTime\)/);
 });
 
 test('null ölçüt "veri var" sayılmaz: yabancı motor kapsaması gerçek oranı verir', () => {
@@ -48,13 +44,6 @@ test('null ölçüt "veri var" sayılmaz: yabancı motor kapsaması gerçek oran
   assert.equal(foreignEngine.featureCoverage(list).trackFit, 0);
   assert.equal(foreignEngine.featureCoverage(list).speed, 50);
   assert.ok(weights.trackFit === 0 || weights.trackFit === undefined, `trackFit=${weights.trackFit}`);
-});
-
-test('s20 yazılmamış ata "son 200m daha hızlı" kanıtı uydurulmaz', () => {
-  const horses = sixHorses((number) => ({ form: number === 1 ? '123467' : '123412', s20: number === 1 ? null : 20 + number, bestTime: '', features: number === 1 ? { distanceFit: 70, trackFit: 70, speed: 70 } : {} }));
-  const report = JSON.stringify(astraCore.hiddenFormRadar({ leg: 1, no: 1, horses }, { stats: {} }));
-  assert.match(report, /mesafe uyumu/, 'ölçülen kanıt yazılmaya devam eder');
-  assert.doesNotMatch(report, /son 200m daha hızlı/);
 });
 
 test('çöken katman gizlenmez: hata sayılır, adı okunur ve temizlenebilir', async () => {
@@ -75,32 +64,6 @@ test('ölçüm kapısı çöken robotu görür: koruma verilmezse hata yükselir
   const bomb = sixHorses();
   Object.defineProperty(bomb[2], 'features', { enumerable: true, get() { throw new Error('robot çöktü'); } });
   assert.throws(() => chain.rank({ no: 1, horses: bomb }, bomb, {}), /robot çöktü/);
-});
-
-test('Şef önbelleği istemcinin verdiği anahtarla başka bültenin raporunu döndürmez', async () => {
-  const api = require('../api/astra-orchestrator');
-  let calls = 0;
-  const handler = api.createAstraOrchestratorHandler({
-    env: { OPENAI_API_KEY: 'k' },
-    fetchImpl: async () => { calls += 1; return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify({ verdict: { status: 'dikkat', confidence: 50, summary: 'özet' }, notes: [] }) } }] }) }; }
-  });
-  const ask = (city) => { const res = response(); return handler({ method: 'POST', headers: {}, body: { cacheKey: 'aynı-anahtar', input: { meta: { city }, legs: [{ leg: 1, horses: sixHorses() }] } } }, res).then(() => res); };
-  await ask('İzmir');
-  const first = calls;
-  await ask('Adana');
-  assert.ok(calls > first, 'farklı özet modele yeniden sorulmalı');
-  const before = calls;
-  await ask('Adana');
-  assert.equal(calls, before, 'aynı özet önbellekten gelmeli');
-});
-
-test('Şef özetinde ölçülemeyen değer 0 değil null gider', () => {
-  const { promptPayload } = require('../api/astra-orchestrator');
-  const text = JSON.stringify(promptPayload({ legs: [{ leg: 1, race: 1, horses: [{ n: 1, name: 'A', agf: null, score: 0, kgs: 0, features: { trackFit: null, form: 0 } }] }] }));
-  assert.match(text, /"agf":null/);
-  assert.match(text, /"score":0/, 'gerçek 0 korunur');
-  assert.match(text, /"kgs":0/);
-  assert.match(text, /"trackFit":null,"form":0/);
 });
 
 test('Gemini anahtarı adrese yazılmaz ve model isteği süresiz beklemez', () => {

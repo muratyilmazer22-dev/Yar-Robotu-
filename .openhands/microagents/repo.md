@@ -10,6 +10,15 @@ Bu dosya her oturumda otomatik okunur ve **bağlayıcıdır**. Çelişki olduğu
 `lib/frozen-manifest.json` (çekirdek hash) → `lib/system-lock.json` (tüm üretim yüzeyi) → bu anayasa.
 Anayasayı değiştirmek serbesttir; çekirdeği ve kilidi değiştirmek **onay kaydı** ister.
 
+## 0. v364.0 İLE DEĞİŞEN MADDELER (aşağıdaki eski maddelere üstündür)
+
+- AGF yayınlandıysa puan, Model % ve sıra `lib/win-probability.js` olasılığından gelir; `scoring.js` ağırlıkları yalnız AGF
+  yokken sıraya karar verir. Üretilmiş dosyalar (`lib/win-model.js`, `lib/race-knowledge-data.js`) elle değiştirilmez.
+- Kupon `lib/value-ladder.js`'tedir: 150 TL'ye kadar iki ayak zorunlu tek (kullanıcı kararı), üstünde en yüksek
+  `Σ ln(kapsam)`. KURAL A geçerlidir.
+- Girilen her sonuç `lib/race-knowledge.js` sayaçlarına eklenir; yalnız koşu gününden önceki kayıt okunur.
+- Deney, gölge ya da yan panel eklenmez. Sekmeler: Bülten · Kurgu · Analiz · Sonuç.
+
 ## 1. AT YARIŞI VE TJK DOMAIN KURALLARI
 
 ### 1.1 Bülten ayrımı ve birim fiyat (otomatik, elle seçilmez)

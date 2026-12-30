@@ -1,5 +1,5 @@
 // v328.0 — Yerli/yabancı izolasyon, yabancı eksik veri kompanzasyonu,
-// 6/6 kapsama önerisi ve yarış dinamiği testleri.
+// yarış dinamiği testleri.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -7,7 +7,6 @@ const path = require('node:path');
 
 const engine = require('../lib/learning-engine.js');
 const storage = require('../lib/learning-storage.js');
-const six = require('../lib/six-of-six-optimizer.js');
 const dynamics = require('../lib/race-dynamics-engine.js');
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -92,42 +91,6 @@ test('v328.0 yabancı kartta eksik HP/İdman ağırlığı gerçek piyasa/form/j
   assert.deepEqual(engine.compensateWeights(baseWeights, domestic), baseWeights);
 });
 
-test('v328.0 yabancı/Maiden riskli ayakta tek at engeli ve 4-6 kapsama hedefi', () => {
-  const race = { no: 1, city: 'Gulfstream Park', countryCode: 'US', type: 'Maiden', surface: 'Kum' };
-  const ranked = [
-    { number: 1, name: 'A', score: 80, agf: 60 },
-    { number: 2, name: 'B', score: 70, agf: 20 },
-    { number: 3, name: 'C', score: 60, agf: 10 }
-  ];
-  const decision = six.singleDecision(race, ranked);
-  assert.equal(decision.blocked, false);
-  assert.equal(decision.overwhelming, true);
-  const advice = six.analyze({ races: [race], rankedByRace: { 1: ranked }, outcomes: [] });
-  assert.equal(advice.legs[0].risk, true);
-  assert.equal(advice.legs[0].target >= 4, true);
-  const weak = six.singleDecision({ ...race, type: 'Handikap' }, [{ number: 1, score: 70, agf: 30 }, { number: 2, score: 65, agf: 25 }]);
-  assert.equal(weak.blocked, true);
-});
-
-test('v328.0 5/6 kök neden derinliği arşivdeki kazanan sıralarından büyütülür', () => {
-  const race = { no: 1, city: 'İzmir', countryCode: 'TR', type: 'Maiden', surface: 'Kum' };
-  const outcomes = [1, 2, 3].map((no) => ({ city: 'İzmir', countryCode: 'TR', type: 'Maiden', surface: 'Kum', raceNo: no, winnerRank: 5 }));
-  const depth = six.depthFromOutcomes(outcomes, race);
-  assert.equal(depth.samples, 3);
-  assert.equal(depth.depth, 5);
-  assert.equal(depth.fiveOfSix, 3);
-  const advice = six.analyze({ races: [race], rankedByRace: { 1: [{ number: 1, score: 80, agf: 30 }, { number: 2, score: 70, agf: 25 }] }, outcomes });
-  assert.equal(advice.legs[0].target, 5);
-});
-
-test('v328.0 Koşmaz/AGF/jokey güncellemesi kapsama önerisini tazeler', () => {
-  const race = { no: 1, city: 'Gulfstream Park', countryCode: 'US', type: 'Handikap', surface: 'Çim' };
-  const before = six.liveRefresh({ race, ranked: [{ number: 1, score: 70, agf: 30 }, { number: 2, score: 65, agf: 25 }], outcomes: [] });
-  const after = six.liveRefresh({ race, ranked: [{ number: 2, score: 65, agf: 25 }, { number: 3, score: 60, agf: 20 }], outcomes: [], previous: { target: 3, singleBlocked: false } });
-  assert.equal(before.target >= 4, true);
-  assert.equal(after.changed, true);
-});
-
 test('v328.0 gerçek timePace/start verisinden rol ve tempo senaryosu üretir; veri yoksa uydurmaz', () => {
   const race = { no: 1, city: 'İzmir', countryCode: 'TR', surface: 'Kum', type: 'Handikap' };
   const ranked = [
@@ -177,19 +140,16 @@ test('v328.0 arayüz ve service worker yeni izole modülleri yükler', () => {
   const html = read('index.html');
   const sw = read('service-worker.js');
   const script = read('script.js');
-  assert.match(html, /lib\/six-of-six-optimizer\.js/);
   assert.match(html, /lib\/race-dynamics-engine\.js/);
-  assert.match(sw, /\.\/lib\/six-of-six-optimizer\.js/);
   assert.match(sw, /\.\/lib\/race-dynamics-engine\.js/);
   assert.match(script, /function raceDynamicsMarkup/);
-  assert.match(script, /function refreshSixOfSixAdvice/);
   assert.match(script, /Yerli Karnesi/);
   assert.match(script, /Yabancı Karnesi/);
   assert.match(script, /data-foreign-compensation/);
 });
 
 test('v328.0 yeni modüller DOM/ağ/Math.random/duvar saati içermez', () => {
-  for (const file of ['lib/six-of-six-optimizer.js', 'lib/race-dynamics-engine.js']) {
+  for (const file of ['lib/race-dynamics-engine.js']) {
     const source = read(file);
     assert.doesNotMatch(source, /document\.|fetch\(|XMLHttpRequest|Math\.random|Date\.now|new Date\(/);
   }

@@ -44,7 +44,7 @@
       display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:33px}
     .status.error{border-color:#69393e;background:#321d24;color:#ffc2c2}
     .intro{margin:0 0 16px;color:var(--muted);max-width:720px;font-size:14px}
-    .section-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;position:sticky;top:0;z-index:10;margin:0 0 16px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 2px 8px #03091433;transform:translateZ(0);backface-visibility:hidden;will-change:transform}
+    .section-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:sticky;top:0;z-index:10;margin:0 0 16px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 2px 8px #03091433;transform:translateZ(0);backface-visibility:hidden;will-change:transform}
     .section-tab{min-height:44px;padding:9px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font-weight:650;font-size:13px}
     .section-tab:hover:not([aria-selected="true"]){background:var(--surface2);color:var(--text)}
     .section-tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#07111f}
@@ -125,6 +125,22 @@
     .kurgu-advanced-card summary{cursor:pointer;font-weight:700;font-size:14px}
     .kurgu-advanced-card[open] summary{margin-bottom:10px}
                 .coupon-detail{margin:0;padding:14px;background:var(--surface2);border-radius:10px}
+    .strategy-panel:empty{display:none}
+    .strategy-summary{margin:12px 0 14px;padding:14px 16px;border:1px solid #31547b;border-radius:12px;background:#10233c}
+    .strategy-summary h3{margin:0 0 8px;font-size:15px}
+    .strategy-summary h3 small{color:var(--muted);font-weight:500;margin-left:6px}
+    .strategy-lines{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:7px;font-size:14px}
+    .strategy-lines strong{color:#9ccaff;margin-right:4px}
+    .strategy-table-wrap{overflow-x:auto}
+    .strategy-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+    .strategy-table th,.strategy-table td{padding:6px 5px;border-top:1px solid var(--line);text-align:left;white-space:nowrap}
+    .strategy-table td:nth-child(3){white-space:normal;overflow-wrap:anywhere}
+    .strategy-table thead th{border-top:0;color:var(--muted);font-size:11px;font-weight:650}
+    .strategy-table small{display:block;color:var(--muted);font-weight:500}
+    .strategy-band{display:inline-block;padding:1px 7px;border-radius:99px;font-size:12px;font-weight:650}
+    .strategy-clear{background:#102b27;color:#8de5c0}
+    .strategy-mixed{background:#33290f;color:#f6cf82}
+    .strategy-chaos{background:#321d24;color:#ffc2c2}
     .coupon-intro{margin:5px 0 0;color:var(--muted);font-size:13px}
     .coupon-legs{display:grid;gap:7px;margin:12px 0;padding:0;list-style:none}
     .coupon-leg{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
@@ -177,10 +193,9 @@
     .analysis-details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
     .analysis-details summary{cursor:pointer;color:var(--accent);font-weight:700}
     .analysis-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
-    #lossScorecard .analysis-table,#couponBlindSummary .analysis-table,#detectiveBot .analysis-table{min-width:0}
-    #lossScorecard .analysis-table :is(th,td),#couponBlindSummary .analysis-table :is(th,td),#detectiveBot .analysis-table :is(th,td){padding:8px 6px;white-space:normal}
-    #lossScorecard .analysis-table-wrap,#couponBlindSummary .analysis-table-wrap,#detectiveBot .analysis-table-wrap{margin:8px 0 12px}
-    #detectiveBot progress{width:100%;margin:10px 0 4px}
+    #lossScorecard .analysis-table,#couponBlindSummary .analysis-table{min-width:0}
+    #lossScorecard .analysis-table :is(th,td),#couponBlindSummary .analysis-table :is(th,td){padding:8px 6px;white-space:normal}
+    #lossScorecard .analysis-table-wrap,#couponBlindSummary .analysis-table-wrap{margin:8px 0 12px}
     .analysis-table{width:100%;min-width:760px;border-collapse:collapse;font-variant-numeric:tabular-nums}
     .analysis-table th,.analysis-table td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
     .analysis-table th{background:var(--surface2);color:var(--muted);font-size:12px}
@@ -226,18 +241,6 @@
     .edge-protection-badge{grid-column:2/-1;color:#ffd479;font-size:11px;font-variant-numeric:tabular-nums}
     .start-risk{border-left:3px solid #f5c451;padding-left:8px;color:#ffd98a}
     .coupon-start-risk{border-left:3px solid #f5c451;padding-left:8px;color:#ffd98a}
-    .astra-panel{margin:10px 0}
-    .astra-card{border:1px solid var(--line);border-left:3px solid #7bc4ff;border-radius:10px;background:var(--surface2);padding:11px 12px}
-    .astra-card h3{margin:0 0 4px;font-size:14px}
-    .astra-card .sub{margin:0 0 6px}
-    .astra-card ul{margin:4px 0 8px;padding-left:18px}
-    .astra-card li{margin:2px 0;font-size:12px;color:var(--muted)}
-    .astra-card details{margin:4px 0}
-    .astra-card summary{cursor:pointer;color:var(--accent);font-weight:650;font-size:12px}
-    .astra-risk-yüksek{color:#ff9d9d}
-    .astra-evidence{color:#bfe4ff}
-    .reasoning-text{margin:4px 0;font-size:12px;white-space:pre-line;overflow-wrap:anywhere}
-    .astra-source{margin:0;font-size:11px;color:var(--muted)}
     .horse-reasoning{grid-column:2/-1;border:1px solid var(--line);border-radius:9px;background:var(--surface2);padding:9px 11px;color:var(--muted);font-size:12px}
     .horse-reasoning summary{cursor:pointer;color:var(--accent);font-weight:700}
     .horse-reasoning-body{padding-top:4px}
@@ -391,7 +394,6 @@
       <button class="section-tab" id="tab-kurgu" type="button" role="tab" aria-controls="panel-kurgu" aria-selected="false" tabindex="-1">Kurgu</button>
       <button class="section-tab" id="tab-analiz" type="button" role="tab" aria-controls="panel-analiz" aria-selected="false" tabindex="-1">Analiz</button>
       <button class="section-tab" id="tab-ogrenme" type="button" role="tab" aria-controls="panel-ogrenme" aria-selected="false" tabindex="-1">Sonuç</button>
-      <button class="section-tab" id="tab-laboratuvar" type="button" role="tab" aria-controls="panel-laboratuvar" aria-selected="false" tabindex="-1" title="Dedektif Gözlem &amp; AI Laboratuvarı">AI Lab</button>
     </nav>
 
     <section class="panel active" id="panel-bulten" role="tabpanel" aria-labelledby="tab-bulten" tabindex="0">
@@ -423,19 +425,17 @@
         <h2 id="kurguCouponsTitle">Altılı kuponları</h2>
         <p class="sub tracker-robot" id="trackerRobotKurgu" role="status" aria-live="polite"></p>
         <p class="sub">Bülten sekmesindeki bütçe ve birim fiyatla hesaplanır; birinci ve ikinci altılı kuponu doğrudan burada gösterilir.</p>
-        <p class="sub coupon-mode-note" id="couponModeNote">Tek (banko) kararını robot verir; öteki ayaklara atlar AGF sırasıyla ve kolon başına en çok kazanma payı ekleyecek biçimde yazılır. Bu yüzden kupondaki atlar analizdeki puan sırasından farklı olabilir.</p>
+        <p class="sub coupon-mode-note" id="couponModeNote">150 TL'ye kadar en net iki ayak zorunlu tektir. Üstünde para, altı ayağın birlikte tutma ihtimalini en çok artıran atlara gider. Kupondaki sıra, analizdeki kazanma olasılığı sırasıdır.</p>
         <p class="alert" id="rankingChangeWarning" role="status" hidden></p>
+        <div id="strategySummaryKurgu" class="strategy-panel" aria-live="polite"></div>
         <div id="kurguCoupons" class="kurgu-coupons" aria-live="polite"><p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p></div>
       </section>
       <details class="card kurgu-advanced-card">
         <summary>Gelişmiş kurgu ayarı</summary>
         <label class="control"><small>Kurgu modu</small><select id="smallSixMode"><option value="form" selected>En verimli (önerilen)</option><option value="form+surprise">Form + Sürpriz adayı (2)</option><option value="form+surprise4">Form + Sürpriz adayı (4)</option><option value="standard">Standart (yalnız model sırası)</option></select></label>
-        <label class="control" for="fullFillToggle"><small>En verimli kolon dağıtımı (önerilen)</small><span class="checkbox-row"><input id="fullFillToggle" type="checkbox" checked autocomplete="off"> <span>Her adımda kolon başına en çok kapsam kazandıran atı ekler; bütçe artınca seçili at düşmez.</span></span></label>
-        <p class="hint">Açık (varsayılan): kolonlar en çok kazanma payı getiren atlara gider; kör testte 4, 5 ve 6 tutma sayısı önceki dağıtımdan yüksek çıktı, para geri dönüşünün arttığı kanıtlanmadı. Kapalı ya da Sürpriz/Standart modunda önceki dağıtım kullanılır. İki durumda da bütçe artınca önceki kupondaki hiçbir at çıkmaz.</p>
+        <label class="control" for="fullFillToggle"><small>En verimli kolon dağıtımı (önerilen)</small><span class="checkbox-row"><input id="fullFillToggle" type="checkbox" checked autocomplete="off"> <span>6/6 ihtimalini en çok artıran atı ekler; bütçe artınca seçili at düşmez.</span></span></label>
+        <p class="hint">Açık (varsayılan): kupon kalibre olasılıkla kurulur. Kapalıyken, Sürpriz/Standart modunda ya da AGF yayınlanmadıysa eski kademeli dağıtım kullanılır. Hepsinde bütçe artınca önceki kupondaki hiçbir at çıkmaz.</p>
       </details>
-      <div id="reasoningPanel" class="astra-panel" role="status" aria-live="polite"></div>
-      <div id="astraPanelKurgu" class="astra-panel" role="status" aria-live="polite"></div>
-      <div id="sixOfSixAdvice" class="kurgu-coupons" aria-live="polite"></div>
     </section>
 
     <details class="panel panel-details" id="panel-analiz" role="tabpanel" aria-labelledby="tab-analiz" tabindex="0">
@@ -448,16 +448,16 @@
           <button class="btn secondary" id="goToBulletinButton" type="button">Bülteni ekle</button>
         </div>
         <div id="dogrulamaRaporuAlani"></div>
-        <div id="astraPanelAnaliz" class="astra-panel" role="status" aria-live="polite"></div>
+        <div id="strategySummaryAnaliz" class="strategy-panel" aria-live="polite"></div>
         <div id="kosuSonucAlani"></div>
         <details class="card system-spec-card">
           <summary>Sistem şartnamesi · deterministik çekirdek</summary>
           <p class="sub">Puanlama, kupon ve sıralama deterministik modüllerle çalışır; <code>Math.random</code> ve üretken AI yalnızca izole OCR adaptörü dışında kullanılmaz.</p>
           <ul class="sub">
-            <li>23 ölçüt (14'ü aktif ağırlıklı, 9'u devre dışı); eksik veri <code>null</code> kalır ve ağırlığı mevcut ölçütlere dağılır. Saha ortalamasının üstündeki az verili at, kapsamı oranında ortalamaya çekilir; ortalamanın altındaki at yukarı çekilmez.</li>
-            <li>Piyasa = AGF %35 + oran %65 (yabancı kartta %90 + %10). Tablo, kart ve kupon tek sırayı kullanır: model puanı. Piyasa sırası bilgi olarak yanında yazar.</li>
-            <li>Kupon: kupon koruması (tek kararı robotun; öteki ayaklarda AGF sırası, kolonlar kapsamı en ucuza artıran ayağa), korunan piyasa favorisi ve <code>kolon × birim = tutar ≤ bütçe</code> kontrolü.</li>
-            <li>6/6 tahmini piyasa kapsamı × 0,75; ikramiye beklentisi TJK kesintisi %52,5 ile hesaplanır.</li>
+            <li>Sıra, model puanı ve Model % tek kaynaktan gelir: LightGBM ağaçları + AGF payından hesaplanan kalibre kazanma olasılığı. Yabancı kartta favorinin şişkin AGF payı törpülenir.</li>
+            <li>Eksik veri <code>null</code> kalır; okunamayan ölçüt atı ne yükseltir ne düşürür (saha ortalaması sayılır). AGF yayınlanmadıysa olasılık yazılmaz ve ölçüt puanı sırası kullanılır.</li>
+            <li>Kupon: 150 TL'ye kadar iki zorunlu tek; üstünde Shannon entropisi en yüksek iki ayak tek yazılmadan bütçe kısıtlı log-olasılık en iyilemesi. <code>kolon × birim = tutar ≤ bütçe</code> her kuponda denetlenir.</li>
+            <li>6/6 ihtimali, altı ayağın kupondaki kazanma olasılıklarının çarpımıdır; ikramiye beklentisi TJK kesintisi %52,5 ile hesaplanır.</li>
             <li>Tüm geçmiş sorguları <code>record.date &lt; race.date</code> koşuluyla sızdırmazdır.</li>
           </ul>
           <p class="sub"><a href="/docs/SISTEM-SARTNAMESI.md" target="_blank" rel="noopener">Tam şartname (Markdown)</a></p>
@@ -468,41 +468,7 @@
     <details class="panel panel-details" id="panel-ogrenme" role="tabpanel" aria-labelledby="tab-ogrenme" tabindex="0">
       <summary>Sonuçlardan öğren</summary>
       <div class="panel-detail-content">
-        <div class="card">
-          <h2>Kapalı devre öğrenme</h2>
-          <p class="sub">Sonuçları yapıştırın; sistem tahminle eşleştirir ve yalnızca onaylanan eşleşmelerle öğrenir. Eşleşmeyen sonuç da at, jokey ve pist geçmişi olarak kullanılır.</p>
-          <p id="externalSignalStatus" class="sub" role="status" aria-live="polite">Arşiv, ilk analizde veya elle eşitlediğinizde yüklenir.</p>
-          <div id="archiveSignalControls" class="actions" aria-label="Arşiv eşitleme"></div>
-        </div>
-
-        <div class="card" id="isolatedLearningCard">
-          <h2>İzole öğrenme panelleri</h2>
-          <p class="sub">Yerli ve yabancı arşiv ayrı değerlendirilir; veriler birbirine karışmaz. En az 3 tam gerçek yarış gerekir.</p>
-          <div class="actions">
-            <button class="btn secondary" id="learnDomesticArchiveBtn" type="button">Yerli Arşivden Öğren ve Analiz Et</button>
-            <button class="btn secondary" id="learnForeignArchiveBtn" type="button">Yabancı Arşivden Öğren ve Analiz Et</button>
-          </div>
-          <p id="isolatedLearningStatus" class="sub" role="status" aria-live="polite"></p>
-        </div>
-
-        <div class="card" id="learningCenterCard">
-          <h2>Öğrenme Merkezi, Hafıza Durumu &amp; Doğruluk Testi</h2>
-          <p class="sub">Arşivdeki gerçek sonuçlarla robot karnesi, Baş Orkestratör sapması ve kalıcı hafıza sağlığı. Ağır tarama arayüzü kilitlemeden arka planda çalışır; sonuçlar geldikçe güncellenir. Puanlama ağırlıkları, KURAL A bütçe dağıtımı ve kupon matematiği değişmez.</p>
-          <p id="learningCenterStatus" class="sub" role="status" aria-live="polite">Öğrenme merkezi hazırlanıyor…</p>
-          <div id="learningCenterStats" class="stats" aria-live="polite"></div>
-          <div id="contextualLearningStatus" aria-live="polite"></div>
-          <div class="actions">
-            <button class="btn" id="runLearningDiagnosticsBtn" type="button">Hafıza &amp; Doğruluk Testini Çalıştır</button>
-            <button class="btn secondary" id="retryPendingResultsBtn" type="button">Bekleyen sonuçları yeniden ayrıştır</button>
-            <button class="btn secondary" id="exportLearningBtn" type="button">Öğrenme Hafızasını İndir</button>
-            <label class="field-label" for="importLearningInput">Öğrenme Hafızası Geri Yükle<input id="importLearningInput" type="file" accept="application/json,.json"></label>
-          </div>
-          <p id="pendingResultsStatus" class="sub" role="status" aria-live="polite"></p>
-          <div id="learningDiagnosticsResult" aria-live="polite"></div>
-          <div id="learningRobotTable" aria-live="polite"></div>
-        </div>
-
-        <div class="card">
+        <div class="card" id="resultEntryCard" data-primary>
           <h2>Sonuç bülteni · hafızaya kaydet</h2>
           <p class="sub">Sonuç tablosunu olduğu gibi yapıştırın; tarih ve hipodrom satırı otomatik okunur. Hipodrom adı uydurulmaz.</p>
           <div class="controls results-context-controls">
@@ -546,16 +512,44 @@
           </details>
         </div>
 
+        <div class="card" data-primary>
+          <h2>Kapalı devre öğrenme</h2>
+          <p class="sub">Sonuçları yapıştırın; sistem tahminle eşleştirir ve yalnızca onaylanan eşleşmelerle öğrenir. Eşleşmeyen sonuç da at, jokey ve pist geçmişi olarak kullanılır.</p>
+          <p id="externalSignalStatus" class="sub" role="status" aria-live="polite">Arşiv, ilk analizde veya elle eşitlediğinizde yüklenir.</p>
+          <div id="archiveSignalControls" class="actions" aria-label="Arşiv eşitleme"></div>
+        </div>
+
+        <div class="card" id="isolatedLearningCard">
+          <h2>Arşivden öğrenme</h2>
+          <p class="sub">Yerli ve yabancı arşiv ayrı değerlendirilir; veriler birbirine karışmaz. En az 3 tam gerçek yarış gerekir.</p>
+          <div class="actions">
+            <button class="btn secondary" id="learnDomesticArchiveBtn" type="button">Yerli Arşivden Öğren ve Analiz Et</button>
+            <button class="btn secondary" id="learnForeignArchiveBtn" type="button">Yabancı Arşivden Öğren ve Analiz Et</button>
+          </div>
+          <p id="isolatedLearningStatus" class="sub" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="card" id="learningCenterCard">
+          <h2>Öğrenme Merkezi, Hafıza Durumu &amp; Doğruluk Testi</h2>
+          <p class="sub">Arşivdeki gerçek sonuçlarla robot karnesi, Baş Orkestratör sapması ve kalıcı hafıza sağlığı. Ağır tarama arayüzü kilitlemeden arka planda çalışır; sonuçlar geldikçe güncellenir. Puanlama ağırlıkları, KURAL A bütçe dağıtımı ve kupon matematiği değişmez.</p>
+          <p id="learningCenterStatus" class="sub" role="status" aria-live="polite">Öğrenme merkezi hazırlanıyor…</p>
+          <div id="learningCenterStats" class="stats" aria-live="polite"></div>
+          <div id="contextualLearningStatus" aria-live="polite"></div>
+          <div class="actions">
+            <button class="btn" id="runLearningDiagnosticsBtn" type="button">Hafıza &amp; Doğruluk Testini Çalıştır</button>
+            <button class="btn secondary" id="retryPendingResultsBtn" type="button">Bekleyen sonuçları yeniden ayrıştır</button>
+            <button class="btn secondary" id="exportLearningBtn" type="button">Öğrenme Hafızasını İndir</button>
+            <label class="field-label" for="importLearningInput">Öğrenme Hafızası Geri Yükle<input id="importLearningInput" type="file" accept="application/json,.json"></label>
+          </div>
+          <p id="pendingResultsStatus" class="sub" role="status" aria-live="polite"></p>
+          <div id="learningDiagnosticsResult" aria-live="polite"></div>
+          <div id="learningRobotTable" aria-live="polite"></div>
+        </div>
+
         <div class="card" id="lossScorecardCard">
           <h2>Kayıp karnesi</h2>
           <p class="sub">Robotun kurduğu altılıların hangi ayakta ve neden yattığını hipodrom ve koşu türüne göre sayar. Yalnız bilgi verir; puanı ve kuponu değiştirmez.</p>
           <div id="lossScorecard" aria-live="polite"></div>
-        </div>
-
-        <div class="card" id="detectiveCard">
-          <h2 id="detectiveTitle">Dedektif Robot (Gölge İzleme · 0/7 Gün)</h2>
-          <p class="sub">Okunan her kartta AGF hareketi, kadro, soyadı, takı ve orijin sinyallerini işaretler; sonuç gelince isabetini sayar. Puanı, sırayı ve kuponu değiştirmez.</p>
-          <div id="detectiveBot" aria-live="polite"></div>
         </div>
 
         <div class="card">
@@ -658,44 +652,6 @@
     </details>
 
     <footer class="footer">Analiz ve kupon önerileri bilgilendirme amaçlıdır; kazanma garantisi vermez, bahis/ödeme işlemi yapılamaz.</footer>
-
-    <details class="panel panel-details" id="panel-laboratuvar" role="tabpanel" aria-labelledby="tab-laboratuvar" tabindex="0">
-      <summary>Dedektif Gözlem &amp; AI Laboratuvarı</summary>
-      <div class="panel-detail-content">
-        <div class="card">
-          <h2>Dedektif Gözlem &amp; AI Laboratuvarı</h2>
-          <p class="sub">Gölge çalışır: puanı, sırayı ve kuponu değiştirmez. Yerel Strateji Beyni internetsiz ve anahtarsızdır; yalnız bülteni, puan sırasını, arşivi ve dedektif işaretlerini okur.</p>
-          <h3>Güncel bülten: gölge yorum ve kurgu</h3>
-          <div id="labCard" aria-live="polite"></div>
-          <div class="actions"><button class="btn secondary" id="labCloudButton" type="button" disabled>Şimdi Gemini'ye sor</button></div>
-          <p class="hint" id="labCloudStatus" role="status" aria-live="polite">Analiz bitince kendiliğinden sorulur; aynı kart ikinci kez istek harcamaz.</p>
-        </div>
-        <div class="card">
-          <h2>360° Sistem &amp; Voltron Röntgeni</h2>
-          <p class="sub">Güçlü ve zayıf yanlar, 5/6 → 6/6 analizi. Konsey: Dedektif Robot v2, Yerel Beyin ve bulut üyeleri. Gölgede çalışır, kupona yazmaz.</p>
-          <p class="sub" id="labMembers" aria-live="polite"></p>
-          <h3>Güncel kupon için konsey kararı</h3>
-          <div id="labVoltronCard" aria-live="polite"></div>
-          <div id="labVoltron" aria-live="polite"></div>
-        </div>
-        <div class="card">
-          <h2>Astra 6.3 – Voltron düellosu ve Birleşik Süper Beyin</h2>
-          <div id="labDuel" aria-live="polite"></div>
-        </div>
-        <div class="card">
-          <h2>Kör arşiv sınavı: mevcut sistem ve AI Beyni</h2>
-          <div id="labBlind" aria-live="polite"></div>
-        </div>
-        <div class="card">
-          <h2>Sistem hata otopsisi: 4-6. sıradan kaçan kazananlar</h2>
-          <div id="labAutopsy" aria-live="polite"></div>
-        </div>
-        <div class="card">
-          <h2>Dedektif Robot v2: bütün sinyaller</h2>
-          <div id="labSignals" aria-live="polite"></div>
-        </div>
-      </div>
-    </details>
   </main>
   <script src="/lib/rules-config.js"></script>
   <script src="/parser.js"></script>
@@ -727,14 +683,19 @@
   <script src="/lib/workout-bulletin.js"></script>
   <script src="/lib/workout-archive.js"></script>
   <script src="/lib/race-class-dynamics.js"></script>
-  <script src="/lib/distance-time-estimate.js"></script>
   <script src="/lib/bulletin-status.js"></script>
   <script src="/lib/bulletin-session.js"></script>
   <script src="/lib/race-commentary.js"></script>
   <script src="/lib/pipeline.js"></script>
   <script src="/lib/coupon-protection.js"></script>
   <script src="/lib/coupon-ladder.js"></script>
+  <script src="/lib/race-knowledge.js"></script>
+  <script src="/lib/race-knowledge-data.js"></script>
+  <script src="/lib/win-probability.js"></script>
+  <script src="/lib/win-model.js"></script>
   <script src="/lib/value-ladder.js"></script>
+  <script src="/lib/race-dynamics-engine.js"></script>
+  <script src="/lib/strategy-summary.js"></script>
   <script src="/lib/banko-cap.js"></script>
   <script src="/lib/state-schema.js"></script>
   <script src="/lib/engine/normalize.js"></script>
@@ -807,7 +768,6 @@
   <script src="/lib/data-sanity-bot.js"></script>
   <script src="/lib/learning-audit-bot.js"></script>
   <script src="/lib/loss-scorecard.js"></script>
-  <script src="/lib/intelligence/detective-bot.js"></script>
   <script src="/lib/omni-paste-parser.js"></script>
   <script src="/lib/smart-paste.js"></script>
   <script src="/lib/race-type-lock.js"></script>
@@ -819,32 +779,13 @@
   <script src="/lib/contextual-reasoning.js"></script>
   <script src="/lib/contextual-learning.js"></script>
   <script src="/lib/coupon-context-selection.js"></script>
-  <script src="/lib/six-of-six-optimizer.js"></script>
-  <script src="/lib/race-dynamics-engine.js"></script>
   <script src="/lib/bulletin-auto-feeder.js"></script>
-  <script src="/lib/local-astra-core.js"></script>
-  <script src="/lib/astra-orchestrator.js"></script>
-  <script src="/src/reasoning/validate.js"></script>
-  <script src="/src/reasoning/snapshot.js"></script>
-  <script src="/src/reasoning/text-tr.js"></script>
-  <script src="/src/reasoning/host.js"></script>
   <script src="/lib/v344-form-chaos.js"></script>
   <script src="/lib/criteria-report.js"></script>
   <script src="/lib/v345-kasa-guard.js"></script>
   <script src="/lib/live-chain.js"></script>
   <script src="/lib/race-day.js"></script>
-  <script src="/detective-v2/history.js" defer></script>
-  <script src="/detective-v2/sensors.js" defer></script>
-  <script src="/detective-v2/autopsy.js" defer></script>
-  <script src="/ai-strategist/packet.js" defer></script>
-  <script src="/ai-strategist/local-weights.js" defer></script>
-  <script src="/ai-strategist/local-brain.js" defer></script>
-  <script src="/ai-strategist/gemini-copy.js" defer></script>
-  <script src="/voltron-council/council.js" defer></script>
-  <script src="/voltron-council/duel.js" defer></script>
-  <script src="/voltron-council/panel.js" defer></script>
-  <script src="/ai-strategist/lab-panel.js" defer></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v363.0 (FROZEN)</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v364.0</div>
 </body>
 </html>

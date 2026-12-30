@@ -17,7 +17,7 @@ test('özet, bugünkü kural ve veriyle ölçülmüş', () => {
 test('özetin sayıları kendi içinde tutarlı', () => {
   for (const scope of ['domestic', 'foreign']) {
     const { budgets, races, from, to } = stored[scope];
-    assert.deepEqual(budgets.map((row) => row.budget), [100, 300, 600, 1200]);
+    assert.deepEqual(budgets.map((row) => row.budget), [100, 150, 300, 600, 1200]);
     assert.ok(races > 1000 && from < to);
     budgets.forEach((row, index) => {
       assert.ok(row.hit6 <= row.hit5 && row.hit5 <= row.hit4 && row.hit4 <= row.pools);
@@ -30,7 +30,7 @@ test('özetin sayıları kendi içinde tutarlı', () => {
 
 test('compact: ikramiyesi bilinmeyen altılı geri dönüşe girmez', () => {
   const cell = { a: [6, 1, 1, 100, 250], b: [5, 0, 0, 100, 0], c: [6, 0, 0, 0, 0] };
-  const out = summaryScript.compact({ races: { x: 1 }, budgets: { 100: cell, 300: cell, 600: cell, 1200: cell } }, ['2026-09-01', '2026-12-26']);
+  const out = summaryScript.compact({ races: { x: 1 }, proof: { banko: [2, 1] }, budgets: { 100: cell, 150: cell, 300: cell, 600: cell, 1200: cell } }, ['2026-09-01', '2026-12-26']);
   assert.deepEqual(out.budgets[0], { budget: 100, pools: 3, hit6: 2, hit5: 3, hit4: 3, singles: 1, singleHits: 1, paidPools: 2, spent: 200, returned: 250, returnRate: 125 });
 });
 
@@ -45,7 +45,8 @@ test('ekran özetin sayılarını basar; dosya yüklenemezse söyler ve yeniden 
   const html = app.evaluate('$("couponBlindSummary").innerHTML');
   for (const label of ['Yerli', 'Yabancı', '300 TL', '6/6']) assert.ok(html.includes(label), label);
   const row = stored.domestic.budgets[1];
-  assert.ok(html.includes(`${row.singles} ayağın ${row.singleHits} tanesinde`));
+  const amount = (value) => value.toLocaleString('tr-TR');
+  for (const cell of stored.foreign.budgets.slice(1, 3)) assert.ok(html.includes(`${cell.budget} TL'de ${amount(cell.singles)} ayağın ${amount(cell.singleHits)} tanesinde`), `${cell.budget} TL tek isabeti`);
   assert.ok(html.includes(`<td>${row.hit6}<br>`));
   assert.match(html, /Hiçbir bütçe kâr etmiyor/);
 });

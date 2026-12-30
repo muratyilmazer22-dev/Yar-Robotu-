@@ -2,9 +2,9 @@
 // v338.0 — CORE LOCK: çekirdek dosyaların SHA-256 parmak izi.
 //
 // NEDEN: `lib/frozen-manifest.json` puanlama/kupon çekirdeğini, `lib/system-lock.json` tüm üretim
-// yüzeyini kilitler. Üst katman (Astra orkestratör) eklenirken "çekirdek tek bayt değişmedi"
-// iddiasını ÜST KATMANIN KENDİSİNDEN bağımsız kanıtlamak için bu dosya CORE_LOCK.json üretir:
-//   * `--write`  : mevcut hash'leri CORE_LOCK.json'a yazar (yalnız Aşama 1'de, kod değişmeden).
+// yüzeyini kilitler. Karar ve öğrenme çekirdeğinin tek bayt değişmediğini onlardan bağımsız
+// kanıtlamak için bu dosya CORE_LOCK.json üretir:
+//   * `--write`  : mevcut hash'leri CORE_LOCK.json'a yazar.
 //   * `--verify` : hash'leri yeniden hesaplar, CORE_LOCK.json ile karşılaştırır (varsayılan).
 //   * `--approve` (v338.0 ONARIM): tek bir çekirdek dosya için kayıtlı hash'i günceller ve
 //     `approvals` defterine {file, sha256, reason, by, date} yazar. `verify` ayrıca BASELINE
@@ -47,7 +47,14 @@ const CORE_FILES = [
   'lib/learning-storage.js',
   'lib/learning-engine.js',
   'api/learning-sync.js',
-  'config/rules.json'
+  'config/rules.json',
+  // v364.0: karar yolu — kalibre olasılık motoru, arşivden damıtılmış bilgi tabanı, kupon ve strateji özeti.
+  'lib/win-probability.js',
+  'lib/win-model.js',
+  'lib/race-knowledge.js',
+  'lib/race-knowledge-data.js',
+  'lib/value-ladder.js',
+  'lib/strategy-summary.js'
 ];
 
 function sha256(file) {
@@ -70,8 +77,7 @@ function write(options = {}) {
     version: 1,
     baseline: previous?.baseline || previous?.files || fingerprints(),
     approvals: Array.isArray(previous?.approvals) ? previous.approvals : [],
-    note: 'Çekirdek parmak izi. Aşama 2 (Astra üst katmanı) bu dosyaların hiçbirini değiştirmez; '
-      + '`npm run core:verify` ile kanıtlanır. Değişiklik ancak bilinçli, onaylı bir çekirdek sürümüyle olur.',
+    note: 'Çekirdek parmak izi; `npm run core:verify` ile kanıtlanır. Değişiklik ancak bilinçli, onaylı bir çekirdek sürümüyle olur.',
     createdAt: new Date().toISOString().slice(0, 10),
     files: fingerprints()
   };
@@ -158,6 +164,6 @@ if (require.main === module) {
   for (const file of result.added) console.error(`çekirdek kilitte yok: ${file}`);
   for (const file of result.unapproved || []) console.error(`çekirdek ONaysız baseline değişikliği: ${file}`);
   if (result.reason) console.error(result.reason);
-  console.error('Çekirdek kilit kapalı. Aşama 2 çekirdeğe dokunamaz.');
+  console.error('Çekirdek kilit kapalı. Bilinçli değişiklik için --approve --file … --reason … --by … kullanın.');
   process.exit(1);
 }

@@ -3,9 +3,10 @@
 Bülten tabanlı at yarışı analizi, olasılık kalibrasyonu ve kupon optimizasyonu.
 Canlı uygulama: <https://yaris-robotu.vercel.app>
 
-Sistem bir **kapsam aracıdır**: arşiv ölçümünde model piyasayı geçmez (birinciyi bilme oranı
-model %29,3 · piyasa %30,3, bkz. [`docs/GATE-SUMMARY.md`](docs/GATE-SUMMARY.md)). Kazanç vaadi
-içermez, bahis veya ödeme yapmaz.
+Dört sekme: **Bülten · Kurgu · Analiz · Sonuç**. Kalibre olasılık motoru (AGF + LightGBM + arşivden sayılmış
+yarış bilgisi) sırayı ve kuponu kurar; **Usta Strateji Özeti** kararı kısa metinle açıklar; Sonuç sekmesine
+girilen her sonuç bilgi tabanını günceller. Sistem bir **kapsam aracıdır**: ölçülen hiçbir bütçe kârlı değildir.
+Kazanç vaadi içermez, bahis veya ödeme yapmaz.
 
 ## CODE FREEZE PROTOKOLÜ (v345.0)
 
@@ -14,8 +15,7 @@ içermez, bahis veya ödeme yapmaz.
 - Tek bir yarış gününün sonucuna bakarak ağırlık, eşik veya kupon kuralı değiştirilmez.
 - Her aday değişiklik `npm run verify:multi` ile çoklu fikstür + arşiv gün/hipodrom kapısından geçirilir. Bir günü iyileştirip başka bir günü kötüleştiren değişiklik **OVERFIT** sayılır ve yayına alınmaz (`exit 1`).
 - Zorunlu hata onarımı yalnız ölçülmüş kanıt ve `CORE_LOCK.json` onayı ile yapılır.
-- Kasa koruma: 6 ayakta 4+ dağınık ayak (ilk-2 AGF payı %55'in altında) ve net banko adayı yoksa kupon ekranında ve Astra raporunda **"⛔ BUGÜN PAS GEÇ (YÜKSEK KAOS — KASA KORUMA MODU)"** uyarısı gösterilir; kupon üretimi engellenmez, yalnız oynamama tavsiyesi verilir.
-- Arayüz sürüm rozeti `(FROZEN)` sonekini taşır.
+- Kasa koruma: 6 ayakta 4+ dağınık ayak (ilk-2 AGF payı %55'in altında) ve net banko adayı yoksa kupon ekranında **"⛔ BUGÜN PAS GEÇ (YÜKSEK KAOS — KASA KORUMA MODU)"** uyarısı gösterilir; kupon üretimi engellenmez, yalnız oynamama tavsiyesi verilir.
 
 ## Hızlı kurulum
 
@@ -80,9 +80,10 @@ başlamamış altılıya gider. Yalnız sonuç yapıştırılırsa **Sonuç** se
 
 - Yalnız **1. ve 2. Altılı Ganyan** kurulur. Birim fiyat yerli kartta 1,25 TL, yabancı kartta 1,00 TL.
 - **KURAL A:** bütçe artınca kupona yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz. Bu, bütün
-  kurgu modlarında geçerlidir. İç içe kuponlar bütçeyi kuruşu kuruşuna dolduramaz; "Bütçeyi tam
-  doldur" seçeneği arşivde bütçenin ortalama %90'ını kullanır.
-- Güvenli tabanın altındaki bütçede kupon yine kurulur ve "Ekonomik kurgu · yüksek risk" yazar.
+  kurgu modlarında geçerlidir. İç içe kuponlar bütçeyi kuruşu kuruşuna dolduramaz.
+- **150 TL ve altı:** en net iki ayak zorunlu tektir (önce model ile AGF'nin 1. atı aynı olan ayaklar), kalan
+  kolon öteki dört ayağa dağıtılır. **150 TL üstü:** kolon bütçesi içinde altı ayağın birlikte tutma ihtimali
+  en yüksek olan dağılım kurulur.
 - İki altılının ortak ayaklarında aynı atlar kullanılır.
 - Koşu türü sırası: G1 > G2 > G3 > A2/A3 > KV-9…KV-6 > Şartlı 5…2 > Handikap 22…13 > Maiden >
   Satış 4…1. Sınıf değiştiren atlar yorumda yazılır; geçiş ayrıca puan getirmez.
@@ -105,7 +106,6 @@ değişkenleri **Vercel → Project → Settings → Environment Variables** alt
 | `apiKey` | Firebase girişi, kişisel hafıza ve bulut öğrenme kaydı | Kayıtlar yalnız bu cihazda kalır |
 | `SUPABASE_URL` + `SUPABASE_SECRET_KEY` | Günlük büyüyen yarış arşivi, kişisel hafıza, öğrenme kaydı, model raporu | Depodaki arşiv dosyası, yerel IndexedDB ve JSON yedeği |
 | `CRON_SECRET` | Günlük arşiv/model yenilemesi | Cron çağrıları 401 alır |
-| `OPENAI_API_KEY` | Canlı "Şef" raporu | Rapor yerel uzman kopyasından üretilir |
 | `GEMINI_API_KEY` veya `AI_GATEWAY_API_KEY` | Fotoğraftan sonuç okuma (OCR) | Fotoğraf yalnız saklanır |
 | `BLOB_READ_WRITE_TOKEN` | Sonuç fotoğraflarının özel depolaması | Fotoğraf yüklenmez |
 
@@ -141,8 +141,7 @@ döndürür.
 
 ## API yüzeyi
 
-Vercel Hobby planı dağıtım başına en fazla 12 Serverless Function kabul eder; `api/` altında 9
-fonksiyon vardır. Hafif salt-okunur yollar (`/api/race-history`, `/api/history`,
+Vercel Hobby planı dağıtım başına en fazla 12 Serverless Function kabul eder; sınır dolmamalıdır. Hafif salt-okunur yollar (`/api/race-history`, `/api/history`,
 `/api/model-memory`, `/api/firebase-config`, `/api/workouts`)
 `api/gateway.js` üzerinden `vercel.json` rewrite'larıyla servis edilir. Yeni bir yol eklerken
 `api/` içine yeni dosya koymayın; `lib/serverless/` altına handler ekleyip gateway'e ve rewrite'a
@@ -202,7 +201,3 @@ Onaylı değişikliğin nasıl kaydedildiği: [`KURULUM_VE_KURTARMA.md`](KURULUM
 - [`LOCKED_MODULES.md`](LOCKED_MODULES.md), [`AI_RULES.md`](AI_RULES.md): kilitler ve çalışma kuralları
 - [`AGENTS.md`](AGENTS.md): son sürüm ve geçerli kurallar
 - [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md): sürüm geçmişi ve ölçüm kayıtları
-
-## Kurgu Studio
-
-Kurgu Studio, Firebase girişi yapılandırılmamışsa yerel taslak modunda açılır. Taslak oluşturma, kopyalama ve indirme çalışır; buluta kaydetme için giriş gerekir.

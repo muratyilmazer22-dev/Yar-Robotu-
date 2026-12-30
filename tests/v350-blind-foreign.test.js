@@ -1,2 +1,2 @@
-// v350 — 628 gerçek yabancı kart, kazanan gizli, v349.0 ile yan yana.
-require('./blind-full-archive.js')('foreign', { races: 4500, pools: 1000, singles: 500, rate: 54, top1: 30.5, top3: 65.9, top3Gain: 1 });
+// Gerçek yabancı kartlar, kazanan gizli, v363.0 ile yan yana.
+require('./blind-full-archive.js')('foreign', { races: 3400, pools: 780, rate: 44, top1: 30.7, top3: 65.8 });

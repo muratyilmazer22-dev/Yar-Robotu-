@@ -79,7 +79,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.doesNotMatch(html, /id="couponModeInput"/);
   assert.doesNotMatch(html, /Dengeli · 4\/6 istikrar/);
   assert.match(html, /id="couponModeNote"/);
-  assert.match(html, /Tek \(banko\) kararını robot verir; öteki ayaklara atlar AGF sırasıyla/);
+  assert.match(html, /150 TL'ye kadar en net iki ayak zorunlu tektir/);
   assert.match(html, /id="tab-kurgu"/);
   assert.match(html, /id="panel-kurgu"/);
   assert.match(html, /id="backtestScope"/);
@@ -237,23 +237,21 @@ test('the Kurgu tab waits for the analysis before rendering coupons', () => {
   assert.match(script, /addEventListener\("paste", \(\) => \{[\s\S]*?setTimeout\(tryAutoAnalyze, 200\)/);
   assert.match(script, /tryAutoAnalyze[\s\S]*?void analyze\(\)/);
   // A completed analysis always lands on Kurgu; the score table is a manual check.
-  // v338.0: Kurgu'ya geçtikten sonra Baş Orkestratör Şef çağrısı yalnız PLANLANIR (await yok).
-  assert.match(script, /setTab\("kurgu"\);\s*\/\/ v338\.0[\s\S]*?scheduleAstraRefresh\(400\);\s*\}\s*\n\nfunction softmaxScores/);
-  assert.doesNotMatch(script, /await scheduleAstraRefresh/);
+  assert.match(script, /setTab\("kurgu"\);\s*\}\s*\n\nfunction softmaxScores/);
   assert.doesNotMatch(script, /setTab\(couponReady \?/);
   assert.match(script, /clearButton[\s\S]*?invalidateAnalyzedCoupon\(\{ immediate: true \}\)/);
 });
 
-test('the tab order is Bülten, Kurgu, Analiz, Sonuç, AI Lab in the nav and the panel DOM', () => {
+test('the tab order is Bülten, Kurgu, Analiz, Sonuç, no fifth tab, in the nav and the panel DOM', () => {
   const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
   const nav = html.match(/<nav class="section-nav"[\s\S]*?<\/nav>/)?.[0] || "";
   const tabIds = [...nav.matchAll(/id="tab-([a-z]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(tabIds, ['bulten', 'kurgu', 'analiz', 'ogrenme', 'laboratuvar']);
+  assert.deepEqual(tabIds, ['bulten', 'kurgu', 'analiz', 'ogrenme']);
   const panelIds = [...html.matchAll(/id="panel-([a-z]+)" role="tabpanel"/g)].map((match) => match[1]);
-  assert.deepEqual(panelIds, ['bulten', 'kurgu', 'analiz', 'ogrenme', 'laboratuvar']);
+  assert.deepEqual(panelIds, ['bulten', 'kurgu', 'analiz', 'ogrenme']);
   // Each tab must control the panel at the same position.
   const controls = [...nav.matchAll(/aria-controls="panel-([a-z]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(controls, ['bulten', 'kurgu', 'analiz', 'ogrenme', 'laboratuvar']);
+  assert.deepEqual(controls, ['bulten', 'kurgu', 'analiz', 'ogrenme']);
 });
 
 test('the simplified UI keeps budget and unit on Bülten and two coupons per Altılı on Kurgu', () => {
@@ -358,7 +356,8 @@ test('the analysis table shows the calibrated probability and the Harville secon
   assert.match(script, /"Model %", "İkili %"/, 'tablo başlığında İkili % olmalı');
   assert.match(script, /window\.RaceProbabilityCalibration\?\.calibrate\?\.\(rawProbabilities\)/);
   assert.match(script, /window\.RaceHarville\?\.secondPlace\?\.\(calibratedProbabilities\)/);
-  assert.match(script, /γ=1,3 ile keskinleştirilmiş kalibre olasılık/, 'kart γ=1,3 kaynağını yazmalı');
+  assert.match(script, /Model %, kalibre kazanma olasılığıdır \(LightGBM \+ AGF\)/, 'tablo olasılığın kaynağını yazmalı');
+  assert.match(script, /AGF yayınlanmadığı için olasılık motoru çalışmadı/, 'AGF yoksa bunu söylemeli');
 });
 
 test('the calibration and Harville modules load before the app script and are precached', () => {
@@ -558,7 +557,7 @@ test('the low-start risk layer is wired, visible and never scored', () => {
   assert.match(sw, /"\.\/lib\/start-experience\.js"/);
   assert.match(script, /function startExperienceBadge\(horse\)/);
   assert.match(script, /function startRiskMarkup\(ranked\)/);
-  assert.match(script, /const startRiskNote = startRiskMarkup\(ranked\)/);
+  assert.match(script, /const startRiskNote = priced \? "" : startRiskMarkup\(ranked\)/);
   assert.match(script, /\$\{startRiskNote\}/);
   assert.match(script, /\$\{startExperienceBadge\(horse\)\}/);
   assert.match(script, /key: "starts", label: "Start \(form\)"/);
@@ -696,7 +695,7 @@ test('the intelligence layer is loaded, isolated and rendered behind a guard', (
   // Both render hooks are isolated: a module failure must not break scoring or the coupon screen.
   assert.match(script, /function intelligenceMarkup\(race, ranked\) \{[\s\S]*?try \{/);
   assert.match(script, /console\.error\("Race intelligence render failed:", error\)/);
-  assert.match(script, /const intelligenceNote = intelligenceMarkup\(race, ranked\)/);
+  assert.match(script, /const intelligenceNote = priced \? "" : intelligenceMarkup\(race, ranked\)/);
   assert.match(script, /hasFormColumn: \/son\\s\*6\/i\.test\(lastAnalyzedBulletin \|\| ""\)/);
   assert.match(html, /\.intel-note\{/);
   assert.match(html, /\.intel-badge\{/);
@@ -734,7 +733,7 @@ test('the edge protection layer is visible, isolated and loaded before script.js
   assert.match(chain, /step\('raceEdgeProtection', 'raceEdgeProtection'/);
   assert.match(chain, /safely\('raceEdgeProtectionLeg'/);
   assert.match(chain, /safely\('raceEdgeProtectionPicks'/);
-  assert.match(script, /const edgeProtectionNote = edgeProtectionMarkup\(ranked\)/);
+  assert.match(script, /const edgeProtectionNote = priced \? "" : edgeProtectionMarkup\(ranked\)/);
   assert.match(script, /\$\{edgeProtectionNote\}/);
   assert.match(script, /\$\{edgeProtectionBadge\(horse\)\}/);
 });
@@ -810,7 +809,7 @@ test('v302: single-box stacked workout entry, live status strip and unlimited bu
   assert.match(script, /inspection\.truncations/);
   assert.match(script, /inspection\.workoutMissing/);
   // Yeni modüller yüklenir ve ön önbelleğe alınır (index sırası script.js'ten önce).
-  for (const file of ['lib/workout-bulletin.js', 'lib/distance-time-estimate.js', 'lib/bulletin-status.js', 'lib/race-commentary.js']) {
+  for (const file of ['lib/workout-bulletin.js', 'lib/bulletin-status.js', 'lib/race-commentary.js']) {
     assert.ok(html.indexOf(`<script src="/${file}">`) > -1 && html.indexOf(`<script src="/${file}">`) < html.indexOf('<script src="/script.js"'), `${file} must load before script.js`);
     assert.ok(worker.includes(`./${file}`), `${file} must be precached`);
   }
@@ -835,7 +834,7 @@ test('v303: deterministic race commentary is wired into analysis and coupon card
   assert.match(script, /function couponCommentaryMarkup/);
   assert.match(script, /window\.RaceCommentary\?\.raceSummary\?\./);
   assert.match(script, /window\.RaceCommentary\?\.couponCommentary\?\./);
-  assert.match(script, /const commentaryNote = raceCommentaryMarkup\(race, ranked\)/);
+  assert.match(script, /const commentaryNote = priced \? "" : raceCommentaryMarkup\(race, ranked\)/);
   assert.match(script, /\$\{commentaryNote\}/);
   assert.match(script, /formatCoupon\(coupon, title, pool\.legs\)/);
   assert.match(script, /data-copy-commentary/);
@@ -873,13 +872,12 @@ test('v301: workout and missing-time layers are additive and never bypass the gu
   // İdman katmanı v290'dan SONRA, kupon/eküri yolundan ÖNCE çalışır ve hata sınırıyla sarılır.
   const chain = fs.readFileSync(path.join(__dirname, 'lib/live-chain.js'), 'utf8');
   assert.ok(chain.indexOf("step('v290Marks'") < chain.indexOf("step('workoutBoost'"), 'idman katmanı v290 rozetinden sonra çalışır');
-  assert.ok(chain.indexOf("step('missingTimeEstimate'") < chain.indexOf("safely('settle'"), 'toplam ±4 tavanı en son uygulanır');
+  assert.ok(chain.indexOf("step('workoutBoost'") < chain.indexOf("safely('settle'"), 'toplam ±4 tavanı en son uygulanır');
   // Yapıştırılan idman ayrıştırmadan önce ayrılır; parser idman satırlarını at saymaz.
   assert.match(script, /omniSplitFor\(bulletinRawInput\)/);
   assert.match(script, /const parsed = parseRaces\(bulletinText, \{ venue, alreadySplit: true \}\)/);
   assert.match(script, /window\.RaceWorkoutBulletin\?\.attachToRaces\(parsed\.races, workoutText/);
-  assert.match(script, /window\.RaceDistanceEstimate\?\.attachToRaces\(parsed\.races/);
-  assert.match(script, /findHorseStarts\?\.\(raceContextArchive, name, couponDate\)/);
+  assert.doesNotMatch(script, /RaceDistanceEstimate/, 'eksik derece tahmin edilmez');
   // Rozetler yalnız gösterim; puan zaten v301 katmanında.
   assert.match(script, /function v301Badge\(horse\)/);
   assert.match(script, /\$\{v301Badge\(horse\)\}/);

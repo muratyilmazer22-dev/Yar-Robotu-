@@ -9,6 +9,9 @@ const { performance } = require('node:perf_hooks');
 const ROOT = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
+// İşaretli açılan kutular (kolon dağıtımı) sayfadaki gibi işaretli başlar; yoksa testler başka kuponu ölçerdi.
+const CHECKED = new Set([...read('index.html').matchAll(/<input id="([^"]+)"[^>]*\schecked/g)].map((match) => match[1]));
+
 function bootApp({ storage = new Map() } = {}) {
   const elements = new Map();
   const timers = new Set();
@@ -17,7 +20,7 @@ function bootApp({ storage = new Map() } = {}) {
   function element(id = '') {
     const listeners = {};
     const node = {
-      id, value: '', innerHTML: '', textContent: '', className: '', hidden: false, disabled: false, checked: false, open: false,
+      id, value: '', innerHTML: '', textContent: '', className: '', hidden: false, disabled: false, checked: CHECKED.has(id), open: false,
       dataset: {}, options: [], selectedOptions: [], children: [], childNodes: [], files: [],
       style: { setProperty: noop, removeProperty: noop },
       classList: { add: noop, remove: noop, toggle: noop, contains: () => false },

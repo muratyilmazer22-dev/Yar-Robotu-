@@ -5,7 +5,7 @@
 //   2) Parser gürültü/bozuk girdi dayanıklılığı (boş, çöp, NaN, negatif, yarım satır).
 //   3) Puanlama dejenere at kümelerinde olasılık toplamı = 1 ve NaN/Infinity yok.
 //   4) Denetimde kaldırılan ÖLÜ KOD'un geri gelmemesi (script.js).
-//   5) Sürüm hizası + çekirdek (CORE_LOCK 25 dosya) DEĞİŞMEDİ kanıtı.
+//   5) Sürüm hizası + çekirdek (CORE_LOCK 31 dosya) DEĞİŞMEDİ kanıtı.
 //
 // Bu test yalnız OKUR; puanlama ağırlığı, kupon matematiği ve çekirdek dosyalar DEĞİŞMEZ.
 const test = require('node:test');
@@ -136,16 +136,16 @@ test('v344 denetim: kaldırılan ölü kod geri gelmez (script.js)', () => {
   assert.doesNotMatch(script, /\bactivePanelName\b/, 'activePanelName ölü fonksiyon geri gelmemeli');
 });
 
-test('v344 denetim: sürüm hizası ve çekirdek (CORE_LOCK 25 dosya) DEĞİŞMEDİ', () => {
+test('v344 denetim: sürüm hizası ve çekirdek (CORE_LOCK 31 dosya) DEĞİŞMEDİ', () => {
   const worker = read('service-worker.js').match(/CACHE_NAME = "([^"]+)"/)[1];
-  assert.equal(worker, 'race-analysis-shell-v363.0');
-  assert.match(read('index.html'), /Sürüm v363\.0/);
-  assert.match(read('script.js'), /const APP_VERSION = "v363.0";/);
-  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v363\.0`/);
+  assert.equal(worker, 'race-analysis-shell-v364.0');
+  assert.match(read('index.html'), /Sürüm v364\.0/);
+  assert.match(read('script.js'), /const APP_VERSION = "v364.0";/);
+  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v364\.0`/);
 
   const lock = JSON.parse(read('CORE_LOCK.json'));
   const files = lock.files || {};
-  assert.equal(Object.keys(files).length, 25, '25 çekirdek dosya');
+  assert.equal(Object.keys(files).length, 31, '31 çekirdek dosya');
   for (const [file, expected] of Object.entries(files)) {
     const actual = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, file))).digest('hex');
     assert.equal(actual, expected, `${file} çekirdek hash birebir olmalı (v344 yalnız arayüz/temizlik)`);

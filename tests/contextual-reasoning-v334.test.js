@@ -255,9 +255,9 @@ test('v334: the layer ships as v345.0 with UI, learning-status and service-worke
   const html = read('index.html');
   const worker = read('service-worker.js');
 
-  assert.match(script, /const APP_VERSION = "v363\.0";/);
-  assert.match(html, /Sürüm v363\.0/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v363\.0";/);
+  assert.match(script, /const APP_VERSION = "v364\.0";/);
+  assert.match(html, /Sürüm v364\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v364\.0";/);
   assert.match(worker, /\.\/lib\/contextual-reasoning\.js/);
   assert.match(worker, /\.\/lib\/contextual-learning\.js/);
 
@@ -269,7 +269,7 @@ test('v334: the layer ships as v345.0 with UI, learning-status and service-worke
 
   // Arayüz: koşu kartı ve kupon kartı gerekçeleri + öğrenme hafızası durumu.
   assert.match(script, /function contextualRaceMarkup\(race, ranked\)/);
-  assert.match(script, /const contextualNote = contextualRaceMarkup\(race, ranked\);/);
+  assert.match(script, /const contextualNote = priced \? \"\" : contextualRaceMarkup\(race, ranked\);/);
   assert.match(script, /const contextualBlock = contextualCouponMarkup\(coupon\);/);
   assert.match(script, /window\.RaceContextualLearning\.recordOutcomes\(state\.contextualMemory, outcomes/);
   assert.match(html, /id="contextualLearningStatus"/);
