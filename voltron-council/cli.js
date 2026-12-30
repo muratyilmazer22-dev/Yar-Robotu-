@@ -23,12 +23,14 @@ const fingerprint = () => crypto.createHash('sha256').update(live.fingerprint() 
 const foreignPrint = () => crypto.createHash('sha256').update(live.fingerprint() + shaOf(OWN)).digest('hex').slice(0, 16);
 const spanOf = (pools) => ({ from: pools[0].date, to: pools.at(-1).date, pools: pools.length });
 
-async function main() {
+// Röntgen ve düello (duel-cli.js) aynı veriyi, aynı beyin sınavını ve aynı geçmiş kanıtı kullanır.
+async function prepare() {
   const { rows } = loadRows();
   const { pools, scored } = await dataset.build('domestic');
   const cards = observeAll(rows, scored);
   const winners = Object.fromEntries(rows.map((row) => [`${row.race_date}|${row.city}|${row.race_no}`, row.results.runners.filter((runner) => Number(runner.finishPosition) === 1).map((runner) => Number(runner.horseNumber))]));
-  const solved = await walk.run(itemsOf({ cards, truth: winners }));
+  const items = itemsOf({ cards, truth: winners });
+  const solved = await walk.run(items);
   const records = Object.values(cards).map((card) => card.record);
   const evidenceBefore = (day) => council.evidenceOf(autopsy.evaluate(records.filter((record) => record.d < day), v1.winnersIndex(rows.filter((row) => row.race_date < day))));
   const signals = Object.fromEntries(Object.entries(cards).map(([key, { record }]) => {
@@ -36,6 +38,13 @@ async function main() {
     for (const [id, hits] of Object.entries(record.s)) for (const [number] of hits) (own[number] ||= []).push(id);
     return [key, own];
   }));
+  // Canlı gölge ekranın kullandığı kanıt: bütün arşiv. Sınavlar bununla DEĞİL, haftalık geçmişle yapılır.
+  const evidence = council.evidenceOf(autopsy.evaluate(records, v1.winnersIndex(rows)));
+  return { pools, items, solved, evidenceBefore, evidence, signals };
+}
+
+async function main() {
+  const { pools, solved, evidenceBefore, evidence, signals } = await prepare();
   const contest = exam.race({ pools, budgets: dataset.BUDGETS, folds: solved.folds, evidenceBefore, answers: solved.answers, signals });
   const old = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : null;
   const print = foreignPrint();
@@ -43,9 +52,7 @@ async function main() {
   const result = {
     fingerprint: fingerprint(), measuredAt: new Date().toISOString(), budget: 300, rule: council.RULE,
     domestic: { ...spanOf(pools), ...exam.xray(pools, 300) }, foreign,
-    rescue: exam.rescue(pools.filter((pool) => pool.date >= contest.from), 300, solved.answers), contest,
-    // Canlı gölge ekranın kullandığı kanıt: bütün arşiv. Yarış bununla DEĞİL, haftalık geçmişle yapılır.
-    evidence: council.evidenceOf(autopsy.evaluate(records, v1.winnersIndex(rows)))
+    rescue: exam.rescue(pools.filter((pool) => pool.date >= contest.from), 300, solved.answers), contest, evidence
   };
   fs.writeFileSync(FILE, `${JSON.stringify(result)}\n`);
   report(result);
@@ -73,5 +80,5 @@ function report({ domestic, foreign, rescue, contest, evidence }) {
   for (const check of contest.gate.checks) console.log(`  ${check.pass ? '✓' : '✗'} ${check.label}${check.detail ? ` (${check.detail})` : ''}`);
 }
 
-module.exports = { FILE, fingerprint };
+module.exports = { FILE, fingerprint, prepare };
 if (require.main === module) main().catch((error) => { console.error(error); process.exitCode = 1; });

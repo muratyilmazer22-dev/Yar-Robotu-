@@ -58,15 +58,44 @@ test('HATALAR: biten kota yeniden denenmez, hız sınırı denenir, reddedilen v
   assert.deepEqual(await run(openai, [() => fromOpenai({ ...answer, triple: [11, 12, 99] })]), ['invalid_answer', 3]);
 });
 
-test('KONSEY: üyeler aynı paketi ayrı ayrı alır; biri düşünce öteki ve Yerel Beyin sürer', async () => {
-  const seen = [];
-  const ask = async (own, { settings }) => { seen.push(own); return settings.id === 'openai' ? { ok: false, reason: 'quota', spent: {} } : { ok: true, answer, model: 'gemini-3.8-flash', spent: {} }; };
-  const result = await hybrid.interpret(packet, { env, ask });
-  assert.deepEqual([result.ok, result.source, result.cloud], [true, 'local', 'ok']);
+const memoryStore = () => { const rows = new Map(); return { rows, get: async (key) => (rows.has(key) ? { value: rows.get(key) } : null), put: async (entries) => { for (const { key, value } of entries) rows.set(key, structuredClone(value)); } }; };
+const other = { ...packet, leg: { ...packet.leg, distance: 1600 } };
+
+test('KART: bütün ayaklar tek istekte; eksik, yinelenen ve uydurma ayak oy olmaz', async () => {
+  const sent = [];
+  const ask = (legs) => engine.askCard([packet, other, packet, other], { settings: gemini, fetchImpl: async (url, init) => { sent.push(JSON.parse(init.body)); return fromGemini({ legs }); } });
+  const result = await ask([{ id: 1, answer }, { id: 2, answer: { ...answer, triple: [11, 12, 99] } }, { id: 3, answer }, { id: 3, answer }]);
+  assert.deepEqual([sent.length, result.ok, result.legs.map((leg) => leg.ok)], [1, true, [true, false, false, false]]);
+  assert.match(sent[0].systemInstruction.parts[0].text, /ötekilerden bağımsız/);
+  assert.equal((await ask([])).reason, 'invalid_answer');
+  const daily = [{ error: { code: 429, status: 'RESOURCE_EXHAUSTED', details: [{ violations: [{ quotaId: 'GenerateRequestsPerDayPerProjectPerModel-FreeTier' }] }] } }];
+  const full = await engine.askCard([packet], { settings: gemini, fetchImpl: async () => reply(429, daily) });
+  assert.deepEqual([full.ok, full.reason, full.legs[0].reason], [false, 'quota', 'quota']);
+});
+
+test('KALICI HAFIZA: cevap gerekçesiyle saklanır, aynı ayak bir daha sorulmaz; hafıza çökse de cevap verilir', async () => {
+  const store = memoryStore();
+  const asked = [];
+  const ask = async (packets) => { asked.push(packets.length); return { ok: true, model: 'gemini-3.8-flash', legs: packets.map(() => ({ ok: true, answer })), spent: {} }; };
+  const members = [gemini];
+  await hybrid.interpretCard([packet], { members, ask, store });
+  const second = await hybrid.interpretCard([packet, other], { members, ask, store });
+  await hybrid.interpretCard([packet, other], { members, ask, store });
+  assert.deepEqual(asked, [1, 1], 'üçüncü soru hiç istek harcamaz');
+  assert.deepEqual(second.legs.map((leg) => Boolean(leg.members[0].saved)), [true, false]);
+  const [key, value] = [...store.rows][0];
+  assert.match(key, /^shared:gemini:[0-9a-f]{24}$/);
+  assert.deepEqual([value.answer, value.packet], [answer, packet]);
+  const broken = { get: async () => { throw new Error('x'); }, put: async () => { throw new Error('x'); } };
+  assert.equal((await hybrid.interpretCard([packet], { members, ask, store: broken })).cloud, 'ok');
+});
+
+test('KONSEY: bir üye düşünce öteki ve Yerel Beyin sürer', async () => {
+  const ask = async (packets, { settings }) => (settings.id === 'openai' ? { ok: false, reason: 'quota', legs: packets.map(() => ({ ok: false, reason: 'quota' })), spent: {} } : { ok: true, model: 'gemini-3.8-flash', legs: packets.map(() => ({ ok: true, answer })), spent: {} });
+  const result = await hybrid.interpretCard([packet], { env, ask });
+  assert.deepEqual([result.cloud, result.legs[0].source], ['ok', 'local']);
   assert.deepEqual(result.members.map(({ id, ok, reason }) => [id, ok, reason]), [['gemini', true, undefined], ['openai', false, 'quota']]);
-  assert.ok(seen.every((own) => own === packet));
   assert.doesNotMatch(JSON.stringify(result), /gizli-[go]/);
-  assert.equal((await hybrid.interpret(packet, { env, ask: async () => ({ ok: false, reason: 'quota', spent: {} }) })).cloud, 'quota');
 });
 
 test('YOKLAMA: gerçek cevap yoksa üye aktif sayılmaz', async () => {
@@ -77,18 +106,23 @@ test('YOKLAMA: gerçek cevap yoksa üye aktif sayılmaz', async () => {
   for (const [member, answerOf, reason] of states) { const result = await run(member, answerOf); assert.deepEqual([result.active, result.reason], [false, reason]); assert.doesNotMatch(JSON.stringify(result), /gizli-[go]/); }
 });
 
-test('DURUM UCU: oturumsuz okunur, önbelleği aşılamaz, anahtar ve hesap kimliği sızdırmaz', async () => {
+test('DURUM UCU: oturumsuz okunur, yoklama günde birkaç isteği geçmez, anahtar ve hesap kimliği sızdırmaz', async () => {
   let probes = 0;
-  let now = 0;
-  const handler = createAiStrategistHandler({ env: { ...env, AI_STRATEGIST_UIDS: 'hesap-kimligi' }, clock: () => now, probe: async ({ id, label, model }) => { probes += 1; return { id, label, model, active: id === 'gemini', ...(id === 'openai' ? { reason: 'quota' } : {}) }; } });
-  const call = async (url) => { const res = { headers: {}, setHeader(name, value) { this.headers[name] = value; }, end(text) { this.body = text; } }; await handler({ method: 'GET', url, headers: {} }, res); return res; };
-  const [first] = await Promise.all([call('/api/ai-strategist'), call('/api/ai-strategist')]);
-  assert.equal(probes, 2, 'eşzamanlı istekler tek yoklamayı paylaşır');
-  const body = JSON.parse(first.body);
-  assert.deepEqual([body.accountsConfigured, body.members.map((member) => member.active)], [true, [true, false]]);
-  assert.doesNotMatch(first.body, /gizli-[go]|hesap-kimligi/);
-  assert.match(first.headers['Cache-Control'], /s-maxage=300/);
-  assert.equal((await call('/api/ai-strategist?x=1')).statusCode, 400);
-  now = 299_000; await call('/api/ai-strategist'); assert.equal(probes, 2);
-  now = 301_000; await call('/api/ai-strategist'); assert.equal(probes, 4);
+  let now = Date.parse('2026-12-30T00:00:00Z');
+  const store = memoryStore();
+  const handlerOf = () => createAiStrategistHandler({ env: { ...keys, AI_STRATEGIST_UIDS: 'hesap-kimligi' }, store, clock: () => now, verify: async () => 'hesap-kimligi', ask: async (packets) => ({ ok: false, reason: 'quota', model: 'gemini-3.8-flash', legs: packets.map(() => ({ ok: false, reason: 'quota' })) }), probe: async ({ id, label, model }) => { probes += 1; return { id, label, model, active: true }; } });
+  const call = async (handler, method = 'GET', body = null) => { const res = { headers: {}, setHeader(name, value) { this.headers[name] = value; }, end(text) { this.body = text; } }; await handler({ method, url: '/api/ai-strategist?x=1', headers: { authorization: 'Bearer t' }, body }, res); return JSON.parse(res.body); };
+  const first = handlerOf();
+  const [body] = await Promise.all([call(first), call(first)]);
+  assert.deepEqual([body.accountsConfigured, body.members.length, body.members[0].active, probes], [true, 1, true, 1]);
+  assert.doesNotMatch(JSON.stringify(body), /gizli-[go]|hesap-kimligi/);
+  now += 23 * 3_600_000;
+  await call(handlerOf());
+  assert.equal(probes, 1, 'yeni sunucu örneği de kayıtlı durumu okur');
+  await call(first, 'POST', { packets: [packet] });
+  const after = await call(handlerOf());
+  assert.deepEqual([after.members[0].active, after.members[0].reason, probes], [false, 'quota', 1], 'gerçek sorunun sonucu durumu günceller');
+  now += 7 * 3_600_000;
+  assert.equal((await call(handlerOf())).members[0].active, true);
+  assert.equal(probes, 2);
 });
