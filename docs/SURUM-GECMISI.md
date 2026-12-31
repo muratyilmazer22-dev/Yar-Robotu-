@@ -1,6 +1,19 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v364.5)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v364.6)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v364.6 — KAOS DENETİMİ ONARIMLARI, 2026-12-31
+- **Kaynak.** Canlı v364.5 üzerinde gerçek tarayıcıyla kaos testi: açılışta kesilen internet, bozuk/kesik metin, 5 hızlı tık, sınır bütçeler, dolu ve kapalı depolama, dev görsel, 15 ardışık bülten, gerçek service worker ile sürüm geçişi. Çekirdek matematik, zaman sınırı ve tekrar kayıt geçti; aşağıdaki kusurlar çıktı.
+- **Açılışta kesinti (kritik).** Betikler inerken internet giderse `script.js` hiç çalışmıyor, bağlantı gelse de ekran "Başlatılıyor…"da kalıyordu. `index.html` başındaki bekçi inmeyen dosyayı söyler, `service-worker.js`'ye HEAD atarak sunucuyu bekler (1,5 – 30 sn) ve sayfayı en çok 3 kez yeniler. Uygulama inerken yapıştırılan bülten siliniyordu; artık korunur.
+- **Bozuk Türkçe karakter (kritik).** "KoÅŸmaz" tanınmadığı için koşmayan 6 at sahaya giriyordu (62 → 68 at) ve sütunlar kayboluyordu. Kalıp geri çevrilir; 653 gerçek metnin hiçbirine dokunmadı.
+- **"ÇIKTI" yazan at (kritik).** Parser yalnız "(Koşmaz)" işaretini bilir; çekilen at kupona girebiliyordu. Yalnız at satırında ve sözcük tek başınayken çevrilir, atlar adıyla bildirilir.
+- **Hayalet analiz (orta).** Kayıt ya da çizim sürerken bülten temizlenirse eski kart ve kupon geri geliyordu.
+- **Eksik koşu (orta).** Kesik son koşu uyarısız kupon veriyordu. AGF toplamı %97 altındaysa ya da at numarası atlanmışsa söylenir. 3.833 temiz gerçek koşunun en düşüğü %100,0'dı; 7.028 koşuda numara atlaması yoktu.
+- **Mobil taşma (orta).** 375 pikselde Sonuç → "Hafıza, notlar ve yedekler" açılınca sayfa 632 piksele genişliyordu.
+- **Dev görsel (orta).** 48 KB'lık 20.000 × 20.000 PNG tamamen açılıyordu; boyut artık başlıktan okunur, 70 megapiksel üstü açılmaz.
+- **Küçükler.** Geçersiz bütçeye "Bütçe girilmedi" deniyordu; birim fiyat 0 iken eski kupon bellekte kalıyordu; temizlenince Kurgu ve Analiz boş kalıyordu; dolu depoda `put` hatası yakalanmıyordu; depolaması kapalı tarayıcıda arşiv ve e-posta girişi çalışmıyordu; hep görünür sekme yeni sürümü görmüyordu; sürüm geçişi analiz edilmemiş metni siliyordu.
+- **Bilinen, dokunulmadı.** Kilitli dosyalarda üç kullanılmayan yardımcı (`coupon-optimizer` `unitMarketValue`, `unitMarketRanks`; `parser` `trimTrailingEmptyCells`). R19 (sınıf farkı) ve R25 (galop kalitesi) çağrılıyor ama bültende okuyacak veri olmadığı için nötr kalıyor.
+- Puan, olasılık, kupon kuralı ve 31 çekirdek dosya değişmedi. Test: `tests/v364-6-chaos-repairs.test.js`.
 
 ## v364.5 — ANALİZ SÜRERKEN GELEN ARŞİV DE KUPONU YENİLER, 2026-12-31
 - **Kusur (v364.4 canlı doğrulamasında bulundu).** Arşiv 8 saniyelik bekleme dolduktan sonra ama analiz bitmeden gelirse v364.3'teki kendiliğinden yenileme başlamıyordu: eşitleme bitmiş, beklenecek söz kalmamıştı. Kayıt da "arşivle yapıldı" diye işaretlendiği için yenilenen sayfa kuponun neden değiştiğini söylemiyordu. Beş bültenlik dört turda 20 kartın 6'sında görüldü.

@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v364.5";
+const APP_VERSION = "v364.6";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -564,10 +564,14 @@ function loadLegacyState() {
     return normalizeState(null);
   }
 }
+// Depolaması kapalı tarayıcıda `window.indexedDB` okumak ya da `open` çağırmak hata fırlatır; o zaman veritabanı yoktur.
+function requestDatabase(name) {
+  try { return window.indexedDB?.open(name, 1) || null; } catch { return null; }
+}
 function openStateDatabase() {
   return new Promise((resolve) => {
-    if (!window.indexedDB) { resolve(null); return; }
-    const request = indexedDB.open("race-analysis-memory", 1);
+    const request = requestDatabase("race-analysis-memory");
+    if (!request) { resolve(null); return; }
     request.onupgradeneeded = () => request.result.createObjectStore("app", { keyPath: "id" });
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => resolve(null);
@@ -583,14 +587,20 @@ let archiveCacheDbPromise = null;
 function openArchiveCacheDatabase() {
   if (archiveCacheDbPromise) return archiveCacheDbPromise;
   archiveCacheDbPromise = new Promise((resolve) => {
-    if (!window.indexedDB) { resolve(null); return; }
-    const request = indexedDB.open(ARCHIVE_CACHE_DB, 1);
+    const request = requestDatabase(ARCHIVE_CACHE_DB);
+    if (!request) { resolve(null); return; }
+    // Yanıt vermeyen IndexedDB (gizli pencere, iOS) ağdan gelecek arşivi de bekletiyordu; önbelleksiz devam edilir.
+    // Geç açılan veritabanı sonraki okuma ve yazmalarda yine kullanılır.
+    window.setTimeout(() => resolve(null), 4000);
     request.onupgradeneeded = () => {
       if (!request.result.objectStoreNames.contains(ARCHIVE_CACHE_STORE)) {
         request.result.createObjectStore(ARCHIVE_CACHE_STORE, { keyPath: "id" });
       }
     };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      resolve(request.result);
+      archiveCacheDbPromise = Promise.resolve(request.result);
+    };
     request.onerror = () => resolve(null);
   });
   return archiveCacheDbPromise;
@@ -908,6 +918,9 @@ function resetBulletinSession() {
   clearStrategySummary();
   renderTrackerRobotBadge();
   renderRankingChangeWarning();
+}
+function showAnalysisEmptyState(visible) {
+  if ($("analysisEmptyState")) $("analysisEmptyState").hidden = !visible;
 }
 function analysisBelongsToActiveBulletin() {
   const session = bulletinSession();
@@ -1240,7 +1253,7 @@ function writeLocalState({ refreshViews = true } = {}) {
         transactionRef = transaction;
         const store = transaction.objectStore("app");
         const currentRequest = store.get("current");
-        currentRequest.onsuccess = () => {
+        const commit = () => {
           // IndexedDB clones the value on put, so the extra JSON round trip only blocked the
           // main thread for large memories (pasted result texts and stored images).
           const outgoingState = normalizeState(compactStateForStorage(state));
@@ -1252,6 +1265,13 @@ function writeLocalState({ refreshViews = true } = {}) {
           // it back, so the stored value is filtered again after merging.
           mergedState = { ...mergedState, outcomes: (Array.isArray(mergedState.outcomes) ? mergedState.outcomes : []).filter((item) => !isArchiveOutcome(item)) };
           store.put({ id: "current", value: mergedState, token });
+        };
+        // Dolu depo `put` içinde de hata fırlatabilir; yakalanmazsa yazma "sürüyor" görünürdü.
+        currentRequest.onsuccess = () => {
+          try { commit(); } catch (error) {
+            window.RaceErrorBoundary?.report?.("memoryWrite", error);
+            try { transaction.abort(); } catch { finish(false); }
+          }
         };
         currentRequest.onerror = () => transaction.abort();
         transaction.oncomplete = () => {
@@ -1581,6 +1601,14 @@ function firebasePasswordAuthMessage(error) {
   return `Giriş tamamlanamadı (${code || "bilinmeyen-hata"}).`;
 }
 
+// Çerezleri kapalı tarayıcıda oturum deposuna erişmek bile hata fırlatır; e-posta girişi onsuz da çalışır.
+function rememberedEmail(change) {
+  try {
+    if (change === null) window.sessionStorage.removeItem("firebaseEmailForSignIn");
+    else if (change) window.sessionStorage.setItem("firebaseEmailForSignIn", change);
+    return window.sessionStorage.getItem("firebaseEmailForSignIn") || "";
+  } catch { return ""; }
+}
 async function initializeFirebaseMemory() {
   const api = await window.RaceRobotFirebaseReady;
   if (!api?.ok) {
@@ -1596,7 +1624,7 @@ async function initializeFirebaseMemory() {
   const emailInput = $("firebaseEmail");
   const submitButton = authForm?.querySelector('button[type="submit"]');
   const emailLinkInUrl = api.isEmailSignInLink(window.location.href);
-  const savedEmail = window.sessionStorage.getItem("firebaseEmailForSignIn") || "";
+  const savedEmail = rememberedEmail();
   if (savedEmail) emailInput.value = savedEmail;
   if (emailLinkInUrl) submitButton.textContent = "Giriş bağlantısını doğrula";
   authForm?.querySelectorAll("input, button").forEach((element) => { element.disabled = false; });
@@ -1606,12 +1634,12 @@ async function initializeFirebaseMemory() {
     try {
       if (api.isEmailSignInLink(window.location.href)) {
         await api.completeEmailSignIn(email, window.location.href);
-        window.sessionStorage.removeItem("firebaseEmailForSignIn");
+        rememberedEmail(null);
         window.history.replaceState({}, document.title, window.location.pathname);
         setFirebaseStatus("Giriş başarılı; hafızanız otomatik eşitleniyor…");
       } else {
         await api.sendEmailSignInLink(email, `${window.location.origin}${window.location.pathname}`);
-        window.sessionStorage.setItem("firebaseEmailForSignIn", email);
+        rememberedEmail(email);
         setFirebaseStatus("E-posta kutunuzu kontrol edin. Bağlantıyı açınca giriş ve eşitleme otomatik tamamlanır.");
       }
     } catch {
@@ -1682,7 +1710,7 @@ async function initializeFirebaseMemory() {
   });
   if (emailLinkInUrl && savedEmail) {
     api.completeEmailSignIn(savedEmail, window.location.href).then(() => {
-      window.sessionStorage.removeItem("firebaseEmailForSignIn");
+      rememberedEmail(null);
       window.history.replaceState({}, document.title, window.location.pathname);
     }).catch(() => {
       setFirebaseStatus("Bağlantı doğrulanamadı. E-posta adresinizi girip yeniden deneyin.", true);
@@ -1795,6 +1823,41 @@ function setResultImageStatus(message, isError = false) {
   status.classList.toggle("error", Boolean(isError));
 }
 
+// PİKSEL SINIRI (v364.6): 48 KB'lık bir PNG 20.000 × 20.000 piksele açılıp ~1,6 GB bellek isteyebilir. Boyut, resim
+// açılmadan dosyanın başlığından okunur. Okunamıyorsa null: karar eskisi gibi resmi açma adımınındır.
+const MAX_IMAGE_PIXELS = 70e6;
+function imageDimensions(bytes) {
+  const at = (index) => bytes[index] ?? 0;
+  const tag = (index, length) => String.fromCharCode(...bytes.slice(index, index + length));
+  const size = (width, height) => (width > 0 && height > 0 ? { width, height } : null);
+  if (tag(1, 3) === "PNG") return size(at(16) * 2 ** 24 + (at(17) << 16) + (at(18) << 8) + at(19), at(20) * 2 ** 24 + (at(21) << 16) + (at(22) << 8) + at(23));
+  if (tag(0, 4) === "RIFF" && tag(8, 4) === "WEBP") {
+    const kind = tag(12, 4);
+    if (kind === "VP8X") return size(1 + at(24) + (at(25) << 8) + (at(26) << 16), 1 + at(27) + (at(28) << 8) + (at(29) << 16));
+    if (kind === "VP8L") return size(1 + at(21) + ((at(22) & 0x3f) << 8), 1 + (at(22) >> 6) + (at(23) << 2) + ((at(24) & 0x0f) << 10));
+    return size(at(26) + ((at(27) & 0x3f) << 8), at(28) + ((at(29) & 0x3f) << 8));
+  }
+  if (at(0) !== 0xff || at(1) !== 0xd8) return null;
+  for (let index = 2; index + 9 < bytes.length;) {
+    if (at(index) !== 0xff) return null;
+    const marker = at(index + 1);
+    if (marker === 0xff) { index += 1; continue; }
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return size((at(index + 7) << 8) + at(index + 8), (at(index + 5) << 8) + at(index + 6));
+    index += 2 + (at(index + 2) << 8) + at(index + 3);
+  }
+  return null;
+}
+async function oversizedImage(file) {
+  const bytes = new Uint8Array(await file.slice(0, 1024 * 1024).arrayBuffer());
+  const size = imageDimensions(bytes);
+  return size && size.width * size.height > MAX_IMAGE_PIXELS ? size : null;
+}
+function hideResultImagePreview() {
+  $("resultsImagePreview").hidden = true;
+  $("resultsImagePreview").removeAttribute("src");
+  if (resultImagePreviewUrl) URL.revokeObjectURL(resultImagePreviewUrl);
+  resultImagePreviewUrl = null;
+}
 function loadImageElement(source) {
   return new Promise((resolve, reject) => {
     const image = new Image();
@@ -2215,7 +2278,7 @@ async function restoreStoredCard(options) {
   activeBulletinId = restoredIdentity.id;
   lastParsedRaces.forEach((race) => { race.bulletinId = activeBulletinId; });
   lastAnalysis = window.RaceBulletinSession?.stampBulletinId?.(predictionsForRun, activeBulletinId) || predictionsForRun;
-  $("analysisEmptyState")?.remove();
+  showAnalysisEmptyState(false);
   // v341 — ÇİZİM AWAIT EDİLEBİLİR: `renderAnalysis` dilimlidir (koşu başına kare). Açılış
   // kuyruğu bu sözü beklerse indeks/hafıza adımları çizimle İÇ İÇE girmez (iki ağır zincir
   // aynı karede buluşmaz). Diğer çağıranlar için davranış aynıdır (dönüş değeri yok sayılır).
@@ -2564,19 +2627,42 @@ function setBoxRecord(id) {
 function cardIdentity(text) {
   return window.RaceErrorBoundary?.guard("cardIdentity", () => bulletinMetadata(text), null) || null;
 }
+// Bozuk Türkçe karakterli metin (KoÅŸu) okunmadan önce kutuda düzeltilir; kaç yerin düzeltildiği okuma kontrolünde yazar.
+let boxEncodingRepairs = 0;
+function repairBoxText(id) {
+  const box = $(id);
+  const repair = box?.value ? window.RaceErrorBoundary?.guard("repairEncoding", () => window.RaceSmartPaste.repairEncoding(box.value), null) : null;
+  if (!repair?.repaired) return 0;
+  box.value = repair.text;
+  if (id === "hamBultenInput") boxEncodingRepairs += repair.repaired;
+  return repair.repaired;
+}
+function textRepairWarnings(split) {
+  const lost = (String($("hamBultenInput")?.value || "").match(/\ufffd/g) || []).length;
+  const withdrawn = split.withdrawn || [];
+  return [
+    boxEncodingRepairs ? `Bülten bozuk Türkçe karakterlerle yapıştırılmıştı; ${boxEncodingRepairs} yer düzeltildi.` : "",
+    lost ? `Bültende okunamayan ${lost} karakter (\ufffd) var; at adları ve “Koşmaz” işaretleri eksik okunmuş olabilir.` : "",
+    withdrawn.length ? `Bültende “çıktı / çekildi” yazan ${withdrawn.length} at koşmaz sayıldı, kupona alınmadı: ${withdrawn.map((horse) => `${horse.raceNo ? `${horse.raceNo}. koşu ` : ""}#${horse.number} ${horse.name}`).join(", ")}.` : ""
+  ].filter(Boolean);
+}
 // Çok satırlı yapıştırma kutudaki verinin üstüne eklenir; tek satırlık düzeltme parçası
 // tarayıcının kendi yapıştırmasıyla imlece girer. Kutu değişmezse sonraki dinleyici çalışmaz.
 function accumulatePaste(event) {
   lastPasteNote = null;
   const box = event.target;
-  const incoming = event.clipboardData?.getData("text/plain") || "";
+  const raw = event.clipboardData?.getData("text/plain") || "";
+  const decoded = window.RaceErrorBoundary?.guard("repairEncoding", () => window.RaceSmartPaste?.repairEncoding(raw), null) || { text: raw, repaired: 0 };
+  const incoming = decoded.text;
+  if (!box.value.trim()) boxEncodingRepairs = 0;
   // Arşiv yapıştırmayla birlikte hazırlanmaya başlar; ilk analiz onu bekler.
   if (incoming.includes("\n") && !archiveCacheLoaded) void requestHistoricalArchiveSync({ deferOutcomes: true });
   if (!window.RaceSmartPaste || !incoming.includes("\n")) return;
   const merged = window.RaceErrorBoundary?.guard("smartPasteMerge", () => window.RaceSmartPaste.accumulate(box.value, incoming, cardIdentity), null);
   if (!merged) return;
   event.preventDefault();
-  lastPasteNote = { ...merged, incoming };
+  boxEncodingRepairs += decoded.repaired;
+  lastPasteNote = { ...merged, incoming, repaired: decoded.repaired };
   box.value = merged.text;
   if (merged.action === "duplicate" || merged.conflict) {
     event.stopImmediatePropagation();
@@ -2700,8 +2786,9 @@ function omniSplitFor(text) {
   if (omniSplitCache.source === source && omniSplitCache.result) return omniSplitCache.result;
   const prepared = window.RaceErrorBoundary?.guard("smartPaste", () => {
     const repaired = window.RaceSmartPaste.repairSplitWeights(source);
-    return { ...window.RaceSmartPaste.splitResults(repaired.text), repaired: repaired.repaired };
-  }, null) || { programText: source, resultText: "", resultRaces: 0, repaired: 0 };
+    const marked = window.RaceSmartPaste.markWithdrawn(repaired.text);
+    return { ...window.RaceSmartPaste.splitResults(marked.text), repaired: repaired.repaired, withdrawn: marked.horses };
+  }, null) || { programText: source, resultText: "", resultRaces: 0, repaired: 0, withdrawn: [] };
   const omni = omniAnalyze(prepared.programText);
   const program = omni?.ok ? omni.programText : prepared.programText;
   const legacy = window.RaceWorkoutBulletin?.splitWorkout?.(program) || { bulletin: program, workoutText: "" };
@@ -2711,7 +2798,8 @@ function omniSplitFor(text) {
     workoutText: String(omni?.workoutText || legacy.workoutText || "").trim(),
     resultText: prepared.resultText,
     resultRaces: prepared.resultRaces,
-    repaired: prepared.repaired
+    repaired: prepared.repaired,
+    withdrawn: prepared.withdrawn
   };
   omniSplitCache = { source, result };
   return result;
@@ -5362,11 +5450,16 @@ function renderKurguCouponsSafe() {
     return;
   }
   const context = couponContext();
+  const unit = parseNumber($("birimInput")?.value);
+  // Kupon kurulamıyorsa önceki bütçenin kuponu özette ve kayıtta yaşamaya devam etmez.
+  if (context.error || !(unit > 0)) {
+    lastCoupons = {};
+    lastPoolCoupons = {};
+  }
   if (context.error) {
     target.innerHTML = `<div class="alert">${escapeHtml(context.error)}</div>`;
     return;
   }
-  const unit = parseNumber($("birimInput")?.value);
   if (!Number.isFinite(unit) || unit <= 0) {
     target.innerHTML = `<div class="alert">Bülten sekmesinde kolon birim fiyatını 0'dan büyük girin.</div>`;
     return;
@@ -5401,7 +5494,10 @@ function renderKurguCouponsSafe() {
     }
     lastCoupons[pool.poolKey] = coupon;
     lastPoolCoupons[pool.poolKey] = { user: coupon };
-    const defaultBudgetNote = hasUserBudget ? "" : `<p class="hint">Bütçe girilmedi; varsayılan ${DEFAULT_COUPON_BUDGET.toFixed(2)} TL ile hesaplandı. Bülten sekmesinden kendi bütçenizi girebilirsiniz.</p>`;
+    const typedBudget = String($("butceInput")?.value ?? "").trim().slice(0, 20);
+    const defaultBudgetNote = hasUserBudget ? "" : typedBudget
+      ? `<p class="alert" data-budget-invalid="1">“${escapeHtml(typedBudget)}” geçerli bir bütçe değil; tutar 0 TL'den büyük olmalı. Kupon varsayılan ${DEFAULT_COUPON_BUDGET.toFixed(2)} TL ile hesaplandı.</p>`
+      : `<p class="hint">Bütçe girilmedi; varsayılan ${DEFAULT_COUPON_BUDGET.toFixed(2)} TL ile hesaplandı. Bülten sekmesinden kendi bütçenizi girebilirsiniz.</p>`;
     return `<section class="kurgu-pool">${defaultBudgetNote}${formatCoupon(coupon, title, pool.legs)}${poolValueMarkup(pool.poolKey)}</section>`;
   }).join("");
   // v345.0 — KASA KORUMA (NO-BET): bir altılıda 4+ dağınık ayak varsa ve banko yoksa kupon ekranının
@@ -5518,7 +5614,7 @@ async function analyze() {
       document.body.style.setProperty("--yr-analysis-progress", `${percent}%`);
       button.textContent = `Koşular analiz ediliyor… ${completed}/${total} · %${percent}`;
     });
-    if (!analysisHadArchive) {
+    if (!analysisHadArchive && lastAnalyzedBulletin) {
       $("bultenUyariAlani")?.insertAdjacentHTML("beforeend", `<p class="alert warning" data-archive-late="1">Arşiv zamanında yüklenemedi; bu analiz at geçmişi olmadan yapıldı. Arşiv gelirse analiz kendiliğinden yenilenir; gelmezse “Analizi başlat”a yeniden basın.</p>`);
     }
   } catch (error) {
@@ -5628,6 +5724,7 @@ async function runAnalysis(onProgress) {
   resetBulletinSession();
   const runToken = analysisRenderToken;
   analysisRestored = false;
+  repairBoxText("hamBultenInput");
   const bulletinRawInput = $("hamBultenInput").value;
   const input = bulletinRawInput.trim();
   // v301: tek kutuda bülten + (varsa) idman bloğu. İdman bloğu ayrıştırmadan ÖNCE ayrılır;
@@ -5677,6 +5774,8 @@ async function runAnalysis(onProgress) {
   // scoring context is built with the right venue, then carry on without it if it is slow.
   const pendingVenue = venueDetection.key === bulletinTextKey(bulletinText) ? venueDetection.pending : null;
   if (pendingVenue) await Promise.race([pendingVenue.catch(() => null), new Promise((resolve) => setTimeout(resolve, 2500))]);
+  // Beklerken kutu temizlendi ya da değişti: eski metin artık analiz edilmez.
+  if ($("hamBultenInput").value.trim() !== input) return;
   // Hipodrom/tarih, idman bloğu ayrılmadan ÖNCE tam metinden okunur: splitWorkout menü/toplantı
   // satırlarını atabildiği için yalnız bülten gövdesinden okumak pisti kaybettiriyordu.
   const venueCandidates = window.RaceParser.parseBulletinVenues?.(input) || [];
@@ -5698,6 +5797,7 @@ async function runAnalysis(onProgress) {
   const knownBulletinIds = new Set(state.bulletins.filter((item) => item.status === "saved").map((item) => item.id));
   const archivedBulletin = archiveBulletin("program", { recordId: boxRecordId, text: input, date: couponDate, city: couponCity, bulletinId: activeBulletinId, budget: $("butceInput")?.value || "", unit: $("birimInput")?.value || "" });
   const parsed = parseRaces(bulletinText, { venue, alreadySplit: true });
+  const printed = window.RaceDataSanity?.printedNumbers?.(parsed.races) || null;
   try {
     const scratchCleanup = window.RaceForeignRace?.applyScratches?.(parsed.races);
     if (scratchCleanup?.removed?.length) parsed.scratchedRemoved = scratchCleanup.removed;
@@ -5725,7 +5825,8 @@ async function runAnalysis(onProgress) {
   }
   // Veri sağlığı bekçisi: yarım koşu, karışmış iki kart ve çift yapıştırılmış koşu kupona ulaşmaz.
   const dataSanity = window.RaceFeatureFlags?.isEnabled?.("dataSanity") === false ? null
-    : window.RaceErrorBoundary?.guard("dataSanity", () => window.RaceDataSanity.inspect({ races: parsed.races, text: bulletinText, foreign: bulletinIsForeign }), null) || null;
+    : window.RaceErrorBoundary?.guard("dataSanity", () => window.RaceDataSanity.inspect({ races: parsed.races, text: bulletinText, foreign: bulletinIsForeign, printed }), null) || null;
+  parsed.warnings = [...new Set([...textRepairWarnings(workoutSplit), ...(parsed.warnings || [])])];
   if (dataSanity) {
     parsed.blockingWarnings = [...new Set([...(parsed.blockingWarnings || []), ...dataSanity.blocking])];
     parsed.warnings = [...new Set([...(parsed.warnings || []), ...dataSanity.warnings])];
@@ -5753,7 +5854,7 @@ async function runAnalysis(onProgress) {
     const horseCount = parsed.races.reduce((total, race) => total + race.horses.length, 0);
     if (verificationTarget) verificationTarget.innerHTML = `<section class="card" role="alert"><h2>Bülten eksik okunmuş olabilir</h2><p>${parsed.races.length} koşu ve ${horseCount} at satırı çözümlendi.</p><ul>${parsed.blockingWarnings.map((message) => `<li>${escapeHtml(message)}</li>`).join("")}</ul><p>Bülteni kontrol edip eksik satırları düzelterek yeniden analiz edin. Eksik veriyle tahmin veya altılı oluşturulmadı.</p></section>`;
     showMessage(warning, "Okuma denetimi eksik veya hatalı at satırı buldu; güvenli olmak için analiz ve kupon üretimi durduruldu.", "error");
-    $("analysisEmptyState")?.remove();
+    showAnalysisEmptyState(false);
     setTab("analiz");
     return;
   }
@@ -5768,6 +5869,10 @@ async function runAnalysis(onProgress) {
   if (!workoutText) {
     await enrichWithWorkouts(parsed.races, couponDate, couponCity, venueIsForeign({ countryCode: venue.countryCode }, []));
   }
+  // HAYALET ANALİZ YOK (v364.6): beklerken bülten temizlendi ya da değiştiyse kart çizilmez, mesaj yazılmaz ve
+  // Kurgu'ya geçilmez. Temizleme ve değiştirme `lastAnalyzedBulletin`i boşaltır.
+  const superseded = () => lastAnalyzedBulletin !== input;
+  if (superseded()) return;
   // v301: yapıştırılan idman bloğu (varsa). Yabancı bültende no-op; hatalar analizi durdurmaz.
   const foreignCard = bulletinIsForeign || venueIsForeign({ countryCode: venue.countryCode }, []);
   if (workoutText) {
@@ -5873,6 +5978,7 @@ async function runAnalysis(onProgress) {
     state.bulletins = state.bulletins.filter((item) => item.id !== "draft-program");
     await saveState();
   }
+  if (superseded()) return;
   if (locallySaved && firebaseAccount && databaseSyncReady) {
     void queueUnknownPedigreeNames(parsed.races)
       .then((queuedAncestors) => {
@@ -5880,10 +5986,14 @@ async function runAnalysis(onProgress) {
       })
       .catch(() => setFirebaseStatus("Bülten ve tahminler kaydedildi ancak bilinmeyen pedigri adları Supabase kuyruğuna yazılamadı.", true));
   }
-  $("analysisEmptyState")?.remove();
+  showAnalysisEmptyState(false);
   const analyzeButton = $("analyzeButton");
   if (analyzeButton) analyzeButton.textContent = "Sonuçlar hazırlanıyor…";
   await renderAnalysis(parsed.races);
+  if (superseded()) {
+    $("kosuSonucAlani")?.removeAttribute("aria-busy");
+    return;
+  }
   const completedCount = parsed.races.filter((race) => race.finished).length;
   const memoryStatus = !locallySaved
     ? "HATA: Analiz üretildi ancak tarayıcı hafızasına yazma doğrulanamadı; yedeği hemen indirin."
@@ -7331,6 +7441,7 @@ async function handleCompareResults() {
   showMessage(target, "Sonuç hafızaya alınıyor ve kayıtlı tahminlerle karşılaştırılıyor…");
   try {
     // En eski tarihten yeniye: bekleyen daha eski sonuçlar, yeni sonuçtan önce işlenir.
+    repairBoxText("sonucluBultenInput");
     const text = $("sonucluBultenInput").value;
     const day = text.trim() ? resultVenueFromText(text).date || $("resultsDateInput").value : "";
     if (day) await processResultQueue({ before: day }).catch(window.RaceErrorBoundary.reported("resultQueue"));
@@ -7644,8 +7755,12 @@ function ensureLearningState() {
 
 function resilientLearningLocalAdapter() {
   const lib = window.RaceLearningStorage;
-  const idb = lib.createIndexedDbAdapter({ indexedDB: window.indexedDB });
-  const ls = lib.createLocalStorageAdapter();
+  // Kapalı depoda adaptör kurulamaz: okuma boş döner, yazma "kaydedilemedi" der.
+  const adapter = (create) => {
+    try { return create(); } catch { return { available: false, get: async () => null, set: async () => false, del: async () => true }; }
+  };
+  const idb = adapter(() => lib.createIndexedDbAdapter({ indexedDB: window.indexedDB }));
+  const ls = adapter(() => lib.createLocalStorageAdapter());
   return {
     name: idb.available ? "indexeddb" : "localstorage",
     available: Boolean(idb.available || ls.available),
@@ -8600,8 +8715,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   const todayLocal = currentLocalDate();
   $("resultsDateInput").value = todayLocal;
   $("manualCouponDate").value = todayLocal;
-  // Kutu temiz başlar: tarayıcının form geri yüklemesi de eski bülteni getiremez.
-  $("hamBultenInput").value = "";
+  // Kutu temiz başlar: tarayıcının form geri yüklemesi de eski bülteni getiremez. İki istisna (index.html açılış
+  // bekçisi): uygulama yüklenirken yapıştırılan bülten ve sürüm/bağlantı yenilemesinden önce analiz edilmemiş bülten.
+  const carriedBulletin = window.RaceBoot?.carried() || "";
+  const earlyBulletin = window.RaceBoot?.typed() ? $("hamBultenInput").value : carriedBulletin;
+  $("hamBultenInput").value = earlyBulletin;
   setBoxRecord("");
   restoreBulletinDraftInputs();
   restoreLatestPredictionTarget();
@@ -8644,6 +8762,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const scheduleBulletinWork = (delay = 300) => {
     clearTimeout(venueDetectTimer);
     venueDetectTimer = window.setTimeout(async () => {
+      repairBoxText("hamBultenInput");
       const text = $("hamBultenInput")?.value || "";
       saveBulletinDraft("program", { text });
       syncVenueFromBulletin(text);
@@ -8847,6 +8966,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
   $("sonucluBultenInput")?.addEventListener("input", () => {
+      repairBoxText("sonucluBultenInput");
       scheduleResultVenueSync();
       scheduleResultDraft();
   });
@@ -8891,12 +9011,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     state.bulletins = state.bulletins.filter((item) => item.id !== "draft-program");
     clearTimeout(bulletinSaveTimer);
     void saveState({ updateViews: false });
+    boxEncodingRepairs = 0;
     invalidateAnalyzedCoupon({ immediate: true });
+    // Oturum yukarıda sıfırlandığı için o çağrı ekranı çizmez; Kurgu ve Analiz boş kalmayıp "önce bülten ekleyin"e döner.
+    renderInvalidatedBulletin();
+    showAnalysisEmptyState(true);
   });
   $("omniPasteBadges")?.addEventListener("click", (event) => {
     const incoming = lastPasteNote?.incoming;
+    const repaired = lastPasteNote?.repaired || 0;
     if (!event.target.closest("[data-keep-new]") || !incoming) return;
     lastPasteNote = null;
+    boxEncodingRepairs = repaired;
     setBoxRecord("");
     $("hamBultenInput").value = window.RaceSmartPaste.accumulate("", incoming).text;
     previousBulletinText = $("hamBultenInput").value;
@@ -8911,12 +9037,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    if (!/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size > 15 * 1024 * 1024) {
+    const unsupported = !/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size > 15 * 1024 * 1024;
+    const huge = unsupported ? null : await oversizedImage(file).catch(() => null);
+    if (unsupported || huge) {
       selectedResultImage = null;
       storedResultImage = null;
       $("readResultsImageButton").disabled = true;
-      $("resultsImagePreview").hidden = true;
-      setResultImageStatus("JPG, PNG veya WebP biçiminde ve 15 MB’tan küçük bir görsel seçin.", true);
+      hideResultImagePreview();
+      setResultImageStatus(huge
+        ? `Görsel çok büyük (${huge.width} × ${huge.height} piksel); telefonun belleğini doldurmamak için açılmadı. En çok 70 megapiksellik bir görsel seçin.`
+        : "JPG, PNG veya WebP biçiminde ve 15 MB’tan küçük bir görsel seçin.", true);
       return;
     }
     selectedResultImage = file;
@@ -8943,6 +9073,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (error) {
       selectedResultImage = null;
       storedResultImage = null;
+      hideResultImagePreview();
       setResultImageStatus(error instanceof Error ? error.message : "Fotoğraf hafızaya kaydedilemedi.", true);
     }
   });
@@ -9006,6 +9137,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     (toolsContent || learningContent).append(memoryPanel);
   }
   setBootStep("● Hazır", 100);
+  window.RaceBoot?.ready();
+  if (earlyBulletin.trim()) {
+    scheduleBulletinWork(0);
+    if (earlyBulletin.includes("\n")) autoAnalyzeTimer = window.setTimeout(tryAutoAnalyze, 200);
+  }
   if (restoreFailed) {
     const appStatus = $("appStatus");
     if (appStatus) {
@@ -9067,7 +9203,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     let controlled = Boolean(navigator.serviceWorker.controller);
     let reloading = false;
     const reloadWhenIdle = () => {
+      // Analiz edilmemiş bülten yenilemeden sonra kutuya geri konur; saklanamıyorsa sayfa onun üstüne yenilenmez.
+      const text = $("hamBultenInput")?.value || "";
+      const pendingText = text.trim() && text.trim() !== lastAnalyzedBulletin;
       if (pendingRetryRunning || analysisInProgress || resultComparisonInProgress || learningUpdateRunning) window.setTimeout(reloadWhenIdle, 1000);
+      else if (pendingText && !window.RaceBoot?.carry(text)) window.setTimeout(reloadWhenIdle, 5000);
       else location.reload();
     };
     navigator.serviceWorker.addEventListener("controllerchange", () => {
@@ -9091,6 +9231,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         checkForUpdate();
         activateWaiting();
         window.addEventListener("online", checkForUpdate);
+        // Hiç gizlenmeyen sekme (masaüstünde açık bırakılan) yeni sürümü ancak yenilenince görüyordu.
+        window.setInterval(checkForUpdate, 30 * 60 * 1000);
         document.addEventListener("visibilitychange", () => {
           if (document.visibilityState === "visible") checkForUpdate();
         });

@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "ca1921a630f5095d82a9a73b0039d84bdad4d1fa0032e6533540d45ec351ccdb",
-    "index.html": "c19473d1d654f049a157d7f63dbb3292c44ac03dc3b661dc406dd76c349b034d",
+    "index.html": "b554335a9e9d631d0ee5c2c5284e13948716a1b1295632e27e657420d9ffc8d4",
     "lib/active-track.js": "4ef9d4c8b57d087cc40c7bf7c24c1379edc5451df725467640aeecf7143cccc4",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "89a7bb56302a9957eb110c160665451881baf24ad504048b6a77d20c8a71f224",
@@ -104,7 +104,7 @@
     "lib/coupon-self-audit.js": "a03b57401ee5769e0977d485887adce79a5649839f9eb6344c966d5925c863e4",
     "lib/criteria-report.js": "399d3acd5eda93776ee368c52e1e979c258c8db548b29edd872d18f6f73afaf3",
     "lib/data-fallback.js": "e5bf0f26c2ecc23e8d2b589b24722e36e70e84ced9c07162696c55bb5d9a261f",
-    "lib/data-sanity-bot.js": "402714b5865475180a320a2da7961a363f617538e59f1b8daa2ee5f6391a1998",
+    "lib/data-sanity-bot.js": "611e27a28f0451374e27f21f85c986f81e2f5e56082d88d36d76b6dadf0c9c79",
     "lib/distance-weight-tracker.js": "5d2064d18d2780dd8170e643bab4d9db698eda472e08c1b19d14baceb346013f",
     "lib/dosage-live.js": "098df2103380796c4146d0396a5fcbc343bb0102f2d3fdc01606926945d7dca1",
     "lib/edge-leg-guard.js": "93388669f7bef4f61cb86fa0e229589f70e7d7b654574e8f30930d86669a426c",
@@ -194,7 +194,7 @@
     "lib/sire-profiles.js": "1ce4fd9c6dacb44908364043d3ba8fb4b602e210f3416d3530f065f57049e5b8",
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
     "lib/six-leg-plan-backtest.js": "298a2256a92bda4536a542d9e412861057b5b6f3af7c047038a2a50f090e321e",
-    "lib/smart-paste.js": "910be34b996ba1a7cc15f36f7d6ee73c210cf0d9174c4ed1db4118ad87e76fbf",
+    "lib/smart-paste.js": "8ab3aa08d5a83bd78ec776eb920a88357b3b221a2171f1f18e1f481282545677",
     "lib/start-experience.js": "8188bf76a3224750116bd54d2ce872b5750919479081b32a70ca093d93e9dac8",
     "lib/state-schema.js": "f222515253a79272a697ed4ba542275e0c99e33bbb48af0c54181572455098d2",
     "lib/statistics.js": "25285eb8ee91a662aa651a271e67e9d227e7cc0175eaae1f13be1360d7ab9b64",
@@ -223,12 +223,12 @@
     "lib/workout-bulletin.js": "dd62ebe70123b0f98ad516808dda0f87e61b6f5db1db511c7ea9fe867c4189c2",
     "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
     "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
-    "manifest.webmanifest": "4e9a6b530ddbf80768385257e4a0b875a18b248a1a4530f5215b7a346cb364ed",
+    "manifest.webmanifest": "1cab7e58dd0c1199d4fbbdfc3b92e82090165be27ebb9d9f368e8f817247f11e",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
     "package.json": "c7753c784b26889cb632f3d9091d5a5b6869c55e5adae4556d9f6fbf47c422cb",
     "parser.js": "6b1fe3fe3e72c9a72644814b65c3f8af9835ce2db23816306df1c816d8cc6c13",
     "scoring.js": "03d469df27775bd9d7aea8d3cc7d65156b51f249fa8fce84c3884b7e350fe7dc",
-    "script.js": "8e2edf213f84b9a72409ec0b5224aa71bd66645d87b055f9efc1bb211ed96270",
+    "script.js": "174192a53da777803e66d4c2cf0f505d80af3d54059c1992d10fd98547cdc915",
     "scripts/blind-backtest.js": "a419f1c8e16ca2ab93040d1260b1afb9f7cdb5fee084fb67f1697190c01bcd1e",
     "scripts/blind-bulletins.js": "0506e3bb3e14cdedf4e3ef683ddb2f24a46d4b30177103a536cb041142c8cae5",
     "scripts/blind-gate.js": "58e765b4df48ae2ad21b89bd115d17984778567f7555cb2a9ce1ce723aad6eba",
@@ -259,7 +259,7 @@
     "scripts/win-model/data.js": "c1cc73dd5fbe0ae51d4141a42676867ec3993c4f1c06bc0073fe915b2f853e4f",
     "scripts/win-model/train.js": "1ddbe36023d3547af45c8362fb54bc4ead116b0c9022d1ddabbf2d1bf24ea545",
     "scripts/workout-status.js": "c04260c1352585a9ac4380d77c2021c683f26baf6d98bf3fe5cb18e1cc142d7a",
-    "service-worker.js": "7936520a8de1c045c29672759625d781f6610eb242d59d45ce1c607760df4e66",
+    "service-worker.js": "cc7bff04a6fb064c690657b19e1546a0a59d8800e88906b5864b28359bb36736",
     "src/engine/v309/ambushValueRobot.ts": "42c7a7ae2c95ddd2a13884139bc4674c07fe49c4e911f6e295f1a63afb7b0b5f",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -12479,6 +12479,48 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-31",
       "reason": "v364.5: analiz sürerken gelen yarış arşivi de kuponu yeniler; arşiv ucu Supabase'i en çok 5 saniye bekler; sürüm damgaları"
+    },
+    {
+      "file": "index.html",
+      "sha256": "b554335a9e9d631d0ee5c2c5284e13948716a1b1295632e27e657420d9ffc8d4",
+      "approvedBy": "Kullanici talebi (kaos denetimi), Claude Code uyguladi",
+      "date": "2026-12-31",
+      "reason": "v364.6: kaos denetimi onarımları — açılışta kesilen internet, bozuk Türkçe karakter, ÇIKTI işareti, hayalet analiz, eksik koşu uyarısı, mobil taşma, dev görsel, kapalı/dolu depolama, sürüm geçişi; puan, olasılık, kupon ve 31 çekirdek dosya değişmedi"
+    },
+    {
+      "file": "lib/data-sanity-bot.js",
+      "sha256": "611e27a28f0451374e27f21f85c986f81e2f5e56082d88d36d76b6dadf0c9c79",
+      "approvedBy": "Kullanici talebi (kaos denetimi), Claude Code uyguladi",
+      "date": "2026-12-31",
+      "reason": "v364.6: kaos denetimi onarımları — açılışta kesilen internet, bozuk Türkçe karakter, ÇIKTI işareti, hayalet analiz, eksik koşu uyarısı, mobil taşma, dev görsel, kapalı/dolu depolama, sürüm geçişi; puan, olasılık, kupon ve 31 çekirdek dosya değişmedi"
+    },
+    {
+      "file": "lib/smart-paste.js",
+      "sha256": "8ab3aa08d5a83bd78ec776eb920a88357b3b221a2171f1f18e1f481282545677",
+      "approvedBy": "Kullanici talebi (kaos denetimi), Claude Code uyguladi",
+      "date": "2026-12-31",
+      "reason": "v364.6: kaos denetimi onarımları — açılışta kesilen internet, bozuk Türkçe karakter, ÇIKTI işareti, hayalet analiz, eksik koşu uyarısı, mobil taşma, dev görsel, kapalı/dolu depolama, sürüm geçişi; puan, olasılık, kupon ve 31 çekirdek dosya değişmedi"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "1cab7e58dd0c1199d4fbbdfc3b92e82090165be27ebb9d9f368e8f817247f11e",
+      "approvedBy": "Kullanici talebi (kaos denetimi), Claude Code uyguladi",
+      "date": "2026-12-31",
+      "reason": "v364.6: kaos denetimi onarımları — açılışta kesilen internet, bozuk Türkçe karakter, ÇIKTI işareti, hayalet analiz, eksik koşu uyarısı, mobil taşma, dev görsel, kapalı/dolu depolama, sürüm geçişi; puan, olasılık, kupon ve 31 çekirdek dosya değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "174192a53da777803e66d4c2cf0f505d80af3d54059c1992d10fd98547cdc915",
+      "approvedBy": "Kullanici talebi (kaos denetimi), Claude Code uyguladi",
+      "date": "2026-12-31",
+      "reason": "v364.6: kaos denetimi onarımları — açılışta kesilen internet, bozuk Türkçe karakter, ÇIKTI işareti, hayalet analiz, eksik koşu uyarısı, mobil taşma, dev görsel, kapalı/dolu depolama, sürüm geçişi; puan, olasılık, kupon ve 31 çekirdek dosya değişmedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "cc7bff04a6fb064c690657b19e1546a0a59d8800e88906b5864b28359bb36736",
+      "approvedBy": "Kullanici talebi (kaos denetimi), Claude Code uyguladi",
+      "date": "2026-12-31",
+      "reason": "v364.6: kaos denetimi onarımları — açılışta kesilen internet, bozuk Türkçe karakter, ÇIKTI işareti, hayalet analiz, eksik koşu uyarısı, mobil taşma, dev görsel, kapalı/dolu depolama, sürüm geçişi; puan, olasılık, kupon ve 31 çekirdek dosya değişmedi"
     }
   ]
 }
