@@ -63,7 +63,18 @@ test('uygulama: bozuk bülten kupona ulaşmaz, sağlam bülten kupon verir', asy
   const app = session(new Map());
   t.after(() => app.close());
   await app.boot();
-  for (const [text, reason] of [[CUT, 'yarım okunmuş'], [MIXED, 'iki ayrı kart'], [TWICE, 'aynı atlar']]) {
+  // v365: yarım koşu tek başına ayrılır; öbür koşular analiz edilir ama o koşudan geçen altılı kurulmaz.
+  await app.analyze(CUT);
+  assert.deepEqual(app.json('lastAnalysis.map((race) => race.no)'), [1, 2, 3, 5, 6, 7]);
+  assert.match(app.byId('dogrulamaRaporuAlani').innerHTML, /4\. koşu yarım okunmuş/);
+  assert.doesNotMatch(app.byId('kurguCoupons').innerHTML, /Ayak - Koşu/, 'yarım koşudan geçen kupon yok');
+  // Ayrıştırıcı robot kapalıyken eski davranış: bütün analiz durur.
+  app.evaluate('RaceFeatureFlags.setFlag("bulletinNormalizer", false); omniSplitCache = { source: null, result: null }');
+  await app.analyze(CUT);
+  assert.equal(app.json('lastAnalysis.length'), 0);
+  assert.match(app.byId('dogrulamaRaporuAlani').innerHTML, /yarım okunmuş/);
+  app.evaluate('RaceFeatureFlags.setFlag("bulletinNormalizer", true); omniSplitCache = { source: null, result: null }');
+  for (const [text, reason] of [[MIXED, 'iki ayrı kart'], [TWICE, 'aynı atlar']]) {
     await app.analyze(text);
     assert.equal(app.json('lastAnalysis.length'), 0, reason);
     assert.ok(app.byId('dogrulamaRaporuAlani').innerHTML.includes(reason), reason);

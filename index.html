@@ -213,6 +213,13 @@
     .bulletin-status-strip .strip-ok{color:var(--green)}
     .bulletin-status-strip .strip-warn{color:#ffb648;font-weight:700}
     .bulletin-status-strip .strip-info{color:var(--muted)}
+    .parser-robot{margin:8px 0 0;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);font-size:12px;line-height:1.45;color:var(--text);overflow-wrap:anywhere}
+    .parser-robot[hidden]{display:none}
+    .parser-robot p{margin:0 0 6px}
+    .parser-robot ul{margin:4px 0 6px;padding-left:18px}
+    .parser-robot #ayristiriciUyari{color:#ffb648}
+    .parser-robot summary{cursor:pointer;padding:6px 0}
+    .parser-robot #temizCikti{margin:0 0 8px;padding:8px;max-height:260px;white-space:pre;overflow:auto;border:1px solid var(--line);border-radius:8px;font-size:11px}
     .bulletin-status-strip[data-state="error"]{border-color:#69393e;background:#321d24}
     .partial-mode{border-color:#66552f;background:#2a2416}
     .partial-mode h3{color:#ffe3a1}
@@ -509,6 +516,13 @@
         <div id="bultenDogrulamaSeridi" class="bulletin-status-strip" role="status" aria-live="polite" data-state="empty">Bülten bekleniyor…</div>
         <p id="omniPasteBadges" class="hint" data-omni-paste="1" role="status" aria-live="polite">Bülten bekleniyor…</p>
         <p id="omniPasteHint" class="hint" data-omni-hint="1" hidden>İpucu: R19/R20/R25 derin analizi için TJK 'Detaylı At Karşılaştırma', 'İdman' ve 'At Karşılaştırma' tablolarını da aynı kutuya üst üste yapıştırabilirsiniz.</p>
+        <div id="ayristiriciRobot" class="parser-robot" hidden>
+          <p id="ayristiriciDurum" role="status" aria-live="polite"></p>
+          <ul id="ayristiriciUyari" hidden></ul>
+          <details id="ayristiriciDetay" hidden><summary>Neyi nasıl düzeltti?</summary><ul id="ayristiriciListe"></ul></details>
+          <details id="temizCiktiKutusu"><summary>Temiz çıktıyı göster</summary><pre id="temizCikti" tabindex="0" role="region" aria-label="Ayrıştırılmış temiz bülten"></pre></details>
+          <button class="btn secondary" id="temizCiktiKopyala" type="button">Temiz Çıktı Kopyala</button>
+        </div>
         <div id="bultenOnizleme"></div>
         <div class="bulletin-budget">
           <label class="control" for="butceInput"><small>Kupon bütçesi (TL)</small><input id="butceInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 80"></label>
@@ -874,6 +888,7 @@
   <script src="/lib/loss-scorecard.js"></script>
   <script src="/lib/omni-paste-parser.js"></script>
   <script src="/lib/smart-paste.js"></script>
+  <script src="/lib/bulletin-normalizer.js"></script>
   <script src="/lib/race-type-lock.js"></script>
   <script src="/lib/learning-rotation.js"></script>
   <script src="/lib/learning-storage.js"></script>
@@ -890,6 +905,6 @@
   <script src="/lib/live-chain.js"></script>
   <script src="/lib/race-day.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v364.6</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v365.0</div>
 </body>
 </html>

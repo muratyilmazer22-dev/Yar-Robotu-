@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v364.6";
+const APP_VERSION = "v365.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -2640,7 +2640,10 @@ function repairBoxText(id) {
 function textRepairWarnings(split) {
   const lost = (String($("hamBultenInput")?.value || "").match(/\ufffd/g) || []).length;
   const withdrawn = split.withdrawn || [];
+  const report = split.normalizer?.report;
   return [
+    report?.changed && report.rows ? `Akıllı Ayrıştırıcı Robot: ${window.RaceBulletinNormalizer.summary(report)}.` : "",
+    ...normalizerNotices(split),
     boxEncodingRepairs ? `Bülten bozuk Türkçe karakterlerle yapıştırılmıştı; ${boxEncodingRepairs} yer düzeltildi.` : "",
     lost ? `Bültende okunamayan ${lost} karakter (\ufffd) var; at adları ve “Koşmaz” işaretleri eksik okunmuş olabilir.` : "",
     withdrawn.length ? `Bültende “çıktı / çekildi” yazan ${withdrawn.length} at koşmaz sayıldı, kupona alınmadı: ${withdrawn.map((horse) => `${horse.raceNo ? `${horse.raceNo}. koşu ` : ""}#${horse.number} ${horse.name}`).join(", ")}.` : ""
@@ -2658,7 +2661,7 @@ function accumulatePaste(event) {
   // Arşiv yapıştırmayla birlikte hazırlanmaya başlar; ilk analiz onu bekler.
   if (incoming.includes("\n") && !archiveCacheLoaded) void requestHistoricalArchiveSync({ deferOutcomes: true });
   if (!window.RaceSmartPaste || !incoming.includes("\n")) return;
-  const merged = window.RaceErrorBoundary?.guard("smartPasteMerge", () => window.RaceSmartPaste.accumulate(box.value, incoming, cardIdentity), null);
+  const merged = window.RaceErrorBoundary?.guard("smartPasteMerge", () => window.RaceSmartPaste.accumulate(box.value, incoming, cardIdentity, { fragments: normalizerEnabled() }), null);
   if (!merged) return;
   event.preventDefault();
   boxEncodingRepairs += decoded.repaired;
@@ -2742,11 +2745,62 @@ async function learnPastedResults(resultText) {
   }
   return true;
 }
+// Ayrıştırıcı robotun ne yaptığını Bülten sekmesinde gösterir. Temiz çıktı yalnız istenince üretilir.
+// Aynı metin için şerit birkaç kez çizilir; kullanıcının açtığı kutu o sırada kapanmaz.
+let parserRobotText = null;
+function renderParserRobot(raw) {
+  const panel = $("ayristiriciRobot");
+  if (!panel) return;
+  if (raw === parserRobotText) return;
+  parserRobotText = raw;
+  const split = String(raw || "").trim() ? omniSplitFor(raw) : null;
+  const report = split?.normalizer?.report;
+  const text = report ? window.RaceBulletinNormalizer.summary(report) : "";
+  panel.hidden = !text;
+  const box = $("temizCiktiKutusu");
+  if (box) box.open = false;
+  if ($("temizCikti")) $("temizCikti").textContent = "";
+  if (!text) return;
+  const items = (list) => list.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+  const notices = normalizerNotices(split);
+  $("ayristiriciDurum").innerHTML = `<strong>Akıllı Ayrıştırıcı Robot:</strong> ${escapeHtml(text)}.`;
+  $("ayristiriciUyari").innerHTML = items(notices);
+  $("ayristiriciUyari").hidden = !notices.length;
+  $("ayristiriciDetay").hidden = !report.details.length;
+  $("ayristiriciListe").innerHTML = items(report.details);
+}
+function cleanBulletinText() {
+  const raw = $("hamBultenInput")?.value || "";
+  const normalizer = raw.trim() ? omniSplitFor(raw).normalizer : null;
+  return normalizer ? window.RaceErrorBoundary?.guard("cleanBulletin", () => normalizer.clean(), "") || "" : "";
+}
+async function copyPlainText(text) {
+  const fallback = () => {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const copied = document.execCommand("copy");
+    area.remove();
+    return copied;
+  };
+  if (!navigator.clipboard?.writeText) return fallback();
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return fallback();
+  }
+}
 function updateBulletinStatusStrip() {
   const strip = $("bultenDogrulamaSeridi");
   if (!strip) return;
   const raw = $("hamBultenInput")?.value || "";
   updateOmniPasteBadges(raw);
+  window.RaceErrorBoundary?.guard("parserRobot", () => renderParserRobot(raw), null);
   if (!raw.trim()) {
     strip.dataset.state = "empty";
     strip.textContent = "Bülten bekleniyor…";
@@ -2780,6 +2834,16 @@ function omniAnalyze(text) {
 // v336 — TEK KUTU AYRIMI MEMOİZE: `splitWorkout` büyük TJK kopyasında (300 KB) ~190 ms sürüyor
 // ve yapıştırma sırasında aynı metin için 4 kez çağrılıyordu (idman bloğu + program gövdesi).
 // Sonuç metne bağlı olarak bir kez hesaplanır; dönen nesne yalnızca okunur.
+// v365 — AYRIŞTIRICI ROBOT: kaymış sütunları, bölünmüş satırları ve parçalı koşuları çekirdek parser'dan önce düzeltir.
+// Metin zaten düzgünse baytı baytına aynı döner; robot çalışamazsa metin olduğu gibi parser'a gider.
+const normalizerEnabled = () => Boolean(window.RaceBulletinNormalizer) && window.RaceFeatureFlags?.isEnabled?.("bulletinNormalizer") !== false;
+function normalizeBulletin(text) {
+  if (!normalizerEnabled()) return null;
+  const parse = (value) => window.RaceParser.parseRacesDetailed(window.RaceForeignRace?.mergeAgfContinuationLines?.(value) || value);
+  return window.RaceErrorBoundary?.guard("bulletinNormalizer", () => window.RaceBulletinNormalizer.normalize(text, { parse }), null) || null;
+}
+// Analizi durdurmayan bilgi: hangi koşu bültende yok, hangisi yarım kaldığı için ayrıldı.
+const normalizerNotices = (split) => (split?.normalizer ? window.RaceBulletinNormalizer.notices(split.normalizer.report) : []);
 let omniSplitCache = { source: null, result: null };
 function omniSplitFor(text) {
   const source = String(text || "");
@@ -2789,8 +2853,10 @@ function omniSplitFor(text) {
     const marked = window.RaceSmartPaste.markWithdrawn(repaired.text);
     return { ...window.RaceSmartPaste.splitResults(marked.text), repaired: repaired.repaired, withdrawn: marked.horses };
   }, null) || { programText: source, resultText: "", resultRaces: 0, repaired: 0, withdrawn: [] };
-  const omni = omniAnalyze(prepared.programText);
-  const program = omni?.ok ? omni.programText : prepared.programText;
+  const normalizer = normalizeBulletin(prepared.programText);
+  const programText = normalizer?.text || prepared.programText;
+  const omni = omniAnalyze(programText);
+  const program = omni?.ok ? omni.programText : programText;
   const legacy = window.RaceWorkoutBulletin?.splitWorkout?.(program) || { bulletin: program, workoutText: "" };
   const result = {
     omni,
@@ -2799,7 +2865,8 @@ function omniSplitFor(text) {
     resultText: prepared.resultText,
     resultRaces: prepared.resultRaces,
     repaired: prepared.repaired,
-    withdrawn: prepared.withdrawn
+    withdrawn: prepared.withdrawn,
+    normalizer
   };
   omniSplitCache = { source, result };
   return result;
@@ -5125,8 +5192,13 @@ function couponContext() {
     if (venue.countryCode) race.countryCode = venue.countryCode;
   });
   const sortedRaces = [...parsed.races].sort((a, b) => a.no - b.no);
+  // Okunmayan koşular yerini korur: altılı, bültende yazmayan başka bir altı koşuya kaydırılmaz.
+  const { normalizer } = omniSplitFor(input);
+  const absent = normalizer ? window.RaceBulletinNormalizer.absentRaces(normalizer.report).filter((no) => !sortedRaces.some((race) => race.no === no)) : [];
+  const poolRaces = absent.length ? [...sortedRaces, ...absent.map((no) => ({ no, horses: [] }))].sort((a, b) => a.no - b.no) : sortedRaces;
+  const poolText = normalizer?.report.changed ? normalizer.pools : input;
   const poolPlan = typeof window.CouponOptimizer.getPoolPlan === "function"
-    ? window.CouponOptimizer.getPoolPlan(sortedRaces, input)
+    ? window.CouponOptimizer.getPoolPlan(poolRaces, poolText)
     : window.CouponOptimizer.getPoolStarts(sortedRaces, input).map((start, index) => ({ start, ordinal: index + 1 }));
   if (!poolPlan.length) {
     return { error: "Bültenden altılı başlangıç koşusu belirlenemedi." };
@@ -5829,7 +5901,10 @@ async function runAnalysis(onProgress) {
   parsed.warnings = [...new Set([...textRepairWarnings(workoutSplit), ...(parsed.warnings || [])])];
   if (dataSanity) {
     parsed.blockingWarnings = [...new Set([...(parsed.blockingWarnings || []), ...dataSanity.blocking])];
-    parsed.warnings = [...new Set([...(parsed.warnings || []), ...dataSanity.warnings])];
+    // Eksik koşuların hepsini ayrıştırıcı robot söylediyse aynı uyarı ikinci kez yazılmaz.
+    const absent = window.RaceBulletinNormalizer?.absentRaces(workoutSplit.normalizer?.report) || [];
+    const told = (message) => message.includes("koşu bültende yok") && (message.split("koşu bültende yok")[0].match(/\d+/g) || []).every((no) => absent.includes(Number(no)));
+    parsed.warnings = [...new Set([...(parsed.warnings || []), ...dataSanity.warnings.filter((message) => !told(message))])];
   }
   if (!parsed.races.length) {
     state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? { ...item, analysisStatus: "parse-failed", analyzedAt: new Date().toISOString(), updatedAt: new Date().toISOString() } : item);
@@ -9016,6 +9091,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Oturum yukarıda sıfırlandığı için o çağrı ekranı çizmez; Kurgu ve Analiz boş kalmayıp "önce bülten ekleyin"e döner.
     renderInvalidatedBulletin();
     showAnalysisEmptyState(true);
+  });
+  $("temizCiktiKutusu")?.addEventListener("toggle", (event) => {
+    if (event.target.open) $("temizCikti").textContent = cleanBulletinText();
+  });
+  $("temizCiktiKopyala")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    const text = cleanBulletinText();
+    const copied = text ? await copyPlainText(text).catch(() => false) : false;
+    button.textContent = copied ? "Kopyalandı" : "Kopyalanamadı";
+    window.setTimeout(() => { button.textContent = "Temiz Çıktı Kopyala"; }, 1500);
   });
   $("omniPasteBadges")?.addEventListener("click", (event) => {
     const incoming = lastPasteNote?.incoming;
