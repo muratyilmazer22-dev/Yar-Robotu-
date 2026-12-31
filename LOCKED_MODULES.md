@@ -1,4 +1,4 @@
-# Kilitli Modüller — v364.2
+# Kilitli Modüller — v364.3
 
 Hangi dosyanın ne yaptığı, neyin kilitli olduğu ve değişikliğin hangi kapıdan geçtiği. Eski sürümlerin
 kilit notları: [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md) ve bu dosyanın git geçmişi.

@@ -1,6 +1,12 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v364.2)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v364.3)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v364.3 — YAVAŞ ARŞİV DE KUPONU DEĞİŞTİRMEZ, 2026-12-31
+- **Kusur (v364.2 canlı doğrulamasında bulundu).** Yayından hemen sonra beş bülten birlikte açılınca beşinin de kuponu F5'ten sonra değişti ya da geç geldi. Sunucu soğuktu, Supabase zaman aşımına uğradı ve arşiv 8 saniyelik beklemeyi geçti: ilk kupon at geçmişi olmadan, yenilenen kupon arşivle kuruldu.
+- **Onarım.** `reanalyzeWhenArchiveArrives`: arşiv analizden sonra gelirse aynı bülten bir kez daha analiz edilir, açık sekme korunur, ekranda söylenir. Bülten kutusu değiştiyse ya da bu tahminin sonucu girildiyse dokunulmaz. Arşiv gelmeden yenilenen sayfa kuponun neden değiştiğini yazar (`withoutArchive`). Cihazda arşiv yoksa Bülten ve Kurgu ekranında "hazırlanıyor" yazar.
+- **Eksik arşiv.** Supabase'e ulaşılamayınca sunucu yalnız yerleşik dosyayı döndürüyor (2.067 yerine 2.008 koşu); bu yanıt CDN'de 5 dakika, cihazda 6 saat kalıyordu. Artık Supabase 4 saniyede yanıt vermezse dosya hemen döner (12 saniye bekliyordu, tarayıcı isteği 10 saniyede bırakıyordu), yanıt CDN'de 30 saniye durur, cihazdaki kopya yalnız F5 için kullanılır. Sayfalardan biri Supabase'siz dönünce iki kez gelen koşu bir kez sayılır.
+- Puan, olasılık, kupon kuralı ve 31 çekirdek dosya değişmedi. Test: `tests/v364-3-late-archive.test.js`.
 
 ## v364.2 — F5 KUPONU DEĞİŞTİRMEZ, 2026-12-31
 - **Kaynak.** Canlı sitede gerçek tarayıcıyla yapılan stres testi (yenileme, yarım veri, yerli/yabancı fiyat, çevrimdışı, yedek, konsol). Fiyat, 150 TL sınırı, çevrimdışı açılış ve yedekleme geçti; sekiz kusur çıktı.
