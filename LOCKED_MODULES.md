@@ -1,4 +1,4 @@
-# Kilitli Modüller — v364.6
+# Kilitli Modüller — v365.0
 
 Hangi dosyanın ne yaptığı, neyin kilitli olduğu ve değişikliğin hangi kapıdan geçtiği. Eski sürümlerin
 kilit notları: [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md) ve bu dosyanın git geçmişi.
@@ -56,6 +56,7 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `tests/v364-closed-loop.test.js` | Bülten → analiz → sonuç → hafıza → bir sonraki bültenin olasılığı |
 | `tests/v364-result-formats.test.js` | Dokuz sonuç biçimi, resmî yerli ve yabancı kart |
 | `tests/v364-cloud-resilience.test.js` | Bulut uykusu, internet kesintisi, iki cihaz |
+| `tests/v365-bulletin-normalizer.test.js` | Ayrıştırıcı robot: 18 bozulma türünde yanlış hücre 0, kayıp at 0; sağlam metin değişmez; eksik koşudan kupon geçmez |
 | `tests/v364-6-chaos-repairs.test.js` | Açılışta kesinti, bozuk karakter, ÇIKTI işareti, hayalet analiz, dev görsel, kapalı depolama |
 | `tests/v355-value-ladder.test.js` | İki zorunlu tek, en iyi dağılım, KURAL A |
 | `tests/v350-blind-domestic.test.js`, `tests/v350-blind-foreign.test.js` | Tam arşivde v363.0'ın altına inmeme |

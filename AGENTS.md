@@ -5,8 +5,9 @@ sürüm ve geçerli kurallar durur. Eski sürümlerin ayrıntısı ve bütün ö
 [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md). Bir fikri denemeden önce orada ara: ağırlık,
 pist, sıklet, pace, Kelly, Monte Carlo, kan hattı gibi pek çok fikir ölçülüp reddedildi.
 
-## Current state (v364.6 · TEK MOTOR: OLASILIK + BİLGİ TABANI + USTA STRATEJİ ÖZETİ, 2026-12-31)
-- Cache: `race-analysis-shell-v364.6`; rozet **v364.6**; `APP_VERSION` **v364.6**; manifest `version` 364.6. Sekmeler: **Bülten · Kurgu · Analiz · Sonuç**. AI Lab, Dedektif, Voltron, Astra, Şef ve Muhakeme Ortağı kullanıcı isteğiyle koddan silindi; geri eklenmez.
+## Current state (v365.0 · TEK MOTOR: OLASILIK + BİLGİ TABANI + USTA STRATEJİ ÖZETİ, 2026-12-31)
+- Cache: `race-analysis-shell-v365.0`; rozet **v365.0**; `APP_VERSION` **v365.0**; manifest `version` 365.0. Sekmeler: **Bülten · Kurgu · Analiz · Sonuç**. AI Lab, Dedektif, Voltron, Astra, Şef ve Muhakeme Ortağı kullanıcı isteğiyle koddan silindi; geri eklenmez.
+- **Akıllı Ayrıştırıcı Robot (v365.0).** `lib/bulletin-normalizer.js`, kilitli `parser.js`'den önce çalışır (`script.js` `omniSplitFor`; bayrak `bulletinNormalizer`). Kaymış sütunu hücre tipinden yerine oturtur, bölünmüş satırı, sağ-sol yarıları ve parçaları birleştirir. Kurallar: sağlam metin baytı baytına aynı kalır; yeri kanıtlanamayan hücre boş bırakılır, asla tahmin yazılmaz; at tablosu olmayan ya da yarım koşu (AGF toplamı %50 altı, okunamayan at) tek başına ayrılır, diğerleri analiz edilir ve o koşudan geçen altılı kurulmaz; iki yarış günü karışıksa robot dokunmaz, eski denetim durdurur. Değişiklikten sonra: `tests/v365-bulletin-normalizer.test.js` (yanlış hücre 0).
 - **Olasılık motoru.** `lib/win-probability.js` + üretilmiş `lib/win-model.js`: ln(AGF payı) × üs (yerli 1, yabancı ≈0,82: favori şişkinliği) + LightGBM ağaçları + bilgi katmanı (3+ kg hafif, yeni takı, sınıf düşüşü, hipodrom+pist favori gücü). AGF yayınlandıysa PUAN, Model % ve sıra buradan gelir (`live-chain.applyWinModel`); yayınlanmadıysa olasılık uydurulmaz, eski puan ve eski merdiven çalışır.
 - **Kupon.** `lib/value-ladder.js`: ≤150 TL'de en net iki ayak zorunlu tek (önce model ile AGF'nin 1. atı aynı olanlar; en yüksek entropili iki ayak aday değil), >150 TL'de kolon bütçesi içinde Σ log(kapsam) en yüksek. Adım sırası bütçeyi görmez (KURAL A). AGF payı %50 altındaki tek "banko" değil "Zorunlu tek (bütçe)" yazar.
 - **Bilgi tabanı.** `lib/race-knowledge.js` + üretilmiş `lib/race-knowledge-data.js`: hipodrom, pist, mesafe, koşu türü, tempo ve at dinamikleri için sayım (gerçekleşen / AGF'nin beklediği, z). |z| ≥ 2 "eğilim", ≥ 3,7 "kanıtlı". **Kapalı devre:** yayından sonraki her sonuç `learn().at(kapsam, gün)` ile sayaçlara, jokey/antrenör/sahip oranlarına ve hipodrom katsayısına girer; yalnız `gün`den önceki sonuçlar okunur, sayaç kayıttan yeniden kurulduğu için tekrar sayım olmaz.
@@ -38,7 +39,7 @@ pist, sıklet, pace, Kelly, Monte Carlo, kan hattı gibi pek çok fikir ölçül
 - Yeni API yolu `api/` içine dosya olarak değil `lib/serverless/` + `api/gateway.js` + `vercel.json` ile eklenir (Vercel sınırı 12 fonksiyon).
 
 ## Mimari
-Vanilla JS (UMD) + Vercel. Akış: `parser.js` → `lib/data-sanity-bot.js` → `scoring.js` → `lib/live-chain.js` (robotlar, sonra
+Vanilla JS (UMD) + Vercel. Akış: `lib/smart-paste.js` → `lib/bulletin-normalizer.js` → `parser.js` → `lib/data-sanity-bot.js` → `scoring.js` → `lib/live-chain.js` (robotlar, sonra
 olasılık motoru) → `lib/value-ladder.js` → `lib/strategy-summary.js` → `script.js` (ekran). Arşiv: `lib/archive-store.js`.
 Öğrenme: Sonuç sekmesi → `lib/result-format-adapter.js` → `lib/personal-race-archive.js` → `lib/memory-fifo.js` →
 `lib/race-knowledge.js` `learn` (+ `lib/learning-rotation.js` → `lib/learning-engine.js` → `lib/learning-storage.js`).

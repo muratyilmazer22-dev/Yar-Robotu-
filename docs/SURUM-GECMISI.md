@@ -1,6 +1,16 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v364.6)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v365.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v365.0 — AKILLI AYRIŞTIRICI ROBOT, 2026-12-31
+- **Kusur.** "Hücre sayısı tablo başlığıyla uyuşmuyor" ve "okunabilir at satırı bulunamadı" uyarıları bütün analizi durduruyordu. İncelenen 17 gerçek kopyanın 11'i bu uyarılara takılıyordu. Nedenler: sahip ya da takı adında satır sonu, iki sütunun birleşmesi, tablo parçası, başlıksız kopya, araya giren site menüsü, iki kez yapıştırılan koşu. Aynı incelemede daha ağır bir durum çıktı: sahip adı bölününce çekirdek uyarı vermeden atın kalan bütün hücrelerini kaybedebiliyordu.
+- **Onarım.** `lib/bulletin-normalizer.js`, kilitli `parser.js`'den önce çalışan ayrı katmandır. Hücreler tipine göre (derece, kilo, ganyan, AGF, HP, Son 6, yaş, orijin, kişi adı) en düşük maliyetle sütunlara dizilir; ikinci en iyi dizilim yakınsa hücre boş bırakılır. Sekme, dikey çizgi, noktalı virgül, virgül, çok boşluk, alt alta hücre ve HTML tablosu okunur. Sağ-sol yarılar at adı ve numarasıyla, numarasız parça idman tablosundaki at adları ya da koşu saatiyle bağlanır.
+- **Dokunmama.** Çekirdeğin doğru okuduğu koşunun metni değişmez: 653 gerçek kartın 652'si baytı baytına aynı (kalan biri tek atlı Zia Park alıntısı).
+- **Ölçüm.** 17 gerçek kopyanın 17'si uyarısız okunur; önceden uyarısız okunan 6'sı baytı baytına aynı kalır. 23 bozulma türünde, 4 kart ve üç rastgele tohumla yanlış hücre 0, sessizce kaybolan at 0. At numarası hiç bulunamayan koşu ayrılır ve söylenir. Süre kart başına ortalama 11 ms, büyük web kopyasında 35-80 ms.
+- **Eksik koşu.** At tablosu olmayan ya da yarım kalan koşu artık analizi kilitlemez: diğerleri analiz edilir, ekranda söylenir, o koşudan geçen altılı kurulmaz ve başka koşulara kaydırılmaz. v353'te yarım koşu bütün kartı durduruyordu; robot kapatılırsa o davranış geri gelir.
+- **Ekran.** Bülten sekmesinde "Akıllı Ayrıştırıcı Robot: … satır hizalandı, … sütun kayması onarıldı", koşu koşu ayrıntı ve "Temiz Çıktı Kopyala". Temiz çıktı yeniden yapıştırılınca aynı kart ve aynı altılı planı okunur (355 kart).
+- **Parça parça yapıştırma.** `lib/smart-paste.js` aynı koşunun 1-5. ve 6-10. atlarını ya da sağ-sol yarısını artık "başka koşu" saymaz; güncel tam kopya eskisinin yerine geçer.
+- Puan, olasılık, kupon kuralı ve 31 çekirdek dosya değişmedi. Test: `tests/v365-bulletin-normalizer.test.js`.
 
 ## ÖLÇÜM KAYDI · v364.6 ÜSTÜNE BAĞIMSIZ KALİBRASYON KATMANI, 2026-12-31 (sürüm değişmedi, v364.6)
 - **Sonuç: KALDI, canlı koda alınmadı.** Kullanıcı isteği: mevcut puan ve analiz çıktılarından v364.6'yı kör testte istatistiksel geçen bir katman; geçmezse koda dokunulmayacaktı.
@@ -11,6 +21,7 @@ Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sür�
 - **Seçilen aday.** Yerli: torba + jokey × hipodrom, hız ortalaması ve atın piyasa üstü geçmişi. Yabancı: torba. Onay dönemi: yerli log kayıp 1,9126 → 1,9113 (z=0,4), ilk-1 %32,0 → 30,9, ilk-3 %61,9 → 62,4; yabancı 1,8276 → 1,8282 (z=-0,9), ilk-1 %30,6 → 30,9, ilk-3 %65,8 → 65,8.
 - **Bütün dönem, 6/6 · 5/6+.** Yerli 100 TL 10→15 · 67→62, 150 TL 17→20 · 81→81, 300 TL 27→27 · 102→103, 600 TL 41→41 · 126→125, 1200 TL 59→58 · 148→157. Yabancı 100 TL 40→38 · 178→171, 150 TL 48→47 · 208→203, 300 TL 73→71 · 287→282, 600 TL 109→103 · 367→355 (p=0,036, aleyhte), 1200 TL 159→161 · 447→449. Kör kapı kuralı 12 maddeden kaldı.
 - **Veri sınırı.** Yerlide görülen fark gerçek olsa bile (log kayıp 0,0025) %5 anlamlılık için yaklaşık 5.000, %80 güç için 10.000 koşu gerekir; arşivde 1.511 sınav koşusu var. Aynı dört ayda yeni model denemek bunu değiştirmez.
+- **v365.0 ile ilişkisi.** Ölçüm sürerken yayınlanan v365.0 yalnız bülten okumayı değiştirdi; olasılık, kupon ve kör kapı dosyaları v364.6 ile aynıdır, sonuç v365.0 için de geçerlidir.
 
 ## v364.6 — KAOS DENETİMİ ONARIMLARI, 2026-12-31
 - **Kaynak.** Canlı v364.5 üzerinde gerçek tarayıcıyla kaos testi: açılışta kesilen internet, bozuk/kesik metin, 5 hızlı tık, sınır bütçeler, dolu ve kapalı depolama, dev görsel, 15 ardışık bülten, gerçek service worker ile sürüm geçişi. Çekirdek matematik, zaman sınırı ve tekrar kayıt geçti; aşağıdaki kusurlar çıktı.

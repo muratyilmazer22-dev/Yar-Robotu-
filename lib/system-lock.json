@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "ca1921a630f5095d82a9a73b0039d84bdad4d1fa0032e6533540d45ec351ccdb",
-    "index.html": "b554335a9e9d631d0ee5c2c5284e13948716a1b1295632e27e657420d9ffc8d4",
+    "index.html": "48ad07b55673ea65a8bac3fc7773d4f8c99c3ea918c41c14dfc4b3235027c6fd",
     "lib/active-track.js": "4ef9d4c8b57d087cc40c7bf7c24c1379edc5451df725467640aeecf7143cccc4",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "89a7bb56302a9957eb110c160665451881baf24ad504048b6a77d20c8a71f224",
@@ -84,6 +84,7 @@
     "lib/bridge-client.js": "ca36b59bbfda104e52aea8b5108f8bdf9b5fcbbf068a57796989be50ef20118c",
     "lib/bulletin-auto-feeder.js": "808ffdb79cce25097e1dc5a5ce90cd0cbbe396d5445ff87468dbb38a9ee5eb52",
     "lib/bulletin-header-repair.js": "2254defb7131579f11678945d72ade47c16399ec22ef9a8ab2d5abd370cf7ef7",
+    "lib/bulletin-normalizer.js": "f759184812360037a2d0fedf7ff6b753c3fc703e0028f30c613c852d034cbcca",
     "lib/bulletin-quality.js": "01036eb2b4557ca77d2997ecdac2d37534ca889e01f9a669b36477b7fea7da38",
     "lib/bulletin-session.js": "cc9da057e6737f9c1be84ec9b14775975f2a3e839d90d80666d1e9f1c3f70c58",
     "lib/bulletin-status.js": "79aa3d718d1ce035cddc34bf071c9c2367ebf5ed9f54a916bb6f806dcc614203",
@@ -114,7 +115,7 @@
     "lib/engine/normalize.js": "85e3f3e866660f7d44767f71f292d62d60d4a80e5ddbc830e1a490ec8d821364",
     "lib/engine/scoring-robot.js": "b8f07c5a6cdc34ca16c3cfe1a997ec5ea803d42cfdafcabb3bc73c0ff5f374ff",
     "lib/error-boundary.js": "84f838180951f9f1752ffae8774aa1075b6e4b5edda1f3437cc762a2e3614f32",
-    "lib/feature-flags.js": "b59504bdde9fa3d6a68561a4e53d6eff0ee2e2d9b42d8e3e2c48ad97c8973a96",
+    "lib/feature-flags.js": "7ee91c5ede0b71ab1ca1df88f9044a3b04eadb32c2964e8ffae56f3aa7b778a1",
     "lib/foreign-bulletins.js": "5e80d51231f83d364d51f707a82a07061c4b1a0a107e47f246a197a0ea091861",
     "lib/foreign-engine.js": "550c4bbe335928663ca8e019197f56ea1793d0460e8dd3922d650d07fd160a95",
     "lib/foreign-scoring-helper.js": "193ec6dfbd0189bea302bb042f961f0d4b1f9ff448ad5ba07b82defb5004da8b",
@@ -194,7 +195,7 @@
     "lib/sire-profiles.js": "1ce4fd9c6dacb44908364043d3ba8fb4b602e210f3416d3530f065f57049e5b8",
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
     "lib/six-leg-plan-backtest.js": "298a2256a92bda4536a542d9e412861057b5b6f3af7c047038a2a50f090e321e",
-    "lib/smart-paste.js": "8ab3aa08d5a83bd78ec776eb920a88357b3b221a2171f1f18e1f481282545677",
+    "lib/smart-paste.js": "c81768a1bbaf67f8c402944df7c9114314b52867f875f6f9736d756f112ae026",
     "lib/start-experience.js": "8188bf76a3224750116bd54d2ce872b5750919479081b32a70ca093d93e9dac8",
     "lib/state-schema.js": "f222515253a79272a697ed4ba542275e0c99e33bbb48af0c54181572455098d2",
     "lib/statistics.js": "25285eb8ee91a662aa651a271e67e9d227e7cc0175eaae1f13be1360d7ab9b64",
@@ -223,12 +224,12 @@
     "lib/workout-bulletin.js": "dd62ebe70123b0f98ad516808dda0f87e61b6f5db1db511c7ea9fe867c4189c2",
     "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
     "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
-    "manifest.webmanifest": "1cab7e58dd0c1199d4fbbdfc3b92e82090165be27ebb9d9f368e8f817247f11e",
+    "manifest.webmanifest": "d4d4c96dd23b9d13f8d6fb9cf4c3a22213795acd602628f0a9426f8390e63a20",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
     "package.json": "c7753c784b26889cb632f3d9091d5a5b6869c55e5adae4556d9f6fbf47c422cb",
     "parser.js": "6b1fe3fe3e72c9a72644814b65c3f8af9835ce2db23816306df1c816d8cc6c13",
     "scoring.js": "03d469df27775bd9d7aea8d3cc7d65156b51f249fa8fce84c3884b7e350fe7dc",
-    "script.js": "174192a53da777803e66d4c2cf0f505d80af3d54059c1992d10fd98547cdc915",
+    "script.js": "fba495c45217145acd868765b73143ebc31616a386458d8853115e1ce4fe74bd",
     "scripts/blind-backtest.js": "a419f1c8e16ca2ab93040d1260b1afb9f7cdb5fee084fb67f1697190c01bcd1e",
     "scripts/blind-bulletins.js": "0506e3bb3e14cdedf4e3ef683ddb2f24a46d4b30177103a536cb041142c8cae5",
     "scripts/blind-gate.js": "58e765b4df48ae2ad21b89bd115d17984778567f7555cb2a9ce1ce723aad6eba",
@@ -259,7 +260,7 @@
     "scripts/win-model/data.js": "c1cc73dd5fbe0ae51d4141a42676867ec3993c4f1c06bc0073fe915b2f853e4f",
     "scripts/win-model/train.js": "1ddbe36023d3547af45c8362fb54bc4ead116b0c9022d1ddabbf2d1bf24ea545",
     "scripts/workout-status.js": "c04260c1352585a9ac4380d77c2021c683f26baf6d98bf3fe5cb18e1cc142d7a",
-    "service-worker.js": "cc7bff04a6fb064c690657b19e1546a0a59d8800e88906b5864b28359bb36736",
+    "service-worker.js": "97b46315200ffb484de494c0f036d0c40a0677434142fcaa52f05ec120e09a08",
     "src/engine/v309/ambushValueRobot.ts": "42c7a7ae2c95ddd2a13884139bc4674c07fe49c4e911f6e295f1a63afb7b0b5f",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -12521,6 +12522,62 @@
       "approvedBy": "Kullanici talebi (kaos denetimi), Claude Code uyguladi",
       "date": "2026-12-31",
       "reason": "v364.6: kaos denetimi onarımları — açılışta kesilen internet, bozuk Türkçe karakter, ÇIKTI işareti, hayalet analiz, eksik koşu uyarısı, mobil taşma, dev görsel, kapalı/dolu depolama, sürüm geçişi; puan, olasılık, kupon ve 31 çekirdek dosya değişmedi"
+    },
+    {
+      "file": "index.html",
+      "sha256": "48ad07b55673ea65a8bac3fc7773d4f8c99c3ea918c41c14dfc4b3235027c6fd",
+      "approvedBy": "Kullanici talebi (akıllı bülten ayrıştırıcı), Claude Code uyguladi",
+      "date": "2026-12-31",
+      "reason": "v365.0: Akıllı Ayrıştırıcı Robot — kilitli parser.js'den önce çalışan lib/bulletin-normalizer.js, bayrak, ekran bildirimi, Temiz Çıktı Kopyala, parça parça yapıştırma, eksik koşu uyarısı; puan, olasılık, kupon kuralı ve 31 çekirdek dosya değişmedi"
+    },
+    {
+      "file": "lib/bulletin-normalizer.js",
+      "sha256": "f759184812360037a2d0fedf7ff6b753c3fc703e0028f30c613c852d034cbcca",
+      "approvedBy": "Kullanici talebi (akıllı bülten ayrıştırıcı), Claude Code uyguladi",
+      "date": "2026-12-31",
+      "reason": "v365.0: Akıllı Ayrıştırıcı Robot — kilitli parser.js'den önce çalışan lib/bulletin-normalizer.js, bayrak, ekran bildirimi, Temiz Çıktı Kopyala, parça parça yapıştırma, eksik koşu uyarısı; puan, olasılık, kupon kuralı ve 31 çekirdek dosya değişmedi"
+    },
+    {
+      "file": "lib/feature-flags.js",
+      "sha256": "7ee91c5ede0b71ab1ca1df88f9044a3b04eadb32c2964e8ffae56f3aa7b778a1",
+      "approvedBy": "Kullanici talebi (akıllı bülten ayrıştırıcı), Claude Code uyguladi",
+      "date": "2026-12-31",
+      "reason": "v365.0: Akıllı Ayrıştırıcı Robot — kilitli parser.js'den önce çalışan lib/bulletin-normalizer.js, bayrak, ekran bildirimi, Temiz Çıktı Kopyala, parça parça yapıştırma, eksik koşu uyarısı; puan, olasılık, kupon kuralı ve 31 çekirdek dosya değişmedi"
+    },
+    {
+      "file": "lib/smart-paste.js",
+      "sha256": "c81768a1bbaf67f8c402944df7c9114314b52867f875f6f9736d756f112ae026",
+      "approvedBy": "Kullanici talebi (akıllı bülten ayrıştırıcı), Claude Code uyguladi",
+      "date": "2026-12-31",
+      "reason": "v365.0: Akıllı Ayrıştırıcı Robot — kilitli parser.js'den önce çalışan lib/bulletin-normalizer.js, bayrak, ekran bildirimi, Temiz Çıktı Kopyala, parça parça yapıştırma, eksik koşu uyarısı; puan, olasılık, kupon kuralı ve 31 çekirdek dosya değişmedi"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "d4d4c96dd23b9d13f8d6fb9cf4c3a22213795acd602628f0a9426f8390e63a20",
+      "approvedBy": "Kullanici talebi (akıllı bülten ayrıştırıcı), Claude Code uyguladi",
+      "date": "2026-12-31",
+      "reason": "v365.0: Akıllı Ayrıştırıcı Robot — kilitli parser.js'den önce çalışan lib/bulletin-normalizer.js, bayrak, ekran bildirimi, Temiz Çıktı Kopyala, parça parça yapıştırma, eksik koşu uyarısı; puan, olasılık, kupon kuralı ve 31 çekirdek dosya değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "1a9a9160fbb0f54cf2c38a6caf4ea77f7c3967d44f77f2b007bc4c5aba91e4ac",
+      "approvedBy": "Kullanici talebi (akıllı bülten ayrıştırıcı), Claude Code uyguladi",
+      "date": "2026-12-31",
+      "reason": "v365.0: Akıllı Ayrıştırıcı Robot — kilitli parser.js'den önce çalışan lib/bulletin-normalizer.js, bayrak, ekran bildirimi, Temiz Çıktı Kopyala, parça parça yapıştırma, eksik koşu uyarısı; puan, olasılık, kupon kuralı ve 31 çekirdek dosya değişmedi"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "97b46315200ffb484de494c0f036d0c40a0677434142fcaa52f05ec120e09a08",
+      "approvedBy": "Kullanici talebi (akıllı bülten ayrıştırıcı), Claude Code uyguladi",
+      "date": "2026-12-31",
+      "reason": "v365.0: Akıllı Ayrıştırıcı Robot — kilitli parser.js'den önce çalışan lib/bulletin-normalizer.js, bayrak, ekran bildirimi, Temiz Çıktı Kopyala, parça parça yapıştırma, eksik koşu uyarısı; puan, olasılık, kupon kuralı ve 31 çekirdek dosya değişmedi"
+    },
+    {
+      "file": "script.js",
+      "sha256": "fba495c45217145acd868765b73143ebc31616a386458d8853115e1ce4fe74bd",
+      "approvedBy": "Kullanici talebi (akıllı bülten ayrıştırıcı), Claude Code uyguladi",
+      "date": "2026-12-31",
+      "reason": "v365.0: Akıllı Ayrıştırıcı Robot — robotun söylemediği eksik koşu uyarısı gizlenmez, açık kutu şerit yenilenince kapanmaz"
     }
   ]
 }
