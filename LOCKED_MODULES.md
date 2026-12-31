@@ -1,4 +1,4 @@
-# Kilitli Modüller — v365.0
+# Kilitli Modüller — v366.0
 
 Hangi dosyanın ne yaptığı, neyin kilitli olduğu ve değişikliğin hangi kapıdan geçtiği. Eski sürümlerin
 kilit notları: [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md) ve bu dosyanın git geçmişi.
@@ -23,6 +23,8 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `scoring.js` **Ç** | 23 ölçütlü destek puanı | AGF yoksa sıra buradan gelir; eksik ölçütün ağırlığı eldekilere dağılır |
 | `lib/win-probability.js` **Ç** | **Kalibre kazanma olasılığı** | Toplam 1; AGF yoksa `null`; sonuç ve model puanı girdi değildir |
 | `lib/win-model.js` **Ç** | LightGBM ağaçları, AGF üssü, bilgi katmanı katsayıları | Üretilmiş dosya: `npm run model:train`; elle değiştirilmez |
+| `lib/long-history.js` | **Uzun geçmiş katmanı** (yalnız yerli): beş yıllık arşivle eğitilmiş ikinci olasılık | Yalnız önceki günler; hesaplanamazsa `null` ve v364 olasılığı kalır; çekirdek dosyalar bu modülü bilmez |
+| `lib/long-history-data.js` | At geçmişi, isim oranları, dereceler, ağaçlar | Üretilmiş dosya: `npm run history:train`; elle değiştirilmez; en geç üç ayda bir yenilenir |
 | `lib/race-knowledge.js` **Ç** | **Yarış bilgi tabanı ve kapalı devre öğrenme** | `at(kapsam, gün)` yalnız önceki günleri verir; tekrar sayım yok |
 | `lib/race-knowledge-data.js` **Ç** | Arşivden sayılmış yarış dinamikleri | Üretilmiş dosya: `npm run model:train` |
 | `lib/live-chain.js` | Robotlar → olasılık motoru | Robotların toplam etkisi ±4; PUAN, Model % ve sıra aynı olasılıktan |
@@ -46,13 +48,14 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 ## 4. Ölçüm araçları (canlıya kod taşımaz)
 
 `scripts/blind-gate.js` (tam arşiv kör sınavı, kıyas `fixtures/blind/baseline-v363.json.gz`),
-`scripts/blind-bulletins.js` (3 kör bülten), `scripts/win-model/*` (eğitim), `lib/strategy-audit.js` (özet denetçisi).
+`scripts/blind-bulletins.js` (3 kör bülten), `scripts/win-model/*` ve `scripts/long-history/*` (eğitim), `lib/strategy-audit.js` (özet denetçisi).
 
 ## 5. Sözleşme testleri
 
 | Test | Koruduğu şey |
 |---|---|
 | `tests/v364-win-engine.test.js` | Olasılık, bilgi tabanında `kayıt günü < koşu günü`, özetin kaynak denetimi, 4 sekme |
+| `tests/v366-long-history.test.js` | Uzun geçmiş: gelecek silinince satır değişmez, eğitim = canlı, kapalı devre, F5, yabancıya dokunmama |
 | `tests/v364-closed-loop.test.js` | Bülten → analiz → sonuç → hafıza → bir sonraki bültenin olasılığı |
 | `tests/v364-result-formats.test.js` | Dokuz sonuç biçimi, resmî yerli ve yabancı kart |
 | `tests/v364-cloud-resilience.test.js` | Bulut uykusu, internet kesintisi, iki cihaz |

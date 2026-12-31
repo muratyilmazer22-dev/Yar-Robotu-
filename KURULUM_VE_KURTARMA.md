@@ -1,4 +1,4 @@
-# KURULUM VE KURTARMA (v365.0)
+# KURULUM VE KURTARMA (v366.0)
 
 Bu depo **tek başına çalışır**: GitHub'dan indirilen (ZIP veya `git clone`) her sürüm, OpenHands
 veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağımlılığı yoktur.
@@ -12,6 +12,7 @@ veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağıml�
 | Bülten ayrıştırıcı | `parser.js` | TJK program/sonuç/bülten → JSON (deterministik) |
 | Birim fiyat | `lib/unit-price.js` | Yerli **1,25 TL** / yabancı **1,00 TL** otomatik |
 | Olasılık motoru | `lib/win-probability.js` + `lib/win-model.js` | AGF + LightGBM + bilgi tabanı → kalibre kazanma olasılığı |
+| Uzun geçmiş (yerli) | `lib/long-history.js` + `lib/long-history-data.js` | Beş yıllık resmî arşivle eğitilmiş ikinci olasılık; üç ayda bir `npm run history:train` |
 | Bilgi tabanı | `lib/race-knowledge.js` + `lib/race-knowledge-data.js` | Arşivden sayılmış yarış dinamikleri; girilen her sonuçla büyür |
 | Destek puanı | `scoring.js`, `lib/live-chain.js` | Ölçüt puanları ve robot katmanları; AGF yoksa sıra buradan gelir |
 | Kupon | `lib/value-ladder.js` | 150 TL'ye kadar iki zorunlu tek, üstünde en yüksek 6/6 ihtimali; KURAL A |

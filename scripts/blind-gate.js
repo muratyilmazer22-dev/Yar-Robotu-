@@ -6,6 +6,7 @@
 //   fixtures/blind/recent-domestic.json.gz  ondan sonraki resmî yerli günler
 //   fixtures/blind/apprentices.json.gz      aynı koşularda çırak (AP) binişleri
 //   fixtures/blind/win-walk.json.gz         haftalık olasılık modelleri: her hafta yalnız ÖNCEKİ günlerden öğrenir
+//   fixtures/blind/long-history-exam.json.gz  yerli uzun geçmiş katmanı: 1 Ekim'den önceki beş yılla eğitilmiş, sonrası gün gün eklenir
 //   fixtures/blind/baseline-v363.json.gz    v363.0'ın aynı kartlardaki sonucu (kendi koduyla ölçüldü)
 //
 // Uygulamadaki model (lib/win-model.js) bu günleri gördüğü için kapıda KULLANILMAZ; her koşu, o haftadan önce
@@ -47,6 +48,7 @@ const foreignRace = require('../lib/intelligence/foreignRaceAnalyzer');
 const optimizer = require('../lib/coupon-optimizer');
 const v309 = require('../lib/v309-engine');
 const jockeyPair = require('../lib/jockey-pair');
+const longHistory = require('../lib/long-history');
 const modelSelection = require('../lib/model-selection');
 const approvedWeights = require('../lib/approved-weights');
 const workoutArchive = require('../lib/workout-archive');
@@ -95,9 +97,17 @@ function expandWalk({ weeks, rates, zones }) {
   return (date) => models.findLast((model) => model.from <= date) || null;
 }
 
-function rankLive(race, core, index, foreign, weights, winModel, starts = null) {
+// Yerli uzun geçmiş katmanı: eğitim 1 Ekim'den önce biter; koşu gününden önceki sonuçlar canlıdaki yoldan eklenir.
+let examHistory = null;
+function historyOf(rows) {
+  examHistory ||= read('long-history-exam.json.gz');
+  const opened = longHistory.open(examHistory, rows);
+  return (date) => (date > examHistory.to ? opened.at(date) : null);
+}
+
+function rankLive(race, core, index, foreign, weights, winModel, starts = null, history = null) {
   return withBots(() => liveChain.rank(race, core, {
-    foreign, weights, winModel, knowledge: { starts },
+    foreign, weights, winModel, knowledge: { starts }, longHistory: history,
     v309Stage: (target, list) => v309.orchestrateRace({ horses: list, race: target, index, config: v309.configFor('v309.1') }).horses
   }).ranked).filter((horse) => horse.scratched !== true);
 }
@@ -184,7 +194,7 @@ function pageJockey(row, horse, extra = {}) {
   return marked ? `${horse.jockey} AP` : horse.jockey;
 }
 
-function domesticPools(data, from, keep = () => true, weights = liveWeights(), workoutsOf = null, models = walkModels('domestic')) {
+function domesticPools(data, from, keep = () => true, weights = liveWeights(), workoutsOf = null, models = walkModels('domestic'), useHistory = Boolean(models)) {
   // Satırlar TJK'nın resmî CSV'lerinden kurulu ama kaynak adresi taşımıyor. Adres olmayınca at geçmişi
   // dizini boş kalıyor, kapı canlıdan farklı bir zinciri ölçüyordu.
   const rows = normalizeArchiveRows(data.rows).map((row) => ({ ...row, sourceUrls: row.sourceUrls || { tjk: 'https://www.tjk.org/' } }));
@@ -192,6 +202,7 @@ function domesticPools(data, from, keep = () => true, weights = liveWeights(), w
   const index = v309.buildIndex(rows);
   const pairs = jockeyPair.createIndex(rows);
   const starts = raceKnowledge.createStarts(rows);
+  const historyAt = useHistory ? historyOf(rows) : () => null;
   const ranked = new Map();
   const keyOf = (row) => `${row.race_date}|${row.city}|${row.race_no}`;
   for (const row of rows) {
@@ -212,7 +223,7 @@ function domesticPools(data, from, keep = () => true, weights = liveWeights(), w
       raceType: row.program.raceType, type: row.program.raceCategory || row.program.raceType, trackCondition: row.program.trackCondition, formKnown: true
     };
     const core = globalThis.RaceScoring.analyzeRace(scoringRace, weights);
-    if (core.length) ranked.set(keyOf(row), { row, race, ranked: rankLive(race, core, index, false, weights.modelWeights, models?.(row.race_date) || null, starts), winners });
+    if (core.length) ranked.set(keyOf(row), { row, race, ranked: rankLive(race, core, index, false, weights.modelWeights, models?.(row.race_date) || null, starts, historyAt(row.race_date)), winners });
   }
   const races = [...ranked].map(([key, entry]) => ({ key, date: entry.row.race_date, race: entry.race, ranked: entry.ranked, winners: () => entry.winners }));
   const pools = poolWindows([...ranked.values()].map((entry) => entry.row)).map((window) => {

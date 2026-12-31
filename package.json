@@ -23,6 +23,7 @@
     "blind:summary": "node scripts/coupon-blind-summary.js",
     "blind:bulletins": "node scripts/blind-bulletins.js",
     "model:train": "node scripts/win-model/train.js",
+    "history:train": "node scripts/long-history/train.js",
     "coupon:gate": "node scripts/coupon-gate.js",
     "signal:gate": "node scripts/signal-gate.js",
     "workout:status": "node --env-file-if-exists=.env.development.local scripts/workout-status.js",

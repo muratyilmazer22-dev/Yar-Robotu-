@@ -6,12 +6,15 @@ Bu belge sistemin bağlayıcı sözleşmesidir. Çekirdek modüllerde (`parser`,
 puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartnamesi** bölümünde
 özeti görünür.
 
-## 0. Canlı karar yolu (v364.0)
+## 0. Canlı karar yolu (v366.0)
 
 1. **Olasılık.** AGF yayınlanmış koşuda atın kazanma olasılığı
    `softmax(üs × ln(AGF payı) + LightGBM ağaçları + bilgi katmanı)` ile bulunur (`lib/win-probability.js`,
    `lib/win-model.js`). Üs yerlide 1, yabancıda 0,815'tir (favori şişkinliği düzeltmesi). PUAN, Model % ve sıra bu
    olasılıktan gelir. AGF yoksa olasılık yazılmaz; sıra aşağıdaki 3. bölümün puanıyla kurulur.
+   **Yerlide** bu olasılığın yerine uzun geçmiş katmanı geçer (`lib/long-history.js`):
+   `softmax(ln(AGF payı) + 0,6 × ağaçlar + 0,4 × doğrusal model)`. Girdiler v364 ölçütleri, atın son 8 koşusu, isim
+   oranları ve AGF üstü derecelerdir. Hesaplanamazsa v364 olasılığı kalır.
 2. **Bilgi tabanı.** Hipodrom, pist, mesafe, koşu türü, tempo ve at dinamikleri için `gerçekleşen / AGF'nin beklediği`
    sayımı (`lib/race-knowledge.js`). `|z| ≥ 2` eğilim, `|z| ≥ 3,7` kanıtlı. Girilen her sonuç sayıma eklenir;
    yalnız `kayıt günü < koşu günü` olan kayıt okunur.
