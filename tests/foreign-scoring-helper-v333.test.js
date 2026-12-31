@@ -325,9 +325,9 @@ test('v333: the isolated layer stays wired only on foreign cards after later rel
   const script = read('script.js');
   const html = read('index.html');
   const worker = read('service-worker.js');
-  assert.match(script, /const APP_VERSION = "v364\.4";/);
-  assert.match(html, /Sürüm v364\.4/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v364\.4";/);
+  assert.match(script, /const APP_VERSION = "v364\.5";/);
+  assert.match(html, /Sürüm v364\.5/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v364\.5";/);
   // Yükleme sırası: foreign-engine → foreign-scoring-helper → script.js
   const engineIndex = html.indexOf('/lib/foreign-engine.js');
   const helperIndex = html.indexOf('/lib/foreign-scoring-helper.js');

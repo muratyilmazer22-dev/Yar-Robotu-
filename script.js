@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v364.4";
+const APP_VERSION = "v364.5";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -2199,6 +2199,7 @@ async function restoreStoredCard(options) {
     ? item.runId === latestPrediction.runId
     : item.date === latestPrediction.date && normalize(item.city || "") === normalize(latestPrediction.city || ""));
   scoreCache = new WeakMap();
+  archiveReady = syncedRaceHistoryRows.length > 0;
   analysisSnapshot = captureAnalysisSnapshot();
   // Keep the restored analysis eligible for coupon recalculation instead of disabling it.
   lastAnalyzedBulletin = String(source.text || "").trim();
@@ -2224,7 +2225,7 @@ async function restoreStoredCard(options) {
   const renderPromise = renderAnalysis(parsed.races);
   if (!archiveReady) {
     $("bultenUyariAlani")?.insertAdjacentHTML("beforeend", `<p class="alert warning" data-archive-late="1">Yarış arşivi bu cihazda yok ve şu an indirilemedi; kayıtlı kart at geçmişi olmadan yeniden puanlandı, kupon ilk analizden farklı olabilir.</p>`);
-    void archiveSyncPromise?.then(() => { if (syncedRaceHistoryRows.length) redrawRestoredCard(latestPrediction.runId); });
+    void Promise.resolve(archiveSyncPromise).then(() => { if (syncedRaceHistoryRows.length) redrawRestoredCard(latestPrediction.runId); });
   } else if (source.withoutArchive) {
     $("bultenUyariAlani")?.insertAdjacentHTML("beforeend", `<p class="alert warning" data-archive-first="1">Bu kartın analizi yarış arşivi gelmeden yapılmıştı; kupon şimdi at geçmişiyle yeniden kuruldu, ilk kupondan farklı olabilir.</p>`);
   }
@@ -5471,9 +5472,12 @@ function archiveCouponRecords(recommendation, budget, unit) {
 // Arşiv analizden sonra geldiyse aynı bülten bir kez de onunla analiz edilir. Aksi hâlde at geçmişi olmayan kupon
 // ekranda kalıyor, sayfa yenilenince başka atlarla geliyordu. Bülten değiştiyse ya da sonucu girildiyse dokunulmaz.
 let archiveReanalysis = false;
+// Son analiz puanlamaya başlarken arşiv var mıydı? Arşiv analiz sürerken de gelebilir; o zaman eşitleme bitmiş olur
+// ama kupon yine at geçmişi olmadan kurulmuştur.
+let analysisHadArchive = true;
 function reanalyzeWhenArchiveArrives(text) {
   const runId = lastAnalysis[0]?.runId;
-  void archiveSyncPromise?.then(async () => {
+  void Promise.resolve(archiveSyncPromise).then(async () => {
     if (!runId || !syncedRaceHistoryRows.length || analysisInProgress || resultComparisonInProgress
       || lastAnalysis[0]?.runId !== runId || $("hamBultenInput").value !== text
       || state.outcomes.some((item) => item.predictionRunId === runId)) return;
@@ -5498,13 +5502,13 @@ async function analyze() {
   const originalLabel = button.textContent;
   button.textContent = "Bülten okunuyor…";
   analysisInProgress = true;
-  let archiveReady = true;
+  analysisHadArchive = true;
   try {
     // Arşiv İLK analizden önce hazırlanır; önceden sonra geldiği için sayfa her açıldığında ilk
     // kupon at geçmişi olmadan kuruluyordu. Ağ yavaşsa beklemeden devam edilir ve bu söylenir.
     if ($("hamBultenInput")?.value.trim() && !archiveCacheLoaded) {
       button.textContent = "Arşiv hazırlanıyor…";
-      archiveReady = await waitForArchive();
+      await waitForArchive();
       button.textContent = "Bülten okunuyor…";
     }
     await runAnalysis((completed, total) => {
@@ -5514,9 +5518,8 @@ async function analyze() {
       document.body.style.setProperty("--yr-analysis-progress", `${percent}%`);
       button.textContent = `Koşular analiz ediliyor… ${completed}/${total} · %${percent}`;
     });
-    if (!archiveReady) {
+    if (!analysisHadArchive) {
       $("bultenUyariAlani")?.insertAdjacentHTML("beforeend", `<p class="alert warning" data-archive-late="1">Arşiv zamanında yüklenemedi; bu analiz at geçmişi olmadan yapıldı. Arşiv gelirse analiz kendiliğinden yenilenir; gelmezse “Analizi başlat”a yeniden basın.</p>`);
-      reanalyzeWhenArchiveArrives($("hamBultenInput").value);
     }
   } catch (error) {
     setTab("bulten");
@@ -5532,6 +5535,7 @@ async function analyze() {
   const pasted = omniSplitFor($("hamBultenInput")?.value || "");
   if (pasted.resultText && pasted.bulletin) await learnPastedResults(pasted.resultText);
   scheduleResultQueue();
+  if (!analysisHadArchive) reanalyzeWhenArchiveArrives($("hamBultenInput").value);
 }
 function previousProgramFor(date, city, excludeId) {
   return state.bulletins
@@ -5781,6 +5785,7 @@ async function runAnalysis(onProgress) {
   if (lastPreRaceCheck) warning.innerHTML = lastPreRaceCheck;
   scoreCache = new WeakMap();
   window.RaceErrorBoundary.clearFailures();
+  analysisHadArchive = syncedRaceHistoryRows.length > 0;
   const runSnapshot = captureAnalysisSnapshot();
   analysisSnapshot = runSnapshot;
   const openRaces = parsed.races.filter((race) => !race.finished);
@@ -5851,7 +5856,7 @@ async function runAnalysis(onProgress) {
   state.bulletins = state.bulletins.map((item) => item.id === archivedBulletin.id ? {
     ...item,
     budget: $("butceInput")?.value || "",
-    withoutArchive: !syncedRaceHistoryRows.length,
+    withoutArchive: !analysisHadArchive,
     analysisStatus: "complete",
     analyzedAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
