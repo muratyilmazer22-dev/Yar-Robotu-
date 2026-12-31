@@ -261,7 +261,8 @@ test('bulut kopyası at veritabanını ve kurgu arşivini taşır, sınırı aş
 
 test('yeni düğme yoktur ve puanlama FIFO modülünü okumaz', () => {
   const html = read('index.html');
-  assert.equal((html.match(/<button/g) || []).length, 32);
+  // v365: kullanıcının istediği "Temiz Çıktı Kopyala" ile 33.
+  assert.equal((html.match(/<button/g) || []).length, 33);
   assert.match(read('service-worker.js'), /"\.\/lib\/memory-fifo\.js"/);
   for (const file of ['scoring.js', 'parser.js', 'lib/live-chain.js', 'lib/coupon-ladder.js']) assert.doesNotMatch(read(file), /MemoryFifo|memory-fifo/);
 });

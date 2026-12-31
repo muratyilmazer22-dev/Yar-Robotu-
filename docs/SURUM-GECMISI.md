@@ -1,6 +1,16 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v364.6)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v365.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v365.0 — AKILLI AYRIŞTIRICI ROBOT, 2026-12-31
+- **Kusur.** "Hücre sayısı tablo başlığıyla uyuşmuyor" ve "okunabilir at satırı bulunamadı" uyarıları bütün analizi durduruyordu. İncelenen 17 gerçek kopyanın 11'i bu uyarılara takılıyordu. Nedenler: sahip ya da takı adında satır sonu, iki sütunun birleşmesi, tablo parçası, başlıksız kopya, araya giren site menüsü, iki kez yapıştırılan koşu. Aynı incelemede daha ağır bir durum çıktı: sahip adı bölününce çekirdek uyarı vermeden atın kalan bütün hücrelerini kaybedebiliyordu.
+- **Onarım.** `lib/bulletin-normalizer.js`, kilitli `parser.js`'den önce çalışan ayrı katmandır. Hücreler tipine göre (derece, kilo, ganyan, AGF, HP, Son 6, yaş, orijin, kişi adı) en düşük maliyetle sütunlara dizilir; ikinci en iyi dizilim yakınsa hücre boş bırakılır. Sekme, dikey çizgi, noktalı virgül, virgül, çok boşluk, alt alta hücre ve HTML tablosu okunur. Sağ-sol yarılar at adı ve numarasıyla, numarasız parça idman tablosundaki at adları ya da koşu saatiyle bağlanır.
+- **Dokunmama.** Çekirdeğin doğru okuduğu koşunun metni değişmez: 653 gerçek kartın 652'si baytı baytına aynı (kalan biri tek atlı Zia Park alıntısı).
+- **Ölçüm.** 17 gerçek kopyanın 17'si uyarısız okunur; önceden uyarısız okunan 6'sı baytı baytına aynı kalır. 23 bozulma türünde, 4 kart ve üç rastgele tohumla yanlış hücre 0, sessizce kaybolan at 0. At numarası hiç bulunamayan koşu ayrılır ve söylenir. Süre kart başına ortalama 11 ms, büyük web kopyasında 35-80 ms.
+- **Eksik koşu.** At tablosu olmayan ya da yarım kalan koşu artık analizi kilitlemez: diğerleri analiz edilir, ekranda söylenir, o koşudan geçen altılı kurulmaz ve başka koşulara kaydırılmaz. v353'te yarım koşu bütün kartı durduruyordu; robot kapatılırsa o davranış geri gelir.
+- **Ekran.** Bülten sekmesinde "Akıllı Ayrıştırıcı Robot: … satır hizalandı, … sütun kayması onarıldı", koşu koşu ayrıntı ve "Temiz Çıktı Kopyala". Temiz çıktı yeniden yapıştırılınca aynı kart ve aynı altılı planı okunur (355 kart).
+- **Parça parça yapıştırma.** `lib/smart-paste.js` aynı koşunun 1-5. ve 6-10. atlarını ya da sağ-sol yarısını artık "başka koşu" saymaz; güncel tam kopya eskisinin yerine geçer.
+- Puan, olasılık, kupon kuralı ve 31 çekirdek dosya değişmedi. Test: `tests/v365-bulletin-normalizer.test.js`.
 
 ## v364.6 — KAOS DENETİMİ ONARIMLARI, 2026-12-31
 - **Kaynak.** Canlı v364.5 üzerinde gerçek tarayıcıyla kaos testi: açılışta kesilen internet, bozuk/kesik metin, 5 hızlı tık, sınır bütçeler, dolu ve kapalı depolama, dev görsel, 15 ardışık bülten, gerçek service worker ile sürüm geçişi. Çekirdek matematik, zaman sınırı ve tekrar kayıt geçti; aşağıdaki kusurlar çıktı.
