@@ -139,5 +139,5 @@ test('Supabase yanıt vermezse sunucu yerleşik dosyayı tarayıcı isteği bır
   await loadArchive({ store: failing, maxAgeMs: 0, file, cloudWaitMs: 5 });
   await wait(60);
   const limit = Number(read('lib/serverless/race-history.js').match(/CLOUD_WAIT_MS = (\d+)/)[1]);
-  assert.ok(limit <= 5000, 'tarayıcıdaki 8 saniyelik beklemenin altında');
+  assert.ok(limit >= 4500 && limit <= 7000, 'soğuk okumaya yeter, tarayıcıdaki 8 saniyelik beklemenin altında kalır');
 });
