@@ -45,7 +45,7 @@ test('boot releases the shell before the heavy startup pipeline and never blocks
 
 test('the deferred pipeline keeps the original order and yields between steps', () => {
   const block = sliceBetween(script, 'async function runStartupHeavyWork()', 'function flushStartupCouponRender()');
-  const order = ['restoreStoredAnalysis({ startup: true })', 'rebuildHistoricalIndexes()', 'updateMemory()', 'renderTrainingReport()'];
+  const order = ['restoreStoredAnalysis({ startup: true })', 'ensureHistoricalIndexes()', 'updateMemory()', 'renderTrainingReport()'];
   let last = -1;
   for (const step of order) {
     const index = block.indexOf(step);
@@ -142,9 +142,9 @@ test('bulletin-wide sibling analysis is computed once per bulletin (and invalida
 });
 
 test('v338.0 ships with aligned version markers and an unchanged frozen core', () => {
-  assert.match(script, /const APP_VERSION = "v364\.1";/);
-  assert.match(html, /Sürüm v364\.1/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v364\.1";/);
+  assert.match(script, /const APP_VERSION = "v364\.2";/);
+  assert.match(html, /Sürüm v364\.2/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v364\.2";/);
   const frozen = JSON.parse(read('lib/frozen-manifest.json'));
   const files = frozen.files || frozen;
   assert.ok(Object.keys(files).length >= 20, 'dondurulmuş çekirdek 20 dosya');
