@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v364.3";
+const APP_VERSION = "v364.4";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -2233,6 +2233,8 @@ async function restoreStoredCard(options) {
     // seçim + plan maliyeti üretir (senkron). Açılışta görünür sekme Bülten olduğu için çizim
     // Kurgu sekmesine (veya boşta kalan zamana) bırakılır; sonuç birebir aynıdır.
     startupPendingCouponRender = true;
+    // Kullanıcı kart hazırlanırken Kurgu sekmesine geçtiyse boş ekrana bakar: kupon bekletilmez.
+    if ($("panel-kurgu")?.classList.contains("active")) flushStartupCouponRender();
   } else {
     renderKurguCoupons();
   }
@@ -6404,8 +6406,8 @@ async function syncHistoricalArchive(deferOutcomes = false, { force = false } = 
       }
     }
     if (!archiveFromCache) {
-      const readPage = async (offset) => {
-        const response = await window.RaceRobotRecovery.createRecoveryFetch()(`/api/race-history?scope=domestic&limit=${pageSize}&offset=${offset}&compact=1`, { headers: { Accept: "application/json" } });
+      const readPage = async (offset, only = "") => {
+        const response = await window.RaceRobotRecovery.createRecoveryFetch()(`/api/race-history?scope=domestic&limit=${pageSize}&offset=${offset}&compact=1${only}`, { headers: { Accept: "application/json" } });
         const page = await response.json();
         if (!response.ok) throw new Error(page.error || "Arşiv hizmetine ulaşılamadı.");
         if (!Array.isArray(page)) throw new Error("Arşiv yanıt biçimi beklenmiyor.");
@@ -6413,14 +6415,23 @@ async function syncHistoricalArchive(deferOutcomes = false, { force = false } = 
       };
       // İlk sayfa toplam satırı söyler; kalan sayfalar aynı anda okunur (sırayla okumak ilk
       // kuponu geciktiriyordu).
-      const first = await readPage(0);
-      archiveSource = first.headers.get("X-Archive-Source") || "";
-      const total = Number(first.headers.get("X-Archive-Total")) || first.page.length;
-      const offsets = Array.from({ length: Math.max(0, Math.ceil(total / pageSize) - 1) }, (_, index) => (index + 1) * pageSize);
-      const pages = [first, ...await Promise.all(offsets.map(readPage))];
+      const totalOf = ({ headers, page }) => Number(headers.get("X-Archive-Total")) || page.length;
+      const readPages = async (only) => {
+        const first = await readPage(0, only);
+        const offsets = Array.from({ length: Math.max(0, Math.ceil(totalOf(first) / pageSize) - 1) }, (_, index) => (index + 1) * pageSize);
+        // İlk sayfa Supabase'siz döndüyse kalanlar da aynı dosyadan istenir; her sayfa Supabase'i yeniden beklemez.
+        const rest = first.headers.get("X-Archive-Cloud-Error") ? "&cloud=0" : only;
+        return [first, ...await Promise.all(offsets.map((offset) => readPage(offset, rest)))];
+      };
+      const pages = await readPages();
+      archiveSource = pages[0].headers.get("X-Archive-Source") || "";
       archiveCloudError = pages.map(({ headers }) => headers.get("X-Archive-Cloud-Error")).find(Boolean) || "";
-      // Sayfaların biri Supabase'siz dönerse sıralama kayar ve aynı koşu iki sayfada birden gelir; iki kez sayılmaz.
-      archive = [...new Map(pages.flatMap(({ page }) => page).map((row) => [`${row.race_date || row.raceDate}|${row.city}|${row.race_no ?? row.raceNo}`, row])).values()];
+      // Sayfaların yalnız bir kısmı Supabase'siz dönerse sıralama kayar: bazı koşular iki sayfada birden gelir, bazıları
+      // hiçbirinde gelmez (canlıda 59 koşu). Eksikler yerleşik dosyadan tamamlanır, her koşu bir kez sayılır.
+      const mixed = new Set(pages.map(totalOf)).size > 1;
+      const complete = mixed ? [...await readPages("&cloud=0"), ...pages] : pages;
+      archive = [...new Map(complete.flatMap(({ page }) => page).map((row) => [`${row.race_date || row.raceDate}|${row.city}|${row.race_no ?? row.raceNo}`, row])).values()];
+      if (mixed) archive.sort((a, b) => String(b.race_date || b.raceDate).localeCompare(String(a.race_date || a.raceDate)) || String(a.city).localeCompare(String(b.city), "tr") || Number(a.race_no ?? a.raceNo) - Number(b.race_no ?? b.raceNo));
       void writeArchiveCache({ rows: archive, partial: Boolean(archiveCloudError) });
     }
     // A snapshot can carry finish-order numbers; those rows must not feed the model context.

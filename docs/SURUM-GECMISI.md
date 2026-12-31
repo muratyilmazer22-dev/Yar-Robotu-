@@ -1,6 +1,13 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v364.3)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v364.4)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v364.4 — KARIŞIK ARŞİV SAYFALARINDA KOŞU KAYBOLMAZ, 2026-12-31
+- **Kusur (v364.3 canlı doğrulamasında bulundu).** Arşiv beş sayfada, farklı sunuculardan okunur. Biri Supabase'e ulaşıp öbürleri ulaşamayınca sayfa sınırları 59 koşu kaydı ve o koşular hiçbir sayfada gelmedi (1.949; dosyanın kendisi 2.008, tam arşiv 2.067).
+- **Onarım.** İlk sayfa Supabase'siz dönerse kalanlar `cloud=0` ile aynı yerleşik dosyadan istenir. İlk sayfa tam, sonrakiler eksikse dosya sayfaları da okunup birleştirilir; sıra tam arşivle aynıdır. Supabase sağlamken istek sayısı değişmez.
+- **Bekleme.** v364.3'teki 4 saniye soğuk sunucuda dardı (olağan okuma 3,5 saniyeyi buluyor); 6,5 saniye oldu, tarayıcının 8 saniyelik beklemesinin altındadır.
+- **Boş Kurgu.** Yenilenen sayfada kart hazırlanırken Kurgu sekmesine geçilirse kupon, açılış işleri bitene kadar çizilmiyordu; artık kart hazır olunca çizilir.
+- Puan, olasılık, kupon kuralı ve 31 çekirdek dosya değişmedi. Test: `tests/v364-4-mixed-archive-pages.test.js`.
 
 ## v364.3 — YAVAŞ ARŞİV DE KUPONU DEĞİŞTİRMEZ, 2026-12-31
 - **Kusur (v364.2 canlı doğrulamasında bulundu).** Yayından hemen sonra beş bülten birlikte açılınca beşinin de kuponu F5'ten sonra değişti ya da geç geldi. Sunucu soğuktu, Supabase zaman aşımına uğradı ve arşiv 8 saniyelik beklemeyi geçti: ilk kupon at geçmişi olmadan, yenilenen kupon arşivle kuruldu.
