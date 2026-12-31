@@ -419,7 +419,7 @@ test('the archive sync pages at 500 rows and names its source and a Supabase out
   // the full archive on every visit.
   assert.match(script, /scope=domestic&limit=\$\{pageSize\}&offset=\$\{offset\}&compact=1/);
   assert.match(script, /async function readArchiveCache/);
-  assert.match(script, /writeArchiveCache\(\{ rows: archive \}\)/);
+  assert.match(script, /writeArchiveCache\(\{ rows: archive, partial: Boolean\(archiveCloudError\) \}\)/);
   // Projection persistence and the large stats panel are moved out of the coupon paint.
   assert.match(script, /function runWhenIdle/);
   assert.match(script, /archiveChanged \? await runWhenIdle\(\(\) => persistCurrentMemory\(\)\)/);

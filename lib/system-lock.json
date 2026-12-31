@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "ca1921a630f5095d82a9a73b0039d84bdad4d1fa0032e6533540d45ec351ccdb",
-    "index.html": "467c9b11212aa0e233a3edbe667667654bdbc07fb3961f9e3520fbbfb90e634d",
+    "index.html": "8326e3c96ad5c47a542864719fe4aa54a072487e55d0abf0ca46bda201e9db91",
     "lib/active-track.js": "4ef9d4c8b57d087cc40c7bf7c24c1379edc5451df725467640aeecf7143cccc4",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "89a7bb56302a9957eb110c160665451881baf24ad504048b6a77d20c8a71f224",
@@ -39,7 +39,7 @@
     "lib/archive-quality-summary.js": "1b66308746a905d7ab7beaa9d5d0fd9980756c37b454d128aa58b6ffb92eead5",
     "lib/archive-quality.js": "76a1405161bc42e363955c0ae457365d062f25154540b82a0b9bd8c938730840",
     "lib/archive-scoring.js": "468716507bf1303e402c8aecab5aae22d57f7f3dc87cabd6e2611270c3a068a9",
-    "lib/archive-store.js": "68bdb6da7974bd14704a1b110f35dd69e77e32979f3f27d4b87e9ad79d9fede6",
+    "lib/archive-store.js": "12999fe0a2b54fc84030d2757a94a8ea81afb21897a8ea445078fd37c6b9386a",
     "lib/archive-validation.js": "8d90a92ab40878fd9b16b144fddd6f875f52869e0a02bf0e55feedd351aea98f",
     "lib/audit-report.js": "7ca5f45a1a91da3b6d95632ba1c771d83d0ff127b44aacfad8e5940ae038275a",
     "lib/automatic-learning.js": "b2e7743294dfeef662c6b7e7b87718c38b7e10e2afe41226c3ea7d0a528c5db4",
@@ -189,7 +189,7 @@
     "lib/serverless/gateway.js": "973348a367cdd09f1bff299b1953c75440537d63373f5dd06d4d630a067ca1e5",
     "lib/serverless/history.js": "9e98fb0b70bf8813c5325e37dae9fb3296bef28daa942a7ef47b9a007a24f8e9",
     "lib/serverless/model-memory.js": "baa941b24a45251a642a239e0bb2bc1964a78a0effaa57ebf30a789f14f8323f",
-    "lib/serverless/race-history.js": "47dbfa9497dd0cae2685fafc9751f3e075bcd04942796bc13c2ac4958c120ea9",
+    "lib/serverless/race-history.js": "b2f07596c23ea75426c4e128d583c425fe06b0ffead9ff6c332d59281fe3761b",
     "lib/serverless/workouts.js": "465b326c17c3b13a3f23a327858890f7d7870106fe807741773386e60ad65e6e",
     "lib/sire-profiles.js": "1ce4fd9c6dacb44908364043d3ba8fb4b602e210f3416d3530f065f57049e5b8",
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
@@ -223,12 +223,12 @@
     "lib/workout-bulletin.js": "dd62ebe70123b0f98ad516808dda0f87e61b6f5db1db511c7ea9fe867c4189c2",
     "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
     "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
-    "manifest.webmanifest": "12fd6e1453598d4f0106b1e4f3b3368a3b299b84f7bd9a3434632d7c683757d7",
+    "manifest.webmanifest": "47b0f5a00d0b215678d6985736d9e8a186cb0a4e574cb065a59ec922d2879c7c",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
     "package.json": "c7753c784b26889cb632f3d9091d5a5b6869c55e5adae4556d9f6fbf47c422cb",
     "parser.js": "6b1fe3fe3e72c9a72644814b65c3f8af9835ce2db23816306df1c816d8cc6c13",
     "scoring.js": "03d469df27775bd9d7aea8d3cc7d65156b51f249fa8fce84c3884b7e350fe7dc",
-    "script.js": "0fea19a650f16ec625cc828c6bf2878e269cf6f59e9ebcc17b3f5444ab300793",
+    "script.js": "4c3e6432a4b31d5e8e760ec427eaaf1c1061c06dc1f379ac2704cc14e0f1a9c2",
     "scripts/blind-backtest.js": "a419f1c8e16ca2ab93040d1260b1afb9f7cdb5fee084fb67f1697190c01bcd1e",
     "scripts/blind-bulletins.js": "0506e3bb3e14cdedf4e3ef683ddb2f24a46d4b30177103a536cb041142c8cae5",
     "scripts/blind-gate.js": "58e765b4df48ae2ad21b89bd115d17984778567f7555cb2a9ce1ce723aad6eba",
@@ -259,7 +259,7 @@
     "scripts/win-model/data.js": "c1cc73dd5fbe0ae51d4141a42676867ec3993c4f1c06bc0073fe915b2f853e4f",
     "scripts/win-model/train.js": "1ddbe36023d3547af45c8362fb54bc4ead116b0c9022d1ddabbf2d1bf24ea545",
     "scripts/workout-status.js": "c04260c1352585a9ac4380d77c2021c683f26baf6d98bf3fe5cb18e1cc142d7a",
-    "service-worker.js": "e1372c82ff4427f54e311a989c90cfe8cedce27d6d31372e1e9cb0cf8c5f01f5",
+    "service-worker.js": "71d41b2086ef9c11861b44b7efe103f118021dd23265a64d0cecaeb2c78ed791",
     "src/engine/v309/ambushValueRobot.ts": "42c7a7ae2c95ddd2a13884139bc4674c07fe49c4e911f6e295f1a63afb7b0b5f",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -12353,6 +12353,62 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-31",
       "reason": "v364.2: açılışta arşiv indeksi karelere bölündü, ad dönüşümü saklanır; kör özet yeniden ölçüldü (sayılar aynı)"
+    },
+    {
+      "file": "index.html",
+      "sha256": "8326e3c96ad5c47a542864719fe4aa54a072487e55d0abf0ca46bda201e9db91",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.3: geç ya da eksik gelen yarış arşivi kuponu değiştirmez; sürüm damgaları"
+    },
+    {
+      "file": "lib/serverless/race-history.js",
+      "sha256": "7c020908e71712786d717603546a34d6f2ffaa6964bafa5e206482f3f82b415b",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.3: geç ya da eksik gelen yarış arşivi kuponu değiştirmez; sürüm damgaları"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "47b0f5a00d0b215678d6985736d9e8a186cb0a4e574cb065a59ec922d2879c7c",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.3: geç ya da eksik gelen yarış arşivi kuponu değiştirmez; sürüm damgaları"
+    },
+    {
+      "file": "script.js",
+      "sha256": "4bca71e0c0a823562d37077213868493f78a72c8dc2f04c50ceb8c1b55b67321",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.3: geç ya da eksik gelen yarış arşivi kuponu değiştirmez; sürüm damgaları"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "71d41b2086ef9c11861b44b7efe103f118021dd23265a64d0cecaeb2c78ed791",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.3: geç ya da eksik gelen yarış arşivi kuponu değiştirmez; sürüm damgaları"
+    },
+    {
+      "file": "lib/archive-store.js",
+      "sha256": "12999fe0a2b54fc84030d2757a94a8ea81afb21897a8ea445078fd37c6b9386a",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.3: geç ya da eksik gelen yarış arşivi kuponu değiştirmez; arşiv ucu Supabase'i en çok 4 saniye bekler; sürüm damgaları"
+    },
+    {
+      "file": "lib/serverless/race-history.js",
+      "sha256": "b2f07596c23ea75426c4e128d583c425fe06b0ffead9ff6c332d59281fe3761b",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.3: geç ya da eksik gelen yarış arşivi kuponu değiştirmez; arşiv ucu Supabase'i en çok 4 saniye bekler; sürüm damgaları"
+    },
+    {
+      "file": "script.js",
+      "sha256": "4c3e6432a4b31d5e8e760ec427eaaf1c1061c06dc1f379ac2704cc14e0f1a9c2",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.3: geç ya da eksik gelen yarış arşivi kuponu değiştirmez; arşiv ucu Supabase'i en çok 4 saniye bekler; sürüm damgaları"
     }
   ]
 }
