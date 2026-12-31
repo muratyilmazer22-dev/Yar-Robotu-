@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v364.0";
+const APP_VERSION = "v364.1";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -2084,6 +2084,11 @@ async function restoreStoredAnalysis(options = {}) {
     ? currentRun?.runId === latestPrediction.runId
     : currentRun?.date === latestPrediction.date && normalize(currentRun?.city || "") === normalize(latestPrediction.city || "");
   if (sameRun && $("kosuSonucAlani")?.childElementCount) return;
+  // Analiz bitince taslak silinir, bütçe yalnız kayıtlı bültende kalır: oradan okunmazsa yenilenen sayfa
+  // aynı kuponu varsayılan bütçeyle kuruyordu. Taslak varsa (bütçe sonradan değişti ya da silindi) söz onundur.
+  if ($("butceInput") && !$("butceInput").value) {
+    $("butceInput").value = (state.bulletins.find((item) => item.id === "draft-program") || source).budget || "";
+  }
   // v352.2 — Geri yükleme kare beklerken kullanıcı yeni analiz başlatabilir. Kayıttaki kart o an
   // çizilirse yeni analizi iptal ediyor, bülten tahminsiz kalıyordu; her beklemeden sonra bakılır.
   const restoreToken = analysisRenderToken;

@@ -1,6 +1,13 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v364.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v364.1)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v364.1 — BÜTÇE YENİLEMEDEN SONRA KALIR, 2026-12-31
+- **Kusur (canlı denetimde bulundu).** Analizden sonra sayfa yenilenince bütçe kutusu boş geliyor, kupon varsayılan 80 TL ile kuruluyordu: İzmir 27.12 kartında 150 TL'lik 120 kolon yerine 75 TL'lik 60 kolon. Kayıtlı veri kaybolmuyordu.
+- **Neden.** Açılış bütçeyi yalnız `draft-program` taslağından okuyordu; analiz bitince o taslak silinir ve bütçe yalnız kayıtlı bültende kalır. `tests/v350-clean-start.test.js` taslağı elle yazdığı için bunu göremiyordu.
+- **Onarım.** `script.js` `restoreStoredAnalysis`: kutu boşsa taslağın, taslak yoksa geri yüklenen bültenin bütçesi yazılır. Sonradan değiştirilen ya da silinen bütçe taslakta durduğu için önce gelir; kutuya yazılmış değer ezilmez. Hesapla başka cihazda açılan kart da kendi bütçesiyle gelir.
+- Puan, olasılık, kupon kuralı ve 31 çekirdek dosya değişmedi. Test: `tests/v364-1-budget-restore.test.js`.
+- **Aynı denetimin açık bulgusu.** TJK idman sayfası sunucuya 429 döndürüyor; `workout:` kaydı 0. İdman yalnız yapıştırılarak girer.
 
 ## v364.0 — TEK MOTOR: OLASILIK + BİLGİ TABANI + USTA STRATEJİ ÖZETİ, 2026-12-31
 - **Kullanıcı kararı.** Bütün deney ve gölge katmanları silinir (AI Lab, Dedektif v1/v2, Voltron, Astra/Şef, Muhakeme Ortağı, 6/6 kapsama tablosu, yabancı form / Maiden / veteran adayları). Dört sekme kalır. LightGBM + kalibre olasılık ana motor olur; 150 TL'ye kadar iki ayak zorunlu tek yazılır.

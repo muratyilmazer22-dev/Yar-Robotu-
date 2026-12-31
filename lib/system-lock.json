@@ -1,5 +1,5 @@
 {
-  "lockedAt": "2026-12-30",
+  "lockedAt": "2026-12-31",
   "files": {
     ".github/workflows/auto-deploy.yml": "0b8a66dfbe15cb2ff97cf0a82183c782ea799aaa67fd00772625e36765c98bf3",
     ".github/workflows/ci-lock.yml": "1104644eeb5aac3cbebba64349792b788eabb5b28522b36037c4389f90677df2",
@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "ca1921a630f5095d82a9a73b0039d84bdad4d1fa0032e6533540d45ec351ccdb",
-    "index.html": "47f461c3a01893629e98efed2a0876d3d726d61c26a939aae42606250f85630b",
+    "index.html": "2d318b49d13f4e5755b899cf6f1e96d5578658ef1a1d361228c1d3badc330c07",
     "lib/active-track.js": "4ef9d4c8b57d087cc40c7bf7c24c1379edc5451df725467640aeecf7143cccc4",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "89a7bb56302a9957eb110c160665451881baf24ad504048b6a77d20c8a71f224",
@@ -223,12 +223,12 @@
     "lib/workout-bulletin.js": "dd62ebe70123b0f98ad516808dda0f87e61b6f5db1db511c7ea9fe867c4189c2",
     "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
     "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
-    "manifest.webmanifest": "d7d377f16978ea1ae248807f74259f7b18aa75791be917813076dd3baccb1b32",
+    "manifest.webmanifest": "1a6009a82170a76789ebdd05b3537665599d43831fc26a9b2f4eb85b86c7bff6",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
     "package.json": "c7753c784b26889cb632f3d9091d5a5b6869c55e5adae4556d9f6fbf47c422cb",
     "parser.js": "6b1fe3fe3e72c9a72644814b65c3f8af9835ce2db23816306df1c816d8cc6c13",
     "scoring.js": "03d469df27775bd9d7aea8d3cc7d65156b51f249fa8fce84c3884b7e350fe7dc",
-    "script.js": "8d4fbc453719f515ac207f6fe95136e9457e80f3282f8f2bba5b1653c50fc021",
+    "script.js": "cd1681430a8ddd3dfebcf3635822d10a608fe2dce3b349530c29a933c8a436bd",
     "scripts/blind-backtest.js": "a419f1c8e16ca2ab93040d1260b1afb9f7cdb5fee084fb67f1697190c01bcd1e",
     "scripts/blind-bulletins.js": "0506e3bb3e14cdedf4e3ef683ddb2f24a46d4b30177103a536cb041142c8cae5",
     "scripts/blind-gate.js": "58e765b4df48ae2ad21b89bd115d17984778567f7555cb2a9ce1ce723aad6eba",
@@ -259,7 +259,7 @@
     "scripts/win-model/data.js": "c1cc73dd5fbe0ae51d4141a42676867ec3993c4f1c06bc0073fe915b2f853e4f",
     "scripts/win-model/train.js": "1ddbe36023d3547af45c8362fb54bc4ead116b0c9022d1ddabbf2d1bf24ea545",
     "scripts/workout-status.js": "c04260c1352585a9ac4380d77c2021c683f26baf6d98bf3fe5cb18e1cc142d7a",
-    "service-worker.js": "854897f434890768d2964ff8f1edbed238017ab6feca9b2be092121f9f0ed2e3",
+    "service-worker.js": "14a3f5c6f6a74d86cd828bd49bf0ebe6e66c0a9c8ddf0dcfe91345d5ff904618",
     "src/engine/v309/ambushValueRobot.ts": "42c7a7ae2c95ddd2a13884139bc4674c07fe49c4e911f6e295f1a63afb7b0b5f",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -12262,6 +12262,34 @@
       "approvedBy": "Kullanıcı (31.12.2026 komutları)",
       "date": "2026-12-30",
       "reason": "v364.0: deney katmanları (AI Lab, Dedektif, Voltron, Astra, gölge) silindi; olasılık motoru + bilgi tabanı + strateji özeti + iki zorunlu tek; sonuç okuma, öğrenme ve bulut kesintisi onarımları"
+    },
+    {
+      "file": "index.html",
+      "sha256": "2d318b49d13f4e5755b899cf6f1e96d5578658ef1a1d361228c1d3badc330c07",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.1: yenilenen sayfa bütçeyi kayıtlı bültenden okur; sürüm damgaları"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "1a6009a82170a76789ebdd05b3537665599d43831fc26a9b2f4eb85b86c7bff6",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.1: yenilenen sayfa bütçeyi kayıtlı bültenden okur; sürüm damgaları"
+    },
+    {
+      "file": "script.js",
+      "sha256": "cd1681430a8ddd3dfebcf3635822d10a608fe2dce3b349530c29a933c8a436bd",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.1: yenilenen sayfa bütçeyi kayıtlı bültenden okur; sürüm damgaları"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "14a3f5c6f6a74d86cd828bd49bf0ebe6e66c0a9c8ddf0dcfe91345d5ff904618",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.1: yenilenen sayfa bütçeyi kayıtlı bültenden okur; sürüm damgaları"
     }
   ]
 }
