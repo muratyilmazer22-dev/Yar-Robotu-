@@ -17,6 +17,108 @@
   <link rel="apple-touch-icon" sizes="512x512" href="./horse-icon-512.png">
   <meta name="description" content="Yarış Robotu: deterministik bülten analizi, kupon kurgusu ve sonuç öğrenmesi.">
   <title>Yarış Robotu</title>
+  <script>
+    // AÇILIŞ BEKÇİSİ (v364.6). İnternet betikler inerken kesilince script.js hiç çalışmıyor, ekran bağlantı gelse de
+    // "Başlatılıyor…"da kalıyordu. Yüklenemeyen dosya kullanıcıya söylenir; sunucuya ulaşılınca sayfa en çok 3 kez
+    // kendiliğinden yenilenir. Açılış bitmeden yazılan bülten ve basılan sekme/düğme de kaybolmaz.
+    (() => {
+      const KEY = "yaris-robotu:boot-reloads";
+      const CARRY = "yaris-robotu:carry-bulletin";
+      const MAX_RELOADS = 3;
+      const missing = new Set();
+      const byId = (id) => document.getElementById(id);
+      let ready = false;
+      // Sürüm geçişinde bu sayfa bir an eski script.js ile çalışabilir; o `ready()` çağırmaz ama açılış damgasını yazar.
+      const booted = () => ready || Boolean(window.__bootInertAt);
+      let typed = false;
+      let early = "";
+      let delay = 1500;
+      let timer = 0;
+      // Sayaç tutulamıyorsa (depolama kapalı) kendiliğinden yenileme yapılmaz: döngüye girmesin.
+      const reloads = (next) => {
+        try {
+          if (next !== undefined) sessionStorage.setItem(KEY, String(next));
+          return Number(sessionStorage.getItem(KEY)) || 0;
+        } catch { return MAX_RELOADS; }
+      };
+      // Yenilemeden önce kutudaki bülten bu sekmede saklanır; yazılamazsa false döner ve sayfa yenilenmez.
+      const carry = (text) => {
+        try { sessionStorage.setItem(CARRY, text); return true; } catch { return false; }
+      };
+      const carried = () => {
+        try {
+          const text = sessionStorage.getItem(CARRY) || "";
+          sessionStorage.removeItem(CARRY);
+          return text;
+        } catch { return ""; }
+      };
+      const notify = (text) => {
+        let note = byId("bootNotice");
+        if (!note) {
+          note = document.createElement("div");
+          note.id = "bootNotice";
+          note.className = "alert error boot-notice";
+          note.setAttribute("role", "alert");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "btn secondary";
+          button.textContent = "Yeniden dene";
+          button.addEventListener("click", () => { reloads(0); location.reload(); });
+          note.append(document.createElement("span"), button);
+          document.body.prepend(note);
+        }
+        note.firstChild.textContent = text;
+      };
+      const retry = () => {
+        clearTimeout(timer);
+        if (!missing.size) return;
+        // HEAD isteği önbellekten yanıtlanmaz: sunucuya gerçekten ulaşılıp ulaşılmadığını söyler.
+        fetch("/service-worker.js", { method: "HEAD", cache: "no-store" }).then((response) => {
+          if (!response.ok) throw new Error(String(response.status));
+          const count = reloads();
+          const text = byId("hamBultenInput")?.value || "";
+          if (count >= MAX_RELOADS) notify(`Uygulamanın ${missing.size} dosyası yüklenemedi. Biraz sonra “Yeniden dene”ye basın.`);
+          else if (text.trim() && !carry(text)) notify("Bağlantı geldi ama uygulama eksik yüklendi. Kutudaki metni kopyalayıp “Yeniden dene”ye basın.");
+          else { reloads(count + 1); location.reload(); }
+        }).catch(() => {
+          delay = Math.min(delay * 2, 30000);
+          timer = setTimeout(retry, delay);
+        });
+      };
+      addEventListener("error", (event) => {
+        const source = event.target?.tagName === "SCRIPT" ? event.target.src : "";
+        if (!source || new URL(source).origin !== location.origin) return;
+        missing.add(source);
+        if (!booted() && byId("appStatus")) byId("appStatus").textContent = "● Bağlantı bekleniyor…";
+        notify("Uygulama dosyalarının bir kısmı yüklenemedi (bağlantı kesilmiş olabilir). Bağlantı gelince sayfa kendiliğinden yenilenir.");
+        clearTimeout(timer);
+        timer = setTimeout(retry, delay);
+      }, true);
+      addEventListener("online", () => { delay = 1500; retry(); });
+      addEventListener("load", () => {
+        if (!missing.size) reloads(0);
+        setTimeout(() => { if (!booted() && !missing.size) notify("Uygulama başlatılamadı. “Yeniden dene”ye basın."); }, 5000);
+      });
+      setTimeout(() => { if (!booted() && !missing.size) notify("Yükleme uzun sürüyor; bağlantı zayıf olabilir. Bekleyebilir ya da “Yeniden dene”ye basabilirsiniz."); }, 25000);
+      addEventListener("click", (event) => {
+        const target = booted() ? null : event.target.closest?.('[role="tab"],#analyzeButton');
+        if (!target) return;
+        early = target.id;
+        if (byId("appStatus")) byId("appStatus").textContent = "● Başlatılıyor… seçiminiz sırada";
+      }, true);
+      addEventListener("input", (event) => { if (!booted() && event.target.id === "hamBultenInput") typed = true; }, true);
+      window.RaceBoot = {
+        typed: () => typed,
+        carry,
+        carried,
+        ready() {
+          ready = true;
+          if (!missing.size) byId("bootNotice")?.remove();
+          if (early) byId(early)?.click();
+        }
+      };
+    })();
+  </script>
   <style>
     :root{color-scheme:dark;--bg:#0b1220;--surface:#111c2e;--surface2:#16243a;--line:#26364e;--text:#edf3fb;--muted:#9aabc1;--accent:#68a9ff;--green:#35c793;--amber:#f3b84f;--red:#f07474}
     *{box-sizing:border-box}
@@ -255,7 +357,9 @@
     .results-training-details>summary,.results-tools>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:10px 0}
     .results-training-details{margin-top:14px}
     .results-training-details>div{padding-top:10px}
-    .results-tools-content{display:grid;gap:14px;margin-top:10px}
+    .results-tools-content{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:10px}
+    .boot-notice{display:flex;flex-wrap:wrap;align-items:center;gap:10px;max-width:980px;margin:12px auto 0}
+    .boot-notice span{flex:1 1 220px}
     .results-tools-content>.card{margin:0}
     .result-comparison-details{margin:10px 0 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
     .memory-section{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
@@ -786,6 +890,6 @@
   <script src="/lib/live-chain.js"></script>
   <script src="/lib/race-day.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v364.5</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v364.6</div>
 </body>
 </html>
