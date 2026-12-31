@@ -1,6 +1,18 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v364.1)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v364.2)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v364.2 — F5 KUPONU DEĞİŞTİRMEZ, 2026-12-31
+- **Kaynak.** Canlı sitede gerçek tarayıcıyla yapılan stres testi (yenileme, yarım veri, yerli/yabancı fiyat, çevrimdışı, yedek, konsol). Fiyat, 150 TL sınırı, çevrimdışı açılış ve yedekleme geçti; sekiz kusur çıktı.
+- **Kupon yenilemeden sonra değişiyordu.** 150 TL'de dört yerli bültenin dördünde (İzmir 31.12 birinci altılı 4. ayak 1-3 → 1-3-5). Neden: açılış kayıtlı bülteni yarış arşivi yüklenmeden puanlıyordu; atların geçmiş koşuları, jokey ve soy bilgisi boştu. Arşiv yüklenip kupon yeniden çizilince üç bültenin üçünde de ilk kuponla aynı. Onarım: `useCachedArchive` cihazdaki son kopyayı okur, `analysisSnapshot` geri yüklenen kartta da dondurulur. Kupon görünümünün imzası arşivi bilmez; geç gelen arşiv için alan boşaltılıp bir kez yeniden çizilir (`redrawRestoredCard`). Geri yüklemeler sıraya alındı: üst üste binen ikinci çağrı `lastCoupons`'u boş bırakabiliyordu.
+- **"Kalkan: REDDEDİLDİ".** Bülten denetimi yalnız analizde çalışıyordu; yenilenen kartta "EKSİK" sayılıyordu. Denetim ortak fonksiyona alındı (`guardParsedBulletin`). Aynı kutuya yapıştırılan sonuçların bitirdiği koşular ve TJK'dan gelen idman da yenilemede kayboluyordu; ikisi de geri bağlanır.
+- **Hemen yenilenen bütçe.** Taslak 650 ms sonra IndexedDB'ye yazılıyordu; 1 saniyeden önce yenilenirse eski bütçe geliyordu. Yazılan değer aynı anda `localStorage`'a geçer, sayfa kapanırken bekleyen kayıt başlatılır.
+- **Karışık resmî CSV.** Metinde bir sonuç başlığı varsa bütün satırlar sonuç sayılıyordu: 3 sonuç + 5 program koşusunda beş koşuya 1 numara kazanan yazıldı. Karar artık koşu başınadır; aynı koşunun hem programı hem sonucu varsa sonuç geçerlidir. Bu karışım elle kuruldu, TJK'nın böyle bir dosya verdiği görülmedi.
+- **Koşulmamış bülten.** Kazanan yazılmıyordu ama "Sonuç hafızaya kaydedildi" deniyor ve kutu temizleniyordu. Artık kayıt açılmaz.
+- **Ekran cümleleri.** "Kalan N koşu eklendi" yalnız arşivde gerçekten duran koşuları sayar. İdman cümlesi AGF'li kartta sıra ve kuponun idmanla değişmediğini söyler: olasılık motorunda idman özelliği yoktur; eklemek veri ve kör sınav ister.
+- **`/api/workouts`.** TJK 429 döndürdükçe her yerli analizde tarayıcıda kırmızı 502 çıkıyordu; yanıt artık 200 + `status: "unavailable"` + neden. TJK'nın reddi sürüyor, idman yapıştırılarak girer.
+- **Açılış süresi.** Arşivi açılışta okumak tek parça 1,1 sn'lik bir kilit getirdi (masaüstü; v364.1'de yoktu). `race-context.js` ve `pedigree-history.js` ad dönüşümünü saklar, indeks kurulumu karelere bölünür (`rebuildHistoricalIndexesSliced`): en uzun kilit 0,24 sn, kart yaklaşık 0,6 sn geç gelir. `blind:summary` yeniden ölçüldü: yerli 362 ve yabancı 794 altılıda bütün sayılar aynı.
+- Puan, olasılık, kupon kuralı ve 31 çekirdek dosya değişmedi. Testler: `tests/v364-2-reload-same-coupon.test.js`, `tests/v364-2-stress-repairs.test.js`.
 
 ## v364.1 — BÜTÇE YENİLEMEDEN SONRA KALIR, 2026-12-31
 - **Kusur (canlı denetimde bulundu).** Analizden sonra sayfa yenilenince bütçe kutusu boş geliyor, kupon varsayılan 80 TL ile kuruluyordu: İzmir 27.12 kartında 150 TL'lik 120 kolon yerine 75 TL'lik 60 kolon. Kayıtlı veri kaybolmuyordu.

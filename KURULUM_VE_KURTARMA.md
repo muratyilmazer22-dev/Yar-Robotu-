@@ -1,4 +1,4 @@
-# KURULUM VE KURTARMA (v364.1)
+# KURULUM VE KURTARMA (v364.2)
 
 Bu depo **tek başına çalışır**: GitHub'dan indirilen (ZIP veya `git clone`) her sürüm, OpenHands
 veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağımlılığı yoktur.
@@ -189,7 +189,7 @@ npm run blind:bulletins  # 3 rastgele bülten ve strateji özetinin kaynak denet
 |---|---|---|
 | `/api/learning-sync` 401 `login_required` | Hesaba giriş yapılmamış veya oturum süresi dolmuş | Sonuç sekmesinden giriş yapın; o zamana kadar kayıt cihazda korunur |
 | `/api/learning-sync` 400 | `?key=` sorgusu eksik (eski istemci) | v338.0+ istemci kullanın |
-| `/api/workouts` 502 | TJK upstream kapalı | Uygulama yutar; veri eksik modu devreye girer |
+| `/api/workouts` `status: "unavailable"` | TJK isteği reddediyor (429) | Ekran "alınamadı" der; İdman tablosu yapıştırılarak girilir |
 | `core:verify` kırmızı | Çekirdek dosya değişmiş | Değişiklik bilinçliyse `--approve`, değilse `git checkout` |
 | Arayüz açılmıyor / eski sürüm | Service worker önbelleği | Sekmeyi kapat-aç + `CACHE_NAME` sürümünü doğrula |
 | Kupon üretilmiyor | Bülten kısmi / engelleyici uyarı | Analiz sekmesindeki gerekçeyi okuyun (kısmi mod 1-5 koşu) |

@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "ca1921a630f5095d82a9a73b0039d84bdad4d1fa0032e6533540d45ec351ccdb",
-    "index.html": "2d318b49d13f4e5755b899cf6f1e96d5578658ef1a1d361228c1d3badc330c07",
+    "index.html": "467c9b11212aa0e233a3edbe667667654bdbc07fb3961f9e3520fbbfb90e634d",
     "lib/active-track.js": "4ef9d4c8b57d087cc40c7bf7c24c1379edc5451df725467640aeecf7143cccc4",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "89a7bb56302a9957eb110c160665451881baf24ad504048b6a77d20c8a71f224",
@@ -151,7 +151,7 @@
     "lib/parser-guard.js": "2a797d1ba408b90cd911c49dfd7927fd94313078dd9a03fca90bcce1347ddc28",
     "lib/pedigree-dosage.js": "9e7e5cf2a68f577410d4b7a99e2eebf58c63677cf379d40a3da97122008714cc",
     "lib/pedigree-guard.js": "69af29149888b046457437b7967c48bc9aaefa1624a6f732f1e693137041c22b",
-    "lib/pedigree-history.js": "58a63b9648c72edec579158b680870c633f2fe0d46205f09a82cf76b74267772",
+    "lib/pedigree-history.js": "b70f468af6259b132f2e6147db4e36bd7324053a867eb29cf46f3c6d8154ae8b",
     "lib/pedigree-signals.js": "cfaae42728611d55126a475a118f6f99470f568f617737a77fdd5f2b9dee6dcf",
     "lib/personal-race-archive.js": "9a4390ea39bad11202b6c6f37749d24bc3b430c6d9c09dd9b7dcd39d279ad2ee",
     "lib/pipeline.js": "73202a8d67b5f53b35ca5028adc9839170178f9aa66abc94671a981b4bb50c48",
@@ -165,7 +165,7 @@
     "lib/race-class-dynamics.js": "66936f8224c8d0113545ff5b2807f370f3bd92f5716aa1be4a89a56ce49ed19c",
     "lib/race-class-hierarchy.js": "39d7fbbbf83b1a198ebaf3bf381daf45435320ef35dd7212197c7c1aad95d904",
     "lib/race-commentary.js": "4a308b19d636a35f21db1f2e02ef0f5b917064e853cc45a9c656ef845a25f9cb",
-    "lib/race-context.js": "3cc1ed16f77332d93d5aa27ee569e8f531d03fe5fe3f3d66cfc6f389288760e6",
+    "lib/race-context.js": "6f5a1ad6cb9337c396b9bec3edfdaa1912214ac698cc96b4d56927cbce0eb760",
     "lib/race-dates.js": "0abfc836d35cefcb08b204fc4141eede7e399be977c22047957202d1682f4dc8",
     "lib/race-day.js": "568652cd8aa7844a393fe323a412cb02e2d2dd03f1167cf88cf2eee7affa0a51",
     "lib/race-dynamics-engine.js": "95245876654b5545ff977efc5b7df23b107ed64aabd70b521be866c2638659bf",
@@ -179,7 +179,7 @@
     "lib/recovery.js": "eee02bbbb856ce5b6daeaa99ad7cae360e6dbff5cd61035e96037e39c0774439",
     "lib/rest-policy.js": "7cb1372d70960ff9366f4ac2716a33da8f7e43393981503e987238e473a3c455",
     "lib/result-context.js": "c89e6b4e58066bab44ba4b803f53ccff58d1950f279139cf6633ed1296291f45",
-    "lib/result-format-adapter.js": "a2b4794f42881565a40c609d050325c6afcfe9d5911f666857f2453d9dd26d7d",
+    "lib/result-format-adapter.js": "3b4080c4f69415b492090c2030a04f04e08f52e5cc78265a27b6cf95d47c61a3",
     "lib/result-identity-guard.js": "12a77254e2c9cdffd7878aa9c1c691feec36dcfcba33cb50e337fade5028cf9c",
     "lib/result-verification.js": "19f4586a7949c87cf4f0bce70f525fefe08892898b0f0db5b078449912684f78",
     "lib/robot-telemetry.js": "bc6fc77f8fc4ef1fb1074d412734a6d05a5f19e69f4062b5c0f967e987e7d91f",
@@ -190,7 +190,7 @@
     "lib/serverless/history.js": "9e98fb0b70bf8813c5325e37dae9fb3296bef28daa942a7ef47b9a007a24f8e9",
     "lib/serverless/model-memory.js": "baa941b24a45251a642a239e0bb2bc1964a78a0effaa57ebf30a789f14f8323f",
     "lib/serverless/race-history.js": "47dbfa9497dd0cae2685fafc9751f3e075bcd04942796bc13c2ac4958c120ea9",
-    "lib/serverless/workouts.js": "033968e43122d6252cf590128669a68de4f2e8080e760f1efa72fdbeb01b9326",
+    "lib/serverless/workouts.js": "465b326c17c3b13a3f23a327858890f7d7870106fe807741773386e60ad65e6e",
     "lib/sire-profiles.js": "1ce4fd9c6dacb44908364043d3ba8fb4b602e210f3416d3530f065f57049e5b8",
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
     "lib/six-leg-plan-backtest.js": "298a2256a92bda4536a542d9e412861057b5b6f3af7c047038a2a50f090e321e",
@@ -223,12 +223,12 @@
     "lib/workout-bulletin.js": "dd62ebe70123b0f98ad516808dda0f87e61b6f5db1db511c7ea9fe867c4189c2",
     "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
     "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
-    "manifest.webmanifest": "1a6009a82170a76789ebdd05b3537665599d43831fc26a9b2f4eb85b86c7bff6",
+    "manifest.webmanifest": "12fd6e1453598d4f0106b1e4f3b3368a3b299b84f7bd9a3434632d7c683757d7",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
     "package.json": "c7753c784b26889cb632f3d9091d5a5b6869c55e5adae4556d9f6fbf47c422cb",
     "parser.js": "6b1fe3fe3e72c9a72644814b65c3f8af9835ce2db23816306df1c816d8cc6c13",
     "scoring.js": "03d469df27775bd9d7aea8d3cc7d65156b51f249fa8fce84c3884b7e350fe7dc",
-    "script.js": "cd1681430a8ddd3dfebcf3635822d10a608fe2dce3b349530c29a933c8a436bd",
+    "script.js": "0fea19a650f16ec625cc828c6bf2878e269cf6f59e9ebcc17b3f5444ab300793",
     "scripts/blind-backtest.js": "a419f1c8e16ca2ab93040d1260b1afb9f7cdb5fee084fb67f1697190c01bcd1e",
     "scripts/blind-bulletins.js": "0506e3bb3e14cdedf4e3ef683ddb2f24a46d4b30177103a536cb041142c8cae5",
     "scripts/blind-gate.js": "58e765b4df48ae2ad21b89bd115d17984778567f7555cb2a9ce1ce723aad6eba",
@@ -259,7 +259,7 @@
     "scripts/win-model/data.js": "c1cc73dd5fbe0ae51d4141a42676867ec3993c4f1c06bc0073fe915b2f853e4f",
     "scripts/win-model/train.js": "1ddbe36023d3547af45c8362fb54bc4ead116b0c9022d1ddabbf2d1bf24ea545",
     "scripts/workout-status.js": "c04260c1352585a9ac4380d77c2021c683f26baf6d98bf3fe5cb18e1cc142d7a",
-    "service-worker.js": "14a3f5c6f6a74d86cd828bd49bf0ebe6e66c0a9c8ddf0dcfe91345d5ff904618",
+    "service-worker.js": "e1372c82ff4427f54e311a989c90cfe8cedce27d6d31372e1e9cb0cf8c5f01f5",
     "src/engine/v309/ambushValueRobot.ts": "42c7a7ae2c95ddd2a13884139bc4674c07fe49c4e911f6e295f1a63afb7b0b5f",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -12290,6 +12290,69 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2026-12-31",
       "reason": "v364.1: yenilenen sayfa bütçeyi kayıtlı bültenden okur; sürüm damgaları"
+    },
+    {
+      "file": "index.html",
+      "sha256": "467c9b11212aa0e233a3edbe667667654bdbc07fb3961f9e3520fbbfb90e634d",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.2: canlı stres testinin sekiz kusuru onarıldı (F5 kuponu, kalkan rozeti, bütçe kaydı, karışık CSV, koşulmamış bülten, sayım ve idman cümleleri, /api/workouts yanıtı); sürüm damgaları"
+    },
+    {
+      "file": "lib/result-format-adapter.js",
+      "sha256": "3b4080c4f69415b492090c2030a04f04e08f52e5cc78265a27b6cf95d47c61a3",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.2: canlı stres testinin sekiz kusuru onarıldı (F5 kuponu, kalkan rozeti, bütçe kaydı, karışık CSV, koşulmamış bülten, sayım ve idman cümleleri, /api/workouts yanıtı); sürüm damgaları"
+    },
+    {
+      "file": "lib/serverless/workouts.js",
+      "sha256": "465b326c17c3b13a3f23a327858890f7d7870106fe807741773386e60ad65e6e",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.2: canlı stres testinin sekiz kusuru onarıldı (F5 kuponu, kalkan rozeti, bütçe kaydı, karışık CSV, koşulmamış bülten, sayım ve idman cümleleri, /api/workouts yanıtı); sürüm damgaları"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "12fd6e1453598d4f0106b1e4f3b3368a3b299b84f7bd9a3434632d7c683757d7",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.2: canlı stres testinin sekiz kusuru onarıldı (F5 kuponu, kalkan rozeti, bütçe kaydı, karışık CSV, koşulmamış bülten, sayım ve idman cümleleri, /api/workouts yanıtı); sürüm damgaları"
+    },
+    {
+      "file": "script.js",
+      "sha256": "3dbefb1b4dcf2949351aea747390293ba6eec27c595097bc88666e87f2641cad",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.2: canlı stres testinin sekiz kusuru onarıldı (F5 kuponu, kalkan rozeti, bütçe kaydı, karışık CSV, koşulmamış bülten, sayım ve idman cümleleri, /api/workouts yanıtı); sürüm damgaları"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "e1372c82ff4427f54e311a989c90cfe8cedce27d6d31372e1e9cb0cf8c5f01f5",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.2: canlı stres testinin sekiz kusuru onarıldı (F5 kuponu, kalkan rozeti, bütçe kaydı, karışık CSV, koşulmamış bülten, sayım ve idman cümleleri, /api/workouts yanıtı); sürüm damgaları"
+    },
+    {
+      "file": "lib/pedigree-history.js",
+      "sha256": "b70f468af6259b132f2e6147db4e36bd7324053a867eb29cf46f3c6d8154ae8b",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.2: açılışta arşiv indeksi karelere bölündü, ad dönüşümü saklanır; kör özet yeniden ölçüldü (sayılar aynı)"
+    },
+    {
+      "file": "lib/race-context.js",
+      "sha256": "6f5a1ad6cb9337c396b9bec3edfdaa1912214ac698cc96b4d56927cbce0eb760",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.2: açılışta arşiv indeksi karelere bölündü, ad dönüşümü saklanır; kör özet yeniden ölçüldü (sayılar aynı)"
+    },
+    {
+      "file": "script.js",
+      "sha256": "0fea19a650f16ec625cc828c6bf2878e269cf6f59e9ebcc17b3f5444ab300793",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2026-12-31",
+      "reason": "v364.2: açılışta arşiv indeksi karelere bölündü, ad dönüşümü saklanır; kör özet yeniden ölçüldü (sayılar aynı)"
     }
   ]
 }
