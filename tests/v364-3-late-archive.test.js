@@ -93,6 +93,39 @@ test('arşiv analizden sonra gelirse kupon at geçmişiyle yeniden kurulur ve ye
   assert.match(alerts(interrupted), /yarış arşivi gelmeden yapılmıştı; .* ilk kupondan farklı olabilir/);
 });
 
+test('arşiv analiz sürerken gelirse kupon yine at geçmişiyle yeniden kurulur; hemen yenilenen sayfa değişimi söyler', async (t) => {
+  const reference = await open(t, new Map(), async () => reply(await archiveRows()));
+  await reference.analyze(PROGRAM);
+  const picks = horses(reference);
+
+  const storage = new Map();
+  const gate = gated();
+  const app = await open(t, storage, gate.answer);
+  // Puanlama arşivsiz başlar, eşitleme analiz bitmeden tamamlanır.
+  app.sandbox.OPEN_GATE = gate.open;
+  app.evaluate(`{
+    const capture = captureAnalysisSnapshot;
+    captureAnalysisSnapshot = () => { const snapshot = capture(); OPEN_GATE(); return snapshot; };
+    const learn = reanalyzeWhenArchiveArrives;
+    globalThis.AT_END = [];
+    reanalyzeWhenArchiveArrives = (text) => { AT_END.push({ syncing: Boolean(archiveSyncPromise), rows: syncedRaceHistoryRows.length, record: state.bulletins.find((item) => item.kind === "program").withoutArchive }); return learn(text); };
+    const run = runAnalysis;
+    runAnalysis = async (progress) => { const pending = archiveSyncPromise; await run(progress); await pending; };
+  }`);
+  await app.analyze(PROGRAM);
+  await idle(app);
+  await wait(30);
+  const [atEnd] = app.json('AT_END');
+  assert.equal(atEnd.syncing, false, 'eşitleme analizden önce bitmişti');
+  assert.ok(atEnd.rows > 0);
+  assert.equal(atEnd.record, true, 'arşivsiz puanlanan kayıt öyle işaretlenir');
+  assert.equal(app.json('AT_END.length'), 1, 'yenileme bir kez yapılır');
+  assert.deepEqual(horses(app), picks);
+  assert.match(alerts(app), /at geçmişiyle yeniden kuruldu/);
+  assert.doesNotMatch(alerts(app), /at geçmişi olmadan/);
+  assert.equal(app.json('state.bulletins.find((item) => item.kind === "program").withoutArchive'), false);
+});
+
 test('arşiv geç geldiğinde bülten değişmiş ya da sonucu girilmişse analiz kendiliğinden yenilenmez', async (t) => {
   for (const change of ['document.getElementById("hamBultenInput").value += "\\nyeni"', 'state.outcomes.push({ raceNo: 1, winner: 1, predictionRunId: lastAnalysis[0].runId })']) {
     const gate = gated();
@@ -139,5 +172,5 @@ test('Supabase yanıt vermezse sunucu yerleşik dosyayı tarayıcı isteği bır
   await loadArchive({ store: failing, maxAgeMs: 0, file, cloudWaitMs: 5 });
   await wait(60);
   const limit = Number(read('lib/serverless/race-history.js').match(/CLOUD_WAIT_MS = (\d+)/)[1]);
-  assert.ok(limit >= 4500 && limit <= 7000, 'soğuk okumaya yeter, tarayıcıdaki 8 saniyelik beklemenin altında kalır');
+  assert.ok(limit >= 4500 && limit <= 6000, 'soğuk okumaya yeter, tarayıcıdaki 8 saniyelik beklemenin altında kalır');
 });

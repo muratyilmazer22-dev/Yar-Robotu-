@@ -1,6 +1,12 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v364.4)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v364.5)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v364.5 — ANALİZ SÜRERKEN GELEN ARŞİV DE KUPONU YENİLER, 2026-12-31
+- **Kusur (v364.4 canlı doğrulamasında bulundu).** Arşiv 8 saniyelik bekleme dolduktan sonra ama analiz bitmeden gelirse v364.3'teki kendiliğinden yenileme başlamıyordu: eşitleme bitmiş, beklenecek söz kalmamıştı. Kayıt da "arşivle yapıldı" diye işaretlendiği için yenilenen sayfa kuponun neden değiştiğini söylemiyordu. Beş bültenlik dört turda 20 kartın 6'sında görüldü.
+- **Onarım.** Ölçüt artık puanlama başlarken arşivin olup olmadığıdır (`analysisHadArchive`); uyarı, yenileme ve kayıttaki işaret aynı ölçütü okur. Geri yükleme yolunda aynı boşluk da kapandı.
+- **Bekleme.** Arşiv ucu Supabase'i 6,5 yerine 5 saniye bekler: soğuk açılışla birlikte 8 saniyeyi aşıyordu.
+- Puan, olasılık, kupon kuralı ve 31 çekirdek dosya değişmedi. Test: `tests/v364-3-late-archive.test.js`.
 
 ## v364.4 — KARIŞIK ARŞİV SAYFALARINDA KOŞU KAYBOLMAZ, 2026-12-31
 - **Kusur (v364.3 canlı doğrulamasında bulundu).** Arşiv beş sayfada, farklı sunuculardan okunur. Biri Supabase'e ulaşıp öbürleri ulaşamayınca sayfa sınırları 59 koşu kaydı ve o koşular hiçbir sayfada gelmedi (1.949; dosyanın kendisi 2.008, tam arşiv 2.067).
