@@ -1,0 +1,83 @@
+// Ham TJK dosyaları + depodaki kör test satırları → tarih sırasıyla biten koşular. Yalnız program alanları modele girer;
+// derece ve bitiş sırası o koşunun kendi satırına değil, ondan sonraki günlerin geçmişine yazılır.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
+const { readMeeting } = require('../domestic-meetings');
+const { normalizeArchiveRows } = require('../../lib/archive-normalization');
+const { pageTime } = require('../../lib/form-parser');
+const history = require('../../lib/long-history');
+
+const FIELDS = ['name', 'agf', 'form', 'last6', 's20', 'handicapPoints', 'weight', 'weightExtra', 'daysSinceLastRace', 'age', 'startStall', 'jockey', 'trainer', 'owner', 'tack', 'sire'];
+
+// Arşiv satırı → { date, key, race, horses, winners }; at alanları kapalı devrenin (long-history `entryOf`) aynısıdır.
+function entryOf(row) {
+  const { race, horses, winners } = history.entryOf(row);
+  return {
+    date: row.race_date, key: `${row.race_date}|${row.city}|${row.race_no}`, winners,
+    race: { no: Number(row.race_no), city: row.city, raceType: String(race.raceType || ''), distance: race.distance, surface: race.surface },
+    horses: horses.map((horse) => ({
+      number: horse.number, time: horse.time, finish: horse.finish, bestTime: pageTime(horse.bestTime),
+      ...Object.fromEntries(FIELDS.filter((field) => horse[field] !== undefined).map((field) => [field, horse[field]]))
+    }))
+  };
+}
+
+function readFolder(folder, names) {
+  const entries = [];
+  for (const name of names) {
+    const [date, city] = name.split('_');
+    const read = (kind) => fs.readFileSync(path.join(folder, `${name}_${kind}.csv`), 'utf8');
+    if (!fs.existsSync(path.join(folder, `${name}_R.csv`))) continue;
+    // Yarım ya da çelişen toplantı alınmaz (scripts/domestic-meetings.js).
+    const meeting = readMeeting({ programCsv: read('P'), resultCsv: read('R'), date, city });
+    if (meeting) entries.push(...normalizeArchiveRows(meeting.rows).map(entryOf));
+  }
+  return entries;
+}
+
+async function loadEntries(folder, rows) {
+  const names = fs.readdirSync(folder).filter((file) => file.endsWith('_P.csv')).map((file) => file.slice(0, -6));
+  const parts = Math.max(1, Math.min(4, os.availableParallelism()));
+  const old = await Promise.all(Array.from({ length: parts }, (_, part) => new Promise((resolve, reject) => {
+    const worker = new Worker(__filename, { workerData: { historyFolder: folder, names: names.filter((_name, index) => index % parts === part) } });
+    worker.once('message', resolve);
+    worker.once('error', reject);
+  })));
+  const known = normalizeArchiveRows(rows).map(entryOf);
+  const covered = new Set(known.map((entry) => `${entry.date}|${entry.race.city}`));
+  return [...old.flat().filter((entry) => !covered.has(`${entry.date}|${entry.race.city}`)), ...known]
+    .sort((a, b) => a.date.localeCompare(b.date) || a.race.city.localeCompare(b.race.city, 'tr') || a.race.no - b.race.no);
+}
+
+// Tarih sırasıyla tek geçiş. Her koşunun satırı yalnız ÖNCEKİ günlerden kurulur. `cuts`: durumun fotoğrafı çekilecek
+// günler; fotoğraf o günden önceki sonuçları içerir.
+function walk(entries, cuts, onRace) {
+  const state = history.emptyState();
+  const times = new Map();
+  const taken = [];
+  const waiting = [...cuts].sort((a, b) => a.day.localeCompare(b.day));
+  const days = Map.groupBy(entries, (entry) => entry.date);
+  const close = (cut) => taken.push({ ...cut, tables: history.publish(state, cut) });
+  for (const [date, list] of days) {
+    while (waiting.length && waiting[0].day <= date) close(waiting.shift());
+    for (const entry of list) {
+      const built = entry.winners.length ? history.rowsOf(state, entry.race, entry.horses, date) : null;
+      if (built) onRace(entry, built);
+    }
+    const touched = new Set();
+    history.observeDay(state, date, list, (key, seconds) => {
+      if (!times.has(key)) times.set(key, []);
+      times.get(key).push(seconds);
+      touched.add(key);
+    });
+    for (const key of touched) if (times.get(key).length >= history.PAR_RACES) state.par.set(key, Math.round(history.median(times.get(key).slice(-history.PAR_WINDOW)) * 100) / 100);
+  }
+  while (waiting.length) close(waiting.shift());
+  return taken;
+}
+
+if (!isMainThread && workerData?.historyFolder) parentPort.postMessage(readFolder(workerData.historyFolder, workerData.names));
+
+module.exports = { loadEntries, entryOf, walk };

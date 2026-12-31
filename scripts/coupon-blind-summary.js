@@ -34,7 +34,7 @@ function measuredCode() {
   return [...found].sort();
 }
 const MEASURED_CODE = measuredCode();
-const FIXTURES = ['domestic-rows', 'foreign-cards', 'apprentices', 'recent-domestic', 'win-walk'].map((name) => `fixtures/blind/${name}.json.gz`);
+const FIXTURES = ['domestic-rows', 'foreign-cards', 'apprentices', 'recent-domestic', 'win-walk', 'long-history-exam'].map((name) => `fixtures/blind/${name}.json.gz`);
 const FILE = path.join(root, 'data', 'coupon-blind-summary.json');
 
 function fingerprint(files = [...MEASURED_CODE, ...FIXTURES]) {

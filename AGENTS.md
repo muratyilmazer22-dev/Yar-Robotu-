@@ -5,8 +5,10 @@ sürüm ve geçerli kurallar durur. Eski sürümlerin ayrıntısı ve bütün ö
 [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md). Bir fikri denemeden önce orada ara: ağırlık,
 pist, sıklet, pace, Kelly, Monte Carlo, kan hattı gibi pek çok fikir ölçülüp reddedildi.
 
-## Current state (v365.0 · TEK MOTOR: OLASILIK + BİLGİ TABANI + USTA STRATEJİ ÖZETİ, 2026-12-31)
-- Cache: `race-analysis-shell-v365.0`; rozet **v365.0**; `APP_VERSION` **v365.0**; manifest `version` 365.0. Sekmeler: **Bülten · Kurgu · Analiz · Sonuç**. AI Lab, Dedektif, Voltron, Astra, Şef ve Muhakeme Ortağı kullanıcı isteğiyle koddan silindi; geri eklenmez.
+## Current state (v366.0 · TEK MOTOR: OLASILIK + UZUN GEÇMİŞ + BİLGİ TABANI + USTA STRATEJİ ÖZETİ, 2026-12-31)
+- Cache: `race-analysis-shell-v366.0`; rozet **v366.0**; `APP_VERSION` **v366.0**; manifest `version` 366.0. Sekmeler: **Bülten · Kurgu · Analiz · Sonuç**. AI Lab, Dedektif, Voltron, Astra, Şef ve Muhakeme Ortağı kullanıcı isteğiyle koddan silindi; geri eklenmez.
+- **Uzun geçmiş katmanı (v366.0, yalnız yerli).** `lib/long-history.js` + üretilmiş `lib/long-history-data.js`: Ağustos 2021'den beri 31.476 resmî koşuyla eğitilmiş ikinci olasılık. Girdi: v364 ölçütleri + atın son 8 koşusu + isim oranları + AGF üstü dereceler (jokey, antrenör, sahip, baba, at). `live-chain.rank` içinde v364'ten sonra çalışır, hesaplayabilirse onun olasılığının yerine geçer; AGF yoksa, veri inmezse, kart eğitim dönemindeyse ya da `longHistory` bayrağı kapalıysa v364 kalır. Yabancı değişmedi. Kapalı devre: `open(veri, arşiv).at(gün)` yalnız önceki günleri okur. Eğitim satırını da aynı modül üretir (`tests/v366-long-history.test.js`). **En geç üç ayda bir yenilenir (sonraki: Mart 2027 sonu):** `scripts/long-history/download.js`, sonra `npm run history:train -- --raw=<klasör>`.
+- **ÖLÇÜM v366 (kör kapı, yerli 1.536 koşu, 362 altılı, v364.6 → v366).** ilk-1 %32,2 → 32,0 (değişmedi), ilk-3 %65,0 → 66,9 (p=0,007). 6/6 · 5/6+: 100 TL 10→16 · 67→70, 150 TL 17→21 · 81→87, 300 TL 27→34 · 102→104, 600 TL 41→48 · 126→129, 1200 TL 59→60 · 148→160. Tek isabeti yalnız 300 TL'de düştü (%45,6 → 44,7); kullanıcı bu istisnayı 2026-12-31'de onayladı. Büyük dönemde (18.743 koşu, taban v364 tarifi) ilk-1 %33,8 → 34,5 (p=0,002), ilk-3 %68,9 → 69,5 (p<0,001).
 - **Akıllı Ayrıştırıcı Robot (v365.0).** `lib/bulletin-normalizer.js`, kilitli `parser.js`'den önce çalışır (`script.js` `omniSplitFor`; bayrak `bulletinNormalizer`). Kaymış sütunu hücre tipinden yerine oturtur, bölünmüş satırı, sağ-sol yarıları ve parçaları birleştirir. Kurallar: sağlam metin baytı baytına aynı kalır; yeri kanıtlanamayan hücre boş bırakılır, asla tahmin yazılmaz; at tablosu olmayan ya da yarım koşu (AGF toplamı %50 altı, okunamayan at) tek başına ayrılır, diğerleri analiz edilir ve o koşudan geçen altılı kurulmaz; iki yarış günü karışıksa robot dokunmaz, eski denetim durdurur. Değişiklikten sonra: `tests/v365-bulletin-normalizer.test.js` (yanlış hücre 0).
 - **Olasılık motoru.** `lib/win-probability.js` + üretilmiş `lib/win-model.js`: ln(AGF payı) × üs (yerli 1, yabancı ≈0,82: favori şişkinliği) + LightGBM ağaçları + bilgi katmanı (3+ kg hafif, yeni takı, sınıf düşüşü, hipodrom+pist favori gücü). AGF yayınlandıysa PUAN, Model % ve sıra buradan gelir (`live-chain.applyWinModel`); yayınlanmadıysa olasılık uydurulmaz, eski puan ve eski merdiven çalışır.
 - **Kupon.** `lib/value-ladder.js`: ≤150 TL'de en net iki ayak zorunlu tek (önce model ile AGF'nin 1. atı aynı olanlar; en yüksek entropili iki ayak aday değil), >150 TL'de kolon bütçesi içinde Σ log(kapsam) en yüksek. Adım sırası bütçeyi görmez (KURAL A). AGF payı %50 altındaki tek "banko" değil "Zorunlu tek (bütçe)" yazar.
@@ -26,7 +28,7 @@ pist, sıklet, pace, Kelly, Monte Carlo, kan hattı gibi pek çok fikir ölçül
 
 ## Geçerli kurallar
 - **CODE FREEZE PROTOKOLÜ (v346.1): En az 20 farklı yarış günü boyunca puanlama ağırlıklarına ve kupon kurallarına tekil yarış sonucuna göre yeni istisna eklenmesi yasaktır.**
-- **Kör kapı.** Sıralama, tek veya kupon kuralını değiştiren her iş önce `npm run blind:gate` ile yerli ve yabancıda ölçülür; 6/6, 5/6+ ve tek isabeti düşüyorsa alınmaz (v364 istisnası: iki zorunlu tek kullanıcının açık isteğidir). Kazanan, kupon kurulana kadar okunmaz.
+- **Kör kapı.** Sıralama, tek veya kupon kuralını değiştiren her iş önce `npm run blind:gate` ile yerli ve yabancıda ölçülür; 6/6, 5/6+ ve tek isabeti düşüyorsa alınmaz (kullanıcı istisnaları: v364 iki zorunlu tek, v366 300 TL tek isabeti). Kazanan, kupon kurulana kadar okunmaz.
 - **Ağırlık kapısı.** Puanlamaya ağırlık yalnız `script.js` `liveModel()` → `lib/model-selection.js` üzerinden girer; onay dosyası elle yazılmaz.
 - **KURAL A:** bütçe artınca kupondan at düşmez (`lib/value-ladder.js`, `lib/coupon-ladder.js`). **Tek (banko):** olasılık varsa `value-ladder.js` `chooseSingles`; AGF yoksa `live-chain.decideSingles` ve `foreign-engine.dominantLeader`.
 - **Eski puan yolu** (yalnız AGF yoksa sıraya karar verir): robotların toplam etkisi ±4.
@@ -40,7 +42,7 @@ pist, sıklet, pace, Kelly, Monte Carlo, kan hattı gibi pek çok fikir ölçül
 
 ## Mimari
 Vanilla JS (UMD) + Vercel. Akış: `lib/smart-paste.js` → `lib/bulletin-normalizer.js` → `parser.js` → `lib/data-sanity-bot.js` → `scoring.js` → `lib/live-chain.js` (robotlar, sonra
-olasılık motoru) → `lib/value-ladder.js` → `lib/strategy-summary.js` → `script.js` (ekran). Arşiv: `lib/archive-store.js`.
+olasılık motoru, yerlide `lib/long-history.js`) → `lib/value-ladder.js` → `lib/strategy-summary.js` → `script.js` (ekran). Arşiv: `lib/archive-store.js`.
 Öğrenme: Sonuç sekmesi → `lib/result-format-adapter.js` → `lib/personal-race-archive.js` → `lib/memory-fifo.js` →
 `lib/race-knowledge.js` `learn` (+ `lib/learning-rotation.js` → `lib/learning-engine.js` → `lib/learning-storage.js`).
 Modül rolleri ve kilitler: `LOCKED_MODULES.md`, çalışma kuralları: `AI_RULES.md`.
@@ -49,6 +51,7 @@ Modül rolleri ve kilitler: `LOCKED_MODULES.md`, çalışma kuralları: `AI_RULE
 - `npm run dev` yerel sunucu · `npm test` · `npm run build` · `npm run smoke` · `npm run test:golden`
 - `npm run core:verify` / `lock:verify` kilitler. Onay: `node scripts/core-lock.js --approve --file … --reason … --by …` ve `node scripts/lock-system.js --approve "<gerekçe>" --by "<onaylayan>"`.
 - `npm run blind:gate` · `blind:summary` (puanı ya da kuponu etkileyen dosya değişince zorunlu) · `blind:bulletins` · `model:train` · `workout:gate` · `coupon:gate` · `model:gate` · `gate:summary`.
+- `npm run history:train -- --raw=<klasör>` (uzun geçmiş katmanı; sonra `blind:gate`, `blind:summary`, `blind:bulletins`, kilitler)
 - `npm run ui:health` · `ui:health:browser` · `verify:engine` · `v290:health`
 - `npm run import:tjk -- --from=… --to=…` · `npm run archive:export` (Supabase → yerleşik dosya)
 

@@ -1,6 +1,16 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v365.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v366.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v366.0 — UZUN GEÇMİŞ KATMANI (yalnız yerli), 2026-12-31
+- **Ne değişti.** Yerlide kazanma olasılığını beş yıllık resmî arşivle eğitilmiş ikinci model verir: `lib/long-history.js` + üretilmiş `lib/long-history-data.js` (3,5 MB, sıkıştırılmış 1,3 MB). `live-chain.rank` içinde v364 olasılığından sonra çalışır; AGF yoksa, veri dosyası inmezse, kart eğitim dönemindeyse ya da bayrak kapalıysa v364 olasılığı kalır. `scoring.js`, kupon matematiği, KURAL A ve 31 çekirdek dosya değişmedi; yabancı 794 altılının bütün sayıları aynı.
+- **Uygulama biçimi** (yalnız 2025 seçim yılında kararlaştırıldı, log kayıp): dereceler ayda bir yerine üç ayda bir (1,7752 / 1,7756), at başına bütün geçmiş yerine son 8 koşu (1,7756 / 1,7757), jokey × at, jokey × antrenör ve anne oranları çıkarıldı (1,7761 / 1,7757).
+- **Büyük dönem (18.743 koşu; taban v364'ün eğitim tarifi).** Log kayıp 1,7780 (z=11,7), ilk-1 %33,8 → 34,5 (+747/-633, p=0,002), ilk-3 %68,9 → 69,5 (+611/-493, p<0,001).
+- **Resmî kör kapı (gerçek v364.6'ya karşı, 1.536 koşu, 362 altılı).** ilk-1 %32,2 → 32,0 (+53/-56, değişmedi), ilk-3 %65,0 → 66,9 (+73/-43, p=0,007). 6/6 · 5/6+ · tek: 100 TL 10→16 · 67→70 · %43,2→44,1, 150 TL 17→21 · 81→87 · %43,2→44,1, 300 TL 27→34 · 102→104 · **%45,6→44,7**, 600 TL 41→48 · 126→129 · %45,5→46,1, 1200 TL 59→60 · 148→160 · %46,4→47,8. Beş bütçe toplamı 6/6 154→179, 5/6+ 524→550. 4/6+ dört bütçede arttı, 1200 TL'de 279→269 oldu. Hiçbir bütçenin 6/6 artışı tek başına anlamlı değildir. Geri dönüş %55-69: hiçbir bütçe kârlı değil.
+- **İstisna.** Kapının tek takılan maddesi 300 TL tek isabetidir (517 tekte %45,6, 503 tekte %44,7). Kullanıcı bu maddeyi bilerek 2026-12-31'de yayını onayladı.
+- **Yakalanan kusur.** İlk üretimde kör sınav verisindeki pist sayaçları kopyalanmamış, sınav dönemini de içermişti. `tests/v366-long-history.test.js` yakaladı; sayaç kopyalandı, veri yeniden üretildi, kör kapı yeniden koşuldu: sayılar değişmedi.
+- **Eğitim = canlı.** Eğitim satırını ve ekrandaki olasılığı aynı modül üretir. Test, gerçek İzmir kartında ekrandaki Model %'nin eğitim yolundan gelen sayıyla 1e-6 içinde aynı olduğunu denetler. İki altılıya giren ayakta ekran ikinci havuzun AGF'sini, resmî arşiv dosyası birincininkini okur (eski davranış, değişmedi).
+- **Yenileme.** Ölçüm üç ayda bir yeniden eğitilen modelle yapıldı; veri en geç Mart 2027 sonunda yenilenmelidir. `node scripts/long-history/download.js <klasör>`, sonra `npm run history:train -- --raw=<klasör>` (Python 3, lightgbm 4.7.0, scipy). Aradaki sonuçlar isim oranlarına ve at geçmişine kendiliğinden girer; dereceler, ağaçlar ve pist standart süreleri girmez.
 
 ## v365.0 — AKILLI AYRIŞTIRICI ROBOT, 2026-12-31
 - **Kusur.** "Hücre sayısı tablo başlığıyla uyuşmuyor" ve "okunabilir at satırı bulunamadı" uyarıları bütün analizi durduruyordu. İncelenen 17 gerçek kopyanın 11'i bu uyarılara takılıyordu. Nedenler: sahip ya da takı adında satır sonu, iki sütunun birleşmesi, tablo parçası, başlıksız kopya, araya giren site menüsü, iki kez yapıştırılan koşu. Aynı incelemede daha ağır bir durum çıktı: sahip adı bölününce çekirdek uyarı vermeden atın kalan bütün hücrelerini kaybedebiliyordu.

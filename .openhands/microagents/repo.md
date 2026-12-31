@@ -14,6 +14,8 @@ Anayasayı değiştirmek serbesttir; çekirdeği ve kilidi değiştirmek **onay 
 
 - AGF yayınlandıysa puan, Model % ve sıra `lib/win-probability.js` olasılığından gelir; `scoring.js` ağırlıkları yalnız AGF
   yokken sıraya karar verir. Üretilmiş dosyalar (`lib/win-model.js`, `lib/race-knowledge-data.js`) elle değiştirilmez.
+- v366: yerlide olasılık `lib/long-history.js` katmanından gelir (hesaplanamazsa v364 olasılığı). `lib/long-history-data.js`
+  üretilmiş dosyadır, elle değiştirilmez.
 - Kupon `lib/value-ladder.js`'tedir: 150 TL'ye kadar iki ayak zorunlu tek (kullanıcı kararı), üstünde en yüksek
   `Σ ln(kapsam)`. KURAL A geçerlidir.
 - Girilen her sonuç `lib/race-knowledge.js` sayaçlarına eklenir; yalnız koşu gününden önceki kayıt okunur.

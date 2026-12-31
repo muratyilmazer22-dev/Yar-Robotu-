@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v365.0";
+const APP_VERSION = "v366.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -398,6 +398,8 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
   let raceContextArchive = new Map();
   // Yarış bilgi tabanı + girilen sonuçlar: atların eski koşuları, pist sayaçları, isim oranları (lib/race-knowledge.js).
   let raceKnowledge = null;
+  // Yerli uzun geçmiş katmanı + girilen sonuçlar (lib/long-history.js).
+  let raceLongHistory = null;
   let analysisSnapshot = null;
   let syncedRaceHistoryRows = [];
   let personalArchiveRaceCount = 0;
@@ -447,6 +449,7 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
       () => window.RaceJockeyPair?.createIndex(archive) || new Map(),
       () => window.RaceContextPerformance.createIndex(archive),
       () => window.RaceErrorBoundary.guard("raceKnowledge", () => window.RaceKnowledge.learn(archive, window.RaceKnowledgeData, window.RaceWinProbability), null),
+      () => window.RaceErrorBoundary.guard("longHistory", () => window.RaceLongHistory?.open(window.RaceLongHistoryData, archive) || null, null),
       () => window.RacePedigreeHistory.createIndex(archive),
       () => window.RacePedigreeGuard?.createDamLineIndex(archive) || new Map(),
       () => window.RacePedigreeDosage?.createIndex(state.memoryNotes, sireProfileDatabase) || new Map(),
@@ -458,7 +461,7 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
       yield;
       if (token !== indexBuildToken) return personalRows;
     }
-    [classHistoryArchive, raceRelationArchive, jockeyPairArchive, raceContextArchive, raceKnowledge, pedigreeHistoryArchive, pedigreeDamIndex, pedigreeDosageIndex, pedigreeSignalIndex] = built;
+    [classHistoryArchive, raceRelationArchive, jockeyPairArchive, raceContextArchive, raceKnowledge, raceLongHistory, pedigreeHistoryArchive, pedigreeDamIndex, pedigreeDosageIndex, pedigreeSignalIndex] = built;
     personalArchiveRaceCount = personalRows.length;
     const runners = archive.flatMap((row) => Array.isArray(row.program?.runners) ? row.program.runners : []);
     const pedigreeRows = runners.filter((runner) => String(runner.sire || runner.damSire || runner.dam || "").trim()).length;
@@ -485,6 +488,7 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
     return {
       raceContextArchive,
       raceKnowledge,
+      raceLongHistory,
       classHistoryArchive,
       raceRelationArchive,
       jockeyPairArchive,
@@ -3276,6 +3280,7 @@ function scoreRace(race, options = {}) {
     weights: activeModel.modelWeights || BASE_WEIGHTS,
     foreign,
     knowledge: learned,
+    longHistory: foreign ? null : (snapshot ? snapshot.raceLongHistory : raceLongHistory)?.at(String(race.date || "").slice(0, 10)) || null,
     enabled: (flag) => window.RaceFeatureFlags?.isEnabled?.(flag) !== false,
     guard: (name, run, fallback) => window.RaceErrorBoundary.guard(name, run, fallback),
     // Ekrandaki karta ait olmayan koşu, o kartın önbelleğini ve denetim raporunu kullanmaz.
@@ -5456,6 +5461,11 @@ function strategySummaryNote() {
   if (!model) return "";
   const day = (value) => String(value || "").split("-").reverse().join(".");
   const date = String(lastParsedRaces?.[0]?.date || "");
+  // Yerli kartı uzun geçmiş katmanı puanladıysa onun eğitim dönemi yazılır (v366).
+  const history = window.RaceLongHistoryData;
+  if (!bulletinIsForeign && raceLongHistory && window.RaceFeatureFlags?.isEnabled?.("longHistory") !== false && date > history.to) {
+    return `Yerli olasılık modeli ${day(history.from)} – ${day(history.to)} arasındaki ${history.model.races.toLocaleString("tr-TR")} koşuyla eğitildi. 6/6 düşük olasılıklı bir hedeftir; kazanç garantisi yoktur.`;
+  }
   return date && date >= model.from && date <= model.trainedTo
     ? `Bu kartın günü modelin eğitim döneminde (${day(model.from)} – ${day(model.trainedTo)}): sonuçları görmüş model bu kartta olduğundan iyi görünür.`
     : `Olasılık modeli ${day(model.from)} – ${day(model.trainedTo)} sonuçlarıyla eğitildi. 6/6 düşük olasılıklı bir hedeftir; kazanç garantisi yoktur.`;
