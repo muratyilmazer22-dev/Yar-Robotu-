@@ -2,7 +2,7 @@
   "schema": 1,
   "latest": {
     "schema": 1,
-    "generatedAt": "2026-12-28T09:25:49.498Z",
+    "generatedAt": "2026-12-31T12:49:25.578Z",
     "archive": {
       "rows": 2008,
       "scoredRaces": 2008,
@@ -26,9 +26,9 @@
       "pools": 471,
       "all": {
         "live": {
-          "rate4": 53.72,
-          "rate5": 25.48,
-          "rate6": 6.79
+          "rate4": 63.06,
+          "rate5": 32.27,
+          "rate6": 9.98
         },
         "union": {
           "rate4": 52,
@@ -48,9 +48,9 @@
       },
       "test": {
         "live": {
-          "rate4": 52.1,
-          "rate5": 23.95,
-          "rate6": 7.56
+          "rate4": 63.87,
+          "rate5": 32.35,
+          "rate6": 12.18
         },
         "union": {
           "rate4": 47.39,
@@ -71,45 +71,45 @@
       "pairedTest": {
         "core_vs_live_4": {
           "pools": 238,
-          "challengerOnly": 1,
-          "baselineOnly": 0,
-          "p": 1
+          "challengerOnly": 10,
+          "baselineOnly": 45,
+          "p": 0
         },
         "core_vs_live_5": {
           "pools": 238,
-          "challengerOnly": 2,
-          "baselineOnly": 2,
-          "p": 1
+          "challengerOnly": 6,
+          "baselineOnly": 31,
+          "p": 0
         },
         "union_vs_live_4": {
           "pools": 211,
-          "challengerOnly": 9,
-          "baselineOnly": 21,
-          "p": 0.0428
+          "challengerOnly": 13,
+          "baselineOnly": 48,
+          "p": 0
         },
         "union_vs_live_5": {
           "pools": 211,
-          "challengerOnly": 5,
-          "baselineOnly": 17,
-          "p": 0.0169
+          "challengerOnly": 7,
+          "baselineOnly": 35,
+          "p": 0
         },
         "market_vs_live_5": {
           "pools": 204,
           "challengerOnly": 5,
-          "baselineOnly": 16,
-          "p": 0.0266
+          "baselineOnly": 32,
+          "p": 0
         },
         "break_vs_live_5": {
           "pools": 238,
-          "challengerOnly": 12,
-          "baselineOnly": 15,
-          "p": 0.7011
+          "challengerOnly": 11,
+          "baselineOnly": 34,
+          "p": 0.0008
         },
         "break_vs_live_4": {
           "pools": 238,
-          "challengerOnly": 18,
-          "baselineOnly": 12,
-          "p": 0.3616
+          "challengerOnly": 15,
+          "baselineOnly": 37,
+          "p": 0.0032
         }
       },
       "candidateReady": false,
@@ -138,8 +138,8 @@
         "verdict": "kapsam var, walk-forward sonucu yok"
       }
     ],
-    "headline": "model piyasayı geçmiyor · canlı 5/6+ tüm arşiv %25.48 · test %23.95 · kupon değişikliği gerekçesiz · sinyal kapsamı hazır 3/3",
-    "fingerprint": "513ff33930eff8d7"
+    "headline": "model piyasayı geçmiyor · canlı 5/6+ tüm arşiv %32.27 · test %32.35 · kupon değişikliği gerekçesiz · sinyal kapsamı hazır 3/3",
+    "fingerprint": "bcac15f1e08735a1"
   },
   "history": [
     {
@@ -1993,6 +1993,146 @@
         }
       ],
       "headline": "model piyasayı geçmiyor · canlı 5/6+ tüm arşiv %25.48 · test %23.95 · kupon değişikliği gerekçesiz · sinyal kapsamı hazır 3/3"
+    },
+    {
+      "generatedAt": "2026-12-31T12:49:25.578Z",
+      "fingerprint": "bcac15f1e08735a1",
+      "archive": {
+        "rows": 2008,
+        "scoredRaces": 2008,
+        "pools": 471,
+        "from": "2026-09-01",
+        "to": "2026-12-26",
+        "budget": 300,
+        "unit": 1.25
+      },
+      "model": {
+        "top1": 30.72,
+        "top3": 61.34,
+        "marketTop1": 31.73,
+        "marketTop3": 64.33,
+        "pTop1": 0.123,
+        "pTop3": 0.0001,
+        "beatsMarket": false
+      },
+      "coupon": {
+        "budget": 300,
+        "pools": 471,
+        "all": {
+          "live": {
+            "rate4": 63.06,
+            "rate5": 32.27,
+            "rate6": 9.98
+          },
+          "union": {
+            "rate4": 52,
+            "rate5": 22.12,
+            "rate6": 5.65
+          },
+          "market": {
+            "rate4": 50.48,
+            "rate5": 21.88,
+            "rate6": 6.25
+          },
+          "break": {
+            "rate4": 54.78,
+            "rate5": 23.57,
+            "rate6": 5.52
+          }
+        },
+        "test": {
+          "live": {
+            "rate4": 63.87,
+            "rate5": 32.35,
+            "rate6": 12.18
+          },
+          "union": {
+            "rate4": 47.39,
+            "rate5": 19.91,
+            "rate6": 6.16
+          },
+          "market": {
+            "rate4": 47.06,
+            "rate5": 19.61,
+            "rate6": 6.37
+          },
+          "break": {
+            "rate4": 54.62,
+            "rate5": 22.69,
+            "rate6": 6.3
+          }
+        },
+        "pairedTest": {
+          "core_vs_live_4": {
+            "pools": 238,
+            "challengerOnly": 10,
+            "baselineOnly": 45,
+            "p": 0
+          },
+          "core_vs_live_5": {
+            "pools": 238,
+            "challengerOnly": 6,
+            "baselineOnly": 31,
+            "p": 0
+          },
+          "union_vs_live_4": {
+            "pools": 211,
+            "challengerOnly": 13,
+            "baselineOnly": 48,
+            "p": 0
+          },
+          "union_vs_live_5": {
+            "pools": 211,
+            "challengerOnly": 7,
+            "baselineOnly": 35,
+            "p": 0
+          },
+          "market_vs_live_5": {
+            "pools": 204,
+            "challengerOnly": 5,
+            "baselineOnly": 32,
+            "p": 0
+          },
+          "break_vs_live_5": {
+            "pools": 238,
+            "challengerOnly": 11,
+            "baselineOnly": 34,
+            "p": 0.0008
+          },
+          "break_vs_live_4": {
+            "pools": 238,
+            "challengerOnly": 15,
+            "baselineOnly": 37,
+            "p": 0.0032
+          }
+        },
+        "candidateReady": false,
+        "maskingVerified": true
+      },
+      "signals": [
+        {
+          "key": "kgs",
+          "feature": "restFit",
+          "horses": 20194,
+          "ready": true,
+          "verdict": "KANIT YOK: ağırlık 0’da / mevcut ağırlıkta kalır"
+        },
+        {
+          "key": "form",
+          "feature": "form",
+          "horses": 20194,
+          "ready": true,
+          "verdict": "KANIT YOK: ağırlık 0’da / mevcut ağırlıkta kalır"
+        },
+        {
+          "key": "bestTime",
+          "feature": "bestTimeFit",
+          "horses": 11954,
+          "ready": true,
+          "verdict": "kapsam var, walk-forward sonucu yok"
+        }
+      ],
+      "headline": "model piyasayı geçmiyor · canlı 5/6+ tüm arşiv %32.27 · test %32.35 · kupon değişikliği gerekçesiz · sinyal kapsamı hazır 3/3"
     }
   ]
 }
