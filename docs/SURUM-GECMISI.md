@@ -2,6 +2,16 @@
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
 
+## ÖLÇÜM KAYDI · v364.6 ÜSTÜNE BAĞIMSIZ KALİBRASYON KATMANI, 2026-12-31 (sürüm değişmedi, v364.6)
+- **Sonuç: KALDI, canlı koda alınmadı.** Kullanıcı isteği: mevcut puan ve analiz çıktılarından v364.6'yı kör testte istatistiksel geçen bir katman; geçmezse koda dokunulmayacaktı.
+- **Yöntem.** Taban v364.6'nın haftalık yürüyen olasılığı (`win-walk`). Her aday yalnız önceki günlerden öğrenir. Aday 1 Ekim - 14 Kasım'da seçildi, tek aday yazılıp 15 Kasım - 29 Aralık bir kez açıldı. Kupon canlı kodla kuruldu. Yerli 1.511, yabancı 3.476 koşu; 362 ve 794 altılı.
+- **Tek tek ölçütler (yerli 50, yabancı 27).** 22 puan ölçütü ile robot puanı v364 olasılığına bilgi eklemiyor (yerlide en büyüğü s20, z=1,7; robot puanı z=-0,2). Atın geçmiş koşusundaki AGF, bitiş sırası sapması ve hız derecesi de eşiği geçmedi. En iyisi yerlide jokey × hipodrom (z=2,5; Eylül'de 1,3), 50 denemede şansla da çıkar.
+- **SIZINTI TUZAĞI: öteki altılının AGF'si.** Yabancı 3-6. koşularda iki havuz basılır. 1. altılıda 2. havuzun AGF'si v364'ün üstüne z=4,9 (Eylül 3,1) bilgi ekler, ama arşivdeki değer o havuzun kapanışıdır; 1. altılı yatarken kesinleşmemiştir. Sızıntısız yönde (2. altılıda kapanmış 1. havuz) katsayı -0,17 ± 0,21, z=-0,8: bilgi yok. 2. altılı kuponu zaten 2. havuzu okur. Yerli arşivde ikinci AGF saklanmaz, yerlide ölçülmedi.
+- **Elenen adaylar (geliştirme dönemi log kayıp z).** Yerli: 10 tohumlu torba 1,3; jokey × hipodrom katmanı 1,0; torba + 25 yeni ölçüt 0,2; bütün puan ölçütleri 0,2; ilk 3 ve ilk 4 sıradan öğrenme -0,8 ve -1,0; yerli + yabancı ortak eğitim -0,1; piyasa biçimi (saha, tür, pist, mesafe) -0,6. Yabancı: hepsi -1,4 ile 0,2 arası.
+- **Seçilen aday.** Yerli: torba + jokey × hipodrom, hız ortalaması ve atın piyasa üstü geçmişi. Yabancı: torba. Onay dönemi: yerli log kayıp 1,9126 → 1,9113 (z=0,4), ilk-1 %32,0 → 30,9, ilk-3 %61,9 → 62,4; yabancı 1,8276 → 1,8282 (z=-0,9), ilk-1 %30,6 → 30,9, ilk-3 %65,8 → 65,8.
+- **Bütün dönem, 6/6 · 5/6+.** Yerli 100 TL 10→15 · 67→62, 150 TL 17→20 · 81→81, 300 TL 27→27 · 102→103, 600 TL 41→41 · 126→125, 1200 TL 59→58 · 148→157. Yabancı 100 TL 40→38 · 178→171, 150 TL 48→47 · 208→203, 300 TL 73→71 · 287→282, 600 TL 109→103 · 367→355 (p=0,036, aleyhte), 1200 TL 159→161 · 447→449. Kör kapı kuralı 12 maddeden kaldı.
+- **Veri sınırı.** Yerlide görülen fark gerçek olsa bile (log kayıp 0,0025) %5 anlamlılık için yaklaşık 5.000, %80 güç için 10.000 koşu gerekir; arşivde 1.511 sınav koşusu var. Aynı dört ayda yeni model denemek bunu değiştirmez.
+
 ## v364.6 — KAOS DENETİMİ ONARIMLARI, 2026-12-31
 - **Kaynak.** Canlı v364.5 üzerinde gerçek tarayıcıyla kaos testi: açılışta kesilen internet, bozuk/kesik metin, 5 hızlı tık, sınır bütçeler, dolu ve kapalı depolama, dev görsel, 15 ardışık bülten, gerçek service worker ile sürüm geçişi. Çekirdek matematik, zaman sınırı ve tekrar kayıt geçti; aşağıdaki kusurlar çıktı.
 - **Açılışta kesinti (kritik).** Betikler inerken internet giderse `script.js` hiç çalışmıyor, bağlantı gelse de ekran "Başlatılıyor…"da kalıyordu. `index.html` başındaki bekçi inmeyen dosyayı söyler, `service-worker.js`'ye HEAD atarak sunucuyu bekler (1,5 – 30 sn) ve sayfayı en çok 3 kez yeniler. Uygulama inerken yapıştırılan bülten siliniyordu; artık korunur.
