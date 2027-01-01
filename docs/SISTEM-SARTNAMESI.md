@@ -6,7 +6,7 @@ Bu belge sistemin bağlayıcı sözleşmesidir. Çekirdek modüllerde (`parser`,
 puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartnamesi** bölümünde
 özeti görünür.
 
-## 0. Canlı karar yolu (v373.0)
+## 0. Canlı karar yolu (v374.0)
 
 1. **Olasılık.** AGF yayınlanmış koşuda atın kazanma olasılığı
    `softmax(üs × ln(AGF payı) + LightGBM ağaçları + bilgi katmanı)` ile bulunur (`lib/win-probability.js`,
@@ -25,6 +25,9 @@ puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartname
 3. **Kupon.** Bütçe < 300 TL: `lib/free-single.js`, kolon sınırı içinde `Σ ln(kapsam)` en yüksek dağılım; tek sayısı
    serbesttir, KURAL A geçerli değildir. Bütçe ≥ 300 TL: `lib/value-ladder.js`, aynı hedef duraklarla; adım sırası
    bütçeyi görmez (KURAL A). `freeSingle` bayrağı kapalıysa bütün bütçelerde `lib/value-ladder.js` çalışır.
+   **Parçalı kupon** (`lib/split-coupon.js`, v374): tek kuponun yanında ikinci kart. Bir ayağın sıralı atları en çok üç
+   ardışık gruba ayrılır, her grup kendi kuponunu alır; kolonlar ayrıktır, `P(6/6) = Σ kuponlar`. Toplam tutar bütçeyi
+   aşmaz, kupon başına en az 20 TL. Tek kuponu değiştirmez. Ölçüm: `docs/PARCALI-KUPON-OLCUMU.md`.
 4. **Usta Strateji Özeti.** `lib/strategy-summary.js`; her sayı yukarıdaki üç kaynaktan ya da kör test özetinden gelir.
 5. **Ganyanda değerli at** (yalnız yerli, yalnız ekran). `lib/ganyan-value.js`: uzun geçmiş olasılığı ≥ 1,25 × AGF payı ve ≥ %8.
    Düz ganyan içindir; puanı, sırayı ve kuponu değiştirmez. Ölçüm: `docs/GANYAN-DEGERLI-AT-OLCUMU.md`.

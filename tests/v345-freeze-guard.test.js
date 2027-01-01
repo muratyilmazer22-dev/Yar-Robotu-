@@ -83,15 +83,15 @@ test('v345 MADDE 1+3: arayüz kablolaması, NO-BET rozeti ve sürüm damgası', 
   const script = read('script.js');
   assert.match(script, /window\.RaceV345KasaGuard\?\.evaluatePools/);
   assert.match(script, /data-kasa-no-bet="1"/);
-  assert.match(script, /const APP_VERSION = "v373.0";/);
+  assert.match(script, /const APP_VERSION = "v374.0";/);
 
   const html = read('index.html');
   assert.match(html, /<script src="\/lib\/v345-kasa-guard\.js"><\/script>/);
-  assert.match(html, /id="buildVersion"[^>]*>Sürüm v373\.0</);
+  assert.match(html, /id="buildVersion"[^>]*>Sürüm v374\.0</);
   assert.match(html, /\.kasa-guard\{/);
 
   const worker = read('service-worker.js');
-  assert.match(worker, /CACHE_NAME = "race-analysis-shell-v373\.0"/);
+  assert.match(worker, /CACHE_NAME = "race-analysis-shell-v374\.0"/);
   assert.match(worker, /"\.\/lib\/v345-kasa-guard\.js"/);
 });
 
@@ -106,10 +106,10 @@ test('v345 MADDE 3: 20 yarış günü CODE FREEZE protokolü README ve AGENTS i�
 
 test('v345: sürüm hizası ve çekirdek (CORE_LOCK 31 dosya) DEĞİŞMEDİ', () => {
   const worker = read('service-worker.js').match(/CACHE_NAME = "([^"]+)"/)[1];
-  assert.equal(worker, 'race-analysis-shell-v373.0');
-  assert.match(read('index.html'), /Sürüm v373\.0/);
-  assert.match(read('script.js'), /const APP_VERSION = "v373.0";/);
-  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v373\.0`/);
+  assert.equal(worker, 'race-analysis-shell-v374.0');
+  assert.match(read('index.html'), /Sürüm v374\.0/);
+  assert.match(read('script.js'), /const APP_VERSION = "v374.0";/);
+  assert.match(read('AGENTS.md'), /- Cache: `race-analysis-shell-v374\.0`/);
 
   const lock = JSON.parse(read('CORE_LOCK.json'));
   const files = lock.files || {};

@@ -1,4 +1,4 @@
-# Kilitli Modüller — v373.0
+# Kilitli Modüller — v374.0
 
 Hangi dosyanın ne yaptığı, neyin kilitli olduğu ve değişikliğin hangi kapıdan geçtiği. Eski sürümlerin
 kilit notları: [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md) ve bu dosyanın git geçmişi.
@@ -33,6 +33,7 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `lib/card-lock.js` | **Kart kilidi**: sürüm gün içinde değişince kartın olasılığını ilk sürümün hesabıyla korur, kupon farkını söyler | İlk analizi değiştirmez; yeni AGF işlenir; jokeyi, kilosu, mesafesi ya da pisti değişen koşu kilitlenmez; arşivsiz analiz kilide girmez |
 | `lib/free-single.js` | **Kupon, 300 TL'nin altı** (serbest tek) | Kolon sınırı içinde en yüksek Σ log(kapsam); kaos ayağı tek olmaz; KURAL A geçerli değil; bayrak kapalıysa `value-ladder.js` |
 | `lib/value-ladder.js` **Ç** | **Kupon, 300 TL ve üstü** | En yüksek Σ log(kapsam); KURAL A (serbest tek kapalıysa ≤150 TL iki zorunlu tek) |
+| `lib/split-coupon.js` | **Parçalı kupon** (ikinci kart): aynı bütçe, en çok üç ayrık kupon | Tek kuponu, sırayı ve puanı okur, değiştirmez; ortak kolon yok; tutar bütçeyi aşmaz; `EVIDENCE` ölçümden gelir (`npm run split:gate`) |
 | `lib/coupon-ladder.js`, `lib/coupon-protection.js`, `lib/column-allocation.js`, `lib/chaos-legs.js` **Ç** | Kolon matematiği, doğrulama, AGF'siz yol | Tutar bütçeyi aşmaz; at düşmez |
 | `lib/master-audit-gate.js` **Ç** | Son kupon denetimi | Şüpheli plan yayımlanmaz |
 | `lib/strategy-summary.js` **Ç** | **Usta Strateji Özeti** (Kurgu ve Analiz) | Her sayı kupondan, bilgi tabanından ya da kör test özetinden; bilinmeyen satır yazılmaz |
@@ -70,6 +71,7 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `tests/v369-ganyan-value.test.js` | Değerli at listesi: kural, eküri, eksik veri, yenilemede aynı liste, bayrak kupona ve sıraya dokunmaz |
 | `tests/v368-own-handicap.test.js` | Güç puanı: kötü koşuya düşük güven, derecesiz koşu sayılmaz, sıra bağımsızlığı, yayın = bellek, bülten biçimi = arşiv |
 | `tests/v370-chain-rating.test.js` | Zincir, kulvar farkı, anahtar koşu: aynı gün sızıntısı yok, sıra bağımsızlığı, çapa = tam çözüm, yayın = bellek, bülten biçimi = arşiv |
+| `tests/v374-split-coupon.test.js` | Parçalı kupon: bağımsız tam aramayla aynı ihtimal, ayrık kolonlar, bütçe sınırı; tek kupon ekranı baytı baytına aynı; yenilemede aynı kart; değişirse söylenir |
 | `tests/v373-live-equals-measured.test.js` | Küçültülmüş arşiv tam arşivle aynı olasılığı verir; telefondaki eski kopya kullanılmaz; grup ve adlı koşuların sınıfı okunur |
 | `tests/v372-card-lock.test.js` | Kart kilidi: sürüm değişince ne yenileme ne yeniden analiz kuponu değiştirir; ilk analiz aynı; fark ve önceki kupon yazar; indeks boşuna kurulmaz; açık kart varken sayfa yenilenmez |
 | `tests/v367-free-single.test.js` | Serbest tek: bütün dağılımların en iyisi, 300 TL'den itibaren eski kupon, bayrak kapanınca v366 |
