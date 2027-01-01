@@ -42,7 +42,7 @@ const strategy = require('../lib/strategy-summary');
 const win = require('../lib/win-probability');
 const raceKnowledge = require('../lib/race-knowledge');
 const liveChain = require('../lib/live-chain');
-const ladder = require('../lib/value-ladder');
+const freeSingle = require('../lib/free-single');
 const foreignEngine = require('../lib/foreign-engine');
 const foreignRace = require('../lib/intelligence/foreignRaceAnalyzer');
 const optimizer = require('../lib/coupon-optimizer');
@@ -243,7 +243,7 @@ function couponOf(pool, budget) {
   if (built.error) return null;
   const options = { mode: 'form', fullFill: true, foreign: pool.foreign };
   const live = pool.foreign ? foreignEngine.applyToPicks(built.openLegs, built.picks, {}) : built.picks;
-  const planned = ladder.plan(live, budget, pool.unit, options);
+  const planned = freeSingle.plan(live, budget, pool.unit, options);
   return planned.ok ? planned : null;
 }
 

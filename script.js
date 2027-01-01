@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v366.0";
+const APP_VERSION = "v367.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -4489,15 +4489,16 @@ function buildCoupon(races, budget, unit, poolOrdinal = 0) {
     ? window.RaceErrorBoundary.guard("contextSelection", () => window.RaceContextSelection.hints(
       picks, picks.map((pick) => contextualReportFor({ no: pick.no, horses: pick.ranked }, pick.ranked))), [])
     : [];
-  // TEK SAYAÇ KARARI: sabit merdivenin bütçeye sığan öneki; bütçe artınca hiçbir at düşmez. Varsayılan
-  // "en verimli dağıtım" lib/value-ladder.js, öteki modlar lib/coupon-ladder.js sırasını kullanır.
+  // TEK SAYAÇ KARARI. Varsayılan "en verimli dağıtım": 300 TL'nin altında lib/free-single.js (her bütçenin kendi en iyi
+  // dağılımı), 300 TL ve üstünde lib/value-ladder.js; öteki modlar lib/coupon-ladder.js. Merdivenlerde bütçe artınca at düşmez.
   const ladderOptions = {
     mode: smallSixMode,
     fullFill: document.getElementById("fullFillToggle")?.checked === true,
     foreign: foreignCoupon,
     hints
   };
-  const planned = window.RaceValueLadder.plan(picks, budget, unit, ladderOptions);
+  const allocator = window.RaceFreeSingle && window.RaceFeatureFlags?.isEnabled?.("freeSingle") !== false ? window.RaceFreeSingle : window.RaceValueLadder;
+  const planned = allocator.plan(picks, budget, unit, ladderOptions);
   if (!planned.ok) return { error: planned.error };
   picks = planned.picks;
   const plan = planned.plan;
@@ -4579,6 +4580,7 @@ function buildCoupon(races, budget, unit, poolOrdinal = 0) {
     nextStep: plan.nextStep,
     fullFill: plan.fullFill,
     valueOrder: planned.ladder?.valueOrder === true,
+    freeSingle: planned.ladder?.freeSingle === true,
     maxColumns: plan.maxColumns,
     budgetNarrowed: plan.budgetNarrowed,
     budgetCoverageLimited: plan.budgetCoverageLimited,
@@ -4677,6 +4679,11 @@ function auditReportMarkup(coupon) {
   return `<details class="audit-report" open data-audit-badge="${escapeHtml(badge.key)}"><summary>🛡️ Çift Katmanlı Denetim Raporu · <span class="intel-badge ${badgeClass}">${escapeHtml(badge.label)}</span></summary><p class="hint">Alt robotların yerel kalkanları (parser · analiz · kupon) ve Baş Orkestratör son onay kilidi. Hiçbir hatalı veri UI'ya çıkmaz; onarım en fazla 3 deneme, olmazsa plan AGF sırasına göre korunur (1 at/ayak güvenli yedeğe düşülmez). Kupon slot seçiminde <strong>AGF sırası ana referanstır</strong>; puanlama çekirdeği ölçülmüş AGF/oran harmanını korur.</p>${fallbackNote}<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Katman</th><th>Durum</th><th>Not</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
 }
 
+// Kuponu kuran kural, kullanıcıya tek cümleyle. 300 TL'nin altında her bütçe kendi en iyi dağılımını alır (lib/free-single.js).
+function couponRuleText(coupon) {
+  if (coupon.freeSingle) return "300 TL'nin altında para, 6/6 ihtimali en yüksek dağılıma gider: tek sayısını bu hesap belirler, bütçe değişince atlar da değişebilir. Entropisi en yüksek iki ayak tek yazılmaz.";
+  return `${coupon.budget <= window.RaceValueLadder.LOW_BUDGET ? "En net iki ayak tek kalır." : "Her durakta 6/6 ihtimalini en çok artıran dağıtım seçilir."} Entropisi en yüksek iki ayak tek yazılmaz. ${coupon.budget < window.RaceFreeSingle?.UPPER_BUDGET ? "" : "Bütçe artınca yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz."}`.trim();
+}
 // Olasılık motorunun kupon kartı: atın yanında kazanma olasılığı, ayağın altında tek cümle gerekçe. Altı ayağı
 // bağlayan metin yalnız Usta Strateji Özeti'ndedir; eski merdivenin notları bu kartta tekrarlanmaz.
 function formatProbabilityCoupon(coupon, poolTitle, races) {
@@ -4688,7 +4695,7 @@ function formatProbabilityCoupon(coupon, poolTitle, races) {
         ? `<small class="coupon-coupling-note">Eküri ortağı: ${unit.members.slice(1).map((member) => `${number(member)} ${escapeHtml(member.name)}`).join(", ")}. Eküri grubu tek seçimdir; ortak kazanırsa da bu seçim kazanır.</small>` : "";
       return `<span class="coupon-horse">${number(unit)} ${escapeHtml(unit.name)} <small>${engine.percent(window.RaceValueLadder.chanceOf(unit))}</small></span>${partners}`;
     }).join("");
-    return `<li class="coupon-leg"><strong>${index + 1}. Ayak - Koşu ${pick.no} · <span class="difficulty-label difficulty-${escapeHtml(pick.difficulty?.key || "unknown")}">${escapeHtml(pick.difficulty?.label || "Belirsiz")}</span></strong><div class="coupon-horses">${horses}</div><p class="coupon-leg-reason">${escapeHtml(engine.legReason(pick, index))}</p></li>`;
+    return `<li class="coupon-leg"><strong>${index + 1}. Ayak - Koşu ${pick.no} · <span class="difficulty-label difficulty-${escapeHtml(pick.difficulty?.key || "unknown")}">${escapeHtml(pick.difficulty?.label || "Belirsiz")}</span></strong><div class="coupon-horses">${horses}</div><p class="coupon-leg-reason">${escapeHtml(coupon.freeSingle ? window.RaceFreeSingle.legReason(engine, pick, index) : engine.legReason(pick, index))}</p></li>`;
   }).join("");
   const usage = coupon.budget > 0
     ? `${coupon.total.toFixed(2)} TL / ${coupon.budget.toFixed(2)} TL · bütçenin %${Math.round((coupon.total / coupon.budget) * 100)}'i`
@@ -4704,7 +4711,7 @@ function formatProbabilityCoupon(coupon, poolTitle, races) {
   const unitPrice = coupon.columns > 0 ? coupon.total / coupon.columns : null;
   const costs = [4, 5, 6].map((target) => window.CouponOptimizer.coverageCost(coupon, target, unitPrice)).filter(Boolean);
   const notes = [
-    `<p class="coupon-auto-mode"><strong>Kural.</strong> 150 TL'ye kadar en net iki ayak tek kalır; üstünde her durakta 6/6 ihtimalini en çok artıran dağıtım seçilir. Entropisi en yüksek iki ayak tek yazılmaz. Bütçe artınca yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz.</p>`,
+    `<p class="coupon-auto-mode"><strong>Kural.</strong> ${couponRuleText(coupon)}</p>`,
     lastPreRaceCheck,
     costs.length ? `<p class="coupon-intro">Bütün ayaklarda en az N at: ${costs.map((cost) => `${cost.target} → ${cost.columns} kolon / ${cost.total.toFixed(2)} TL`).join(" · ")}.</p>` : "",
     `<p class="coupon-intro">6/6 düşük olasılıklı bir hedeftir; dar bütçede 5/6 veya 4/6 daha gerçekçidir. Kupon getirisi garanti değildir.</p>`
@@ -4755,7 +4762,7 @@ function formatCoupon(coupon, poolTitle, races = []) {
     : "";
   const protectionNote = coupon.economy
     ? ""
-    : `<p class="coupon-auto-mode"><strong>${coupon.fullFill ? "En verimli dağıtım." : "Kademeli dağıtım."}</strong> Her ayağın at sırası bütçeden bağımsızdır; bütçe artınca yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz.${coupon.valueOrder ? " Atlar kazanma olasılığı sırasıyla yazılır. 150 TL'ye kadar en net iki ayak tek kalır; üstünde her durakta 6/6 ihtimalini en çok artıran dağıtım seçilir." : coupon.fullFill ? " Her adımda kolon başına en çok kazanma payı ekleyen at seçildi." : ""}</p>`;
+    : `<p class="coupon-auto-mode"><strong>${coupon.fullFill ? "En verimli dağıtım." : "Kademeli dağıtım."}</strong> Her ayağın at sırası bütçeden bağımsızdır${coupon.valueOrder ? `. Atlar kazanma olasılığı sırasıyla yazılır. ${couponRuleText(coupon)}` : "; bütçe artınca yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz."}${coupon.valueOrder ? "" : coupon.fullFill ? " Her adımda kolon başına en çok kazanma payı ekleyen at seçildi." : ""}</p>`;
   const poolConfidence = couponPoolConfidenceLabel(coupon);
   const marketCoverageNote = Array.isArray(coupon.marketCoverageByLeg) && coupon.marketCoverageByLeg.some((value) => Number.isFinite(value) && value < 60)
     ? `<p class="coupon-intro">Piyasa (AGF) kapsamı: ${coupon.marketCoverageByLeg.map((value, index) => `${index + 1}. ayak %${Number.isFinite(value) ? value : "—"}`).join(" · ")}. %60 altındaki ayaklarda 2 at piyasanın yarısından azını kapsıyor; bütçe izin veriyorsa 3-4 at seçin.</p>`
@@ -8275,7 +8282,7 @@ function couponBlindSummaryMarkup(summary) {
   const amount = (value) => Number(value).toLocaleString("tr-TR");
   const day = (value) => String(value || "").split("-").reverse().join(".");
   const share = (hits, pools) => `${hits}<br><small>%${(100 * hits / pools).toLocaleString("tr-TR", { maximumFractionDigits: 1 })}</small>`;
-  // 150 TL'ye kadar iki ayak zorunlu tektir, üstünde değildir; iki isabet oranı bu yüzden ayrı yazılır.
+  // Tek sayısı bütçeyle değişir; iki isabet oranı bu yüzden ayrı yazılır.
   const singles = (data) => data.budgets.filter((row) => row.budget === 150 || row.budget === 300).map((row) => `${amount(row.budget)} TL'de ${amount(row.singles)} ayağın ${amount(row.singleHits)} tanesinde`).join(", ");
   const scope = (label, data) => `<section data-blind-scope="${label}"><h4>${label} · ${amount(data.budgets[0].pools)} altılı · ${day(data.from)} – ${day(data.to)}</h4><div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Bütçe</th><th>6/6</th><th>5/6+</th><th>4/6+</th><th>100 TL'nin dönüşü</th></tr></thead><tbody>${data.budgets.map((row) => `<tr><td>${amount(row.budget)} TL</td><td>${share(row.hit6, row.pools)}</td><td>${share(row.hit5, row.pools)}</td><td>${share(row.hit4, row.pools)}</td><td>${row.returnRate === null ? "—" : `${amount(Math.round(row.returnRate))} TL`}</td></tr>`).join("")}</tbody></table></div><p class="hint">Tek yazılan at ${singles(data)} kazandı.</p></section>`;
   const profitable = [summary.domestic, summary.foreign].some((data) => data.budgets.some((row) => row.returnRate > 100));

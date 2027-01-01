@@ -159,8 +159,8 @@ test('v342 sürüm hizası ve çekirdek dokunulmadı: CORE_LOCK 31 dosya hash bi
   }
   const cache = worker.match(/CACHE_NAME\s*=\s*"race-analysis-shell-(v[0-9.]+)"/);
   assert.ok(cache, 'CACHE_NAME okunmalı');
-  assert.equal(cache[1], 'v366.0', 'sürüm v345.0');
-  assert.match(html, /Sürüm v366\.0/, 'rozet sürümü');
-  assert.match(script, /const APP_VERSION = "v366\.0";/, 'APP_VERSION');
-  assert.match(agents, /- Cache: `race-analysis-shell-v366\.0`/, 'AGENTS cache satırı');
+  assert.equal(cache[1], 'v367.0', 'sürüm v345.0');
+  assert.match(html, /Sürüm v367\.0/, 'rozet sürümü');
+  assert.match(script, /const APP_VERSION = "v367\.0";/, 'APP_VERSION');
+  assert.match(agents, /- Cache: `race-analysis-shell-v367\.0`/, 'AGENTS cache satırı');
 });

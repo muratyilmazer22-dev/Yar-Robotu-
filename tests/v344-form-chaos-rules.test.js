@@ -147,10 +147,10 @@ test('v344 KURAL 1: yüksek bütçede kaos/riskli ayaklar en az 4 at taşır', (
 
 test('v344: sürüm hizası ve çekirdek (CORE_LOCK 31 dosya) DEĞİŞMEDİ', () => {
   const worker = read('service-worker.js').match(/CACHE_NAME = "([^"]+)"/)[1];
-  assert.equal(worker, 'race-analysis-shell-v366.0');
-  assert.match(read('index.html'), /Sürüm v366\.0/);
+  assert.equal(worker, 'race-analysis-shell-v367.0');
+  assert.match(read('index.html'), /Sürüm v367\.0/);
   assert.match(read('index.html'), /lib\/v344-form-chaos\.js/);
-  assert.match(read('script.js'), /const APP_VERSION = "v366.0";/);
+  assert.match(read('script.js'), /const APP_VERSION = "v367.0";/);
   assert.match(read('lib/live-chain.js'), /hiddenForm\?\.applyHiddenFormBonus/);
   assert.match(read('service-worker.js'), /\.\/lib\/v344-form-chaos\.js/);
 

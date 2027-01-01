@@ -16,8 +16,7 @@ module.exports = function fullArchive(scope, floors) {
       assert.ok(pools >= floors.pools);
       for (const key of ['hit6', 'hit5', 'hit4']) assert.ok(now[key] >= old[key], `${budget} TL ${key} ${old[key]} → ${now[key]}`);
     }
-    // 150 TL'ye kadar her kuponda tam iki tek vardır.
-    for (const budget of [100, 150]) assert.ok(report.budgets[budget].now.singles >= report.budgets[budget].pools * 1.9, `${budget} TL tek ${report.budgets[budget].now.singles}`);
+    // v367: 300 TL'nin altında tek sayısı sabit değildir (lib/free-single.js); tek isabeti yine denetlenir.
     assert.ok(report.budgets[150].now.singleRate >= floors.rate, `tek %${report.budgets[150].now.singleRate}`);
   });
 };

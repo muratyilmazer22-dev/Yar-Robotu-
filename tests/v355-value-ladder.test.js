@@ -109,9 +109,11 @@ test('kasa koruması bütçenin zorladığı teki güvenli banko saymaz', () => 
   assert.equal(guard.evaluate([chaos, chaos, chaos, chaos, single('forced')]).noBet, true);
 });
 
-test('ekran, çevrimdışı paket ve kör kapı aynı merdiveni kullanır', () => {
-  assert.match(read('index.html'), /coupon-ladder\.js"><\/script>[\s\S]*win-probability\.js"><\/script>[\s\S]*<script src="\/lib\/value-ladder\.js"/);
-  assert.match(read('service-worker.js'), /"\.\/lib\/value-ladder\.js"/);
-  assert.equal((read('script.js').match(/RaceValueLadder\.plan\(/g) || []).length, 2);
-  for (const gate of ['scripts/blind-gate.js', 'scripts/coupon-gate.js']) assert.match(read(gate), /require\('\.\.\/lib\/value-ladder'\)/);
+test('ekran, çevrimdışı paket ve kör kapı aynı dağıtıcıyı kullanır', () => {
+  assert.match(read('index.html'), /coupon-ladder\.js"><\/script>[\s\S]*win-probability\.js"><\/script>[\s\S]*<script src="\/lib\/value-ladder\.js"><\/script>[\s\S]*<script src="\/lib\/free-single\.js"/);
+  for (const file of ['value-ladder', 'free-single']) assert.ok(read('service-worker.js').includes(`"./lib/${file}.js"`), file);
+  // Ana kupon tek dağıtıcıdan, güvenli taban kartı merdivenden gelir.
+  assert.equal((read('script.js').match(/allocator\.plan\(/g) || []).length, 1);
+  assert.equal((read('script.js').match(/RaceValueLadder\.plan\(/g) || []).length, 1);
+  for (const gate of ['scripts/blind-gate.js', 'scripts/coupon-gate.js']) assert.match(read(gate), /require\('\.\.\/lib\/free-single'\)/);
 });

@@ -543,7 +543,7 @@
         <h2 id="kurguCouponsTitle">Altılı kuponları</h2>
         <p class="sub tracker-robot" id="trackerRobotKurgu" role="status" aria-live="polite"></p>
         <p class="sub">Bülten sekmesindeki bütçe ve birim fiyatla hesaplanır; birinci ve ikinci altılı kuponu doğrudan burada gösterilir.</p>
-        <p class="sub coupon-mode-note" id="couponModeNote">150 TL'ye kadar en net iki ayak zorunlu tektir. Üstünde para, altı ayağın birlikte tutma ihtimalini en çok artıran atlara gider. Kupondaki sıra, analizdeki kazanma olasılığı sırasıdır.</p>
+        <p class="sub coupon-mode-note" id="couponModeNote">300 TL'nin altında para, altı ayağın birlikte tutma ihtimalini en çok artıran dağılıma gider; tek sayısını bu hesap belirler ve bütçe değişince atlar da değişebilir. 300 TL'den başlayarak bütçe artınca kupondaki atlar kalır, yenileri eklenir. Kupondaki sıra, analizdeki kazanma olasılığı sırasıdır.</p>
         <p class="alert" id="rankingChangeWarning" role="status" hidden></p>
         <div id="strategySummaryKurgu" class="strategy-panel" aria-live="polite"></div>
         <div id="kurguCoupons" class="kurgu-coupons" aria-live="polite"><p class="muted">Bülten sekmesinde analizi başlatınca kuponlar burada görünür.</p></div>
@@ -551,8 +551,8 @@
       <details class="card kurgu-advanced-card">
         <summary>Gelişmiş kurgu ayarı</summary>
         <label class="control"><small>Kurgu modu</small><select id="smallSixMode"><option value="form" selected>En verimli (önerilen)</option><option value="form+surprise">Form + Sürpriz adayı (2)</option><option value="form+surprise4">Form + Sürpriz adayı (4)</option><option value="standard">Standart (yalnız model sırası)</option></select></label>
-        <label class="control" for="fullFillToggle"><small>En verimli kolon dağıtımı (önerilen)</small><span class="checkbox-row"><input id="fullFillToggle" type="checkbox" checked autocomplete="off"> <span>6/6 ihtimalini en çok artıran atı ekler; bütçe artınca seçili at düşmez.</span></span></label>
-        <p class="hint">Açık (varsayılan): kupon kalibre olasılıkla kurulur. Kapalıyken, Sürpriz/Standart modunda ya da AGF yayınlanmadıysa eski kademeli dağıtım kullanılır. Hepsinde bütçe artınca önceki kupondaki hiçbir at çıkmaz.</p>
+        <label class="control" for="fullFillToggle"><small>En verimli kolon dağıtımı (önerilen)</small><span class="checkbox-row"><input id="fullFillToggle" type="checkbox" checked autocomplete="off"> <span>6/6 ihtimalini en çok artıran atları seçer; 300 TL'den başlayarak bütçe artınca seçili at düşmez.</span></span></label>
+        <p class="hint">Açık (varsayılan): kupon kalibre olasılıkla kurulur. Kapalıyken, Sürpriz/Standart modunda ya da AGF yayınlanmadıysa eski kademeli dağıtım kullanılır. Eski dağıtımda ve 300 TL'den başlayan bütçelerde bütçe artınca önceki kupondaki hiçbir at çıkmaz; 300 TL'nin altında her bütçe kendi en iyi dağılımını alır.</p>
       </details>
     </section>
 
@@ -574,7 +574,7 @@
           <ul class="sub">
             <li>Sıra, model puanı ve Model % tek kaynaktan gelir: LightGBM ağaçları + AGF payından hesaplanan kalibre kazanma olasılığı. Yabancı kartta favorinin şişkin AGF payı törpülenir.</li>
             <li>Eksik veri <code>null</code> kalır; okunamayan ölçüt atı ne yükseltir ne düşürür (saha ortalaması sayılır). AGF yayınlanmadıysa olasılık yazılmaz ve ölçüt puanı sırası kullanılır.</li>
-            <li>Kupon: 150 TL'ye kadar iki zorunlu tek; üstünde Shannon entropisi en yüksek iki ayak tek yazılmadan bütçe kısıtlı log-olasılık en iyilemesi. <code>kolon × birim = tutar ≤ bütçe</code> her kuponda denetlenir.</li>
+            <li>Kupon: Shannon entropisi en yüksek iki ayak tek yazılmadan bütçe kısıtlı log-olasılık en iyilemesi. 300 TL'nin altında zorunlu tek yoktur. <code>kolon × birim = tutar ≤ bütçe</code> her kuponda denetlenir.</li>
             <li>6/6 ihtimali, altı ayağın kupondaki kazanma olasılıklarının çarpımıdır; ikramiye beklentisi TJK kesintisi %52,5 ile hesaplanır.</li>
             <li>Tüm geçmiş sorguları <code>record.date &lt; race.date</code> koşuluyla sızdırmazdır.</li>
           </ul>
@@ -814,6 +814,7 @@
   <script src="/lib/long-history.js"></script>
   <script src="/lib/long-history-data.js"></script>
   <script src="/lib/value-ladder.js"></script>
+  <script src="/lib/free-single.js"></script>
   <script src="/lib/race-dynamics-engine.js"></script>
   <script src="/lib/strategy-summary.js"></script>
   <script src="/lib/banko-cap.js"></script>
@@ -907,6 +908,6 @@
   <script src="/lib/live-chain.js"></script>
   <script src="/lib/race-day.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v366.0</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v367.0</div>
 </body>
 </html>
