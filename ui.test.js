@@ -79,7 +79,7 @@ test('analysis UI renders progressively and keeps reasoning details lazy', () =>
   assert.doesNotMatch(html, /id="couponModeInput"/);
   assert.doesNotMatch(html, /Dengeli · 4\/6 istikrar/);
   assert.match(html, /id="couponModeNote"/);
-  assert.match(html, /150 TL'ye kadar en net iki ayak zorunlu tektir/);
+  assert.match(html, /300 TL'nin altında para, altı ayağın birlikte tutma ihtimalini en çok artıran dağılıma gider/);
   assert.match(html, /id="tab-kurgu"/);
   assert.match(html, /id="panel-kurgu"/);
   assert.match(html, /id="backtestScope"/);
@@ -403,9 +403,11 @@ test('the tempo proxy labels the field from timePace without inventing style dat
   assert.match(sw, /\.\/lib\/tempo-proxy\.js/);
 });
 
-test('the coupon card states the monotone rule (KURAL A)', () => {
+test('the coupon card states the monotone rule (KURAL A) only where it holds', () => {
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
-  assert.match(script, /Her ayağın at sırası bütçeden bağımsızdır; bütçe artınca yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz\./);
+  assert.match(script, /: "; bütçe artınca yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz\."/);
+  assert.match(script, /coupon\.budget < window\.RaceFreeSingle\?\.UPPER_BUDGET \? "" : "Bütçe artınca yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz\."/);
+  assert.match(script, /if \(coupon\.freeSingle\) return "300 TL'nin altında para, 6\/6 ihtimali en yüksek dağılıma gider: [^"]*bütçe değişince atlar da değişebilir\./);
 });
 
 test('the archive sync pages at 500 rows and names its source and a Supabase outage', () => {

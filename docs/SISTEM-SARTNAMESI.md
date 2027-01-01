@@ -6,7 +6,7 @@ Bu belge sistemin bağlayıcı sözleşmesidir. Çekirdek modüllerde (`parser`,
 puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartnamesi** bölümünde
 özeti görünür.
 
-## 0. Canlı karar yolu (v366.0)
+## 0. Canlı karar yolu (v367.0)
 
 1. **Olasılık.** AGF yayınlanmış koşuda atın kazanma olasılığı
    `softmax(üs × ln(AGF payı) + LightGBM ağaçları + bilgi katmanı)` ile bulunur (`lib/win-probability.js`,
@@ -18,8 +18,9 @@ puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartname
 2. **Bilgi tabanı.** Hipodrom, pist, mesafe, koşu türü, tempo ve at dinamikleri için `gerçekleşen / AGF'nin beklediği`
    sayımı (`lib/race-knowledge.js`). `|z| ≥ 2` eğilim, `|z| ≥ 3,7` kanıtlı. Girilen her sonuç sayıma eklenir;
    yalnız `kayıt günü < koşu günü` olan kayıt okunur.
-3. **Kupon.** `lib/value-ladder.js`. Bütçe ≤ 150 TL: en net iki ayak zorunlu tek, kalan kolon dört ayağa. Bütçe > 150 TL:
-   kolon sınırı içinde `Σ ln(kapsam)` en yüksek dağılım. Adım sırası bütçeyi görmez (KURAL A).
+3. **Kupon.** Bütçe < 300 TL: `lib/free-single.js`, kolon sınırı içinde `Σ ln(kapsam)` en yüksek dağılım; tek sayısı
+   serbesttir, KURAL A geçerli değildir. Bütçe ≥ 300 TL: `lib/value-ladder.js`, aynı hedef duraklarla; adım sırası
+   bütçeyi görmez (KURAL A). `freeSingle` bayrağı kapalıysa bütün bütçelerde `lib/value-ladder.js` çalışır.
 4. **Usta Strateji Özeti.** `lib/strategy-summary.js`; her sayı yukarıdaki üç kaynaktan ya da kör test özetinden gelir.
 
 Aşağıdaki bölümler destek puanını, ayrıştırmayı ve AGF'siz yolu anlatır; geçmiş test sayıları kendi sürümlerine aittir.
@@ -214,8 +215,8 @@ Tümü sağlanmalı:
   tek başına yeterli değildir.)
 - **hard:** diğerleri.
 
-### 4.6 Canlı kupon (`lib/value-ladder.js` + `lib/coupon-ladder.js`)
-- **Varsayılan (v364):** 0. bölümdeki kural. AGF eksikse, anahtar kapalıysa ve Standart/Sürpriz modlarında aşağıdaki
+### 4.6 Canlı kupon (`lib/free-single.js`, `lib/value-ladder.js`, `lib/coupon-ladder.js`)
+- **Varsayılan (v367):** 0. bölümdeki kural. AGF eksikse, anahtar kapalıysa ve Standart/Sürpriz modlarında aşağıdaki
   eski merdiven çalışır.
 - Adım listesi bütçe görülmeden kurulur: tek at yasakları → koruyucu tabanlar → kapsam kazancı → kalan
   atlar. Bütçe yalnız listenin nerede kesileceğini belirler; bu yüzden hiçbir at düşmez (KURAL A).

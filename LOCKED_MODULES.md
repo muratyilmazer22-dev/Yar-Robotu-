@@ -1,4 +1,4 @@
-# Kilitli Modüller — v366.0
+# Kilitli Modüller — v367.0
 
 Hangi dosyanın ne yaptığı, neyin kilitli olduğu ve değişikliğin hangi kapıdan geçtiği. Eski sürümlerin
 kilit notları: [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md) ve bu dosyanın git geçmişi.
@@ -28,7 +28,8 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `lib/race-knowledge.js` **Ç** | **Yarış bilgi tabanı ve kapalı devre öğrenme** | `at(kapsam, gün)` yalnız önceki günleri verir; tekrar sayım yok |
 | `lib/race-knowledge-data.js` **Ç** | Arşivden sayılmış yarış dinamikleri | Üretilmiş dosya: `npm run model:train` |
 | `lib/live-chain.js` | Robotlar → olasılık motoru | Robotların toplam etkisi ±4; PUAN, Model % ve sıra aynı olasılıktan |
-| `lib/value-ladder.js` **Ç** | **Kupon** | ≤150 TL iki zorunlu tek; >150 TL en yüksek Σ log(kapsam); KURAL A |
+| `lib/free-single.js` | **Kupon, 300 TL'nin altı** (serbest tek) | Kolon sınırı içinde en yüksek Σ log(kapsam); kaos ayağı tek olmaz; KURAL A geçerli değil; bayrak kapalıysa `value-ladder.js` |
+| `lib/value-ladder.js` **Ç** | **Kupon, 300 TL ve üstü** | En yüksek Σ log(kapsam); KURAL A (serbest tek kapalıysa ≤150 TL iki zorunlu tek) |
 | `lib/coupon-ladder.js`, `lib/coupon-protection.js`, `lib/column-allocation.js`, `lib/chaos-legs.js` **Ç** | Kolon matematiği, doğrulama, AGF'siz yol | Tutar bütçeyi aşmaz; at düşmez |
 | `lib/master-audit-gate.js` **Ç** | Son kupon denetimi | Şüpheli plan yayımlanmaz |
 | `lib/strategy-summary.js` **Ç** | **Usta Strateji Özeti** (Kurgu ve Analiz) | Her sayı kupondan, bilgi tabanından ya da kör test özetinden; bilinmeyen satır yazılmaz |
@@ -61,6 +62,7 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `tests/v364-cloud-resilience.test.js` | Bulut uykusu, internet kesintisi, iki cihaz |
 | `tests/v365-bulletin-normalizer.test.js` | Ayrıştırıcı robot: 18 bozulma türünde yanlış hücre 0, kayıp at 0; sağlam metin değişmez; eksik koşudan kupon geçmez |
 | `tests/v364-6-chaos-repairs.test.js` | Açılışta kesinti, bozuk karakter, ÇIKTI işareti, hayalet analiz, dev görsel, kapalı depolama |
+| `tests/v367-free-single.test.js` | Serbest tek: bütün dağılımların en iyisi, 300 TL'den itibaren eski kupon, bayrak kapanınca v366 |
 | `tests/v355-value-ladder.test.js` | İki zorunlu tek, en iyi dağılım, KURAL A |
 | `tests/v350-blind-domestic.test.js`, `tests/v350-blind-foreign.test.js` | Tam arşivde v363.0'ın altına inmeme |
 | `tests/v358-no-lookahead.test.js` | Puanlamada gelecek bilgisi yok |

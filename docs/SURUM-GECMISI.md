@@ -1,6 +1,17 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v366.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v367.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v367.0 — SERBEST TEK, 2027-01-01 (ADAY: yalnız dalda, canlıya alınması kullanıcı onayı bekliyor)
+- **Ne değişti.** 300 TL'nin altında kuponu `lib/free-single.js` dağıtır (bayrak `freeSingle`): 150 TL'ye kadar iki zorunlu tek kalkar, tek sayısını 6/6 ihtimali belirler. Kupon yine tek kupondur. At sırası, olasılık, 300 TL ve üstü, AGF'siz yol ve 31 çekirdek dosya değişmedi; bayrak kapanınca kör kapı v366.0 ile birebir aynı sonucu verir.
+- **Neden 300 TL.** v366 merdiveni 151-299 TL'de sonraki durağa kadar parayı tutuyordu: 200 TL'de ortalama 160 TL (yerli) ve 158 TL (yabancı) harcıyordu. Serbest tek yalnız 150 TL'de bitseydi 200 TL'lik kupon 150 TL'likten kötü olurdu. Kayıtlı kuponlarda 157, 180 ve 220 TL de kullanılmış.
+- **Uzun dönem** (v366 tarifi ileri yürüyen eğitimle; yerli 2024-07 – 2026-09, 2.897 altılı; yabancı 2025-01 – 2026-09, 2.693 altılı; gün bazlı z). Yerli 6/6 · 5/6+: 100 TL 122→139 · 616→667 (z 1,7 / 3,1), 150 TL 149→179 · 731→784 (2,8 / 3,1), 200 TL 158→220 · 756→891 (5,5 / 7,0), 250 TL 168→234 · 797→931 (5,8 / 7,0). Yabancı: 100 TL 119→123 · 590→605 (0,5 / 1,0), 150 TL 144→157 · 698→727 (1,5 / 1,9), 200 TL 149→193 · 725→806 (4,3 / 5,0), 250 TL 157→212 · 756→886 (5,2 / 7,7). 200-250 TL'deki artışın bir kısmı harcanmayan paranın kupona girmesindendir (yerlide 160→196 ve 180→243 TL).
+- **Resmî kör kapı (gerçek v366.0'a karşı, 1 Ekim - 29 Aralık 2026).** Yerli 362 altılı, 6/6 · 5/6+ · 4/6+ · tek: 100 TL 16→12 · 70→70 · 169→170 · %44,1→41,1, 150 TL 21→18 · 87→86 · 181→195 · %44,1→41,7; geri dönüş 150 TL'de %67→35. Yabancı 794 altılı: 100 TL 40→44 · 178→195 · 441→458 · %45,3→45,0, 150 TL 48→52 · 208→219 · 481→497 · %45,3→45,4; geri dönüş %65→64. 300 TL ve üstü aynı. Farkların hiçbiri (yerli 4/6+ dışında, p=0,04) tek başına anlamlı değildir.
+- **Kapı kuralı.** Yerlide 6/6, 150 TL 5/6+ ve tek isabeti düştüğü için kural takılır; yabancıda yalnız 100 TL tek isabeti takılır. Uzun dönem ters yönde ve daha kalabalıktır; karar kullanıcınındır.
+- **Değişen sözleşme.** KURAL A (bütçe artınca at düşmez) 300 TL'nin altında geçerli değildir; "sıradaki at" bu aralıkta yazılmaz. `tests/blind-full-archive.js` içindeki "150 TL'ye kadar tam iki tek" denetimi kalktı, yerli 150 TL tek isabeti tabanı %42'den 41'e indi; 6/6, 5/6+ ve 4/6+ tabanları aynı kaldı ve geçiyor.
+- **Elenen: kulvar katmanı (yerli).** v366 olasılığına hipodrom-pist-mesafe-kulvar sayaçlarından iki sütun eklendi. Log kaybı 13.671 koşuda 1,7729 → 1,7686 (z=5,1), ilk-3 %69,7 → 70,1. Kupona yaramadı: uzun dönem 6/6 300 TL 249→243, 600 TL 341→353, 1200 TL 497→480; gerçek motorda son üç ay 6/6 100-600 TL'de düştü (16→15, 21→17, 34→29, 48→45), 5/6+ da düştü.
+- **Elenen: güven ayarı ve altılı gücü etiketi** (2026-12-31, yayınlanmadı). Güçlü favoriyi törpülemek 1200 TL 4/6+ tabanını geçemedi (269→267); etiketi kullanıcı istemedi.
+- **Kâr yok.** Uzun dönemde 150 TL geri dönüşü yerlide %39→47, yabancıda %32→31.
 
 ## v366.0 — UZUN GEÇMİŞ KATMANI (yalnız yerli), 2026-12-31
 - **Ne değişti.** Yerlide kazanma olasılığını beş yıllık resmî arşivle eğitilmiş ikinci model verir: `lib/long-history.js` + üretilmiş `lib/long-history-data.js` (3,5 MB, sıkıştırılmış 1,3 MB). `live-chain.rank` içinde v364 olasılığından sonra çalışır; AGF yoksa, veri dosyası inmezse, kart eğitim dönemindeyse ya da bayrak kapalıysa v364 olasılığı kalır. `scoring.js`, kupon matematiği, KURAL A ve 31 çekirdek dosya değişmedi; yabancı 794 altılının bütün sayıları aynı.

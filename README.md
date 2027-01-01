@@ -79,11 +79,11 @@ başlamamış altılıya gider. Yalnız sonuç yapıştırılırsa **Sonuç** se
 ## Kupon kuralları
 
 - Yalnız **1. ve 2. Altılı Ganyan** kurulur. Birim fiyat yerli kartta 1,25 TL, yabancı kartta 1,00 TL.
-- **KURAL A:** bütçe artınca kupona yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz. Bu, bütün
-  kurgu modlarında geçerlidir. İç içe kuponlar bütçeyi kuruşu kuruşuna dolduramaz.
-- **150 TL ve altı:** en net iki ayak zorunlu tektir (önce model ile AGF'nin 1. atı aynı olan ayaklar), kalan
-  kolon öteki dört ayağa dağıtılır. **150 TL üstü:** kolon bütçesi içinde altı ayağın birlikte tutma ihtimali
-  en yüksek olan dağılım kurulur.
+- **300 TL'nin altı (serbest tek):** kolon bütçesi içinde altı ayağın birlikte tutma ihtimali en yüksek olan
+  dağılım kurulur. Tek sayısını bu hesap belirler; bütçe değişince atlar da değişebilir.
+- **300 TL ve üstü (KURAL A):** bütçe artınca kupona yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz.
+  İç içe kuponlar bütçeyi kuruşu kuruşuna dolduramaz. AGF'siz kartta ve öteki kurgu modlarında bu kural bütün
+  bütçelerde geçerlidir.
 - İki altılının ortak ayaklarında aynı atlar kullanılır.
 - Koşu türü sırası: G1 > G2 > G3 > A2/A3 > KV-9…KV-6 > Şartlı 5…2 > Handikap 22…13 > Maiden >
   Satış 4…1. Sınıf değiştiren atlar yorumda yazılır; geçiş ayrıca puan getirmez.
