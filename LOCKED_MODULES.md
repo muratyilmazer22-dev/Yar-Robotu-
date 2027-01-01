@@ -1,4 +1,4 @@
-# Kilitli Modüller — v375.0
+# Kilitli Modüller — v376.0
 
 Hangi dosyanın ne yaptığı, neyin kilitli olduğu ve değişikliğin hangi kapıdan geçtiği. Eski sürümlerin
 kilit notları: [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md) ve bu dosyanın git geçmişi.
@@ -26,6 +26,7 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `lib/long-history.js` | **Uzun geçmiş katmanı** (yalnız yerli): beş yıllık arşivle eğitilmiş ikinci olasılık | Yalnız önceki günler; hesaplanamazsa `null` ve v364 olasılığı kalır; çekirdek dosyalar bu modülü bilmez |
 | `lib/own-handicap.js` | **Kendi handikap puanımız ve kulvar** (yalnız yerli): derecelerden at gücü; `long-history.js` modelinin 14 sütunu | Yalnız önceki günler; derecesi yazılmayan koşu puan üretmez; ırk bilinmiyorsa boş kalır |
 | `lib/chain-rating.js` | **Zincir puanı, taze kulvar ve anahtar koşu** (yalnız yerli): bütün dereceler birlikte çözülür, kulvar şansı ayıklanır; `long-history.js` modelinin 23 sütunu | Yalnız önceki günler, aynı günün sonucu okunmaz; derecesi yazılmayan koşu rakam üretmez; tam çözüm yalnız eğitimde (`anchor`) |
+| `lib/card-signals.js` | **Kart işaretleri** (yalnız yerli): cinsiyet, aynı sahibin ikinci atı, aradan dönüş, hipodromda favori gücü, atın kendi geçmişi; `long-history.js` modelinin 41 sütunu | Yalnız önceki günler, aynı günün sonucu okunmaz; cinsiyeti yazmayan kartta cinsiyet sayacı büyümez; küçültme ve yarı ömür sabittir (`docs/AT-ISABETI-DENEYI.md`) |
 | `lib/long-history-data.js` | At geçmişi, isim oranları, dereceler, güç puanları, ağaçlar | Üretilmiş dosya: `npm run history:train`; elle değiştirilmez; en geç üç ayda bir yenilenir |
 | `lib/race-knowledge.js` **Ç** | **Yarış bilgi tabanı ve kapalı devre öğrenme** | `at(kapsam, gün)` yalnız önceki günleri verir; tekrar sayım yok |
 | `lib/race-knowledge-data.js` **Ç** | Arşivden sayılmış yarış dinamikleri | Üretilmiş dosya: `npm run model:train` |
@@ -71,6 +72,7 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `tests/v369-ganyan-value.test.js` | Değerli at listesi: kural, eküri, eksik veri, yenilemede aynı liste, bayrak kupona ve sıraya dokunmaz |
 | `tests/v368-own-handicap.test.js` | Güç puanı: kötü koşuya düşük güven, derecesiz koşu sayılmaz, sıra bağımsızlığı, yayın = bellek, bülten biçimi = arşiv |
 | `tests/v370-chain-rating.test.js` | Zincir, kulvar farkı, anahtar koşu: aynı gün sızıntısı yok, sıra bağımsızlığı, çapa = tam çözüm, yayın = bellek, bülten biçimi = arşiv |
+| `tests/v376-card-signals.test.js` | Kart işaretleri: cinsiyet bültenden modele ulaşır, aynı gün sızıntısı yok, sıra bağımsızlığı, yayın = bellek, bilinmeyen cinsiyet uydurulmaz |
 | `tests/v374-split-coupon.test.js` | Parçalı kupon: bağımsız tam aramayla aynı ihtimal, ayrık kolonlar, tutar sınırı ve seçimi; tek kupon ekranı baytı baytına aynı; yenilemede aynı kart; değişirse söylenir |
 | `tests/v373-live-equals-measured.test.js` | Küçültülmüş arşiv tam arşivle aynı olasılığı verir; telefondaki eski kopya kullanılmaz; grup ve adlı koşuların sınıfı okunur |
 | `tests/v372-card-lock.test.js` | Kart kilidi: sürüm değişince ne yenileme ne yeniden analiz kuponu değiştirir; ilk analiz aynı; fark ve önceki kupon yazar; indeks boşuna kurulmaz; açık kart varken sayfa yenilenmez |
