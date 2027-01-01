@@ -1,4 +1,4 @@
-# Kilitli Modüller — v371.0
+# Kilitli Modüller — v372.0
 
 Hangi dosyanın ne yaptığı, neyin kilitli olduğu ve değişikliğin hangi kapıdan geçtiği. Eski sürümlerin
 kilit notları: [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md) ve bu dosyanın git geçmişi.
@@ -30,6 +30,7 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `lib/race-knowledge.js` **Ç** | **Yarış bilgi tabanı ve kapalı devre öğrenme** | `at(kapsam, gün)` yalnız önceki günleri verir; tekrar sayım yok |
 | `lib/race-knowledge-data.js` **Ç** | Arşivden sayılmış yarış dinamikleri | Üretilmiş dosya: `npm run model:train` |
 | `lib/live-chain.js` | Robotlar → olasılık motoru | Robotların toplam etkisi ±4; PUAN, Model % ve sıra aynı olasılıktan |
+| `lib/card-lock.js` | **Kart kilidi**: sürüm gün içinde değişince kartın olasılığını ilk sürümün hesabıyla korur, kupon farkını söyler | İlk analizi değiştirmez; yeni AGF işlenir; jokeyi, kilosu, mesafesi ya da pisti değişen koşu kilitlenmez; arşivsiz analiz kilide girmez |
 | `lib/free-single.js` | **Kupon, 300 TL'nin altı** (serbest tek) | Kolon sınırı içinde en yüksek Σ log(kapsam); kaos ayağı tek olmaz; KURAL A geçerli değil; bayrak kapalıysa `value-ladder.js` |
 | `lib/value-ladder.js` **Ç** | **Kupon, 300 TL ve üstü** | En yüksek Σ log(kapsam); KURAL A (serbest tek kapalıysa ≤150 TL iki zorunlu tek) |
 | `lib/coupon-ladder.js`, `lib/coupon-protection.js`, `lib/column-allocation.js`, `lib/chaos-legs.js` **Ç** | Kolon matematiği, doğrulama, AGF'siz yol | Tutar bütçeyi aşmaz; at düşmez |
@@ -69,6 +70,7 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `tests/v369-ganyan-value.test.js` | Değerli at listesi: kural, eküri, eksik veri, yenilemede aynı liste, bayrak kupona ve sıraya dokunmaz |
 | `tests/v368-own-handicap.test.js` | Güç puanı: kötü koşuya düşük güven, derecesiz koşu sayılmaz, sıra bağımsızlığı, yayın = bellek, bülten biçimi = arşiv |
 | `tests/v370-chain-rating.test.js` | Zincir, kulvar farkı, anahtar koşu: aynı gün sızıntısı yok, sıra bağımsızlığı, çapa = tam çözüm, yayın = bellek, bülten biçimi = arşiv |
+| `tests/v372-card-lock.test.js` | Kart kilidi: sürüm değişince ne yenileme ne yeniden analiz kuponu değiştirir; ilk analiz aynı; fark ve önceki kupon yazar; indeks boşuna kurulmaz; açık kart varken sayfa yenilenmez |
 | `tests/v367-free-single.test.js` | Serbest tek: bütün dağılımların en iyisi, 300 TL'den itibaren eski kupon, bayrak kapanınca v366 |
 | `tests/v355-value-ladder.test.js` | İki zorunlu tek, en iyi dağılım, KURAL A |
 | `tests/v350-blind-domestic.test.js`, `tests/v350-blind-foreign.test.js` | Tam arşivde v363.0'ın altına inmeme |

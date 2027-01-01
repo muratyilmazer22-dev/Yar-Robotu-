@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v371.0";
+const APP_VERSION = "v372.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -429,6 +429,9 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
     while (!steps.next().done) await nextPaintSlice();
   }
   let indexBuildToken = 0;
+  // İndekslerin son kurulduğu veri. Her kayıt hafızayı yeni nesnelerle birleştirir; içerik aynıysa indeks yeniden
+  // kurulmaz. Tek analizde beş altı kez baştan kuruluyor, telefonda ekranı saniyelerce kilitliyordu (v372).
+  let indexedSource = null;
   function* historicalIndexSteps() {
     const token = ++indexBuildToken;
     // v352 — KİŞİSEL AT VERİTABANI: okunan her sonuç koşusu kısa satır olarak kalıcı yazılır; ham
@@ -437,6 +440,12 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
     const personalRows = state.raceArchive.map(window.RaceMemoryFifo.unpackRow);
     rotateMemory({ archiveFresh: true });
     const indexedFrom = state.raceArchive;
+    const source = { rows: syncedRaceHistoryRows, sires: sireProfileDatabase, memory: JSON.stringify([state.raceArchive, state.memoryNotes]) };
+    if (indexedSource && indexedRaceArchive && Object.keys(source).every((key) => source[key] === indexedSource[key])) {
+      absorbPersonalResults(personalRows);
+      indexedRaceArchive = indexedFrom;
+      return personalRows;
+    }
     const trustedOfficialRows = syncedRaceHistoryRows
       .filter((row) => window.RaceContextPerformance.trustedHistoricalSource(row))
       // v322.0 — şema/aykırı değer kontrolü: aralık dışı AGF/oran/kilo null'a çekilir (0'a değil).
@@ -473,6 +482,7 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
     scoreCache = new WeakMap();
     absorbPersonalResults(personalRows);
     indexedRaceArchive = indexedFrom;
+    indexedSource = source;
     return personalRows;
   }
   // Ham pencere doluysa ilk giren kayıt çıkar; öğrenilmemiş sonuç asla çıkmaz.
@@ -900,6 +910,7 @@ function resetBulletinSession() {
   lastPreRaceCheck = cleared.lastPreRaceCheck;
   lastRankingChangeWarning = cleared.lastRankingChangeWarning;
   analysisSnapshot = cleared.analysisSnapshot;
+  cardLock = null;
   poolValueInputs = cleared.poolValueInputs;
   singleEvidenceCache = cleared.singleEvidenceCache;
   // v322.0 — bülten değişince zamanlama/gerçeklik/köken kimlik raporları da sıfırlanır.
@@ -1062,6 +1073,24 @@ let lastWorkoutFetch = null;
 let lastOmniSummary = null;
 let lastBulletinInspection = null;
 let lastRankingChangeWarning = "";
+// Kartı gün içinde ilk puanlayan sürümün hesabı (lib/card-lock.js). `used`: gerçekten kilitli puanlanan koşular.
+let cardLock = null;
+let cardLockReleased = null; // kullanıcının "Yeni sürümle hesapla" dediği kart
+const cardKey = (date, city) => `${date}|${city}`;
+function openCardLock(date, city) {
+  cardLock = null;
+  if (window.RaceFeatureFlags?.isEnabled?.("cardLock") === false || cardLockReleased === cardKey(date, city)) return;
+  const pins = window.RaceErrorBoundary.guard("cardLock", () => window.RaceCardLock?.find(state.predictions, { date, city, version: APP_VERSION }) || null, null);
+  if (pins) cardLock = { pins, used: new Set() };
+}
+const cardLockPin = () => (cardLock?.used.size ? cardLock.pins.get([...cardLock.used][0]) : null);
+function pinnedProbabilities(race, horses, foreign) {
+  const pin = cardLock?.pins.get(Number(race.no));
+  const exponent = foreign ? window.RaceWinModel.foreign.exponent : window.RaceWinModel.domestic.exponent;
+  const values = pin ? window.RaceCardLock.probabilities(pin, race, horses, exponent) : null;
+  if (values) cardLock.used.add(Number(race.no));
+  return values;
+}
 // v311 — ÇİFT KATMANLI HATA KORUMA KALKANI raporları (parser / analiz / kupon / master).
 let lastParserGuardReport = null;
 // v322.0 — yeni kalkan raporları (kart kökeni, gerçeklik, sonuç kimliği).
@@ -2268,6 +2297,7 @@ async function restoreStoredCard(options) {
   scoreCache = new WeakMap();
   archiveReady = syncedRaceHistoryRows.length > 0;
   analysisSnapshot = captureAnalysisSnapshot();
+  openCardLock(latestPrediction.date, latestPrediction.city);
   // Keep the restored analysis eligible for coupon recalculation instead of disabling it.
   lastAnalyzedBulletin = String(source.text || "").trim();
   lastParsedRaces = parsed.races;
@@ -2517,6 +2547,21 @@ function setTab(name, { focus = false, scroll = true } = {}) {
     void loadCouponBlindSummary();
   }
   if (scroll) window.scrollTo({ top: 0, behavior: "auto" });
+}
+// Sürüm yenilemesi: bugünün açık kartı ekrandayken beklenir; yenilenen sayfa aynı sekmede açılır.
+const RELOAD_TAB_KEY = "race-reload-tab";
+const openCardOnScreen = () => document.visibilityState === "visible" && Boolean(lastAnalyzedBulletin && lastAnalysis.length)
+  && lastAnalysis[0].date === currentLocalDate() && lastParsedRaces.some((race) => !race.finished);
+function rememberReloadTab() {
+  const tab = document.querySelector('.section-nav [role="tab"][aria-selected="true"]')?.id.replace("tab-", "") || "";
+  try { sessionStorage.setItem(RELOAD_TAB_KEY, tab); } catch { /* depolama kapalı: sayfa Bülten sekmesinde açılır */ }
+}
+function takeReloadTab() {
+  try {
+    const tab = sessionStorage.getItem(RELOAD_TAB_KEY) || "";
+    sessionStorage.removeItem(RELOAD_TAB_KEY);
+    return tab;
+  } catch { return ""; }
 }
 function normalize(text) { return text.toLocaleUpperCase("en-US").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "I"); }
 function currentLocalDate() {
@@ -3284,7 +3329,8 @@ function scoreRace(race, options = {}) {
     enabled: (flag) => window.RaceFeatureFlags?.isEnabled?.(flag) !== false,
     guard: (name, run, fallback) => window.RaceErrorBoundary.guard(name, run, fallback),
     // Ekrandaki karta ait olmayan koşu, o kartın önbelleğini ve denetim raporunu kullanmaz.
-    v309Stage: options.detached ? runV309Stage : applyV309Stage
+    v309Stage: options.detached ? runV309Stage : applyV309Stage,
+    pinned: options.detached || !cardLock ? null : (horses) => pinnedProbabilities(race, horses, foreign)
   });
   const finalRanked = chain.ranked;
   const tempoProxy = featureFlags.tempoProxy === false
@@ -3444,6 +3490,10 @@ function workoutFetchNotice() {
 
 async function analyzeRaces(races, onProgress, snapshot = analysisSnapshot) {
   const results = [];
+  // Ayrıştırma, v309 indeksi ve ilk koşu tek karede birikince telefonda ~2 sn kilit oluşuyordu (v372).
+  await nextPaintSlice();
+  v309Index();
+  await nextPaintSlice();
   for (let index = 0; index < races.length; index += 1) {
     results.push(scoreRace(races[index], { snapshot }));
     onProgress?.(index + 1, races.length);
@@ -5649,6 +5699,7 @@ function archiveCouponRecords(recommendation, budget, unit) {
   const time = String(lastParsedRaces?.[0]?.time || "");
   const venue = String(lastCommentaryVenue || lastAnalysis[0]?.city || "");
   const createdAt = new Date().toISOString();
+  const changes = [];
   let changed = false;
   for (const pool of recommendation.pools) {
     if (!pool.complete) continue;
@@ -5664,16 +5715,56 @@ function archiveCouponRecords(recommendation, budget, unit) {
       budget,
       unit,
       ordinal: pool.ordinal,
-      createdAt
+      createdAt,
+      run: lastAnalysis[0]?.runId,
+      version: cardLockPin()?.version || APP_VERSION
     });
     const key = scope === "yabanci" ? "couponArchiveForeign" : "couponArchiveDomestic";
+    const known = (state[key] || []).find((row) => row.kurgu_id === entry.kurgu_id);
+    changes.push({ ordinal: pool.ordinal, change: couponChangeOf(known, entry) });
     // Yenilenen sayfa aynı kurguyu bütçesiz ikinci kayıt yapmaz, yarıştan önceki kaydın üstüne de yazmaz.
-    if (analysisRestored && (budget === null || (state[key] || []).some((row) => row.kurgu_id === entry.kurgu_id))) continue;
+    if (analysisRestored && (budget === null || known)) continue;
     state[key] = window.RaceCouponArchive.upsert(Array.isArray(state[key]) ? state[key] : [], entry);
     changed = true;
   }
   if (changed) void saveState();
+  $("kurguCoupons")?.insertAdjacentHTML("afterbegin", cardLockMarkup() + changes.map(({ ordinal, change }) => couponChangeMarkup(change, ordinal)).join(""));
 }
+// Bir analizde atların olasılığı ve AGF payı (kayıtlı tahminden): at no → { chance, market }.
+function runChances(run, raceNo) {
+  const race = state.predictions.find((item) => item.runId === run && Number(item.no) === Number(raceNo));
+  const horses = (race?.horses || []).filter((horse) => horse.winProbability > 0 && horse.marketProbability > 0);
+  return horses.length ? new Map(horses.map((horse) => [Number(horse.number), { chance: horse.winProbability, market: horse.marketProbability }])) : null;
+}
+// KUPON SESSİZCE DEĞİŞMEZ (v372): aynı kart, aynı altılı ve aynı bütçenin önceki kuponu başka atlarla kurulduysa fark,
+// nedeni ve önceki kupon yazılır.
+function couponChangeOf(known, entry) {
+  const lock = window.RaceCardLock;
+  if (!lock || !known) return null;
+  return window.RaceErrorBoundary.guard("couponChange", () => lock.couponChange(lock.sameLegs(known.legs, entry.legs) ? known.onceki : known, entry, runChances), null);
+}
+const clockOf = (iso) => (iso ? new Date(iso).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }) : "");
+function couponChangeMarkup(change, ordinal) {
+  if (!change) return "";
+  const percent = window.RaceStrategySummary.percent;
+  const horse = (item) => `${item.number} ${escapeHtml(item.name)}${item.from !== null && item.to !== null ? ` (olasılık ${percent(item.from)} → ${percent(item.to)})` : ""}`;
+  const rows = change.moved.map((leg) => `<li>${leg.raceNo}. koşu: ${[leg.removed.length ? `<strong>çıkan</strong> ${leg.removed.map(horse).join(", ")}` : "", leg.added.length ? `<strong>giren</strong> ${leg.added.map(horse).join(", ")}` : ""].filter(Boolean).join(" · ")}</li>`).join("");
+  const before = change.legs.map((leg) => `${leg.raceNo}. koşu ${leg.horses.map((item) => item.number).join(", ")}`).join(" · ");
+  return `<section class="alert warning coupon-change" data-coupon-change="1" role="status"><strong>${POOL_ORDINALS[ordinal - 1] || ordinal} altılının kuponu değişti</strong>${change.at ? ` (önceki ${clockOf(change.at)})` : ""}<ul>${rows}</ul>${change.reasons.length ? `<p class="sub">Arada değişen: ${escapeHtml(change.reasons.join(", "))}.</p>` : ""}<p class="sub">Önceki kupon: ${escapeHtml(before)}</p></section>`;
+}
+function cardLockMarkup() {
+  const pin = cardLockPin();
+  if (!pin) return "";
+  return `<section class="alert" data-card-lock="1" role="status">Bu kart bugün (${clockOf(pin.at)}) ${escapeHtml(pin.version)} ile analiz edildi; uygulama arada ${escapeHtml(APP_VERSION)} oldu. Kupon yarış günü ortasında değişmesin diye ilk sürümün hesabı korunuyor, yeni AGF işleniyor. <button type="button" class="btn secondary" data-card-unlock="1">Yeni sürümle hesapla</button></section>`;
+}
+async function releaseCardLock() {
+  if (analysisInProgress || !lastAnalyzedBulletin || !lastAnalysis.length) return;
+  cardLockReleased = cardKey(lastAnalysis[0].date, lastAnalysis[0].city);
+  const box = $("hamBultenInput");
+  if (!box.value.trim()) box.value = lastAnalyzedBulletin;
+  await analyze();
+}
+document.addEventListener("click", (event) => { if (event.target.closest?.("[data-card-unlock]")) void releaseCardLock(); });
 
 // Arşiv analizden sonra geldiyse aynı bülten bir kez de onunla analiz edilir. Aksi hâlde at geçmişi olmayan kupon
 // ekranda kalıyor, sayfa yenilenince başka atlarla geliyordu. Bülten değiştiyse ya da sonucu girildiyse dokunulmaz.
@@ -5884,6 +5975,7 @@ async function runAnalysis(onProgress) {
   // scoring context is built with the right venue, then carry on without it if it is slow.
   const pendingVenue = venueDetection.key === bulletinTextKey(bulletinText) ? venueDetection.pending : null;
   if (pendingVenue) await Promise.race([pendingVenue.catch(() => null), new Promise((resolve) => setTimeout(resolve, 2500))]);
+  await nextPaintSlice();
   // Beklerken kutu temizlendi ya da değişti: eski metin artık analiz edilmez.
   if ($("hamBultenInput").value.trim() !== input) return;
   // Hipodrom/tarih, idman bloğu ayrılmadan ÖNCE tam metinden okunur: splitWorkout menü/toplantı
@@ -6006,6 +6098,7 @@ async function runAnalysis(onProgress) {
   analysisHadArchive = syncedRaceHistoryRows.length > 0;
   const runSnapshot = captureAnalysisSnapshot();
   analysisSnapshot = runSnapshot;
+  openCardLock(couponDate, couponCity);
   const openRaces = parsed.races.filter((race) => !race.finished);
   const results = openRaces.length ? await analyzeRaces(openRaces, onProgress, runSnapshot) : [];
   if (runToken !== analysisRenderToken) return;
@@ -6026,13 +6119,16 @@ async function runAnalysis(onProgress) {
     type: race.type,
     distance: race.distance,
     modelVersion: MODEL_VERSION,
+    appVersion: APP_VERSION,
+    lockable: analysisHadArchive && !window.RaceErrorBoundary.failures().length,
+    ...(cardLockReleased === cardKey(couponDate, couponCity) ? { lockReleased: true } : {}),
     engine: activeEngineMode(),
     contextual: window.RaceErrorBoundary?.guard("contextualSnapshot", () => window.RaceContextualReasoning?.snapshot?.(race, results[index], {
       foreign: foreignCard === true,
       learning: contextualCalibration()
     }), null) || null,
     raceFlags: results[index][0]?.v309RaceFlags ? { earlyPaceMeltdown: Boolean(results[index][0].v309RaceFlags.earlyPaceMeltdown), frontRunnerCount: Number(results[index][0].v309RaceFlags.frontRunnerCount) || 0 } : null,
-    horses: results[index].map((horse) => ({ number: horse.number, name: horse.name, couplingGroup: horse.couplingGroup || "", sire: horse.sire || "", dam: horse.dam || "", damSire: horse.damSire || "", jockey: horse.jockey || "", score: horse.score, modelShare: horse.modelShare, theoreticalProbability: horse.theoreticalProbability, features: horse.features, performanceScore: horse.performanceScore, marketScore: horse.marketScore, marketAgreement: horse.marketAgreement, marketConflict: horse.marketConflict, coverage: horse.coverage, independentCoverage: horse.independentCoverage, signal: horse.signal, reasoning: horse.reasoning, timePace: horse.timePace, weight: horse.weight, startStall: horse.startStall, daysSinceLastRace: horse.daysSinceLastRace, tack: Array.isArray(horse.tack) ? horse.tack.slice() : horse.tack, tackStarts: horse.tackStarts, classMovement: horse.classMovement || null, v309: compactV309Payload(horse) }))
+    horses: results[index].map((horse) => ({ number: horse.number, name: horse.name, couplingGroup: horse.couplingGroup || "", sire: horse.sire || "", dam: horse.dam || "", damSire: horse.damSire || "", jockey: horse.jockey || "", score: horse.score, modelShare: horse.modelShare, theoreticalProbability: horse.theoreticalProbability, winProbability: horse.winProbability ?? null, marketProbability: horse.marketProbability ?? null, features: horse.features, performanceScore: horse.performanceScore, marketScore: horse.marketScore, marketAgreement: horse.marketAgreement, marketConflict: horse.marketConflict, coverage: horse.coverage, independentCoverage: horse.independentCoverage, signal: horse.signal, reasoning: horse.reasoning, timePace: horse.timePace, weight: horse.weight, startStall: horse.startStall, daysSinceLastRace: horse.daysSinceLastRace, tack: Array.isArray(horse.tack) ? horse.tack.slice() : horse.tack, tackStarts: horse.tackStarts, classMovement: horse.classMovement || null, v309: compactV309Payload(horse) }))
   }));
   updateRankingChangeWarning(lastAnalysis, couponDate, couponCity);
   state.predictions = mergePredictionHistory(state.predictions, lastAnalysis);
@@ -6666,7 +6762,7 @@ async function syncHistoricalArchive(deferOutcomes = false, { force = false } = 
     const suspectedCount = archive.filter((row) => window.RaceArchiveNumbering?.suspected(row)).length;
     const usableArchive = usableArchiveRows(archive);
     syncedRaceHistoryRows = usableArchive;
-    rebuildHistoricalIndexes();
+    await rebuildHistoricalIndexesSliced();
     await Promise.race([remoteMemory, new Promise((resolve) => window.setTimeout(resolve, 1500))]);
     archiveCacheLoaded = true;
     // Metadata the UI can show before the (expensive) outcome projection finishes. Scoring only
@@ -9265,6 +9361,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   setBootStep("● Hazır", 100);
   window.RaceBoot?.ready();
+  const reloadTab = takeReloadTab();
+  if (reloadTab && !earlyBulletin.trim()) setTab(reloadTab);
   if (earlyBulletin.trim()) {
     scheduleBulletinWork(0);
     if (earlyBulletin.includes("\n")) autoAnalyzeTimer = window.setTimeout(tryAutoAnalyze, 200);
@@ -9335,7 +9433,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       const pendingText = text.trim() && text.trim() !== lastAnalyzedBulletin;
       if (pendingRetryRunning || analysisInProgress || resultComparisonInProgress || learningUpdateRunning) window.setTimeout(reloadWhenIdle, 1000);
       else if (pendingText && !window.RaceBoot?.carry(text)) window.setTimeout(reloadWhenIdle, 5000);
-      else location.reload();
+      else if (openCardOnScreen()) {
+        // Kupona bakılırken sayfa kendiliğinden yenilenip boş Bülten sekmesine dönüyordu (v372): uygulama arkaya alınınca yenilenir.
+        $("appStatus").textContent = "● Yeni sürüm hazır · uygulamadan çıkınca açılır";
+        window.setTimeout(reloadWhenIdle, 5000);
+      } else {
+        rememberReloadTab();
+        location.reload();
+      }
     };
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (!controlled) { controlled = true; return; }
@@ -9343,6 +9448,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       reloading = true;
       reloadWhenIdle();
     });
+    document.addEventListener("visibilitychange", () => { if (reloading && document.visibilityState === "hidden") reloadWhenIdle(); });
     navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" })
       .then((registration) => {
         // v328.0: standalone PWA ön plana dönünce yeni worker'ı beklemeden devreye al.

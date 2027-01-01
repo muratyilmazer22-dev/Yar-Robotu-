@@ -1,6 +1,17 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v371.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v372.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v372.0 — KART KİLİDİ VE DONMA ONARIMI, 2027-01-01
+- **Olay.** 01.01.2027 Antalya, ikinci altılı, 180 TL. Kullanıcının bulut kaydı: 15:20 ve 15:22 analizleri v369.0 ile, 3. koşu 1 (%29,7) ve 2 (%22,4). 15:26'da v370.0 yayınlandı. 15:29, 15:32 ve 15:35 analizleri v370.0 ile, 1 (%33,2) ve 2 (%20,6): 3. koşuda yalnız 1 kaldı. 2 EVENSTAR kazandı, kupon yattı.
+- **Neden.** Aynı üç bülten, aynı arşiv ve aynı bütçeyle v368.0 ve v369.0 her zaman 3. koşuya 1 ve 2'yi, v370.0 her zaman yalnız 1'i yazıyor. Bütçe, arşiv, AGF hareketi ve donma sonucu değiştirmiyor. Sürüm, kart ortasında değişti; ekran bunu söylemedi ve ilk kupon kaydı aynı kimlikle silindi.
+- **Koşu.** AGF payı 27'ye 24. v370.0'ın eklediği 23 sütun çıkarılınca 27,7'ye 23,8; güç puanı da çıkarılınca 25,2'ye 25,2. EVENSTAR'ın yalnız iki koşusu vardı (1 Aralık birincilik, 18 Aralık altıncılık), zincir zirvesi düşüktü. Kapanış ganyanında hafif favoriydi (2,85'e 3,00). 1'in tek geçme ihtimali %33 idi.
+- **Kupon karşılaştırması.** v370.0'ın kendi olasılığıyla yeni kuponun 6/6 ihtimali %6,16, eskisininki %5,73. Model bu koşuda yanıldı; kural tek koşu için değiştirilmedi (CODE FREEZE).
+- **Kart kilidi** (`lib/card-lock.js`, bayrak `cardLock`). Kart, gün içinde onu ilk puanlayan sürümün at başına verdiği farkla (olasılık / AGF payı) kalır; yeni AGF modelin üssüyle işlenir, AGF aynıysa olasılık birebirdir. Jokeyi, kilosu, mesafesi ya da pisti değişen, kadrosuna at eklenen koşu kilitlenmez; çekilen at düşer. Arşivsiz ya da eksik katmanlı analiz kilide girmez. "Yeni sürümle hesapla" düğmesi kilidi açar. Kilit v372.0 ile kaydedilen analizlerden başlar: daha eski kayıtta sürüm ve olasılık yazmaz.
+- **Kupon sessizce değişmez.** Aynı altılı ve bütçenin kuponu başka atlarla kurulursa çıkan ve giren at, iki olasılığı, arada ne değiştiği (sürüm, AGF, koşmaz at) ve önceki kupon yazar; önceki kupon kayıtta `onceki` alanında durur.
+- **Donma.** Her kayıt hafızayı yeni nesnelerle birleştirdiği için at geçmişi indeksleri tek analizde beş altı kez baştan kuruluyordu. İçerik aynıysa artık kurulmaz; arşiv gelince kurulum karelere bölünür; analiz başlarken iki kez ekrana nefes verilir. Dört kat yavaşlatılmış Chromium: analiz 14,7 sn → 7,9 sn, en uzun kilit 5,1 sn → 0,9 sn. Kupon aynı.
+- **Sürüm yenilemesi.** Yeni sürüm gelince sayfa kendiliğinden yenilenip boş Bülten sekmesine dönüyordu. Bugünün açık kartı ekrandayken artık beklenir; uygulama arkaya alınınca yenilenir ve aynı sekme açılır.
+- **Ölçüm.** İlk analizin olasılığı, sırası ve kuponu v370.0 ile aynıdır (kör kapı özeti değişmedi); 31 çekirdek dosya değişmedi.
 
 ## v371.0 — YABANCI RESMÎ CSV ONARIMI (ayrıştırıcı robot), 2027-01-01
 - **Hata (v365.0 – v370.0).** TJK'nın indirilen yabancı CSV'sinde son sütunun (KGS, son koşudan bu yana geçen gün) başlığı yoktur: başlık 13, at satırı 14 hücredir. Ayrıştırıcı robot bu yüzden sağlam satırları "kaymış" sayıp yeniden diziyor, "Son 6"yı (105 kartlık örnekte 7.658 atın 7.163'ü) ve bazı handikap puanlarını (595 at) boş bırakıyordu. v365'ten önce bu değerler doğru okunuyordu. Kör kapı görmedi, çünkü kartlarına KGS başlığını kendisi ekler (`scripts/foreign-cards.js`). Site sayfasından kopyalanan bülten ve yerli CSV etkilenmedi.
