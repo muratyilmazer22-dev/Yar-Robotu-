@@ -1,6 +1,6 @@
 # Kendi handikap puanımız (KHP) — deney kaydı, 2027-01-01
 
-**Uygulama biçimi:** `lib/own-handicap.js` (v368.0 adayı; resmî kör kapı sonucu `docs/SURUM-GECMISI.md`). Bu belge deneyin kaydıdır, uygulama okumaz. Ölçüm v367.0'ın yerli olasılığına karşı yapıldı.
+**Uygulama biçimi:** `lib/own-handicap.js` (v368.0; resmî kör kapı sonucu `docs/SURUM-GECMISI.md`). Bu belge deneyin kaydıdır, uygulama okumaz. Ölçüm v367.0'ın yerli olasılığına karşı yapıldı.
 
 ## Fikir
 Her at için, geçmiş bütün derecelerinden güç puanı tutan bir Kalman süzgeci (aşağıdaki kod; iki ayar takımı iki puan üretir).
