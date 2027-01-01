@@ -34,6 +34,17 @@ Gün bazında toplam: ilk dönem z 5,6 (6/6) ve 8,3 (5/6+), ikinci dönem z 4,0 
 
 Toplam z: yerli 1,9 (6/6) ve 1,8 (5/6+), yabancı 2,8 ve 4,8. Yabancıda uzun dönem bu motorla ölçülmedi.
 
+## Denenip alınmayan kural: ortak tek sınırı
+Bir ayakta bütün kuponlar aynı ata tek güveniyorsa o at kaybedince hepsi birden yatar. 120 TL'de kupon başına ortalama 1,4 ortak tek vardır, altılıların %59'u buradan yatar. İki kural önceden yazılıp ölçüldü (aynı para, en çok üç kupon; 6/6 · 5/6+):
+
+| Kural | 120 TL, Tem 2022 – Haz 2024 | 120 TL, Tem 2024 – Eyl 2026 | 180 TL, Tem 2022 – Haz 2024 | 180 TL, Tem 2024 – Eyl 2026 |
+|---|---|---|---|---|
+| **Sınır yok (canlı)** | 147 · 694 | 197 · 866 | 189 · 800 | 241 · 1.024 |
+| En çok bir ortak tek | 142 · 679 | 192 · 865 | 186 · 806 | 239 · 1.028 |
+| Hiç ortak tek yok | 140 · 682 | 187 · 876 | 179 · 803 | 241 · 1.029 |
+
+İkisi de 6/6 sayısını artırmadı (ikinci dönem z -0,9 ve -1,0; eşik z ≥ 2 idi). Ortak teke eklenen ikinci atın parası öteki ayaklardan çıkar, kupon bu kez oralardan yatar.
+
 ## Sınırlar
 - Kuponların biri yatırılmazsa ölçülen kazanç kalmaz.
 - Tek kuponun tutup parçalının yattığı altılılar vardır.
