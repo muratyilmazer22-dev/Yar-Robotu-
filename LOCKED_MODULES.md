@@ -1,4 +1,4 @@
-# Kilitli Modüller — v369.0
+# Kilitli Modüller — v370.0
 
 Hangi dosyanın ne yaptığı, neyin kilitli olduğu ve değişikliğin hangi kapıdan geçtiği. Eski sürümlerin
 kilit notları: [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md) ve bu dosyanın git geçmişi.
@@ -25,6 +25,7 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `lib/win-model.js` **Ç** | LightGBM ağaçları, AGF üssü, bilgi katmanı katsayıları | Üretilmiş dosya: `npm run model:train`; elle değiştirilmez |
 | `lib/long-history.js` | **Uzun geçmiş katmanı** (yalnız yerli): beş yıllık arşivle eğitilmiş ikinci olasılık | Yalnız önceki günler; hesaplanamazsa `null` ve v364 olasılığı kalır; çekirdek dosyalar bu modülü bilmez |
 | `lib/own-handicap.js` | **Kendi handikap puanımız ve kulvar** (yalnız yerli): derecelerden at gücü; `long-history.js` modelinin 14 sütunu | Yalnız önceki günler; derecesi yazılmayan koşu puan üretmez; ırk bilinmiyorsa boş kalır |
+| `lib/chain-rating.js` | **Zincir puanı, taze kulvar ve anahtar koşu** (yalnız yerli): bütün dereceler birlikte çözülür, kulvar şansı ayıklanır; `long-history.js` modelinin 23 sütunu | Yalnız önceki günler, aynı günün sonucu okunmaz; derecesi yazılmayan koşu rakam üretmez; tam çözüm yalnız eğitimde (`anchor`) |
 | `lib/long-history-data.js` | At geçmişi, isim oranları, dereceler, güç puanları, ağaçlar | Üretilmiş dosya: `npm run history:train`; elle değiştirilmez; en geç üç ayda bir yenilenir |
 | `lib/race-knowledge.js` **Ç** | **Yarış bilgi tabanı ve kapalı devre öğrenme** | `at(kapsam, gün)` yalnız önceki günleri verir; tekrar sayım yok |
 | `lib/race-knowledge-data.js` **Ç** | Arşivden sayılmış yarış dinamikleri | Üretilmiş dosya: `npm run model:train` |
@@ -66,6 +67,7 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `tests/v364-6-chaos-repairs.test.js` | Açılışta kesinti, bozuk karakter, ÇIKTI işareti, hayalet analiz, dev görsel, kapalı depolama |
 | `tests/v369-ganyan-value.test.js` | Değerli at listesi: kural, eküri, eksik veri, yenilemede aynı liste, bayrak kupona ve sıraya dokunmaz |
 | `tests/v368-own-handicap.test.js` | Güç puanı: kötü koşuya düşük güven, derecesiz koşu sayılmaz, sıra bağımsızlığı, yayın = bellek, bülten biçimi = arşiv |
+| `tests/v370-chain-rating.test.js` | Zincir, kulvar farkı, anahtar koşu: aynı gün sızıntısı yok, sıra bağımsızlığı, çapa = tam çözüm, yayın = bellek, bülten biçimi = arşiv |
 | `tests/v367-free-single.test.js` | Serbest tek: bütün dağılımların en iyisi, 300 TL'den itibaren eski kupon, bayrak kapanınca v366 |
 | `tests/v355-value-ladder.test.js` | İki zorunlu tek, en iyi dağılım, KURAL A |
 | `tests/v350-blind-domestic.test.js`, `tests/v350-blind-foreign.test.js` | Tam arşivde v363.0'ın altına inmeme |

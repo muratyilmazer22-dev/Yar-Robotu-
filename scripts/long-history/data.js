@@ -51,16 +51,20 @@ async function loadEntries(folder, rows) {
     .sort((a, b) => a.date.localeCompare(b.date) || a.race.city.localeCompare(b.race.city, 'tr') || a.race.no - b.race.no);
 }
 
+const quarterOf = (date) => `${date.slice(0, 5)}${['01', '04', '07', '10'][Math.floor((Number(date.slice(5, 7)) - 1) / 3)]}-01`;
+
 // Tarih sırasıyla tek geçiş. Her koşunun satırı yalnız ÖNCEKİ günlerden kurulur. `cuts`: durumun fotoğrafı çekilecek
-// günler; fotoğraf o günden önceki sonuçları içerir.
+// günler; fotoğraf o günden önceki sonuçları içerir. Zincirin tam çözümü canlıdaki gibi üç ayda bir, çeyrek başında yapılır.
 function walk(entries, cuts, onRace) {
   const state = history.emptyState();
   const times = new Map();
   const taken = [];
   const waiting = [...cuts].sort((a, b) => a.day.localeCompare(b.day));
   const days = Map.groupBy(entries, (entry) => entry.date);
-  const close = (cut) => taken.push({ ...cut, tables: history.publish(state, cut) });
+  const close = (cut) => { history.anchor(state, cut.day); taken.push({ ...cut, tables: history.publish(state, cut) }); };
+  let quarter = quarterOf(entries[0].date);
   for (const [date, list] of days) {
+    if (quarterOf(date) !== quarter) { quarter = quarterOf(date); history.anchor(state, quarter); }
     while (waiting.length && waiting[0].day <= date) close(waiting.shift());
     for (const entry of list) {
       const built = entry.winners.length ? history.rowsOf(state, entry.race, entry.horses, date) : null;

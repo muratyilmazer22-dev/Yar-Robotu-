@@ -31,7 +31,7 @@ test('özetin sayıları kendi içinde tutarlı', () => {
 test('compact: ikramiyesi bilinmeyen altılı geri dönüşe girmez', () => {
   const cell = { a: [6, 1, 1, 100, 250], b: [5, 0, 0, 100, 0], c: [6, 0, 0, 0, 0] };
   const out = summaryScript.compact({ races: { x: 1 }, proof: { banko: [2, 1] }, budgets: { 100: cell, 150: cell, 300: cell, 600: cell, 1200: cell } }, ['2026-09-01', '2026-12-26']);
-  assert.deepEqual(out.budgets[0], { budget: 100, pools: 3, hit6: 2, hit5: 3, hit4: 3, singles: 1, singleHits: 1, paidPools: 2, spent: 200, returned: 250, returnRate: 125 });
+  assert.deepEqual(out.budgets[0], { budget: 100, pools: 3, hit6: 2, hit5: 3, hit4: 3, singles: 1, singleHits: 1, paidPools: 2, spent: 200, returned: 250, largest: 250, returnRate: 125 });
 });
 
 test('ekran özetin sayılarını basar; dosya yüklenemezse söyler ve yeniden dener', async (t) => {
@@ -49,6 +49,17 @@ test('ekran özetin sayılarını basar; dosya yüklenemezse söyler ve yeniden 
   for (const cell of stored.foreign.budgets.slice(1, 3)) assert.ok(html.includes(`${cell.budget} TL'de ${amount(cell.singles)} ayağın ${amount(cell.singleHits)} tanesinde`), `${cell.budget} TL tek isabeti`);
   assert.ok(html.includes(`<td>${row.hit6}<br>`));
   assert.match(html, /Hiçbir bütçe kâr etmiyor/);
+});
+
+test('%100 yalnız tek bir ikramiyeyle geçildiyse ekran bunu söyler ve kârlı demez', async (t) => {
+  const app = session(new Map());
+  t.after(() => app.close());
+  await app.boot();
+  const shown = (row) => { app.sandbox.SUMMARY = { ...stored, domestic: { ...stored.domestic, budgets: stored.domestic.budgets.map((item) => (item.budget === 300 ? { ...item, ...row } : { ...item, returned: 0, largest: 0, returnRate: 0 })) } }; return app.evaluate('couponBlindSummaryMarkup(SUMMARY)'); };
+  const lucky = shown({ spent: 100000, returned: 104000, largest: 40000, returnRate: 104 });
+  assert.match(lucky, /Yerli 300 TL'nin dönüşü tek bir 40\.000 TL'lik ikramiyeden geliyor; o çıkınca 100 TL'nin dönüşü 64 TL\..*Hiçbir bütçe kâr etmiyor/);
+  const spread = shown({ spent: 100000, returned: 150000, largest: 20000, returnRate: 150 });
+  assert.doesNotMatch(spread, /Hiçbir bütçe kâr etmiyor|tek bir/);
 });
 
 test('özet dosyası çevrimdışı önbellekte ve ekranda yeri var', () => {

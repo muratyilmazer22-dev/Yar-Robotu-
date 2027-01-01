@@ -2,6 +2,22 @@
 
 **Uygulama biçimi:** `lib/ganyan-value.js` (v369.0, yalnız yerli, yalnız Analiz ekranı). Bu belge ölçümün kaydıdır, uygulama okumaz.
 
+## Yeni modelle yeniden ölçüm (v370.0)
+v370.0 yerli olasılığı değiştirdi (`lib/chain-rating.js`), bu yüzden aynı kural, eşiğe dokunmadan yeni modelle yeniden ölçüldü. Ekrandaki sayılar bu tablodandır;
+belgenin kalanı ilk ölçümün (v368 modeli) kaydıdır. Ölçüt ölçümden önce yazıldı: ana dönemin gün bazlı %95 alt sınırı %100'ün üstünde kalmalı ve sonuç v368'den anlamlı kötü olmamalı.
+
+| Dönem | v368 modeli | v370 modeli |
+|---|---|---|
+| **Ana dönem, 2024-07 – 2026-09** | 11.479 bahis, %21,7 kazandı, %110,3 (106–115) | 14.130 bahis, %22,5 kazandı (AGF beklentisi %14,7), **%111,3** (107–116) |
+| Yan dönem, 2022-07 – 2024-06 (ayar dönemi) | 8.984 bahis, %95,6 (91–100) | 11.915 bahis, %98,9 (95–103) |
+| 2022 ikinci yarı · 2023 | %92,8 · %88,2 | %100,3 · %89,6 |
+| 2024 · 2025 · 2026 ilk sekiz ay | %118,6 · %102,2 · %112,8 | %118,2 · %106,6 · %111,5 |
+| Ekim – Aralık 2026 | 1.288 bahis, %113,7 (100–128) | 1.650 bahis, %114,8 (103–128) |
+
+Ana dönemde fark +1,0 puandır (-2,4 ile +4,3 arası), yani kazanç kanıtlanmadı, zarar da yok. Yeni model kurala daha çok at sokar: 8.991 bahis ortaktır.
+En uzun kayıp dizisi 43 bahis, en büyük düşüş 318 TL (bahis başına 1 TL); Temmuz 2024 – Aralık 2026 arasındaki 30 ayın 24'ü artıda. v368 sütunu ilk ölçümü 18 bahis farkla yeniden üretti.
+Uygulama farkları (ikinci AGF, eküri tek bahis) yeni modelle ayrıca ölçülmedi. Aşağıdaki sınırların hepsi geçerlidir.
+
 ## Kural
 Uzun geçmiş modelinin (v368) kazanma olasılığı ≥ 1,25 × AGF payı **ve** ≥ %8 olan her ata 1 TL düz ganyan.
 Kural Ekim – Aralık 2026 verisinde bulundu (1.271 at, geri dönüş %113, aralık 99–128). Uzun dönemin sonucu görülmeden önce kural, ana dönem ve

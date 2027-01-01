@@ -52,7 +52,7 @@ function compact(measured, dates) {
     const paid = rows.filter((row) => row[3] > 0);
     return {
       budget, pools: rows.length, hit6: count(6), hit5: count(5), hit4: count(4), singles: sum(1), singleHits: sum(2),
-      paidPools: paid.length, spent: sum(3), returned: sum(4), returnRate: sum(3) ? Math.round((sum(4) / sum(3)) * 1000) / 10 : null
+      paidPools: paid.length, spent: sum(3), returned: sum(4), largest: rows.reduce((top, row) => Math.max(top, row[4]), 0), returnRate: sum(3) ? Math.round((sum(4) / sum(3)) * 1000) / 10 : null
     };
   });
   const round = (value) => (Array.isArray(value) ? value.map(round) : typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, round(item)])) : Math.round(value * 100) / 100);
