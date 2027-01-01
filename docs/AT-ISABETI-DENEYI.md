@@ -46,7 +46,7 @@ Log kaybı altı yarıyılın altısında iyileşti (z 1,4 · 1,4 · 3,4 · 5,3 
 
 Seçim döneminde aynı yön: tek 1.396→1.460 · 5.286→5.444, iki kupon 1.620→1.694 · 5.729→5.834.
 
-**Kapı kuralı takıldı.** Son üç ayda tek kuponun 5/6+ sayısı 100, 150, 600 ve 1200 TL'de, tek isabeti 100 TL (%44,4 → 43,5) ve 300 TL'de (%46,8 → 46,3) düştü; farkların hiçbiri tek başına anlamlı değil (p ≥ 0,12). Yayın kullanıcının açık onayını ister.
+**Kapı kuralı takıldı.** Son üç ayda tek kuponun 5/6+ sayısı 100, 150, 600 ve 1200 TL'de, tek isabeti 100 TL (%44,4 → 43,5) ve 300 TL'de (%46,8 → 46,3) düştü; farkların hiçbiri tek başına anlamlı değil (p ≥ 0,12). Kullanıcı sayıları görüp bu istisnayı onayladı ("v376 canlıya al").
 
 ## Denenip alınmayanlar
 - **Kapanış ganyanı:** v370 olasılığının üstüne doğrulamada hiçbir şey eklemedi (z 0,0).
