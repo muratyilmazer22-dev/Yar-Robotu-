@@ -353,13 +353,14 @@ async function main() {
     await waitForAnalysis();
     const izmirUnit = await evalJs(`document.getElementById('birimInput')?.value`);
     assert('official İzmir CSV keeps 1.25 TL after analysis', Number(izmirUnit) === 1.25, `value=${izmirUnit}`);
-    const izmirCoupons = await evalJs(`[...document.querySelectorAll('#kurguCoupons .coupon-total strong')].map((node) => node.textContent || '')`);
+    const izmirCoupons = await evalJs(`[...document.querySelectorAll('#kurguCoupons .coupon-total strong')].map((node) => (node.closest('.split-coupon') ? 'parçalı ' : '') + (node.textContent || ''))`);
+    // Parçalı kartın tutarını sistem seçer, bütçenin en çok %125'i (v375); tek kupon bütçeyi hiç aşmaz.
     const parsedCoupons = izmirCoupons.map((text) => {
       const match = text.match(/([\d.]+) kolon · ([\d.]+) TL/);
-      return match ? { columns: Number(match[1]), total: Number(match[2]) } : null;
+      return match ? { columns: Number(match[1]), total: Number(match[2]), limit: text.startsWith('parçalı ') ? 375 : 300 } : null;
     }).filter(Boolean);
     assert('official İzmir CSV renders coupon totals', parsedCoupons.length > 0, izmirCoupons.join(' | '));
-    assert('official İzmir CSV coupons stay within the 300 TL budget', parsedCoupons.every((coupon) => coupon.total <= 300), JSON.stringify(parsedCoupons));
+    assert('official İzmir CSV coupons stay within the 300 TL budget', parsedCoupons.some((coupon) => coupon.limit === 300) && parsedCoupons.every((coupon) => coupon.total <= coupon.limit), JSON.stringify(parsedCoupons));
     assert('official İzmir CSV coupon columns × 1.25 = total', parsedCoupons.every((coupon) => Math.abs(coupon.columns * 1.25 - coupon.total) < 0.01), JSON.stringify(parsedCoupons));
 
     const scroll = await evalJs(`(async () => {

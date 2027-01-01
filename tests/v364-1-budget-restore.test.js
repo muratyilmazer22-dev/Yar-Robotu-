@@ -38,7 +38,7 @@ test('analizden sonra yenilenen sayfa aynı bütçeyi ve aynı kuponu gösterir'
   const { app, storage } = await analyzed(t);
   assert.equal(drafts(app), 0, 'analiz taslağı siler; bütçe yalnız kayıtlı bültendedir');
   const before = coupons(app);
-  assert.equal(before.length, 4, 'iki altılı; her birinde tek kupon ve parçalı kupon (v374)');
+  assert.equal(before.length, 4, 'iki altılı; her birinde tek kupon ve parçalı kupon (v374, v375)');
   const second = await reload(t, storage);
   assert.equal(box(second), '300');
   assert.deepEqual(coupons(second), before);
@@ -57,7 +57,10 @@ test('analizden sonra değiştirilen bütçe kayıttakinin önüne geçer; silin
   await type(app, '150');
   const changed = await reload(t, storage);
   assert.equal(box(changed), '150');
-  assert.ok(coupons(changed).every((line) => Number(line.match(/([\d.]+) TL/)[1]) <= 150));
+  // Sıra: tek kupon, parçalı kupon. Parçalı kartın tutarını sistem seçer, bütçenin en çok %125'i (v375); 300 TL'de en az 225 TL olurdu.
+  const totals = coupons(changed).map((line) => Number(line.match(/([\d.]+) TL/)[1]));
+  assert.equal(totals.length, 4);
+  assert.ok(totals.every((total, index) => total <= (index % 2 ? 188 : 150)), String(totals));
   await type(changed, '');
   assert.equal(box(await reload(t, storage)), '');
 });

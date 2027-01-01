@@ -1,4 +1,4 @@
-// Parçalı kupon (v374, lib/split-coupon.js): aynı para, en çok üç ayrık kupon; tek kupon ve olasılık aynı kalır.
+// Parçalı kupon (v374, v375; lib/split-coupon.js): iki ayrık kupon, yerlide tutarı sistem seçer; tek kupon ve olasılık aynı kalır.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const free = require('../lib/free-single');
@@ -57,7 +57,8 @@ function bruteForce(covers, limit, least, most) {
   return best;
 }
 
-test('bağımsız tam aramayla aynı ihtimal: üç kupona kadar en iyi bölünme bulunur', () => {
+test('bağımsız tam aramayla aynı ihtimal: iki kuponda en iyi bölünme bulunur', () => {
+  assert.equal(split.MAX_TICKETS, 2);
   for (let seed = 1; seed <= 12; seed += 1) {
     const covers = coversOf(fieldsOf(seed * 977));
     for (const limit of [48, 96]) {
@@ -69,20 +70,22 @@ test('bağımsız tam aramayla aynı ihtimal: üç kupona kadar en iyi bölünme
   }
 });
 
-test('ortak kolon yok, tutar bütçeyi aşmaz, her kupon en az 20 TL, ihtimal kuponların toplamıdır', () => {
+test('ortak kolon yok, tutar sınırın içinde (yerli bütçenin en çok %125\'i, yabancı bütçe), her kupon en az 20 TL, ihtimal kuponların toplamıdır', () => {
   let drawn = 0;
   for (let seed = 1; seed <= 30; seed += 1) {
     const fields = fieldsOf(seed * 7919);
     for (const [budget, unit] of [[60, 1], [100, 1.25], [180, 1.25], [300, 1], [1200, 1.25]]) {
       const coupon = couponOf(fields, budget, unit);
       const before = structuredClone(coupon);
-      const result = split.of(coupon, budget);
+      const foreign = unit === 1;
+      const result = split.of(coupon, budget, { foreign });
       assert.deepEqual(coupon, before, 'tek kupon değişmez');
       if (!result) continue;
       drawn += 1;
-      assert.ok(result.tickets.length >= 2 && result.tickets.length <= split.MAX_TICKETS);
-      assert.ok(result.total <= budget + 1e-9 && result.tickets.every((ticket) => ticket.total >= split.MIN_TICKET - 1e-9));
-      assert.ok(result.chance >= coupon.sixLegProbability * 1.01 && result.single === coupon.sixLegProbability);
+      assert.equal(result.tickets.length, 2);
+      assert.ok(result.total <= (foreign ? budget : Math.round(budget * 1.25)) + 1e-9 && result.tickets.every((ticket) => ticket.total >= split.MIN_TICKET - 1e-9));
+      assert.ok((!foreign || result.chance >= coupon.sixLegProbability * 1.01) && result.single === coupon.sixLegProbability);
+      assert.deepEqual([result.budget, result.chosen], [budget, !foreign]);
       const seen = new Set();
       let chance = 0;
       for (const ticket of result.tickets) {
@@ -97,6 +100,29 @@ test('ortak kolon yok, tutar bütçeyi aşmaz, her kupon en az 20 TL, ihtimal ku
     }
   }
   assert.ok(drawn > 100, String(drawn));
+});
+
+test('yerli tutar: denenen yedi tutar içinde ihtimal - kolon fiyatı en yüksek olan; kolay altılıda çok, zorda az', () => {
+  const totals = new Set();
+  for (let seed = 1; seed <= 25; seed += 1) {
+    const fields = fieldsOf(seed * 6151);
+    for (const budget of [60, 120, 180, 600]) {
+      const values = split.SHARES.map((share) => Math.floor(Math.round(budget * share) / 1.25 + 1e-9)).filter((limit) => limit >= 32).map((limit) => {
+        const found = split.best(coversOf(fields), limit, 16);
+        const columns = found.tickets.reduce((sum, ranges) => sum + ranges.reduce((total, [from, to]) => total * (to - from), 1), 0);
+        return { value: found.chance - split.priceOf(budget / 1.25) * columns, columns, tickets: found.tickets.length };
+      });
+      const top = values.reduce((a, b) => (b.value > a.value + 1e-12 ? b : a));
+      const result = split.of(couponOf(fields, budget), budget);
+      if (top.tickets < 2) { assert.equal(result, null); continue; }
+      assert.equal(result.columns, top.columns, `tohum ${seed}, ${budget} TL`);
+      totals.add(Math.sign(result.total - budget));
+    }
+  }
+  assert.ok(totals.has(1) && totals.has(-1), 'hem üstüne hem altına gidilir');
+  const prices = [10, 48, 60, 96, 100, 144, 500, 960, 4000].map(split.priceOf);
+  assert.ok(prices.every((price, index) => price > 0 && (!index || price < prices[index - 1])), 'bütçe büyüdükçe kolonun karşılığı düşer');
+  assert.ok(Math.abs(split.priceOf(144) - 0.000299) < 1e-12);
 });
 
 test('kart çizilmez: AGF yoksa, para iki kupona yetmiyorsa, kupon ekonomik moddaysa', () => {
@@ -120,15 +146,18 @@ test('kart metni: tek kuponun yerine, hepsi yatırılır, iki kat para uyarısı
   const html = split.markup(result, coupon);
   assert.match(html, new RegExp(`data-split-coupon="${result.tickets.length}"`));
   assert.match(html, /tek kuponun yerine oynanır/);
-  assert.match(html, /3 kuponun üçü de yatırılır|2 kuponun ikisi de yatırılır/);
-  assert.match(html, /birlikte oynarsanız iki kat para harcarsınız/);
+  assert.match(html, /2 kuponun ikisi de yatırılır/);
+  assert.ok(html.includes(`birlikte oynarsanız toplam ${(result.total + coupon.total).toFixed(2)} TL harcarsınız`));
+  const amount = (total) => split.markup({ ...result, total }, coupon).match(/data-split-amount="1"><strong>Tutarı sistem seçti: ([\d.]+) TL<\/strong> \(bütçe 180\.00 TL\)\. Bu altılıda eklenen para 6\/6 ihtimalini ortalamadan (çok|az) artırıyor/)?.slice(1) || null;
+  assert.deepEqual([amount(225), amount(135), amount(180)], [['225.00', 'çok'], ['135.00', 'az'], null]);
+  assert.doesNotMatch(split.markup(split.of(coupon, 180, { foreign: true }), coupon, { foreign: true }), /data-split-amount|ortalama \d+ TL/, 'yabancıda tutar bütçedir');
   assert.match(html, /uzun vadede ikisi de kâr ettirmez/);
   assert.match(html, /5\. koşu 1 ve 9/);
   assert.match(html, /class="split-names"><td colspan="\d">1\u00a0&lt;b&gt;AT&lt;\/b&gt;/, 'numaranın yanında at adı yazar');
   assert.doesNotMatch(html, /<b>AT|garanti|kesin/);
   assert.match(split.markup(result, { ...coupon, total: 150 }), /tek kuponda \(150\.00 TL\) %/);
-  assert.match(html, /2\.897 yerli altılı, 180 TL/);
-  assert.match(split.markup(result, coupon, { foreign: true }), /794 yabancı altılı, 180 TL/);
+  assert.match(html, /2\.897 yerli altılı, 180 TL; parçalıda ortalama 187 TL harcandı\)/);
+  assert.match(split.markup(result, coupon, { foreign: true }), /794 yabancı altılı, 180 TL\)/);
 });
 
 test('kayıt: değişen parçalı kuponun önceki hali saklanır ve kartta yazar; aynı kupon değişti sayılmaz', () => {
@@ -176,7 +205,7 @@ test('uygulama: ikinci kart çizilir, tek kupon ve metni baytı baytına aynı k
   assert.doesNotMatch(without, /split-coupon/);
   assert.equal(html.replace(CARD, ''), without, 'tek kupon ekranı aynı');
   const entries = app.json('state.couponArchiveDomestic.map((row) => ({ id: row.kurgu_id, total: row.toplam, budget: row.butce, split: row.parcali }))');
-  assert.ok(entries.some((entry) => entry.budget === 180) && entries.every((entry) => entry.split.toplam <= entry.budget && entry.split.kuponlar.length >= 2));
+  assert.ok(entries.some((entry) => entry.budget === 180) && entries.every((entry) => entry.split.toplam <= entry.budget * 1.25 && entry.split.kuponlar.length === 2));
   assert.deepEqual(plain.json('state.couponArchiveDomestic.map((row) => [row.kurgu_id, row.toplam, "parcali" in row])'), entries.map((entry) => [entry.id, entry.total, false]));
   await app.evaluate('persistStateLocally()');
   const reopened = await open(storage);
@@ -194,4 +223,7 @@ test('bağlantı: betik sırası, çevrimdışı dosya listesi, kapı; çekirdek
   const [summary] = gate.summarize([row(1000, [[5, 180, 6, 180]]), row(500, [[6, 180, 5, 180]]), row(null, [[3, 180, 4, 180]])], [180]);
   assert.deepEqual([summary.six, summary.five, summary.four], [[1, 1], [2, 2], [2, 3]]);
   assert.deepEqual(summary.back, [500 / 360, 1000 / 360]);
+  assert.deepEqual(summary.spend, [180, 180]);
+  assert.match(read('script.js'), /RaceSplitCoupon\.of\(coupon, effectiveBudget, \{ foreign: bulletinIsForeign \}\)/);
+  assert.match(read('scripts/split-gate.js'), /budget, \{ foreign: pool\.foreign \}\)/);
 });

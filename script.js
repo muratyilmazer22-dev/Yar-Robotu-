@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v374.0";
+const APP_VERSION = "v375.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -5656,9 +5656,9 @@ function renderKurguCouponsSafe() {
     }
     lastCoupons[pool.poolKey] = coupon;
     lastPoolCoupons[pool.poolKey] = { user: coupon };
-    // Parçalı kupon (v374) yalnız kurulmuş tek kuponu okur; bölmek kazandırmıyorsa kart çizilmez.
+    // Parçalı kupon (v374, v375) yalnız kurulmuş tek kuponu okur; bölmek kazandırmıyorsa kart çizilmez.
     const split = window.RaceFeatureFlags?.isEnabled?.("splitCoupon") === false ? null
-      : window.RaceErrorBoundary.guard("splitCoupon", () => window.RaceSplitCoupon.of(coupon, effectiveBudget), null);
+      : window.RaceErrorBoundary.guard("splitCoupon", () => window.RaceSplitCoupon.of(coupon, effectiveBudget, { foreign: bulletinIsForeign }), null);
     splits.set(pool.poolKey, split);
     const typedBudget = String($("butceInput")?.value ?? "").trim().slice(0, 20);
     const defaultBudgetNote = hasUserBudget ? "" : typedBudget

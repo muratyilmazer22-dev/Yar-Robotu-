@@ -1,6 +1,14 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v374.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v375.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v375.0 — PARÇALI KART: İKİ KUPON, TUTARI SİSTEM SEÇER, 2027-01-01
+- **İstek.** Kullanıcı üç kupon yerine iki kupon ve tutarı sistemin ayarlamasını istedi (120 TL yazınca 90 ya da 150 TL gibi); ölçümü gördükten sonra 2027-01-01'de onayladı. Tek kupon, olasılık, sıra ve puan değişmedi.
+- **Ne değişti.** `lib/split-coupon.js`: en çok iki kupon. Yerlide toplam, bütçenin %75-125'i arasındaki yedi tutardan `ihtimal − λ × kolon` en yüksek olanıdır. λ yalnız Temmuz 2022 – Haziran 2024 altılılarında ortalama harcama bütçeye eşit olacak biçimde bulundu. Kart seçilen tutarı, bütçeyi ve iki kartı birlikte oynamanın toplamını yazar.
+- **Ölçüm (v374 → v375, 6/6 · 5/6+).** Yerli, Temmuz 2024 – Eylül 2026, 2.897 altılı, ortalama harcama yaklaşık %4 fazla: 100 TL 170→183 · 808→834, 150 TL 216→221 · 948→969, 180 TL 241→252 · 1.024→1.038, 300 TL 323→327 · 1.227→1.241, 600 TL 446→460 · 1.519→1.530, 1200 TL 629→661 · 1.817→1.835 (6/6 z 3,7). Aynı ortalama harcamada, 120 ve 180 TL: 6/6 z 2,6, 5/6+ z -0,5. Yerli kör kapı, altı bütçenin toplamı: 215→221 · 748→754, %4 az harcamayla. Kâr yok: 180 TL'de dönen %72→70.
+- **Yabancı.** Otomatik tutar ölçütü geçmedi (6/6 -19, 5/6+ -78, harcama %10 düştü), alınmadı: tutar bütçedir. Üçten iki kupona inmek altı bütçenin toplamında 534→533 · 1.892→1.864; kullanıcı iki kuponu sadelik için istedi.
+- **Denenip alınmayan.** Kolay altılıda iki, zor altılıda üç kupon: 180 TL'de 241→240 · 1.024→1.023.
+- **Kapı.** `npm run split:gate`, `tests/v374-split-coupon.test.js`.
 
 ## v374.0 — PARÇALI KUPON KARTI, 2027-01-01
 - **İstek.** Kullanıcı kupon isabetinin artmasını istedi; parçalı kupon açıklandıktan sonra 2027-01-01'de ikinci kart olarak onayladı. Tek kupon, olasılık, sıra ve puan değişmedi: bayrak açık ve kapalıyken tek kupon ekranı baytı baytına aynıdır.
