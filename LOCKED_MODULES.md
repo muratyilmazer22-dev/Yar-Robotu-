@@ -1,4 +1,4 @@
-# Kilitli Modüller — v372.0
+# Kilitli Modüller — v373.0
 
 Hangi dosyanın ne yaptığı, neyin kilitli olduğu ve değişikliğin hangi kapıdan geçtiği. Eski sürümlerin
 kilit notları: [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md) ve bu dosyanın git geçmişi.
@@ -70,6 +70,7 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `tests/v369-ganyan-value.test.js` | Değerli at listesi: kural, eküri, eksik veri, yenilemede aynı liste, bayrak kupona ve sıraya dokunmaz |
 | `tests/v368-own-handicap.test.js` | Güç puanı: kötü koşuya düşük güven, derecesiz koşu sayılmaz, sıra bağımsızlığı, yayın = bellek, bülten biçimi = arşiv |
 | `tests/v370-chain-rating.test.js` | Zincir, kulvar farkı, anahtar koşu: aynı gün sızıntısı yok, sıra bağımsızlığı, çapa = tam çözüm, yayın = bellek, bülten biçimi = arşiv |
+| `tests/v373-live-equals-measured.test.js` | Küçültülmüş arşiv tam arşivle aynı olasılığı verir; telefondaki eski kopya kullanılmaz; grup ve adlı koşuların sınıfı okunur |
 | `tests/v372-card-lock.test.js` | Kart kilidi: sürüm değişince ne yenileme ne yeniden analiz kuponu değiştirir; ilk analiz aynı; fark ve önceki kupon yazar; indeks boşuna kurulmaz; açık kart varken sayfa yenilenmez |
 | `tests/v367-free-single.test.js` | Serbest tek: bütün dağılımların en iyisi, 300 TL'den itibaren eski kupon, bayrak kapanınca v366 |
 | `tests/v355-value-ladder.test.js` | İki zorunlu tek, en iyi dağılım, KURAL A |

@@ -582,7 +582,8 @@
     { key: 'MAIDEN', pattern: /\bmaiden\b|\bbakire\b/, numbered: null },
     { key: 'ŞARTLI', pattern: /\bsartli\b/, numbered: /\bsartli\s*[-/]?\s*(\d{1,2})/ },
     { key: 'HANDİKAP', pattern: /\bhandikap\b|\bhandicap\b/, numbered: /\b(?:handikap|handicap)\s*[-/]?\s*(\d{1,2})/ },
-    { key: 'GRUP', pattern: /\bgrup\b|\bgroup\b/, numbered: /\b(?:grup|group)\s*[-/]?\s*(\d{1,2})/ },
+    // TJK grup koşusunu "G 1", "G 3/DHT" yazar.
+    { key: 'GRUP', pattern: /\bgrup\b|\bgroup\b|\bg\s?[1-3]\b/, numbered: /\b(?:grup|group|g)\s*[-/]?\s*(\d{1,2})/ },
     { key: 'KV', pattern: /\bkv\b/, numbered: /\bkv\s*[-/]?\s*(\d{1,2})/ },
     { key: 'SATIŞ', pattern: /\bsatis\b|\bclaiming\b/, numbered: /\b(?:satis|claiming)\s*[-/]?\s*(\d{1,2})/ }
   ];
@@ -1021,7 +1022,9 @@
     }
     for (let lineIndex = 0; lineIndex < sourceLines.length; lineIndex += 1) {
       const sourceLine = sourceLines[lineIndex];
-      const line = sourceLine.trim();
+      // Resmî CSV'de adı olan koşunun saati adından sonra, sınıfı ayrı hücrede gelir ("4. Kosu : ÖMER KAYA KOŞUSU
+      // 14.30;KV-6;…"); sayfadaki düzene çevrilir, yoksa saat ada karışıyor ve sınıf okunmuyordu.
+      const line = sourceLine.trim().replace(/^(\d{1,2}\.\s*Ko[sş]u\s*:)\s*(?!\d{1,2}[.:]\d{2}\s*;)([^;\s][^;]*?)\s+((?:[01]?\d|2[0-3])[.:][0-5]\d)\s*;\s*([^;]+);/i, '$1 $3 $2 /$4;');
       if (!line) continue;
       if ((line.match(/\d+\.\s*(?:Koşu|Kosu|Race)/gi) || []).length > 1) continue;
       const raceHeader = line.match(/^(\d+)\.\s*(?:Koşu|Kosu|Race)(?![a-zçğıöşü])\s*:?\s*(?:((?:[01]?\d|2[0-3])[.:][0-5]\d)(?!\d)\s*)?(.*)$/i);

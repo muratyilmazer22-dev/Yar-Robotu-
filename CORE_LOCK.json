@@ -135,15 +135,15 @@
     },
     {
       "file": "parser.js",
-      "sha256": "6b1fe3fe3e72c9a72644814b65c3f8af9835ce2db23816306df1c816d8cc6c13",
-      "reason": "v364.0: ölçülmüş kusur — HANDİKAP 47-150 … 1400m başlığında puan aralığı mesafe okunuyordu (15 koşu); birimi yazılı sayı önce okunur",
-      "by": "Kullanıcı (31.12.2026 komutları)",
-      "date": "2026-12-30"
+      "sha256": "76b4068a33c91131c44e4a6b7a2cf1a6f4200145bea5ff6fe7fc6acd767592b8",
+      "reason": "v373.0: ölçülmüş kusur — grup koşusu (G 1, G 3/DHT) ve resmî CSV'de adı olan koşu sınıfsız okunuyordu (34.428 koşuda yanlış sınıf 3.315 → 3, at alanı farkı 0)",
+      "by": "Kullanıcı (01.01.2027: hata varsa düzelt, canlıya alalım)",
+      "date": "2027-01-01"
     }
   ],
   "files": {
     "scoring.js": "03d469df27775bd9d7aea8d3cc7d65156b51f249fa8fce84c3884b7e350fe7dc",
-    "parser.js": "6b1fe3fe3e72c9a72644814b65c3f8af9835ce2db23816306df1c816d8cc6c13",
+    "parser.js": "76b4068a33c91131c44e4a6b7a2cf1a6f4200145bea5ff6fe7fc6acd767592b8",
     "lib/coupon-optimizer.js": "d7d057824279e741fbe8ee5f41940a14a2af73898fcb4fcfab5b6a7a68ce3b6f",
     "lib/pipeline.js": "73202a8d67b5f53b35ca5028adc9839170178f9aa66abc94671a981b4bb50c48",
     "lib/ekuri.js": "0dc2e76c718b976ebb8e2f271f34b7fb92b141330320a9a4bcbdb515a67bfe4d",

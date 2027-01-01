@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v372.0";
+const APP_VERSION = "v373.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -595,7 +595,8 @@ const ARCHIVE_CACHE_DB = "race-analysis-archive";
 const ARCHIVE_CACHE_STORE = "snapshot";
 const ARCHIVE_CACHE_KEY = "domestic";
 // v351: 3 = resmî CSV'lerden yeniden kurulan arşiv; eski önbellekteki kaymış numaralar kullanılmaz.
-const ARCHIVE_CACHE_VERSION = 3;
+// v373: 4 = satırda yaş grubu ve ırk (`ageGroup`) var; eski kopyada yoktu, güç puanı eksik kuruluyordu.
+const ARCHIVE_CACHE_VERSION = 4;
 const ARCHIVE_CACHE_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 let archiveCacheDbPromise = null;
 function openArchiveCacheDatabase() {
