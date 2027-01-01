@@ -1,4 +1,4 @@
-# Kilitli Modüller — v368.0
+# Kilitli Modüller — v369.0
 
 Hangi dosyanın ne yaptığı, neyin kilitli olduğu ve değişikliğin hangi kapıdan geçtiği. Eski sürümlerin
 kilit notları: [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md) ve bu dosyanın git geçmişi.
@@ -34,6 +34,7 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `lib/coupon-ladder.js`, `lib/coupon-protection.js`, `lib/column-allocation.js`, `lib/chaos-legs.js` **Ç** | Kolon matematiği, doğrulama, AGF'siz yol | Tutar bütçeyi aşmaz; at düşmez |
 | `lib/master-audit-gate.js` **Ç** | Son kupon denetimi | Şüpheli plan yayımlanmaz |
 | `lib/strategy-summary.js` **Ç** | **Usta Strateji Özeti** (Kurgu ve Analiz) | Her sayı kupondan, bilgi tabanından ya da kör test özetinden; bilinmeyen satır yazılmaz |
+| `lib/ganyan-value.js` | **Ganyanda değerli at** listesi (yalnız yerli, Analiz ekranı) | Olasılığı okur, hiçbir şeyi değiştirmez; eküri tek satır; uzun geçmiş modelinin puanlamadığı koşu listeye girmez |
 | `lib/pipeline.js`, `lib/ekuri.js`, `lib/coupon-optimizer.js`, `lib/probability-calibration.js`, `lib/harville.js`, `lib/jockey-pair.js`, `lib/state-schema.js`, `lib/engine/*`, `scripts/model-gate.js`, `config/rules.json` **Ç** | Destek çekirdeği | Değişmedi |
 
 ## 3. Öğrenme yolu
@@ -63,6 +64,7 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `tests/v364-cloud-resilience.test.js` | Bulut uykusu, internet kesintisi, iki cihaz |
 | `tests/v365-bulletin-normalizer.test.js` | Ayrıştırıcı robot: 18 bozulma türünde yanlış hücre 0, kayıp at 0; sağlam metin değişmez; eksik koşudan kupon geçmez |
 | `tests/v364-6-chaos-repairs.test.js` | Açılışta kesinti, bozuk karakter, ÇIKTI işareti, hayalet analiz, dev görsel, kapalı depolama |
+| `tests/v369-ganyan-value.test.js` | Değerli at listesi: kural, eküri, eksik veri, yenilemede aynı liste, bayrak kupona ve sıraya dokunmaz |
 | `tests/v368-own-handicap.test.js` | Güç puanı: kötü koşuya düşük güven, derecesiz koşu sayılmaz, sıra bağımsızlığı, yayın = bellek, bülten biçimi = arşiv |
 | `tests/v367-free-single.test.js` | Serbest tek: bütün dağılımların en iyisi, 300 TL'den itibaren eski kupon, bayrak kapanınca v366 |
 | `tests/v355-value-ladder.test.js` | İki zorunlu tek, en iyi dağılım, KURAL A |

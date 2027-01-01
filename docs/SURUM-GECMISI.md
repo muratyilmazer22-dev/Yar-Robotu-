@@ -1,6 +1,13 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v368.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v369.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v369.0 — GANYANDA DEĞERLİ AT LİSTESİ (yalnız yerli), 2027-01-01
+- **Ne değişti.** Analiz ekranına ayrı bir liste eklendi (`lib/ganyan-value.js`, bayrak `ganyanValue`): uzun geçmiş modelinin olasılığı AGF payının en az 1,25 katı ve en az %8 olan atlar, yalnız düz ganyan için. Olasılık, puan, sıra, kupon, yabancı ve 31 çekirdek dosya değişmedi; kör kapı sayıları v368.0 ile aynı.
+- **Ölçüm.** Kural uzun dönemin sonucu görülmeden yazıldı. 2024-07 – 2026-09, 13.671 koşu, 11.461 bahis: %21,7 kazandı (AGF beklentisi %14,5), 1 TL'ye 1,10 TL döndü (%95 aralık 1,05-1,15); AGF favorisi 0,74, bütün atlar 0,64. 2022'nin ikinci yarısı (0,93) ve 2023 (0,88) zarardaydı. Ayrıntı, sınırlar ve kod: [`GANYAN-DEGERLI-AT-OLCUMU.md`](GANYAN-DEGERLI-AT-OLCUMU.md).
+- **Uygulama farkları ölçüldü.** Uygulama iki altılıya giren koşuda ikinci AGF'yi okur, eküri tek bahis yazılır: bu biçimle 2024-07 – 2026-08 geri dönüşü %110,6 (106-115).
+- **Ne zaman çıkmaz.** Yabancı kart; AGF'si yayınlanmamış koşu; uzun geçmiş modelinin puanlamadığı koşu (eğitim dönemindeki kart, inmeyen veri, kapalı `longHistory`). Son ikisi ekranda söylenir.
+- **Onay.** Kullanıcı ölçümü ve sınırları görüp 2027-01-01'de "v369.0 canlıya al" dedi.
 
 ## v368.0 — KENDİ HANDİKAP PUANIMIZ (yalnız yerli), 2027-01-01
 - **Ne değişti.** Yerli uzun geçmiş modeline 14 sütun eklendi ve model aynı tarifle (`scripts/long-history/train.py` değişmedi) yeniden eğitildi: iki güç puanı takımı (`lib/own-handicap.js`, atın bütün derecelerinden Kalman süzgeci) ve start kulvarı yanlılığı. Kötü koşuya düşük güven verilir; piyasa son kötü koşuyu fazla cezalandırıyor. Kupon kuralı, yabancı ve 31 çekirdek dosya değişmedi; yabancı kör kapı çıktısı v367.0 ile baytı baytına aynı. Veri dosyası 3,5 → 5,3 MB (sıkıştırılmış 1,3 → 2,2 MB).
