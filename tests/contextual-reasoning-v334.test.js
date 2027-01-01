@@ -255,9 +255,9 @@ test('v334: the layer ships as v345.0 with UI, learning-status and service-worke
   const html = read('index.html');
   const worker = read('service-worker.js');
 
-  assert.match(script, /const APP_VERSION = "v374\.0";/);
-  assert.match(html, /Sürüm v374\.0/);
-  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v374\.0";/);
+  assert.match(script, /const APP_VERSION = "v375\.0";/);
+  assert.match(html, /Sürüm v375\.0/);
+  assert.match(worker, /const CACHE_NAME = "race-analysis-shell-v375\.0";/);
   assert.match(worker, /\.\/lib\/contextual-reasoning\.js/);
   assert.match(worker, /\.\/lib\/contextual-learning\.js/);
 

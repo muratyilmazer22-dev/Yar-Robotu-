@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Parçalı kupon kapısı: canlı tek kupon ile lib/split-coupon.js, aynı kör altılılarda ve aynı parayla yan yana.
+// Parçalı kupon kapısı: canlı tek kupon ile lib/split-coupon.js, aynı kör altılılarda ve aynı bütçeyle yan yana.
 // Kartlar, olasılıklar ve tek kupon scripts/blind-gate.js'ten gelir; kazanan, iki kupon da kurulduktan sonra okunur.
 // Yalnız ölçer, dosya yazmaz. Uzun dönem ölçümü docs/PARCALI-KUPON-OLCUMU.md içindedir.
 //
@@ -25,7 +25,7 @@ function measure(pools, budgets = BUDGETS) {
   for (const pool of pools) {
     const built = budgets.map((budget) => {
       const single = gate.couponOf(pool, budget);
-      return single && { single, split: splitCoupon.of({ ...single.plan, picks: single.picks, economy: single.economy }, budget) };
+      return single && { single, split: splitCoupon.of({ ...single.plan, picks: single.picks, economy: single.economy }, budget, { foreign: pool.foreign }) };
     });
     const winners = pool.winners();
     if (winners.some((list) => !list?.length)) continue;
@@ -49,7 +49,7 @@ function summarize(rows, budgets = BUDGETS) {
     const count = (column, least) => own.filter((row) => row.budgets[index][column] >= least).length;
     const paid = own.filter((row) => row.payout > 0);
     const back = (column) => paid.reduce((sum, row) => sum + (row.budgets[index][column] === 6 ? row.payout : 0), 0) / (paid.reduce((sum, row) => sum + row.budgets[index][column + 1], 0) || 1);
-    return { budget, pools: own.length, six: [count(0, 6), count(2, 6)], five: [count(0, 5), count(2, 5)], four: [count(0, 4), count(2, 4)], back: [back(0), back(2)] };
+    return { budget, pools: own.length, six: [count(0, 6), count(2, 6)], five: [count(0, 5), count(2, 5)], four: [count(0, 4), count(2, 4)], spend: [1, 3].map((column) => own.reduce((sum, row) => sum + row.budgets[index][column], 0) / (own.length || 1)), back: [back(0), back(2)] };
   });
 }
 
@@ -72,7 +72,7 @@ async function main() {
   const pair = ([before, after], text = String) => `${text(before)} → ${text(after)}`;
   for (const scope of scopes) {
     console.log(`\n${scope === 'foreign' ? 'YABANCI' : 'YERLİ'} · ${gate.EXAM_FROM} sonrası · ${report[scope][0]?.pools ?? 0} altılı · tek kupon → parçalı kupon`);
-    for (const row of report[scope]) console.log(`  ${String(row.budget).padStart(4)} TL  6/6 ${pair(row.six)} · 5/6+ ${pair(row.five)} · 4/6+ ${pair(row.four)} · dönen ${pair(row.back, (value) => `%${Math.round(value * 100)}`)}`);
+    for (const row of report[scope]) console.log(`  ${String(row.budget).padStart(4)} TL  6/6 ${pair(row.six)} · 5/6+ ${pair(row.five)} · 4/6+ ${pair(row.four)} · harcama ${pair(row.spend, (value) => `${Math.round(value)} TL`)} · dönen ${pair(row.back, (value) => `%${Math.round(value * 100)}`)}`);
   }
 }
 

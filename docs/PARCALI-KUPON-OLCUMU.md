@@ -1,6 +1,6 @@
 # Parçalı kupon ölçümü, 2027-01-01
 
-**Sonuç: aynı para ve aynı olasılıkla parçalı kupon daha çok altılı tuttu; kâr ettirmez.** v374.0'da tek kuponun yanında ikinci kart olarak yayınlandı; tek kupon değişmedi.
+**Sonuç: aynı para ve aynı olasılıkla parçalı kupon daha çok altılı tuttu; kâr ettirmez.** v374.0'da tek kuponun yanında ikinci kart olarak yayınlandı; tek kupon değişmedi. **v375.0'dan beri en çok iki kupon yazar ve yerlide toplam tutarı kendisi seçer** (aşağıda "İki kupon ve otomatik tutar"). Bu bölüme kadarki tablolar üç kuponlu, sabit tutarlı v374.0 kuralınındır.
 
 ## Nasıl ölçüldü
 - **Kural.** Aynı bütçe, bir ayaktan bölünen en çok üç kupon, ortak kolon yok, her kupon en az 20 TL (`lib/split-coupon.js`). Sonuç, en çok ayak bilen kuponundur.
@@ -44,6 +44,40 @@ Bir ayakta bütün kuponlar aynı ata tek güveniyorsa o at kaybedince hepsi bir
 | Hiç ortak tek yok | 140 · 682 | 187 · 876 | 179 · 803 | 241 · 1.029 |
 
 İkisi de 6/6 sayısını artırmadı (ikinci dönem z -0,9 ve -1,0; eşik z ≥ 2 idi). Ortak teke eklenen ikinci atın parası öteki ayaklardan çıkar, kupon bu kez oralardan yatar.
+
+## İki kupon ve otomatik tutar (v375.0, canlı kural)
+Soru kullanıcıdan geldi: üçüncü kupona gerek kalmasın, 120 TL yazınca sistem 90 ya da 150 TL seçebilsin.
+
+- **Tutar.** Bütçenin 0,75 · 0,83 · 0,92 · 1 · 1,08 · 1,17 · 1,25 katından `ihtimal − λ × kolon` en yüksek olan. λ bütçeye göre tek tablodur (`PRICE`); yalnız Temmuz 2022 – Haziran 2024 yerli altılılarında, ortalama harcama bütçeye eşit olacak biçimde bulundu. Sonraki dönemler ve yabancı kullanılmadı.
+- **Ön kayıt.** Kural, λ dönemi ve yabancı ölçütü sonuçlardan önce yazıldı.
+
+Yerli, 6/6 · 5/6+ (ortalama harcama):
+
+| Bütçe | Tek kupon, Tem 2024 – Eyl 2026 (2.897) | v374.0 | **v375.0** | v374.0, Tem 2022 – Haz 2024 (2.334) | **v375.0** |
+|---|---|---|---|---|---|
+| 100 TL | 167 · 749 (98) | 170 · 808 (100) | **183 · 834 (104)** | 134 · 627 | 133 · 633 |
+| 150 TL | 213 · 884 (149) | 216 · 948 (150) | **221 · 969 (156)** | 166 · 746 | 168 · 746 |
+| 180 TL | 221 · 938 (180) | 241 · 1.024 (180) | **252 · 1.038 (187)** | 189 · 800 | 196 · 792 |
+| 300 TL | 302 · 1.060 (298) | 323 · 1.227 (300) | **327 · 1.241 (312)** | 252 · 958 | 249 · 954 |
+| 600 TL | 425 · 1.352 (596) | 446 · 1.519 (600) | **460 · 1.530 (623)** | 342 · 1.168 | 369 · 1.194 |
+| 1200 TL | 555 · 1.648 (1.191) | 629 · 1.817 (1.199) | **661 · 1.835 (1.237)** | 505 · 1.434 | 505 · 1.410 |
+
+Kazancın bir kısmı ortalama %4 fazla harcamadandır. 120 ve 180 TL'de v374.0 aynı ortalama harcamayla kurulunca 6/6 farkı z 2,6, 5/6+ farkı z -0,5: 6/6 biraz artar, 5/6+ aynı kalır. Dönen para değişmez (180 TL'de %72 → %70).
+
+Kör kapı, 1 Ekim – 29 Aralık 2026 (`npm run split:gate`, tek → v375.0):
+
+| Bütçe | Yerli 6/6 (362) | 5/6+ | Harcama | Yabancı 6/6 (794) | 5/6+ |
+|---|---|---|---|---|---|
+| 100 TL | 13 → 18 | 78 → 85 | 97 → 97 | 44 → 43 | 195 → 195 |
+| 150 TL | 18 → 21 | 99 → 99 | 148 → 144 | 52 → 59 | 219 → 230 |
+| 180 TL | 22 → 23 | 100 → 108 | 179 → 173 | 53 → 61 | 239 → 263 |
+| 300 TL | 34 → 35 | 113 → 126 | 296 → 286 | 73 → 82 | 287 → 306 |
+| 600 TL | 45 → 55 | 146 → 153 | 593 → 569 | 109 → 116 | 367 → 390 |
+| 1200 TL | 58 → 69 | 178 → 183 | 1.185 → 1.128 | 159 → 172 | 447 → 480 |
+
+- **Yabancıda otomatik tutar yok.** Aynı λ ile altı bütçenin toplamında 6/6 -19, 5/6+ -78 ve harcama %10 az çıktı; ön kayıtlı ölçüt tutmadı. Yabancıda tutar bütçedir.
+- **İki kupona inmenin bedeli.** Yabancıda üç kupondan ikiye: 6/6 534 → 533, 5/6+ 1.892 → 1.864 (altı bütçe toplamı).
+- **Kolay altılıda iki, zor altılıda üç kupon** fark etmedi: 120 TL 197 · 866 → 196 · 869, 180 TL 241 · 1.024 → 240 · 1.023.
 
 ## Sınırlar
 - Kuponların biri yatırılmazsa ölçülen kazanç kalmaz.
