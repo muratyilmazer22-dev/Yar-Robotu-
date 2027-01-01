@@ -4,7 +4,8 @@ Ayarlar 2025 seçim yılında sabitlendi (docs/SURUM-GECMISI.md, "BEŞ YILLIK AR
 bakılarak değiştirilmez.
   dereceler : Plackett-Luce, ilk 4 sıra, sabit terim ln(AGF payı); 240 gün yarı ömür. Eğitim satırına o AYDAN önceki
               sonuçlarla kurulan derece yazılır, yayına son derece gider.
-  model     : 0,6 × (3 tohum, 200 tur, 7 yaprak) + 0,4 × cezalı doğrusal model; ikisi de ln(AGF payı) üstüne.
+  model     : 0,6 × (3 tohum, 400 tur, 7 yaprak) + 0,4 × cezalı doğrusal model; ikisi de ln(AGF payı) üstüne. Tur sayısı ve
+              ceza v369'da 2022-07 – 2024-06 seçim döneminde belirlendi (docs/SEZGISEL-SINYAL-DENEYI.md).
 """
 import json
 import os
@@ -25,7 +26,7 @@ from train import PARAMS, compact, softmax  # noqa: E402
 
 RATING_PENALTY = dict(jockey=8, trainer=15, owner=20, sire=20, jockeyVenue=25, jockeySurface=25, sireSurface=30, horse=6)
 RATING_HALF_LIFE, RATING_DEPTH, RATING_DISCOUNT, RATING_MIN_RACES = 240, 4, 0.8, 300
-ROUNDS, SEEDS, MIX, RIDGE = 200, 3, 0.4, 1000
+ROUNDS, SEEDS, MIX, RIDGE = 400, 3, 0.4, 250
 TREES = dict(PARAMS, num_leaves=7, learning_rate=0.05, min_data_in_leaf=300, feature_fraction=0.4)
 
 FOLDER = sys.argv[1]

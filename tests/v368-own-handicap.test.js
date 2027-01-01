@@ -84,10 +84,10 @@ test('kulvar: kazanan dilim artı, hiç ölçülmemiş hipodrom 0', () => {
 });
 
 test('canlı model bu sütunları kullanır ve bülten biçimi (yaş grubu yazmaz) arşivle aynı puanı verir', () => {
-  assert.deepEqual(history.COLUMNS.slice(-power.COLUMNS.length), power.COLUMNS);
-  const first = history.COLUMNS.length - power.COLUMNS.length;
+  const first = history.COLUMNS.indexOf(power.COLUMNS[0]);
+  assert.deepEqual(history.COLUMNS.slice(first, first + power.COLUMNS.length), power.COLUMNS);
   assert.equal(data.model.linear.length, history.COLUMNS.length);
-  assert.ok(data.model.trees.filter((tree) => tree.some((node) => node.length === 4 && node[0] >= first)).length > 100);
+  assert.ok(data.model.trees.filter((tree) => tree.some((node) => node.length === 4 && node[0] >= first && node[0] < first + power.COLUMNS.length)).length > 100);
   const rows = normalizeArchiveRows(loadBacktestRows({ scope: 'domestic' }));
   const last = rows.reduce((day, row) => (row.race_date > day ? row.race_date : day), '');
   const state = history.open(data, []).at('2027-01-03');
