@@ -1,6 +1,15 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v367.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v368.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v368.0 — KENDİ HANDİKAP PUANIMIZ (yalnız yerli), 2027-01-01
+- **Ne değişti.** Yerli uzun geçmiş modeline 14 sütun eklendi ve model aynı tarifle (`scripts/long-history/train.py` değişmedi) yeniden eğitildi: iki güç puanı takımı (`lib/own-handicap.js`, atın bütün derecelerinden Kalman süzgeci) ve start kulvarı yanlılığı. Kötü koşuya düşük güven verilir; piyasa son kötü koşuyu fazla cezalandırıyor. Kupon kuralı, yabancı ve 31 çekirdek dosya değişmedi; yabancı kör kapı çıktısı v367.0 ile baytı baytına aynı. Veri dosyası 3,5 → 5,3 MB (sıkıştırılmış 1,3 → 2,2 MB).
+- **Canlı biçim.** Bültende yaş grubu ve ırk yazmaz: ırk atın arşiv kaydından, yaş koşan atlardan okunur. Kulvar sayacı aylık değil günlük ilerler. Aynı günün koşuları hep aynı sırayla işlenir. Bu biçim deneydeki adayla aynı log kaybını verdi (15.182 koşu, 1,7592 / 1,7592).
+- **Sıralama** (v366 tarifi ile, üç ayda bir yeniden eğitim). Ayar dönemi 2022-07 – 2024-06, 11.649 koşu: log kaybı 1,7848 → 1,7629 (z=14,2), ilk-1 %34,46 → 35,49, ilk-3 %69,25 → 70,32. Ayrılan dönem 2024-07 – 2026-12, 15.182 koşu: 1,7818 → 1,7592 (z=15,0), ilk-1 %34,67 → 35,59 (+628/-487, z=4,2), ilk-3 %69,35 → 70,34 (+534/-384, z=5,0). Puanın ilk basit hali ayrılan dönemde bir kez denenmişti.
+- **Uzun dönem kupon** (v367 dağıtımı, 6/6 · 5/6+). 2024-07 – 2026-09, 2.897 altılı: 100 TL 134→131 · 668→703, 150 TL 180→187 · 779→835, 200 TL 217→207 · 884→930, 300 TL 249→254 · 983→1031, 600 TL 341→384 · 1256→1298, 1200 TL 497→536 · 1512→1593. 2022-07 – 2024-06 (ayar dönemi), 2.335 altılı: 100 TL 100→105 · 499→500, 150 TL 131→141 · 583→634, 200 TL 156→166 · 661→692, 300 TL 174→187 · 737→788, 600 TL 264→285 · 971→1032, 1200 TL 365→399 · 1196→1264.
+- **Resmî kör kapı (gerçek v367.0'a karşı, 1 Ekim - 29 Aralık 2026, 1.536 koşu, 362 altılı).** ilk-1 %32,0 → 32,9, ilk-3 %66,9 → 66,7. 6/6 · 5/6+ · 4/6+ · tek: 100 TL 12→12 · 70→75 · 170→184 · %41,1→42,2, 150 TL 18→17 · 86→91 · 195→198 · %41,7→42,6, 300 TL 34→32 · 104→107 · 216→233 · %44,7→45,3, 600 TL 48→45 · 129→138 · 246→266 · %46,1→47,7, 1200 TL 60→59 · 160→171 · 269→290 · %47,8→50,2. Geri dönüş: %32→35, %35→35, %59→47, %61→48, %55→53.
+- **Kapı kuralı.** 6/6 dört bütçede 1-3 altılı düştüğü için kural takılır (p=0,63-1); 5/6+, 4/6+ ve tek isabeti beş bütçede de arttı. Kullanıcı sayıları görüp 2027-01-01'de "v368.0 canlıya al" dedi.
+- **Elenen: yabancı güç puanı.** Arşivde yabancı derece yok; bitiş sırasından kurulan puan 15.912 koşuda z=1,5 kazandırdı, eşik 2 idi.
 
 ## v367.0 — SERBEST TEK, 2027-01-01
 - **Ne değişti.** 300 TL'nin altında kuponu `lib/free-single.js` dağıtır (bayrak `freeSingle`): 150 TL'ye kadar iki zorunlu tek kalkar, tek sayısını 6/6 ihtimali belirler. Kupon yine tek kupondur. At sırası, olasılık, 300 TL ve üstü, AGF'siz yol ve 31 çekirdek dosya değişmedi; bayrak kapanınca kör kapı v366.0 ile birebir aynı sonucu verir.

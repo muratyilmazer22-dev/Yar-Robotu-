@@ -2,7 +2,7 @@
   "lockedAt": "2027-01-01",
   "files": {
     ".github/workflows/auto-deploy.yml": "0b8a66dfbe15cb2ff97cf0a82183c782ea799aaa67fd00772625e36765c98bf3",
-    ".github/workflows/ci-lock.yml": "7061cd7cc90ec4623c3c644b444ad150f35ef14cd0fc401722418009d35673b4",
+    ".github/workflows/ci-lock.yml": "11695c827f1b74da6fe12f165a46db5bc733c32649f3dabdf80357e0ff3c42ff",
     ".github/workflows/gate-summary.yml": "7d6cce886abb590bce25be7a09b05f434bde757bc30693c7b6293320c7db12c6",
     ".github/workflows/health-check.yml": "2afb7e4662676f34957e4b9f021c61e3faf244d141e25fc3fe8ca4ef464add17",
     ".github/workflows/pages-sync.yml": "f05fe733e25852b2f6a6851bee002ec4d902b4a353b8c87290d9e5f6a342ad46",
@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "ca1921a630f5095d82a9a73b0039d84bdad4d1fa0032e6533540d45ec351ccdb",
-    "index.html": "aaa4e7b1d3c15667fd39ed6770b0da511a14c144ca5f40058a58b0413ffc1c8c",
+    "index.html": "e22b686af2023133a0d379a749e6057ae658a3def9e87b861c6421a7127415e2",
     "lib/active-track.js": "4ef9d4c8b57d087cc40c7bf7c24c1379edc5451df725467640aeecf7143cccc4",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "89a7bb56302a9957eb110c160665451881baf24ad504048b6a77d20c8a71f224",
@@ -141,8 +141,8 @@
     "lib/learning-rotation.js": "6237d7d67d87b26875417ade07f2c59a5ed7e7f8a088a643b0e862f5bff46143",
     "lib/learning-storage.js": "09cfffe242d88502c27896029c2a75918f5b854cb262da1789e75fb7e1026c6d",
     "lib/live-chain.js": "22c769f507212ae875066201f70f824704a049974e9d3b79c005bbb930a6eafb",
-    "lib/long-history-data.js": "023b2d45070d0974eaff1a0001e2b52034f6aac3cbc23ce8d1f901de8c3c0d75",
-    "lib/long-history.js": "b4a5cc9d303b0a7fd78a9c5e736515e5e088bbe0756194368d6cd9d323de3205",
+    "lib/long-history-data.js": "e37ec49efcc77da3b27e593a508f75b4236e2ed153e3aca21d8001c87116b19e",
+    "lib/long-history.js": "c3e76e30edd47aad2a4d3e2b724a8ef12057f4ef60280b53c5a9ae7359c0ecf4",
     "lib/loss-scorecard.js": "27f915c3024e0f7b605a2a1fec857c2eecddc840a4654ba549005f419941c166",
     "lib/maiden-protection.js": "3d8a3d3bb5891cf80a43bfdd2c6635353524fd8a2075e715a1c760c4012f58d0",
     "lib/master-audit-gate.js": "efab785770646dce7a9f983a0c9f0cc2b15d4e5b0d099c8b204595ef24c1f431",
@@ -152,6 +152,7 @@
     "lib/model-selection.js": "100d2c503186ecb0080b62528efe9ef0a05492b0f3ba3e9508920a72f54ede45",
     "lib/model-version.js": "ac792e235970cb39f0e18bb7c06b0f7a0c5f2164ef809dba7d23e7d0ba39355f",
     "lib/omni-paste-parser.js": "e6c9d23471c7b1215a0c6d36b6d466b0450314d177864e90def8acb807e1af38",
+    "lib/own-handicap.js": "ed4e217472b904d17f9c2f2b15dd7d9ac02a3bc05b178dcdc907cf3fed937fd1",
     "lib/parser-guard.js": "2a797d1ba408b90cd911c49dfd7927fd94313078dd9a03fca90bcce1347ddc28",
     "lib/pedigree-dosage.js": "9e7e5cf2a68f577410d4b7a99e2eebf58c63677cf379d40a3da97122008714cc",
     "lib/pedigree-guard.js": "69af29149888b046457437b7967c48bc9aaefa1624a6f732f1e693137041c22b",
@@ -227,12 +228,12 @@
     "lib/workout-bulletin.js": "dd62ebe70123b0f98ad516808dda0f87e61b6f5db1db511c7ea9fe867c4189c2",
     "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
     "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
-    "manifest.webmanifest": "b4238556ba1efe2417f57a6a27841e408dd20ff0668edc869de10641318fb1c0",
+    "manifest.webmanifest": "2a010a61b92eb2d2c739da2731d04b14049e44c8bcc5ac9ee0c39f112840ed2f",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
     "package.json": "4a41a15e4871530821c96524b1733cc953658e279ad66b548bc9671c3fa1c196",
     "parser.js": "6b1fe3fe3e72c9a72644814b65c3f8af9835ce2db23816306df1c816d8cc6c13",
     "scoring.js": "03d469df27775bd9d7aea8d3cc7d65156b51f249fa8fce84c3884b7e350fe7dc",
-    "script.js": "995263c3b024a07deb3a791b5192a35c3c0f3b771784cdd64d3df03a18a630c3",
+    "script.js": "f4b6eda4a26b0ecaaab0885158f4ab909937f8ec073750bd376c9b970c9ebdf4",
     "scripts/blind-backtest.js": "a419f1c8e16ca2ab93040d1260b1afb9f7cdb5fee084fb67f1697190c01bcd1e",
     "scripts/blind-bulletins.js": "0506e3bb3e14cdedf4e3ef683ddb2f24a46d4b30177103a536cb041142c8cae5",
     "scripts/blind-gate.js": "e95847ce709c778336c7e65666e1400adc59995a498afdaf95a0d0d5cd6c25b6",
@@ -250,7 +251,7 @@
     "scripts/foreign-cards.js": "3201198c0430de93c646a7d5f7dcefb621b532e04ef44682fbcd023c1aa7a4e1",
     "scripts/gate-summary.js": "52732de2e5c29f648c0e0c3146982faa90bd3e36eb73141c0585ef4d81315e8f",
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
-    "scripts/long-history/data.js": "4a596714e883017fa56302f8c50b891b0d0ab98255239b03b1c1d17e22e91496",
+    "scripts/long-history/data.js": "370500de7ba466cb70a3aca4a06ba43d0329a15d37a69f3bcb33e834ce3fe7a9",
     "scripts/long-history/download.js": "85d6239cb81d715267a62e9914ad2d490e3568f07cfadbcecd9e2c26bcb48dc5",
     "scripts/long-history/train.js": "88edd4dfc448fd29c2757bdbfa812328e9b67d0b9e89f1ba227c57bc6babc1fe",
     "scripts/model-gate.js": "421a3e5283487c27c0532c875e10ec5bd736f5710a1780141ce0e5da9f9ea007",
@@ -266,7 +267,7 @@
     "scripts/win-model/data.js": "c1cc73dd5fbe0ae51d4141a42676867ec3993c4f1c06bc0073fe915b2f853e4f",
     "scripts/win-model/train.js": "1ddbe36023d3547af45c8362fb54bc4ead116b0c9022d1ddabbf2d1bf24ea545",
     "scripts/workout-status.js": "c04260c1352585a9ac4380d77c2021c683f26baf6d98bf3fe5cb18e1cc142d7a",
-    "service-worker.js": "1ead8f851c34b94b2d990d4f166d29cae8ceca2edef885926bb3ef7c0dc5fa6e",
+    "service-worker.js": "5817c68a291cd8c817132c76de5b6080ed7b63ed6abd93ad7240188b4b55a3f0",
     "src/engine/v309/ambushValueRobot.ts": "42c7a7ae2c95ddd2a13884139bc4674c07fe49c4e911f6e295f1a63afb7b0b5f",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -12759,6 +12760,69 @@
       "approvedBy": "muratyilmazer22-dev",
       "date": "2027-01-01",
       "reason": "v367.0 adayı: kupon kuralı cümlesi düzeltildi. Yalnız dal; canlıya alınması kullanıcı onayı bekliyor."
+    },
+    {
+      "file": ".github/workflows/ci-lock.yml",
+      "sha256": "11695c827f1b74da6fe12f165a46db5bc733c32649f3dabdf80357e0ff3c42ff",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2027-01-01",
+      "reason": "v368.0 adayı: yerli modele kendi handikap puanı ve kulvar sütunları (lib/own-handicap.js), model yeniden üretildi. Yalnız dalda hazırlandı ve ölçüldü; canlıya alınması kullanıcı onayı bekliyor."
+    },
+    {
+      "file": "index.html",
+      "sha256": "e22b686af2023133a0d379a749e6057ae658a3def9e87b861c6421a7127415e2",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2027-01-01",
+      "reason": "v368.0 adayı: yerli modele kendi handikap puanı ve kulvar sütunları (lib/own-handicap.js), model yeniden üretildi. Yalnız dalda hazırlandı ve ölçüldü; canlıya alınması kullanıcı onayı bekliyor."
+    },
+    {
+      "file": "lib/long-history-data.js",
+      "sha256": "e37ec49efcc77da3b27e593a508f75b4236e2ed153e3aca21d8001c87116b19e",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2027-01-01",
+      "reason": "v368.0 adayı: yerli modele kendi handikap puanı ve kulvar sütunları (lib/own-handicap.js), model yeniden üretildi. Yalnız dalda hazırlandı ve ölçüldü; canlıya alınması kullanıcı onayı bekliyor."
+    },
+    {
+      "file": "lib/long-history.js",
+      "sha256": "c3e76e30edd47aad2a4d3e2b724a8ef12057f4ef60280b53c5a9ae7359c0ecf4",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2027-01-01",
+      "reason": "v368.0 adayı: yerli modele kendi handikap puanı ve kulvar sütunları (lib/own-handicap.js), model yeniden üretildi. Yalnız dalda hazırlandı ve ölçüldü; canlıya alınması kullanıcı onayı bekliyor."
+    },
+    {
+      "file": "lib/own-handicap.js",
+      "sha256": "ed4e217472b904d17f9c2f2b15dd7d9ac02a3bc05b178dcdc907cf3fed937fd1",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2027-01-01",
+      "reason": "v368.0 adayı: yerli modele kendi handikap puanı ve kulvar sütunları (lib/own-handicap.js), model yeniden üretildi. Yalnız dalda hazırlandı ve ölçüldü; canlıya alınması kullanıcı onayı bekliyor."
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "2a010a61b92eb2d2c739da2731d04b14049e44c8bcc5ac9ee0c39f112840ed2f",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2027-01-01",
+      "reason": "v368.0 adayı: yerli modele kendi handikap puanı ve kulvar sütunları (lib/own-handicap.js), model yeniden üretildi. Yalnız dalda hazırlandı ve ölçüldü; canlıya alınması kullanıcı onayı bekliyor."
+    },
+    {
+      "file": "script.js",
+      "sha256": "f4b6eda4a26b0ecaaab0885158f4ab909937f8ec073750bd376c9b970c9ebdf4",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2027-01-01",
+      "reason": "v368.0 adayı: yerli modele kendi handikap puanı ve kulvar sütunları (lib/own-handicap.js), model yeniden üretildi. Yalnız dalda hazırlandı ve ölçüldü; canlıya alınması kullanıcı onayı bekliyor."
+    },
+    {
+      "file": "scripts/long-history/data.js",
+      "sha256": "370500de7ba466cb70a3aca4a06ba43d0329a15d37a69f3bcb33e834ce3fe7a9",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2027-01-01",
+      "reason": "v368.0 adayı: yerli modele kendi handikap puanı ve kulvar sütunları (lib/own-handicap.js), model yeniden üretildi. Yalnız dalda hazırlandı ve ölçüldü; canlıya alınması kullanıcı onayı bekliyor."
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "5817c68a291cd8c817132c76de5b6080ed7b63ed6abd93ad7240188b4b55a3f0",
+      "approvedBy": "muratyilmazer22-dev",
+      "date": "2027-01-01",
+      "reason": "v368.0 adayı: yerli modele kendi handikap puanı ve kulvar sütunları (lib/own-handicap.js), model yeniden üretildi. Yalnız dalda hazırlandı ve ölçüldü; canlıya alınması kullanıcı onayı bekliyor."
     }
   ]
 }
