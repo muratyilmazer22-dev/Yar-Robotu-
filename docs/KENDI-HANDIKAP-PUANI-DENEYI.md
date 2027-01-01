@@ -29,6 +29,7 @@ Kupon (v367 dağıtımı, 6/6 · 5/6+):
 | 600 TL | 341→379 · 1256→1301 | 41→38 · 118→124 |
 | 1200 TL | 497→536 · 1512→1593 | 55→53 · 153→155 |
 
+Ayarlar ve aday yalnız seçim döneminde belirlendi; ancak puanın ilk basit hali doğrulama döneminde tek sütun olarak bir kez denenmişti (z 2,2-2,6).
 Son üç ay aynı tarifin yeniden eğitimidir, gerçek canlı motorla ölçüm değildir; `npm run blind:gate` henüz koşulmadı.
 
 **Yabancı elendi.** Arşivde yabancı derece yok; bitiş sırasından kurulan puan 15.912 koşuda z 1,5 kazandırdı, eşik 2 idi.
