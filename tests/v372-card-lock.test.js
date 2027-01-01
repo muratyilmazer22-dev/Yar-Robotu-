@@ -1,4 +1,4 @@
-// v371 — KART KİLİDİ: 01.01.2027 Antalya kartında uygulama yarış günü ortasında sürüm değiştirince aynı bülten ve aynı
+// v372 — KART KİLİDİ: 01.01.2027 Antalya kartında uygulama yarış günü ortasında sürüm değiştirince aynı bülten ve aynı
 // bütçe 3. ayağa önce 1 ve 2'yi, sonra yalnız 1'i yazdı; 2 kazandı. Kart artık ilk puanlayan sürümün hesabıyla kalır,
 // kupon yine de değişirse fark ekranda yazar, analiz telefonu kilitlemez, açık kart varken sayfa kendiliğinden yenilenmez.
 const test = require('node:test');
@@ -171,7 +171,7 @@ test('sürüm gün içinde değişince ne yenileme ne yeniden analiz kuponu değ
   assert.deepEqual(picks(third), latest.picks);
   near(chances(third), latest.chances);
   assert.doesNotMatch(kurgu(third), /data-card-lock/);
-  assert.match(kurgu(third), /data-coupon-change="1"[\s\S]*(çıkan|giren)<\/strong> \d+ [^<]*olasılık %[\s\S]*uygulama sürümü \(v000\.1 → v371\.0\)[\s\S]*Önceki kupon:/);
+  assert.match(kurgu(third), /data-coupon-change="1"[\s\S]*(çıkan|giren)<\/strong> \d+ [^<]*olasılık %[\s\S]*uygulama sürümü \(v000\.1 → v372\.0\)[\s\S]*Önceki kupon:/);
   await third.evaluate('persistStateLocally()');
   const after = await open(t, new Map(third.storage));
   await settle(after);

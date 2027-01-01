@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v371.0";
+const APP_VERSION = "v372.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -430,7 +430,7 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
   }
   let indexBuildToken = 0;
   // İndekslerin son kurulduğu veri. Her kayıt hafızayı yeni nesnelerle birleştirir; içerik aynıysa indeks yeniden
-  // kurulmaz. Tek analizde beş altı kez baştan kuruluyor, telefonda ekranı saniyelerce kilitliyordu (v371).
+  // kurulmaz. Tek analizde beş altı kez baştan kuruluyor, telefonda ekranı saniyelerce kilitliyordu (v372).
   let indexedSource = null;
   function* historicalIndexSteps() {
     const token = ++indexBuildToken;
@@ -3490,7 +3490,7 @@ function workoutFetchNotice() {
 
 async function analyzeRaces(races, onProgress, snapshot = analysisSnapshot) {
   const results = [];
-  // Ayrıştırma, v309 indeksi ve ilk koşu tek karede birikince telefonda ~2 sn kilit oluşuyordu (v371).
+  // Ayrıştırma, v309 indeksi ve ilk koşu tek karede birikince telefonda ~2 sn kilit oluşuyordu (v372).
   await nextPaintSlice();
   v309Index();
   await nextPaintSlice();
@@ -5736,7 +5736,7 @@ function runChances(run, raceNo) {
   const horses = (race?.horses || []).filter((horse) => horse.winProbability > 0 && horse.marketProbability > 0);
   return horses.length ? new Map(horses.map((horse) => [Number(horse.number), { chance: horse.winProbability, market: horse.marketProbability }])) : null;
 }
-// KUPON SESSİZCE DEĞİŞMEZ (v371): aynı kart, aynı altılı ve aynı bütçenin önceki kuponu başka atlarla kurulduysa fark,
+// KUPON SESSİZCE DEĞİŞMEZ (v372): aynı kart, aynı altılı ve aynı bütçenin önceki kuponu başka atlarla kurulduysa fark,
 // nedeni ve önceki kupon yazılır.
 function couponChangeOf(known, entry) {
   const lock = window.RaceCardLock;
@@ -9434,7 +9434,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (pendingRetryRunning || analysisInProgress || resultComparisonInProgress || learningUpdateRunning) window.setTimeout(reloadWhenIdle, 1000);
       else if (pendingText && !window.RaceBoot?.carry(text)) window.setTimeout(reloadWhenIdle, 5000);
       else if (openCardOnScreen()) {
-        // Kupona bakılırken sayfa kendiliğinden yenilenip boş Bülten sekmesine dönüyordu (v371): uygulama arkaya alınınca yenilenir.
+        // Kupona bakılırken sayfa kendiliğinden yenilenip boş Bülten sekmesine dönüyordu (v372): uygulama arkaya alınınca yenilenir.
         $("appStatus").textContent = "● Yeni sürüm hazır · uygulamadan çıkınca açılır";
         window.setTimeout(reloadWhenIdle, 5000);
       } else {
