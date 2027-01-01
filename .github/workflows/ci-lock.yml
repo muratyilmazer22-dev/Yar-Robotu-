@@ -31,13 +31,14 @@ jobs:
         run: npm ci
       - name: Run golden regression suites (İstanbul + Cranbourne + Penn National + Turfway/Penn TJK kopyası · v325.1.1)
         run: npm run test:golden
-      - name: Run v364-v367 decision and learning contracts (olasılık, uzun geçmiş, bilgi tabanı, kupon, serbest tek, özet, sonuç biçimleri, kapalı devre, bulut kesintisi)
+      - name: Run v364-v368 decision and learning contracts (olasılık, uzun geçmiş, kendi handikap puanı, bilgi tabanı, kupon, serbest tek, özet, sonuç biçimleri, kapalı devre, bulut kesintisi)
         run: >-
           node --test
           tests/v364-win-engine.test.js
           tests/v366-long-history.test.js
           tests/v355-value-ladder.test.js
           tests/v367-free-single.test.js
+          tests/v368-own-handicap.test.js
           tests/v364-result-formats.test.js
           tests/v364-closed-loop.test.js
           tests/v364-cloud-resilience.test.js

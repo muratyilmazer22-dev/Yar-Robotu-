@@ -16,7 +16,7 @@ function entryOf(row) {
   const { race, horses, winners } = history.entryOf(row);
   return {
     date: row.race_date, key: `${row.race_date}|${row.city}|${row.race_no}`, winners,
-    race: { no: Number(row.race_no), city: row.city, raceType: String(race.raceType || ''), distance: race.distance, surface: race.surface },
+    race: { no: Number(row.race_no), city: row.city, raceType: String(race.raceType || ''), ageGroup: String(race.ageGroup || ''), distance: race.distance, surface: race.surface },
     horses: horses.map((horse) => ({
       number: horse.number, time: horse.time, finish: horse.finish, bestTime: pageTime(horse.bestTime),
       ...Object.fromEntries(FIELDS.filter((field) => horse[field] !== undefined).map((field) => [field, horse[field]]))

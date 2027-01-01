@@ -1,6 +1,6 @@
 # Kendi handikap puanımız (KHP) — deney kaydı, 2027-01-01
 
-**Canlı değildir.** Uygulamanın hiçbir dosyası bu belgeyi okumaz. Ölçüm v367.0'ın yerli olasılığına karşı yapıldı.
+**Uygulama biçimi:** `lib/own-handicap.js` (v368.0 adayı; resmî kör kapı sonucu `docs/SURUM-GECMISI.md`). Bu belge deneyin kaydıdır, uygulama okumaz. Ölçüm v367.0'ın yerli olasılığına karşı yapıldı.
 
 ## Fikir
 Her at için, geçmiş bütün derecelerinden güç puanı tutan bir Kalman süzgeci (aşağıdaki kod; iki ayar takımı iki puan üretir).
@@ -30,7 +30,7 @@ Kupon (v367 dağıtımı, 6/6 · 5/6+):
 | 1200 TL | 497→536 · 1512→1593 | 55→53 · 153→155 |
 
 Ayarlar ve aday yalnız seçim döneminde belirlendi; ancak puanın ilk basit hali doğrulama döneminde tek sütun olarak bir kez denenmişti (z 2,2-2,6).
-Son üç ay aynı tarifin yeniden eğitimidir, gerçek canlı motorla ölçüm değildir; `npm run blind:gate` henüz koşulmadı.
+Son üç ay aynı tarifin yeniden eğitimidir; gerçek canlı motorla ölçüm `docs/SURUM-GECMISI.md` v368.0 bölümündedir.
 
 **Yabancı elendi.** Arşivde yabancı derece yok; bitiş sırasından kurulan puan 15.912 koşuda z 1,5 kazandırdı, eşik 2 idi.
 
