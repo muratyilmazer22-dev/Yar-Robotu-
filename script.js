@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v368.0";
+const APP_VERSION = "v369.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -5436,6 +5436,7 @@ function renderKurguCoupons() {
     if (target) target.innerHTML = `<div class="alert error">Kupon görünümü oluşturulamadı; analiz sonuçları korunuyor. Sayfayı yenileyip yeniden deneyin.</div>`;
   }
   renderStrategySummary();
+  renderGanyanValue();
 }
 // USTA STRATEJİ ÖZETİ — Kurgu ve Analiz ekranında aynı metin (lib/strategy-summary.js). Arşiv kanıtı kör
 // testin özet dosyasından okunur; dosya gelmediyse kanıt cümlesi yazılmaz.
@@ -5455,6 +5456,7 @@ function loadBlindSummary() {
 function clearStrategySummary() {
   $("strategySummaryKurgu")?.replaceChildren();
   $("strategySummaryAnaliz")?.replaceChildren();
+  $("ganyanValueList")?.replaceChildren();
 }
 // Usta Strateji Özeti'nin kaynakları: bültenin koşuları, bilgi tabanı (koşu gününden önceki sonuçlarla) ve kör test.
 function strategyContext() {
@@ -5497,6 +5499,25 @@ function renderStrategySummary() {
     if (target && target.innerHTML !== html) target.innerHTML = html;
   }
   if (html && !blindSummaryData) loadBlindSummary().then(renderStrategySummary, () => { /* bağlantı yok: kanıt cümlesi yazılmaz, sonraki çizimde yeniden denenir */ });
+}
+// GANYANDA DEĞERLİ AT — yalnız yerli kart (lib/ganyan-value.js). Ekrandaki olasılığı okur; puanı, sırayı ve kuponu değiştirmez.
+function ganyanValueMarkup() {
+  const engine = window.RaceGanyanValue;
+  if (!engine || bulletinIsForeign || window.RaceFeatureFlags?.isEnabled?.("ganyanValue") === false) return "";
+  if (!lastAnalyzedBulletin || !lastAnalysis.length || !analysisBelongsToActiveBulletin()) return "";
+  const history = window.RaceFeatureFlags?.isEnabled?.("longHistory") === false ? null : analysisSnapshot ? analysisSnapshot.raceLongHistory : raceLongHistory;
+  const open = (lastParsedRaces || []).filter((race) => !race.finished && !race.inProgress);
+  return engine.markup(engine.listOf(open.map((race) => {
+    const horses = scoreRace(race, { snapshot: analysisSnapshot }).filter((horse) => horse.scratched !== true);
+    // Kural yalnız uzun geçmiş modelinin olasılığıyla ölçüldü; o model koşuyu puanlayamadıysa ekrandaki olasılık v364'ündür.
+    const state = history?.at(String(race.date || "").slice(0, 10));
+    return { no: race.no, time: race.time, horses, measured: Boolean(state && window.RaceLongHistory?.predict(race, horses, state)) };
+  })));
+}
+function renderGanyanValue() {
+  const html = window.RaceErrorBoundary.guard("ganyanValue", ganyanValueMarkup, "") || "";
+  const target = $("ganyanValueList");
+  if (target && target.innerHTML !== html) target.innerHTML = html;
 }
 function marketPendingNote() {
   const market = window.RaceBulletinSession?.marketStatus?.(lastParsedRaces) || null;

@@ -5,7 +5,8 @@ Canlı uygulama: <https://yaris-robotu.vercel.app>
 
 Dört sekme: **Bülten · Kurgu · Analiz · Sonuç**. Kalibre olasılık motoru (AGF + LightGBM + arşivden sayılmış
 yarış bilgisi) sırayı ve kuponu kurar; **Usta Strateji Özeti** kararı kısa metinle açıklar; Sonuç sekmesine
-girilen her sonuç bilgi tabanını günceller. Sistem bir **kapsam aracıdır**: ölçülen hiçbir bütçe kârlı değildir.
+girilen her sonuç bilgi tabanını günceller. Yerli kartta Analiz ekranı düz ganyan için ayrı bir **Ganyanda değerli at**
+listesi gösterir. Sistem bir **kapsam aracıdır**: altılıda ölçülen hiçbir bütçe kârlı değildir.
 Kazanç vaadi içermez, bahis veya ödeme yapmaz.
 
 ## CODE FREEZE PROTOKOLÜ (v345.0)
