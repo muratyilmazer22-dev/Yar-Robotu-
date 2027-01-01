@@ -8,8 +8,11 @@ const { readMeeting } = require('../domestic-meetings');
 const { normalizeArchiveRows } = require('../../lib/archive-normalization');
 const { pageTime } = require('../../lib/form-parser');
 const history = require('../../lib/long-history');
+const { sexOf } = require('../../lib/card-signals');
+const { nameKey } = require('../../lib/race-knowledge');
+const parser = require('../../parser');
 
-const FIELDS = ['name', 'agf', 'form', 'last6', 's20', 'handicapPoints', 'weight', 'weightExtra', 'daysSinceLastRace', 'age', 'startStall', 'jockey', 'trainer', 'owner', 'tack', 'sire'];
+const FIELDS = ['name', 'agf', 'form', 'last6', 's20', 'handicapPoints', 'weight', 'weightExtra', 'daysSinceLastRace', 'age', 'startStall', 'jockey', 'trainer', 'owner', 'tack', 'sire', 'odds'];
 
 // Arşiv satırı → { date, key, race, horses, winners }; at alanları kapalı devrenin (long-history `entryOf`) aynısıdır.
 function entryOf(row) {
@@ -24,17 +27,21 @@ function entryOf(row) {
   };
 }
 
+// Arşiv satırı cinsiyeti saklamaz; resmî program yazar ("3y d d"). Atın adı → 'F' | 'M'.
 function readFolder(folder, names) {
   const entries = [];
+  const sexes = {};
   for (const name of names) {
     const [date, city] = name.split('_');
     const read = (kind) => fs.readFileSync(path.join(folder, `${name}_${kind}.csv`), 'utf8');
     if (!fs.existsSync(path.join(folder, `${name}_R.csv`))) continue;
     // Yarım ya da çelişen toplantı alınmaz (scripts/domestic-meetings.js).
-    const meeting = readMeeting({ programCsv: read('P'), resultCsv: read('R'), date, city });
+    const programCsv = read('P');
+    for (const race of parser.parseRacesDetailed(programCsv).races) for (const horse of race.horses) { const sex = sexOf(horse); if (sex) sexes[nameKey(horse.name)] = sex; }
+    const meeting = readMeeting({ programCsv, resultCsv: read('R'), date, city });
     if (meeting) entries.push(...normalizeArchiveRows(meeting.rows).map(entryOf));
   }
-  return entries;
+  return { entries, sexes };
 }
 
 async function loadEntries(folder, rows) {
@@ -47,7 +54,10 @@ async function loadEntries(folder, rows) {
   })));
   const known = normalizeArchiveRows(rows).map(entryOf);
   const covered = new Set(known.map((entry) => `${entry.date}|${entry.race.city}`));
-  return [...old.flat().filter((entry) => !covered.has(`${entry.date}|${entry.race.city}`)), ...known]
+  const sexes = Object.assign({}, ...old.map((part) => part.sexes));
+  const entries = [...old.flatMap((part) => part.entries).filter((entry) => !covered.has(`${entry.date}|${entry.race.city}`)), ...known];
+  for (const entry of entries) for (const horse of entry.horses) { const sex = sexes[nameKey(horse.name)]; if (sex) horse.sex = sex; }
+  return entries
     .sort((a, b) => a.date.localeCompare(b.date) || a.race.city.localeCompare(b.race.city, 'tr') || a.race.no - b.race.no);
 }
 

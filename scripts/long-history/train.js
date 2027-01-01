@@ -16,6 +16,7 @@ const { execFileSync } = require('node:child_process');
 const gate = require('../blind-gate');
 const history = require('../../lib/long-history');
 const { shiftDate } = require('../../lib/race-dates');
+const { nameKey } = require('../../lib/race-knowledge');
 const { loadEntries, walk } = require('./data');
 
 const root = path.join(__dirname, '..', '..');
@@ -33,6 +34,9 @@ const source = (data) => `// ÜRETİLMİŞ DOSYA — elle değiştirilmez. Üret
   return ${JSON.stringify(data)};
 });
 `;
+
+const sexesAfter = (entries, day) => [...new Map(entries.filter((entry) => entry.date >= day).flatMap((entry) => entry.horses.filter((horse) => horse.sex).map((horse) => [nameKey(horse.name), horse.sex])))]
+  .sort(([a], [b]) => (a < b ? -1 : 1)).map((row) => row.join('\t')).join('\n');
 
 async function main() {
   const raw = process.argv.find((value) => value.startsWith('--raw='))?.slice(6);
@@ -73,6 +77,8 @@ async function main() {
     // Artık koşmayan atın derecesi de yazılmaz.
     const active = new Set(tables.horses.split('\n').map((line) => `horse:${line.slice(0, line.indexOf('\t'))}`));
     for (const key of Object.keys(ratings)) if (key.startsWith('horse:') && !active.has(key)) delete ratings[key];
+    // Kör test kartları arşivden gelir ve cinsiyeti yazmaz; canlı bülten yazar. Sonradan koşan atların cinsiyeti bu yüzden sınav dosyasına eklenir.
+    if (day === gate.EXAM_FROM) tables.signals.sexes = sexesAfter(entries, day);
     return { id: `h1-${to}`, from: entries[0].date, to, ...tables, ratings: history.ratingTable(ratings), model };
   });
   fs.writeFileSync(LIVE, source(live));

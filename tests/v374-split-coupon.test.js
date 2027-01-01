@@ -122,7 +122,7 @@ test('yerli tutar: denenen yedi tutar içinde ihtimal - kolon fiyatı en yüksek
   assert.ok(totals.has(1) && totals.has(-1), 'hem üstüne hem altına gidilir');
   const prices = [10, 48, 60, 96, 100, 144, 500, 960, 4000].map(split.priceOf);
   assert.ok(prices.every((price, index) => price > 0 && (!index || price < prices[index - 1])), 'bütçe büyüdükçe kolonun karşılığı düşer');
-  assert.ok(Math.abs(split.priceOf(144) - 0.000299) < 1e-12);
+  assert.ok(Math.abs(split.priceOf(144) - 0.000269) < 1e-12);
 });
 
 test('kart çizilmez: AGF yoksa, para iki kupona yetmiyorsa, kupon ekonomik moddaysa', () => {
@@ -156,7 +156,7 @@ test('kart metni: tek kuponun yerine, hepsi yatırılır, iki kat para uyarısı
   assert.match(html, /class="split-names"><td colspan="\d">1\u00a0&lt;b&gt;AT&lt;\/b&gt;/, 'numaranın yanında at adı yazar');
   assert.doesNotMatch(html, /<b>AT|garanti|kesin/);
   assert.match(split.markup(result, { ...coupon, total: 150 }), /tek kuponda \(150\.00 TL\) %/);
-  assert.match(html, /2\.897 yerli altılı, 180 TL; parçalıda ortalama 187 TL harcandı\)/);
+  assert.match(html, /2\.897 yerli altılı, 180 TL; parçalıda ortalama 188 TL harcandı\)/);
   assert.match(split.markup(result, coupon, { foreign: true }), /794 yabancı altılı, 180 TL\)/);
 });
 

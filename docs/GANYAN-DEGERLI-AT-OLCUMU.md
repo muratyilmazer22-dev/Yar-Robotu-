@@ -2,8 +2,21 @@
 
 **Uygulama biçimi:** `lib/ganyan-value.js` (v369.0, yalnız yerli, yalnız Analiz ekranı). Bu belge ölçümün kaydıdır, uygulama okumaz.
 
+## Yeni modelle yeniden ölçüm (v376.0)
+v376.0 yerli olasılığı değiştirdi (`lib/card-signals.js`). Kural ve eşik aynı kaldı. **Ekrandaki sayılar bu tablodandır.** İki sütun da aynı kodla, aynı kapanış ganyanıyla hesaplandı; v370 sütunu aşağıdaki kaydı 11 bahis farkla yeniden üretti.
+
+| Dönem | v370 modeli | v376 modeli |
+|---|---|---|
+| **Ana dönem, 2024-07 – 2026-09** | 14.141 bahis, %22,4 kazandı, %111,3 (107–115) | 14.809 bahis, %21,6 kazandı (AGF beklentisi %13,9), **%112,2** (108–116) |
+| Yan dönem, 2022-07 – 2024-06 (ayar dönemi) | 11.923 bahis, %99,1 (95–103) | 12.311 bahis, %102,3 (98–106) |
+| 2022 ikinci yarı · 2023 | %100,5 · %89,7 | %103,3 · %92,3 |
+| 2024 · 2025 · 2026 ilk sekiz ay | %119,4 · %106,4 · %111,3 | %120,7 · %108,1 · %113,7 |
+| Ekim – Aralık 2026 | 1.651 bahis, %114,5 (103–127) | 1.691 bahis, %116,0 (104–129) |
+
+Fark küçüktür (ana dönemde +0,9 puan), kazanç kanıtlı değildir. Ana dönemde en uzun kayıp dizisi 36 bahis (v370'te aynı kodla 47), en büyük düşüş 264 TL. Aşağıdaki sınırların hepsi geçerlidir.
+
 ## Yeni modelle yeniden ölçüm (v370.0)
-v370.0 yerli olasılığı değiştirdi (`lib/chain-rating.js`), bu yüzden aynı kural, eşiğe dokunmadan yeni modelle yeniden ölçüldü. Ekrandaki sayılar bu tablodandır;
+v370.0 yerli olasılığı değiştirdi (`lib/chain-rating.js`), bu yüzden aynı kural, eşiğe dokunmadan yeni modelle yeniden ölçüldü. v376.0'a kadar ekrandaki sayılar bu tablodandı;
 belgenin kalanı ilk ölçümün (v368 modeli) kaydıdır. Ölçüt ölçümden önce yazıldı: ana dönemin gün bazlı %95 alt sınırı %100'ün üstünde kalmalı ve sonuç v368'den anlamlı kötü olmamalı.
 
 | Dönem | v368 modeli | v370 modeli |

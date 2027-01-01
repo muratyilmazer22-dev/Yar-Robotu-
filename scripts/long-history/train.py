@@ -4,8 +4,9 @@ Ayarlar 2025 seçim yılında sabitlendi (docs/SURUM-GECMISI.md, "BEŞ YILLIK AR
 bakılarak değiştirilmez.
   dereceler : Plackett-Luce, ilk 4 sıra, sabit terim ln(AGF payı); 240 gün yarı ömür. Eğitim satırına o AYDAN önceki
               sonuçlarla kurulan derece yazılır, yayına son derece gider.
-  model     : 0,6 × (3 tohum, 400 tur, 7 yaprak) + 0,4 × cezalı doğrusal model; ikisi de ln(AGF payı) üstüne. Tur sayısı ve
-              ceza v370'te 2022-07 – 2024-06 seçim döneminde belirlendi (docs/SEZGISEL-SINYAL-DENEYI.md).
+  model     : 0,6 × (3 tohum, 300 tur, 15 yaprak) + 0,4 × cezalı doğrusal model; ikisi de ln(AGF payı) üstüne. Ağaçlar yalnız
+              kazanandan değil, 0,3 ve 0,09 ağırlıkla ikinci ve üçüncüden de öğrenir. Ayarlar v376'da 2022-07 – 2024-06 seçim
+              döneminde belirlendi (docs/AT-ISABETI-DENEYI.md).
 """
 import json
 import os
@@ -26,8 +27,10 @@ from train import PARAMS, compact, softmax  # noqa: E402
 
 RATING_PENALTY = dict(jockey=8, trainer=15, owner=20, sire=20, jockeyVenue=25, jockeySurface=25, sireSurface=30, horse=6)
 RATING_HALF_LIFE, RATING_DEPTH, RATING_DISCOUNT, RATING_MIN_RACES = 240, 4, 0.8, 300
-ROUNDS, SEEDS, MIX, RIDGE = 400, 3, 0.4, 250
-TREES = dict(PARAMS, num_leaves=7, learning_rate=0.05, min_data_in_leaf=300, feature_fraction=0.4)
+ROUNDS, SEEDS, MIX, RIDGE = 300, 3, 0.4, 500
+# Ağaçların öğrendiği sıralar: (kaçıncı, ağırlık)
+PLACES = ((2, 0.3), (3, 0.09))
+TREES = dict(PARAMS, num_leaves=15, learning_rate=0.05, min_data_in_leaf=600, feature_fraction=0.4)
 
 FOLDER = sys.argv[1]
 META = json.load(open(os.path.join(FOLDER, "meta.json"), encoding="utf8"))
@@ -117,11 +120,24 @@ def fill_ratings(pool, until):
 def boost(job):
     path, seed = job
     data = np.load(path)
-    rows, target, group, offset, count = data["x"], data["y"], data["group"], data["offset"], int(data["count"])
+    rows, target, group, offset, finish, count = data["x"], data["y"], data["group"], data["offset"], data["finish"], int(data["count"])
+    places = []
+    for place, share in PLACES:
+        left = np.where(finish >= place)[0]
+        hit = (finish[left] == place).astype(float)
+        total, size = np.bincount(group[left], hit, count)[group[left]], np.bincount(group[left], minlength=count)[group[left]]
+        keep = (total > 0) & (size > 2)
+        places.append((left[keep], (hit / np.maximum(total, 1))[keep], share))
 
     def objective(prediction, _):
-        p = softmax(prediction + offset, group, count)
-        return p - target, np.maximum(p * (1 - p), 1e-6)
+        shown = prediction + offset
+        p = softmax(shown, group, count)
+        slope, curve = p - target, p * (1 - p)
+        for left, wanted, share in places:
+            p = softmax(shown[left], group[left], count)
+            slope[left] += share * (p - wanted)
+            curve[left] += share * p * (1 - p)
+        return slope, np.maximum(curve, 1e-6)
 
     booster = lgb.train(dict(TREES, seed=seed, objective=objective), lgb.Dataset(rows, label=target), num_boost_round=ROUNDS)
     trees = []
@@ -142,9 +158,9 @@ def fit(pool, day):
     count = int(group[-1]) + 1
     # Favori gücü yalnız doğrusal modelde, koşu sabitleri yalnız ağaçlarda.
     tree_columns = [index for name, index in COLUMN.items() if name != "favouriteStrength"]
-    line_columns = [index for name, index in COLUMN.items() if name not in ("fieldSize", "distance", "surface", "maiden", "handicap")]
+    line_columns = [index for name, index in COLUMN.items() if name not in ("fieldSize", "distance", "surface", "maiden", "handicap", "month")]
     path = os.path.join(FOLDER, f"train-{day}.npz")
-    np.savez(path, x=X[rows][:, tree_columns], y=Y[rows], group=group, offset=MARKET[rows], count=count)
+    np.savez(path, x=X[rows][:, tree_columns], y=Y[rows], group=group, offset=MARKET[rows], finish=FINISH[rows], count=count)
     trees = [tree for forest in pool.map(boost, [(path, seed) for seed in range(SEEDS)], chunksize=1) for tree in forest]
     os.remove(path)
     trees = [[[tree_columns[node[0]], *node[1:]] if len(node) == 4 else node for node in tree] for tree in trees]

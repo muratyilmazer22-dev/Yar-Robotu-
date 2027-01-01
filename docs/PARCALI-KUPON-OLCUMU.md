@@ -79,6 +79,20 @@ Kör kapı, 1 Ekim – 29 Aralık 2026 (`npm run split:gate`, tek → v375.0):
 - **İki kupona inmenin bedeli.** Yabancıda üç kupondan ikiye: 6/6 534 → 533, 5/6+ 1.892 → 1.864 (altı bütçe toplamı).
 - **Kolay altılıda iki, zor altılıda üç kupon** fark etmedi: 120 TL 197 · 866 → 196 · 869, 180 TL 241 · 1.024 → 240 · 1.023.
 
+## Yeni olasılıkla yenileme (v376.0)
+Yerli model değişince (`lib/card-signals.js`) λ aynı yöntemle, yine yalnız Temmuz 2022 – Haziran 2024 altılılarında yeniden bulundu; eski λ ile harcama %4 düşüyordu. Kural değişmedi. Karttaki sayılar bu tablodandır (yerli, Temmuz 2024 – Eylül 2026, 2.897 altılı, 6/6 · 5/6+, ortalama harcama):
+
+| Bütçe | Tek kupon | İki kupon |
+|---|---|---|
+| 100 TL | 169 · 778 (98) | 191 · 870 (104) |
+| 150 TL | 210 · 903 (149) | 235 · 994 (157) |
+| 180 TL | 234 · 955 (180) | 252 · 1.058 (188) |
+| 300 TL | 298 · 1.109 (298) | 350 · 1.264 (312) |
+| 600 TL | 421 · 1.387 (596) | 490 · 1.527 (622) |
+| 1200 TL | 578 · 1.683 (1.190) | 679 · 1.828 (1.243) |
+
+Kör kapı tablosu ve v375 ile kıyas: [`AT-ISABETI-DENEYI.md`](AT-ISABETI-DENEYI.md). Yabancı değişmedi.
+
 ## Sınırlar
 - Kuponların biri yatırılmazsa ölçülen kazanç kalmaz.
 - Tek kuponun tutup parçalının yattığı altılılar vardır.

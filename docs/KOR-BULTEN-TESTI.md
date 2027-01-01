@@ -8,32 +8,32 @@ Kocaeli, 01.10.2026, 1. koşudan başlayan altılı. Bilgi tabanı: 511 koşu, s
 
 ### 150 TL
 
-- **Plan:** Tek: 1. ayak #8 MADAM DAISY (%42, bütçe teki) ve 6. ayak #2 O BİR VAHŞİ (%55, bütçe teki). Model ve AGF bu ayaklarda aynı atı 1. gösteriyor, belirsizliği en düşük 2 ayak bunlar. Kalan 120 kolon öteki ayaklara gitti; en çok at 2. ayakta (5 at, kaotik) ve 3. ayakta (4 at, dengeli).
-- **6/6 ihtimali:** %4,2 (yaklaşık 24 kuponda 1); beklenen doğru ayak 3,6/6. Teklerin birlikte tutma ihtimali %23.
-- **En zayıf halka:** 1. ayak (1. koşu): tek at kazanma ihtimalinin %42 kadarını tutuyor; dışarıda kalan en güçlü at #7 TÜMERK (%19).
+- **Plan:** Tek: 5. ayak #1 SECRET MIRROR (%34, bütçe teki). Model ve AGF bu ayakta aynı atı 1. gösteriyor. Kalan 120 kolon öteki ayaklara gitti; en çok at 2. ayakta (5 at, kaotik) ve 3. ayakta (3 at, dengeli).
+- **6/6 ihtimali:** %3,1 (yaklaşık 32 kuponda 1); beklenen doğru ayak 3,5/6.
+- **En zayıf halka:** 5. ayak (5. koşu): tek at kazanma ihtimalinin %34 kadarını tutuyor; dışarıda kalan en güçlü at #2 STASERA (%16).
 - **Tempo:** Tek hızlı at: 1. koşu #7 TÜMERK ve 3. koşu #3 AZİMŞİR. Koşu içi konum bültende yazmaz; hız, atların geçmiş derecesinden okunur.
-- **AGF fırsatı:** 4. koşu #3 GÜZEL ZEHRA (AGF %12, model %23, kuponda) ve 3. koşu #8 GÜNEŞMİLA (AGF %11, model %17, kuponda). Kör ölçümde böyle 1.691 at, AGF'nin beklediği 204 yerine 321 kez kazandı.
-- **Form ve fizik:** 4. koşu #6 PRENSES BERRİN (%10; son koşusu kötü, öncesinde en az iki kez ilk 3 ve önceki koşusundan en az 3 kg hafif; bütçe dışında). Arşiv: son koşusu kötü, öncesinde en az iki kez ilk 3: 759 at, 72 kazanan, AGF beklentisi 61 (fark şans sınırında).
+- **AGF fırsatı:** 4. koşu #3 GÜZEL ZEHRA (AGF %12, model %19, kuponda) ve 3. koşu #4 ÇAĞIM (AGF %3,9, model %8,4, bütçe dışında). Kör ölçümde böyle 1.691 at, AGF'nin beklediği 204 yerine 321 kez kazandı.
+- **Form ve fizik:** 4. koşu #6 PRENSES BERRİN (%12; son koşusu kötü, öncesinde en az iki kez ilk 3 ve önceki koşusundan en az 3 kg hafif; bütçe dışında). Arşiv: son koşusu kötü, öncesinde en az iki kez ilk 3: 759 at, 72 kazanan, AGF beklentisi 61 (fark şans sınırında).
 - **Pist hafızası:** 1300-1800 m arası (1, 3, 4 ve 6. koşu): favori 205 koşuda 59 kez kazandı, beklenen 74; eğilim, kesin kanıt değil. Tek hızlı atlı koşu (1 ve 3. koşu): favori 65 koşuda 15 kez kazandı, beklenen 23; eğilim, kesin kanıt değil.
-- **Sürpriz kaynağı:** 2. ayak #6 FEMALE WARRIOR (%12; kuponda). Kör testte kaotik koşularda kazananların %51 kadarı modelin ilk 3 atının dışından geldi (120 koşu).
+- **Sürpriz kaynağı:** 2. ayak #5 PATRONA HOLİ (%11; kuponda). Kör testte kaotik koşularda kazananların %51 kadarı modelin ilk 3 atının dışından geldi (120 koşu).
 - **Hafıza:** 511 arşiv koşusu (30.09.2026 dahil) sayıldı. Bu günden sonra girilen her sonuç bu sayımı ve olasılığı günceller.
 
-**Sonuç açılınca:** 3/6 ayak tuttu (yatan: 1. ayak, kazanan #4, model sırası 6; 4. ayak, kazanan #9, model sırası 7; 5. ayak, kazanan #5, model sırası 4). Kaynağı bulunamayan sayı ya da at: 0.
+**Sonuç açılınca:** 2/6 ayak tuttu (yatan: 1. ayak, kazanan #4, model sırası 6; 3. ayak, kazanan #9, model sırası 4; 4. ayak, kazanan #9, model sırası 7; 5. ayak, kazanan #5, model sırası 3). Kaynağı bulunamayan sayı ya da at: 0.
 
 ### 300 TL
 
-- **Plan:** Tek: 1. ayak #8 MADAM DAISY (%42, bütçe teki). Model ve AGF bu ayakta aynı atı 1. gösteriyor. Kalan 240 kolon öteki ayaklara gitti; en çok at 2. ayakta (5 at, kaotik) ve 3. ayakta (4 at, dengeli).
-- **6/6 ihtimali:** %6,4 (yaklaşık 16 kuponda 1); beklenen doğru ayak 3,9/6.
-- **En zayıf halka:** 1. ayak (1. koşu): tek at kazanma ihtimalinin %42 kadarını tutuyor; dışarıda kalan en güçlü at #7 TÜMERK (%19).
+- **Plan:** Tek: 1. ayak #8 MADAM DAISY (%35, bütçe teki). Model ve AGF bu ayakta aynı atı 1. gösteriyor. Kalan 240 kolon öteki ayaklara gitti; en çok at 2. ayakta (5 at, kaotik) ve 3. ayakta (4 at, dengeli).
+- **6/6 ihtimali:** %4,5 (yaklaşık 22 kuponda 1); beklenen doğru ayak 3,7/6.
+- **En zayıf halka:** 1. ayak (1. koşu): tek at kazanma ihtimalinin %35 kadarını tutuyor; dışarıda kalan en güçlü at #7 TÜMERK (%20).
 - **Tempo:** Tek hızlı at: 1. koşu #7 TÜMERK ve 3. koşu #3 AZİMŞİR. Koşu içi konum bültende yazmaz; hız, atların geçmiş derecesinden okunur.
-- **AGF fırsatı:** 4. koşu #3 GÜZEL ZEHRA (AGF %12, model %23, kuponda) ve 3. koşu #8 GÜNEŞMİLA (AGF %11, model %17, kuponda). Kör ölçümde böyle 1.691 at, AGF'nin beklediği 204 yerine 321 kez kazandı.
-- **Form ve fizik:** 4. koşu #6 PRENSES BERRİN (%10; son koşusu kötü, öncesinde en az iki kez ilk 3 ve önceki koşusundan en az 3 kg hafif; bütçe dışında). Arşiv: son koşusu kötü, öncesinde en az iki kez ilk 3: 759 at, 72 kazanan, AGF beklentisi 61 (fark şans sınırında).
+- **AGF fırsatı:** 4. koşu #3 GÜZEL ZEHRA (AGF %12, model %19, kuponda) ve 3. koşu #4 ÇAĞIM (AGF %3,9, model %8,4, bütçe dışında). Kör ölçümde böyle 1.691 at, AGF'nin beklediği 204 yerine 321 kez kazandı.
+- **Form ve fizik:** 4. koşu #6 PRENSES BERRİN (%12; son koşusu kötü, öncesinde en az iki kez ilk 3 ve önceki koşusundan en az 3 kg hafif; bütçe dışında). Arşiv: son koşusu kötü, öncesinde en az iki kez ilk 3: 759 at, 72 kazanan, AGF beklentisi 61 (fark şans sınırında).
 - **Pist hafızası:** 1300-1800 m arası (1, 3, 4 ve 6. koşu): favori 205 koşuda 59 kez kazandı, beklenen 74; eğilim, kesin kanıt değil. Tek hızlı atlı koşu (1 ve 3. koşu): favori 65 koşuda 15 kez kazandı, beklenen 23; eğilim, kesin kanıt değil.
-- **Sürpriz kaynağı:** 2. ayak #6 FEMALE WARRIOR (%12; kuponda). Kör testte kaotik koşularda kazananların %51 kadarı modelin ilk 3 atının dışından geldi (120 koşu).
-- **Sıradaki at:** 360,00 TL bütçede 2. ayak #3 DORUKLAR BEYİ eklenir (%9,6); mevcut atların hiçbiri düşmez.
+- **Sürpriz kaynağı:** 2. ayak #5 PATRONA HOLİ (%11; kuponda). Kör testte kaotik koşularda kazananların %51 kadarı modelin ilk 3 atının dışından geldi (120 koşu).
+- **Sıradaki at:** 600,00 TL bütçede 1. ayak #7 TÜMERK eklenir (%20); mevcut atların hiçbiri düşmez.
 - **Hafıza:** 511 arşiv koşusu (30.09.2026 dahil) sayıldı. Bu günden sonra girilen her sonuç bu sayımı ve olasılığı günceller.
 
-**Sonuç açılınca:** 3/6 ayak tuttu (yatan: 1. ayak, kazanan #4, model sırası 6; 4. ayak, kazanan #9, model sırası 7; 5. ayak, kazanan #5, model sırası 4). Kaynağı bulunamayan sayı ya da at: 0.
+**Sonuç açılınca:** 4/6 ayak tuttu (yatan: 1. ayak, kazanan #4, model sırası 6; 4. ayak, kazanan #9, model sırası 7). Kaynağı bulunamayan sayı ya da at: 0.
 
 ## Yerli, favorili (en az 4 ayağı AGF favorisi kazandı)
 
@@ -41,29 +41,31 @@ Ankara, 12.11.2026, 1. koşudan başlayan altılı. Bilgi tabanı: 1.272 koşu, 
 
 ### 150 TL
 
-- **Plan:** Tek: 1. ayak #7 TIME BREAKER (%61). Model ve AGF bu ayakta aynı atı 1. gösteriyor, belirsizliği en düşük ayak bu. Kalan 120 kolon öteki ayaklara gitti; en çok at 2. ayakta (3 at, dengeli) ve 5. ayakta (5 at, dengeli).
-- **6/6 ihtimali:** %8,1 (yaklaşık 12 kuponda 1); beklenen doğru ayak 4,0/6.
-- **En zayıf halka:** 4. ayak (4. koşu): 2 at kazanma ihtimalinin %55 kadarını tutuyor; dışarıda kalan en güçlü at #1 CAPRENO (%9,7).
+- **Plan:** Tek: 1. ayak #7 TIME BREAKER (%54) ve 4. ayak #7 ROHİRRİM (%39, bütçe teki). Model ve AGF bu ayaklarda aynı atı 1. gösteriyor. Kalan 120 kolon öteki ayaklara gitti; en çok at 2. ayakta (4 at, dengeli) ve 5. ayakta (5 at, dengeli).
+- **6/6 ihtimali:** %7 (yaklaşık 14 kuponda 1); beklenen doğru ayak 4,0/6. Teklerin birlikte tutma ihtimali %21.
+- **En zayıf halka:** 4. ayak (4. koşu): tek at kazanma ihtimalinin %39 kadarını tutuyor; dışarıda kalan en güçlü at #10 LADY SOVEREIGN (%14).
 - **Tempo:** 6. koşuda 3 hızlı at var, ön grupta yıpranma riski (arşivde böyle 228 koşunun 95 tanesini AGF'nin ilk 3 atı dışından biri kazandı, beklenen 78). Koşu içi konum bültende yazmaz; hız, atların geçmiş derecesinden okunur.
-- **AGF fırsatı:** 2. koşu #2 IRMAK SU (AGF %18, model %27, kuponda) ve 2. koşu #3 PAKELİF (AGF %6,6, model %16, kuponda). Kör ölçümde böyle 1.691 at, AGF'nin beklediği 204 yerine 321 kez kazandı.
-- **Form ve fizik:** 3. koşu #1 KİNJAL (%49; son koşusu kötü, öncesinde en az iki kez ilk 3 ve sınıf düşüşü; kuponda) ve 5. koşu #10 AFŞARBEY (%8,4; önceki koşusundan en az 3 kg hafif ve son koşusu kötü, öncesinde en az iki kez ilk 3; bütçe dışında). Arşiv: son koşusu kötü, öncesinde en az iki kez ilk 3: 1.923 at, 180 kazanan, AGF beklentisi 158 (fark şans sınırında); önceki koşusundan en az 3 kg hafif: 1.416 at, 126 kazanan, AGF beklentisi 104 (eğilim, kesin kanıt değil).
-- **Pist hafızası:** Kum pist (2 ve 5. koşu): favori 679 koşuda 203 kez kazandı, beklenen 232; eğilim, kesin kanıt değil. Maiden koşusu (1 ve 4. koşu): favori 262 koşuda 79 kez kazandı, beklenen 97; eğilim, kesin kanıt değil, 1. ayak teki bu yüzden risk taşıyor.
-- **Sürpriz kaynağı:** 4. ayak #6 MR AREK (%9,4; bütçe dışında) ve 5. ayak #10 AFŞARBEY (%8,4; önceki koşusundan en az 3 kg hafif; bütçe dışında). Kör testte dengeli koşularda kazananların %36 kadarı modelin ilk 3 atının dışından geldi (583 koşu).
+- **AGF tuzağı:** 2. koşu #1 ATEŞİM (AGF %38, model %28) ve 6. koşu #2 KIZIM BİNDAL (AGF %31, model %24). Kör ölçümde böyle 397 favori, AGF'nin beklediği 133 yerine 83 kez kazandı.
+- **AGF fırsatı:** 2. koşu #3 PAKELİF (AGF %6,6, model %20, kuponda) ve 2. koşu #2 IRMAK SU (AGF %18, model %26, kuponda). Kör ölçümde böyle 1.691 at, AGF'nin beklediği 204 yerine 321 kez kazandı.
+- **Form ve fizik:** 3. koşu #1 KİNJAL (%48; son koşusu kötü, öncesinde en az iki kez ilk 3 ve sınıf düşüşü; kuponda) ve 5. koşu #10 AFŞARBEY (%8,5; önceki koşusundan en az 3 kg hafif ve son koşusu kötü, öncesinde en az iki kez ilk 3; bütçe dışında). Arşiv: son koşusu kötü, öncesinde en az iki kez ilk 3: 1.923 at, 180 kazanan, AGF beklentisi 158 (fark şans sınırında); önceki koşusundan en az 3 kg hafif: 1.416 at, 126 kazanan, AGF beklentisi 104 (eğilim, kesin kanıt değil).
+- **Pist hafızası:** Kum pist (2 ve 5. koşu): favori 679 koşuda 203 kez kazandı, beklenen 232; eğilim, kesin kanıt değil. Maiden koşusu (1 ve 4. koşu): favori 262 koşuda 79 kez kazandı, beklenen 97; eğilim, kesin kanıt değil, 1. ayak ve 4. ayak teki bu yüzden risk taşıyor.
+- **Sürpriz kaynağı:** 2. ayak #7 OYAZADE (%4,9; önceki koşusundan en az 3 kg hafif; bütçe dışında) ve 5. ayak #10 AFŞARBEY (%8,5; önceki koşusundan en az 3 kg hafif; bütçe dışında). Kör testte dengeli koşularda kazananların %36 kadarı modelin ilk 3 atının dışından geldi (583 koşu).
 - **Hafıza:** 1.272 arşiv koşusu (11.11.2026 dahil) sayıldı. Bu günden sonra girilen her sonuç bu sayımı ve olasılığı günceller.
 
 **Sonuç açılınca:** 5/6 ayak tuttu (yatan: 6. ayak, kazanan #3, model sırası 5). Kaynağı bulunamayan sayı ya da at: 0.
 
 ### 300 TL
 
-- **Plan:** Tek: 1. ayak #7 TIME BREAKER (%61). Model ve AGF bu ayakta aynı atı 1. gösteriyor, belirsizliği en düşük ayak bu. Kalan 240 kolon öteki ayaklara gitti; en çok at 2. ayakta (4 at, dengeli) ve 5. ayakta (5 at, dengeli).
-- **6/6 ihtimali:** %12 (yaklaşık 9 kuponda 1); beklenen doğru ayak 4,3/6.
-- **En zayıf halka:** 4. ayak (4. koşu): 2 at kazanma ihtimalinin %55 kadarını tutuyor; dışarıda kalan en güçlü at #1 CAPRENO (%9,7).
+- **Plan:** Tek: 1. ayak #7 TIME BREAKER (%54). Model ve AGF bu ayakta aynı atı 1. gösteriyor, belirsizliği en düşük ayak bu. Kalan 240 kolon öteki ayaklara gitti; en çok at 2. ayakta (4 at, dengeli) ve 5. ayakta (5 at, dengeli).
+- **6/6 ihtimali:** %9,5 (yaklaşık 10 kuponda 1); beklenen doğru ayak 4,1/6.
+- **En zayıf halka:** 1. ayak (1. koşu): tek at kazanma ihtimalinin %54 kadarını tutuyor; dışarıda kalan en güçlü at #1 CHASE HORIZON (%15).
 - **Tempo:** 6. koşuda 3 hızlı at var, ön grupta yıpranma riski (arşivde böyle 228 koşunun 95 tanesini AGF'nin ilk 3 atı dışından biri kazandı, beklenen 78). Koşu içi konum bültende yazmaz; hız, atların geçmiş derecesinden okunur.
-- **AGF fırsatı:** 2. koşu #2 IRMAK SU (AGF %18, model %27, kuponda) ve 2. koşu #3 PAKELİF (AGF %6,6, model %16, kuponda). Kör ölçümde böyle 1.691 at, AGF'nin beklediği 204 yerine 321 kez kazandı.
-- **Form ve fizik:** 3. koşu #1 KİNJAL (%49; son koşusu kötü, öncesinde en az iki kez ilk 3 ve sınıf düşüşü; kuponda) ve 5. koşu #10 AFŞARBEY (%8,4; önceki koşusundan en az 3 kg hafif ve son koşusu kötü, öncesinde en az iki kez ilk 3; bütçe dışında). Arşiv: son koşusu kötü, öncesinde en az iki kez ilk 3: 1.923 at, 180 kazanan, AGF beklentisi 158 (fark şans sınırında); önceki koşusundan en az 3 kg hafif: 1.416 at, 126 kazanan, AGF beklentisi 104 (eğilim, kesin kanıt değil).
+- **AGF tuzağı:** 2. koşu #1 ATEŞİM (AGF %38, model %28) ve 6. koşu #2 KIZIM BİNDAL (AGF %31, model %24). Kör ölçümde böyle 397 favori, AGF'nin beklediği 133 yerine 83 kez kazandı.
+- **AGF fırsatı:** 2. koşu #3 PAKELİF (AGF %6,6, model %20, kuponda) ve 2. koşu #2 IRMAK SU (AGF %18, model %26, kuponda). Kör ölçümde böyle 1.691 at, AGF'nin beklediği 204 yerine 321 kez kazandı.
+- **Form ve fizik:** 3. koşu #1 KİNJAL (%48; son koşusu kötü, öncesinde en az iki kez ilk 3 ve sınıf düşüşü; kuponda) ve 5. koşu #10 AFŞARBEY (%8,5; önceki koşusundan en az 3 kg hafif ve son koşusu kötü, öncesinde en az iki kez ilk 3; bütçe dışında). Arşiv: son koşusu kötü, öncesinde en az iki kez ilk 3: 1.923 at, 180 kazanan, AGF beklentisi 158 (fark şans sınırında); önceki koşusundan en az 3 kg hafif: 1.416 at, 126 kazanan, AGF beklentisi 104 (eğilim, kesin kanıt değil).
 - **Pist hafızası:** Kum pist (2 ve 5. koşu): favori 679 koşuda 203 kez kazandı, beklenen 232; eğilim, kesin kanıt değil. Maiden koşusu (1 ve 4. koşu): favori 262 koşuda 79 kez kazandı, beklenen 97; eğilim, kesin kanıt değil, 1. ayak teki bu yüzden risk taşıyor.
-- **Sürpriz kaynağı:** 4. ayak #6 MR AREK (%9,4; bütçe dışında) ve 5. ayak #10 AFŞARBEY (%8,4; önceki koşusundan en az 3 kg hafif; bütçe dışında). Kör testte dengeli koşularda kazananların %36 kadarı modelin ilk 3 atının dışından geldi (583 koşu).
-- **Sıradaki at:** 360,00 TL bütçede 5. ayak #10 AFŞARBEY eklenir (%8,4); mevcut atların hiçbiri düşmez.
+- **Sürpriz kaynağı:** 2. ayak #7 OYAZADE (%4,9; önceki koşusundan en az 3 kg hafif; bütçe dışında) ve 5. ayak #10 AFŞARBEY (%8,5; önceki koşusundan en az 3 kg hafif; bütçe dışında). Kör testte dengeli koşularda kazananların %36 kadarı modelin ilk 3 atının dışından geldi (583 koşu).
+- **Sıradaki at:** 360,00 TL bütçede 5. ayak #10 AFŞARBEY eklenir (%8,5); mevcut atların hiçbiri düşmez.
 - **Hafıza:** 1.272 arşiv koşusu (11.11.2026 dahil) sayıldı. Bu günden sonra girilen her sonuç bu sayımı ve olasılığı günceller.
 
 **Sonuç açılınca:** 5/6 ayak tuttu (yatan: 6. ayak, kazanan #3, model sırası 5). Kaynağı bulunamayan sayı ya da at: 0.

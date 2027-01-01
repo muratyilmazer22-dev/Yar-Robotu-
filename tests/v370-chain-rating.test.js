@@ -125,10 +125,10 @@ test('yayınlanan tablo geri açılınca aynı satırı verir; sonra gelen koşu
 });
 
 test('canlı model bu sütunları kullanır ve bülten biçimi (yaş grubu yazmaz) arşivle aynı puanı verir', () => {
-  assert.deepEqual(history.COLUMNS.slice(-chain.COLUMNS.length), chain.COLUMNS);
-  const first = history.COLUMNS.length - chain.COLUMNS.length;
+  const first = history.COLUMNS.indexOf(chain.COLUMNS[0]);
+  assert.deepEqual(history.COLUMNS.slice(first, first + chain.COLUMNS.length), chain.COLUMNS);
   assert.equal(data.model.linear.length, history.COLUMNS.length);
-  assert.ok(data.model.trees.filter((tree) => tree.some((node) => node.length === 4 && node[0] >= first)).length > 200);
+  assert.ok(data.model.trees.filter((tree) => tree.some((node) => node.length === 4 && node[0] >= first && node[0] < first + chain.COLUMNS.length)).length > 200);
   const rows = normalizeArchiveRows(loadBacktestRows({ scope: 'domestic' }));
   const last = rows.reduce((day, row) => (row.race_date > day ? row.race_date : day), '');
   const state = history.open(data, []).at('2027-01-03');
