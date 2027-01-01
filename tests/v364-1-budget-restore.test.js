@@ -38,7 +38,7 @@ test('analizden sonra yenilenen sayfa aynı bütçeyi ve aynı kuponu gösterir'
   const { app, storage } = await analyzed(t);
   assert.equal(drafts(app), 0, 'analiz taslağı siler; bütçe yalnız kayıtlı bültendedir');
   const before = coupons(app);
-  assert.equal(before.length, 2);
+  assert.equal(before.length, 4, 'iki altılı; her birinde tek kupon ve parçalı kupon (v374)');
   const second = await reload(t, storage);
   assert.equal(box(second), '300');
   assert.deepEqual(coupons(second), before);

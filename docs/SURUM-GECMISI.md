@@ -1,6 +1,14 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v373.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v374.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v374.0 — PARÇALI KUPON KARTI, 2027-01-01
+- **İstek.** Kullanıcı kupon isabetinin artmasını istedi; parçalı kupon açıklandıktan sonra 2027-01-01'de ikinci kart olarak onayladı. Tek kupon, olasılık, sıra ve puan değişmedi: bayrak açık ve kapalıyken tek kupon ekranı baytı baytına aynıdır.
+- **Ne yapar.** `lib/split-coupon.js`, aynı bütçeyi bir ayaktan bölünen en çok üç ayrık kupona dağıtır. Tek kuponda zayıf at zayıf atla da eşleşir; bölünen kupon bu kolonları bırakıp daha olası kolonları alır. Ortak kolon yoktur, 6/6 ihtimali kuponların toplamıdır. Her kupon en az 20 TL; ek kupon ihtimali en az %1 artırmıyorsa yazılmaz. AGF yoksa ve ekonomik kurguda kart çizilmez. KURAL A bu kartta geçerli değildir. Arama telefonda yaklaşık 1 ms, 5.000 TL'de 50 ms sürer; bağımsız tam aramayla aynı sonucu verir.
+- **Ölçüm (tek → parçalı, 6/6 · 5/6+).** Yerli uzun dönem (Temmuz 2024 – Eylül 2026, 2.897 altılı): 100 TL 167→170 · 749→808, 150 TL 213→216 · 884→948, 180 TL 221→241 · 938→1.024, 300 TL 302→323 · 1.060→1.227, 600 TL 425→446 · 1.352→1.519, 1200 TL 555→629 · 1.648→1.817 (toplam z 4,0 / 11,4). Kör kapı, yabancı 794 altılı: 180 TL 53→61 · 239→264, altı bütçenin altısında da arttı (z 2,8 / 4,8); yerli 362 altılı: 180 TL 22→23 · 100→107. Kâr yok: 180 TL'de dönen uzun dönemde %73→72. Tablolar: [`PARCALI-KUPON-OLCUMU.md`](PARCALI-KUPON-OLCUMU.md).
+- **Kart.** Her ayakta numaralar kupon kupon, altında at isimleri; tek kuponda olmayan atlar ayrıca yazar. Tek kuponun yerine oynanacağı ve ikisinin birlikte iki kat para olduğu söylenir.
+- **Kayıt.** Parçalı kupon kurgu kaydına girer (`parcali`); değişirse önceki hali kartta yazar, sonuç girilince en iyi kuponun bildiği ayak sayısı söylenir.
+- **Kapı.** `npm run split:gate`, `tests/v374-split-coupon.test.js`.
 
 ## v373.0 — CANLI = ÖLÇÜLEN: BAŞTAN SONA DENETİM, 2027-01-01
 - **Hata 1 (v368.0 – v372.0).** `/api/race-history?compact=1` koşunun yaş grubunu ve ırkını (`ageGroup`, "2 Yaşlı İngilizler") atıyordu: buluttaki 2.084 satırda dolu, telefona inen 2.084 satırda boş. Kendi handikap puanı ve zincir puanı yeni atın ırkını, sınıfını ve pist standardını buradan öğrenir. Eğitim ve kör kapı dolu satırla çalıştığı için hiçbir ölçüm bunu göstermedi.

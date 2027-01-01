@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v373.0";
+const APP_VERSION = "v374.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -5641,6 +5641,7 @@ function renderKurguCouponsSafe() {
   const venueNote = context.venueAmbiguous
     ? `<p class="hint">Bültende birden fazla hipodrom var; kupon hipodrom etiketi olmadan oluşturuluyor.</p>`
     : "";
+  const splits = new Map();
   const poolsMarkup = recommendation.pools.map((pool) => {
     const title = `${POOL_ORDINALS[pool.ordinal - 1]} altılı · ${pool.start}–${pool.start + 5}. koşular`;
     if (pool.status.expired) return expiredPoolMarkup(title, pool.status);
@@ -5655,11 +5656,15 @@ function renderKurguCouponsSafe() {
     }
     lastCoupons[pool.poolKey] = coupon;
     lastPoolCoupons[pool.poolKey] = { user: coupon };
+    // Parçalı kupon (v374) yalnız kurulmuş tek kuponu okur; bölmek kazandırmıyorsa kart çizilmez.
+    const split = window.RaceFeatureFlags?.isEnabled?.("splitCoupon") === false ? null
+      : window.RaceErrorBoundary.guard("splitCoupon", () => window.RaceSplitCoupon.of(coupon, effectiveBudget), null);
+    splits.set(pool.poolKey, split);
     const typedBudget = String($("butceInput")?.value ?? "").trim().slice(0, 20);
     const defaultBudgetNote = hasUserBudget ? "" : typedBudget
       ? `<p class="alert" data-budget-invalid="1">“${escapeHtml(typedBudget)}” geçerli bir bütçe değil; tutar 0 TL'den büyük olmalı. Kupon varsayılan ${DEFAULT_COUPON_BUDGET.toFixed(2)} TL ile hesaplandı.</p>`
       : `<p class="hint">Bütçe girilmedi; varsayılan ${DEFAULT_COUPON_BUDGET.toFixed(2)} TL ile hesaplandı. Bülten sekmesinden kendi bütçenizi girebilirsiniz.</p>`;
-    return `<section class="kurgu-pool">${defaultBudgetNote}${formatCoupon(coupon, title, pool.legs)}${poolValueMarkup(pool.poolKey)}</section>`;
+    return `<section class="kurgu-pool">${defaultBudgetNote}${formatCoupon(coupon, title, pool.legs)}${splitCouponMarkup(pool, coupon, split, hasUserBudget ? userBudget : null)}${poolValueMarkup(pool.poolKey)}</section>`;
   }).join("");
   // v345.0 — KASA KORUMA (NO-BET): bir altılıda 4+ dağınık ayak varsa ve banko yoksa kupon ekranının
   // en üstünde "BUGÜN PAS GEÇ" uyarısı; her altılı ayrı değerlendirilir. Kupon üretimini ENGELLEMEZ; yalnız kasa koruma tavsiyesidir.
@@ -5688,17 +5693,35 @@ function renderKurguCouponsSafe() {
     const overlapLine = portfolio.overlapText ? ` Ortak ayaklar: ${escapeHtml(portfolio.overlapText)}.` : "";
     target.insertAdjacentHTML("afterbegin", `<p class="hint" data-portfolio-budget="1"><span class="intel-badge ${portfolio.exceeded ? "warn" : "good"}">Portföy bütçesi</span> ${escapeHtml(portfolio.message || "")}${overlapLine}</p>`);
   }
-  archiveCouponRecords(recommendation, hasUserBudget ? userBudget : null, unit);
+  archiveCouponRecords(recommendation, hasUserBudget ? userBudget : null, unit, splits);
   recommendation.pools.forEach((pool) => { if (pool.complete) renderPoolValueResult(pool.poolKey); });
 }
 
 // v322.0 — Robot 4A/4B: yerli ve yabancı kurguları AYRI listelerde, eski kayıtları ezmeden arşivler.
-function archiveCouponRecords(recommendation, budget, unit) {
+const couponArchiveKey = () => (bulletinIsForeign ? "couponArchiveForeign" : "couponArchiveDomestic");
+// Kurgu kaydının kimliği: aynı kart, aynı altılı ve aynı bütçe aynı kayıttır.
+function couponIdentity(pool, budget) {
+  return {
+    kapsam: bulletinIsForeign ? "yabanci" : "yerli",
+    date: String(lastParsedRaces?.[0]?.date || $("resultsDateInput")?.value || ""),
+    time: String(lastParsedRaces?.[0]?.time || ""),
+    venue: String(lastCommentaryVenue || lastAnalysis[0]?.city || ""),
+    range: `${pool.start}-${pool.start + 5}`,
+    budget
+  };
+}
+function splitCouponMarkup(pool, coupon, split, budget) {
+  if (!split) return "";
+  return window.RaceErrorBoundary.guard("splitCouponCard", () => {
+    const archive = window.RaceCouponArchive;
+    const entry = archive.record({ ...couponIdentity(pool, budget), coupon, parcali: window.RaceSplitCoupon.record(split) });
+    const known = (state[couponArchiveKey()] || []).filter((row) => row.kurgu_id === entry.kurgu_id);
+    const previous = archive.upsert(known, entry).at(-1).parcali.onceki || null;
+    return window.RaceSplitCoupon.markup(split, coupon, { foreign: bulletinIsForeign, previous, clock: clockOf(previous?.olusturuldu) });
+  }, "") || "";
+}
+function archiveCouponRecords(recommendation, budget, unit, splits = new Map()) {
   if (!window.RaceCouponArchive || !recommendation?.pools?.length) return;
-  const scope = bulletinIsForeign ? "yabanci" : "yerli";
-  const date = String(lastParsedRaces?.[0]?.date || $("resultsDateInput")?.value || "");
-  const time = String(lastParsedRaces?.[0]?.time || "");
-  const venue = String(lastCommentaryVenue || lastAnalysis[0]?.city || "");
   const createdAt = new Date().toISOString();
   const changes = [];
   let changed = false;
@@ -5708,19 +5731,15 @@ function archiveCouponRecords(recommendation, budget, unit) {
     if (!coupon || !Number.isFinite(Number(coupon.total))) continue;
     const entry = window.RaceCouponArchive.record({
       coupon,
-      kapsam: scope,
-      date,
-      time,
-      venue,
-      range: `${pool.start}-${pool.start + 5}`,
-      budget,
+      ...couponIdentity(pool, budget),
       unit,
       ordinal: pool.ordinal,
       createdAt,
+      parcali: window.RaceSplitCoupon?.record(splits.get(pool.poolKey)) || null,
       run: lastAnalysis[0]?.runId,
       version: cardLockPin()?.version || APP_VERSION
     });
-    const key = scope === "yabanci" ? "couponArchiveForeign" : "couponArchiveDomestic";
+    const key = couponArchiveKey();
     const known = (state[key] || []).find((row) => row.kurgu_id === entry.kurgu_id);
     changes.push({ ordinal: pool.ordinal, change: couponChangeOf(known, entry) });
     // Yenilenen sayfa aynı kurguyu bütçesiz ikinci kayıt yapmaz, yarıştan önceki kaydın üstüne de yazmaz.
@@ -7333,23 +7352,37 @@ async function compareResults(queued = null) {
   // numara farkında isim eşleşmesi ve hata otopsisi kayda yazılır. Öğrenme havuzuyla aynı
   // run'ı kullanır; kayıt upsert olduğu için mükerrer yazma yoktur.
   let archivedCouponsEvaluated = 0;
-  const syncArchivedCoupon = (entry) => {
-    if (!Array.isArray(entry?.legs) || !entry.legs.length) return entry;
-    if (String(entry.tarih || "") !== resultDate || normalize(entry.hipodrom || "") !== resultCity || !couponOnCard(entry.legs)) return entry;
-    const identity = window.CouponResults.detectCouponNumberingMismatch(entry, comparisonRaces, {
+  const splitHits = [];
+  const judgeLegs = (legs) => {
+    const identity = window.CouponResults.detectCouponNumberingMismatch({ legs }, comparisonRaces, {
       namesMatch: (left, right) => window.PersonalRaceArchive.namesCompatible(left, right, { minLength: 2, numberVerified: true })
     });
-    const scratch = { legs: entry.legs, legResults: [] };
+    const scratch = { legs, legResults: [] };
     const numbered = identity.mismatches.length
       ? window.CouponResults.synchronizeCouponResultsByName(scratch, comparisonRaces, {
         namesMatch: (left, right) => window.PersonalRaceArchive.namesCompatible(left, right, { minLength: 2, numberVerified: true })
       })
       : window.CouponResults.synchronizeCouponResults(scratch, comparisonRaces);
-    if (!numbered) return entry;
-    const evaluation = window.CouponResults.evaluateCouponLegs(scratch.legs, scratch.legResults);
+    return numbered ? { identity, scratch, evaluation: window.CouponResults.evaluateCouponLegs(scratch.legs, scratch.legResults) } : null;
+  };
+  // Parçalı kuponda sonuç, en çok ayak bilen kuponundur.
+  const judgeSplit = (entry) => {
+    const tickets = (entry.parcali?.kuponlar || []).map((ticket) => ({ ticket, evaluation: judgeLegs(ticket.legs)?.evaluation || null }));
+    if (!tickets.length || tickets.some(({ evaluation }) => !evaluation)) return {};
+    const hits = Math.max(...tickets.map(({ evaluation }) => evaluation.hits));
+    splitHits.push(`${entry.kosu_araligi}. koşular ${entry.parcali.toplam.toFixed(2)} TL: en iyi kupon ${hits}/${tickets[0].evaluation.completed}`);
+    return { parcali: { ...entry.parcali, isabet: hits, kuponlar: tickets.map(({ ticket, evaluation }) => ({ ...ticket, isabet: evaluation.hits })) } };
+  };
+  const syncArchivedCoupon = (entry) => {
+    if (!Array.isArray(entry?.legs) || !entry.legs.length) return entry;
+    if (String(entry.tarih || "") !== resultDate || normalize(entry.hipodrom || "") !== resultCity || !couponOnCard(entry.legs)) return entry;
+    const judged = judgeLegs(entry.legs);
+    if (!judged) return entry;
+    const { identity, scratch, evaluation } = judged;
     archivedCouponsEvaluated += 1;
     return {
       ...entry,
+      ...judgeSplit(entry),
       legResults: scratch.legResults,
       isabet: evaluation.hits,
       tamamlanan_ayak: evaluation.completed,
@@ -7365,7 +7398,7 @@ async function compareResults(queued = null) {
     ? `${couponsWithNumberingMismatch} kuponun at numarası sonuçla uyuşmadı; numara farkı uyarı olarak raporlandı, kazanan isim eşleşmesiyle kupona bağlandı ve ayak sonucu öğrenme/hata akışına işlendi.`
     : "";
   const archivedCouponNote = archivedCouponsEvaluated
-    ? ` Kurgu arşivindeki ${archivedCouponsEvaluated} kupon gerçek sonuçla kıyaslandı; tutan/yatan ayaklar ve hata otopsisi kayda işlendi.`
+    ? ` Kurgu arşivindeki ${archivedCouponsEvaluated} kupon gerçek sonuçla kıyaslandı; tutan/yatan ayaklar ve hata otopsisi kayda işlendi.${splitHits.length ? ` Parçalı kupon: ${splitHits.join(" · ")}.` : ""}`
     : "";
   const latestRankings = comparisonRaces.map((race) => {
     const runs = matchingPredictions
