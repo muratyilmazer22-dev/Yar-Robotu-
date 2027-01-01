@@ -1,6 +1,15 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v376.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v377.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v377.0 — GİDİŞAT AĞI: AT İSABETİ (yalnız yerli), 2027-01-01
+- **İstek.** Kullanıcı daha önce denenmemiş yeniliklerle at isabetinin artmasını istedi ("resimdeki 7 farkı bul" gibi) ve "aday geçerse otomatik canlıya alalım" dedi.
+- **Ne değişti.** Yerli uzun geçmiş olasılığına üçüncü ses: atın son 8 koşusunu sırayla okuyan 6 tohumlu küçük sinir ağı (`lib/form-sequence.js`, eğitimi `scripts/long-history/train_net.py`). Ağ iki yeni bilgi de görür: bültende yazan dışarıdan start (DS) ve kendi zincir gücümüzün sırası. Olasılık: ln(AGF) + 0,6 ağaç + 0,2 doğrusal (0,4'tü) + 0,3 ağ. Ağaçlar, kupon kuralı, yabancı ve çekirdek dosyalar değişmedi.
+- **Ölçüm (v376 → v377).** Hiç bakılmamış dönem, 2024-07 – 2027-01, 15.215 koşu: log kaybı 1,7407 → 1,7365 (z 9,6), ilk-1 %36,12 → 36,36 (z 2,1), ilk-2 %57,32 → 57,50, ilk-3 %70,86 → 70,88. 3.240 altılı, altı bütçe toplamı, 6/6 · 5/6+: tek kupon 2.022→2.002 · 7.247→7.350, iki kupon 2.330→2.312 · 7.935→8.088.
+- **Bulunan fark.** En dışta DS ile çıkan at halkın beklediğinden çok kazanıyor: aynı dönemde 1.210 galibiyet, AGF 1.067 bekliyordu.
+- **Resmî kör kapı (362 altılı).** ilk-1 %34,2 → 34,8, ilk-3 %67,7 → 68,1; altı bütçe toplamı tek kupon 202→192 · 694→704, iki kupon 222→216 · 747→754. **Kapı kuralı takıldı** (6/6); ön kayıtlı ölçütün 6/6 maddesi de tutmadı, bu yüzden kendiliğinden yayınlanmadı.
+- **Değerli at listesi** yeniden ölçüldü: 16.494 bahis, %21,1 kazandı, 1 TL'ye 1,13 TL (1,09-1,17).
+- **Ayrıntı ve kapı.** [`GIDISAT-AGI-OLCUMU.md`](GIDISAT-AGI-OLCUMU.md) (denenip alınmayanlar da oradadır), `tests/v377-form-sequence.test.js`.
 
 ## v376.0 — KART İŞARETLERİ: AT İSABETİ (yalnız yerli), 2027-01-01
 - **İstek.** Kullanıcı "At isabetini artıracak gelişmeye başla" dedi: kombinasyondan kalan kazanç küçüktü, artışın kazananı daha iyi bulmaktan gelmesi gerekiyordu.

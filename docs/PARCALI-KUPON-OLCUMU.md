@@ -93,6 +93,21 @@ Yerli model değişince (`lib/card-signals.js`) λ aynı yöntemle, yine yalnız
 
 Kör kapı tablosu ve v375 ile kıyas: [`AT-ISABETI-DENEYI.md`](AT-ISABETI-DENEYI.md). Yabancı değişmedi.
 
+## Yeni olasılıkla yenileme (v377.0)
+Yerli model değişti (`lib/form-sequence.js`); λ aynı kaldı, çünkü harcama %1'den az oynadı. Karttaki sayılar bu tablodandır (yerli, Temmuz 2024 – Eylül 2026, 2.896 altılı, 6/6 · 5/6+, ortalama harcama). v376 sütunu aynı kodla yeniden ölçüldü ve yukarıdaki kayıttan biraz düşük çıktı; kıyas bu yüzden yalnız bu tablonun içinde yapılmalıdır.
+
+| Bütçe | Tek kupon, v376 | Tek kupon, v377 | İki kupon, v376 | İki kupon, v377 |
+|---|---|---|---|---|
+| 100 TL | 160 · 749 (98) | 160 · 761 (98) | 188 · 830 (102) | 188 · 841 (102) |
+| 150 TL | 207 · 879 (149) | 205 · 867 (149) | 233 · 941 (154) | 225 · 959 (154) |
+| 180 TL | 229 · 946 (180) | 231 · 955 (180) | 256 · 1.012 (184) | 257 · 1.037 (185) |
+| 300 TL | 299 · 1.048 (298) | 290 · 1.073 (298) | 337 · 1.213 (305) | 331 · 1.216 (307) |
+| 600 TL | 402 · 1.345 (596) | 404 · 1.357 (596) | 471 · 1.467 (609) | 471 · 1.505 (612) |
+| 1200 TL | 543 · 1.623 (1.190) | 533 · 1.648 (1.190) | 647 · 1.759 (1.211) | 641 · 1.787 (1.217) |
+| **Toplam** | 1.840 · 6.590 | 1.823 · 6.661 | 2.132 · 7.222 | 2.113 · 7.345 |
+
+6/6 toplamı düştü, 5/6+ arttı; ayrıntı: [`GIDISAT-AGI-OLCUMU.md`](GIDISAT-AGI-OLCUMU.md). Yabancı değişmedi.
+
 ## Sınırlar
 - Kuponların biri yatırılmazsa ölçülen kazanç kalmaz.
 - Tek kuponun tutup parçalının yattığı altılılar vardır.

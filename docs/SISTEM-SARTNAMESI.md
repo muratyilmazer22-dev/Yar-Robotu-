@@ -6,18 +6,20 @@ Bu belge sistemin bağlayıcı sözleşmesidir. Çekirdek modüllerde (`parser`,
 puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartnamesi** bölümünde
 özeti görünür.
 
-## 0. Canlı karar yolu (v376.0)
+## 0. Canlı karar yolu (v377.0)
 
 1. **Olasılık.** AGF yayınlanmış koşuda atın kazanma olasılığı
    `softmax(üs × ln(AGF payı) + LightGBM ağaçları + bilgi katmanı)` ile bulunur (`lib/win-probability.js`,
    `lib/win-model.js`). Üs yerlide 1, yabancıda 0,815'tir (favori şişkinliği düzeltmesi). PUAN, Model % ve sıra bu
    olasılıktan gelir. AGF yoksa olasılık yazılmaz; sıra aşağıdaki 3. bölümün puanıyla kurulur.
    **Yerlide** bu olasılığın yerine uzun geçmiş katmanı geçer (`lib/long-history.js`):
-   `softmax(ln(AGF payı) + 0,6 × ağaçlar + 0,4 × doğrusal model)`. Girdiler v364 ölçütleri, atın son 8 koşusu, isim
+   `softmax(ln(AGF payı) + 0,6 × ağaçlar + 0,2 × doğrusal model + 0,3 × gidişat ağı)`. Girdiler v364 ölçütleri, atın son 8 koşusu, isim
    oranları, AGF üstü dereceler, kendi handikap puanımız ve start kulvarıdır (`lib/own-handicap.js`, v368); ayrıca bütün
    derecelerin birlikte çözüldüğü zincir puanı, taze kulvar yanlılığı, atın geçen koşusundaki kulvar şansı ve son
    rakiplerinin sonradan yaptığıdır (`lib/chain-rating.js`, v370). Kart işaretleri (`lib/card-signals.js`, v376) bültende yazan cinsiyeti,
    aynı sahibin ikinci atını, aradan sonraki kaçıncı koşu olduğunu ve hipodromda favorinin tutma oranını ekler.
+   Gidişat ağı (`lib/form-sequence.js`, v377) atın son 8 koşusunu sırayla okuyan, 6 tohumlu küçük bir sinir ağıdır; bültendeki
+   "DS" (dışarıdan start) işaretini ve kendi gücümüzün sırasını da görür.
    Hesaplanamazsa v364 olasılığı kalır.
    **Kart kilidi** (`lib/card-lock.js`, v372): uygulama sürümü gün içinde değişirse kart ilk sürümün hesabıyla kalır,
    `p = p_ilk × (AGF payı / ilk AGF payı)^üs`, toplam 1'e bölünür. İlk analiz ve kupon kuralı değişmez.
