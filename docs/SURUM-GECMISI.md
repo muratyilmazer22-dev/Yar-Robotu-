@@ -1,6 +1,13 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v370.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v371.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v371.0 — YABANCI RESMÎ CSV ONARIMI (ayrıştırıcı robot), 2027-01-01
+- **Hata (v365.0 – v370.0).** TJK'nın indirilen yabancı CSV'sinde son sütunun (KGS, son koşudan bu yana geçen gün) başlığı yoktur: başlık 13, at satırı 14 hücredir. Ayrıştırıcı robot bu yüzden sağlam satırları "kaymış" sayıp yeniden diziyor, "Son 6"yı (105 kartlık örnekte 7.658 atın 7.163'ü) ve bazı handikap puanlarını (595 at) boş bırakıyordu. v365'ten önce bu değerler doğru okunuyordu. Kör kapı görmedi, çünkü kartlarına KGS başlığını kendisi ekler (`scripts/foreign-cards.js`). Site sayfasından kopyalanan bülten ve yerli CSV etkilenmedi.
+- **İkinci hata.** CSV'de eküri notu ile bahis menüsü aynı satırdadır ("[(1)A,(5)B,] eküridir.GANYAN;İKİLİ;…"). Robot metni yeniden yazdığında bu menüyü saymıyor, tek altılılı kartta "menüler eksik" sanılıp olmayan bir altılı ekleniyordu. Örnek: Southwell 2027-01-01, resmî tek altılı 2-7; uygulama 1-6 ve 2-7 kuruyor, 2-7'yi ikinci havuz sanıp boş AGF sütununu okuyordu, olasılık hesaplanamıyordu.
+- **Onarım.** `lib/bulletin-normalizer.js`: 13 etiketli CSV başlığının altındaki satırların çoğunda sayı taşıyan 14. hücre varsa başlığa KGS yazılır; kanıt yoksa dokunulmaz. Kartın başka yeri bozuk değilse metin yerinden oynamaz. Eküri notuna yapışık menü de sayılır. Sütunun KGS olduğu arşivde denetlendi: aynı atın iki koşusu arasındaki gün farkı 14.668 kaydın 11.062'sinde birebir aynı, 255'inde bir gün farklı, 3.229'unda daha kısadır (arada arşivde olmayan koşu); 122'sinde (%0,8) uymaz.
+- **Kanıt.** 628 yabancı kartın hepsinde ham CSV, kör kapının okuduğuyla alan alan aynı okunur (fark 0). Kural, ağırlık, olasılık ve kupon değişmedi; 31 çekirdek dosya aynı.
+- **Hatanın isabete etkisi** (4.538 koşu, 1.045 altılı, doğru okuma → hatalı okuma). Sıra 4.910 koşunun 2.777'sinde, birinci at 603'ünde değişiyordu. ilk-1 1.417 → 1.401, ilk-3 3.009 → 3.016; 6/6 100 TL 52→48, 300 TL 88→85, 1200 TL 192→190, 600 TL 130→132. Fark küçük ve iki yönlüdür: bu bir isabet artışı değil, verinin doğru okunmasıdır (`tests/v371-foreign-csv-columns.test.js`).
 
 ## v370.0 — ZİNCİR PUANI, KULVAR FARKI, ANAHTAR KOŞU (yalnız yerli), 2027-01-01
 - **Ne değişti.** Yerli uzun geçmiş modeline 23 sütun eklendi (`lib/chain-rating.js`): bütün derecelerin birlikte çözüldüğü zincir puanı (14), taze kulvar yanlılığı (4), atın geçen koşularındaki kulvar şansı (3), son iki koşudaki rakiplerin sonradan yaptığı (2). Model 400 tur ve ceza 250 ile yeniden eğitildi (önce 200 ve 1000); bu iki ayar yalnız 2022-07 – 2024-06 döneminde seçildi. Kupon kuralı, yabancı ve 31 çekirdek dosya değişmedi; yabancı kör kapı çıktısı v368.0 ile baytı baytına aynı. Deneyin tamamı: `docs/SEZGISEL-SINYAL-DENEYI.md`.
