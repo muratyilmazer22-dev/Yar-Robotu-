@@ -60,8 +60,8 @@ Yalnız tek başına geçen üç sinyalle eğitilen küçük paket (g1): doğrul
 - Karıştırma testi: 2024-01-12 ve sonrasının sonuçları bozulunca o güne kadarki değerler, pakete giren bütün yeni sütunlarda aynı kaldı (fark 0). Mazeret modeli bu testten geçirilmedi, pakette de yoktur.
 - Ölçüm yeniden eğitilen modelledir; gerçek canlı motorla resmî kör kapı (`npm run blind:gate`) yapılmadı. Son üç ayda 6/6 beş bütçede düştüğü için kapı kuralının takılması beklenir.
 
-## 4b. Uygulama biçimi (v369.0, yayında)
-Paket `lib/chain-rating.js` olarak yazıldı, model yeniden eğitildi ve gerçek v368.0'a karşı resmî kör kapıda ölçüldü. Sonuçlar `docs/SURUM-GECMISI.md` içinde v369.0 başlığındadır. Aşağıdaki Python kodu deneyin kaydıdır; canlı kod ve eğitim artık JS modülünü kullanır.
+## 4b. Uygulama biçimi (v370.0)
+Paket `lib/chain-rating.js` olarak yazıldı, model yeniden eğitildi ve gerçek v368.0'a karşı resmî kör kapıda ölçüldü. Sonuçlar `docs/SURUM-GECMISI.md` içinde v370.0 başlığındadır. Aşağıdaki Python kodu deneyin kaydıdır; canlı kod ve eğitim artık JS modülünü kullanır.
 
 ## 5. Yeniden kurmak
 Girdi `docs/KENDI-HANDIKAP-PUANI-DENEYI.md` ile aynıdır (`khp-in.jsonl`). `meta.json` koşu sırası, kazanan, AGF ve bitişi, `rows.f64` model sütunlarını, `zc/J.npy` v368'in 14 sütununu, `zc/MG.npy` kazanana yüzde uzaklığı (−100·ln(derece/en iyi derece)) tutar. `zt.py` tek sütun sınamasıdır (v368 logiti + b·x).

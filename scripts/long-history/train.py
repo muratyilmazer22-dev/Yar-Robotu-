@@ -5,7 +5,7 @@ bakılarak değiştirilmez.
   dereceler : Plackett-Luce, ilk 4 sıra, sabit terim ln(AGF payı); 240 gün yarı ömür. Eğitim satırına o AYDAN önceki
               sonuçlarla kurulan derece yazılır, yayına son derece gider.
   model     : 0,6 × (3 tohum, 400 tur, 7 yaprak) + 0,4 × cezalı doğrusal model; ikisi de ln(AGF payı) üstüne. Tur sayısı ve
-              ceza v369'da 2022-07 – 2024-06 seçim döneminde belirlendi (docs/SEZGISEL-SINYAL-DENEYI.md).
+              ceza v370'te 2022-07 – 2024-06 seçim döneminde belirlendi (docs/SEZGISEL-SINYAL-DENEYI.md).
 """
 import json
 import os

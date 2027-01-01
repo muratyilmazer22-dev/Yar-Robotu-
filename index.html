@@ -244,6 +244,7 @@
     .strategy-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
     .strategy-table th,.strategy-table td{padding:6px 5px;border-top:1px solid var(--line);text-align:left;white-space:nowrap}
     .strategy-table td:nth-child(3){white-space:normal;overflow-wrap:anywhere}
+    .ganyan-value .strategy-table td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
     .strategy-table thead th{border-top:0;color:var(--muted);font-size:11px;font-weight:650}
     .strategy-table small{display:block;color:var(--muted);font-weight:500}
     .strategy-band{display:inline-block;padding:1px 7px;border-radius:99px;font-size:12px;font-weight:650}
@@ -567,6 +568,7 @@
         </div>
         <div id="dogrulamaRaporuAlani"></div>
         <div id="strategySummaryAnaliz" class="strategy-panel" aria-live="polite"></div>
+        <div id="ganyanValueList" class="strategy-panel" aria-live="polite"></div>
         <div id="kosuSonucAlani"></div>
         <details class="card system-spec-card">
           <summary>Sistem şartnamesi · deterministik çekirdek</summary>
@@ -819,6 +821,7 @@
   <script src="/lib/free-single.js"></script>
   <script src="/lib/race-dynamics-engine.js"></script>
   <script src="/lib/strategy-summary.js"></script>
+  <script src="/lib/ganyan-value.js"></script>
   <script src="/lib/banko-cap.js"></script>
   <script src="/lib/state-schema.js"></script>
   <script src="/lib/engine/normalize.js"></script>
@@ -910,6 +913,6 @@
   <script src="/lib/live-chain.js"></script>
   <script src="/lib/race-day.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v369.0</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v370.0</div>
 </body>
 </html>

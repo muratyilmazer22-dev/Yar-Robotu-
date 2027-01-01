@@ -1,8 +1,8 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v369.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v370.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
 
-## v369.0 — ZİNCİR PUANI, KULVAR FARKI, ANAHTAR KOŞU (yalnız yerli), 2027-01-01
+## v370.0 — ZİNCİR PUANI, KULVAR FARKI, ANAHTAR KOŞU (yalnız yerli), 2027-01-01
 - **Ne değişti.** Yerli uzun geçmiş modeline 23 sütun eklendi (`lib/chain-rating.js`): bütün derecelerin birlikte çözüldüğü zincir puanı (14), taze kulvar yanlılığı (4), atın geçen koşularındaki kulvar şansı (3), son iki koşudaki rakiplerin sonradan yaptığı (2). Model 400 tur ve ceza 250 ile yeniden eğitildi (önce 200 ve 1000); bu iki ayar yalnız 2022-07 – 2024-06 döneminde seçildi. Kupon kuralı, yabancı ve 31 çekirdek dosya değişmedi; yabancı kör kapı çıktısı v368.0 ile baytı baytına aynı. Deneyin tamamı: `docs/SEZGISEL-SINYAL-DENEYI.md`.
 - **Canlı biçim.** Beş yıllık tam çözüm yalnız eğitimde, çeyrek başında yapılır ve at başına özetlenir. Aradaki günlerde yalnız sonraki koşular bu özetin üstüne çözülür; eğitim satırları da aynı yoldan üretilir. Deneydeki biçimle aynı log kaybını verdi (seçim 1,7485 / 1,7485; ayrılan dönem 1,7472 / 1,7470). Veri dosyası 5,5 → 7,6 MB (sıkıştırılmış 2,2 → 3,1 MB); en kötü durumda (üç aylık sonuç birikmişken) masaüstünde analiz 0,3 sn uzar.
 - **Sızıntı denetimi.** 12 Ocak 2024 ve sonrasının bütün derece ve bitişleri karıştırıldı; o güne kadarki 3.745 at satırının 113 sütununda fark 0. Deney sırasında iki sızıntı bulunup giderilmişti (aynı günün önceki koşuları, gelecekten hesaplanan hız ortalaması).
@@ -10,7 +10,16 @@ Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sür�
 - **Uzun dönem kupon** (v367 dağıtımı, 6/6 · 5/6+). Ayrılan dönem, 3.231 altılı: 100 TL 144→167 · 769→778, 150 TL 205→230 · 919→945, 200 TL 230→247 · 1017→1034, 300 TL 284→316 · 1128→1132, 600 TL 425→441 · 1424→1462, 1200 TL 590→592 · 1750→1791. Bütün arşiv (2022-01 – 2026-12, ayar dönemi dahil), 6.096 altılı: 100 TL 277→324 · 1420→1470, 150 TL 386→422 · 1720→1792, 200 TL 439→474 · 1887→1946, 300 TL 520→571 · 2111→2165, 600 TL 786→806 · 2685→2753, 1200 TL 1088→1092 · 3297→3353.
 - **Resmî kör kapı (gerçek v368.0'a karşı, 1 Ekim - 29 Aralık 2026, 1.536 koşu, 362 altılı).** ilk-1 %32,9 → 34,2 (+53/-33, p=0,04), ilk-3 %66,7 → 67,3 (+44/-35, p=0,37). 6/6 · 5/6+ · 4/6+ · tek: 100 TL 12→13 · 75→78 · 184→185 · %42,2→44,4, 150 TL 17→18 · 91→99 · 198→206 · %42,6→44,1, 300 TL 32→34 · 107→113 · 233→232 · %45,3→46,8, 600 TL 45→45 · 138→146 · 266→266 · %47,7→48,4, 1200 TL 59→58 · 171→178 · 290→290 · %50,2→49,8. Kupon farklarının hiçbiri tek başına anlamlı değildir.
 - **Kapı kuralı.** Yalnız 1200 TL'de takılır: 6/6 bir altılı, tek isabeti 0,4 puan düştü. Kullanıcı sayıları görüp 2027-01-01'de "v369.0 canlıya al" dedi.
+- **Numara.** Paket v369.0 adıyla hazırlanıp onaylandı; aynı saatlerde başka bir oturum "Ganyanda değerli at" listesini v369.0 olarak yayınladığı için v370.0 oldu. İçerik aynıdır, liste de yerindedir.
+- **Değerli at listesi yeniden ölçüldü.** Liste atları bu olasılıkla seçer. Kural ve eşik değişmeden, yeni modelle 2024-07 – 2026-09: 14.130 bahis, %22,5 kazandı, 1 TL'ye 1,11 TL döndü (1,07-1,16); v368 modeliyle 1,10 idi. Ekrandaki sayılar yenilendi (`docs/GANYAN-DEGERLI-AT-OLCUMU.md`).
 - **Kâr yok.** Kör kapıda geri dönüş %35→39, %35→39, %47→104, %48→69, %53→66; 300 TL'deki sıçrama tek bir 40.228 TL'lik ikramiyedendir, o çıkınca %63'tür. Ekrandaki kör test özeti bunu kendisi söyler ve tek ikramiyeyle %100'ü geçen bütçeyi kârlı saymaz (`tests/v356-blind-summary.test.js`).
+
+## v369.0 — GANYANDA DEĞERLİ AT LİSTESİ (yalnız yerli), 2027-01-01
+- **Ne değişti.** Analiz ekranına ayrı bir liste eklendi (`lib/ganyan-value.js`, bayrak `ganyanValue`): uzun geçmiş modelinin olasılığı AGF payının en az 1,25 katı ve en az %8 olan atlar, yalnız düz ganyan için. Olasılık, puan, sıra, kupon, yabancı ve 31 çekirdek dosya değişmedi; kör kapı sayıları v368.0 ile aynı.
+- **Ölçüm.** Kural uzun dönemin sonucu görülmeden yazıldı. 2024-07 – 2026-09, 13.671 koşu, 11.461 bahis: %21,7 kazandı (AGF beklentisi %14,5), 1 TL'ye 1,10 TL döndü (%95 aralık 1,05-1,15); AGF favorisi 0,74, bütün atlar 0,64. 2022'nin ikinci yarısı (0,93) ve 2023 (0,88) zarardaydı. Ayrıntı, sınırlar ve kod: [`GANYAN-DEGERLI-AT-OLCUMU.md`](GANYAN-DEGERLI-AT-OLCUMU.md).
+- **Uygulama farkları ölçüldü.** Uygulama iki altılıya giren koşuda ikinci AGF'yi okur, eküri tek bahis yazılır: bu biçimle 2024-07 – 2026-08 geri dönüşü %110,6 (106-115).
+- **Ne zaman çıkmaz.** Yabancı kart; AGF'si yayınlanmamış koşu; uzun geçmiş modelinin puanlamadığı koşu (eğitim dönemindeki kart, inmeyen veri, kapalı `longHistory`). Son ikisi ekranda söylenir.
+- **Onay.** Kullanıcı ölçümü ve sınırları görüp 2027-01-01'de "v369.0 canlıya al" dedi.
 
 ## v368.0 — KENDİ HANDİKAP PUANIMIZ (yalnız yerli), 2027-01-01
 - **Ne değişti.** Yerli uzun geçmiş modeline 14 sütun eklendi ve model aynı tarifle (`scripts/long-history/train.py` değişmedi) yeniden eğitildi: iki güç puanı takımı (`lib/own-handicap.js`, atın bütün derecelerinden Kalman süzgeci) ve start kulvarı yanlılığı. Kötü koşuya düşük güven verilir; piyasa son kötü koşuyu fazla cezalandırıyor. Kupon kuralı, yabancı ve 31 çekirdek dosya değişmedi; yabancı kör kapı çıktısı v367.0 ile baytı baytına aynı. Veri dosyası 3,5 → 5,3 MB (sıkıştırılmış 1,3 → 2,2 MB).

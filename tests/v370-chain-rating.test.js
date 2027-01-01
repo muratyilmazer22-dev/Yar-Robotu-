@@ -1,4 +1,4 @@
-// v369 — zincir puanı, taze kulvar ve anahtar koşu (yalnız yerli): yalnız geçmiş sonuçlar, aynı gün okunmaz, uydurma yok.
+// v370 — zincir puanı, taze kulvar ve anahtar koşu (yalnız yerli): yalnız geçmiş sonuçlar, aynı gün okunmaz, uydurma yok.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const chain = require('../lib/chain-rating');

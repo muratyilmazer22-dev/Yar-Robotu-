@@ -6,7 +6,7 @@ Bu belge sistemin bağlayıcı sözleşmesidir. Çekirdek modüllerde (`parser`,
 puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartnamesi** bölümünde
 özeti görünür.
 
-## 0. Canlı karar yolu (v369.0)
+## 0. Canlı karar yolu (v370.0)
 
 1. **Olasılık.** AGF yayınlanmış koşuda atın kazanma olasılığı
    `softmax(üs × ln(AGF payı) + LightGBM ağaçları + bilgi katmanı)` ile bulunur (`lib/win-probability.js`,
@@ -16,7 +16,7 @@ puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartname
    `softmax(ln(AGF payı) + 0,6 × ağaçlar + 0,4 × doğrusal model)`. Girdiler v364 ölçütleri, atın son 8 koşusu, isim
    oranları, AGF üstü dereceler, kendi handikap puanımız ve start kulvarıdır (`lib/own-handicap.js`, v368); ayrıca bütün
    derecelerin birlikte çözüldüğü zincir puanı, taze kulvar yanlılığı, atın geçen koşusundaki kulvar şansı ve son
-   rakiplerinin sonradan yaptığıdır (`lib/chain-rating.js`, v369). Hesaplanamazsa v364 olasılığı kalır.
+   rakiplerinin sonradan yaptığıdır (`lib/chain-rating.js`, v370). Hesaplanamazsa v364 olasılığı kalır.
 2. **Bilgi tabanı.** Hipodrom, pist, mesafe, koşu türü, tempo ve at dinamikleri için `gerçekleşen / AGF'nin beklediği`
    sayımı (`lib/race-knowledge.js`). `|z| ≥ 2` eğilim, `|z| ≥ 3,7` kanıtlı. Girilen her sonuç sayıma eklenir;
    yalnız `kayıt günü < koşu günü` olan kayıt okunur.
@@ -24,6 +24,8 @@ puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartname
    serbesttir, KURAL A geçerli değildir. Bütçe ≥ 300 TL: `lib/value-ladder.js`, aynı hedef duraklarla; adım sırası
    bütçeyi görmez (KURAL A). `freeSingle` bayrağı kapalıysa bütün bütçelerde `lib/value-ladder.js` çalışır.
 4. **Usta Strateji Özeti.** `lib/strategy-summary.js`; her sayı yukarıdaki üç kaynaktan ya da kör test özetinden gelir.
+5. **Ganyanda değerli at** (yalnız yerli, yalnız ekran). `lib/ganyan-value.js`: uzun geçmiş olasılığı ≥ 1,25 × AGF payı ve ≥ %8.
+   Düz ganyan içindir; puanı, sırayı ve kuponu değiştirmez. Ölçüm: `docs/GANYAN-DEGERLI-AT-OLCUMU.md`.
 
 Aşağıdaki bölümler destek puanını, ayrıştırmayı ve AGF'siz yolu anlatır; geçmiş test sayıları kendi sürümlerine aittir.
 
