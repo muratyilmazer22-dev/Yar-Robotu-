@@ -1,0 +1,9 @@
+const fs=require('fs'),zlib=require('zlib');const g=require('./scripts/blind-gate');const p=require('./parser');const H=require('./lib/foreign-history');const F=require('./lib/foreign-form');
+const d=JSON.parse(zlib.gunzipSync(fs.readFileSync('fixtures/blind/foreign-history-exam.json.gz')));const S=H.unpack(d.rates);const ven=[...new Set(['jv','tv'].flatMap(k=>d.rates[k].split('\n').map(l=>l.split('\t')[0].split('|')[1])))].sort((a,b)=>b.length-a.length);
+const V=require('./lib/foreign-venues.json').map(F.fold);const keyOf=n=>ven.find(v=>F.fold(n).startsWith(v))||null;
+const cards=g.foreignCards().filter(c=>c.date>d.to);const gun={};for(const c of cards)(gun[c.date]??=new Set()).add(c.venue);const out=[];
+for(const c of cards){const R=p.parseRacesDetailed(c.program).races;const hs=R.flatMap(r=>r.horses.filter(h=>!h.scratched));const ks=[...new Set(hs.map(h=>'j:'+F.jockeyOf(h)))].concat([...new Set(hs.map(h=>'t:'+F.nameOf(h.trainer)))]);
+ const sc=[...gun[c.date]].map(n=>{const v=keyOf(n);if(!v)return[n,0,0];let s=0,k=0;for(const x of ks){const a=S.get(x);if(!a||a[2]<5)continue;k++;const b=S.get(x.replace(/^(.):/,'$1v:')+'|'+v);if(b)s+=b[2]/a[2];}return[n,k?s/k:0,k];}).sort((a,b)=>b[1]-a[1]);
+ out.push({v:c.venue,ok:sc[0][0]===c.venue,top:sc[0][1],sec:sc[1]?.[1]||0,k:sc[0][2],n:ks.length,bil:!!keyOf(c.venue)});}
+for(const T of [.1,.15,.2,.25,.3])for(const Q of [1,1.3,1.6,2]){const u=out.filter(x=>x.top>=T&&x.top>=Q*x.sec&&x.k>=5);console.log('eşik',T,'kat',Q,'karar',u.length,'/',out.length,'yanlış',u.filter(x=>!x.ok).length,u.filter(x=>!x.ok).map(x=>x.v+':'+x.top.toFixed(2)).join(' ').slice(0,150));}
+const m={};out.filter(x=>!(x.top>=.2&&x.top>=1.3*x.sec)).forEach(x=>(m[x.v]??=[]).push(x.top.toFixed(2)+'/'+x.sec.toFixed(2)+'/'+x.k));console.log(Object.entries(m).map(([k,v])=>k+' '+v.length+' '+v[0]).join('; '));

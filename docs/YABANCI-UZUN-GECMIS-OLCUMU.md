@@ -113,6 +113,18 @@ Kapı kuralı hiçbir bütçede düşüş istemediği için **takıldı**: 6/6 1
 
 **Yerli değişmedi.** v380.0 ile bu aday, 1 Ekim 2026 sonrası 1.536 yerli koşunun 15.710 atında aynı olasılığı ve puanı, 362 altılının beş bütçedeki 1.810 kuponunda aynı atları verir (özet değerleri birebir aynı). Yerli kart yabancı at geçmişini ne ister ne okur (`tests/v382-foreign-form.test.js`).
 
+**Hipodrom adı okunamazsa (3 Ocak 2027).** TJK sayfasından kopyalanan yabancı bültende sayfanın bütün hipodromları yazar, hangisinin açık olduğu yazmaz; kartın hipodromu boş kalır. Ölçümler hipodrom bilinerek yapılmıştı. Aynı resmî kör kapı (3.477 koşu, 794 altılı, beş bütçe, tek kupon) hipodrom ve ülke **silinerek** v380.0 ve v383.0 (`955b31c`) kodunda yeniden çalıştırıldı:
+
+| | v380.0, hipodrom yok | v383.0, hipodrom yok | v383.0, hipodrom var |
+|---|---|---|---|
+| Log kaybı | 1,8286 | 1,8182 (z 4,2) | 1,8156 (z 2,7) |
+| İlk-1 | %30,97 | %31,61 | %31,35 |
+| İlk-3 | %66,03 | %67,01 | %67,24 |
+| 6/6 | 440 | 449 | 445 |
+| 5/6+ | 1.515 | 1.594 | 1.578 |
+
+Hipodrom yokken de v383.0 önde. Hipodromu jokey ve antrenörden bulmak (494 kartta 340 karar, 0 yanlış) yapılabilir ama kupona kazanç getirmiyor; eklenmedi. Hiç koşmamış atlarda kör nokta yok: son dört ayda 1.796 attan beklenen 162, kazanan 160.
+
 Eğitim: `scripts/foreign-history/download.js` (TJK dosya sunucusu), sonra `npm run foreign:train -- --raw=<klasör>`. Kapı: `tests/v381-foreign-history.test.js`, `tests/v382-foreign-form.test.js`.
 
 Kod (ilk ölçüm): [`docs/deney/yabanci/`](deney/yabanci/) (deney biçimi; yolları geçici klasöre yazılıdır, uygulama okumaz).

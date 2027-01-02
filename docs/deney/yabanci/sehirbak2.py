@@ -1,0 +1,1 @@
+import sys; src=open('/tmp/claude-0/s/113190290051/scratchpad/code/sehirbak.py').read().split('import sys; rap')[0].replace("def yuk(s):","def yuk(s):\n    W,s=s.split('/')").replace("{S}sehir_","/tmp/claude-0/s/113190290051/scratchpad/{W}/sehir_"); exec(src); rap(*sys.argv[1:3])
