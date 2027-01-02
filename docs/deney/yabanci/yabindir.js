@@ -1,0 +1,9 @@
+// Yabancı program + sonuç CSV'leri (TJK CDN) → yab/<gün>_<hipodrom>_{P,R}.csv. Kaldığı yerden sürer; 429/403 gelirse durur.
+const fs=require('fs');const {csvUrl}=require('/home/user/Yar-Robotu-/import-tjk-history');const S='/tmp/claude-0/s/113190290051/scratchpad/';const O=S+'yab/';fs.mkdirSync(O,{recursive:true});
+const V=JSON.parse(fs.readFileSync(S+'yabvenue.json'));const DF=S+'yabdone.json';const done=new Set(fs.existsSync(DF)?JSON.parse(fs.readFileSync(DF)):[]);
+const day=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);const jobs=[];const names=Object.entries(V).sort((a,b)=>b[1][2]-a[1][2]);
+for(let g=0;g<names.length;g+=25)for(let d='2027-01-01';d>='2021-08-25';d=day(d,-1))for(const [v,[y0,y1]] of names.slice(g,g+25)){const y=+d.slice(0,4);if(y>=y0&&y<=y1&&!done.has(d+v))jobs.push([d,v]);}
+console.log('iş',jobs.length);
+const t0=Date.now();let n=0,hit=0,bad=0,stop=false;const get=async(k,d,v)=>{for(let a=0;;a++){try{const r=await fetch(csvUrl(k,d,v),{signal:AbortSignal.timeout(20000)});n++;if(r.status===404){await r.arrayBuffer();return null;}if(r.ok)return Buffer.from(await r.arrayBuffer());if(r.status===429||r.status===403){bad++;if(bad>10)stop=true;}throw new Error(r.status);}catch(e){if(a>=3||stop)throw e;await new Promise(y=>setTimeout(y,1500*(a+1)));}}};
+const save=()=>fs.writeFileSync(DF,JSON.stringify([...done]));const log=()=>{save();console.log(new Date().toISOString().slice(11,19),'kalan',jobs.length,'istek',n,'kart',hit,jobs[0]?.[0]||'');};setInterval(log,30000).unref();
+Promise.all(Array.from({length:10},async()=>{for(let j;!stop&&(j=jobs.shift());){const [d,v]=j;try{const p=await get('GunlukYarisProgrami',d,v);if(p){const r=await get('GunlukYarisSonuclari',d,v);if(r){fs.writeFileSync(O+d+'_'+v+'_P.csv',p);fs.writeFileSync(O+d+'_'+v+'_R.csv',r);hit++;}}done.add(d+v);}catch(e){console.log('hata',d,v,e.message);}}})).then(()=>{log();console.log(stop?'DURDU':'BİTTİ',(Date.now()-t0)/1000|0,'sn');});
