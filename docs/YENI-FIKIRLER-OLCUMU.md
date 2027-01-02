@@ -111,6 +111,6 @@ Ekim – Aralık 2026, 1.536 koşu, 362 altılı, yalnız 1 Ekim'den önceki gü
 | 1200 TL | 56 · 170 | 68 · 172 | 64 · 180 | 69 · 185 | 70 · 193 | 72 · 191 |
 | **Toplam** | 192 · 704 | **207** · 696 | 196 · 702 | 216 · 754 | 220 · 777 | **232 · 780** |
 
-Kapı kuralı hiçbir bütçede düşüş istemediği için **takıldı**: tek kuponda 6/6 üç bütçede (100, 300, 600 TL), 5/6+ dört bütçede düştü. İki kuponda 6/6 hiçbir bütçede düşmedi, 5/6+ yalnız 100 TL'de 86 → 84 oldu. Yayın kullanıcının kararını bekler. Yabancı değişmedi.
+Kapı kuralı hiçbir bütçede düşüş istemediği için **takıldı**: tek kuponda 6/6 üç bütçede (100, 300, 600 TL), 5/6+ dört bütçede düştü. İki kuponda 6/6 hiçbir bütçede düşmedi, 5/6+ yalnız 100 TL'de 86 → 84 oldu. Kullanıcı 6/6 ve birinci at düşüşünü görüp 2027-01-02'de yayını onayladı ("Devam et bitir yayınla"). Yabancı değişmedi.
 
 **109 zayıf işaret birlikte:** bu turun bütün sayısal işaretlerini tek ağaç modeline vermek seçim döneminde çapraz ölçümde ilk-1'i 36,10 → 35,95 yaptı. Bülten ve sonuç dosyalarında birleşince ortaya çıkan gizli bir bilgi de görünmüyor.
