@@ -6,20 +6,26 @@ Bu belge sistemin bağlayıcı sözleşmesidir. Çekirdek modüllerde (`parser`,
 puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartnamesi** bölümünde
 özeti görünür.
 
-## 0. Canlı karar yolu (v377.0)
+## 0. Canlı karar yolu (v380.0)
 
 1. **Olasılık.** AGF yayınlanmış koşuda atın kazanma olasılığı
    `softmax(üs × ln(AGF payı) + LightGBM ağaçları + bilgi katmanı)` ile bulunur (`lib/win-probability.js`,
    `lib/win-model.js`). Üs yerlide 1, yabancıda 0,815'tir (favori şişkinliği düzeltmesi). PUAN, Model % ve sıra bu
    olasılıktan gelir. AGF yoksa olasılık yazılmaz; sıra aşağıdaki 3. bölümün puanıyla kurulur.
    **Yerlide** bu olasılığın yerine uzun geçmiş katmanı geçer (`lib/long-history.js`):
-   `softmax(ln(AGF payı) + 0,6 × ağaçlar + 0,2 × doğrusal model + 0,3 × gidişat ağı)`. Girdiler v364 ölçütleri, atın son 8 koşusu, isim
+   `softmax(ln(AGF payı) × (1 − 0,46 × altılı zorluğu) + 0,50 × ağaçlar + 0,66 × gidişat ağı + 0,07 × ln(1 + son galibiyet farkı) + 0,11 × az tanınma)`. Girdiler v364 ölçütleri, atın son 8 koşusu, isim
    oranları, AGF üstü dereceler, kendi handikap puanımız ve start kulvarıdır (`lib/own-handicap.js`, v368); ayrıca bütün
    derecelerin birlikte çözüldüğü zincir puanı, taze kulvar yanlılığı, atın geçen koşusundaki kulvar şansı ve son
    rakiplerinin sonradan yaptığıdır (`lib/chain-rating.js`, v370). Kart işaretleri (`lib/card-signals.js`, v376) bültende yazan cinsiyeti,
    aynı sahibin ikinci atını, aradan sonraki kaçıncı koşu olduğunu ve hipodromda favorinin tutma oranını ekler.
    Gidişat ağı (`lib/form-sequence.js`, v377) atın son 8 koşusunu sırayla okuyan, 6 tohumlu küçük bir sinir ağıdır; bültendeki
    "DS" (dışarıdan start) işaretini ve kendi gücümüzün sırasını da görür.
+   Koşu içi konum (`lib/running-position.js`, v378) geçmiş koşuların resmî sonuç PDF'inde yazan "Son 800" sürelerinden atın önde mi
+   geriden mi gittiğini, nasıl kazandığını ve bu hipodromdaki geçmişini iki sese de ekler. Günlük görev süreleri arşive yazar
+   (`results.last800`, `lib/tjk-pdf.js`); süre yazmayan koşu konum üretmez, koşulacak koşu için konum söylenmez.
+   Gözden kaçan at (`lib/overlooked-horse.js`, v379): atın son galibiyetini kaç boy farkla aldığı, kendi gücümüzün belirsizliğinin
+   sahadaki sırası (az tanınan at) ve altılının öteki beş ayağının ortalama zorluğu (AGF entropisi, ortalamadan farkı). Zor altılıda
+   halkın payı az, kolay altılıda çok sayılır. Altılı, kuponun okuduğu plandan okunur; bir ayağının AGF'si yoksa düzeltme yapılmaz.
    Hesaplanamazsa v364 olasılığı kalır.
    **Kart kilidi** (`lib/card-lock.js`, v372): uygulama sürümü gün içinde değişirse kart ilk sürümün hesabıyla kalır,
    `p = p_ilk × (AGF payı / ilk AGF payı)^üs`, toplam 1'e bölünür. İlk analiz ve kupon kuralı değişmez.

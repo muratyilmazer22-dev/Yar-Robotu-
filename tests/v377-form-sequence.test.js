@@ -60,7 +60,7 @@ test('yayınlanan ağ: katmanlar eksiksiz, sütunları modelin sütunlarıdır; 
   for (const { model } of [data, exam]) {
     assert.equal(model.net.center.length, history.COLUMNS.length + sequence.EXTRAS.length);
     assert.equal(model.net.seeds.length, 6);
-    assert.deepEqual(model.weights, { trees: 0.6, line: 0.2, net: 0.3 });
+    assert.deepEqual(model.weights, { trees: 0.5, net: 0.66, pool: 0.46, lastWin: 0.07, doubt: 0.11 });
     for (const seed of model.net.seeds) assert.deepEqual(Object.keys(seed).sort(), [...sequence.LAYERS].sort());
   }
   const { net } = data.model;

@@ -139,7 +139,7 @@ test('günlük içe aktarma yalnız yeni veya daha zengin kaydı yazar; prova hi
     if (url === csvUrl('GunlukYarisSonuclari', '2026-12-06', 'Adana')) return RESULT;
     return url === csvUrl('GunlukYarisProgrami', '2026-12-06', 'Adana') ? PROGRAM : null;
   };
-  const options = { startDate: '2026-12-06', endDate: '2026-12-06', store: cloud.store, fetchText, cities: ['Adana', 'İzmir'] };
+  const options = { startDate: '2026-12-06', endDate: '2026-12-06', store: cloud.store, fetchText, fetchBytes: async () => null, cities: ['Adana', 'İzmir'] };
   // Günler yerleşik dosyada da olabileceği için yazılan sayı yerine kayıt içeriği denetlenir.
   assert.equal((await importArchive({ ...options, dryRun: true })).writtenRaces, 0);
   assert.equal(cloud.rows.size, 0);

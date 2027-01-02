@@ -9,14 +9,26 @@ const { parseResults } = require('./foreign-cards');
 
 const PARALLEL = 8;
 
-// Bir koşusu eksik toplantı hiç alınmaz: altılının ayakları kayar, başka bir altılı ölçülürdü.
-function readMeeting({ programCsv, resultCsv, date, city }) {
+const rowOf = (race, date, city) => ({ city, race_date: date, race_no: Number(race.raceNo), program: race.program, results: race.results });
+
+// Uzun geçmişin eğitimi (v380): toplantının okunabilen HER koşusu. Berabere bitiş geçmiştir; "numara şüphesi" burada yersizdir,
+// çünkü numara zaten programdan isimle doğrulandı. Okunamayan koşu tek başına düşer, günün öteki koşuları kalır. Ağustos ve Ekim
+// 2023'te iki günün program dosyasında form sütununa karışan `<font>` etiketi atılır: ayrıştırıcı o atları atlıyordu.
+const HISTORY_ACCEPTS = Object.freeze(['winner_count_invalid', 'finish_order_numbering_suspected']);
+function readHistory({ programCsv, resultCsv, last800, date, city }) {
+  return buildMeeting({ programCsv: programCsv.replace(/<[^<>]*>/g, ''), resultCsv, last800, date, city, accept: HISTORY_ACCEPTS })
+    .filter((race) => race.results.runners.some((horse) => Number(horse.finishPosition) === 1))
+    .map((race) => rowOf(race, date, city));
+}
+
+// Kupon ölçümü: bir koşusu eksik toplantı hiç alınmaz; altılının ayakları kayar, başka bir altılı ölçülürdü.
+function readMeeting({ programCsv, resultCsv, last800, date, city }) {
   const program = parser.parseRacesDetailed(programCsv).races;
-  const races = buildMeeting({ programCsv, resultCsv, date, city });
+  const races = buildMeeting({ programCsv, resultCsv, last800, date, city });
   if (!program.length || races.length !== program.length) return null;
   const key = `${date}|${city}`;
   return {
-    rows: races.map((race) => ({ city, race_date: date, race_no: Number(race.raceNo), program: race.program, results: race.results })),
+    rows: races.map((race) => rowOf(race, date, city)),
     payouts: Object.fromEntries(Object.entries(parseResults(resultCsv).payouts).map(([last, payout]) => [`${key}|${last}`, payout])),
     apprentices: { [key]: Object.fromEntries(program.map((race) => [race.no, race.horses.filter((horse) => / AP$/.test(String(horse.jockey).trim())).map((horse) => Number(horse.number ?? horse.no))])) }
   };
@@ -49,4 +61,4 @@ async function loadDomesticMeetings({ from, to, cities = TURKISH_COURSE_NAMES, f
   return { data, failed: failed.sort(), waiting: waiting.sort() };
 }
 
-module.exports = { readMeeting, loadDomesticMeetings };
+module.exports = { readMeeting, readHistory, loadDomesticMeetings };

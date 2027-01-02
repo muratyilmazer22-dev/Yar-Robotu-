@@ -1,4 +1,4 @@
-# KURULUM VE KURTARMA (v377.0)
+# KURULUM VE KURTARMA (v380.0)
 
 Bu depo **tek başına çalışır**: GitHub'dan indirilen (ZIP veya `git clone`) her sürüm, OpenHands
 veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağımlılığı yoktur.
@@ -12,7 +12,7 @@ veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağıml�
 | Bülten ayrıştırıcı | `parser.js` | TJK program/sonuç/bülten → JSON (deterministik) |
 | Birim fiyat | `lib/unit-price.js` | Yerli **1,25 TL** / yabancı **1,00 TL** otomatik |
 | Olasılık motoru | `lib/win-probability.js` + `lib/win-model.js` | AGF + LightGBM + bilgi tabanı → kalibre kazanma olasılığı |
-| Uzun geçmiş (yerli) | `lib/long-history.js` + `lib/own-handicap.js` + `lib/chain-rating.js` + `lib/card-signals.js` + `lib/form-sequence.js` + `lib/long-history-data.js` | Beş yıllık resmî arşivle eğitilmiş ikinci olasılık; üç ayda bir `npm run history:train` |
+| Uzun geçmiş (yerli) | `lib/long-history.js` + `lib/own-handicap.js` + `lib/chain-rating.js` + `lib/card-signals.js` + `lib/form-sequence.js` + `lib/running-position.js` + `lib/overlooked-horse.js` + `lib/long-history-data.js` | Beş yıllık resmî arşivle eğitilmiş ikinci olasılık; üç ayda bir `npm run history:train` |
 | Bilgi tabanı | `lib/race-knowledge.js` + `lib/race-knowledge-data.js` | Arşivden sayılmış yarış dinamikleri; girilen her sonuçla büyür |
 | Destek puanı | `scoring.js`, `lib/live-chain.js` | Ölçüt puanları ve robot katmanları; AGF yoksa sıra buradan gelir |
 | Kupon | `lib/free-single.js` (300 TL'nin altı), `lib/value-ladder.js` (300 TL ve üstü) | En yüksek 6/6 ihtimali; KURAL A yalnız 300 TL'den başlayarak |

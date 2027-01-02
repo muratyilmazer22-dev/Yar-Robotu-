@@ -108,6 +108,51 @@ Yerli model değişti (`lib/form-sequence.js`); λ aynı kaldı, çünkü harcam
 
 6/6 toplamı düştü, 5/6+ arttı; ayrıntı: [`GIDISAT-AGI-OLCUMU.md`](GIDISAT-AGI-OLCUMU.md). Yabancı değişmedi.
 
+## Yeni olasılıkla yenileme (v378.0 adayı)
+Yerli model değişti (`lib/running-position.js`); λ aynı kaldı. v378 yayınlanmadı (yerli, Temmuz 2024 – Eylül 2026, 2.896 altılı, 6/6 · 5/6+, ortalama harcama). v377 sütunu aynı kodla yeniden ölçüldü ve yukarıdaki kayıttan birkaç altılı farklı çıktı; kıyas bu yüzden yalnız bu tablonun içinde yapılmalıdır.
+
+| Bütçe | Tek kupon, v377 | Tek kupon, v378 | İki kupon, v377 | İki kupon, v378 |
+|---|---|---|---|---|
+| 100 TL | 164 · 753 (98) | 163 · 758 (98) | 187 · 836 (102) | 191 · 832 (103) |
+| 150 TL | 207 · 865 (149) | 199 · 884 (149) | 225 · 956 (154) | 240 · 969 (155) |
+| 180 TL | 229 · 946 (180) | 227 · 959 (180) | 253 · 1.037 (185) | 258 · 1.015 (186) |
+| 300 TL | 292 · 1.076 (298) | 294 · 1.092 (298) | 328 · 1.226 (306) | 350 · 1.236 (308) |
+| 600 TL | 412 · 1.349 (596) | 413 · 1.358 (596) | 470 · 1.489 (612) | 486 · 1.481 (617) |
+| 1200 TL | 540 · 1.646 (1.190) | 555 · 1.648 (1.191) | 641 · 1.782 (1.217) | 643 · 1.773 (1.223) |
+| **Toplam** | 1.844 · 6.635 | 1.851 · 6.699 | 2.104 · 7.326 | 2.168 · 7.306 |
+
+İki kuponun 6/6 toplamı arttı (z 2,4), 5/6+ değişmedi (z -0,5); ayrıntı: [`SON-800-OLCUMU.md`](SON-800-OLCUMU.md). Yabancı değişmedi.
+
+## Yeni olasılıkla yenileme (v380.0 adayı)
+Yerli model kayıp yarış günleriyle yeniden eğitildi (`docs/YENI-FIKIRLER-OLCUMU.md`); paylar ve λ aynı kaldı. Karttaki sayılar bu tablodandır (yerli, Temmuz 2024 – Eylül 2026, 2.896 altılı, 6/6 · 5/6+, ortalama harcama).
+
+| Bütçe | Tek kupon, v377 | Tek kupon, v380 | İki kupon, v377 | İki kupon, v380 |
+|---|---|---|---|---|
+| 100 TL | 164 · 753 (98) | 169 · 785 (97) | 187 · 836 (102) | 197 · 873 (106) |
+| 150 TL | 207 · 865 (149) | 218 · 908 (149) | 225 · 956 (154) | 256 · 985 (159) |
+| 180 TL | 229 · 946 (180) | 243 · 975 (180) | 253 · 1.037 (185) | 284 · 1.062 (191) |
+| 300 TL | 292 · 1.076 (298) | 290 · 1.106 (297) | 328 · 1.226 (306) | 362 · 1.258 (316) |
+| 600 TL | 412 · 1.349 (596) | 408 · 1.399 (595) | 470 · 1.489 (612) | 511 · 1.535 (630) |
+| 1200 TL | 540 · 1.646 (1.190) | 558 · 1.669 (1.189) | 641 · 1.782 (1.217) | 675 · 1.799 (1.244) |
+| **Toplam** | 1.844 · 6.635 | 1.886 · 6.842 | 2.104 · 7.326 | 2.285 · 7.512 |
+
+İki kupon 6/6 z 4,8, 5/6+ z 3,2; harcama ortalama %2,7 arttı. Yabancı değişmedi.
+
+## Yeni olasılıkla yenileme (v379.0 adayı)
+Yerli model değişti (`lib/overlooked-horse.js`, ağın payı); λ aynı kaldı. v379 yayınlanmadı (yerli, Temmuz 2024 – Eylül 2026, 2.896 altılı, 6/6 · 5/6+, ortalama harcama).
+
+| Bütçe | Tek kupon, v377 | Tek kupon, v379 | İki kupon, v377 | İki kupon, v379 |
+|---|---|---|---|---|
+| 100 TL | 164 · 753 (98) | 179 · 769 (97) | 187 · 836 (102) | 197 · 857 (105) |
+| 150 TL | 207 · 865 (149) | 211 · 904 (149) | 225 · 956 (154) | 249 · 988 (157) |
+| 180 TL | 229 · 946 (180) | 226 · 960 (180) | 253 · 1.037 (185) | 278 · 1.045 (189) |
+| 300 TL | 292 · 1.076 (298) | 300 · 1.085 (298) | 328 · 1.226 (306) | 365 · 1.257 (313) |
+| 600 TL | 412 · 1.349 (596) | 415 · 1.367 (595) | 470 · 1.489 (612) | 490 · 1.516 (626) |
+| 1200 TL | 540 · 1.646 (1.190) | 555 · 1.652 (1.189) | 641 · 1.782 (1.217) | 647 · 1.799 (1.242) |
+| **Toplam** | 1.844 · 6.635 | 1.886 · 6.737 | 2.104 · 7.326 | 2.226 · 7.462 |
+
+İki kupon 6/6 z 3,6, 5/6+ z 2,7; harcama ortalama %2 arttı. Yabancı değişmedi.
+
 ## Sınırlar
 - Kuponların biri yatırılmazsa ölçülen kazanç kalmaz.
 - Tek kuponun tutup parçalının yattığı altılılar vardır.

@@ -1,6 +1,34 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v377.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v380.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v380.0 — KAYIP YARIŞ GÜNLERİ (yalnız yerli), 2027-01-02
+- **İstek.** Kullanıcı "gördüklerimiz dışında göremediklerimizi araştır" dedi, bulguyu gördükten sonra "v380 adayını hazırla" dedi. v379.0'ın üstüne kurulur; v378.0 ve v379.0 ayrıca yayınlanmadı, değişiklikleri bu sürümle canlıya geçer.
+- **Hata.** Uzun geçmişin eğitimi, tek koşusu onaylanmayan yarış gününü bütünüyle atlıyordu (berabere bitiş, yersiz "numara şüphesi", programa karışan `<font>` etiketi, okunamayan at satırı). Atların %3,5'inin son koşusu modelde eksikti.
+- **Ne değişti.** Eğitim artık `readHistory` ile günün okunabilen her koşusunu alır: 167 yarış günü, 1.305 koşu geri geldi (33.132 → 34.437; eğitim satırı 31.523 → 32.684). Berabere biten ya da pisti yazmayan koşu yalnız geçmiştir. Yerli model yeniden eğitildi; paylar, işaretler, kupon kuralı, yabancı ve çekirdek dosyalar aynı. Kör kupon ölçümü ve arşive yazan günlük görev eski kuralındadır: berabere biten koşu canlı arşive yine yazılmaz, sonraki eğitimde geçmişe girer.
+- **Uzun ölçüm (v377 → v380).** Doğrulama 2024-07 – 2027-01, 15.229 koşu: log kaybı 1,7361 → 1,7248 (z 10,0), ilk-1 %36,35 → 36,69 (z 1,7), ilk-3 %70,85 → 71,32 (z 2,7). 3.240 altılı, altı bütçe toplamı, 6/6 · 5/6+: tek kupon 2.023→2.080 (z 1,3) · 7.312→7.514 (z 2,9), iki kupon 2.304→2.505 (z 5,1) · 8.061→8.265 (z 3,3; harcama %2,6 fazla). Son üç ayda ilk-1 %34,8 → 34,3.
+- **Resmî kör kapı (362 altılı).** ilk-1 %34,8 → 34,2, ilk-3 %68,1 → 67,6; altı bütçe toplamı 6/6 · 5/6+ tek kupon 192→196 · 704→702, iki kupon 216→232 · 754→780. Tek kuponda 100 TL 6/6 16→13, 300 TL 31→29, 600 TL 47→46 düştüğü için **kapı kuralı takıldı**. Kullanıcı 6/6 ve birinci at düşüşünü görüp 2027-01-02'de yayını onayladı ("Devam et bitir yayınla").
+- **Değerli at listesi** yeniden ölçüldü: 18.200 bahis, %21,5 kazandı, 1 TL'ye 1,13 TL (1,09-1,17). **Parçalı kupon** kartı 180 TL: 243→284 · 975→1.062.
+- **Ayrıntı ve kapı.** [`YENI-FIKIRLER-OLCUMU.md`](YENI-FIKIRLER-OLCUMU.md) "Kayıp yarış günleri", `tests/v380-lost-race-days.test.js`.
+
+## v379.0 (ayrıca yayınlanmadı, v380.0 ile) — GÖZDEN KAÇAN AT (yalnız yerli), 2027-01-02
+- **İstek.** Kullanıcı "kazanan atlar ile bizim kurgudaki kaybeden atlar arasındaki farklılıkları bul" dedi, bulguyu gördükten sonra "v379 adayını hazırla" dedi. v378.0'ın üstüne kurulur; v378.0 ayrıca yayınlanmadı.
+- **Ne değişti.** Yerli olasılıkta gidişat ağının payı 0,3'ten 0,66'ya çıktı, doğrusal model silindi, ağaç 0,6'dan 0,5'e indi. `lib/overlooked-horse.js` üç işaret ekler: atın son galibiyetini kaç boyla aldığı, az tanınan at, altılının öteki ayaklarının zorluğu (zor altılıda halkın payı az, kolayda çok sayılır). Kupon ve zorluk aynı altılı planını okur (`script.js` `poolPlanOf`). Kupon kuralı, yabancı ve çekirdek dosyalar değişmedi.
+- **Uzun ölçüm (v377 → v379).** Doğrulama 2024-07 – 2027-01, 15.229 koşu: log kaybı 1,7361 → 1,7278 (z 8,8), ilk-1 %36,35 → 36,60, ilk-3 %70,85 → 71,18 (z 2,1). 3.240 altılı, altı bütçe toplamı, 6/6 · 5/6+: tek kupon 2.023→2.086 · 7.312→7.407, iki kupon 2.304→2.445 (z 4,0) · 8.061→8.207 (z 2,7). Son üç ayda ilk-1 %34,8 → 34,0.
+- **Değerli at listesi** yeniden ölçüldü: 18.137 bahis, %21,4 kazandı, 1 TL'ye 1,14 TL (1,10-1,18).
+- **Resmî kör kapı (362 altılı).** ilk-1 %34,8 → 34,4, ilk-3 %68,1 → 67,8; altı bütçe toplamı 6/6 · 5/6+ tek kupon 192→207 · 704→696, iki kupon 216→220 · 754→777. 100 TL 6/6 16→11, 150 TL 21→20 düştüğü için **kapı kuralı takıldı**; yayın kullanıcının kararını bekler.
+- **Bulunan veri hatası.** Uzun geçmişin eğitimi, bir koşusu onaylanmayan toplantıyı bütünüyle atlıyordu; v380.0 adayında düzeltildi.
+- **Aynı gün denenen öteki fikirler** (200'den fazla, hiçbiri alınmadı): [`YENI-FIKIRLER-OLCUMU.md`](YENI-FIKIRLER-OLCUMU.md).
+- **Ayrıntı ve kapı.** [`KAZANAN-FARKI-OLCUMU.md`](KAZANAN-FARKI-OLCUMU.md), `tests/v379-overlooked-horse.test.js`.
+
+## v378.0 (ayrıca yayınlanmadı, v380.0 ile) — KOŞU İÇİ KONUM: SON 800 (yalnız yerli), 2027-01-02
+- **İstek.** Kullanıcı "kazanan atların bir özelliğini göremiyoruz, neyi atlıyoruz" diye sordu, bulguyu gördükten sonra "v378 adayını hazırla" dedi.
+- **Ne değişti.** Resmî sonuç PDF'inde yazan, CSV'de olmayan "Son 800" süreleri okunur (`lib/tjk-pdf.js`), günlük görev arşive yazar (`results.last800`). `lib/running-position.js` bunlardan atın önde mi geriden mi gittiğini, nasıl kazandığını ve hipodromdaki geçmişini çıkarır: uzun geçmiş modeline 19 sütun. Ağaçlar, doğrusal model ve ağ yeniden eğitildi; paylar, kupon kuralı, yabancı ve çekirdek dosyalar değişmedi. Telefondaki arşiv kopyası bir kez yenilenir.
+- **Uzun ölçüm (v377 → v378, uygulamadaki sütunlarla).** Doğrulama 2024-07 – 2027-01, 15.229 koşu: log kaybı 1,7361 → 1,7331 (z 5,2), ilk-1 %36,35 → 36,33, ilk-3 %70,85 → 71,21 (z 2,7). 3.240 altılı, altı bütçe toplamı, 6/6 · 5/6+: tek kupon 2.023→2.044 · 7.312→7.369, iki kupon 2.304→2.368 (z 2,3) · 8.061→8.047.
+- **Değerli at listesi** yeniden ölçüldü: 16.614 bahis, %21,2 kazandı, 1 TL'ye 1,13 TL (1,09-1,17).
+- **Yavaş hafıza uyarısı.** Kullanıcı "Tarayıcı hafızası yavaş yazıyor…" yazısını bildirdi. Uyarıyı yavaş yazma değil, analizin ekranı 8 saniyeden uzun kilitlemesi ya da telefonun uyuması çıkarıyordu ve kayıt bitince de ekranda kalıyordu (45 MB'lık hafıza, dört kat yavaşlatılmış Chromium: kayıt 1,4 sn). Artık yalnız sekmenin çalıştığı süre sayılır, kayıt bitince yerine "Kayıt tamamlandı" yazar; uyuyan telefonda süren kayıt da iptal edilmez (`tests/v378-memory-write-notice.test.js`).
+- **Resmî kör kapı (362 altılı).** ilk-1 %34,8 → 34,1, ilk-3 %68,1 → 67,9; altı bütçe toplamı 6/6 · 5/6+ tek kupon 192→205 · 704→691, iki kupon 216→213 · 754→756. **Kapı kuralı takıldı**; yayın kullanıcının kararını bekler.
+- **Ayrıntı ve kapı.** [`SON-800-OLCUMU.md`](SON-800-OLCUMU.md), `tests/v378-running-position.test.js`. Aynı gün bulunan, henüz uygulamada olmayan paket (ağın payı + üç işaret): [`KAZANAN-FARKI-OLCUMU.md`](KAZANAN-FARKI-OLCUMU.md).
 
 ## v377.0 — GİDİŞAT AĞI: AT İSABETİ (yalnız yerli), 2027-01-01
 - **İstek.** Kullanıcı daha önce denenmemiş yeniliklerle at isabetinin artmasını istedi ("resimdeki 7 farkı bul" gibi) ve "aday geçerse otomatik canlıya alalım" dedi.

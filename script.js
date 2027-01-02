@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v377.0";
+const APP_VERSION = "v380.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -596,7 +596,8 @@ const ARCHIVE_CACHE_STORE = "snapshot";
 const ARCHIVE_CACHE_KEY = "domestic";
 // v351: 3 = resmî CSV'lerden yeniden kurulan arşiv; eski önbellekteki kaymış numaralar kullanılmaz.
 // v373: 4 = satırda yaş grubu ve ırk (`ageGroup`) var; eski kopyada yoktu, güç puanı eksik kuruluyordu.
-const ARCHIVE_CACHE_VERSION = 4;
+// v378: 5 = satırda Son 800 (`results.last800`) var.
+const ARCHIVE_CACHE_VERSION = 5;
 const ARCHIVE_CACHE_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 let archiveCacheDbPromise = null;
 function openArchiveCacheDatabase() {
@@ -1186,6 +1187,10 @@ const MEMORY_WRITE_SLOW_NOTICE_MS = 8000;
 // watchdog is aborted and reported; the old 45 s deadline rejected legitimate large memories.
 const MEMORY_WRITE_GIVE_UP_MS = 180000;
 const MEMORY_WRITE_COALESCE_MS = 120;
+// Bekleme, sekmenin gerçekten çalıştığı süreyle sayılır: analiz ekranı kilitlerken ya da telefon uykudayken
+// geçen süre yavaş yazma değildir; eskiden o süre yüzünden kayıt bitmişken bile uyarı çıkıyordu.
+const MEMORY_WRITE_TICK_MS = 1000;
+const MEMORY_WRITE_SLOW_TEXT = "Tarayıcı hafızası yavaş yazıyor; kayıt sürüyor ve korunuyor, sayfayı kapatmayın.";
 let lastLocalWriteToken = null;
 let localWriteTimer = null;
 let localWriteDirty = false;
@@ -1247,16 +1252,17 @@ function writeLocalState({ refreshViews = true } = {}) {
       let transactionRef = null;
       const token = `w-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
       const revisionAtWrite = localStateRevision;
-      let slowNoticeId = null;
-      let giveUpId = null;
-      const clearTimers = () => {
-        window.clearTimeout(slowNoticeId);
-        window.clearTimeout(giveUpId);
-      };
+      let waitTimer = null;
+      let waitedMs = 0;
+      let tickedAt = performance.now();
+      let slowNoticeShown = false;
       const finish = (saved) => {
         if (settled) return;
         settled = true;
-        clearTimers();
+        window.clearInterval(waitTimer);
+        // Uyarı ekranda kalmaz: kayıt bitince yerine sonucu yazar (başarısızlığı `onabort` söyler).
+        const notice = $("ogrenmeLogAlani");
+        if (saved && slowNoticeShown && notice?.textContent === MEMORY_WRITE_SLOW_TEXT) showMessage(notice, "Kayıt tamamlandı; sayfayı kapatabilirsiniz.", "success");
         if (saved && mergedState) {
           // Assigning the merged state is enough to know whether another tab contributed:
           // the merge only ran when the stored copy was not our own last write.
@@ -1274,14 +1280,18 @@ function writeLocalState({ refreshViews = true } = {}) {
         }
         resolve(saved);
       };
-      slowNoticeId = window.setTimeout(() => {
-        if (!settled) showMessage($("ogrenmeLogAlani"), "Tarayıcı hafızası yavaş yazıyor; kayıt sürüyor ve korunuyor, sayfayı kapatmayın.", "warning");
-      }, MEMORY_WRITE_SLOW_NOTICE_MS);
-      giveUpId = window.setTimeout(() => {
-        if (settled) return;
-        try { transactionRef?.abort(); } catch { /* The abort handler reports the failure. */ }
-        finish(false);
-      }, MEMORY_WRITE_GIVE_UP_MS);
+      waitTimer = window.setInterval(() => {
+        const now = performance.now();
+        waitedMs += Math.min(now - tickedAt, MEMORY_WRITE_TICK_MS * 1.5);
+        tickedAt = now;
+        if (waitedMs >= MEMORY_WRITE_GIVE_UP_MS) {
+          try { transactionRef?.abort(); } catch { /* The abort handler reports the failure. */ }
+          finish(false);
+        } else if (waitedMs >= MEMORY_WRITE_SLOW_NOTICE_MS && !slowNoticeShown) {
+          slowNoticeShown = true;
+          showMessage($("ogrenmeLogAlani"), MEMORY_WRITE_SLOW_TEXT, "warning");
+        }
+      }, MEMORY_WRITE_TICK_MS);
       try {
         const transaction = stateDb.transaction("app", "readwrite");
         transactionRef = transaction;
@@ -3342,9 +3352,21 @@ function scoreRace(race, options = {}) {
   scoreCache.set(race, finalRanked);
   return finalRanked;
 }
-// Puanlamanın okuduğu koşu bağlamı (tarih, pist, satış koşusu, tuzak favori, uzun ara). Yeni analiz
+// Bültendeki altılılar: [{ start, ordinal }]. Kupon ve altılı zorluğu (lib/overlooked-horse.js) aynı planı okur.
+function poolPlanOf(races, input) {
+  const sortedRaces = [...races].sort((a, b) => a.no - b.no);
+  if (typeof window.CouponOptimizer.getPoolPlan !== "function") {
+    return window.CouponOptimizer.getPoolStarts(sortedRaces, input).map((start, index) => ({ start, ordinal: index + 1 }));
+  }
+  // Okunmayan koşular yerini korur: altılı, bültende yazmayan başka bir altı koşuya kaydırılmaz.
+  const { normalizer } = omniSplitFor(input);
+  const absent = normalizer ? window.RaceBulletinNormalizer.absentRaces(normalizer.report).filter((no) => !sortedRaces.some((race) => race.no === no)) : [];
+  const poolRaces = absent.length ? [...sortedRaces, ...absent.map((no) => ({ no, horses: [] }))].sort((a, b) => a.no - b.no) : sortedRaces;
+  return window.CouponOptimizer.getPoolPlan(poolRaces, normalizer?.report.changed ? normalizer.pools : input);
+}
+// Puanlamanın okuduğu koşu bağlamı (tarih, pist, altılının öteki ayakları, satış koşusu, tuzak favori, uzun ara). Yeni analiz
 // ve kayıttan geri yükleme aynı adımı kullanır; yenilenen sayfada puan ve kupon değişmez.
-function prepareRacesForScoring(races, { venue, date, text }) {
+function prepareRacesForScoring(races, { venue, date, text, input = text }) {
   races.forEach((race) => {
     race.date = race.date || date;
     if (venue.city) race.city = String(venue.city).slice(0, 80);
@@ -3352,6 +3374,9 @@ function prepareRacesForScoring(races, { venue, date, text }) {
     if (venue.countryCode) race.countryCode = venue.countryCode;
   });
   window.RaceForeignRace?.markMorningLine?.(races);
+  // Tek başına puanlanan koşunun (geriye dönük sonuç) altılısı bilinmez; düzeltme yapılmaz.
+  const difficulties = input && window.RaceErrorBoundary?.guard("poolDifficulty", () => window.RaceOverlookedHorse?.difficultiesOf(races, poolPlanOf(races, input).map(({ start }) => start)) || null, null) || null;
+  races.forEach((race) => { race.poolDifficulty = difficulties?.get(Number(race.no)) ?? null; });
   for (const race of races) {
     const field = Array.isArray(race.horses) ? race.horses : [];
     try {
@@ -5255,14 +5280,7 @@ function couponContext() {
     if (venue.countryCode) race.countryCode = venue.countryCode;
   });
   const sortedRaces = [...parsed.races].sort((a, b) => a.no - b.no);
-  // Okunmayan koşular yerini korur: altılı, bültende yazmayan başka bir altı koşuya kaydırılmaz.
-  const { normalizer } = omniSplitFor(input);
-  const absent = normalizer ? window.RaceBulletinNormalizer.absentRaces(normalizer.report).filter((no) => !sortedRaces.some((race) => race.no === no)) : [];
-  const poolRaces = absent.length ? [...sortedRaces, ...absent.map((no) => ({ no, horses: [] }))].sort((a, b) => a.no - b.no) : sortedRaces;
-  const poolText = normalizer?.report.changed ? normalizer.pools : input;
-  const poolPlan = typeof window.CouponOptimizer.getPoolPlan === "function"
-    ? window.CouponOptimizer.getPoolPlan(poolRaces, poolText)
-    : window.CouponOptimizer.getPoolStarts(sortedRaces, input).map((start, index) => ({ start, ordinal: index + 1 }));
+  const poolPlan = poolPlanOf(sortedRaces, input);
   if (!poolPlan.length) {
     return { error: "Bültenden altılı başlangıç koşusu belirlenemedi." };
   }
@@ -6083,7 +6101,7 @@ async function runAnalysis(onProgress) {
     setTab("analiz");
     return;
   }
-  prepareRacesForScoring(parsed.races, { venue, date: couponDate, text: bulletinText });
+  prepareRacesForScoring(parsed.races, { venue, date: couponDate, text: bulletinText, input });
   parsed.races.forEach((race) => { race.externalSignals = null; race.bulletinId = activeBulletinId; });
   lastParsedRaces = parsed.races;
   lastOmniSummary = window.RaceErrorBoundary?.guard("omniAttach", () => window.RaceOmniPaste?.attachToRaces?.(parsed.races, omni, { raceDate: couponDate }), null) || null;
