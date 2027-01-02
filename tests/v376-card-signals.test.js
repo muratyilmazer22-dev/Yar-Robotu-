@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const signals = require('../lib/card-signals');
 const history = require('../lib/long-history');
+const sequence = require('../lib/form-sequence');
 const data = require('../lib/long-history-data');
 const parser = require('../parser');
 const { entryOf } = require('../scripts/long-history/data');
@@ -111,8 +112,7 @@ test('yayınlanan tablo geri açılınca aynı satırı verir; sonra gelen koşu
 test('canlı model bu sütunları kullanır; bültende yazan cinsiyet olasılığı gerçekten etkiler', () => {
   const first = history.COLUMNS.indexOf(signals.COLUMNS[0]);
   assert.deepEqual(history.COLUMNS.slice(first, first + signals.COLUMNS.length), signals.COLUMNS);
-  assert.equal(data.model.linear.length, history.COLUMNS.length);
-  assert.equal(data.model.linear[history.COLUMNS.indexOf('month')], 0, 'ay koşunun sabitidir, doğrusal modele girmez');
+  assert.equal(data.model.net.center.length, history.COLUMNS.length + sequence.EXTRAS.length);
   assert.ok(data.model.trees.filter((tree) => tree.some((node) => node.length === 4 && node[0] >= first && node[0] < first + signals.COLUMNS.length)).length > 200);
   const rows = normalizeArchiveRows(loadBacktestRows({ scope: 'domestic' }));
   const last = rows.reduce((day, row) => (row.race_date > day ? row.race_date : day), '');

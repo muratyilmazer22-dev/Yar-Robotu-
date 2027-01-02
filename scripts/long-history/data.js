@@ -11,6 +11,7 @@ const history = require('../../lib/long-history');
 const { sexOf } = require('../../lib/card-signals');
 const { nameKey } = require('../../lib/race-knowledge');
 const parser = require('../../parser');
+const optimizer = require('../../lib/coupon-optimizer');
 
 const FIELDS = ['name', 'agf', 'form', 'last6', 's20', 'handicapPoints', 'weight', 'weightExtra', 'daysSinceLastRace', 'age', 'startStall', 'jockey', 'trainer', 'owner', 'tack', 'sire', 'odds'];
 
@@ -21,7 +22,7 @@ function entryOf(row) {
     date: row.race_date, key: `${row.race_date}|${row.city}|${row.race_no}`, winners,
     race: { no: Number(row.race_no), city: row.city, raceType: String(race.raceType || ''), ageGroup: String(race.ageGroup || ''), distance: race.distance, surface: race.surface, ...(race.last800 ? { last800: race.last800 } : {}) },
     horses: horses.map((horse) => ({
-      number: horse.number, time: horse.time, finish: horse.finish, bestTime: pageTime(horse.bestTime),
+      number: horse.number, time: horse.time, finish: horse.finish, gap: horse.gap, bestTime: pageTime(horse.bestTime),
       ...Object.fromEntries(FIELDS.filter((field) => horse[field] !== undefined).map((field) => [field, horse[field]]))
     }))
   };
@@ -37,6 +38,14 @@ function last800Of(folder, date, city) {
 function last800For(folder, rows) {
   const meetings = [...new Set(rows.map((row) => `${row.race_date}|${row.city}`))].sort();
   return Object.fromEntries(meetings.map((key) => [key, last800Of(folder, ...key.split('|'))]).filter(([, times]) => Object.keys(times).length));
+}
+// Aynı kartların altılı başlangıçları (fixtures/blind/pool-starts.json.gz): canlıdaki okuyucuyla, yarış öncesi programdan.
+function poolStartsFor(folder, rows) {
+  const meetings = [...new Set(rows.map((row) => `${row.race_date}|${row.city}`))].sort();
+  return Object.fromEntries(meetings.map((key) => {
+    const text = fs.readFileSync(path.join(folder, `${key.replace('|', '_')}_P.csv`), 'utf8');
+    return [key, optimizer.getPoolPlan(parser.parseRacesDetailed(text).races.sort((a, b) => a.no - b.no), text).map(({ start }) => start)];
+  }));
 }
 const withLast800 = (rows, times) => rows.map((row) => { const found = times[`${row.race_date}|${row.city}`]?.[row.race_no]; return found ? { ...row, results: { ...row.results, last800: found } } : row; });
 
@@ -107,4 +116,4 @@ function walk(entries, cuts, onRace) {
 
 if (!isMainThread && workerData?.historyFolder) parentPort.postMessage(readFolder(workerData.historyFolder, workerData.names));
 
-module.exports = { loadEntries, entryOf, walk, last800For };
+module.exports = { loadEntries, entryOf, walk, last800For, poolStartsFor };

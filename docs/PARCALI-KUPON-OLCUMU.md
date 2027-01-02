@@ -109,7 +109,7 @@ Yerli model değişti (`lib/form-sequence.js`); λ aynı kaldı, çünkü harcam
 6/6 toplamı düştü, 5/6+ arttı; ayrıntı: [`GIDISAT-AGI-OLCUMU.md`](GIDISAT-AGI-OLCUMU.md). Yabancı değişmedi.
 
 ## Yeni olasılıkla yenileme (v378.0 adayı)
-Yerli model değişti (`lib/running-position.js`); λ aynı kaldı. Karttaki sayılar bu tablodandır (yerli, Temmuz 2024 – Eylül 2026, 2.896 altılı, 6/6 · 5/6+, ortalama harcama). v377 sütunu aynı kodla yeniden ölçüldü ve yukarıdaki kayıttan birkaç altılı farklı çıktı; kıyas bu yüzden yalnız bu tablonun içinde yapılmalıdır.
+Yerli model değişti (`lib/running-position.js`); λ aynı kaldı. v378 yayınlanmadı (yerli, Temmuz 2024 – Eylül 2026, 2.896 altılı, 6/6 · 5/6+, ortalama harcama). v377 sütunu aynı kodla yeniden ölçüldü ve yukarıdaki kayıttan birkaç altılı farklı çıktı; kıyas bu yüzden yalnız bu tablonun içinde yapılmalıdır.
 
 | Bütçe | Tek kupon, v377 | Tek kupon, v378 | İki kupon, v377 | İki kupon, v378 |
 |---|---|---|---|---|
@@ -122,6 +122,21 @@ Yerli model değişti (`lib/running-position.js`); λ aynı kaldı. Karttaki say
 | **Toplam** | 1.844 · 6.635 | 1.851 · 6.699 | 2.104 · 7.326 | 2.168 · 7.306 |
 
 İki kuponun 6/6 toplamı arttı (z 2,4), 5/6+ değişmedi (z -0,5); ayrıntı: [`SON-800-OLCUMU.md`](SON-800-OLCUMU.md). Yabancı değişmedi.
+
+## Yeni olasılıkla yenileme (v379.0 adayı)
+Yerli model değişti (`lib/overlooked-horse.js`, ağın payı); λ aynı kaldı. Karttaki sayılar bu tablodandır (yerli, Temmuz 2024 – Eylül 2026, 2.896 altılı, 6/6 · 5/6+, ortalama harcama).
+
+| Bütçe | Tek kupon, v377 | Tek kupon, v379 | İki kupon, v377 | İki kupon, v379 |
+|---|---|---|---|---|
+| 100 TL | 164 · 753 (98) | 179 · 769 (97) | 187 · 836 (102) | 197 · 857 (105) |
+| 150 TL | 207 · 865 (149) | 211 · 904 (149) | 225 · 956 (154) | 249 · 988 (157) |
+| 180 TL | 229 · 946 (180) | 226 · 960 (180) | 253 · 1.037 (185) | 278 · 1.045 (189) |
+| 300 TL | 292 · 1.076 (298) | 300 · 1.085 (298) | 328 · 1.226 (306) | 365 · 1.257 (313) |
+| 600 TL | 412 · 1.349 (596) | 415 · 1.367 (595) | 470 · 1.489 (612) | 490 · 1.516 (626) |
+| 1200 TL | 540 · 1.646 (1.190) | 555 · 1.652 (1.189) | 641 · 1.782 (1.217) | 647 · 1.799 (1.242) |
+| **Toplam** | 1.844 · 6.635 | 1.886 · 6.737 | 2.104 · 7.326 | 2.226 · 7.462 |
+
+İki kupon 6/6 z 3,6, 5/6+ z 2,7; harcama ortalama %2 arttı. Yabancı değişmedi.
 
 ## Sınırlar
 - Kuponların biri yatırılmazsa ölçülen kazanç kalmaz.

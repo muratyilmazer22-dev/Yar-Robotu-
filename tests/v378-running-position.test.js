@@ -6,6 +6,7 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const running = require('../lib/running-position');
 const history = require('../lib/long-history');
+const sequence = require('../lib/form-sequence');
 const data = require('../lib/long-history-data');
 const { readLast800, last800Of } = require('../lib/tjk-pdf');
 const { importArchive, buildMeeting, csvUrl, pdfUrl } = require('../import-tjk-history');
@@ -155,7 +156,7 @@ test('küçültülmüş satır ve arşiv denetimi Son 800\'ü taşır; sütunlar
 
 test('canlı model bu sütunları kullanır ve yayından sonraki Son 800 olasılığa girer', () => {
   assert.deepEqual(history.COLUMNS.slice(-running.COLUMNS.length), running.COLUMNS);
-  assert.equal(data.model.linear.length, history.COLUMNS.length);
+  assert.equal(data.model.net.center.length, history.COLUMNS.length + sequence.EXTRAS.length);
   const first = history.COLUMNS.length - running.COLUMNS.length;
   assert.ok(data.model.trees.filter((tree) => tree.some((node) => node.length === 4 && node[0] >= first)).length > 200);
   const exam = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'blind', 'long-history-exam.json.gz'))));

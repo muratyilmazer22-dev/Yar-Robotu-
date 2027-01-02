@@ -2,7 +2,7 @@
   "lockedAt": "2027-01-02",
   "files": {
     ".github/workflows/auto-deploy.yml": "0b8a66dfbe15cb2ff97cf0a82183c782ea799aaa67fd00772625e36765c98bf3",
-    ".github/workflows/ci-lock.yml": "fe5a86009190591f157e069bb3cebd99260992822d43d6616dbe418ba17c0924",
+    ".github/workflows/ci-lock.yml": "040e720473e48f7314369012740e42f1dec298411f98d25aedaa67051c22c425",
     ".github/workflows/gate-summary.yml": "7d6cce886abb590bce25be7a09b05f434bde757bc30693c7b6293320c7db12c6",
     ".github/workflows/health-check.yml": "2afb7e4662676f34957e4b9f021c61e3faf244d141e25fc3fe8ca4ef464add17",
     ".github/workflows/pages-sync.yml": "f05fe733e25852b2f6a6851bee002ec4d902b4a353b8c87290d9e5f6a342ad46",
@@ -25,7 +25,7 @@
     "horse-icon-192.png": "d4db0765262fccb0349e6aae0e6871e05da0715250c6452628ab04c0498494b9",
     "horse-icon-512.png": "55fddfdb0bd8165c929078ab7d5458ea5162d3d22851000fe53370b2667855ad",
     "import-tjk-history.js": "262c7b8bac6ba8a47d23fc6e19888d8caa1f14d7558c76c7aae594f6908e49dc",
-    "index.html": "8a455b389ac9a1810dfe3f5e1eda7ade369ab348493e12c8cc78d70984267b51",
+    "index.html": "f47771907553accfa343cbdbb82e9aeea0341e932c52fb59fe8207162453dcd4",
     "lib/active-track.js": "4ef9d4c8b57d087cc40c7bf7c24c1379edc5451df725467640aeecf7143cccc4",
     "lib/advanced-model-evaluation.js": "10a6a5e55aed7f227587ee6edb276a672fd95c845ebcc79f27dfb31a294da1b0",
     "lib/analysis-guard.js": "89a7bb56302a9957eb110c160665451881baf24ad504048b6a77d20c8a71f224",
@@ -123,9 +123,9 @@
     "lib/foreign-engine.js": "550c4bbe335928663ca8e019197f56ea1793d0460e8dd3922d650d07fd160a95",
     "lib/foreign-scoring-helper.js": "193ec6dfbd0189bea302bb042f961f0d4b1f9ff448ad5ba07b82defb5004da8b",
     "lib/form-parser.js": "fe92989e860f99364e9da690303605b8b08ee1cdb5406365150a78e1f133802a",
-    "lib/form-sequence.js": "142fd02def89c6353b2d1834c2a2dfc898d930bc671416a239a7abb6a15f4788",
+    "lib/form-sequence.js": "b119e3a6631651757feaaf4ef11f4e0f497fe754801495fb6fc1e4af90cc3520",
     "lib/free-single.js": "831c1995b65334950acb514fa1fde3bfaf252752f6bf6196135a66a0c4fa4997",
-    "lib/ganyan-value.js": "b1fa1f2a25a843b651e36f5d27cd3c5212b79d79cfb3bd028cde4b0d501fe1da",
+    "lib/ganyan-value.js": "a485619b0677b6c949b866706b282cba4252d46ec39e7d0c307370f4efc08a52",
     "lib/harville.js": "bf123472dd3493c0db4b1b71ae26a4d108c94795b944bbc432942a9992f2071a",
     "lib/history-import-security.js": "a09f440a4f10627b0ca13273eef977954c763fe5a49148dbee178495b4506129",
     "lib/intelligence/bloodline.js": "9387798f0d6979a3465113687f653539de2aac5b4cbd14fc4b5b5342d1082bb8",
@@ -146,8 +146,8 @@
     "lib/learning-rotation.js": "6237d7d67d87b26875417ade07f2c59a5ed7e7f8a088a643b0e862f5bff46143",
     "lib/learning-storage.js": "09cfffe242d88502c27896029c2a75918f5b854cb262da1789e75fb7e1026c6d",
     "lib/live-chain.js": "76fd409f2f2414ccd58353e11c9e323def7d89386645480f308745c36ad54578",
-    "lib/long-history-data.js": "e28854c59b47498c0f75ff97e0ae378679730bf7bf99436b110e7aec5ae34b7d",
-    "lib/long-history.js": "0fe1e4103ab44b7a3bad04566a6091c3849ae3db056b6ad873b0ca02542ca427",
+    "lib/long-history-data.js": "618d6aadcc1b603c2487c4b8db619b403bca1d95404ffb55db8d0ba58a1c2cc5",
+    "lib/long-history.js": "ebfab7b5c7ecff8d9222e2dbeb338ea3ee7c241a46fe0ee3de439beddd6bda93",
     "lib/loss-scorecard.js": "27f915c3024e0f7b605a2a1fec857c2eecddc840a4654ba549005f419941c166",
     "lib/maiden-protection.js": "3d8a3d3bb5891cf80a43bfdd2c6635353524fd8a2075e715a1c760c4012f58d0",
     "lib/master-audit-gate.js": "efab785770646dce7a9f983a0c9f0cc2b15d4e5b0d099c8b204595ef24c1f431",
@@ -157,6 +157,7 @@
     "lib/model-selection.js": "100d2c503186ecb0080b62528efe9ef0a05492b0f3ba3e9508920a72f54ede45",
     "lib/model-version.js": "ac792e235970cb39f0e18bb7c06b0f7a0c5f2164ef809dba7d23e7d0ba39355f",
     "lib/omni-paste-parser.js": "e6c9d23471c7b1215a0c6d36b6d466b0450314d177864e90def8acb807e1af38",
+    "lib/overlooked-horse.js": "7aad6050dcf55df709540e4e5c5c221c15f0805c665b8a3e10c9ca40d780583a",
     "lib/own-handicap.js": "ed4e217472b904d17f9c2f2b15dd7d9ac02a3bc05b178dcdc907cf3fed937fd1",
     "lib/parser-guard.js": "2a797d1ba408b90cd911c49dfd7927fd94313078dd9a03fca90bcce1347ddc28",
     "lib/pedigree-dosage.js": "9e7e5cf2a68f577410d4b7a99e2eebf58c63677cf379d40a3da97122008714cc",
@@ -206,7 +207,7 @@
     "lib/six-leg-metrics.js": "c5929c6b481d8d49d42e27449fee581cc2ac37d175a196c0936069f2e6bf1247",
     "lib/six-leg-plan-backtest.js": "298a2256a92bda4536a542d9e412861057b5b6f3af7c047038a2a50f090e321e",
     "lib/smart-paste.js": "c81768a1bbaf67f8c402944df7c9114314b52867f875f6f9736d756f112ae026",
-    "lib/split-coupon.js": "dbf311d44ccf50779941537517f360748f6ecadff41cb55b4f44b14a098f9055",
+    "lib/split-coupon.js": "8a48d876027b8a9a1ea6d3abca7f9aef26c10615c6053f3b0edaf0894572bba3",
     "lib/start-experience.js": "8188bf76a3224750116bd54d2ce872b5750919479081b32a70ca093d93e9dac8",
     "lib/state-schema.js": "f222515253a79272a697ed4ba542275e0c99e33bbb48af0c54181572455098d2",
     "lib/statistics.js": "25285eb8ee91a662aa651a271e67e9d227e7cc0175eaae1f13be1360d7ab9b64",
@@ -236,20 +237,20 @@
     "lib/workout-bulletin.js": "dd62ebe70123b0f98ad516808dda0f87e61b6f5db1db511c7ea9fe867c4189c2",
     "lib/workout-collector.js": "a27ad10206d516bfdf9c69a501c1bfe7a0633c8d792b0c807882a924f7f0ad71",
     "lib/workout.js": "c9b96a863abe787df9d6108ee99d56e4f9dcda390714610132f701333018f1dd",
-    "manifest.webmanifest": "4b4e5044f77a4f9f6082a42caab49a987976c5d341b8150480efa78e811bf80d",
+    "manifest.webmanifest": "5d0f8bc975dfd0b20b7b246b8e25d0c7089f074ca1389a0557848bbee56bd6d7",
     "package-lock.json": "4de3845f95783dc35d26dd96547d1d17555b1df3c08a97cc7da6a2e30ad7fd2b",
     "package.json": "61693041376c3c16ea4748a9c9d328e3718239220657d1e8eaa0602eac1aae24",
     "parser.js": "76b4068a33c91131c44e4a6b7a2cf1a6f4200145bea5ff6fe7fc6acd767592b8",
     "scoring.js": "03d469df27775bd9d7aea8d3cc7d65156b51f249fa8fce84c3884b7e350fe7dc",
-    "script.js": "e3ebe762dcc273b74e017b896a0a0168fccb402f583ea96f46749f4c4110db85",
+    "script.js": "d4661cb6ffbbcd0faf601e0f0a04dbdd9b1f9a0a89e52e83d077c9ddfcb1f1b2",
     "scripts/blind-backtest.js": "a419f1c8e16ca2ab93040d1260b1afb9f7cdb5fee084fb67f1697190c01bcd1e",
     "scripts/blind-bulletins.js": "0506e3bb3e14cdedf4e3ef683ddb2f24a46d4b30177103a536cb041142c8cae5",
-    "scripts/blind-gate.js": "3680cda8c7958bf0a7206c2f046ec3dbe6533cfc7fba79a419273f49a97bf64e",
+    "scripts/blind-gate.js": "f88dd04abbdfb2b8bcbc282086b9955887a1947e63cf838e606b47d380e8b43c",
     "scripts/build-check.js": "704c4d4d8d146dd3b1a070cef4a8dac4780d1555a2cd541b7751cf180eace28b",
     "scripts/build-v309-browser.js": "b6be02fc8dcce8786784fe47b534a103a72fa7d3481de523f831313dfa889ad0",
     "scripts/compare-archive-scopes.js": "1843088d7b1bcd49ed7df8a51dc00ade51b91c20c9739336eabfa09931949b26",
     "scripts/core-lock.js": "0384075caa44412c1d891e916b9cc9dd7372727d455567ff01d8b037a302c878",
-    "scripts/coupon-blind-summary.js": "a96219b379d97ab025b7beb6c556e9d2d410efad67d63fd0ba0c71f334d56bcd",
+    "scripts/coupon-blind-summary.js": "9bd4f995c17608c63b4ffefbb75dc3cc710628b053423a3343fc6fd1ecd6daf1",
     "scripts/coupon-gate.js": "d171bc240f6ecb2ef686429d8dadf491af5d77cbeb27b3c6bf4d098a1d636fd2",
     "scripts/dev-server.js": "f706768959d625567bb13234a872125915716e1c6b1fd257714f9c3fbb43c1b6",
     "scripts/domestic-meetings.js": "afa3755fe9224e9141b8f572645cc16e47b521ad64678debab849d78cc03cbc8",
@@ -259,9 +260,9 @@
     "scripts/foreign-cards.js": "3201198c0430de93c646a7d5f7dcefb621b532e04ef44682fbcd023c1aa7a4e1",
     "scripts/gate-summary.js": "52732de2e5c29f648c0e0c3146982faa90bd3e36eb73141c0585ef4d81315e8f",
     "scripts/lock-system.js": "278358810b7c90095f20943f8e2c749ae0647a0655f68b5351a80f5cab49408e",
-    "scripts/long-history/data.js": "aca62e88586d62ada0dd1cff82d9d7ca101480cd6d09d817da87abd101077e1f",
+    "scripts/long-history/data.js": "97a024da508798f8dc539b47515b67764bf4400006ecec352184d1fe400572cc",
     "scripts/long-history/download.js": "cc6526eba95da67d15378cefd65ac870f8544d6759145e4b0b31ddb481669914",
-    "scripts/long-history/train.js": "0d6e7c7b4e7ecfd8038a1227587552ff83fe2c7cfe2c8e92e88a56885c0c7bbc",
+    "scripts/long-history/train.js": "941dcbd0bbd610dccbe16e0ebe51af68cae643014fe07359438a77a3e9d44ed1",
     "scripts/model-gate.js": "421a3e5283487c27c0532c875e10ec5bd736f5710a1780141ce0e5da9f9ea007",
     "scripts/pace-ablation.js": "23a52f33224b08a9c2a24310e82d7da45da7d4241d6106a58405b33d6f18fa69",
     "scripts/signal-gate.js": "2bc3905a02c52656159b429d9838d36ecc27478b54c4fc65940fe4aaaf6f7d9a",
@@ -276,7 +277,7 @@
     "scripts/win-model/data.js": "c1cc73dd5fbe0ae51d4141a42676867ec3993c4f1c06bc0073fe915b2f853e4f",
     "scripts/win-model/train.js": "1ddbe36023d3547af45c8362fb54bc4ead116b0c9022d1ddabbf2d1bf24ea545",
     "scripts/workout-status.js": "c04260c1352585a9ac4380d77c2021c683f26baf6d98bf3fe5cb18e1cc142d7a",
-    "service-worker.js": "032820a9ad72897a686714185f2e7503954eace9615ee835a013d9793bc99ef6",
+    "service-worker.js": "6ba7ab1a8779dc8ec733fd06b1d72bc5bf920192c13a05fedbb70826e459a6f9",
     "src/engine/v309/ambushValueRobot.ts": "42c7a7ae2c95ddd2a13884139bc4674c07fe49c4e911f6e295f1a63afb7b0b5f",
     "src/engine/v309/blindBacktest.ts": "ad057b5c9a0016ce417b29c11f89616bf6bde644be9d87bca44d992cdd6f03b1",
     "src/engine/v309/budgetMathRobot.ts": "f7b9a77da20d254c8e1acffdeed96d79fa7c39b44b20d80add1ba7ca58168620",
@@ -13651,6 +13652,111 @@
       "approvedBy": "Claude (aday; kullanıcının yayın onayı henüz yok)",
       "date": "2027-01-02",
       "reason": "v378.0 adayı: yerli modele koşu içi konum (Son 800, lib/running-position.js, 19 sütun) eklendi, model yeniden eğitildi, ölçüm sayıları yenilendi; yavaş hafıza uyarısı düzeltildi. Yalnız dalda hazırlandı ve ölçüldü. Kör kapı takıldı, canlıya alınması kullanıcı onayı bekliyor."
+    },
+    {
+      "file": ".github/workflows/ci-lock.yml",
+      "sha256": "040e720473e48f7314369012740e42f1dec298411f98d25aedaa67051c22c425",
+      "approvedBy": "Claude (aday; kullanıcının yayın onayı henüz yok)",
+      "date": "2027-01-02",
+      "reason": "v379.0 adayı: gözden kaçan at işaretleri, ağın payı, altılı zorluğu; yeniden eğitilmiş yerli model. Kör kapı kuralı takıldı; yayın kullanıcı kararını bekler"
+    },
+    {
+      "file": "index.html",
+      "sha256": "f47771907553accfa343cbdbb82e9aeea0341e932c52fb59fe8207162453dcd4",
+      "approvedBy": "Claude (aday; kullanıcının yayın onayı henüz yok)",
+      "date": "2027-01-02",
+      "reason": "v379.0 adayı: gözden kaçan at işaretleri, ağın payı, altılı zorluğu; yeniden eğitilmiş yerli model. Kör kapı kuralı takıldı; yayın kullanıcı kararını bekler"
+    },
+    {
+      "file": "lib/form-sequence.js",
+      "sha256": "b119e3a6631651757feaaf4ef11f4e0f497fe754801495fb6fc1e4af90cc3520",
+      "approvedBy": "Claude (aday; kullanıcının yayın onayı henüz yok)",
+      "date": "2027-01-02",
+      "reason": "v379.0 adayı: gözden kaçan at işaretleri, ağın payı, altılı zorluğu; yeniden eğitilmiş yerli model. Kör kapı kuralı takıldı; yayın kullanıcı kararını bekler"
+    },
+    {
+      "file": "lib/ganyan-value.js",
+      "sha256": "a485619b0677b6c949b866706b282cba4252d46ec39e7d0c307370f4efc08a52",
+      "approvedBy": "Claude (aday; kullanıcının yayın onayı henüz yok)",
+      "date": "2027-01-02",
+      "reason": "v379.0 adayı: gözden kaçan at işaretleri, ağın payı, altılı zorluğu; yeniden eğitilmiş yerli model. Kör kapı kuralı takıldı; yayın kullanıcı kararını bekler"
+    },
+    {
+      "file": "lib/long-history-data.js",
+      "sha256": "618d6aadcc1b603c2487c4b8db619b403bca1d95404ffb55db8d0ba58a1c2cc5",
+      "approvedBy": "Claude (aday; kullanıcının yayın onayı henüz yok)",
+      "date": "2027-01-02",
+      "reason": "v379.0 adayı: gözden kaçan at işaretleri, ağın payı, altılı zorluğu; yeniden eğitilmiş yerli model. Kör kapı kuralı takıldı; yayın kullanıcı kararını bekler"
+    },
+    {
+      "file": "lib/long-history.js",
+      "sha256": "ebfab7b5c7ecff8d9222e2dbeb338ea3ee7c241a46fe0ee3de439beddd6bda93",
+      "approvedBy": "Claude (aday; kullanıcının yayın onayı henüz yok)",
+      "date": "2027-01-02",
+      "reason": "v379.0 adayı: gözden kaçan at işaretleri, ağın payı, altılı zorluğu; yeniden eğitilmiş yerli model. Kör kapı kuralı takıldı; yayın kullanıcı kararını bekler"
+    },
+    {
+      "file": "lib/overlooked-horse.js",
+      "sha256": "7aad6050dcf55df709540e4e5c5c221c15f0805c665b8a3e10c9ca40d780583a",
+      "approvedBy": "Claude (aday; kullanıcının yayın onayı henüz yok)",
+      "date": "2027-01-02",
+      "reason": "v379.0 adayı: gözden kaçan at işaretleri, ağın payı, altılı zorluğu; yeniden eğitilmiş yerli model. Kör kapı kuralı takıldı; yayın kullanıcı kararını bekler"
+    },
+    {
+      "file": "lib/split-coupon.js",
+      "sha256": "8a48d876027b8a9a1ea6d3abca7f9aef26c10615c6053f3b0edaf0894572bba3",
+      "approvedBy": "Claude (aday; kullanıcının yayın onayı henüz yok)",
+      "date": "2027-01-02",
+      "reason": "v379.0 adayı: gözden kaçan at işaretleri, ağın payı, altılı zorluğu; yeniden eğitilmiş yerli model. Kör kapı kuralı takıldı; yayın kullanıcı kararını bekler"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sha256": "5d0f8bc975dfd0b20b7b246b8e25d0c7089f074ca1389a0557848bbee56bd6d7",
+      "approvedBy": "Claude (aday; kullanıcının yayın onayı henüz yok)",
+      "date": "2027-01-02",
+      "reason": "v379.0 adayı: gözden kaçan at işaretleri, ağın payı, altılı zorluğu; yeniden eğitilmiş yerli model. Kör kapı kuralı takıldı; yayın kullanıcı kararını bekler"
+    },
+    {
+      "file": "script.js",
+      "sha256": "d4661cb6ffbbcd0faf601e0f0a04dbdd9b1f9a0a89e52e83d077c9ddfcb1f1b2",
+      "approvedBy": "Claude (aday; kullanıcının yayın onayı henüz yok)",
+      "date": "2027-01-02",
+      "reason": "v379.0 adayı: gözden kaçan at işaretleri, ağın payı, altılı zorluğu; yeniden eğitilmiş yerli model. Kör kapı kuralı takıldı; yayın kullanıcı kararını bekler"
+    },
+    {
+      "file": "scripts/blind-gate.js",
+      "sha256": "f88dd04abbdfb2b8bcbc282086b9955887a1947e63cf838e606b47d380e8b43c",
+      "approvedBy": "Claude (aday; kullanıcının yayın onayı henüz yok)",
+      "date": "2027-01-02",
+      "reason": "v379.0 adayı: gözden kaçan at işaretleri, ağın payı, altılı zorluğu; yeniden eğitilmiş yerli model. Kör kapı kuralı takıldı; yayın kullanıcı kararını bekler"
+    },
+    {
+      "file": "scripts/coupon-blind-summary.js",
+      "sha256": "9bd4f995c17608c63b4ffefbb75dc3cc710628b053423a3343fc6fd1ecd6daf1",
+      "approvedBy": "Claude (aday; kullanıcının yayın onayı henüz yok)",
+      "date": "2027-01-02",
+      "reason": "v379.0 adayı: gözden kaçan at işaretleri, ağın payı, altılı zorluğu; yeniden eğitilmiş yerli model. Kör kapı kuralı takıldı; yayın kullanıcı kararını bekler"
+    },
+    {
+      "file": "scripts/long-history/data.js",
+      "sha256": "97a024da508798f8dc539b47515b67764bf4400006ecec352184d1fe400572cc",
+      "approvedBy": "Claude (aday; kullanıcının yayın onayı henüz yok)",
+      "date": "2027-01-02",
+      "reason": "v379.0 adayı: gözden kaçan at işaretleri, ağın payı, altılı zorluğu; yeniden eğitilmiş yerli model. Kör kapı kuralı takıldı; yayın kullanıcı kararını bekler"
+    },
+    {
+      "file": "scripts/long-history/train.js",
+      "sha256": "941dcbd0bbd610dccbe16e0ebe51af68cae643014fe07359438a77a3e9d44ed1",
+      "approvedBy": "Claude (aday; kullanıcının yayın onayı henüz yok)",
+      "date": "2027-01-02",
+      "reason": "v379.0 adayı: gözden kaçan at işaretleri, ağın payı, altılı zorluğu; yeniden eğitilmiş yerli model. Kör kapı kuralı takıldı; yayın kullanıcı kararını bekler"
+    },
+    {
+      "file": "service-worker.js",
+      "sha256": "6ba7ab1a8779dc8ec733fd06b1d72bc5bf920192c13a05fedbb70826e459a6f9",
+      "approvedBy": "Claude (aday; kullanıcının yayın onayı henüz yok)",
+      "date": "2027-01-02",
+      "reason": "v379.0 adayı: gözden kaçan at işaretleri, ağın payı, altılı zorluğu; yeniden eğitilmiş yerli model. Kör kapı kuralı takıldı; yayın kullanıcı kararını bekler"
     }
   ]
 }

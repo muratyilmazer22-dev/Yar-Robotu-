@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const chain = require('../lib/chain-rating');
 const history = require('../lib/long-history');
+const sequence = require('../lib/form-sequence');
 const data = require('../lib/long-history-data');
 const { entryOf } = require('../scripts/long-history/data');
 const { loadBacktestRows } = require('../lib/archive-file');
@@ -127,7 +128,7 @@ test('yayınlanan tablo geri açılınca aynı satırı verir; sonra gelen koşu
 test('canlı model bu sütunları kullanır ve bülten biçimi (yaş grubu yazmaz) arşivle aynı puanı verir', () => {
   const first = history.COLUMNS.indexOf(chain.COLUMNS[0]);
   assert.deepEqual(history.COLUMNS.slice(first, first + chain.COLUMNS.length), chain.COLUMNS);
-  assert.equal(data.model.linear.length, history.COLUMNS.length);
+  assert.equal(data.model.net.center.length, history.COLUMNS.length + sequence.EXTRAS.length);
   assert.ok(data.model.trees.filter((tree) => tree.some((node) => node.length === 4 && node[0] >= first && node[0] < first + chain.COLUMNS.length)).length > 200);
   const rows = normalizeArchiveRows(loadBacktestRows({ scope: 'domestic' }));
   const last = rows.reduce((day, row) => (row.race_date > day ? row.race_date : day), '');

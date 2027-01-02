@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v378.0";
+const APP_VERSION = "v379.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -3352,9 +3352,21 @@ function scoreRace(race, options = {}) {
   scoreCache.set(race, finalRanked);
   return finalRanked;
 }
-// Puanlamanın okuduğu koşu bağlamı (tarih, pist, satış koşusu, tuzak favori, uzun ara). Yeni analiz
+// Bültendeki altılılar: [{ start, ordinal }]. Kupon ve altılı zorluğu (lib/overlooked-horse.js) aynı planı okur.
+function poolPlanOf(races, input) {
+  const sortedRaces = [...races].sort((a, b) => a.no - b.no);
+  if (typeof window.CouponOptimizer.getPoolPlan !== "function") {
+    return window.CouponOptimizer.getPoolStarts(sortedRaces, input).map((start, index) => ({ start, ordinal: index + 1 }));
+  }
+  // Okunmayan koşular yerini korur: altılı, bültende yazmayan başka bir altı koşuya kaydırılmaz.
+  const { normalizer } = omniSplitFor(input);
+  const absent = normalizer ? window.RaceBulletinNormalizer.absentRaces(normalizer.report).filter((no) => !sortedRaces.some((race) => race.no === no)) : [];
+  const poolRaces = absent.length ? [...sortedRaces, ...absent.map((no) => ({ no, horses: [] }))].sort((a, b) => a.no - b.no) : sortedRaces;
+  return window.CouponOptimizer.getPoolPlan(poolRaces, normalizer?.report.changed ? normalizer.pools : input);
+}
+// Puanlamanın okuduğu koşu bağlamı (tarih, pist, altılının öteki ayakları, satış koşusu, tuzak favori, uzun ara). Yeni analiz
 // ve kayıttan geri yükleme aynı adımı kullanır; yenilenen sayfada puan ve kupon değişmez.
-function prepareRacesForScoring(races, { venue, date, text }) {
+function prepareRacesForScoring(races, { venue, date, text, input = text }) {
   races.forEach((race) => {
     race.date = race.date || date;
     if (venue.city) race.city = String(venue.city).slice(0, 80);
@@ -3362,6 +3374,9 @@ function prepareRacesForScoring(races, { venue, date, text }) {
     if (venue.countryCode) race.countryCode = venue.countryCode;
   });
   window.RaceForeignRace?.markMorningLine?.(races);
+  // Tek başına puanlanan koşunun (geriye dönük sonuç) altılısı bilinmez; düzeltme yapılmaz.
+  const difficulties = input && window.RaceErrorBoundary?.guard("poolDifficulty", () => window.RaceOverlookedHorse?.difficultiesOf(races, poolPlanOf(races, input).map(({ start }) => start)) || null, null) || null;
+  races.forEach((race) => { race.poolDifficulty = difficulties?.get(Number(race.no)) ?? null; });
   for (const race of races) {
     const field = Array.isArray(race.horses) ? race.horses : [];
     try {
@@ -5265,14 +5280,7 @@ function couponContext() {
     if (venue.countryCode) race.countryCode = venue.countryCode;
   });
   const sortedRaces = [...parsed.races].sort((a, b) => a.no - b.no);
-  // Okunmayan koşular yerini korur: altılı, bültende yazmayan başka bir altı koşuya kaydırılmaz.
-  const { normalizer } = omniSplitFor(input);
-  const absent = normalizer ? window.RaceBulletinNormalizer.absentRaces(normalizer.report).filter((no) => !sortedRaces.some((race) => race.no === no)) : [];
-  const poolRaces = absent.length ? [...sortedRaces, ...absent.map((no) => ({ no, horses: [] }))].sort((a, b) => a.no - b.no) : sortedRaces;
-  const poolText = normalizer?.report.changed ? normalizer.pools : input;
-  const poolPlan = typeof window.CouponOptimizer.getPoolPlan === "function"
-    ? window.CouponOptimizer.getPoolPlan(poolRaces, poolText)
-    : window.CouponOptimizer.getPoolStarts(sortedRaces, input).map((start, index) => ({ start, ordinal: index + 1 }));
+  const poolPlan = poolPlanOf(sortedRaces, input);
   if (!poolPlan.length) {
     return { error: "Bültenden altılı başlangıç koşusu belirlenemedi." };
   }
@@ -6093,7 +6101,7 @@ async function runAnalysis(onProgress) {
     setTab("analiz");
     return;
   }
-  prepareRacesForScoring(parsed.races, { venue, date: couponDate, text: bulletinText });
+  prepareRacesForScoring(parsed.races, { venue, date: couponDate, text: bulletinText, input });
   parsed.races.forEach((race) => { race.externalSignals = null; race.bulletinId = activeBulletinId; });
   lastParsedRaces = parsed.races;
   lastOmniSummary = window.RaceErrorBoundary?.guard("omniAttach", () => window.RaceOmniPaste?.attachToRaces?.(parsed.races, omni, { raceDate: couponDate }), null) || null;

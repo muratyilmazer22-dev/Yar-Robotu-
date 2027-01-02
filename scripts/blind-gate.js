@@ -8,6 +8,7 @@
 //   fixtures/blind/win-walk.json.gz         haftalık olasılık modelleri: her hafta yalnız ÖNCEKİ günlerden öğrenir
 //   fixtures/blind/long-history-exam.json.gz  yerli uzun geçmiş katmanı: 1 Ekim'den önceki beş yılla eğitilmiş, sonrası gün gün eklenir
 //   fixtures/blind/last800.json.gz          kör kartların resmî "Son 800" süreleri (v378; yalnız biten koşulardan okunur)
+//   fixtures/blind/pool-starts.json.gz      kör kartların programında yazan altılı başlangıçları (v379)
 //   fixtures/blind/baseline-v363.json.gz    v363.0'ın aynı kartlardaki sonucu (kendi koduyla ölçüldü)
 //
 // Uygulamadaki model (lib/win-model.js) bu günleri gördüğü için kapıda KULLANILMAZ; her koşu, o haftadan önce
@@ -50,6 +51,7 @@ const optimizer = require('../lib/coupon-optimizer');
 const v309 = require('../lib/v309-engine');
 const jockeyPair = require('../lib/jockey-pair');
 const longHistory = require('../lib/long-history');
+const overlooked = require('../lib/overlooked-horse');
 const modelSelection = require('../lib/model-selection');
 const approvedWeights = require('../lib/approved-weights');
 const workoutArchive = require('../lib/workout-archive');
@@ -204,6 +206,9 @@ function domesticPools(data, from, keep = () => true, weights = liveWeights(), w
   const pairs = jockeyPair.createIndex(rows);
   const starts = raceKnowledge.createStarts(rows);
   const historyAt = useHistory ? historyOf(rows) : () => null;
+  // Altılının öteki ayakları: canlıda bülten işaretinden, burada aynı programdan çıkarılmış başlangıçlardan (yarış öncesi bilgi).
+  const meetings = Map.groupBy(rows.filter((row) => row.race_date >= from), (row) => `${row.race_date}|${row.city}`);
+  const difficulties = new Map([...meetings].map(([key, list]) => [key, overlooked.difficultiesOf(list.map((row) => ({ no: row.race_no, horses: row.program.runners })), data.pools?.[key])]));
   const ranked = new Map();
   const keyOf = (row) => `${row.race_date}|${row.city}|${row.race_no}`;
   for (const row of rows) {
@@ -221,7 +226,8 @@ function domesticPools(data, from, keep = () => true, weights = liveWeights(), w
     if (workoutsOf) attachWorkouts(scoringRace, workoutsOf(row.race_date, row.city), row.race_date);
     const race = {
       ...scoringRace, no: Number(row.race_no), date: row.race_date, city: row.city, countryCode: 'TR',
-      raceType: row.program.raceType, type: row.program.raceCategory || row.program.raceType, trackCondition: row.program.trackCondition, formKnown: true
+      raceType: row.program.raceType, type: row.program.raceCategory || row.program.raceType, trackCondition: row.program.trackCondition, formKnown: true,
+      poolDifficulty: difficulties.get(`${row.race_date}|${row.city}`).get(Number(row.race_no)) ?? null
     };
     const core = globalThis.RaceScoring.analyzeRace(scoringRace, weights);
     if (core.length) ranked.set(keyOf(row), { row, race, ranked: rankLive(race, core, index, false, weights.modelWeights, models?.(row.race_date) || null, starts, historyAt(row.race_date)), winners });
@@ -335,7 +341,7 @@ function domesticData(extraRows = []) {
   // Son 800 sonuç dosyasında değil sonuç PDF'inde yazar; canlıda günlük görev arşiv satırına ekler.
   const times = read('last800.json.gz');
   const timed = rows.map((row) => { const found = times[`${row.race_date}|${row.city}`]?.[row.race_no]; return found && !row.results.last800 ? { ...row, results: { ...row.results, last800: found } } : row; });
-  return { rows: timed, payouts: { ...data.payouts, ...recent.payouts }, apprentices: recent.apprentices };
+  return { rows: timed, payouts: { ...data.payouts, ...recent.payouts }, apprentices: recent.apprentices, pools: read('pool-starts.json.gz') };
 }
 
 function runWorkouts({ records, extraRows = [], attach, shard: [part, parts] = [0, 1] }) {

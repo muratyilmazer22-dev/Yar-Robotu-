@@ -2,6 +2,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const history = require('../lib/long-history');
+const sequence = require('../lib/form-sequence');
+const overlooked = require('../lib/overlooked-horse');
+const optimizer = require('../lib/coupon-optimizer');
+const parser = require('../parser');
 const data = require('../lib/long-history-data');
 const chain = require('../lib/live-chain');
 const model = require('../lib/win-model');
@@ -117,7 +121,7 @@ test('kör kapının verisi sınavdan önce biter; canlı veri o günlerden sonr
   const exam = JSON.parse(require('node:zlib').gunzipSync(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'fixtures', 'blind', 'long-history-exam.json.gz'))));
   assert.ok(exam.to < gate.EXAM_FROM && exam.from < '2022-01-01');
   assert.ok(data.to >= gate.EXAM_FROM && data.model.races > exam.model.races && exam.model.races > 29000);
-  assert.equal(exam.model.linear.length, history.COLUMNS.length);
+  assert.equal(exam.model.net.center.length, history.COLUMNS.length + sequence.EXTRAS.length);
 });
 
 test('uygulama: gerçek İzmir kartında ekrandaki Model % eğitim satırından gelen sayının aynısıdır; yenileme değiştirmez', async () => {
@@ -131,11 +135,15 @@ test('uygulama: gerçek İzmir kartında ekrandaki Model % eğitim satırından 
   const shown = app.json('lastAnalysis.map((race) => race.horses.map((horse) => [horse.number, horse.modelShare]))');
   const meeting = readMeeting({ programCsv: PROGRAM, resultCsv: read('fixtures/izmir-2026-12-27-tjk-sonuc.csv'), date: '2026-12-27', city: 'İzmir' });
   const state = history.open(data, []).at('2027-01-03');
+  // v379: altılının öteki ayakları da girdidir; başlangıçlar programdan, AGF ekrandan, burada ayrıca hesaplanır.
+  const starts = optimizer.getPoolPlan(parser.parseRacesDetailed(PROGRAM).races.sort((x, y) => x.no - y.no), PROGRAM).map(({ start }) => start);
+  const difficulties = overlooked.difficultiesOf(printed.map((horses, index) => ({ no: index + 1, horses: horses.map(([number, agf]) => ({ number, agf })) })), starts);
+  assert.ok(starts.length && difficulties.size, 'altılı bulunur');
   let checked = 0;
   for (const entry of normalizeArchiveRows(meeting.rows).map(entryOf)) {
     // İki altılıya giren ayakta ekran ikinci havuzun AGF'sini, arşiv dosyası birincininkini okur: AGF ekrandan alınır.
     const agf = new Map(printed[entry.race.no - 1]);
-    const chances = history.predict(raceOf(entry, '2027-01-03'), entry.horses.map((horse) => ({ ...horse, agf: agf.get(horse.number) })), state).probabilities;
+    const chances = history.predict({ ...raceOf(entry, '2027-01-03'), poolDifficulty: difficulties.get(entry.race.no) ?? null }, entry.horses.map((horse) => ({ ...horse, agf: agf.get(horse.number) })), state).probabilities;
     const race = new Map(shown[entry.race.no - 1]);
     if (race.size !== entry.horses.length) continue;
     entry.horses.forEach((horse, index) => { checked += 1; assert.ok(Math.abs(race.get(horse.number) - chances[index]) < 1e-6, `${entry.race.no}. koşu #${horse.number}: ${race.get(horse.number)} ≠ ${chances[index]}`); });
