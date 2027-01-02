@@ -1,6 +1,6 @@
 # Yabancı koşularda uzun geçmiş — ölçüm kaydı, 2027-01-02
 
-**Durum: v382.0 adayı hazır, yayın onayı yoktur** (son bölüm). Aşağıdaki ilk ölçüm ağır modelindir; v381.0 adayı onun hafif biçimiydi, v382.0 adayı atların günlük geçmişini de okur. Yabancı motor v364'ten beri aynıdır; v366-v380 kazançlarının hepsi yerlidedir.
+**Durum: v382.0'ın yayını 2027-01-02'de kullanıcı tarafından onaylandı** (son bölüm). Aşağıdaki ilk ölçüm ağır modelindir; v381.0 adayı onun hafif biçimiydi, v382.0 adayı atların günlük geçmişini de okur. Yabancı motor v364'ten beri aynıdır; v366-v380 kazançlarının hepsi yerlidedir.
 
 ## Veri
 TJK dosya sunucusundan 79 hipodrom, 25 Ağustos 2021 – 1 Ocak 2027: 4.947 kart, 38.622 koşu; kazananı ve AGF'si okunan 32.906 koşu. Yabancı dosyalarda derece ve boy farkı yoktur; **start kulvarı, handikap puanı, ikramiye, satış koşusu, KGS ve bitiş sırası vardır** (eski kayıttaki "yabancıda start kulvarı yok" yanlıştır). 102 kartın sonuç dosyası boştur, geç saatteki bazı koşuların sonucu hiç yazılmaz.
@@ -109,7 +109,7 @@ Resmî kör kapı (`npm run blind:gate`, 1 Ekim 2026 sonrası, 3.477 koşu, 794 
 | 1200 TL | 159 · 447 | 162 · 446 | 172 · 480 | 178 · 470 |
 | **Toplam** | 490 · 1.754 | **501 · 1.846** | 533 · 1.864 | **524 · 1.969** |
 
-Kapı kuralı hiçbir bütçede düşüş istemediği için **takıldı**: 6/6 100 TL 44 → 40, 150 TL 52 → 51; 5/6+ 1200 TL 447 → 446. 5/6+ artışı 150 ve 300 TL'de tek başına da anlamlıdır (p 0,03 ve 0,02); düşüşlerin hiçbiri anlamlı değildir. v381'in kaldığı taban testi (`tests/v350-blind-foreign.test.js`, ilk-1 en az %30,7) **geçti**.
+Kapı kuralı hiçbir bütçede düşüş istemediği için **takıldı**: 6/6 100 TL 44 → 40, 150 TL 52 → 51; 5/6+ 1200 TL 447 → 446. 5/6+ artışı 150 ve 300 TL'de tek başına da anlamlıdır (p 0,03 ve 0,02); düşüşlerin hiçbiri anlamlı değildir. Kullanıcı düşüşleri görüp 2027-01-02'de yayını onayladı ("v382 yarın yayınlansın"). v381'in kaldığı taban testi (`tests/v350-blind-foreign.test.js`, ilk-1 en az %30,7) **geçti**.
 
 **Yerli değişmedi.** v380.0 ile bu aday, 1 Ekim 2026 sonrası 1.536 yerli koşunun 15.710 atında aynı olasılığı ve puanı, 362 altılının beş bütçedeki 1.810 kuponunda aynı atları verir (özet değerleri birebir aynı). Yerli kart yabancı at geçmişini ne ister ne okur (`tests/v382-foreign-form.test.js`).
 

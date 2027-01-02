@@ -2,16 +2,16 @@
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
 
-## v382.0 — YABANCI AT DEFTERİ (yalnız yabancı), 2027-01-02, ADAY
-- **İstek.** v381 adayı ilk-1'i artırmayınca yabancı sonuçları her gün toplayan tam model önerildi; kullanıcı "v382 adayını hazırla" dedi, çalışma sırasında "yerli yarışlar kırmızı çizgim" diye ekledi. v381.0 adayının yerine geçer, v380.0'ın üstüne kurulur. **Yayın onayı yoktur.**
+## v382.0 — YABANCI AT DEFTERİ (yalnız yabancı), 2027-01-02
+- **İstek.** v381 adayı ilk-1'i artırmayınca yabancı sonuçları her gün toplayan tam model önerildi; kullanıcı "v382 adayını hazırla" dedi, çalışma sırasında "yerli yarışlar kırmızı çizgim" diye ekledi. v381.0 adayının yerine geçer, v380.0'ın üstüne kurulur; v381.0 ayrıca yayınlanmadı.
 - **Ne değişti.** Yabancı olasılık artık atın kendi geçmişini de okur: son koşuları, bitiş sıralarından okunan gücü, halkın ona biçtiği değer (`lib/foreign-form.js`) ve son 8 koşuyu sırayla okuyan ağ. Doğrusal model çıkarıldı. Sabah görevi yerli işlerden sonra resmî yabancı sonuçları `foreign:<gün>` olarak yazar (`lib/foreign-form-store.js`), uygulama `/api/foreign-form`dan okur ve cihazda saklar. Geçmiş gelmezse v364 olasılığı geçerlidir ve ekranda yazar.
 - **Yerli aynı.** v380.0 ile bu aday 1 Ekim 2026 sonrası 1.536 yerli koşuda aynı olasılığı, 1.810 yerli kuponda aynı atları verir.
 - **Uzun ölçüm (21.222 yabancı koşu, 4.436 altılı, altı bütçe).** ilk-1 %32,09 → 32,35 (z 1,4), ilk-3 %66,78 → 67,44 (z 4,3); 6/6 · 5/6+: tek kupon 2.401→2.561 · 8.894→9.239, iki kupon 2.727→2.838 · 9.506→9.819.
-- **Resmî kör kapı (794 altılı).** ilk-1 %30,9 → 31,3, ilk-3 %66,0 → 67,2; altı bütçe toplamı 6/6 · 5/6+: tek kupon 490→501 · 1.754→1.846, iki kupon 533→524 · 1.864→1.969. 6/6 100 TL 44→40, 150 TL 52→51 ve 5/6+ 1200 TL 447→446 düştüğü için **kapı kuralı takıldı**. v381'in kaldığı taban testi (ilk-1 en az %30,7) geçti.
+- **Resmî kör kapı (794 altılı).** ilk-1 %30,9 → 31,3, ilk-3 %66,0 → 67,2; altı bütçe toplamı 6/6 · 5/6+: tek kupon 490→501 · 1.754→1.846, iki kupon 533→524 · 1.864→1.969. 6/6 100 TL 44→40, 150 TL 52→51 ve 5/6+ 1200 TL 447→446 düştüğü için **kapı kuralı takıldı**. Kullanıcı düşüşleri görüp 2027-01-02'de yayını onayladı ("v382 yarın yayınlansın"). v381'in kaldığı taban testi (ilk-1 en az %30,7) geçti.
 - **Parçalı kupon** kartındaki yabancı ölçüm yenilendi (180 TL, tek → iki): 58→58 · 272→281.
 - **Ayrıntı ve kapı.** [`YABANCI-UZUN-GECMIS-OLCUMU.md`](YABANCI-UZUN-GECMIS-OLCUMU.md), `tests/v381-foreign-history.test.js`, `tests/v382-foreign-form.test.js`.
 
-## v381.0 — YABANCI UZUN GEÇMİŞ (yalnız yabancı), 2027-01-02, ADAY (yerini v382.0 aldı)
+## v381.0 — YABANCI UZUN GEÇMİŞ (yalnız yabancı), 2027-01-02 (yayınlanmadı, yerini v382.0 aldı)
 - **İstek.** Kullanıcı "geceye kadar yeni yollarda denemeye devam edelim" dedi, yabancı ölçümünü gördükten sonra "v381 adayını hazırla" dedi. v380.0'ın üstüne kurulur. **Yayın onayı yoktur.**
 - **Ne değişti.** Yabancı motor v364'ten beri aynıydı. Beş yılın 4.947 yabancı kartıyla (33.438 eğitim koşusu) ayrı bir olasılık eğitildi (`lib/foreign-history.js`, `lib/foreign-history-data.js`, bayrak `foreignHistory`) ve v364 olasılığının yerine geçti. AGF yoksa, veri inmezse ya da kart eğitim dönemindeyse v364 kalır. Altılının zorluğu iki altılıya giren koşuda altılı başına okunur. Yerli olasılık, kupon kuralı ve çekirdek dosyalar aynıdır.
 - **Uzun ölçüm (21.303 koşu, 4.486 altılı).** Log kaybı z 11,1; ilk-1 %32,07 → 32,00 (değişmedi), ilk-3 %66,72 → 67,39. Altı bütçe, 6/6 · 5/6+: tek kupon 2.425→2.559 · 9.016→9.177, iki kupon 2.752→2.844 · 9.635→9.856.
