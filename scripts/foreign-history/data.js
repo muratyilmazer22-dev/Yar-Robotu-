@@ -1,68 +1,11 @@
-// Ham yabancı TJK dosyaları (<gün>_<hipodrom>_P.csv program, _R.csv sonuç) → uzun geçmiş katmanının koşuları.
-// Program canlı uygulamanın okuyucusundan (parser.js) geçer: eğitim ile uygulama aynı bülteni görür. Ham CSV son sütunu
-// (KGS) adsız bırakır; canlıda adını ayrıştırıcı robot yazar, burada aynı ad elle yazılır (tests/v371-foreign-csv-columns.test.js).
+// Ham yabancı TJK dosyaları (<gün>_<hipodrom>_P.csv program, _R.csv sonuç) → uzun geçmiş katmanının koşuları ve eğitim yürüyüşü.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
-const parser = require('../../parser');
-const optimizer = require('../../lib/coupon-optimizer');
-const foreignRace = require('../../lib/intelligence/foreignRaceAnalyzer');
 const history = require('../../lib/foreign-history');
-
-const MIN_MASS = 50;
-const KEPT = ['name', 'sire', 'age', 'weight', 'handicapPoints', 'programStartNumber', 'daysSinceLastRace', 'form', 'tack', 'jockey', 'trainer', 'agf'];
-const nameKey = (value) => String(value || '').replace(/\([^)]*\)/g, '').toLocaleUpperCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'I').replace(/[^A-Z0-9]/g, '');
-
-// Sonuç dosyası derece yazmaz: bitiş sırası satır sırasıdır, kazanan "GANYAN(n)" satırındadır. → Map(koşu → { names, winners })
-function readResults(csv) {
-  const races = new Map();
-  let current = null;
-  let table = false;
-  for (const line of String(csv || '').replace(/^\ufeff/, '').split(/\r?\n/)) {
-    const header = /^\s*(\d{1,2})\.\s*Ko[sş]u\b/.exec(line);
-    if (header) { races.set(Number(header[1]), current = { names: [], winners: [] }); table = false; continue; }
-    if (!current) continue;
-    if (line.startsWith('At No;')) { table = true; continue; }
-    const cells = line.split(';');
-    if (table && /^\d{1,2}$/.test(cells[0]) && !/Koşmaz/.test(`${cells[1]} ${cells[12] || ''}`)) current.names.push(cells[1]);
-    for (const [, number] of line.matchAll(/(?:^|[,.\]]\s*)GANYAN\((\d{1,2})\)/g)) current.winners.push(Number(number));
-  }
-  return races;
-}
-
-// Sonuç dosyası takıyı ada ekler ("ADI KG DB"); programdaki ad satırın başındadır.
-function orderOf(names, horses) {
-  const keys = horses.map((horse) => [horse.number, nameKey(horse.name)]).sort((a, b) => b[1].length - a[1].length);
-  const order = [];
-  for (const written of names) {
-    const key = nameKey(written);
-    const found = keys.find(([number, name]) => name && key === name && !order.includes(number)) || keys.find(([number, name]) => name && key.startsWith(name) && !order.includes(number));
-    if (found) order.push(found[0]);
-  }
-  return order;
-}
-
-// Bir kart → [{ key, date, race, horses, order, winners }]
-function readCard(date, csv, result) {
-  const program = csv.replace(/(;Son 6 Yarış)[ \t]*(\r?)$/gm, '$1;KGS$2');
-  const races = parser.parseRacesDetailed(program).races;
-  const results = readResults(result);
-  const plan = optimizer.getPoolPlan([...races].sort((a, b) => a.no - b.no), program);
-  const pools = history.difficultiesOf(races, plan);
-  return races.map((race) => {
-    const running = race.horses.filter((horse) => horse.scratched !== true);
-    const massOf = (ordinal) => running.reduce((sum, horse) => sum + (foreignRace.agfForPool(horse, ordinal) || 0), 0);
-    const ordinal = massOf(1) > MIN_MASS ? 1 : 2;
-    const horses = running.map((horse) => ({ number: Number(horse.number ?? horse.horseNumber ?? horse.no), ...Object.fromEntries(KEPT.map((field) => [field, horse[field]])), agf: foreignRace.agfForPool(horse, ordinal), agfPool: ordinal }));
-    const { names = [], winners = [] } = results.get(Number(race.no)) || {};
-    const order = orderOf(names, horses);
-    return {
-      key: `${date}|${race.city}|${race.no}`, date, horses, order, winners: winners.length ? winners : order.slice(0, 1),
-      race: { no: race.no, date, city: race.city, country: race.country, raceType: race.raceType, type: race.type, title: race.title, distance: race.distance, surface: race.surface, poolDifficulties: pools.get(Number(race.no)) || null }
-    };
-  });
-}
+const form = require('../../lib/foreign-form');
+const { readCard } = require('../../lib/foreign-results');
 
 function readFolder(folder, names) {
   const read = (name, kind) => fs.readFileSync(path.join(folder, `${name}_${kind}.csv`), 'utf8');
@@ -84,29 +27,36 @@ async function loadEntries(folder) {
 
 const quarterOf = (date) => `${date.slice(0, 4)}-${Math.ceil(Number(date.slice(5, 7)) / 3)}`;
 
-// Eğitim yürüyüşü. Sayaçlar çeyrek başında yenilenir: canlıdaki veri de üç ay bayatlar. visit(entry, rows) yalnız kazananı
-// ve AGF'si belli koşularda çağrılır. cuts'taki her gün için o günden önceki sayaçların kopyası döner.
+const packedOf = (entry) => form.packRace(entry.race, entry.horses, entry.order, entry.winners, entry.odds);
+
+// Eğitim yürüyüşü. İsim sayaçları çeyrek başında yenilenir (canlıdaki veri de üç ay bayatlar), at defteri her günün sonunda
+// (canlıda günlük görev yazar). visit(entry, inputs) yalnız kazananı ve AGF'si belli koşularda çağrılır. cuts'taki her gün için
+// o günden önceki sayaçların ve defterin kopyası döner.
 function walk(entries, cuts, visit) {
   const state = history.emptyState();
+  const book = form.emptyBook();
   const taken = new Map();
-  let waiting = [];
+  let [waiting, today] = [[], []];
   const settle = () => { for (const entry of waiting) history.observe(state, entry.race, entry.horses, entry.order, entry.winners); waiting = []; };
-  let quarter = '';
+  const learn = () => { for (const entry of today) form.learn(book, form.dayOf(entry.date), packedOf(entry)); today = []; };
+  let [quarter, date] = ['', ''];
   for (const entry of entries) {
-    for (const day of cuts) if (!taken.has(day) && entry.date >= day) { settle(); taken.set(day, history.pack(state)); }
+    if (entry.date !== date) { learn(); date = entry.date; }
+    for (const day of cuts) if (!taken.has(day) && entry.date >= day) { settle(); taken.set(day, { rates: history.pack(state), book: new Map(book) }); }
     if (quarterOf(entry.date) !== quarter) { settle(); quarter = quarterOf(entry.date); }
     if (entry.horses.length < 2) continue;
     if (entry.winners.length === 1 && entry.order.length > 1 && entry.horses.some((horse) => horse.number === entry.winners[0])) {
-      const rows = history.rowsOf(state, entry.race, entry.horses);
-      if (rows) visit?.(entry, rows);
+      const inputs = history.inputsOf(state, entry.race, entry.horses, entry.horses.map((horse) => book.get(form.horseKey(horse.name))));
+      if (inputs) visit?.(entry, inputs);
     }
-    if (entry.order.length > 1) waiting.push(entry);
+    if (entry.order.length > 1) { waiting.push(entry); today.push(entry); }
   }
   settle();
-  for (const day of cuts) if (!taken.has(day)) taken.set(day, history.pack(state));
+  learn();
+  for (const day of cuts) if (!taken.has(day)) taken.set(day, { rates: history.pack(state), book: new Map(book) });
   return taken;
 }
 
 if (!isMainThread && workerData?.names) parentPort.postMessage(readFolder(workerData.folder, workerData.names));
 
-module.exports = { readResults, orderOf, readCard, loadEntries, walk };
+module.exports = { packedOf, loadEntries, walk };

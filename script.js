@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v381.0";
+const APP_VERSION = "v382.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -499,6 +499,7 @@ let pedigreeSignalIndex = { nick: new Map(), dam: new Map() };
       raceContextArchive,
       raceKnowledge,
       raceLongHistory,
+      foreignForms,
       classHistoryArchive,
       raceRelationArchive,
       jockeyPairArchive,
@@ -1093,9 +1094,42 @@ function foreignHistory() {
   if (foreignHistoryState === undefined) foreignHistoryState = window.RaceErrorBoundary.guard("foreignHistory", () => window.RaceForeignHistory?.open(window.RaceForeignHistoryData) || null, null);
   return foreignHistoryState;
 }
+// YABANCI AT GEÇMİŞİ (v382): karttaki atların koşu gününden önceki resmî sonuçları sunucudan (/api/foreign-form) gelir.
+// Cihazda saklanır, yenilenen sayfa kartı aynı geçmişle puanlar. Gelmezse geçmiş uydurulmaz: v364 olasılığı geçerlidir, ekranda yazar.
+const FOREIGN_FORM_KEY = "yaris-robotu:foreign-form:v1";
+const FOREIGN_FORM_TIMEOUT_MS = 8000;
+const FOREIGN_FORM_CARDS = 2;
+let foreignForms = null; // ekrandaki kartın geçmişi: { card, date, horses }
+const foreignHistoryOf = (race, forms = foreignForms) => (foreignHistory() && forms?.date === String(race.date || "").slice(0, 10) ? window.RaceForeignHistory.withHorses(foreignHistory(), forms.horses) : null);
+async function foreignFormsFor(races, date, { stored = false } = {}) {
+  if (!date || !foreignHistory()) return null;
+  const names = [...new Set(races.flatMap((race) => race.horses.map((horse) => window.RaceForeignForm.horseKey(horse.name))))].filter(Boolean).sort();
+  const card = `${date}|${names.join(",")}`;
+  let saved = [];
+  try { saved = JSON.parse(window.localStorage.getItem(FOREIGN_FORM_KEY) || "[]"); } catch { /* bozuk ya da kapalı depolama: sunucudan okunur */ }
+  const known = (Array.isArray(saved) ? saved : []).filter((item) => item?.card && item.horses);
+  const kept = known.find((item) => item.card === card) || null;
+  if (stored && kept) return kept;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FOREIGN_FORM_TIMEOUT_MS);
+  try {
+    const response = await fetch(`/api/foreign-form?date=${encodeURIComponent(date)}&names=${names.join(",")}`, { headers: { Accept: "application/json" }, signal: controller.signal });
+    const payload = response.ok ? await response.json() : null;
+    if (payload?.fresh !== true || !payload.horses) return kept;
+    const forms = { card, date, horses: payload.horses };
+    try { window.localStorage.setItem(FOREIGN_FORM_KEY, JSON.stringify([forms, ...known.filter((item) => item.card !== card)].slice(0, FOREIGN_FORM_CARDS))); } catch { /* yer yoksa kart yine puanlanır */ }
+    return forms;
+  } catch {
+    return kept;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+const foreignFormNotice = (foreign) => (foreign && foreignHistory() && !foreignForms
+  ? `<div class="alert" data-foreign-form-missing="1">Atların yabancı koşu geçmişi şu an alınamadı; bu kart geçmiş kullanılmadan puanlandı. Biraz sonra yeniden analiz edin.</div>` : "");
 function pinnedProbabilities(race, horses, foreign) {
   const pin = cardLock?.pins.get(Number(race.no));
-  const history = foreign ? foreignHistory() : null;
+  const history = foreign ? foreignHistoryOf(race) : null;
   const exponent = history ? window.RaceForeignHistory.exponentOf(history) : foreign ? window.RaceWinModel.foreign.exponent : window.RaceWinModel.domestic.exponent;
   const values = pin ? window.RaceCardLock.probabilities(pin, race, horses, exponent) : null;
   if (values) cardLock.used.add(Number(race.no));
@@ -2298,6 +2332,9 @@ async function restoreStoredCard(options) {
   if (omniSplit.resultText) applyPastedResults(parsed.races, omniSplit.resultText);
   guardParsedBulletin(parsed, { text: omniSplit.bulletin, metadata: cardMetadata, venue: cardVenue, foreign: cardIsForeign, reparse: () => parseRaces(programBulletinText(source.text)) });
   prepareRacesForScoring(parsed.races, { venue: cardVenue, date: latestPrediction.date, text: source.text });
+  const restoredForms = cardIsForeign ? await foreignFormsFor(parsed.races, latestPrediction.date, { stored: true }) : null;
+  if (superseded()) return;
+  foreignForms = restoredForms;
   // Kayıttan geri yüklerken de yapıştırılan idman katmanı yeniden kurulur; aksi hâlde
   // kupon yeniden hesaplandığında idman sinyali sessizce kaybolurdu.
   const restoredWorkout = String(workoutSplit.workoutText || "").trim();
@@ -3345,7 +3382,7 @@ function scoreRace(race, options = {}) {
     foreign,
     knowledge: learned,
     longHistory: foreign ? null : (snapshot ? snapshot.raceLongHistory : raceLongHistory)?.at(String(race.date || "").slice(0, 10)) || null,
-    foreignHistory: foreign ? foreignHistory() : null,
+    foreignHistory: foreign && !options.detached ? foreignHistoryOf(race, snapshot ? snapshot.foreignForms : foreignForms) : null,
     enabled: (flag) => window.RaceFeatureFlags?.isEnabled?.(flag) !== false,
     guard: (name, run, fallback) => window.RaceErrorBoundary.guard(name, run, fallback),
     // Ekrandaki karta ait olmayan koşu, o kartın önbelleğini ve denetim raporunu kullanmaz.
@@ -6129,9 +6166,11 @@ async function runAnalysis(onProgress) {
   // HAYALET ANALİZ YOK (v364.6): beklerken bülten temizlendi ya da değiştiyse kart çizilmez, mesaj yazılmaz ve
   // Kurgu'ya geçilmez. Temizleme ve değiştirme `lastAnalyzedBulletin`i boşaltır.
   const superseded = () => lastAnalyzedBulletin !== input;
-  if (superseded()) return;
-  // v301: yapıştırılan idman bloğu (varsa). Yabancı bültende no-op; hatalar analizi durdurmaz.
   const foreignCard = bulletinIsForeign || venueIsForeign({ countryCode: venue.countryCode }, []);
+  const cardForms = foreignCard ? await foreignFormsFor(parsed.races, couponDate) : null;
+  if (superseded()) return;
+  foreignForms = cardForms;
+  // v301: yapıştırılan idman bloğu (varsa). Yabancı bültende no-op; hatalar analizi durdurmaz.
   if (workoutText) {
     lastWorkoutSummary = window.RaceErrorBoundary?.guard("workoutPaste", () => window.RaceWorkoutBulletin?.attachToRaces(parsed.races, workoutText, { raceDate: couponDate, foreign: foreignCard }) || null, null) || null;
   }
@@ -6172,7 +6211,7 @@ async function runAnalysis(onProgress) {
     distance: race.distance,
     modelVersion: MODEL_VERSION,
     appVersion: APP_VERSION,
-    lockable: analysisHadArchive && !window.RaceErrorBoundary.failures().length,
+    lockable: analysisHadArchive && !window.RaceErrorBoundary.failures().length && !foreignFormNotice(foreignCard),
     ...(cardLockReleased === cardKey(couponDate, couponCity) ? { lockReleased: true } : {}),
     engine: activeEngineMode(),
     contextual: window.RaceErrorBoundary?.guard("contextualSnapshot", () => window.RaceContextualReasoning?.snapshot?.(race, results[index], {
@@ -6280,7 +6319,7 @@ async function runAnalysis(onProgress) {
     ? `<div class="alert"><strong>Okuma kontrolü</strong><ul>${parsed.warnings.map((message) => `<li>${escapeHtml(message)}</li>`).join("")}</ul></div>`
     : "";
   const workoutNotice = workoutFetchNotice();
-  const workoutNoticeMarkup = workoutNotice ? `<div class="alert" data-workout-missing="1">${escapeHtml(workoutNotice)}</div>` : "";
+  const workoutNoticeMarkup = workoutNotice ? `<div class="alert" data-workout-missing="1">${escapeHtml(workoutNotice)}</div>` : foreignFormNotice(foreignCard);
   // v301: idman eşleşmesi ve kısmi mod özeti okuma kartına yazılır.
   const v301Lines = [];
   if (lastWorkoutSummary && workoutText) {

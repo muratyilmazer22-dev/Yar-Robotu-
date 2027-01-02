@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "measuredAt": "2027-01-02",
-  "fingerprint": "839c61c577406a0c",
+  "fingerprint": "04e234c687ae7f50",
   "domestic": {
     "races": 1536,
     "from": "2026-10-01",
@@ -157,139 +157,139 @@
         "budget": 100,
         "pools": 794,
         "hit6": 40,
-        "hit5": 198,
-        "hit4": 455,
-        "singles": 1349,
-        "singleHits": 614,
+        "hit5": 199,
+        "hit4": 468,
+        "singles": 1380,
+        "singleHits": 646,
         "paidPools": 665,
-        "spent": 64222,
-        "returned": 44004,
+        "spent": 64324,
+        "returned": 45471,
         "largest": 8382,
-        "returnRate": 68.5
+        "returnRate": 70.7
       },
       {
         "budget": 150,
         "pools": 794,
-        "hit6": 52,
-        "hit5": 225,
-        "hit4": 504,
-        "singles": 1246,
-        "singleHits": 577,
+        "hit6": 51,
+        "hit5": 240,
+        "hit4": 497,
+        "singles": 1272,
+        "singleHits": 606,
         "paidPools": 665,
-        "spent": 96880,
-        "returned": 67048,
+        "spent": 97014,
+        "returned": 62275,
         "largest": 8382,
-        "returnRate": 69.2
+        "returnRate": 64.2
       },
       {
         "budget": 300,
         "pools": 794,
         "hit6": 74,
-        "hit5": 296,
-        "hit4": 564,
-        "singles": 1047,
-        "singleHits": 507,
+        "hit5": 311,
+        "hit4": 567,
+        "singles": 1045,
+        "singleHits": 516,
         "paidPools": 665,
-        "spent": 194914,
-        "returned": 115564,
-        "largest": 7776,
-        "returnRate": 59.3
+        "spent": 194900,
+        "returned": 109274,
+        "largest": 5872,
+        "returnRate": 56.1
       },
       {
         "budget": 600,
         "pools": 794,
-        "hit6": 114,
-        "hit5": 379,
-        "hit4": 633,
-        "singles": 782,
+        "hit6": 116,
+        "hit5": 378,
+        "hit4": 629,
+        "singles": 796,
         "singleHits": 389,
         "paidPools": 665,
-        "spent": 391853,
-        "returned": 300826,
-        "largest": 73129,
-        "returnRate": 76.8
+        "spent": 391686,
+        "returned": 225090,
+        "largest": 10367,
+        "returnRate": 57.5
       },
       {
         "budget": 1200,
         "pools": 794,
-        "hit6": 154,
-        "hit5": 449,
-        "hit4": 681,
-        "singles": 597,
-        "singleHits": 307,
+        "hit6": 162,
+        "hit5": 446,
+        "hit4": 683,
+        "singles": 604,
+        "singleHits": 308,
         "paidPools": 665,
-        "spent": 785532,
-        "returned": 486645,
+        "spent": 785448,
+        "returned": 480270,
         "largest": 73129,
-        "returnRate": 62
+        "returnRate": 61.1
       }
     ],
     "winnerRanks": [
-      2320,
-      1045,
+      2338,
+      1027,
       111
     ],
     "proof": {
       "bands": [
         [
-          723,
-          332,
-          571
+          689,
+          320,
+          550
         ],
         [
-          1532,
-          452,
-          1024
+          1563,
+          484,
+          1055
         ],
         [
-          1221,
-          280,
-          725
+          1224,
+          286,
+          733
         ]
       ],
       "trap": [
-        895,
-        346.98,
-        247
+        962,
+        365.39,
+        253
       ],
       "value": [
-        1926,
-        202.34,
-        288
+        2098,
+        219.34,
+        297
       ],
       "banko": [
-        649,
-        338
+        657,
+        348
       ],
       "forced": [
-        700,
-        276
+        723,
+        298
       ],
       "six": {
         "100": [
           794,
-          37.55,
+          36.56,
           40
         ],
         "150": [
           794,
-          49.01,
-          52
+          47.71,
+          51
         ],
         "300": [
           794,
-          73.49,
+          71.69,
           74
         ],
         "600": [
           794,
-          109.94,
-          114
+          107.33,
+          116
         ],
         "1200": [
           794,
-          157.61,
-          154
+          154.34,
+          162
         ]
       }
     }

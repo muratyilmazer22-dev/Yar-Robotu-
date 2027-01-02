@@ -159,5 +159,5 @@ Yerli model değişti (`lib/overlooked-horse.js`, ağın payı); λ aynı kaldı
 - KURAL A geçerli değildir: bütçe artınca bir at kupondan çıkabilir.
 - Model ya da kupon kuralı değişince `npm run split:gate` yeniden çalıştırılır ve karttaki sayılar (`EVIDENCE`) yenilenir.
 
-## Yeni yabancı olasılıkla yenileme (v381.0 adayı)
-Yabancı olasılık değişti (`lib/foreign-history.js`); kural ve tutar aynı. Karttaki yabancı sayılar bu ölçümdendir (`npm run split:gate`, Ekim – Aralık 2026, 794 altılı, 180 TL, tek → iki): 6/6 54 → 67, 5/6+ 244 → 259, harcama 179 → 180 TL. Altı bütçe: [`YABANCI-UZUN-GECMIS-OLCUMU.md`](YABANCI-UZUN-GECMIS-OLCUMU.md). Yerli değişmedi.
+## Yeni yabancı olasılıkla yenileme (v382.0 adayı)
+Yabancı olasılık değişti (`lib/foreign-history.js`); kural ve tutar aynı. Karttaki yabancı sayılar bu ölçümdendir (`npm run split:gate`, Ekim – Aralık 2026, 794 altılı, 180 TL, tek → iki): 6/6 58 → 58, 5/6+ 272 → 281, harcama 179 → 180 TL. Altı bütçenin toplamında parçalı kupon yine öndedir: 6/6 501 → 524, 5/6+ 1.846 → 1.969 (v381.0 adayında 180 TL 54 → 67 · 244 → 259). Altı bütçe: [`YABANCI-UZUN-GECMIS-OLCUMU.md`](YABANCI-UZUN-GECMIS-OLCUMU.md). Yerli değişmedi.

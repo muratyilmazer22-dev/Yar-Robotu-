@@ -77,28 +77,28 @@ Gavea Brezilya, 15.12.2026, 1. koşudan başlayan altılı. Bilgi tabanı: 4.150
 ### 150 TL
 
 - **Plan:** Tek yok: 144 kolon altı ayağa yayıldı, en çok at 2. ayakta (3 at, kaotik) ve 5. ayakta (3 at, kaotik).
-- **6/6 ihtimali:** %4,1 (yaklaşık 24 kuponda 1); beklenen doğru ayak 3,6/6.
-- **En zayıf halka:** 4. ayak (4. koşu): 2 at kazanma ihtimalinin %42 kadarını tutuyor; dışarıda kalan en güçlü at #8 YOUDOBEST (BRZ) (%13).
+- **6/6 ihtimali:** %4,7 (yaklaşık 21 kuponda 1); beklenen doğru ayak 3,7/6.
+- **En zayıf halka:** 4. ayak (4. koşu): 2 at kazanma ihtimalinin %44 kadarını tutuyor; dışarıda kalan en güçlü at #8 YOUDOBEST (BRZ) (%13).
 - **Tempo:** Veri yok: bu kartta atların geçmiş derecesi okunamadı, senaryo kurulmadı.
-- **AGF tuzağı:** 1. koşu #2 FIDELIO (BRZ) (AGF %50, model %37). Kör ölçümde böyle 895 favori, AGF'nin beklediği 347 yerine 247 kez kazandı.
-- **AGF fırsatı:** 6. koşu #9 ZHURONG (BRZ) (AGF %11, model %13, bütçe dışında) ve 4. koşu #7 RAVI DA LAGOA (BRZ) (AGF %8,6, model %11, bütçe dışında). Kör ölçümde böyle 1.926 at, AGF'nin beklediği 202 yerine 288 kez kazandı.
-- **Form ve fizik:** 2. koşu #2 QUEEN BOLD (BRZ) (%14; son koşusu kötü, öncesinde en az iki kez ilk 3; bütçe dışında) ve 5. koşu #4 OUTFOXED (BRZ) (%11; son koşusu kötü, öncesinde en az iki kez ilk 3; bütçe dışında). Arşiv: son koşusu kötü, öncesinde en az iki kez ilk 3: 5.354 at, 524 kazanan, AGF beklentisi 481 (eğilim, kesin kanıt değil).
-- **Sürpriz kaynağı:** 2. ayak #2 QUEEN BOLD (BRZ) (%14; son koşusu kötü, öncesinde en az iki kez ilk 3; bütçe dışında) ve 4. ayak #3 GO RUNNER GO (BRZ) (%8,4; son koşusu kötü, öncesinde en az iki kez ilk 3; bütçe dışında). Kör testte kaotik koşularda kazananların %41 kadarı modelin ilk 3 atının dışından geldi (1.221 koşu).
+- **AGF tuzağı:** 1. koşu #2 FIDELIO (BRZ) (AGF %50, model %37). Kör ölçümde böyle 962 favori, AGF'nin beklediği 365 yerine 253 kez kazandı.
+- **AGF fırsatı:** 6. koşu #9 ZHURONG (BRZ) (AGF %11, model %13, bütçe dışında) ve 4. koşu #3 GO RUNNER GO (BRZ) (AGF %6,4, model %8,1, bütçe dışında). Kör ölçümde böyle 2.098 at, AGF'nin beklediği 219 yerine 297 kez kazandı.
+- **Form ve fizik:** 5. koşu #4 OUTFOXED (BRZ) (%12; son koşusu kötü, öncesinde en az iki kez ilk 3; bütçe dışında) ve 2. koşu #2 QUEEN BOLD (BRZ) (%11; son koşusu kötü, öncesinde en az iki kez ilk 3; bütçe dışında). Arşiv: son koşusu kötü, öncesinde en az iki kez ilk 3: 5.354 at, 524 kazanan, AGF beklentisi 481 (eğilim, kesin kanıt değil).
+- **Sürpriz kaynağı:** 2. ayak #2 QUEEN BOLD (BRZ) (%11; son koşusu kötü, öncesinde en az iki kez ilk 3; bütçe dışında) ve 4. ayak #3 GO RUNNER GO (BRZ) (%8,1; son koşusu kötü, öncesinde en az iki kez ilk 3; bütçe dışında). Kör testte kaotik koşularda kazananların %40 kadarı modelin ilk 3 atının dışından geldi (1.224 koşu).
 - **Hafıza:** 4.150 arşiv koşusu (14.12.2026 dahil) sayıldı. Bu günden sonra girilen her sonuç bu sayımı ve olasılığı günceller.
 
-**Sonuç açılınca:** 3/6 ayak tuttu (yatan: 2. ayak, kazanan #2, model sırası 4; 3. ayak, kazanan #5, model sırası 4; 4. ayak, kazanan #1, model sırası 4). Kaynağı bulunamayan sayı ya da at: 0.
+**Sonuç açılınca:** 3/6 ayak tuttu (yatan: 2. ayak, kazanan #2, model sırası 5; 3. ayak, kazanan #5, model sırası 4; 4. ayak, kazanan #1, model sırası 4). Kaynağı bulunamayan sayı ya da at: 0.
 
 ### 300 TL
 
-- **Plan:** Tek: 3. ayak #1 JIMBONGO (BRZ) (%35, bütçe teki). Model ve AGF bu ayakta aynı atı 1. gösteriyor. Kalan 300 kolon öteki ayaklara gitti; en çok at 2. ayakta (5 at, kaotik) ve 4. ayakta (5 at, kaotik).
-- **6/6 ihtimali:** %6,5 (yaklaşık 15 kuponda 1); beklenen doğru ayak 4,0/6.
-- **En zayıf halka:** 3. ayak (3. koşu): tek at kazanma ihtimalinin %35 kadarını tutuyor; dışarıda kalan en güçlü at #2 LUCK AGAIN (BRZ) (%21).
+- **Plan:** Tek: 3. ayak #1 JIMBONGO (BRZ) (%36, bütçe teki). Model ve AGF bu ayakta aynı atı 1. gösteriyor. Kalan 300 kolon öteki ayaklara gitti; en çok at 4. ayakta (5 at, kaotik) ve 5. ayakta (5 at, kaotik).
+- **6/6 ihtimali:** %7,1 (yaklaşık 14 kuponda 1); beklenen doğru ayak 4,0/6.
+- **En zayıf halka:** 3. ayak (3. koşu): tek at kazanma ihtimalinin %36 kadarını tutuyor; dışarıda kalan en güçlü at #2 LUCK AGAIN (BRZ) (%21).
 - **Tempo:** Veri yok: bu kartta atların geçmiş derecesi okunamadı, senaryo kurulmadı.
-- **AGF tuzağı:** 1. koşu #2 FIDELIO (BRZ) (AGF %50, model %37). Kör ölçümde böyle 895 favori, AGF'nin beklediği 347 yerine 247 kez kazandı.
-- **AGF fırsatı:** 6. koşu #9 ZHURONG (BRZ) (AGF %11, model %13, bütçe dışında) ve 4. koşu #7 RAVI DA LAGOA (BRZ) (AGF %8,6, model %11, kuponda). Kör ölçümde böyle 1.926 at, AGF'nin beklediği 202 yerine 288 kez kazandı.
-- **Form ve fizik:** 2. koşu #2 QUEEN BOLD (BRZ) (%14; son koşusu kötü, öncesinde en az iki kez ilk 3; kuponda) ve 5. koşu #4 OUTFOXED (BRZ) (%11; son koşusu kötü, öncesinde en az iki kez ilk 3; bütçe dışında). Arşiv: son koşusu kötü, öncesinde en az iki kez ilk 3: 5.354 at, 524 kazanan, AGF beklentisi 481 (eğilim, kesin kanıt değil).
-- **Sürpriz kaynağı:** 2. ayak #2 QUEEN BOLD (BRZ) (%14; son koşusu kötü, öncesinde en az iki kez ilk 3; kuponda) ve 4. ayak #3 GO RUNNER GO (BRZ) (%8,4; son koşusu kötü, öncesinde en az iki kez ilk 3; bütçe dışında). Kör testte kaotik koşularda kazananların %41 kadarı modelin ilk 3 atının dışından geldi (1.221 koşu).
+- **AGF tuzağı:** 1. koşu #2 FIDELIO (BRZ) (AGF %50, model %37). Kör ölçümde böyle 962 favori, AGF'nin beklediği 365 yerine 253 kez kazandı.
+- **AGF fırsatı:** 6. koşu #9 ZHURONG (BRZ) (AGF %11, model %13, bütçe dışında) ve 4. koşu #3 GO RUNNER GO (BRZ) (AGF %6,4, model %8,1, bütçe dışında). Kör ölçümde böyle 2.098 at, AGF'nin beklediği 219 yerine 297 kez kazandı.
+- **Form ve fizik:** 5. koşu #4 OUTFOXED (BRZ) (%12; son koşusu kötü, öncesinde en az iki kez ilk 3; kuponda) ve 2. koşu #2 QUEEN BOLD (BRZ) (%11; son koşusu kötü, öncesinde en az iki kez ilk 3; bütçe dışında). Arşiv: son koşusu kötü, öncesinde en az iki kez ilk 3: 5.354 at, 524 kazanan, AGF beklentisi 481 (eğilim, kesin kanıt değil).
+- **Sürpriz kaynağı:** 2. ayak #2 QUEEN BOLD (BRZ) (%11; son koşusu kötü, öncesinde en az iki kez ilk 3; bütçe dışında) ve 4. ayak #3 GO RUNNER GO (BRZ) (%8,1; son koşusu kötü, öncesinde en az iki kez ilk 3; bütçe dışında). Kör testte kaotik koşularda kazananların %40 kadarı modelin ilk 3 atının dışından geldi (1.224 koşu).
 - **Sıradaki at:** 600,00 TL bütçede 3. ayak #2 LUCK AGAIN (BRZ) eklenir (%21); mevcut atların hiçbiri düşmez.
 - **Hafıza:** 4.150 arşiv koşusu (14.12.2026 dahil) sayıldı. Bu günden sonra girilen her sonuç bu sayımı ve olasılığı günceller.
 
-**Sonuç açılınca:** 5/6 ayak tuttu (yatan: 3. ayak, kazanan #5, model sırası 4). Kaynağı bulunamayan sayı ya da at: 0.
+**Sonuç açılınca:** 4/6 ayak tuttu (yatan: 2. ayak, kazanan #2, model sırası 5; 3. ayak, kazanan #5, model sırası 4). Kaynağı bulunamayan sayı ya da at: 0.

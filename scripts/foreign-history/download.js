@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { csvUrl } = require('../../import-tjk-history');
 const { shiftDate } = require('../../lib/race-dates');
-const VENUES = require('./venues.json');
+const VENUES = require('../../lib/foreign-venues.json');
 
 const PARALLEL = 8;
 const FIRST_DAY = '2021-08-25';

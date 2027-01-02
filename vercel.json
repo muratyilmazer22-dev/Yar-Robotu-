@@ -83,6 +83,10 @@
       "destination": "/api/gateway?route=workouts"
     },
     {
+      "source": "/api/foreign-form",
+      "destination": "/api/gateway?route=foreign-form"
+    },
+    {
       "source": "/api/cron-prepare",
       "destination": "/api/model-refresh?step=prepare"
     },

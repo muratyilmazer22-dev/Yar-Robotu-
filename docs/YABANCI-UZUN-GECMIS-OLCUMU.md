@@ -1,6 +1,6 @@
 # Yabancı koşularda uzun geçmiş — ölçüm kaydı, 2027-01-02
 
-**Durum: v381.0 adayı hazır, yayın onayı yoktur** (son bölüm). Aşağıdaki ilk ölçüm ağır modelindir; uygulamaya hafif biçimi girdi. Yabancı motor v364'ten beri aynıdır; v366-v380 kazançlarının hepsi yerlidedir.
+**Durum: v382.0 adayı hazır, yayın onayı yoktur** (son bölüm). Aşağıdaki ilk ölçüm ağır modelindir; v381.0 adayı onun hafif biçimiydi, v382.0 adayı atların günlük geçmişini de okur. Yabancı motor v364'ten beri aynıdır; v366-v380 kazançlarının hepsi yerlidedir.
 
 ## Veri
 TJK dosya sunucusundan 79 hipodrom, 25 Ağustos 2021 – 1 Ocak 2027: 4.947 kart, 38.622 koşu; kazananı ve AGF'si okunan 32.906 koşu. Yabancı dosyalarda derece ve boy farkı yoktur; **start kulvarı, handikap puanı, ikramiye, satış koşusu, KGS ve bitiş sırası vardır** (eski kayıttaki "yabancıda start kulvarı yok" yanlıştır). 102 kartın sonuç dosyası boştur, geç saatteki bazı koşuların sonucu hiç yazılmaz.
@@ -43,7 +43,7 @@ Yabancıda bu koşularda 2. AGF, 1. AGF'den iyi (8.393 koşu, ilk-1 %32,6 → 33
 - Yabancıda düz ganyan: model ≥ 1,25 × AGF olan atta 1 TL'ye 0,92 TL (0,85-0,99), en iyi eşikte 0,96 TL. Kazanç yok.
 - Eküri: uygulama ortakların ihtimalini zaten topluyor; değişiklik gerekmedi.
 
-## Uygulamaya giren hafif model (v381.0 adayı)
+## Hafif model (v381.0 adayı, yerini v382.0 aldı)
 Ağır model atın her günkü geçmişini ister; yabancı sonuçlar günlük toplanmadığı için canlıda kurulamaz. `lib/foreign-history.js` yalnız bültende yazanı ve yayınla gelen donuk sayaçları okur: jokey, antrenör, baba ve çift oranları, hipodrom + pist + mesafeye göre start kulvarı, ülke × AGF sırası, altılının zorluğu. At geçmişi, ikramiye, anne, sahip ve sinir ağı yoktur. Sayaçlar eğitimde de çeyrek başında donar, böylece ölçülen canlıda olandır. Paylar (ağaç 0,49, doğrusal 0,52) yalnız seçim döneminde bulundu.
 
 Doğrulama, Temmuz 2024 – 1 Ocak 2027, 21.303 koşu, 4.486 altılı, altı bütçe toplamı, aynı harcama:
@@ -77,6 +77,42 @@ Kapı kuralı hiçbir bütçede düşüş istemediği için **takıldı** (100 T
 
 **Yerleşik taban testi de kırmızıdır.** `tests/v350-blind-foreign.test.js` yabancıda ilk-1'in %30,7'nin altına inmemesini ister; aday %30,6 verir. Taban indirilmedi: bu hâliyle yayın görevi adayı durdurur. Yayın için kullanıcının bu tabanı bilerek kabul etmesi gerekir.
 
-Eğitim: `scripts/foreign-history/download.js` (TJK dosya sunucusu), sonra `npm run foreign:train -- --raw=<klasör>`. Kapı: `tests/v381-foreign-history.test.js`.
+## Atların günlük geçmişi (v382.0 adayı)
+**Kazanç nereden geliyor.** Ağır modelin parçaları tek tek denendi (seçim ve doğrulama ayrı): isim oranlarının her gün yenilenmesi ilk-1'i artırmıyor; artıran, atın kendi son koşuları. Yalnız bülteni ve son koşuları gören en küçük biçim kazancı veremedi, atın geçmişinden çıkan 48 sütun (son bitişleri, sıralardan okunan gücü, halkın ona biçtiği değer, AGF'nin beklediğine göre yaptığı, kulvar şansı) eklenince kazanç geri geldi. Bu yüzden isim sayaçları üç ayda bir, at defteri her gün yenilenir. Doğrusal model ağın yanında bir şey katmadı (pay 0,04 ± 0,10) ve çıkarıldı.
+
+**Nasıl çalışır.** `lib/foreign-form.js` resmî sonuç dosyasında yazanı tutar: sıra, AGF payı, ganyan, handikap puanı, kilo, start, takı, jokey, antrenör. Derece ve boy farkı yazmadığı için istenmez. Sabah görevi (`api/model-refresh.js`) yerli eşitleme ve galoptan **sonra**, ayrı bir adımda son günlerin yabancı dosyalarını okur ve günü `foreign:<gün>` olarak yazar; hatası yerli işi ne geciktirir ne başarısız sayar. Eksik biten gün yedi gün boyunca yeniden istenir. Uygulama `/api/foreign-form`dan karttaki atların, kart gününden **önceki** kayıtlarını ister ve cihazda saklar; yenilenen sayfa aynı kartı kurar. Geçmiş gelmezse, defter beş günden eskiyse ya da kart defterin dönemindeyse geçmiş uydurulmaz: v364 olasılığı geçerlidir ve ekranda yazar. Toplayıcı resmî dosyalarla, yazmadan denendi: üç gün, 100 koşu, 9 saniye, hata yok.
+
+Doğrulama, Temmuz 2024 – 1 Ocak 2027, yayınlanacak biçim (altı tohumlu ağ, sabit paylar, uygulamanın kendi kodunun ürettiği satırlar), 21.222 koşu, 4.436 altılı, altı bütçe toplamı, aynı harcama:
+
+| | v364 tarifi | v382.0 |
+|---|---|---|
+| Log kaybı | 1,8138 | 1,8004 (z 13,6) |
+| İlk-1 | %32,09 | %32,35 (z 1,4: şans payı içinde) |
+| İlk-2 | %52,24 | %52,94 (z 3,9) |
+| İlk-3 | %66,78 | %67,44 (z 4,3) |
+| 6/6, tek kupon | 2.401 | 2.561 (z 3,2) |
+| 5/6+, tek kupon | 8.894 | 9.239 (z 4,6) |
+| 6/6, iki kupon | 2.727 | 2.838 (z 2,5) |
+| 5/6+, iki kupon | 9.506 | 9.819 (z 4,4) |
+
+Bütçe bütçe tek kupon 6/6: 100 TL 209→216, 150 247→274, 180 272→297, 300 363→384, 600 549→585, 1200 761→805. İki kuponda yalnız 100 TL geriledi (227→224). Zayıf çeyrekler: 2025 ilk çeyrek tek kupon 6/6 154→153, 2026 son çeyrek iki kupon 554→547. Katman payları yalnız seçim döneminde (Ocak 2023 – Haziran 2024) bulundu: halk 1,01 ± 0,02, ağaçlar 0,38 ± 0,08, ağ 0,60 ± 0,09; yayınlanan 1 / 0,35 / 0,6. Seçim döneminde ilk-1 %31,43 → 31,52. Koşu sayısı v381 ölçümünden az, çünkü sonuç dosyasında GANYAN satırı olmayan koşunun kazananı artık satır sırasından uydurulmuyor; o koşu ölçüme ve eğitime girmez. Bu dönem önceki yabancı ölçümlerinde de kullanıldı, gerçek kazanç biraz küçük olabilir.
+
+Resmî kör kapı (`npm run blind:gate`, 1 Ekim 2026 sonrası, 3.477 koşu, 794 altılı; model 1 Ekim'den önceki günlerle eğitildi, at defteri kartın iki gün öncesine kadarki sonuçlarla kuruldu: canlıdaki en geç hâl): ilk-1 %30,9 → 31,3, ilk-3 %66,0 → 67,2.
+
+| 6/6 · 5/6+ | Tek, canlı | Tek, v382 | İki, canlı | İki, v382 |
+|---|---|---|---|---|
+| 100 TL | 44 · 195 | 40 · 199 | 43 · 195 | 40 · 221 |
+| 150 TL | 52 · 219 | 51 · 240 | 59 · 230 | 52 · 261 |
+| 180 TL | 53 · 239 | 58 · 272 | 61 · 263 | 58 · 281 |
+| 300 TL | 73 · 287 | 74 · 311 | 82 · 306 | 75 · 333 |
+| 600 TL | 109 · 367 | 116 · 378 | 116 · 390 | 121 · 403 |
+| 1200 TL | 159 · 447 | 162 · 446 | 172 · 480 | 178 · 470 |
+| **Toplam** | 490 · 1.754 | **501 · 1.846** | 533 · 1.864 | **524 · 1.969** |
+
+Kapı kuralı hiçbir bütçede düşüş istemediği için **takıldı**: 6/6 100 TL 44 → 40, 150 TL 52 → 51; 5/6+ 1200 TL 447 → 446. 5/6+ artışı 150 ve 300 TL'de tek başına da anlamlıdır (p 0,03 ve 0,02); düşüşlerin hiçbiri anlamlı değildir. v381'in kaldığı taban testi (`tests/v350-blind-foreign.test.js`, ilk-1 en az %30,7) **geçti**.
+
+**Yerli değişmedi.** v380.0 ile bu aday, 1 Ekim 2026 sonrası 1.536 yerli koşunun 15.710 atında aynı olasılığı ve puanı, 362 altılının beş bütçedeki 1.810 kuponunda aynı atları verir (özet değerleri birebir aynı). Yerli kart yabancı at geçmişini ne ister ne okur (`tests/v382-foreign-form.test.js`).
+
+Eğitim: `scripts/foreign-history/download.js` (TJK dosya sunucusu), sonra `npm run foreign:train -- --raw=<klasör>`. Kapı: `tests/v381-foreign-history.test.js`, `tests/v382-foreign-form.test.js`.
 
 Kod (ilk ölçüm): [`docs/deney/yabanci/`](deney/yabanci/) (deney biçimi; yolları geçici klasöre yazılıdır, uygulama okumaz).

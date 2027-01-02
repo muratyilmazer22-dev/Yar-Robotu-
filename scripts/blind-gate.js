@@ -53,6 +53,8 @@ const v309 = require('../lib/v309-engine');
 const jockeyPair = require('../lib/jockey-pair');
 const longHistory = require('../lib/long-history');
 const foreignHistory = require('../lib/foreign-history');
+const foreignForm = require('../lib/foreign-form');
+const { shiftDate } = require('../lib/race-dates');
 const overlooked = require('../lib/overlooked-horse');
 const modelSelection = require('../lib/model-selection');
 const approvedWeights = require('../lib/approved-weights');
@@ -110,9 +112,22 @@ function historyOf(rows) {
   return (date) => (date > examHistory.to ? opened.at(date) : null);
 }
 
-// Yabancı uzun geçmiş katmanı: sayaçlar canlıdaki gibi donuktur, sınav dönemi boyunca değişmez.
+// Yabancı uzun geçmiş katmanı: isim sayaçları canlıdaki gibi donuktur; at defteri kartın iki gün öncesine kadarki sonuçlarla kurulur
+// (canlıda günlük görev önceki günü sabah yazar, geç biten toplantı bir gün daha gecikebilir).
+const BOOK_LAG_DAYS = 1;
 let examForeign;
+let examBook;
+let examWalk = null;
 const foreignHistoryOf = () => (examForeign ||= foreignHistory.open(read('foreign-history-exam.json.gz')));
+function foreignHistoryAt(date, races) {
+  if (!(date > foreignHistoryOf().to)) return null;
+  examBook ||= read('foreign-form-exam.json.gz');
+  const before = shiftDate(date, -BOOK_LAG_DAYS);
+  if (!examWalk || examWalk.before > before) examWalk = { book: foreignForm.openBook(examBook.book), through: examBook.to };
+  examWalk = { book: examWalk.book, through: foreignForm.learnDays(examWalk.book, examBook.days, examWalk.through, before), before };
+  const names = races.flatMap((race) => race.horses.map((horse) => foreignForm.horseKey(horse.name)));
+  return foreignHistory.withHorses(foreignHistoryOf(), Object.fromEntries(names.map((name) => [name, examWalk.book.get(name)]).filter(([, record]) => record)));
+}
 
 function rankLive(race, core, index, foreign, weights, winModel, starts = null, history = null) {
   return withBots(() => liveChain.rank(race, core, {
@@ -136,6 +151,7 @@ function foreignPools(cards, step, weights = liveWeights(), models = walkModels(
       const list = JSON.parse(JSON.stringify(parsed.races));
       foreignRace.applyPoolAgf(list, ordinal);
       const difficulties = foreignHistory.difficultiesOf(list, plan);
+      const history = foreignHistoryAt(card.date, list);
       const ranked = new Map();
       // 2. havuzda yalnız altılının kendi ayakları yeniden sıralanır (AGF'leri farklıdır).
       const inPool = (race) => ordinal === 1 || starts.some(({ start }) => race.no >= start && race.no <= start + 5);
@@ -144,7 +160,7 @@ function foreignPools(cards, step, weights = liveWeights(), models = walkModels(
         if (field.length < 2 || massOf(field) <= MIN_MASS) continue;
         const full = { ...race, poolDifficulties: difficulties.get(Number(race.no)) ?? null, date: card.date, city: race.city || card.venue, countryCode: 'XX', foreignCard: true, formKnown: race.horses.some((horse) => String(horse.form || '').trim()) };
         const core = globalThis.RaceScoring.analyzeBulletinRace(full, full.horses.map(() => ({})), weights);
-        ranked.set(race.no, { race: full, ranked: rankLive(full, core, index, true, weights.modelWeights, models?.(card.date) || null, null, card.date > foreignHistoryOf().to ? foreignHistoryOf() : null) });
+        ranked.set(race.no, { race: full, ranked: rankLive(full, core, index, true, weights.modelWeights, models?.(card.date) || null, null, history) });
       }
       for (const [no, entry] of ranked) {
         const key = `${card.date}|${card.venue}|${no}`;
@@ -515,4 +531,4 @@ async function main() {
 if (!isMainThread && workerData?.shard) parentPort.postMessage(run(workerData));
 else if (require.main === module) main().catch((error) => { console.error(error.message); process.exitCode = 1; });
 
-module.exports = { BUDGETS, EXAM_FROM, foreignCards, domesticData, expandWalk, walkModels, foreignPools, domesticPools, measure, compare, run, runParallel, baselineOf, format, candidateFrom, decide, writeApproval, workoutIndex, attachWorkouts, workoutGate, decideProven, couponOf };
+module.exports = { BUDGETS, EXAM_FROM, foreignCards, domesticData, expandWalk, walkModels, foreignHistoryAt, foreignPools, domesticPools, measure, compare, run, runParallel, baselineOf, format, candidateFrom, decide, writeApproval, workoutIndex, attachWorkouts, workoutGate, decideProven, couponOf };
