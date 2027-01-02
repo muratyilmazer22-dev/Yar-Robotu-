@@ -2,8 +2,21 @@
 
 **Uygulama biçimi:** `lib/ganyan-value.js` (v369.0, yalnız yerli, yalnız Analiz ekranı). Bu belge ölçümün kaydıdır, uygulama okumaz.
 
+## Yeni modelle yeniden ölçüm (v377.0)
+v377.0 yerli olasılığa gidişat ağını ekledi (`lib/form-sequence.js`). Kural ve eşik aynı kaldı. **Ekrandaki sayılar bu tablodandır.** İki sütun da aynı kodla hesaplandı; v376 sütunu aşağıdaki kaydı 53 bahis farkla yeniden üretti.
+
+| Dönem | v376 modeli | v377 modeli |
+|---|---|---|
+| **Ana dönem, 2024-07 – 2026-09** | 14.756 bahis, %21,7 kazandı, %112,6 (109–117) | 16.494 bahis, %21,1 kazandı (AGF beklentisi %13,6), **%112,7** (109–117) |
+| Yan dönem, 2022-07 – 2024-06 (ayar dönemi) | 12.322 bahis, %101,3 (97–106) | 13.767 bahis, %100,3 (96–104) |
+| 2022 ikinci yarı · 2023 | %103,7 · %90,6 | %102,9 · %89,0 |
+| 2024 · 2025 · 2026 ilk sekiz ay | %119,4 · %109,0 · %114,0 | %120,5 · %108,1 · %114,3 |
+| Ekim – Aralık 2026 | 1.738 bahis, %115,8 (103–128) | 1.926 bahis, %113,7 (102–125) |
+
+Yeni model kurala %12 daha çok at sokar, 1 TL'ye dönen para aynı kalır; kazanç artışı yoktur. Ana dönemde en uzun kayıp dizisi 40 bahis, en büyük düşüş 296 TL. Aşağıdaki sınırların hepsi geçerlidir.
+
 ## Yeni modelle yeniden ölçüm (v376.0)
-v376.0 yerli olasılığı değiştirdi (`lib/card-signals.js`). Kural ve eşik aynı kaldı. **Ekrandaki sayılar bu tablodandır.** İki sütun da aynı kodla, aynı kapanış ganyanıyla hesaplandı; v370 sütunu aşağıdaki kaydı 11 bahis farkla yeniden üretti.
+v376.0 yerli olasılığı değiştirdi (`lib/card-signals.js`). Kural ve eşik aynı kaldı. v377.0'a kadar ekrandaki sayılar bu tablodandı. İki sütun da aynı kodla, aynı kapanış ganyanıyla hesaplandı; v370 sütunu aşağıdaki kaydı 11 bahis farkla yeniden üretti.
 
 | Dönem | v370 modeli | v376 modeli |
 |---|---|---|

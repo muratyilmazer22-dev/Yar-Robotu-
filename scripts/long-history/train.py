@@ -4,7 +4,8 @@ Ayarlar 2025 seçim yılında sabitlendi (docs/SURUM-GECMISI.md, "BEŞ YILLIK AR
 bakılarak değiştirilmez.
   dereceler : Plackett-Luce, ilk 4 sıra, sabit terim ln(AGF payı); 240 gün yarı ömür. Eğitim satırına o AYDAN önceki
               sonuçlarla kurulan derece yazılır, yayına son derece gider.
-  model     : 0,6 × (3 tohum, 300 tur, 15 yaprak) + 0,4 × cezalı doğrusal model; ikisi de ln(AGF payı) üstüne. Ağaçlar yalnız
+  model     : 3 tohumlu, 300 turlu, 15 yapraklı ağaçlar ve cezalı doğrusal model; ikisi de ln(AGF payı) üstüne. Payları
+              train.js `WEIGHTS` yazar (üçüncü ses: train_net.py). Ağaçlar yalnız
               kazanandan değil, 0,3 ve 0,09 ağırlıkla ikinci ve üçüncüden de öğrenir. Ayarlar v376'da 2022-07 – 2024-06 seçim
               döneminde belirlendi (docs/AT-ISABETI-DENEYI.md).
 """
@@ -27,7 +28,7 @@ from train import PARAMS, compact, softmax  # noqa: E402
 
 RATING_PENALTY = dict(jockey=8, trainer=15, owner=20, sire=20, jockeyVenue=25, jockeySurface=25, sireSurface=30, horse=6)
 RATING_HALF_LIFE, RATING_DEPTH, RATING_DISCOUNT, RATING_MIN_RACES = 240, 4, 0.8, 300
-ROUNDS, SEEDS, MIX, RIDGE = 300, 3, 0.4, 500
+ROUNDS, SEEDS, RIDGE = 300, 3, 500
 # Ağaçların öğrendiği sıralar: (kaçıncı, ağırlık)
 PLACES = ((2, 0.3), (3, 0.09))
 TREES = dict(PARAMS, num_leaves=15, learning_rate=0.05, min_data_in_leaf=600, feature_fraction=0.4)
@@ -177,7 +178,7 @@ def fit(pool, day):
     weights = minimize(loss, np.zeros(len(line_columns)), jac=True, method="L-BFGS-B", options=dict(maxiter=300)).x / spread
     linear = np.zeros(X.shape[1])
     linear[line_columns] = weights
-    return dict(races=count, mix=MIX, scale=1 / SEEDS, linear=[round(value, 6) for value in linear.tolist()], trees=trees)
+    return dict(races=count, scale=1 / SEEDS, linear=[round(value, 6) for value in linear.tolist()], trees=trees)
 
 
 def main():
