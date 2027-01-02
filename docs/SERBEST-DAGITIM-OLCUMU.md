@@ -70,8 +70,37 @@ Ara bütçeler (doğrulama, 6/6): 80 TL 154 → 163, 120 TL 208 → 210, 220 TL 
 - Kolonun fiyatı her dönemde ortalama harcamayı eşitleyecek biçimde olasılıklardan bulundu; sonuçlar okunmadı. Yalnız seçim döneminin fiyatıyla doğrulamada harcama yaklaşık %3 artar (180 TL: 271 → 291).
 - 180 TL yazan kullanıcıya altılıya göre 135 – 225 TL arası kupon çıkar. Yazılan bütçe aşılabildiği için **kullanıcının seçimi olmalıdır**.
 - Kolay altılıda ikramiye küçüktür: 6/6 sayısının artması kârın arttığı anlamına gelmez, kâr ölçülmedi.
-- Resmî kör kapıda ve yabancıda henüz ölçülmedi.
+- Resmî kör kapıda ve yabancıda 2 Ocak gecesi ölçüldü (aşağıdaki bölüm): yerlide arttı, yabancıda artmadı.
 - İki kuponlu kart yine önde: aynı dönemde altı bütçe toplamı 2.505 · 8.265 (harcaması yaklaşık %4 fazla).
+
+## İkinci bulgunun uygulama koduyla ölçümü (2 Ocak gecesi)
+Yukarıdaki tablo KURAL A'sız araştırma koduyladır. Burada kuponu yayına hazır v383.0 kodu kurar (300 TL ve üstünde KURAL A'lı merdiven) ve her altılı kendi AGF'sini okur. Kolon fiyatı yalnız seçim dönemindeki olasılıklardan bulundu; doğrulama ve kapı için değiştirilmedi.
+
+| 6/6 · 5/6+ | Sabit tutar | Tutarı sistem seçer |
+|---|---|---|
+| Doğrulama, 3.240 yerli altılı, altı bütçe | 2.130 · 7.611 | **2.204 · 7.688** (z 5,1 · 3,0; harcama yaklaşık %3 fazla) |
+| Doğrulama, dokuz küçük bütçe (60-290 TL), harcama eşit | 2.104 · 8.846 | **2.216 · 8.918** (z 4,4 · 1,7) |
+| Resmî kapı, yerli, 362 altılı, altı bütçe | 209 · 717 | **219 · 722** (harcama yaklaşık %3 az) |
+| Resmî kapı, yabancı, 794 altılı, altı bütçe | 503 · 1.852 | 497 · 1.849 (harcama yaklaşık %5 az) |
+
+- Yerli kapıda 150 TL geriledi (6/6 21 → 20, 5/6+ 97 → 94); öteki bütçelerde 6/6 ve 5/6+ düşmedi. Kapı kuralı bu yüzden takılır.
+- 300 TL'de tutar değişmez: KURAL A'nın ilk durağı 300 TL'dir, 225 TL'ye inmek kuralı bozar.
+- En büyük kazanç 220 TL'dedir (doğrulama, eşit harcama: 271 → 298), çünkü orada bütçenin bir kısmı harcanmadan kalıyordu.
+- **Yabancıda alınmaz.** Yerlide alınacaksa yazılan bütçeyi aşabildiği için kullanıcının açık seçimi gerekir.
+- Kod: `docs/deney/yerli/tutar383.js`, `tutarbak.py`, `fiyat384.py`.
+
+### Aynı altılılarda üç seçenek
+Yerli, aynı olasılık, v383.0 kupon kodu, 100 · 180 · 300 · 600 TL. Parantez içi ortalama harcamadır.
+
+| Doğrulama, 3.240 altılı, 6/6 · 5/6+ | Tek kupon | Tek kupon, tutarı sistem seçer | İki kuponlu kart (uygulamada var) |
+|---|---|---|---|
+| 100 TL | 179 · 867 (98 TL) | 203 · 886 (101 TL) | 210 · 945 (105 TL) |
+| 180 TL | 268 · 1.063 (180 TL) | 281 · 1.081 (185 TL) | **306 · 1.149** (190 TL) |
+| 300 TL | 342 · 1.247 (298 TL) | 342 · 1.247 (298 TL) | **395 · 1.362** (314 TL) |
+| 600 TL | 470 · 1.554 (597 TL) | 476 · 1.563 (609 TL) | **550 · 1.679** (626 TL) |
+| Toplam | 1.259 · 4.731 | 1.302 · 4.777 | **1.461 · 5.135** |
+
+Seçim döneminde (2.335 altılı) sıra aynıdır: 885 · 3.348, 906 · 3.353, 998 · 3.592. İki kuponlu kart tek kuponun tutarını otomatik yapmaktan daha çok kazandırır ve zaten canlıdadır. Kod: `docs/deney/yerli/ucu.py`.
 
 ## Aynı gün denenen, kazanç vermeyen dağıtım fikirleri (seçim dönemi)
 - Olasılığı dağıtımda keskinleştirmek ya da yumuşatmak (üs 0,85 – 1,15), AGF karıştırmak, her ata küçük pay eklemek: 6/6 toplamı 1.545'e karşı 1.496 – 1.554, en yükseği z 1,2.

@@ -129,3 +129,4 @@ Artış veren tek bulgu kupon dağıtımıdır: [`SERBEST-DAGITIM-OLCUMU.md`](SE
 | Ağa atın son 8 yerine son 20 koşusunu vermek (at başına ortalama 6,0 → 11,0 koşu) | Log kaybı z 0,5, ilk-1 36,10 → 36,14, ilk-3 71,83 → 71,54 |
 | İki ağ (8 ve 20 koşu) ile iki ağaç takımı birlikte | Log kaybı z 2,0, ama 6/6 toplamı 1.545 → 1.534; model iki kat büyür. Alınmadı |
 | PDF'te olup CSV'de olmayan "(Satılık)" işareti (Aralık 2022'den beri 1.260 at) | Ölçülen 1.118 atta 86 galibiyet beklenirken 78; seçim z -1,3, kazanç yok |
+| Gidişat ağında atın rakiplerine tek tek bakması (2 başlı dikkat; 3 tohum, yalnız seçim dönemi, 12.019 koşu) | Ağın yerine: log kaybı z -1,7, ilk-1 36,28 → 36,21. Atın kendisi hariç tutulunca z -1,4, 36,28 → 36,24. Canlı ağın üstüne ek bilgi yok (z 0,5 ve 0,6). Kod: `docs/deney/yerli/ag_rakip.py` |
