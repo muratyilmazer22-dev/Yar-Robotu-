@@ -1,6 +1,6 @@
 # Serbest dağıtım — tek kuponun iki eski kuralı, ölçüm kaydı, 2027-01-02
 
-**Durum: v383.0 adayı.** Kullanıcı 2027-01-02'de "v383 adayını hazırla" dedi. Canlıda ve v382.0'da yoktur; kör kapı kuralı takıldığı için yayını kullanıcının ayrı kararını ister.
+**Durum: v383.0, yayını onaylandı.** Kullanıcı 2027-01-02'de "v383 adayını hazırla" dedi; kör kapı kuralının tek isabetinde takıldığını görüp "v383 yarın gece çıksın" diye yayını onayladı. v382.0'da yoktur.
 
 **Sonuç.** At sırası, olasılık ve para aynı kalırken yalnız atların ayaklara dağılımı değişince yerlide tek kupon daha çok tuttu: altı bütçenin toplamında 6/6 2.080 → **2.173**, 5/6+ 7.514 → **7.656** (3.240 altılı). Hiçbir bütçede düşüş yok, 19 çeyreğin 18'inde 6/6 arttı. Birinci atı bulma oranı değişmez. İki kuponlu kart bu kuralları zaten kullanmıyordu, o da değişmez.
 
