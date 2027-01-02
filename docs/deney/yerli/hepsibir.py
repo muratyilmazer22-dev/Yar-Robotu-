@@ -1,0 +1,4 @@
+import sys,os,json; import numpy as np; S='/tmp/claude-0/s/113190290051/scratchpad/'; sys.path.insert(0,S+'code'); from ortak import *
+B=json.load(open(S+'work380/meta.json')); A=json.load(open(S+'work/meta.json')); sb=np.r_[0,np.cumsum(B['sizes'])]; ix={k:i for i,k in enumerate(B['races'])}; tk=np.concatenate([np.arange(sb[ix[k]],sb[ix[k]+1]) for k in A['races']])
+d=D(S+'work',np.load(S+'v380.npy')); n0=d.cen(np.load(S+'n380.npy')[tk]); n=d.cen(np.load(S+'n_uz.npy')[tk]); z0=d.cen(np.load(S+'t380.npz')['trees'][tk]); m=np.mean([d.cen(np.load(S+f'ic_{a}.npy')[tk]) for a in ('sig','yavas','ekstra','yeni','hepsi5','derin') if os.path.exists(S+f'ic_{a}.npy')],0); base=d.L-.66*n0-.5*z0
+P=base+.33*(n+n0)+.25*(z0+m); d.cmp(d.L,P,'v380 → iki ağ + iki ağaç takımı'); d.p(P).tofile(S+'p_topluluk.f64')

@@ -1,0 +1,59 @@
+--- lib/free-single.js	2027-01-01 10:48:10.429692319 +0000
++++ /tmp/claude-0/s/113190290051/scratchpad/k383/lib/free-single.js	2027-01-02 17:03:07.919741437 +0000
+@@ -38,15 +38,37 @@
+     return ranked[0]?.[1].counts || null;
+   }
+ 
++  // 300 TL ve üstü (KURAL A): ilk durak 300 TL'nin en iyi dağılımıdır, her durak bir öncekini içerir. Aradaki bütçe sonraki durağa
++  // kolon başına en çok kazandıran attan başlayarak yürür; sığmayan ilk atta durur, bu yüzden bütçe artınca at düşmez.
++  function nested(covers, low, limit, price) {
++    const columns = (stop) => Math.floor(stop / price + 1e-9);
++    let counts = bestCounts(covers, low, columns(UPPER_BUDGET));
++    for (let stop = UPPER_BUDGET * 2; counts; stop *= 2) {
++      if (columns(stop / 2) >= limit) return counts;
++      const target = bestCounts(covers, counts, columns(stop));
++      const gain = (index) => Math.log(covers[index][counts[index]] / covers[index][counts[index] - 1]) / Math.log((counts[index] + 1) / counts[index]);
++      for (;;) {
++        const open = counts.map((_, index) => index).filter((index) => counts[index] < target[index]);
++        if (!open.length) break;
++        const pick = open.reduce((best, index) => (gain(index) > gain(best) ? index : best));
++        const next = counts.map((count, index) => count + Number(index === pick));
++        if (product(next) > limit) return counts;
++        counts = next;
++      }
++      if (product(covers.map((cover) => cover.length)) === product(counts)) return counts;
++    }
++    return counts;
++  }
++
+   // Bütçenin merdiveni: adımlar doğrudan hedef dağılıma çıkar. Bu aralığın dışında null.
+   function build(picks, budget, unit, options = {}) {
+     const price = Number(unit);
+-    if (options.ladder || !(price > 0) || !(Number(budget) > 0) || Number(budget) >= UPPER_BUDGET || !ladder.applies(picks, options)) return null;
++    if (options.ladder || !(price > 0) || !(Number(budget) > 0) || (!globalThis.SERBEST && Number(budget) >= UPPER_BUDGET) || !ladder.applies(picks, options)) return null;
+     const limit = Math.floor(Number(budget) / price + 1e-9);
+     const base = ladder.build(picks, { ...options, unit: price });
+     if (limit < product(base.hard)) return null;
+-    const low = base.legs.map((leg, index) => (base.flags[index] || membersOf(leg.ranked[0]).some((horse) => horse?.overbetRisk?.preventSingle === true) ? Math.min(2, leg.ranked.length) : 1));
+-    const counts = bestCounts(base.legs.map((leg) => leg.coverChance), low, limit);
++    const low = base.legs.map((leg, index) => ((!globalThis.SERBEST && base.flags[index]) || membersOf(leg.ranked[0]).some((horse) => horse?.overbetRisk?.preventSingle === true) ? Math.min(2, leg.ranked.length) : 1));
++    const counts = globalThis.SERBEST && Number(budget) >= UPPER_BUDGET ? nested(base.legs.map((leg) => leg.coverChance), low, limit, price) : bestCounts(base.legs.map((leg) => leg.coverChance), low, limit);
+     if (!counts) return null;
+     const legs = base.legs.map((leg, index) => {
+       const single = counts[index] === 1 && leg.ranked.length > 1;
+@@ -54,13 +76,13 @@
+       const agree = market >= Math.max(...leg.ranked.map(ladder.marketOf)) - 1e-9;
+       const strong = single && agree && market >= ladder.STRONG_SHARE;
+       return {
+-        ...leg, noSingle: !single && leg.ranked.length > 1, singleEligible: single, bankoLocked: single, bankoCandidate: strong,
++        ...leg, ...(globalThis.SERBEST ? { chaosLeg: false } : {}), noSingle: !single && leg.ranked.length > 1, singleEligible: single, bankoLocked: single, bankoCandidate: strong,
+         bankoCandidateShare: single ? Math.round(market * 1000) / 10 : undefined, singleKind: single ? (strong ? 'banko' : 'forced') : null,
+         bankoCandidateReason: single ? (agree ? 'model ve AGF 1. sırada aynı at' : 'model lideri, AGF lideri değil') : ''
+       };
+     });
+     return {
+-      ...base, legs, hard: low, soft: low, freeSingle: true,
++      ...base, ...(globalThis.SERBEST ? { flags: base.flags.map(() => false), chaos: { ...base.chaos, flags: base.flags.map(() => false), effectiveFlags: base.flags.map(() => false) } } : {}), legs, hard: low, soft: low, freeSingle: true,
+       singles: counts.flatMap((count, index) => (count === 1 ? [index] : [])),
+       steps: counts.flatMap((count, index) => Array.from({ length: count - 1 }, (_, step) => ({ index, from: step + 1, to: step + 2, stage: 'free-single' })))
+     };

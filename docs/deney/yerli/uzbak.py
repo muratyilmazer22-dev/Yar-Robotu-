@@ -1,0 +1,4 @@
+import sys,os,json; import numpy as np; S='/tmp/claude-0/s/113190290051/scratchpad/'; sys.path.insert(0,S+'code'); from ortak import *
+B=json.load(open(S+'work380/meta.json')); A=json.load(open(S+'work/meta.json')); sb=np.r_[0,np.cumsum(B['sizes'])]; ix={k:i for i,k in enumerate(B['races'])}; tk=np.concatenate([np.arange(sb[ix[k]],sb[ix[k]+1]) for k in A['races']])
+d=D(S+'work',np.load(S+'v380.npy')); n0=d.cen(np.load(S+'n380.npy')[tk]); n=d.cen(np.load(S+(sys.argv[1] if len(sys.argv)>1 else 'n_uz.npy'))[tk]); base=d.L-.66*n0; m=d.sel[d.rid]; print('ilinti',np.corrcoef(n[m],n0[m])[0,1].round(3))
+d.cmp(np.log(d.agf)+n0,np.log(d.agf)+n,'yalnız ağ: 8 koşu → 20 koşu'); d.cmp(d.L,base+.66*n,'v380: ağın yerine'); d.cmp(d.L,base+.33*(n+n0),'yarı yarıya'); d.cmp(d.L,base+.45*(n+n0),'ikisi, pay büyük'); d.test(n-n0,'fark'); d.test(np.column_stack([n,n0]),'pay ayarı')

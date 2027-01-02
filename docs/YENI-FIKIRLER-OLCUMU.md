@@ -114,3 +114,18 @@ Ekim – Aralık 2026, 1.536 koşu, 362 altılı, yalnız 1 Ekim'den önceki gü
 Kapı kuralı hiçbir bütçede düşüş istemediği için **takıldı**: tek kuponda 6/6 üç bütçede (100, 300, 600 TL), 5/6+ dört bütçede düştü. İki kuponda 6/6 hiçbir bütçede düşmedi, 5/6+ yalnız 100 TL'de 86 → 84 oldu. Kullanıcı 6/6 ve birinci at düşüşünü görüp 2027-01-02'de yayını onayladı ("Devam et bitir yayınla"). Yabancı değişmedi.
 
 **109 zayıf işaret birlikte:** bu turun bütün sayısal işaretlerini tek ağaç modeline vermek seçim döneminde çapraz ölçümde ilk-1'i 36,10 → 35,95 yaptı. Bülten ve sonuç dosyalarında birleşince ortaya çıkan gizli bir bilgi de görünmüyor.
+
+## Akşam turu (aynı gün, temel v380.0 adayı)
+Artış veren tek bulgu kupon dağıtımıdır: [`SERBEST-DAGITIM-OLCUMU.md`](SERBEST-DAGITIM-OLCUMU.md). At bulma tarafında denenenler:
+
+| Fikir | Sonuç |
+|---|---|
+| Ağustos 2021'den eski resmî dosya (dokuz gün, 2016 – 2021, CSV ve PDF) | Sunucuda yok |
+| Resmî program ve sonuç PDF'lerinde CSV'de olmayan bilgi | "Son 800" ve "(Satılık)" işareti dışında yok |
+| Bültendeki anlık ganyan oranı. Üst sınırı: kapanış oranı önceden bilinseydi | ilk-1 36,69 → 36,82, log kaybı z 1,1. Gerçekte elde olan erken oran daha azını verir |
+| Ağaçlarda başka kalıplar: sığ, yavaş, rastgele, son iki yıla ağırlık, ilk dört sıra; beşinin ortalaması | Ortalama canlı ağacın yerine: log kaybı z 0,1, ilk-3 71,83 → 71,66 |
+| Kupon doğru altılının AGF'sini mi okuyor | Evet; `applyPoolAgf` her altılıya kendi payını verir |
+| **AGF'nin tazeliği.** Aynı koşunun 1. altılı kapanışındaki ve ortalama 107 dakika sonraki 2. altılı kapanışındaki payı (3.256 koşu) | Halk ilk-1 29,55 → 30,13, ilk-2 48,22 → 49,02; bizim olasılık ilk-2 51,44 → 52,21, ilk-3 64,74 → 65,26 |
+| Ağa atın son 8 yerine son 20 koşusunu vermek (at başına ortalama 6,0 → 11,0 koşu) | Log kaybı z 0,5, ilk-1 36,10 → 36,14, ilk-3 71,83 → 71,54 |
+| İki ağ (8 ve 20 koşu) ile iki ağaç takımı birlikte | Log kaybı z 2,0, ama 6/6 toplamı 1.545 → 1.534; model iki kat büyür. Alınmadı |
+| PDF'te olup CSV'de olmayan "(Satılık)" işareti (Aralık 2022'den beri 1.260 at) | Ölçülen 1.118 atta 86 galibiyet beklenirken 78; seçim z -1,3, kazanç yok |
