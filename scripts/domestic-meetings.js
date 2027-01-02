@@ -10,9 +10,9 @@ const { parseResults } = require('./foreign-cards');
 const PARALLEL = 8;
 
 // Bir koşusu eksik toplantı hiç alınmaz: altılının ayakları kayar, başka bir altılı ölçülürdü.
-function readMeeting({ programCsv, resultCsv, date, city }) {
+function readMeeting({ programCsv, resultCsv, last800, date, city }) {
   const program = parser.parseRacesDetailed(programCsv).races;
-  const races = buildMeeting({ programCsv, resultCsv, date, city });
+  const races = buildMeeting({ programCsv, resultCsv, last800, date, city });
   if (!program.length || races.length !== program.length) return null;
   const key = `${date}|${city}`;
   return {

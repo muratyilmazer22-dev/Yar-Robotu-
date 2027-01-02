@@ -109,11 +109,11 @@ test('yayınlanan tablo geri açılınca aynı satırı verir; sonra gelen koşu
 });
 
 test('canlı model bu sütunları kullanır; bültende yazan cinsiyet olasılığı gerçekten etkiler', () => {
-  assert.deepEqual(history.COLUMNS.slice(-signals.COLUMNS.length), signals.COLUMNS);
+  const first = history.COLUMNS.indexOf(signals.COLUMNS[0]);
+  assert.deepEqual(history.COLUMNS.slice(first, first + signals.COLUMNS.length), signals.COLUMNS);
   assert.equal(data.model.linear.length, history.COLUMNS.length);
-  assert.equal(data.model.linear.at(-1), 0, 'ay koşunun sabitidir, doğrusal modele girmez');
-  const first = history.COLUMNS.length - signals.COLUMNS.length;
-  assert.ok(data.model.trees.filter((tree) => tree.some((node) => node.length === 4 && node[0] >= first)).length > 200);
+  assert.equal(data.model.linear[history.COLUMNS.indexOf('month')], 0, 'ay koşunun sabitidir, doğrusal modele girmez');
+  assert.ok(data.model.trees.filter((tree) => tree.some((node) => node.length === 4 && node[0] >= first && node[0] < first + signals.COLUMNS.length)).length > 200);
   const rows = normalizeArchiveRows(loadBacktestRows({ scope: 'domestic' }));
   const last = rows.reduce((day, row) => (row.race_date > day ? row.race_date : day), '');
   const state = history.open(data, []).at('2027-01-03');

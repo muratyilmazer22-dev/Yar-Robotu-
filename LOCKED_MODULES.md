@@ -1,4 +1,4 @@
-# Kilitli Modüller — v377.0
+# Kilitli Modüller — v378.0
 
 Hangi dosyanın ne yaptığı, neyin kilitli olduğu ve değişikliğin hangi kapıdan geçtiği. Eski sürümlerin
 kilit notları: [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md) ve bu dosyanın git geçmişi.
@@ -28,6 +28,8 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `lib/chain-rating.js` | **Zincir puanı, taze kulvar ve anahtar koşu** (yalnız yerli): bütün dereceler birlikte çözülür, kulvar şansı ayıklanır; `long-history.js` modelinin 23 sütunu | Yalnız önceki günler, aynı günün sonucu okunmaz; derecesi yazılmayan koşu rakam üretmez; tam çözüm yalnız eğitimde (`anchor`) |
 | `lib/card-signals.js` | **Kart işaretleri** (yalnız yerli): cinsiyet, aynı sahibin ikinci atı, aradan dönüş, hipodromda favori gücü, atın kendi geçmişi; `long-history.js` modelinin 41 sütunu | Yalnız önceki günler, aynı günün sonucu okunmaz; cinsiyeti yazmayan kartta cinsiyet sayacı büyümez; küçültme ve yarı ömür sabittir (`docs/AT-ISABETI-DENEYI.md`) |
 | `lib/form-sequence.js` | **Gidişat ağı** (yalnız yerli): atın son 8 koşusunu sırayla okuyan küçük sinir ağı, dışarıdan start (DS) ve güç sırası; olasılıkta ağaçların ve doğrusal modelin yanında üçüncü ses (pay 0,3) | Yalnız önceki günler; hiç koşmamış ata geçmiş uydurulmaz; ayar ve pay sabittir (`docs/GIDISAT-AGI-OLCUMU.md`); ağırlıklar eğitimle üretilir ve JavaScript puanı Python ile denetlenir |
+| `lib/running-position.js` | **Koşu içi konum** (yalnız yerli): resmî sonuç PDF'indeki Son 800'den atın önde mi geriden mi gittiği, kazanma stili, hipodrom geçmişi; `long-history.js` modelinin 19 sütunu | Yalnız önceki günler; kartın kendi Son 800'ü okunmaz; yazmayan koşu konum üretmez; ayarlar sabittir (`docs/SON-800-OLCUMU.md`) |
+| `lib/tjk-pdf.js` | Resmî sonuç PDF'inden Son 800'ü okur (yalnız sunucu ve betikler, Node `zlib`) | Ağ isteği yapmaz; bitişik, eksik ya da sıfır yazılmış süre boş bırakılır |
 | `lib/long-history-data.js` | At geçmişi, isim oranları, dereceler, güç puanları, ağaçlar | Üretilmiş dosya: `npm run history:train`; elle değiştirilmez; en geç üç ayda bir yenilenir |
 | `lib/race-knowledge.js` **Ç** | **Yarış bilgi tabanı ve kapalı devre öğrenme** | `at(kapsam, gün)` yalnız önceki günleri verir; tekrar sayım yok |
 | `lib/race-knowledge-data.js` **Ç** | Arşivden sayılmış yarış dinamikleri | Üretilmiş dosya: `npm run model:train` |
@@ -75,6 +77,7 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `tests/v370-chain-rating.test.js` | Zincir, kulvar farkı, anahtar koşu: aynı gün sızıntısı yok, sıra bağımsızlığı, çapa = tam çözüm, yayın = bellek, bülten biçimi = arşiv |
 | `tests/v376-card-signals.test.js` | Kart işaretleri: cinsiyet bültenden modele ulaşır, aynı gün sızıntısı yok, sıra bağımsızlığı, yayın = bellek, bilinmeyen cinsiyet uydurulmaz |
 | `tests/v377-form-sequence.test.js` | Gidişat ağı: yalnız geçmiş koşular, bilinmeyen değer uydurulmaz, DS bültenden modele ulaşır, atların sırası sonucu değiştirmez |
+| `tests/v378-running-position.test.js` | Koşu içi konum: PDF okuma, aynı gün sızıntısı yok, yazmayan koşu konum üretmez, yayın = bellek, küçültülmüş satır süreyi taşır, geç gelen süre tamamlanır |
 | `tests/v374-split-coupon.test.js` | Parçalı kupon: bağımsız tam aramayla aynı ihtimal, ayrık kolonlar, tutar sınırı ve seçimi; tek kupon ekranı baytı baytına aynı; yenilemede aynı kart; değişirse söylenir |
 | `tests/v373-live-equals-measured.test.js` | Küçültülmüş arşiv tam arşivle aynı olasılığı verir; telefondaki eski kopya kullanılmaz; grup ve adlı koşuların sınıfı okunur |
 | `tests/v372-card-lock.test.js` | Kart kilidi: sürüm değişince ne yenileme ne yeniden analiz kuponu değiştirir; ilk analiz aynı; fark ve önceki kupon yazar; indeks boşuna kurulmaz; açık kart varken sayfa yenilenmez |

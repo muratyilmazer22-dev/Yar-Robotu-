@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Uzun geçmiş katmanını yeniden kurar (lib/long-history.js) ve iki dosyayı yazar:
+// Uzun geçmiş katmanını yeniden kurar (lib/long-history.js) ve üç dosyayı yazar:
 //   lib/long-history-data.js                    canlı veri + model: bütün arşiv
 //   fixtures/blind/long-history-exam.json.gz    kör testin verisi: yalnız sınavdan (EXAM_FROM) önceki günler
+//   fixtures/blind/last800.json.gz              kör test kartlarının Son 800'ü (sonuç PDF'inden; kapalı devre okur)
 //
 //   node scripts/long-history/download.js <klasör>          (bir kez; sonra yalnız yeni günler)
 //   npm run history:train -- --raw=<klasör>                 (Python 3 + lightgbm==4.7.0 scipy jax optax; PYTHON=... ile yol verilir)
@@ -18,11 +19,12 @@ const history = require('../../lib/long-history');
 const sequence = require('../../lib/form-sequence');
 const { shiftDate } = require('../../lib/race-dates');
 const { nameKey } = require('../../lib/race-knowledge');
-const { loadEntries, walk } = require('./data');
+const { loadEntries, walk, last800For } = require('./data');
 
 const root = path.join(__dirname, '..', '..');
 const LIVE = path.join(root, 'lib', 'long-history-data.js');
 const EXAM = path.join(root, 'fixtures', 'blind', 'long-history-exam.json.gz');
+const LAST800 = path.join(root, 'fixtures', 'blind', 'last800.json.gz');
 // Bu süreden uzun ara vermiş atın geçmişi yazılmaz (2025'ten beri koşuların on binde 4'ü).
 const ACTIVE_DAYS = 540;
 
@@ -67,7 +69,8 @@ async function main() {
   const raw = process.argv.find((value) => value.startsWith('--raw='))?.slice(6);
   if (!raw || !fs.existsSync(raw)) throw new Error('Ham TJK klasörü gerekli: npm run history:train -- --raw=<klasör>');
   const work = process.argv.find((value) => value.startsWith('--work='))?.slice(7) || fs.mkdtempSync(path.join(os.tmpdir(), 'long-history-'));
-  const entries = await loadEntries(raw, gate.domesticData().rows);
+  const cards = gate.domesticData().rows;
+  const entries = await loadEntries(raw, cards);
   const last = entries.at(-1).date;
   const cuts = [gate.EXAM_FROM, shiftDate(last, 1)].map((day) => ({ day, to: shiftDate(day, -1), since: shiftDate(day, -ACTIVE_DAYS) }));
 
@@ -132,8 +135,9 @@ async function main() {
   });
   fs.writeFileSync(LIVE, source(live));
   fs.writeFileSync(EXAM, zlib.gzipSync(JSON.stringify(exam), { level: 9 }));
+  fs.writeFileSync(LAST800, zlib.gzipSync(JSON.stringify(last800For(raw, cards)), { level: 9 }));
   if (!process.argv.some((value) => value.startsWith('--work='))) fs.rmSync(work, { recursive: true, force: true });
-  for (const file of [LIVE, EXAM]) console.log(path.relative(root, file), `${Math.round(fs.statSync(file).size / 1024)} KB`);
+  for (const file of [LIVE, EXAM, LAST800]) console.log(path.relative(root, file), `${Math.round(fs.statSync(file).size / 1024)} KB`);
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });

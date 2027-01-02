@@ -19,13 +19,26 @@ function entryOf(row) {
   const { race, horses, winners } = history.entryOf(row);
   return {
     date: row.race_date, key: `${row.race_date}|${row.city}|${row.race_no}`, winners,
-    race: { no: Number(row.race_no), city: row.city, raceType: String(race.raceType || ''), ageGroup: String(race.ageGroup || ''), distance: race.distance, surface: race.surface },
+    race: { no: Number(row.race_no), city: row.city, raceType: String(race.raceType || ''), ageGroup: String(race.ageGroup || ''), distance: race.distance, surface: race.surface, ...(race.last800 ? { last800: race.last800 } : {}) },
     horses: horses.map((horse) => ({
       number: horse.number, time: horse.time, finish: horse.finish, bestTime: pageTime(horse.bestTime),
       ...Object.fromEntries(FIELDS.filter((field) => horse[field] !== undefined).map((field) => [field, horse[field]]))
     }))
   };
 }
+
+// Toplantının Son 800'ü (koşu no → süreler); download.js sonuç PDF'inden yazar.
+function last800Of(folder, date, city) {
+  const file = path.join(folder, `${date}_${city}_S.json`);
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+}
+
+// Depodaki kör test kartlarının Son 800'ü (fixtures/blind/last800.json.gz): { 'gün|hipodrom': { koşu: süreler } }.
+function last800For(folder, rows) {
+  const meetings = [...new Set(rows.map((row) => `${row.race_date}|${row.city}`))].sort();
+  return Object.fromEntries(meetings.map((key) => [key, last800Of(folder, ...key.split('|'))]).filter(([, times]) => Object.keys(times).length));
+}
+const withLast800 = (rows, times) => rows.map((row) => { const found = times[`${row.race_date}|${row.city}`]?.[row.race_no]; return found ? { ...row, results: { ...row.results, last800: found } } : row; });
 
 // Arşiv satırı cinsiyeti saklamaz; resmî program yazar ("3y d d"). Atın adı → 'F' | 'M'.
 function readFolder(folder, names) {
@@ -38,7 +51,7 @@ function readFolder(folder, names) {
     // Yarım ya da çelişen toplantı alınmaz (scripts/domestic-meetings.js).
     const programCsv = read('P');
     for (const race of parser.parseRacesDetailed(programCsv).races) for (const horse of race.horses) { const sex = sexOf(horse); if (sex) sexes[nameKey(horse.name)] = sex; }
-    const meeting = readMeeting({ programCsv, resultCsv: read('R'), date, city });
+    const meeting = readMeeting({ programCsv, resultCsv: read('R'), last800: last800Of(folder, date, city), date, city });
     if (meeting) entries.push(...normalizeArchiveRows(meeting.rows).map(entryOf));
   }
   return { entries, sexes };
@@ -52,7 +65,7 @@ async function loadEntries(folder, rows) {
     worker.once('message', resolve);
     worker.once('error', reject);
   })));
-  const known = normalizeArchiveRows(rows).map(entryOf);
+  const known = withLast800(normalizeArchiveRows(rows), last800For(folder, rows)).map(entryOf);
   const covered = new Set(known.map((entry) => `${entry.date}|${entry.race.city}`));
   const sexes = Object.assign({}, ...old.map((part) => part.sexes));
   const entries = [...old.flatMap((part) => part.entries).filter((entry) => !covered.has(`${entry.date}|${entry.race.city}`)), ...known];
@@ -94,4 +107,4 @@ function walk(entries, cuts, onRace) {
 
 if (!isMainThread && workerData?.historyFolder) parentPort.postMessage(readFolder(workerData.historyFolder, workerData.names));
 
-module.exports = { loadEntries, entryOf, walk };
+module.exports = { loadEntries, entryOf, walk, last800For };

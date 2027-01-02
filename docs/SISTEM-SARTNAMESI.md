@@ -6,7 +6,7 @@ Bu belge sistemin bağlayıcı sözleşmesidir. Çekirdek modüllerde (`parser`,
 puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartnamesi** bölümünde
 özeti görünür.
 
-## 0. Canlı karar yolu (v377.0)
+## 0. Canlı karar yolu (v378.0)
 
 1. **Olasılık.** AGF yayınlanmış koşuda atın kazanma olasılığı
    `softmax(üs × ln(AGF payı) + LightGBM ağaçları + bilgi katmanı)` ile bulunur (`lib/win-probability.js`,
@@ -20,6 +20,9 @@ puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartname
    aynı sahibin ikinci atını, aradan sonraki kaçıncı koşu olduğunu ve hipodromda favorinin tutma oranını ekler.
    Gidişat ağı (`lib/form-sequence.js`, v377) atın son 8 koşusunu sırayla okuyan, 6 tohumlu küçük bir sinir ağıdır; bültendeki
    "DS" (dışarıdan start) işaretini ve kendi gücümüzün sırasını da görür.
+   Koşu içi konum (`lib/running-position.js`, v378) geçmiş koşuların resmî sonuç PDF'inde yazan "Son 800" sürelerinden atın önde mi
+   geriden mi gittiğini, nasıl kazandığını ve bu hipodromdaki geçmişini üç sese de ekler. Günlük görev süreleri arşive yazar
+   (`results.last800`, `lib/tjk-pdf.js`); süre yazmayan koşu konum üretmez, koşulacak koşu için konum söylenmez.
    Hesaplanamazsa v364 olasılığı kalır.
    **Kart kilidi** (`lib/card-lock.js`, v372): uygulama sürümü gün içinde değişirse kart ilk sürümün hesabıyla kalır,
    `p = p_ilk × (AGF payı / ilk AGF payı)^üs`, toplam 1'e bölünür. İlk analiz ve kupon kuralı değişmez.

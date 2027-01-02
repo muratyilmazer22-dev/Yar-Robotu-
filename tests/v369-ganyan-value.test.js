@@ -44,7 +44,7 @@ test('eksik veri: AGF yoksa ya da koşuyu uzun geçmiş modeli puanlamadıysa li
 test('ekrandaki ölçüm sayıları ölçüm belgesindekilerdir; at adı HTML olarak çalışmaz', () => {
   const html = value.markup(value.listOf([race([horse(1, 0.6, 0.3, { name: '<img src=x>' }), horse(2, 0.4, 0.7)])]));
   assert.doesNotMatch(html, /<img/);
-  assert.match(html, /16\.494 atın %21 kadarı kazandı; her birine 1 TL ganyan, ortalama 1,13 TL döndü/);
+  assert.match(html, /16\.614 atın %21 kadarı kazandı; her birine 1 TL ganyan, ortalama 1,13 TL döndü/);
   assert.match(html, /<strong>AGF kesinleşince bakın<\/strong>/);
   assert.match(html, /Kazanç garantisi yoktur/);
   const doc = read('docs/GANYAN-DEGERLI-AT-OLCUMU.md');
@@ -65,10 +65,15 @@ test('uygulama: gerçek yerli kartta liste ekrandaki olasılıktan kurulur; kupo
   await app.analyze(program.replace('27/12/2026', '03/01/2027'));
   const html = shown();
   const cards = app.json('lastParsedRaces.map((race) => ({ no: race.no, horses: scoreRace(race, { snapshot: analysisSnapshot }).map((horse) => ({ number: horse.number, name: horse.name, chance: horse.winProbability, market: horse.marketProbability, group: horse.couplingGroup })) }))');
-  const expected = cards.flatMap((card) => card.horses.filter((item) => item.chance >= 0.08 && item.chance >= 1.25 * item.market).map((item) => ({ ...item, no: card.no })));
-  assert.ok(expected.length > 0 && expected.every((item) => !item.group));
-  const rows = [...html.matchAll(/<tr><th scope="row">(\d+)\. koşu.*?<td>#(\d+) ([^<]+)<\/td><td>([^<]+)<\/td><td>([^<]+)<\/td>/g)].map((match) => match.slice(1, 6).join('|'));
-  assert.deepEqual(rows.sort(), expected.map((item) => [item.no, item.number, item.name, strategy.percent(item.chance), strategy.percent(item.market)].join('|')).sort());
+  // Eküri tek bahistir: gruptan yalnız olasılığı en yüksek değerli at yazılır, ortakları yanında söylenir.
+  const expected = cards.flatMap((card) => {
+    const fits = card.horses.filter((item) => item.chance >= 0.08 && item.chance >= 1.25 * item.market);
+    return fits.filter((item) => !item.group || fits.every((other) => other.group !== item.group || other.chance <= item.chance))
+      .map((item) => ({ ...item, no: card.no, partners: item.group ? card.horses.filter((other) => other !== item && other.group === item.group).map((other) => `#${other.number}`).join(', ') : '' }));
+  });
+  assert.ok(expected.length > 0);
+  const rows = [...html.matchAll(/<tr><th scope="row">(\d+)\. koşu.*?<td>#(\d+) ([^<]+)(?:<small>Eküri ([^<]+): aynı bahis<\/small>)?<\/td><td>([^<]+)<\/td><td>([^<]+)<\/td>/g)].map((match) => match.slice(1, 7).map((value) => value || '').join('|'));
+  assert.deepEqual(rows.sort(), expected.map((item) => [item.no, item.number, item.name, item.partners, strategy.percent(item.chance), strategy.percent(item.market)].join('|')).sort());
   const before = decision();
   assert.equal(setFlag('ganyanValue', false), '');
   app.evaluate('scoreCache = new WeakMap(); couponViewRenderedSignature = ""; renderKurguCoupons()');

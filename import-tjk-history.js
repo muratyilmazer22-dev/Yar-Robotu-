@@ -1,6 +1,7 @@
 // TJK'nın resmî günlük CSV dosyalarından yarış arşivini günceller.
 //   sonuç   : GunlukYarisSonuclari (bitiş sırası, derece, ganyan, AGF)
 //   program : GunlukYarisProgrami  (gerçek at numarası, Son 6, KGS, s20, En İyi D., takı)
+//   Son 800 : GunlukYarisSonuclari PDF'i (CSV yazmaz; lib/tjk-pdf.js). Okunamazsa koşu onsuz yazılır, sonraki gün yeniden denenir.
 // Sonuç dosyasındaki "At No" bitiş sırasıdır; gerçek numara programdan isimle alınır. Programı
 // bulunamayan koşunun numarası doğrulanamaz ve arşive yazılmaz. Kayıtlar Supabase'e işlenir.
 //
@@ -14,6 +15,7 @@ const programFields = require('./lib/program-fields');
 const { loadArchive, saveRaces } = require('./lib/archive-store');
 const { createCloudStore } = require('./lib/cloud-store');
 const { shiftDate, todayInTurkey } = require('./lib/race-dates');
+const { readLast800 } = require('./lib/tjk-pdf');
 
 const CDN = 'https://medya-cdn.tjk.org/raporftp/TJKPDF';
 const REQUEST_TIMEOUT_MS = 20_000;
@@ -25,14 +27,18 @@ function csvUrl(kind, date, city) {
   return `${CDN}/${year}/${date}/CSV/${kind}/${day}.${month}.${year}-${encodeURIComponent(city)}-${kind}-TR.csv`;
 }
 
+const pdfUrl = (date, city) => csvUrl('GunlukYarisSonuclari', date, city).replace('/CSV/', '/PDF/').replace(/csv$/, 'pdf');
+
 // Dosya yoksa (o gün o pistte yarış yok) null; geçici hatada yeniden dener.
-async function fetchCsv(url, { attempts = REQUEST_ATTEMPTS, timeoutMs = REQUEST_TIMEOUT_MS, retryDelayMs = 500, fetchImpl = fetch } = {}) {
+const fetchCsv = (url, options = {}) => fetchFile(url, { ...options, read: (response) => response.text() });
+const fetchPdf = (url, options = {}) => fetchFile(url, { ...options, accept: 'application/pdf,*/*', read: (response) => response.arrayBuffer() });
+async function fetchFile(url, { read, accept = 'text/csv,*/*', attempts = REQUEST_ATTEMPTS, timeoutMs = REQUEST_TIMEOUT_MS, retryDelayMs = 500, fetchImpl = fetch } = {}) {
   let lastError = null;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
-      const response = await fetchImpl(url, { headers: { Accept: 'text/csv,*/*' }, signal: AbortSignal.timeout(timeoutMs) });
+      const response = await fetchImpl(url, { headers: { Accept: accept }, signal: AbortSignal.timeout(timeoutMs) });
       if (response.status === 404) return null;
-      if (response.ok) return await response.text();
+      if (response.ok) return await read(response);
       lastError = new Error(`HTTP ${response.status}`);
       if (response.status < 500 && response.status !== 429) throw Object.assign(lastError, { permanent: true });
     } catch (error) {
@@ -53,8 +59,8 @@ function numbersByName(programRaces) {
   }]));
 }
 
-// Tek toplantı: sonuç + program → arşiv kayıtları.
-function buildMeeting({ resultCsv, programCsv, date, city, warnings = [] }) {
+// Tek toplantı: sonuç + program (+ koşu no → Son 800) → arşiv kayıtları.
+function buildMeeting({ resultCsv, programCsv, last800 = {}, date, city, warnings = [] }) {
   const programRaces = programCsv ? parser.parseRacesDetailed(programCsv).races : [];
   if (!programRaces.length) {
     warnings.push(`${date} ${city}: program CSV'si yok; at numaraları doğrulanamadığı için yazılmadı.`);
@@ -67,6 +73,7 @@ function buildMeeting({ resultCsv, programCsv, date, city, warnings = [] }) {
     warnings.push(`${date} ${city} ${raceNo}. koşu: ${unreadableRows} at satırı okunamadı; bitiş sırası kayacağı için koşu yazılmadı.`);
   }
   mergeProgramData(races, programRaces);
+  for (const race of races) if (last800[race.raceNo]?.length) race.results = { ...race.results, last800: last800[race.raceNo] };
   return normalizeArchiveRows(races).filter((race) => {
     const unknown = race.program.runners.filter((runner) => numbers[race.raceNo]?.byName[horseKey(runner.name)] !== runner.horseNumber);
     if (unknown.length) {
@@ -98,7 +105,7 @@ function fillDamSires(records, archiveRows) {
   return records;
 }
 
-async function importArchive({ now = new Date(), startDate = null, endDate = null, dryRun = false, store = createCloudStore(), fetchText = fetchCsv, cities = TURKISH_COURSE_NAMES } = {}) {
+async function importArchive({ now = new Date(), startDate = null, endDate = null, dryRun = false, store = createCloudStore(), fetchText = fetchCsv, fetchBytes = fetchPdf, cities = TURKISH_COURSE_NAMES } = {}) {
   const to = endDate || todayInTurkey(now);
   const from = startDate || shiftDate(to, -3);
   if (from > to) throw new Error('Başlangıç tarihi bitişten sonra olamaz.');
@@ -116,7 +123,12 @@ async function importArchive({ now = new Date(), startDate = null, endDate = nul
         const resultCsv = await fetchText(csvUrl('GunlukYarisSonuclari', date, city));
         if (!resultCsv) continue;
         const programCsv = await fetchText(csvUrl('GunlukYarisProgrami', date, city));
-        records.push(...buildMeeting({ resultCsv, programCsv, date, city, warnings }));
+        let last800 = {};
+        try {
+          const pdf = await fetchBytes(pdfUrl(date, city));
+          if (pdf) last800 = readLast800(pdf);
+        } catch (error) { warnings.push(`${date} ${city}: Son 800 okunamadı (${error?.message || 'PDF'}).`); }
+        records.push(...buildMeeting({ resultCsv, programCsv, last800, date, city, warnings }));
       } catch (error) {
         failedMeetings += 1;
         warnings.push(`${date} ${city}: ${error?.message || 'okunamadı'}`);
@@ -162,4 +174,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { csvUrl, fetchCsv, buildMeeting, fillDamSires, importArchive };
+module.exports = { csvUrl, pdfUrl, fetchCsv, buildMeeting, fillDamSires, importArchive };

@@ -7,6 +7,7 @@
 //   fixtures/blind/apprentices.json.gz      aynı koşularda çırak (AP) binişleri
 //   fixtures/blind/win-walk.json.gz         haftalık olasılık modelleri: her hafta yalnız ÖNCEKİ günlerden öğrenir
 //   fixtures/blind/long-history-exam.json.gz  yerli uzun geçmiş katmanı: 1 Ekim'den önceki beş yılla eğitilmiş, sonrası gün gün eklenir
+//   fixtures/blind/last800.json.gz          kör kartların resmî "Son 800" süreleri (v378; yalnız biten koşulardan okunur)
 //   fixtures/blind/baseline-v363.json.gz    v363.0'ın aynı kartlardaki sonucu (kendi koduyla ölçüldü)
 //
 // Uygulamadaki model (lib/win-model.js) bu günleri gördüğü için kapıda KULLANILMAZ; her koşu, o haftadan önce
@@ -331,7 +332,10 @@ function domesticData(extraRows = []) {
     const last = rows.reduce((day, row) => (row.race_date > day ? row.race_date : day), '');
     rows.push(...more.filter((row) => row.race_date > last));
   }
-  return { rows, payouts: { ...data.payouts, ...recent.payouts }, apprentices: recent.apprentices };
+  // Son 800 sonuç dosyasında değil sonuç PDF'inde yazar; canlıda günlük görev arşiv satırına ekler.
+  const times = read('last800.json.gz');
+  const timed = rows.map((row) => { const found = times[`${row.race_date}|${row.city}`]?.[row.race_no]; return found && !row.results.last800 ? { ...row, results: { ...row.results, last800: found } } : row; });
+  return { rows: timed, payouts: { ...data.payouts, ...recent.payouts }, apprentices: recent.apprentices };
 }
 
 function runWorkouts({ records, extraRows = [], attach, shard: [part, parts] = [0, 1] }) {

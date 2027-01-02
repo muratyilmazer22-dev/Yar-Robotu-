@@ -1,6 +1,15 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v377.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v378.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v378.0 (ADAY) — KOŞU İÇİ KONUM: SON 800 (yalnız yerli), 2027-01-02
+- **İstek.** Kullanıcı "kazanan atların bir özelliğini göremiyoruz, neyi atlıyoruz" diye sordu, bulguyu gördükten sonra "v378 adayını hazırla" dedi.
+- **Ne değişti.** Resmî sonuç PDF'inde yazan, CSV'de olmayan "Son 800" süreleri okunur (`lib/tjk-pdf.js`), günlük görev arşive yazar (`results.last800`). `lib/running-position.js` bunlardan atın önde mi geriden mi gittiğini, nasıl kazandığını ve hipodromdaki geçmişini çıkarır: uzun geçmiş modeline 19 sütun. Ağaçlar, doğrusal model ve ağ yeniden eğitildi; paylar, kupon kuralı, yabancı ve çekirdek dosyalar değişmedi. Telefondaki arşiv kopyası bir kez yenilenir.
+- **Uzun ölçüm (v377 → v378, uygulamadaki sütunlarla).** Doğrulama 2024-07 – 2027-01, 15.229 koşu: log kaybı 1,7361 → 1,7331 (z 5,2), ilk-1 %36,35 → 36,33, ilk-3 %70,85 → 71,21 (z 2,7). 3.240 altılı, altı bütçe toplamı, 6/6 · 5/6+: tek kupon 2.023→2.044 · 7.312→7.369, iki kupon 2.304→2.368 (z 2,3) · 8.061→8.047.
+- **Değerli at listesi** yeniden ölçüldü: 16.614 bahis, %21,2 kazandı, 1 TL'ye 1,13 TL (1,09-1,17).
+- **Yavaş hafıza uyarısı.** Kullanıcı "Tarayıcı hafızası yavaş yazıyor…" yazısını bildirdi. Uyarıyı yavaş yazma değil, analizin ekranı 8 saniyeden uzun kilitlemesi ya da telefonun uyuması çıkarıyordu ve kayıt bitince de ekranda kalıyordu (45 MB'lık hafıza, dört kat yavaşlatılmış Chromium: kayıt 1,4 sn). Artık yalnız sekmenin çalıştığı süre sayılır, kayıt bitince yerine "Kayıt tamamlandı" yazar; uyuyan telefonda süren kayıt da iptal edilmez (`tests/v378-memory-write-notice.test.js`).
+- **Resmî kör kapı (362 altılı).** ilk-1 %34,8 → 34,1, ilk-3 %68,1 → 67,9; altı bütçe toplamı 6/6 · 5/6+ tek kupon 192→205 · 704→691, iki kupon 216→213 · 754→756. **Kapı kuralı takıldı**; yayın kullanıcının kararını bekler.
+- **Ayrıntı ve kapı.** [`SON-800-OLCUMU.md`](SON-800-OLCUMU.md), `tests/v378-running-position.test.js`. Aynı gün bulunan, henüz uygulamada olmayan paket (ağın payı + üç işaret): [`KAZANAN-FARKI-OLCUMU.md`](KAZANAN-FARKI-OLCUMU.md).
 
 ## v377.0 — GİDİŞAT AĞI: AT İSABETİ (yalnız yerli), 2027-01-01
 - **İstek.** Kullanıcı daha önce denenmemiş yeniliklerle at isabetinin artmasını istedi ("resimdeki 7 farkı bul" gibi) ve "aday geçerse otomatik canlıya alalım" dedi.
