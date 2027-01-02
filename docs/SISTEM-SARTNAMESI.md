@@ -39,9 +39,10 @@ puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartname
 2. **Bilgi tabanı.** Hipodrom, pist, mesafe, koşu türü, tempo ve at dinamikleri için `gerçekleşen / AGF'nin beklediği`
    sayımı (`lib/race-knowledge.js`). `|z| ≥ 2` eğilim, `|z| ≥ 3,7` kanıtlı. Girilen her sonuç sayıma eklenir;
    yalnız `kayıt günü < koşu günü` olan kayıt okunur.
-3. **Kupon.** Bütçe < 300 TL: `lib/free-single.js`, kolon sınırı içinde `Σ ln(kapsam)` en yüksek dağılım; tek sayısı
-   serbesttir, KURAL A geçerli değildir. Bütçe ≥ 300 TL: `lib/value-ladder.js`, aynı hedef duraklarla; adım sırası
-   bütçeyi görmez (KURAL A). `freeSingle` bayrağı kapalıysa bütün bütçelerde `lib/value-ladder.js` çalışır.
+3. **Kupon.** `lib/free-single.js`, kolon sınırı içinde `Σ ln(kapsam)` en yüksek dağılım; tek sayısı serbesttir, karışık
+   ayağa da tek yazılabilir (v383). Bütçe < 300 TL: her bütçenin kendi en iyisi, KURAL A geçerli değildir. Bütçe ≥ 300 TL,
+   yerli: merdiven 300 TL'nin en iyisinden başlar, 600 · 1200 · 2400 · 4800 durakları bir öncekini içerir; adım sırası bütçeyi
+   görmez (KURAL A). Yabancıda ≥ 300 TL: `lib/value-ladder.js`. `freeSingle` bayrağı kapalıysa bütün bütçelerde `lib/value-ladder.js`.
    **Parçalı kupon** (`lib/split-coupon.js`, v374, v375): tek kuponun yanında ikinci kart. Bir ayağın sıralı atları iki ardışık
    gruba ayrılır, her grup kendi kuponunu alır; kolonlar ayrıktır, `P(6/6) = Σ kuponlar`, kupon başına en az 20 TL. Yerlide
    toplam tutar bütçenin 0,75-1,25 katından `P(6/6) − λ(bütçe) × kolon` en yüksek olandır; yabancıda bütçedir. Tek kuponu değiştirmez. Ölçüm: `docs/PARCALI-KUPON-OLCUMU.md`.
@@ -242,7 +243,7 @@ Tümü sağlanmalı:
 - **hard:** diğerleri.
 
 ### 4.6 Canlı kupon (`lib/free-single.js`, `lib/value-ladder.js`, `lib/coupon-ladder.js`)
-- **Varsayılan (v367):** 0. bölümdeki kural. AGF eksikse, anahtar kapalıysa ve Standart/Sürpriz modlarında aşağıdaki
+- **Varsayılan (v367, v383):** 0. bölümdeki kural. AGF eksikse, anahtar kapalıysa ve Standart/Sürpriz modlarında aşağıdaki
   eski merdiven çalışır.
 - Adım listesi bütçe görülmeden kurulur: tek at yasakları → koruyucu tabanlar → kapsam kazancı → kalan
   atlar. Bütçe yalnız listenin nerede kesileceğini belirler; bu yüzden hiçbir at düşmez (KURAL A).

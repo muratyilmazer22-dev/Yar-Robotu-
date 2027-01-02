@@ -1,4 +1,4 @@
-# KURULUM VE KURTARMA (v382.0)
+# KURULUM VE KURTARMA (v383.0)
 
 Bu depo **tek başına çalışır**: GitHub'dan indirilen (ZIP veya `git clone`) her sürüm, OpenHands
 veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağımlılığı yoktur.
@@ -17,7 +17,7 @@ veya başka bir ajan olmadan ayağa kalkar. Hiçbir dosyada dış ajan bağıml�
 | Yabancı at geçmişi | `lib/foreign-form-store.js` + `data/foreign-form.json.gz` + `/api/foreign-form` | Sabah görevi yabancı sonuçları Supabase'e `foreign:<gün>` olarak yazar; uç karttaki atların geçmişini verir. Uç susarsa kart v364 olasılığıyla puanlanır |
 | Bilgi tabanı | `lib/race-knowledge.js` + `lib/race-knowledge-data.js` | Arşivden sayılmış yarış dinamikleri; girilen her sonuçla büyür |
 | Destek puanı | `scoring.js`, `lib/live-chain.js` | Ölçüt puanları ve robot katmanları; AGF yoksa sıra buradan gelir |
-| Kupon | `lib/free-single.js` (300 TL'nin altı), `lib/value-ladder.js` (300 TL ve üstü) | En yüksek 6/6 ihtimali; KURAL A yalnız 300 TL'den başlayarak |
+| Kupon | `lib/free-single.js` (yerli; yabancıda 300 TL'nin altı), `lib/value-ladder.js` (yabancıda 300 TL ve üstü) | En yüksek 6/6 ihtimali; KURAL A yalnız 300 TL'den başlayarak |
 | Strateji özeti | `lib/strategy-summary.js` | Kurgu ve Analiz ekranındaki Usta Strateji Özeti |
 | Öğrenme hafızası | `lib/learning-storage.js` + Supabase `learning_state` | Cihazlar arası senkron |
 

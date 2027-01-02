@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "measuredAt": "2027-01-02",
-  "fingerprint": "04e234c687ae7f50",
+  "fingerprint": "58cb70a9f1760e24",
   "domestic": {
     "races": 1536,
     "from": "2026-10-01",
@@ -12,11 +12,11 @@
         "pools": 362,
         "hit6": 13,
         "hit5": 75,
-        "hit4": 183,
-        "singles": 651,
-        "singleHits": 291,
+        "hit4": 190,
+        "singles": 687,
+        "singleHits": 300,
         "paidPools": 332,
-        "spent": 32662,
+        "spent": 32652,
         "returned": 21018,
         "largest": 6324,
         "returnRate": 64.4
@@ -26,9 +26,9 @@
         "pools": 362,
         "hit6": 21,
         "hit5": 97,
-        "hit4": 202,
-        "singles": 599,
-        "singleHits": 274,
+        "hit4": 204,
+        "singles": 622,
+        "singleHits": 282,
         "paidPools": 332,
         "spent": 49585,
         "returned": 82076,
@@ -38,44 +38,44 @@
       {
         "budget": 300,
         "pools": 362,
-        "hit6": 29,
-        "hit5": 113,
-        "hit4": 227,
-        "singles": 471,
-        "singleHits": 231,
+        "hit6": 34,
+        "hit5": 118,
+        "hit4": 233,
+        "singles": 485,
+        "singleHits": 230,
         "paidPools": 332,
-        "spent": 98760,
-        "returned": 95958,
+        "spent": 99182,
+        "returned": 104584,
         "largest": 48417,
-        "returnRate": 97.2
+        "returnRate": 105.4
       },
       {
         "budget": 600,
         "pools": 362,
-        "hit6": 46,
-        "hit5": 140,
-        "hit4": 263,
-        "singles": 373,
-        "singleHits": 194,
+        "hit6": 49,
+        "hit5": 144,
+        "hit4": 267,
+        "singles": 397,
+        "singleHits": 197,
         "paidPools": 332,
-        "spent": 197358,
-        "returned": 158427,
+        "spent": 198184,
+        "returned": 208150,
         "largest": 48417,
-        "returnRate": 80.3
+        "returnRate": 105
       },
       {
         "budget": 1200,
         "pools": 362,
-        "hit6": 64,
-        "hit5": 180,
+        "hit6": 69,
+        "hit5": 182,
         "hit4": 293,
-        "singles": 292,
-        "singleHits": 157,
+        "singles": 308,
+        "singleHits": 158,
         "paidPools": 332,
-        "spent": 395659,
-        "returned": 307005,
+        "spent": 396408,
+        "returned": 406377,
         "largest": 48417,
-        "returnRate": 77.6
+        "returnRate": 102.5
       }
     ],
     "winnerRanks": [
@@ -112,38 +112,38 @@
         386
       ],
       "banko": [
-        197,
-        122
+        204,
+        124
       ],
       "forced": [
-        436,
-        159
+        465,
+        166
       ],
       "six": {
         "100": [
           337,
-          15.02,
+          15.2,
           12
         ],
         "150": [
           337,
-          19.47,
+          19.65,
           20
         ],
         "300": [
           337,
-          27.67,
-          26
+          29.09,
+          31
         ],
         "600": [
           337,
-          40.43,
-          41
+          41.35,
+          44
         ],
         "1200": [
           337,
-          56.49,
-          59
+          57.06,
+          64
         ]
       }
     }
@@ -156,30 +156,30 @@
       {
         "budget": 100,
         "pools": 794,
-        "hit6": 40,
-        "hit5": 199,
-        "hit4": 468,
-        "singles": 1380,
-        "singleHits": 646,
+        "hit6": 41,
+        "hit5": 200,
+        "hit4": 467,
+        "singles": 1434,
+        "singleHits": 653,
         "paidPools": 665,
-        "spent": 64324,
-        "returned": 45471,
+        "spent": 64350,
+        "returned": 46324,
         "largest": 8382,
-        "returnRate": 70.7
+        "returnRate": 72
       },
       {
         "budget": 150,
         "pools": 794,
-        "hit6": 51,
-        "hit5": 240,
-        "hit4": 497,
-        "singles": 1272,
-        "singleHits": 606,
+        "hit6": 52,
+        "hit5": 243,
+        "hit4": 498,
+        "singles": 1315,
+        "singleHits": 614,
         "paidPools": 665,
-        "spent": 97014,
-        "returned": 62275,
+        "spent": 97075,
+        "returned": 63128,
         "largest": 8382,
-        "returnRate": 64.2
+        "returnRate": 65
       },
       {
         "budget": 300,
@@ -258,23 +258,23 @@
         297
       ],
       "banko": [
-        657,
-        348
+        654,
+        347
       ],
       "forced": [
-        723,
-        298
+        780,
+        306
       ],
       "six": {
         "100": [
           794,
-          36.56,
-          40
+          36.7,
+          41
         ],
         "150": [
           794,
-          47.71,
-          51
+          47.82,
+          52
         ],
         "300": [
           794,

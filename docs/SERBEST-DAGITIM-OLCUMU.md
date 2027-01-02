@@ -1,6 +1,6 @@
 # Serbest dağıtım — tek kuponun iki eski kuralı, ölçüm kaydı, 2027-01-02
 
-**Durum: yalnız ölçüm. Canlıda ve v382.0'da yoktur; yayını kullanıcının ayrı kararını ister.**
+**Durum: v383.0 adayı.** Kullanıcı 2027-01-02'de "v383 adayını hazırla" dedi. Canlıda ve v382.0'da yoktur; kör kapı kuralı takıldığı için yayını kullanıcının ayrı kararını ister.
 
 **Sonuç.** At sırası, olasılık ve para aynı kalırken yalnız atların ayaklara dağılımı değişince yerlide tek kupon daha çok tuttu: altı bütçenin toplamında 6/6 2.080 → **2.173**, 5/6+ 7.514 → **7.656** (3.240 altılı). Hiçbir bütçede düşüş yok, 19 çeyreğin 18'inde 6/6 arttı. Birinci atı bulma oranı değişmez. İki kuponlu kart bu kuralları zaten kullanmıyordu, o da değişmez.
 
@@ -13,7 +13,7 @@ Tek kupon 6/6 ihtimalini en yüksek yapan dağılımı arar, ama iki eski kural 
 - **300 TL altı:** bütçenin en iyi dağılımı, ayak yasağı yok.
 - **300 TL ve üstü:** merdiven 300 TL'nin en iyi dağılımından başlar; 600, 1200, 2400, 4800 durakları bir öncekini içerir. **KURAL A aynen geçerlidir:** 17 bütçede 6.851 kuponda at düşmedi, bütçe aşılmadı, kurulamayan kupon yok.
 - **Yabancı:** yalnız 300 TL altı (aşağıda).
-- Deneme değişikliği: `docs/deney/yerli/serbest-dagitim.patch`.
+- Uygulama: `lib/free-single.js` 2.0.0. Ölçülen deneme koduyla (`docs/deney/yerli/serbest-dagitim.patch`) 11.645 yerli kuponda aynı at sayılarını verdi. Geri dönüş: `freeSingle` bayrağı v366 dağıtımına döner, v382.0 dağıtımına dönmek için sürüm geri alınır.
 
 ## Uzun ölçüm, yerli
 Olasılık v380.0 adayınındır. Seçim Temmuz 2022 – Haziran 2024, 2.335 altılı; doğrulama Temmuz 2024 – 1 Ocak 2027, 3.240 altılı. Harcama aynıdır (en çok 2 TL fark).
@@ -34,19 +34,22 @@ Ara bütçeler (doğrulama, 6/6): 80 TL 154 → 163, 120 TL 208 → 210, 220 TL 
 
 **300 TL üstünde KURAL A'yı da bırakmak** ara bütçelerde biraz daha verir (450 TL 6/6 410 → 442, 900 TL 548 → 574), 1200 TL'de ise azaltır (642 → 631). Kullanıcının kuralı olduğu için aday onu korur.
 
-## Resmî kör kapı kodu, 1 Ekim – 31 Aralık 2026
-Aynı sıralama, yalnız dağıtım değişir. Bu dönem önceki deneylerde de kullanıldı.
+## Resmî kör kapı (v383.0 adayı), 1 Ekim – 31 Aralık 2026
+`npm run blind:summary` ve 180 TL için `npm run split:gate`. Sıralama v382.0 ile aynıdır, yalnız dağıtım değişir. Bu dönem önceki deneylerde de kullanıldı.
 
-| 6/6 · 5/6+ | Yerli (362 altılı) | Tek isabeti | Yabancı (794 altılı) |
-|---|---|---|---|
-| 100 TL | 13 → 13 · 75 → 75 | %44,7 → 43,7 | 40 → 41 · 199 → 200 |
-| 150 TL | 21 → 21 · 97 → 97 | %45,7 → 45,3 | 51 → 52 · 240 → 243 |
-| 300 TL | 29 → 34 · 113 → 118 | %49,0 → 47,4 | 74 → 79 · 311 → 312 |
-| 600 TL | 46 → 49 · 140 → 144 | %52,0 → 49,6 | 116 → 116 · 378 → **370** |
-| 1200 TL | 64 → 69 · 180 → 182 | %53,8 → 51,3 | 162 → **160** · 446 → 446 |
+| v382 → v383 | Yerli 6/6 (362) | 5/6+ | 4/6+ | Tek isabeti | Yabancı 6/6 (794) | 5/6+ | Tek isabeti |
+|---|---|---|---|---|---|---|---|
+| 100 TL | 13 → 13 | 75 → 75 | 183 → 190 | %44,7 → **43,7** | 40 → 41 | 199 → 200 | %46,8 → **45,5** |
+| 150 TL | 21 → 21 | 97 → 97 | 202 → 204 | %45,7 → **45,3** | 51 → 52 | 240 → 243 | %47,6 → **46,7** |
+| 180 TL | 23 → 23 | 97 → 101 | | | 58 → 58 | 272 → 274 | |
+| 300 TL | 29 → 34 | 113 → 118 | 227 → 233 | %49,0 → **47,4** | 74 · aynı | 311 · aynı | aynı |
+| 600 TL | 46 → 49 | 140 → 144 | 263 → 267 | %52,0 → **49,6** | 116 · aynı | 378 · aynı | aynı |
+| 1200 TL | 64 → 69 | 180 → 182 | 293 → 293 | %53,8 → **51,3** | 162 · aynı | 446 · aynı | aynı |
+| Toplam | 196 → **209** | 702 → **717** | | | 501 → **503** | 1.846 → **1.852** | |
 
-- **Kapı kuralı "tek isabeti" yüzünden takılır.** Kupon artık karışık ayaklara da tek yazdığı için yazılan tek sayısı artar, tutma oranı düşer. 6/6, 5/6+ ve 4/6+ yerlide hiçbir bütçede düşmez.
-- **Yabancıda 300 TL ve üstü karışık** (600 TL 5/6+ ve 1200 TL 6/6 düştü), altında düşüş yok. Uzun ölçümde de 300 TL altı hep arttı (4.333 altılı, 6/6: 100 TL 215 → 219, 150 TL 270 → 272, 180 TL 292 → 298). Bu yüzden aday yabancıda yalnız 300 TL altını değiştirir.
+- **Kapı kuralı yalnız "tek isabeti" yüzünden takıldı.** Kupon artık karışık ayaklara da tek yazdığı için yazılan tek sayısı artar (100 TL yerli 651 → 687), tutma oranı düşer. 6/6 ve 5/6+ hiçbir bütçede düşmedi.
+- **Yabancıda 300 TL ve üstü neden aynı.** Serbest dağıtım orada kör kapıda 600 TL 5/6+ 378 → 370 ve 1200 TL 6/6 162 → 160 verdi; alınmadı. 300 TL altında uzun ölçüm de arttı (Temmuz 2024'ten beri 4.333 altılı, 6/6 · 5/6+): 100 TL 215 · 970 → 219 · 981, 150 TL 270 · 1.153 → 272 · 1.155, 180 TL 292 · 1.264 → 298 · 1.271.
+- Yerlide bu üç ayın geri dönüşü 150 TL ve üstünde %100'ün üstündedir (%102-166); tek bir 48.417 TL'lik ikramiyeden gelir, o çıkınca hepsi %100'ün altındadır. Kâr kanıtı değildir.
 
 ## İkinci bulgu: tek kuponda da tutarı sistem seçerse
 İki kuponlu kartta v375'ten beri olan kural (bütçenin %75-125'i; ek para ihtimali ortalamadan çok artırıyorsa üste, az artırıyorsa alta) tek kupona uygulandı. **Ortalama harcama iki tarafta da aynıdır.** Taban yukarıdaki serbest dağıtımdır (300 TL üstünde KURAL A'sız biçimi).

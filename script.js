@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v382.0";
+const APP_VERSION = "v383.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -4616,8 +4616,8 @@ function buildCoupon(races, budget, unit, poolOrdinal = 0) {
     ? window.RaceErrorBoundary.guard("contextSelection", () => window.RaceContextSelection.hints(
       picks, picks.map((pick) => contextualReportFor({ no: pick.no, horses: pick.ranked }, pick.ranked))), [])
     : [];
-  // TEK SAYAÇ KARARI. Varsayılan "en verimli dağıtım": 300 TL'nin altında lib/free-single.js (her bütçenin kendi en iyi
-  // dağılımı), 300 TL ve üstünde lib/value-ladder.js; öteki modlar lib/coupon-ladder.js. Merdivenlerde bütçe artınca at düşmez.
+  // TEK SAYAÇ KARARI. Varsayılan "en verimli dağıtım": lib/free-single.js (300 TL'nin altında her bütçenin kendi en iyi dağılımı,
+  // üstünde KURAL A'lı merdiven); yabancıda 300 TL ve üstü lib/value-ladder.js; öteki modlar lib/coupon-ladder.js.
   const ladderOptions = {
     mode: smallSixMode,
     fullFill: document.getElementById("fullFillToggle")?.checked === true,
@@ -4806,9 +4806,10 @@ function auditReportMarkup(coupon) {
   return `<details class="audit-report" open data-audit-badge="${escapeHtml(badge.key)}"><summary>🛡️ Çift Katmanlı Denetim Raporu · <span class="intel-badge ${badgeClass}">${escapeHtml(badge.label)}</span></summary><p class="hint">Alt robotların yerel kalkanları (parser · analiz · kupon) ve Baş Orkestratör son onay kilidi. Hiçbir hatalı veri UI'ya çıkmaz; onarım en fazla 3 deneme, olmazsa plan AGF sırasına göre korunur (1 at/ayak güvenli yedeğe düşülmez). Kupon slot seçiminde <strong>AGF sırası ana referanstır</strong>; puanlama çekirdeği ölçülmüş AGF/oran harmanını korur.</p>${fallbackNote}<div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>Katman</th><th>Durum</th><th>Not</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
 }
 
-// Kuponu kuran kural, kullanıcıya tek cümleyle. 300 TL'nin altında her bütçe kendi en iyi dağılımını alır (lib/free-single.js).
+// Kuponu kuran kural, kullanıcıya tek cümleyle (lib/free-single.js; yabancıda 300 TL ve üstü lib/value-ladder.js).
 function couponRuleText(coupon) {
-  if (coupon.freeSingle) return "300 TL'nin altında para, 6/6 ihtimali en yüksek dağılıma gider: tek sayısını bu hesap belirler, bütçe değişince atlar da değişebilir. Entropisi en yüksek iki ayak tek yazılmaz.";
+  if (coupon.freeSingle && coupon.budget < window.RaceFreeSingle.UPPER_BUDGET) return "300 TL'nin altında para, 6/6 ihtimali en yüksek dağılıma gider: tek sayısını bu hesap belirler, karışık ayağa da tek yazabilir; bütçe değişince atlar da değişebilir.";
+  if (coupon.freeSingle) return "Para, 6/6 ihtimalini en çok artıran atlara gider: tek sayısını bu hesap belirler, karışık ayağa da tek yazabilir. 300 TL'den başlayarak bütçe artınca yeni at eklenir, seçili hiçbir at çıkmaz.";
   return `${coupon.budget <= window.RaceValueLadder.LOW_BUDGET ? "En net iki ayak tek kalır." : "Her durakta 6/6 ihtimalini en çok artıran dağıtım seçilir."} Entropisi en yüksek iki ayak tek yazılmaz. ${coupon.budget < window.RaceFreeSingle?.UPPER_BUDGET ? "" : "Bütçe artınca yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz."}`.trim();
 }
 // Olasılık motorunun kupon kartı: atın yanında kazanma olasılığı, ayağın altında tek cümle gerekçe. Altı ayağı

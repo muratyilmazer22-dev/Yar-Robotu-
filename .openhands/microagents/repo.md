@@ -18,8 +18,8 @@ Anayasayı değiştirmek serbesttir; çekirdeği ve kilidi değiştirmek **onay 
   üretilmiş dosyadır, elle değiştirilmez.
 - v381: yabancıda olasılık `lib/foreign-history.js` katmanından gelir (hesaplanamazsa v364 olasılığı). `lib/foreign-history-data.js`
   üretilmiş dosyadır: `npm run foreign:train`. v382: atların yabancı geçmişi `/api/foreign-form`dan gelir, günlük görev yazar.
-- Kupon `lib/value-ladder.js`'tedir: 150 TL'ye kadar iki ayak zorunlu tek (kullanıcı kararı), üstünde en yüksek
-  `Σ ln(kapsam)`. KURAL A geçerlidir.
+- Kupon `lib/free-single.js`'tedir (v383): bütçe içinde en yüksek `Σ ln(kapsam)`, zorunlu tek yoktur. KURAL A 300 TL'den
+  başlayarak geçerlidir. Yabancıda 300 TL ve üstü `lib/value-ladder.js`.
 - Girilen her sonuç `lib/race-knowledge.js` sayaçlarına eklenir; yalnız koşu gününden önceki kayıt okunur.
 - Deney, gölge ya da yan panel eklenmez. Sekmeler: Bülten · Kurgu · Analiz · Sonuç.
 

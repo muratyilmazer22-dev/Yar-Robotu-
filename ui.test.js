@@ -407,7 +407,8 @@ test('the coupon card states the monotone rule (KURAL A) only where it holds', (
   const script = fs.readFileSync(require('node:path').join(__dirname, 'script.js'), 'utf8');
   assert.match(script, /: "; bütçe artınca yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz\."/);
   assert.match(script, /coupon\.budget < window\.RaceFreeSingle\?\.UPPER_BUDGET \? "" : "Bütçe artınca yeni at eklenir, önceki bütçede seçilen hiçbir at çıkmaz\."/);
-  assert.match(script, /if \(coupon\.freeSingle\) return "300 TL'nin altında para, 6\/6 ihtimali en yüksek dağılıma gider: [^"]*bütçe değişince atlar da değişebilir\./);
+  assert.match(script, /if \(coupon\.freeSingle && coupon\.budget < window\.RaceFreeSingle\.UPPER_BUDGET\) return "300 TL'nin altında para, 6\/6 ihtimali en yüksek dağılıma gider: [^"]*bütçe değişince atlar da değişebilir\./);
+  assert.match(script, /if \(coupon\.freeSingle\) return "Para, [^"]*300 TL'den başlayarak bütçe artınca yeni at eklenir, seçili hiçbir at çıkmaz\./);
 });
 
 test('the archive sync pages at 500 rows and names its source and a Supabase outage', () => {

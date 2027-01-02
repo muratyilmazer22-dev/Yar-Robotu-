@@ -1,6 +1,15 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v382.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v383.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v383.0 — SERBEST DAĞITIM (tek kupon), 2027-01-02, aday
+- **İstek.** Kullanıcı "geceye kadar yerlide yeni yollar dene" ve "sakın sistem gerilemesin" dedi; bulunan dağıtım için "v383 adayını hazırla" dedi. v382.0'ın üstüne kurulur. **Yayın onayı yoktur.**
+- **Ne değişti.** Yalnız tek kuponun at dağıtımı (`lib/free-single.js` 2.0.0). Karışık iki ayağa tek yazma yasağı kalktı; yerlide 300 TL ve üstünün merdiveni 20 TL'nin zorunlu tekleri yerine 300 TL'nin en iyi dağılımından başlar. At sırası, olasılık, harcama, KURAL A (300 TL'den başlayarak) ve iki kuponlu kartın kuralı aynı. Yabancıda yalnız 300 TL altı değişir.
+- **Uzun ölçüm (yerli, 3.240 altılı, altı bütçe, 6/6 · 5/6+).** 2.080 · 7.514 → **2.173 · 7.656** (z 3,8 · 3,4); hiçbir bütçede düşüş yok. Önceki iki yıl (2.335 altılı): 1.518 · 5.270 → 1.538 · 5.384; orada 6/6 180 TL'de 190 → 189, 1200 TL'de 452 → 448.
+- **Resmî kör kapı.** Yerli (362 altılı) 196 · 702 → 209 · 717, yabancı (794) 501 · 1.846 → 503 · 1.852; 6/6 ve 5/6+ hiçbir bütçede düşmedi. Tek isabeti düştüğü için (yerli 100 TL %44,7 → 43,7, 1200 TL %53,8 → 51,3; yabancı 100 TL %46,8 → 45,5) **kapı kuralı takıldı**.
+- **Parçalı kupon** kartındaki ölçüm yenilendi (180 TL, tek → iki): yerli 247→284 · 983→1.062, yabancı 58→58 · 274→281.
+- **Denetim.** 2.197 testin 2.196'sı geçti, biri yapay zekâ anahtarı olmadığı için atlandı; gerçek İzmir bülteninde 60 – 2400 TL arası dokuz bütçede uyarı yok, 300 TL ve üstünde at düşmedi.
+- **Ayrıntı ve kapı.** [`SERBEST-DAGITIM-OLCUMU.md`](SERBEST-DAGITIM-OLCUMU.md), `tests/v367-free-single.test.js`.
 
 ## v382.0 — YABANCI AT DEFTERİ (yalnız yabancı), 2027-01-02
 - **İstek.** v381 adayı ilk-1'i artırmayınca yabancı sonuçları her gün toplayan tam model önerildi; kullanıcı "v382 adayını hazırla" dedi, çalışma sırasında "yerli yarışlar kırmızı çizgim" diye ekledi. v381.0 adayının yerine geçer, v380.0'ın üstüne kurulur; v381.0 ayrıca yayınlanmadı.

@@ -580,7 +580,7 @@
           <ul class="sub">
             <li>Sıra, model puanı ve Model % tek kaynaktan gelir: LightGBM ağaçları + AGF payından hesaplanan kalibre kazanma olasılığı. Yabancı kartta favorinin şişkin AGF payı törpülenir.</li>
             <li>Eksik veri <code>null</code> kalır; okunamayan ölçüt atı ne yükseltir ne düşürür (saha ortalaması sayılır). AGF yayınlanmadıysa olasılık yazılmaz ve ölçüt puanı sırası kullanılır.</li>
-            <li>Kupon: Shannon entropisi en yüksek iki ayak tek yazılmadan bütçe kısıtlı log-olasılık en iyilemesi. 300 TL'nin altında zorunlu tek yoktur. <code>kolon × birim = tutar ≤ bütçe</code> her kuponda denetlenir.</li>
+            <li>Kupon: bütçe kısıtlı log-olasılık en iyilemesi; zorunlu tek yoktur, karışık ayağa da tek yazılabilir. Yabancıda 300 TL'den başlayarak Shannon entropisi en yüksek iki ayak tek yazılmaz. <code>kolon × birim = tutar ≤ bütçe</code> her kuponda denetlenir.</li>
             <li>6/6 ihtimali, altı ayağın kupondaki kazanma olasılıklarının çarpımıdır; ikramiye beklentisi TJK kesintisi %52,5 ile hesaplanır.</li>
             <li>Tüm geçmiş sorguları <code>record.date &lt; race.date</code> koşuluyla sızdırmazdır.</li>
           </ul>
@@ -926,6 +926,6 @@
   <script src="/lib/live-chain.js"></script>
   <script src="/lib/race-day.js"></script>
   <script src="/script.js" defer></script>
-  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v382.0</div>
+  <div id="buildVersion" class="build-badge" role="status" aria-label="Uygulama sürümü">Sürüm v383.0</div>
 </body>
 </html>
