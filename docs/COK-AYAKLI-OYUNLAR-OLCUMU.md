@@ -25,6 +25,8 @@ Programın son yedi koşusunda oynanır (son altılı + bir önceki koşu). Resm
 - **Dayanıklılık.** Olasılığa rastgele gürültü eklenince (ln, 0,1 ve 0,2) 144 kolon %25,6 ve %23,6 tuttu.
 - **İkincilik hesabı.** Düz Harville tutma oranını 4 puan yüksek söylüyordu (%29,0'a karşı %25,1). Seçim döneminde oturtulan ikincilik gücü farkı 1-2 puana indirdi; isabet değişmedi.
 
+- **Yaramayan deneme.** Doğrudan "ilk ikiye kim girer" diye eğitilen ek model olasılığı biraz iyileştirdi (doğrulamada z 5,1), ama ilk ikide bulunan at oranı değişmedi (iki at: %79,01 → 78,97).
+
 **Bilinmeyen:** 7'li plasenin birim fiyatı. Arşivde yazmıyor, dış kaynak bulunamadı. Kâr hesabı bu yüzden yapılmadı; kolon başına ödeme, birim fiyatla karşılaştırılmalıdır.
 
 ## 2) Çifte
@@ -51,6 +53,18 @@ Art arda iki koşunun birincisi. Kural: iki koşuda da olasılığımız ≥ %10
 | Ganyan | ≥ %8 | %22 | 0,92 → 1,02 |
 
 Plase ikili ve üçlü bahsin birim fiyatı yıllar içinde değişmiş; dönüşleri yazılmadı. 3'lü ganyan, ayın ortancasıyla bugünkü birime çevrildi.
+
+## Aynı 180 TL hangi oyunda ne sıklıkla tutuyor?
+Doğrulama dönemi, kapsamı en yüksek kutu. Dönen para, ayın ortancasıyla bugünkü birime çevrilmiştir; birimler 2 / 1,75 / 1,50 / 1,25 TL (dış kaynak, resmî değil).
+
+| Oyun | Tuttu | Tutunca ortanca | 1 TL'ye dönen | En büyük beş çıkınca |
+|---|---|---|---|---|
+| 3'lü ganyan | %66,5 | 121 TL | 0,80 | 0,78 |
+| 4'lü ganyan | %35,4 | 282 TL | 1,18 | 1,01 |
+| 5'li ganyan | %17,1 | 753 TL | 1,17 | 1,06 |
+| 6'lı ganyan | %8,7 | 1.692 TL | 1,60 | 1,31 |
+
+Sık tutmak tek başına kazanç değildir: 3'lü ganyan üç denemede iki kez tutar, ama ortanca ödeme yatırılanın altındadır.
 
 ## 4) Altılının geri dönüş hesabındaki hata
 Eski kayıtlardaki uzun dönem "geri dönüş"ler (%35-75, `docs/SURUM-GECMISI.md`) her yılın ikramiyesini **bugünkü 1,25 TL** birime böldü. Oysa birim fiyat değişti: ödeme × halk payı 2022'de bugünkünün on üçte biri, Mayıs 2025'te yarısı kadardır ve tam Haziran 2025'te sıçrar. [24 Saat Gazetesi](https://www.24saatgazetesi.com/altili-ganyana-10-kat-zam) de birimin 1 Haziran 2025'te 60 kuruştan 100 kuruşa çıktığını yazıyor. Yani eski yılların geri dönüşü olduğundan düşük görünüyordu. 6/6 ve 5/6+ sayıları bundan etkilenmez.
