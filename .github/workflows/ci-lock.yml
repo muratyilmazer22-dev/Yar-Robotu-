@@ -31,7 +31,7 @@ jobs:
         run: npm ci
       - name: Run golden regression suites (İstanbul + Cranbourne + Penn National + Turfway/Penn TJK kopyası · v325.1.1)
         run: npm run test:golden
-      - name: Run v364-v379 decision and learning contracts (olasılık, uzun geçmiş, kendi handikap puanı, zincir puanı, kart işaretleri, gidişat ağı, koşu içi konum, gözden kaçan at, bilgi tabanı, kupon, serbest tek, ganyanda değerli at, kart kilidi, canlı = ölçülen, parçalı kupon, özet, sonuç biçimleri, kapalı devre, bulut kesintisi)
+      - name: Run v364-v380 decision and learning contracts (olasılık, uzun geçmiş, kendi handikap puanı, zincir puanı, kart işaretleri, gidişat ağı, koşu içi konum, gözden kaçan at, kayıp yarış günleri, bilgi tabanı, kupon, serbest tek, ganyanda değerli at, kart kilidi, canlı = ölçülen, parçalı kupon, özet, sonuç biçimleri, kapalı devre, bulut kesintisi)
         run: >-
           node --test
           tests/v364-win-engine.test.js
@@ -45,6 +45,7 @@ jobs:
           tests/v377-form-sequence.test.js
           tests/v378-running-position.test.js
           tests/v379-overlooked-horse.test.js
+          tests/v380-lost-race-days.test.js
           tests/v371-foreign-csv-columns.test.js
           tests/v372-card-lock.test.js
           tests/v373-live-equals-measured.test.js

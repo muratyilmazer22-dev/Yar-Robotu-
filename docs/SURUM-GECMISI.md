@@ -1,6 +1,15 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v379.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v380.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v380.0 (ADAY) — KAYIP YARIŞ GÜNLERİ (yalnız yerli), 2027-01-02
+- **İstek.** Kullanıcı "gördüklerimiz dışında göremediklerimizi araştır" dedi, bulguyu gördükten sonra "v380 adayını hazırla" dedi. v379.0'ın üstüne kurulur; v378.0 ve v379.0 ayrıca yayınlanmadı.
+- **Hata.** Uzun geçmişin eğitimi, tek koşusu onaylanmayan yarış gününü bütünüyle atlıyordu (berabere bitiş, yersiz "numara şüphesi", programa karışan `<font>` etiketi, okunamayan at satırı). Atların %3,5'inin son koşusu modelde eksikti.
+- **Ne değişti.** Eğitim artık `readHistory` ile günün okunabilen her koşusunu alır: 167 yarış günü, 1.305 koşu geri geldi (33.132 → 34.437; eğitim satırı 31.523 → 32.684). Berabere biten ya da pisti yazmayan koşu yalnız geçmiştir. Yerli model yeniden eğitildi; paylar, işaretler, kupon kuralı, yabancı ve çekirdek dosyalar aynı. Kör kupon ölçümü ve arşive yazan günlük görev eski kuralındadır: berabere biten koşu canlı arşive yine yazılmaz, sonraki eğitimde geçmişe girer.
+- **Uzun ölçüm (v377 → v380).** Doğrulama 2024-07 – 2027-01, 15.229 koşu: log kaybı 1,7361 → 1,7248 (z 10,0), ilk-1 %36,35 → 36,69 (z 1,7), ilk-3 %70,85 → 71,32 (z 2,7). 3.240 altılı, altı bütçe toplamı, 6/6 · 5/6+: tek kupon 2.023→2.080 (z 1,3) · 7.312→7.514 (z 2,9), iki kupon 2.304→2.505 (z 5,1) · 8.061→8.265 (z 3,3; harcama %2,6 fazla). Son üç ayda ilk-1 %34,8 → 34,3.
+- **Resmî kör kapı (362 altılı).** ilk-1 %34,8 → 34,2, ilk-3 %68,1 → 67,6; altı bütçe toplamı 6/6 · 5/6+ tek kupon 192→196 · 704→702, iki kupon 216→232 · 754→780. Tek kuponda 100 TL 6/6 16→13, 300 TL 31→29, 600 TL 47→46 düştüğü için **kapı kuralı takıldı**; yayın kullanıcının kararını bekler.
+- **Değerli at listesi** yeniden ölçüldü: 18.200 bahis, %21,5 kazandı, 1 TL'ye 1,13 TL (1,09-1,17). **Parçalı kupon** kartı 180 TL: 243→284 · 975→1.062.
+- **Ayrıntı ve kapı.** [`YENI-FIKIRLER-OLCUMU.md`](YENI-FIKIRLER-OLCUMU.md) "Kayıp yarış günleri", `tests/v380-lost-race-days.test.js`.
 
 ## v379.0 (ADAY) — GÖZDEN KAÇAN AT (yalnız yerli), 2027-01-02
 - **İstek.** Kullanıcı "kazanan atlar ile bizim kurgudaki kaybeden atlar arasındaki farklılıkları bul" dedi, bulguyu gördükten sonra "v379 adayını hazırla" dedi. v378.0'ın üstüne kurulur; v378.0 ayrıca yayınlanmadı.
@@ -8,7 +17,7 @@ Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sür�
 - **Uzun ölçüm (v377 → v379).** Doğrulama 2024-07 – 2027-01, 15.229 koşu: log kaybı 1,7361 → 1,7278 (z 8,8), ilk-1 %36,35 → 36,60, ilk-3 %70,85 → 71,18 (z 2,1). 3.240 altılı, altı bütçe toplamı, 6/6 · 5/6+: tek kupon 2.023→2.086 · 7.312→7.407, iki kupon 2.304→2.445 (z 4,0) · 8.061→8.207 (z 2,7). Son üç ayda ilk-1 %34,8 → 34,0.
 - **Değerli at listesi** yeniden ölçüldü: 18.137 bahis, %21,4 kazandı, 1 TL'ye 1,14 TL (1,10-1,18).
 - **Resmî kör kapı (362 altılı).** ilk-1 %34,8 → 34,4, ilk-3 %68,1 → 67,8; altı bütçe toplamı 6/6 · 5/6+ tek kupon 192→207 · 704→696, iki kupon 216→220 · 754→777. 100 TL 6/6 16→11, 150 TL 21→20 düştüğü için **kapı kuralı takıldı**; yayın kullanıcının kararını bekler.
-- **Bulunan veri hatası (henüz uygulanmadı).** Uzun geçmişin eğitimi, bir koşusu onaylanmayan toplantıyı bütünüyle atlıyor: beş yılda 160 yarış günü, 1.125 koşu. Eklenince doğrulamada ilk-1 36,60 → 36,69, ilk-3 71,18 → 71,32, iki kupon 6/6 2.445 → 2.505 (`docs/YENI-FIKIRLER-OLCUMU.md`, "Kayıp yarış günleri").
+- **Bulunan veri hatası.** Uzun geçmişin eğitimi, bir koşusu onaylanmayan toplantıyı bütünüyle atlıyordu; v380.0 adayında düzeltildi.
 - **Aynı gün denenen öteki fikirler** (200'den fazla, hiçbiri alınmadı): [`YENI-FIKIRLER-OLCUMU.md`](YENI-FIKIRLER-OLCUMU.md).
 - **Ayrıntı ve kapı.** [`KAZANAN-FARKI-OLCUMU.md`](KAZANAN-FARKI-OLCUMU.md), `tests/v379-overlooked-horse.test.js`.
 

@@ -2,8 +2,21 @@
 
 **Uygulama biçimi:** `lib/ganyan-value.js` (v369.0, yalnız yerli, yalnız Analiz ekranı). Bu belge ölçümün kaydıdır, uygulama okumaz.
 
+## Yeni modelle yeniden ölçüm (v380.0 adayı)
+v380.0 yerli modeli, daha önce eğitime girmeyen yarış günlerini ekleyerek yeniden eğitti. Kural ve eşik aynı kaldı. **Ekrandaki sayılar bu tablodandır.** İki sütun da aynı kodla, aynı koşularda hesaplandı.
+
+| Dönem | v379 modeli | v380 modeli |
+|---|---|---|
+| **Ana dönem, 2024-07 – 2026-09** | 18.137 bahis, %113,7 | 18.200 bahis, %21,5 kazandı (AGF beklentisi %13,8), **%112,8** (109–117) |
+| Yan dönem, 2022-07 – 2024-06 (ayar dönemi) | 15.356 bahis, %102,1 (98–106) | 15.590 bahis, %101,6 (98–105) |
+| 2022 ikinci yarı · 2023 | %102,7 · %92,3 | %102,4 · %93,1 |
+| 2024 · 2025 · 2026 ilk sekiz ay | %120,8 · %110,9 · %113,7 | %118,1 · %108,4 · %115,9 |
+| Ekim – Aralık 2026 | 2.145 bahis, %109,5 (99–120) | 2.166 bahis, %110,0 (100–121) |
+
+Fark şans payının içindedir: geri dönüş ne arttı ne azaldı. Ana dönemde en uzun kayıp dizisi 31 bahis, en büyük düşüş 338 TL. Aşağıdaki sınırların hepsi geçerlidir.
+
 ## Yeni modelle yeniden ölçüm (v379.0 adayı)
-v379.0 yerli olasılıkta ağın payını büyüttü ve üç işaret ekledi (`lib/overlooked-horse.js`). Kural ve eşik aynı kaldı. **Ekrandaki sayılar bu tablodandır.** İki sütun da aynı kodla hesaplandı.
+v379.0 yerli olasılıkta ağın payını büyüttü ve üç işaret ekledi (`lib/overlooked-horse.js`). Kural ve eşik aynı kaldı. v379 yayınlanmadı. İki sütun da aynı kodla hesaplandı.
 
 | Dönem | v378 modeli | v379 modeli |
 |---|---|---|

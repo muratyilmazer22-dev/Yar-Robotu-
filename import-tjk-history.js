@@ -59,8 +59,9 @@ function numbersByName(programRaces) {
   }]));
 }
 
-// Tek toplantı: sonuç + program (+ koşu no → Son 800) → arşiv kayıtları.
-function buildMeeting({ resultCsv, programCsv, last800 = {}, date, city, warnings = [] }) {
+// Tek toplantı: sonuç + program (+ koşu no → Son 800) → arşiv kayıtları. `accept`: çağıranın bilerek kabul ettiği kalite
+// uyarıları (yalnız uzun geçmiş eğitimi kullanır, scripts/domestic-meetings.js readHistory); arşive yazan görev hiçbirini kabul etmez.
+function buildMeeting({ resultCsv, programCsv, last800 = {}, date, city, warnings = [], accept = [] }) {
   const programRaces = programCsv ? parser.parseRacesDetailed(programCsv).races : [];
   if (!programRaces.length) {
     warnings.push(`${date} ${city}: program CSV'si yok; at numaraları doğrulanamadığı için yazılmadı.`);
@@ -81,7 +82,7 @@ function buildMeeting({ resultCsv, programCsv, last800 = {}, date, city, warning
       return false;
     }
     const quality = assessRaceQuality(race);
-    if (quality.status === 'complete') return true;
+    if (quality.status === 'complete' || quality.issues.every((issue) => accept.includes(issue))) return true;
     warnings.push(`${date} ${city} ${race.raceNo}. koşu: ${quality.issues.join(', ')}`);
     return false;
   });

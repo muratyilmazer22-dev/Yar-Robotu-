@@ -92,6 +92,25 @@ Aynı model, aynı paylar, aynı işaretler; yalnız kayıp koşular eklenip yen
 - Bir fikir ya da ayar değil, veri onarımıdır; seçilecek katsayısı yoktur. Bu turda olasılığı iki dönemde de iyileştiren tek değişikliktir.
 - v379'a göre ilk-1 artışı tek başına anlamlı değildir (z 0,6); tek kuponun 6/6'sı değişmedi (2.086 → 2.080, z -0,2), 5/6+ arttı (z 2,0).
 - İki kuponun tutarını sistem seçtiği için ortalama harcama v377'ye göre yaklaşık %2,6 fazladır.
-- **Henüz uygulamada değildir.** Uygulamak için yerli model yeniden eğitilir ve resmî kör kapıdan geçer. Berabere biten koşu eğitim satırı olmaz, yalnız geçmişe yazılır; pisti yazmayan tek koşu (2023-07-22 Ankara 8) güç puanını boş bıraktığı için satır yapılmamalıdır.
+- Berabere biten koşu eğitim satırı olmaz, yalnız geçmişe yazılır; pisti yazmayan tek koşu (2023-07-22 Ankara 8, kaynak dosyanın harfleri bozuk) güç puanını boş bıraktığı için satır yapılmaz.
+
+**Uygulama biçimi (v380.0 adayı).** Kullanıcı 2027-01-02'de "v380 adayını hazırla" dedi. Eğitim artık `scripts/domestic-meetings.js` `readHistory` ile okur; kör kupon ölçümü `readMeeting` ile eski kuralında kalır (`tests/v380-lost-race-days.test.js`). Hazırlarken bir neden daha bulundu: 2023-08-12 ve 2023-10-19'da beş toplantının program dosyasında form sütununa `<font>` etiketi karışmış, ayrıştırıcı o atları atlıyormuş; etiket temizlenince 38 koşu daha geldi. Böylece 167 yarış günü tamamlandı: 33.132 → 34.437 koşu, 31.523 → 32.684 eğitim koşusu. Yukarıdaki uzun ölçüm bu 38 koşu olmadan yapıldı.
+
+Hâlâ dışarıda kalanlar: sonucu hiç yazılmamış ya da yarım kalmış günler (7 gün), harfleri bozuk tek toplantı ve beş koşu. Bu beş koşuda `parser.js` bir atı atlıyor: form yazısında üç sezon çizgisi (`K1-K3K3-K5-K7K5`) ya da boş derece (`0:.0`). Canlı yolda da olur ama çok seyrektir (2025'ten beri bakılan 62.350 atta 1); `parser.js` kilitli çekirdek olduğu için bu sürümde dokunulmadı.
+
+### Resmî kör kapı (v380.0 adayı)
+Ekim – Aralık 2026, 1.536 koşu, 362 altılı, yalnız 1 Ekim'den önceki günlerle eğitilmiş model. ilk-1 %34,8 (v377) → 34,4 (v379) → **34,2 (v380)**, ilk-3 %68,1 → 67,8 → 67,6.
+
+| 6/6 · 5/6+ | Tek, v377 | Tek, v379 | Tek, v380 | İki, v377 | İki, v379 | İki, v380 |
+|---|---|---|---|---|---|---|
+| 100 TL | 16 · 79 | 11 · 75 | 13 · 75 | 18 · 86 | 17 · 87 | 18 · 84 |
+| 150 TL | 21 · 94 | 20 · 92 | 21 · 97 | 21 · 98 | 19 · 102 | 26 · 104 |
+| 180 TL | 21 · 98 | 23 · 100 | 23 · 97 | 22 · 106 | 22 · 107 | 22 · 108 |
+| 300 TL | 31 · 120 | 32 · 117 | 29 · 113 | 35 · 127 | 36 · 124 | 37 · 131 |
+| 600 TL | 47 · 143 | 53 · 140 | 46 · 140 | 51 · 152 | 56 · 164 | 57 · 162 |
+| 1200 TL | 56 · 170 | 68 · 172 | 64 · 180 | 69 · 185 | 70 · 193 | 72 · 191 |
+| **Toplam** | 192 · 704 | **207** · 696 | 196 · 702 | 216 · 754 | 220 · 777 | **232 · 780** |
+
+Kapı kuralı hiçbir bütçede düşüş istemediği için **takıldı**: tek kuponda 6/6 üç bütçede (100, 300, 600 TL), 5/6+ dört bütçede düştü. İki kuponda 6/6 hiçbir bütçede düşmedi, 5/6+ yalnız 100 TL'de 86 → 84 oldu. Yayın kullanıcının kararını bekler. Yabancı değişmedi.
 
 **109 zayıf işaret birlikte:** bu turun bütün sayısal işaretlerini tek ağaç modeline vermek seçim döneminde çapraz ölçümde ilk-1'i 36,10 → 35,95 yaptı. Bülten ve sonuç dosyalarında birleşince ortaya çıkan gizli bir bilgi de görünmüyor.

@@ -156,7 +156,7 @@ test('kart metni: tek kuponun yerine, hepsi yatırılır, iki kat para uyarısı
   assert.match(html, /class="split-names"><td colspan="\d">1\u00a0&lt;b&gt;AT&lt;\/b&gt;/, 'numaranın yanında at adı yazar');
   assert.doesNotMatch(html, /<b>AT|garanti|kesin/);
   assert.match(split.markup(result, { ...coupon, total: 150 }), /tek kuponda \(150\.00 TL\) %/);
-  assert.match(html, /2\.896 yerli altılı, 180 TL; parçalıda ortalama 189 TL harcandı\)/);
+  assert.match(html, /2\.896 yerli altılı, 180 TL; parçalıda ortalama 191 TL harcandı\)/);
   assert.match(split.markup(result, coupon, { foreign: true }), /794 yabancı altılı, 180 TL\)/);
 });
 

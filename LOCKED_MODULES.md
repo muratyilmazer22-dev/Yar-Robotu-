@@ -1,4 +1,4 @@
-# Kilitli Modüller — v379.0
+# Kilitli Modüller — v380.0
 
 Hangi dosyanın ne yaptığı, neyin kilitli olduğu ve değişikliğin hangi kapıdan geçtiği. Eski sürümlerin
 kilit notları: [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md) ve bu dosyanın git geçmişi.
@@ -80,6 +80,7 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `tests/v377-form-sequence.test.js` | Gidişat ağı: yalnız geçmiş koşular, bilinmeyen değer uydurulmaz, DS bültenden modele ulaşır, atların sırası sonucu değiştirmez |
 | `tests/v378-running-position.test.js` | Koşu içi konum: PDF okuma, aynı gün sızıntısı yok, yazmayan koşu konum üretmez, yayın = bellek, küçültülmüş satır süreyi taşır, geç gelen süre tamamlanır |
 | `tests/v379-overlooked-horse.test.js` | Gözden kaçan at: aynı gün sızıntısı yok, yayın = bellek, küçültülmüş satır farkı taşır, zor altılıda halk payı az sayılır, kapı ile canlı aynı altılıyı okur |
+| `tests/v380-lost-race-days.test.js` | Kayıp yarış günleri: berabere biten ya da okunamayan tek koşu günü eğitimden düşürmez; berabere ve pistsiz koşu eğitim satırı olmaz; kupon ölçümü ve arşiv görevi eski kuralıyla kalır |
 | `tests/v374-split-coupon.test.js` | Parçalı kupon: bağımsız tam aramayla aynı ihtimal, ayrık kolonlar, tutar sınırı ve seçimi; tek kupon ekranı baytı baytına aynı; yenilemede aynı kart; değişirse söylenir |
 | `tests/v373-live-equals-measured.test.js` | Küçültülmüş arşiv tam arşivle aynı olasılığı verir; telefondaki eski kopya kullanılmaz; grup ve adlı koşuların sınıfı okunur |
 | `tests/v372-card-lock.test.js` | Kart kilidi: sürüm değişince ne yenileme ne yeniden analiz kuponu değiştirir; ilk analiz aynı; fark ve önceki kupon yazar; indeks boşuna kurulmaz; açık kart varken sayfa yenilenmez |

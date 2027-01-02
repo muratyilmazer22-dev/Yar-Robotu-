@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
-const { readMeeting } = require('../domestic-meetings');
+const { readHistory } = require('../domestic-meetings');
 const { normalizeArchiveRows } = require('../../lib/archive-normalization');
 const { pageTime } = require('../../lib/form-parser');
 const history = require('../../lib/long-history');
@@ -57,11 +57,9 @@ function readFolder(folder, names) {
     const [date, city] = name.split('_');
     const read = (kind) => fs.readFileSync(path.join(folder, `${name}_${kind}.csv`), 'utf8');
     if (!fs.existsSync(path.join(folder, `${name}_R.csv`))) continue;
-    // Yarım ya da çelişen toplantı alınmaz (scripts/domestic-meetings.js).
     const programCsv = read('P');
     for (const race of parser.parseRacesDetailed(programCsv).races) for (const horse of race.horses) { const sex = sexOf(horse); if (sex) sexes[nameKey(horse.name)] = sex; }
-    const meeting = readMeeting({ programCsv, resultCsv: read('R'), last800: last800Of(folder, date, city), date, city });
-    if (meeting) entries.push(...normalizeArchiveRows(meeting.rows).map(entryOf));
+    entries.push(...normalizeArchiveRows(readHistory({ programCsv, resultCsv: read('R'), last800: last800Of(folder, date, city), date, city })).map(entryOf));
   }
   return { entries, sexes };
 }
@@ -75,13 +73,16 @@ async function loadEntries(folder, rows) {
     worker.once('error', reject);
   })));
   const known = withLast800(normalizeArchiveRows(rows), last800For(folder, rows)).map(entryOf);
-  const covered = new Set(known.map((entry) => `${entry.date}|${entry.race.city}`));
+  const covered = new Set(known.map((entry) => entry.key));
   const sexes = Object.assign({}, ...old.map((part) => part.sexes));
-  const entries = [...old.flatMap((part) => part.entries).filter((entry) => !covered.has(`${entry.date}|${entry.race.city}`)), ...known];
+  const entries = [...old.flatMap((part) => part.entries).filter((entry) => !covered.has(entry.key)), ...known];
   for (const entry of entries) for (const horse of entry.horses) { const sex = sexes[nameKey(horse.name)]; if (sex) horse.sex = sex; }
   return entries
     .sort((a, b) => a.date.localeCompare(b.date) || a.race.city.localeCompare(b.race.city, 'tr') || a.race.no - b.race.no);
 }
+
+// Eğitim satırı olabilen koşu: tek kazananı ve yazılı pisti olan. Berabere biten ya da pisti yazmayan koşu yalnız geçmiştir.
+const trainable = ({ winners, race }) => winners.length === 1 && Boolean(race.surface && race.distance);
 
 const quarterOf = (date) => `${date.slice(0, 5)}${['01', '04', '07', '10'][Math.floor((Number(date.slice(5, 7)) - 1) / 3)]}-01`;
 
@@ -99,7 +100,7 @@ function walk(entries, cuts, onRace) {
     if (quarterOf(date) !== quarter) { quarter = quarterOf(date); history.anchor(state, quarter); }
     while (waiting.length && waiting[0].day <= date) close(waiting.shift());
     for (const entry of list) {
-      const built = entry.winners.length ? history.rowsOf(state, entry.race, entry.horses, date) : null;
+      const built = trainable(entry) ? history.rowsOf(state, entry.race, entry.horses, date) : null;
       if (built) onRace(entry, built);
     }
     const touched = new Set();
