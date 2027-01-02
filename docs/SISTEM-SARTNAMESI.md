@@ -6,7 +6,7 @@ Bu belge sistemin bağlayıcı sözleşmesidir. Çekirdek modüllerde (`parser`,
 puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartnamesi** bölümünde
 özeti görünür.
 
-## 0. Canlı karar yolu (v380.0)
+## 0. Canlı karar yolu (v381.0)
 
 1. **Olasılık.** AGF yayınlanmış koşuda atın kazanma olasılığı
    `softmax(üs × ln(AGF payı) + LightGBM ağaçları + bilgi katmanı)` ile bulunur (`lib/win-probability.js`,
@@ -27,6 +27,11 @@ puanlama ve kupon kararı vermez. Uygulama içinde **Analiz → Sistem şartname
    sahadaki sırası (az tanınan at) ve altılının öteki beş ayağının ortalama zorluğu (AGF entropisi, ortalamadan farkı). Zor altılıda
    halkın payı az, kolay altılıda çok sayılır. Altılı, kuponun okuduğu plandan okunur; bir ayağının AGF'si yoksa düzeltme yapılmaz.
    Hesaplanamazsa v364 olasılığı kalır.
+   **Yabancıda** v364 olasılığının yerine yabancı uzun geçmiş katmanı geçer (`lib/foreign-history.js`, v381, bayrak `foreignHistory`):
+   `softmax(ln(AGF payı) + 0,49 × ((üs − 1) × ln(AGF payı) + ağaçlar) + 0,52 × doğrusal model)`. Girdiler bültende yazanlar (handikap
+   puanı, son 6, ara, kilo, yaş, cinsiyet, takı, koşu türü, start), jokey, antrenör ve baba oranları, hipodrom + pist + mesafeye göre
+   start kulvarı, ülkede AGF sırasının tutma oranı ve altılının öteki ayaklarının zorluğudur. Sayaçlar yayınla gelir, sonuçla
+   değişmez; atın kendi geçmişi, ikramiye ve sahip okunmaz. AGF yoksa ya da kart eğitim dönemindeyse v364 olasılığı kalır.
    **Kart kilidi** (`lib/card-lock.js`, v372): uygulama sürümü gün içinde değişirse kart ilk sürümün hesabıyla kalır,
    `p = p_ilk × (AGF payı / ilk AGF payı)^üs`, toplam 1'e bölünür. İlk analiz ve kupon kuralı değişmez.
 2. **Bilgi tabanı.** Hipodrom, pist, mesafe, koşu türü, tempo ve at dinamikleri için `gerçekleşen / AGF'nin beklediği`

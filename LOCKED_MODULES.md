@@ -1,4 +1,4 @@
-# Kilitli Modüller — v380.0
+# Kilitli Modüller — v381.0
 
 Hangi dosyanın ne yaptığı, neyin kilitli olduğu ve değişikliğin hangi kapıdan geçtiği. Eski sürümlerin
 kilit notları: [`docs/SURUM-GECMISI.md`](docs/SURUM-GECMISI.md) ve bu dosyanın git geçmişi.
@@ -32,6 +32,8 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `lib/overlooked-horse.js` | **Gözden kaçan at** (yalnız yerli): son galibiyet farkı, az tanınan at, altılının öteki ayaklarının zorluğuna göre halk payı; olasılığa doğrudan girer | Yalnız önceki günler; yazmayan fark uydurulmaz; altılısı ya da bir ayağının AGF'si bilinmeyen koşu düzeltilmez; katsayılar sabittir (`docs/KAZANAN-FARKI-OLCUMU.md`) |
 | `lib/tjk-pdf.js` | Resmî sonuç PDF'inden Son 800'ü okur (yalnız sunucu ve betikler, Node `zlib`) | Ağ isteği yapmaz; bitişik, eksik ya da sıfır yazılmış süre boş bırakılır |
 | `lib/long-history-data.js` | At geçmişi, isim oranları, dereceler, güç puanları, ağaçlar | Üretilmiş dosya: `npm run history:train`; elle değiştirilmez; en geç üç ayda bir yenilenir |
+| `lib/foreign-history.js` | **Yabancı uzun geçmiş** (yalnız yabancı): beş yıllık yabancı koşularla eğitilmiş olasılık; bülten, isim oranları, start kulvarı, altılı zorluğu | Sayaçlar yayınla gelir, sonuçla değişmez; hesaplanamazsa `null` ve v364 olasılığı kalır |
+| `lib/foreign-history-data.js` | Yabancı sayaçlar, ağaçlar, doğrusal katsayılar | Üretilmiş dosya: `npm run foreign:train`; elle değiştirilmez; yerliyle birlikte yenilenir |
 | `lib/race-knowledge.js` **Ç** | **Yarış bilgi tabanı ve kapalı devre öğrenme** | `at(kapsam, gün)` yalnız önceki günleri verir; tekrar sayım yok |
 | `lib/race-knowledge-data.js` **Ç** | Arşivden sayılmış yarış dinamikleri | Üretilmiş dosya: `npm run model:train` |
 | `lib/live-chain.js` | Robotlar → olasılık motoru | Robotların toplam etkisi ±4; PUAN, Model % ve sıra aynı olasılıktan |
@@ -80,6 +82,7 @@ Onaysız tek bayt değişiklik testleri, derlemeyi ve yayını durdurur.
 | `tests/v377-form-sequence.test.js` | Gidişat ağı: yalnız geçmiş koşular, bilinmeyen değer uydurulmaz, DS bültenden modele ulaşır, atların sırası sonucu değiştirmez |
 | `tests/v378-running-position.test.js` | Koşu içi konum: PDF okuma, aynı gün sızıntısı yok, yazmayan koşu konum üretmez, yayın = bellek, küçültülmüş satır süreyi taşır, geç gelen süre tamamlanır |
 | `tests/v379-overlooked-horse.test.js` | Gözden kaçan at: aynı gün sızıntısı yok, yayın = bellek, küçültülmüş satır farkı taşır, zor altılıda halk payı az sayılır, kapı ile canlı aynı altılıyı okur |
+| `tests/v381-foreign-history.test.js` | Yabancı uzun geçmiş: satır yalnız önceki çeyrekleri okur, yazmayan değer uydurulmaz, iki altılının zorluğu ayrı, kapı ile canlı ekran aynı olasılığı kullanır, bayrak kapanınca v364 |
 | `tests/v380-lost-race-days.test.js` | Kayıp yarış günleri: berabere biten ya da okunamayan tek koşu günü eğitimden düşürmez; berabere ve pistsiz koşu eğitim satırı olmaz; kupon ölçümü ve arşiv görevi eski kuralıyla kalır |
 | `tests/v374-split-coupon.test.js` | Parçalı kupon: bağımsız tam aramayla aynı ihtimal, ayrık kolonlar, tutar sınırı ve seçimi; tek kupon ekranı baytı baytına aynı; yenilemede aynı kart; değişirse söylenir |
 | `tests/v373-live-equals-measured.test.js` | Küçültülmüş arşiv tam arşivle aynı olasılığı verir; telefondaki eski kopya kullanılmaz; grup ve adlı koşuların sınıfı okunur |

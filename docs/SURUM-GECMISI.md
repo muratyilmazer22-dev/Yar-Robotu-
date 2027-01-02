@@ -1,6 +1,15 @@
-# Sürüm geçmişi ve ölçüm kayıtları (v81 – v380.0)
+# Sürüm geçmişi ve ölçüm kayıtları (v81 – v381.0)
 
 Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sürümün ayrıntısı en üste eklenir.
+
+## v381.0 — YABANCI UZUN GEÇMİŞ (yalnız yabancı), 2027-01-02, ADAY
+- **İstek.** Kullanıcı "geceye kadar yeni yollarda denemeye devam edelim" dedi, yabancı ölçümünü gördükten sonra "v381 adayını hazırla" dedi. v380.0'ın üstüne kurulur. **Yayın onayı yoktur.**
+- **Ne değişti.** Yabancı motor v364'ten beri aynıydı. Beş yılın 4.947 yabancı kartıyla (33.438 eğitim koşusu) ayrı bir olasılık eğitildi (`lib/foreign-history.js`, `lib/foreign-history-data.js`, bayrak `foreignHistory`) ve v364 olasılığının yerine geçti. AGF yoksa, veri inmezse ya da kart eğitim dönemindeyse v364 kalır. Altılının zorluğu iki altılıya giren koşuda altılı başına okunur. Yerli olasılık, kupon kuralı ve çekirdek dosyalar aynıdır.
+- **Uzun ölçüm (21.303 koşu, 4.486 altılı).** Log kaybı z 11,1; ilk-1 %32,07 → 32,00 (değişmedi), ilk-3 %66,72 → 67,39. Altı bütçe, 6/6 · 5/6+: tek kupon 2.425→2.559 · 9.016→9.177, iki kupon 2.752→2.844 · 9.635→9.856.
+- **Resmî kör kapı (794 altılı).** ilk-1 %30,9 → 30,6, ilk-3 %66,0 → 66,7; altı bütçe toplamı tek kupon 490→488 · 1.754→1.791, iki kupon 533→525 · 1.864→1.898. Tek kuponda 6/6 100 TL 44→40, 1200 TL 159→154 düştüğü için **kapı kuralı takıldı**. Taban testi `tests/v350-blind-foreign.test.js` (ilk-1 en az %30,7) %30,6 ile kırmızıdır; taban indirilmedi, yayın görevi adayı durdurur.
+- **Parçalı kupon** kartındaki yabancı ölçüm yenilendi (180 TL, tek → iki): 54→67 · 244→259.
+- **Kart kilidi.** v380 ile puanlanmış yabancı kart gün içinde v381'e geçince aynı kalır.
+- **Ayrıntı ve kapı.** [`YABANCI-UZUN-GECMIS-OLCUMU.md`](YABANCI-UZUN-GECMIS-OLCUMU.md), `tests/v381-foreign-history.test.js`.
 
 ## v380.0 — KAYIP YARIŞ GÜNLERİ (yalnız yerli), 2027-01-02
 - **İstek.** Kullanıcı "gördüklerimiz dışında göremediklerimizi araştır" dedi, bulguyu gördükten sonra "v380 adayını hazırla" dedi. v379.0'ın üstüne kurulur; v378.0 ve v379.0 ayrıca yayınlanmadı, değişiklikleri bu sürümle canlıya geçer.

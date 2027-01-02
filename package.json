@@ -24,6 +24,7 @@
     "blind:bulletins": "node scripts/blind-bulletins.js",
     "model:train": "node scripts/win-model/train.js",
     "history:train": "node scripts/long-history/train.js",
+    "foreign:train": "node scripts/foreign-history/train.js",
     "coupon:gate": "node scripts/coupon-gate.js",
     "split:gate": "node scripts/split-gate.js",
     "signal:gate": "node scripts/signal-gate.js",

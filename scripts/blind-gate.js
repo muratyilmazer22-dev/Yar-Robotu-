@@ -7,6 +7,7 @@
 //   fixtures/blind/apprentices.json.gz      aynı koşularda çırak (AP) binişleri
 //   fixtures/blind/win-walk.json.gz         haftalık olasılık modelleri: her hafta yalnız ÖNCEKİ günlerden öğrenir
 //   fixtures/blind/long-history-exam.json.gz  yerli uzun geçmiş katmanı: 1 Ekim'den önceki beş yılla eğitilmiş, sonrası gün gün eklenir
+//   fixtures/blind/foreign-history-exam.json.gz  yabancı uzun geçmiş katmanı (v381): yalnız 1 Ekim'den önceki günlerle; sonrası eklenmez
 //   fixtures/blind/last800.json.gz          kör kartların resmî "Son 800" süreleri (v378; yalnız biten koşulardan okunur)
 //   fixtures/blind/pool-starts.json.gz      kör kartların programında yazan altılı başlangıçları (v379)
 //   fixtures/blind/baseline-v363.json.gz    v363.0'ın aynı kartlardaki sonucu (kendi koduyla ölçüldü)
@@ -51,6 +52,7 @@ const optimizer = require('../lib/coupon-optimizer');
 const v309 = require('../lib/v309-engine');
 const jockeyPair = require('../lib/jockey-pair');
 const longHistory = require('../lib/long-history');
+const foreignHistory = require('../lib/foreign-history');
 const overlooked = require('../lib/overlooked-horse');
 const modelSelection = require('../lib/model-selection');
 const approvedWeights = require('../lib/approved-weights');
@@ -108,9 +110,13 @@ function historyOf(rows) {
   return (date) => (date > examHistory.to ? opened.at(date) : null);
 }
 
+// Yabancı uzun geçmiş katmanı: sayaçlar canlıdaki gibi donuktur, sınav dönemi boyunca değişmez.
+let examForeign;
+const foreignHistoryOf = () => (examForeign ||= foreignHistory.open(read('foreign-history-exam.json.gz')));
+
 function rankLive(race, core, index, foreign, weights, winModel, starts = null, history = null) {
   return withBots(() => liveChain.rank(race, core, {
-    foreign, weights, winModel, knowledge: { starts }, longHistory: history,
+    foreign, weights, winModel, knowledge: { starts }, [foreign ? 'foreignHistory' : 'longHistory']: history,
     v309Stage: (target, list) => v309.orchestrateRace({ horses: list, race: target, index, config: v309.configFor('v309.1') }).horses
   }).ranked).filter((horse) => horse.scratched !== true);
 }
@@ -129,15 +135,16 @@ function foreignPools(cards, step, weights = liveWeights(), models = walkModels(
       if (!starts.length) continue;
       const list = JSON.parse(JSON.stringify(parsed.races));
       foreignRace.applyPoolAgf(list, ordinal);
+      const difficulties = foreignHistory.difficultiesOf(list, plan);
       const ranked = new Map();
       // 2. havuzda yalnız altılının kendi ayakları yeniden sıralanır (AGF'leri farklıdır).
       const inPool = (race) => ordinal === 1 || starts.some(({ start }) => race.no >= start && race.no <= start + 5);
       for (const race of list.filter(inPool)) {
         const field = race.horses.filter((horse) => !horse.scratched);
         if (field.length < 2 || massOf(field) <= MIN_MASS) continue;
-        const full = { ...race, date: card.date, city: race.city || card.venue, countryCode: 'XX', foreignCard: true, formKnown: race.horses.some((horse) => String(horse.form || '').trim()) };
+        const full = { ...race, poolDifficulties: difficulties.get(Number(race.no)) ?? null, date: card.date, city: race.city || card.venue, countryCode: 'XX', foreignCard: true, formKnown: race.horses.some((horse) => String(horse.form || '').trim()) };
         const core = globalThis.RaceScoring.analyzeBulletinRace(full, full.horses.map(() => ({})), weights);
-        ranked.set(race.no, { race: full, ranked: rankLive(full, core, index, true, weights.modelWeights, models?.(card.date) || null) });
+        ranked.set(race.no, { race: full, ranked: rankLive(full, core, index, true, weights.modelWeights, models?.(card.date) || null, null, card.date > foreignHistoryOf().to ? foreignHistoryOf() : null) });
       }
       for (const [no, entry] of ranked) {
         const key = `${card.date}|${card.venue}|${no}`;

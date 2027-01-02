@@ -362,7 +362,7 @@ const STORAGE_KEY = "race-analysis-v1";
 // Sürüm geçişi: eski uygulama sürümünün türetilmiş (transient) alanları yeni sürümle
 // çakışmasın diye bir kez sıfırlanır; kullanıcı hafızası ve öğrenilen ağırlıklar korunur.
 // Değer CACHE_NAME ile aynı olmalı; lib/release-guards.test.js bunu zorunlu kılar.
-const APP_VERSION = "v380.0";
+const APP_VERSION = "v381.0";
 const TRANSIENT_STATE_KEYS = ["archiveDomesticCount", "archiveForeignCount", "archiveForeignCountries", "archiveForeignFirstDate", "archiveForeignVenues", "archiveLatestDate", "archiveRaceCount", "archiveSyncedAt", "contextReports", "lastCouponSelfAudit"];
 const BASE_WEIGHTS = window.RaceScoring.BASE_WEIGHTS;
 const MIN_SINGLE_COVERAGE = window.CouponOptimizer.MIN_SINGLE_COVERAGE;
@@ -1086,9 +1086,17 @@ function openCardLock(date, city) {
   if (pins) cardLock = { pins, used: new Set() };
 }
 const cardLockPin = () => (cardLock?.used.size ? cardLock.pins.get([...cardLock.used][0]) : null);
+// Yabancı uzun geçmiş katmanı (lib/foreign-history.js): sayaçlar yayınla gelir, sonuçla değişmez; ilk yabancı kartta açılır.
+let foreignHistoryState;
+function foreignHistory() {
+  if (window.RaceFeatureFlags?.isEnabled?.("foreignHistory") === false) return null;
+  if (foreignHistoryState === undefined) foreignHistoryState = window.RaceErrorBoundary.guard("foreignHistory", () => window.RaceForeignHistory?.open(window.RaceForeignHistoryData) || null, null);
+  return foreignHistoryState;
+}
 function pinnedProbabilities(race, horses, foreign) {
   const pin = cardLock?.pins.get(Number(race.no));
-  const exponent = foreign ? window.RaceWinModel.foreign.exponent : window.RaceWinModel.domestic.exponent;
+  const history = foreign ? foreignHistory() : null;
+  const exponent = history ? window.RaceForeignHistory.exponentOf(history) : foreign ? window.RaceWinModel.foreign.exponent : window.RaceWinModel.domestic.exponent;
   const values = pin ? window.RaceCardLock.probabilities(pin, race, horses, exponent) : null;
   if (values) cardLock.used.add(Number(race.no));
   return values;
@@ -3337,6 +3345,7 @@ function scoreRace(race, options = {}) {
     foreign,
     knowledge: learned,
     longHistory: foreign ? null : (snapshot ? snapshot.raceLongHistory : raceLongHistory)?.at(String(race.date || "").slice(0, 10)) || null,
+    foreignHistory: foreign ? foreignHistory() : null,
     enabled: (flag) => window.RaceFeatureFlags?.isEnabled?.(flag) !== false,
     guard: (name, run, fallback) => window.RaceErrorBoundary.guard(name, run, fallback),
     // Ekrandaki karta ait olmayan koşu, o kartın önbelleğini ve denetim raporunu kullanmaz.
@@ -3376,7 +3385,12 @@ function prepareRacesForScoring(races, { venue, date, text, input = text }) {
   window.RaceForeignRace?.markMorningLine?.(races);
   // Tek başına puanlanan koşunun (geriye dönük sonuç) altılısı bilinmez; düzeltme yapılmaz.
   const difficulties = input && window.RaceErrorBoundary?.guard("poolDifficulty", () => window.RaceOverlookedHorse?.difficultiesOf(races, poolPlanOf(races, input).map(({ start }) => start)) || null, null) || null;
-  races.forEach((race) => { race.poolDifficulty = difficulties?.get(Number(race.no)) ?? null; });
+  // Yabancı kartta koşunun iki altılısının AGF'si ayrıdır; zorluk altılı başına okunur (lib/foreign-history.js).
+  const foreignDifficulties = input && window.RaceErrorBoundary?.guard("poolDifficulty", () => window.RaceForeignHistory?.difficultiesOf(races, poolPlanOf(races, input)) || null, null) || null;
+  races.forEach((race) => {
+    race.poolDifficulty = difficulties?.get(Number(race.no)) ?? null;
+    race.poolDifficulties = foreignDifficulties?.get(Number(race.no)) ?? null;
+  });
   for (const race of races) {
     const field = Array.isArray(race.horses) ? race.horses : [];
     try {
