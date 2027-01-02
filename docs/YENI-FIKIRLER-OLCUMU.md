@@ -56,3 +56,42 @@ Doğrulamada tek başına ayakta kalan işaret, atın hangi hipodromdan hangisin
 | 50.000 TL üstü | %33 | 0 | %5 |
 
 Altılıların %61'i 10.000 TL üstü öder ve 180 TL'lik kuponla pratikte tutmaz. Kolay ve orta altılılar tutar.
+
+## Göremediklerimiz turu (aynı gün)
+Kullanıcı "gördüklerimiz dışında göremediklerimizi araştır" dedi. Bu kez soru "eldeki sayıdan başka ne çıkar" değil, "**hangi bilgiyi hiç okumadık**" oldu. Temel aynı: v379 adayı, seçim 11.649, doğrulama 15.229 koşu.
+
+| Hiç okunmamış bilgi | Ne bulundu |
+|---|---|
+| **Deklare listeleri** (TJK dosya sunucusu `/CSV/Deklareler/`, yarıştan iki gün önce; 3.983 yarış günü indirildi, koşuların %98'iyle eşleşti). Antrenörün yazdırıp koşturmadığı atlar, yerine seçtiği koşu, değişen jokey, ertesi gün de yazılı at (35 işaret) | En yüksek z 2,1. Kazanç yok |
+| **Koşusundan at çekilmesi** (sabah programı ile sonuç dosyasının farkı) | Seçim z 4,0; doğrulamada kendi z 1,4, log kaybı kötüleşti. Alınmadı |
+| **İkili, sıralı, üçlü ve plase ödemeleri** (155.754 ödeme): öteki havuzların atı ganyandan iyi görmesi, sonraki koşuda | En yüksek z 2,5. Kazanç yok |
+| **Anne ve kardeşler** (21.225 at, 8.758 anne) | Seçim z 3,1; doğrulama ilk-1 36,60 → 36,63, log kaybı z -0,8. Alınmadı |
+| **Pistin son günlerdeki eğilimi:** son 180 günde önde gidenler / iç kulvar kazanıyorsa | Seçim z 4,2 ve 3,1; doğrulamada yön aynı ama zayıf (z 1,6 ve 1,1), ilk-1 36,60 → 36,65, log kaybı z -0,7. Alınmadı |
+| **Niyet:** o hipodroma tek at için gelen jokey, antrenör, sahip; jokeyin günün en iyi atı; alıştığından iyi ata binmesi (29 işaret) | En yükseği z 4,0; ayrıştırınca isimden değil halk payının üssünden geldi |
+| **Halk payının üssü / olasılığın keskinliği** | Seçim z 3,5, doğrulamada kendi z 1,4 ve kazanç yok: eğitim verisi büyüdükçe model bunu kendisi düzeltmiş |
+| Atın, jokeyin, antrenörün geçmişteki son dakika parası; zemin hızı ve mevsim tercihi; jokeyin son üç günü (12 işaret) | En yüksek z 2,2. Kazanç yok |
+| TJK dosya sunucusunda başka günlük dosya (26 ad denendi) | Yalnız program, sonuç ve deklare var |
+
+### Kayıp yarış günleri (gerçek veri hatası)
+`scripts/domestic-meetings.js` `readMeeting`, bir koşusu onaylanmayan toplantıyı **bütünüyle** atar. Kör kupon ölçümü için doğrudur (altılının ayakları kayar), ama uzun geçmişin eğitimi de aynı okuyucuyu kullandığı için beş yılda **160 yarış günü, 1.125 satırlık koşu** modele hiç girmemiş. Nedeni 78 berabere bitiş (iki birinci), 76 "numara şüphesi" (at numaraları program sırasıyla aynı bitmiş; numara zaten isimle doğrulanıyor, şüphe yersiz) ve 51 isim uyuşmazlığıdır. Sonucu: kartlardaki atların **%3,5'inin son koşusunu model bilmiyordu**; düzeltilince %0,3.
+
+Aynı model, aynı paylar, aynı işaretler; yalnız kayıp koşular eklenip yeniden eğitildi (üç ayda bir ağaç, altı ayda bir ağ, yalnız geçmişle). Kıyas, iki tarafta da bulunan aynı koşularda:
+
+| | v377 (canlı) | v379 adayı | v379 + kayıp günler |
+|---|---|---|---|
+| Doğrulama log kaybı, 15.229 koşu | 1,7361 | 1,7278 | **1,7248** (v379'a göre z 4,2) |
+| ilk-1 | %36,35 | %36,60 | **%36,69** (v377'ye göre z 1,7) |
+| ilk-2 | %57,47 | %57,53 | **%57,86** (z 2,2) |
+| ilk-3 | %70,85 | %71,18 | **%71,32** (z 2,7) |
+| Son üç ay ilk-1, 1.558 koşu | **%34,79** | %34,02 | %34,34 |
+| 3.240 altılı, altı bütçe, tek kupon 6/6 · 5/6+ | 2.023 · 7.312 | **2.086** · 7.407 | 2.080 · **7.514** |
+| İki kupon 6/6 · 5/6+ | 2.304 · 8.061 | 2.445 · 8.207 | **2.505 · 8.265** |
+| Seçim log kaybı, 11.649 koşu | 1,7391 | 1,7312 | **1,7292** (v379'a göre z 2,4) |
+| Seçim, 2.335 altılı, v379 → yeni | | tek 1.480 · 5.292, iki 1.679 · 5.673 | tek 1.518 · 5.270, iki 1.694 · 5.766 |
+
+- Bir fikir ya da ayar değil, veri onarımıdır; seçilecek katsayısı yoktur. Bu turda olasılığı iki dönemde de iyileştiren tek değişikliktir.
+- v379'a göre ilk-1 artışı tek başına anlamlı değildir (z 0,6); tek kuponun 6/6'sı değişmedi (2.086 → 2.080, z -0,2), 5/6+ arttı (z 2,0).
+- İki kuponun tutarını sistem seçtiği için ortalama harcama v377'ye göre yaklaşık %2,6 fazladır.
+- **Henüz uygulamada değildir.** Uygulamak için yerli model yeniden eğitilir ve resmî kör kapıdan geçer. Berabere biten koşu eğitim satırı olmaz, yalnız geçmişe yazılır; pisti yazmayan tek koşu (2023-07-22 Ankara 8) güç puanını boş bıraktığı için satır yapılmamalıdır.
+
+**109 zayıf işaret birlikte:** bu turun bütün sayısal işaretlerini tek ağaç modeline vermek seçim döneminde çapraz ölçümde ilk-1'i 36,10 → 35,95 yaptı. Bülten ve sonuç dosyalarında birleşince ortaya çıkan gizli bir bilgi de görünmüyor.

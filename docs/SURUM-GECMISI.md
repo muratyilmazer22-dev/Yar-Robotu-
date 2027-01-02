@@ -8,6 +8,7 @@ Bu dosya arşivdir; güncel kurallar ve durum `AGENTS.md` içindedir. Yeni sür�
 - **Uzun ölçüm (v377 → v379).** Doğrulama 2024-07 – 2027-01, 15.229 koşu: log kaybı 1,7361 → 1,7278 (z 8,8), ilk-1 %36,35 → 36,60, ilk-3 %70,85 → 71,18 (z 2,1). 3.240 altılı, altı bütçe toplamı, 6/6 · 5/6+: tek kupon 2.023→2.086 · 7.312→7.407, iki kupon 2.304→2.445 (z 4,0) · 8.061→8.207 (z 2,7). Son üç ayda ilk-1 %34,8 → 34,0.
 - **Değerli at listesi** yeniden ölçüldü: 18.137 bahis, %21,4 kazandı, 1 TL'ye 1,14 TL (1,10-1,18).
 - **Resmî kör kapı (362 altılı).** ilk-1 %34,8 → 34,4, ilk-3 %68,1 → 67,8; altı bütçe toplamı 6/6 · 5/6+ tek kupon 192→207 · 704→696, iki kupon 216→220 · 754→777. 100 TL 6/6 16→11, 150 TL 21→20 düştüğü için **kapı kuralı takıldı**; yayın kullanıcının kararını bekler.
+- **Bulunan veri hatası (henüz uygulanmadı).** Uzun geçmişin eğitimi, bir koşusu onaylanmayan toplantıyı bütünüyle atlıyor: beş yılda 160 yarış günü, 1.125 koşu. Eklenince doğrulamada ilk-1 36,60 → 36,69, ilk-3 71,18 → 71,32, iki kupon 6/6 2.445 → 2.505 (`docs/YENI-FIKIRLER-OLCUMU.md`, "Kayıp yarış günleri").
 - **Aynı gün denenen öteki fikirler** (200'den fazla, hiçbiri alınmadı): [`YENI-FIKIRLER-OLCUMU.md`](YENI-FIKIRLER-OLCUMU.md).
 - **Ayrıntı ve kapı.** [`KAZANAN-FARKI-OLCUMU.md`](KAZANAN-FARKI-OLCUMU.md), `tests/v379-overlooked-horse.test.js`.
 
