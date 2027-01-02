@@ -56,7 +56,7 @@ Doğrulamanın beş yarıyılında log kaybı z: 3,6 · 3,6 · 4,5 · 5,1 · 4,5
 | 1200 TL | 59→56 · 171→170 | %51,1→51,0 | 70→69 · 188→185 |
 | **Toplam** | **202→192 · 694→704** | | **222→216 · 747→754** |
 
-**Kapı kuralı takıldı:** 6/6 tek kuponda altı bütçenin beşinde, iki kuponda dördünde düştü; 5/6+ toplamları ve ilk-1 arttı. Yayın kullanıcının kararını bekler.
+**Kapı kuralı takıldı:** 6/6 tek kuponda altı bütçenin beşinde, iki kuponda dördünde düştü; 5/6+ toplamları ve ilk-1 arttı. Tek kuponda 5/6+ 180 ve 1200 TL'de, tek isabeti 100 ve 1200 TL'de de az düştü. Kullanıcı 6/6 düşüşünü ve toplamları görüp 2027-01-02'de yayını onayladı ("v377 canlıya al").
 
 ## Denenip alınmayanlar (seçim dönemi)
 - **Bülten alanlarının ikili eşleşmeleri:** 686 anahtar, 1.372 deneme. Güç sırası ve DS dışındaki 1.150 denemede z'lerin yayılımı 1,05, yani saf şans. Bu alanlarda saklı başka fark bulunmadı.
